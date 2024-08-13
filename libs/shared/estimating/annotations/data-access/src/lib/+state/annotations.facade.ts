@@ -21,7 +21,7 @@ import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Store } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
-import { Observable, of } from 'rxjs';
+import { firstValueFrom, Observable, of } from 'rxjs';
 import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsPartialState } from './annotations.reducer';
@@ -81,6 +81,7 @@ export class AnnotationsFacade {
     })
   );
 
+  promptDeleteLinkedGroupId$ = this.store.select(annotationsQuery.getPromptDeleteLinkedGroupId);
   currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
   isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdated);
   isAnnotationGroupDeleted$ = this.store.select(annotationsQuery.getIsAnnotationGroupDeleted);
@@ -417,5 +418,22 @@ export class AnnotationsFacade {
 
   setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection) {
     this.store.dispatch(AnnotationActions.setOrderAndSaveAnnotationGroups(groupIds, orderDirection));
+  }
+
+  promptDeleteLinkedGroup(annotationGroupId: string) {
+    this.store.dispatch(AnnotationActions.promptDeleteLinkedGroupId(annotationGroupId));
+  }
+
+  cancelDeleteLinkedGroup() {
+    this.store.dispatch(AnnotationActions.deleteLinkedGroupCancelled());
+  }
+
+  async confirmDeleteLinkedGroup() {
+    const annotationGroups = await firstValueFrom(this.annotationGroups$);
+    const annotationGroupIdToDelete = await firstValueFrom(this.promptDeleteLinkedGroupId$);
+
+    const annotationGroupToDelete = annotationGroups.find((group) => group.id === annotationGroupIdToDelete);
+
+    this.store.dispatch(AnnotationActions.deleteLinkedGroupConfirmed(annotationGroupToDelete));
   }
 }

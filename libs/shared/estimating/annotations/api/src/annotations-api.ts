@@ -16,6 +16,11 @@ export abstract class AnnotationsApi {
   readonly annotationGroups$: Observable<AnnotationGroup[]>;
 
   /**
+   * Emits a value when the user confirms the deletion of a linked group from the delete linked annotation popup
+   */
+  readonly deleteLinkedGroupConfirmed$: Observable<AnnotationGroup>;
+
+  /**
    * Emits the current adder or elevation value.
    */
   currentAdderOrElevationValue$: Observable<number>;
@@ -23,4 +28,11 @@ export abstract class AnnotationsApi {
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number): void;
 
   abstract setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void;
+
+  /**
+   * Called when the user requests a linked annotation deletion, to prompt to confirm or cancel the deletion.
+   *
+   * deleteLinkedGroupConfirmed$ emits on confirmation.
+   */
+  abstract promptDeleteLinkedGroup(annotationGroupId: string): void;
 }

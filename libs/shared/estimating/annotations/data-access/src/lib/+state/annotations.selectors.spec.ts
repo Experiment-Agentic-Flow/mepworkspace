@@ -51,6 +51,8 @@ describe('Annotations Selectors', () => {
         currentAdderOrElevationValue: 37.25,
         isAutoAlignComplete: false,
         isDrawingAlignError: false,
+        promptDeleteLinkedGroupId: '',
+        annotationLinkedGroupToDelete: null,
       },
     };
   });
@@ -1540,6 +1542,23 @@ describe('Annotations Selectors', () => {
 
       result = annotationsQuery.getSelectionFromExternal(state);
       expect(result).toBe(true);
+    });
+  });
+
+  describe('getPromptDeleteLinkedGroupId', () => {
+    it('should return promptDeleteLinkedGroupId value', () => {
+      let result = annotationsQuery.getPromptDeleteLinkedGroupId(state);
+      expect(result).toBe('');
+
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          promptDeleteLinkedGroupId: 'test-id',
+        },
+      };
+
+      result = annotationsQuery.getPromptDeleteLinkedGroupId(state);
+      expect(result).toBe('test-id');
     });
   });
 });
