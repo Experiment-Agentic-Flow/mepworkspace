@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
-import { DevExtremeModule, DxContextMenuComponent, DxSelectBoxModule } from 'devextreme-angular';
+import { DevExtremeModule, DxContextMenuComponent, DxContextMenuModule, DxPopupModule, DxProgressBarModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
@@ -22,6 +22,12 @@ import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { SysqueTooltipModule } from '../../../../../../shared/ui/src/lib/components/sysque-tooltip';
+import { AddFittingBtnModule } from '../add-fitting-btn';
+import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { MockModule } from 'ng-mocks';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -224,7 +230,18 @@ describe('CategoryScopeComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [CategoryScopeComponent],
-      imports: [DxSelectBoxModule, DevExtremeModule],
+      imports: [
+        CommonModule,
+        FormsModule,
+        MockModule(DxContextMenuModule),
+        MockModule(DxSelectBoxModule),
+        MockModule(DxTemplateModule),
+        MockModule(DxProgressBarModule),
+        MockModule(DxPopupModule),
+        MockModule(SysqueTooltipModule),
+        MockModule(AddFittingBtnModule),
+        MockModule(SysqueAlertModule),
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade },
@@ -1010,19 +1027,18 @@ describe('CategoryScopeComponent', () => {
     expect(spy2).toHaveBeenCalled();
   });
 
-
-it('should handle "remove default"', () => {
-  component.fittingList = [fittingItem1];
-  component.selectedSystem = 'Test System';
-  component.selectedCategory = 'Test Category';
-  const event = { itemData: { text: GlobalConstants.RemoveDefault } };
-  const index = 0;
-  jest.spyOn(component, 'setRemoveDefaultLogic');
-  jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
-  jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(of(null));
-  component.onContextMenuItemClick(event, fittingItem1, index);
-  expect(component.setRemoveDefaultLogic).toHaveBeenCalledWith(event, fittingItem1, index);
-});
+  it('should handle "remove default"', () => {
+    component.fittingList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.selectedCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.RemoveDefault } };
+    const index = 0;
+    jest.spyOn(component, 'setRemoveDefaultLogic');
+    jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
+    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(of(null));
+    component.onContextMenuItemClick(event, fittingItem1, index);
+    expect(component.setRemoveDefaultLogic).toHaveBeenCalledWith(event, fittingItem1, index);
+  });
 
   it('should handle SetRemoveDefaultStatesReturnCodes.SetAsDefault or SetRemoveDefaultStatesReturnCodes.RemoveAsDefault', () => {
     component.fittingList = [fittingItem1];
@@ -1077,7 +1093,9 @@ it('should handle "remove default"', () => {
     component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
-    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(of(FittingDefaultReturnCodes.Error));
+    jest
+      .spyOn(component.categoryFacade, 'setRemoveDefaultFitting')
+      .mockReturnValue(of(FittingDefaultReturnCodes.Error));
     jest.spyOn(component, 'caseErrorDefault');
 
     component.setRemoveDefaultLogic(event, fittingItem1, index);
@@ -1129,14 +1147,14 @@ it('should handle "remove default"', () => {
     component.selectedCategory = 'Test Category';
     component.rightClickOption = GlobalConstants.Delete;
     jest.spyOn(component, 'responsesOfDelete');
-  
+
     // Mock deleteItem to return an Observable
     jest.spyOn(component.categoryFacade, 'deleteItem').mockReturnValue(of(DeleteItemReturnCodes.Success));
-  
+
     const spy = jest.spyOn(component, 'updateManageDest');
-  
+
     component.deleteItemYes();
-  
+
     expect(component.rightClickOption).toBe('');
     expect(spy).toHaveBeenCalled();
   });
@@ -1279,7 +1297,9 @@ it('should handle "remove default"', () => {
     const index = 0;
     jest.spyOn(component, 'enableDisableFittingLogic');
     jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
-    jest.spyOn(component.categoryFacade, 'enableDisableFitting').mockReturnValue(of(FittingEnableDisableReturnCodes.Disable));
+    jest
+      .spyOn(component.categoryFacade, 'enableDisableFitting')
+      .mockReturnValue(of(FittingEnableDisableReturnCodes.Disable));
     component.onContextMenuItemClick(event, fittingItem1, index);
     expect(component.enableDisableFittingLogic).toHaveBeenCalledWith(event, fittingItem1, index);
   });
@@ -1322,7 +1342,9 @@ it('should handle "remove default"', () => {
     component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Enable } };
     const index = 0;
-    jest.spyOn(component.categoryFacade, 'enableDisableFitting').mockReturnValue(of(FittingEnableDisableReturnCodes.Error));
+    jest
+      .spyOn(component.categoryFacade, 'enableDisableFitting')
+      .mockReturnValue(of(FittingEnableDisableReturnCodes.Error));
     jest.spyOn(component, 'caseErrorEnableDisable');
 
     component.enableDisableFittingLogic(event, fittingItem1, index);

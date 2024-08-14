@@ -137,9 +137,9 @@ describe('ProjectDataComponent', () => {
         FormsModule,
         MockModule(DxSelectBoxModule),
         MockModule(DxButtonModule),
-        SysqueFrameModule,
-        SysqueTextButtonModule,
-        SysqueAlertModule,
+        MockModule(SysqueFrameModule),
+        MockModule(SysqueTextButtonModule),
+        MockModule(SysqueAlertModule),
         MockModule(DxTooltipModule)
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
