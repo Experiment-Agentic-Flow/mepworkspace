@@ -162,6 +162,7 @@
     <mep-autocount-container></mep-autocount-container>
     <ng-container *ngIf="newVersionToast">
       <mep-feature-snackbar
+        id="newVersionSnackbar"
         *transloco="let t; read: 'sharedGraphicalTakeoffFeature.drawingNewVersion'"
         [config]="newVersionConfig"
         (snackbarCancel)="closeContext()"
