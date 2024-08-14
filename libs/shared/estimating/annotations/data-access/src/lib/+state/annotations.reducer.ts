@@ -35,6 +35,8 @@ import {
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsError,
   deleteAnnotationGroupsByItemIdsSuccess,
+  deleteLinkedGroupCancelled,
+  deleteLinkedGroupConfirmed,
   deleteLinkedViewAnnotationsSuccess,
   deleteTakeoffSuccess,
   discardPendingAnnotationGroup,
@@ -48,6 +50,7 @@ import {
   manuallyAlignDrawingsSuccess,
   mergeSaveAnnotationGroupsSuccess,
   pinAnnotationDetailsPanel,
+  promptDeleteLinkedGroupId,
   resetCurrentAnnotationGroup,
   resetDrawingCompareMatrix,
   saveAnnotationGroupsSuccess,
@@ -89,6 +92,7 @@ export interface AnnotationsState {
   annotationGroups: AnnotationGroup[];
   pendingAnnotationGroupsById: { [groupId: string]: AnnotationGroup };
   currentAnnotation: AnnotationGroup;
+  promptDeleteLinkedGroupId: string;
   isAnnotationGroupUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
   isAnnotationGroupError: boolean;
@@ -133,6 +137,7 @@ export const initialState: AnnotationsState = {
   annotationGroups: [],
   pendingAnnotationGroupsById: {},
   currentAnnotation: null,
+  promptDeleteLinkedGroupId: null,
   isAnnotationGroupUpdated: false,
   isAnnotationGroupDeleted: false,
   isAnnotationGroupError: false,
@@ -176,6 +181,23 @@ export function annotationsReducer(
     case AnnotationCommands.setCurrentAnnotationGroup.type:
     case setCurrentAnnotationGroup.type: {
       state = { ...state, currentAnnotation: action.group };
+      break;
+    }
+
+    case promptDeleteLinkedGroupId.type: {
+      state = {
+        ...state,
+        promptDeleteLinkedGroupId: action.groupId,
+      };
+      break;
+    }
+
+    case deleteLinkedGroupConfirmed.type:
+    case deleteLinkedGroupCancelled.type: {
+      state = {
+        ...state,
+        promptDeleteLinkedGroupId: null,
+      };
       break;
     }
 

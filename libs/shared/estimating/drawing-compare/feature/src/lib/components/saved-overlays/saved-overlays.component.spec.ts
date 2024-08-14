@@ -14,6 +14,10 @@ import { By } from '@angular/platform-browser';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
+
 
 describe('SavedOverlaysComponent', () => {
   let component: SavedOverlaysComponent;

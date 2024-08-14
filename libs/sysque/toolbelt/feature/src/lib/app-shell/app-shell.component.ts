@@ -69,6 +69,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public confirmationButton = '';
   public disapprovalButton = '';
   public isDisapprovalButtonDisabled = true;
+  public isTetherConfiguration = false;
 
   //#region Copy/Paste members
 
@@ -470,6 +471,14 @@ export class AppShellComponent implements OnInit, OnDestroy {
     if (JSON.parse(event.newValue) === '') {
       return;
     }
+
+    if (event.key === GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE) {
+      this.isTetherConfiguration = true;
+      this.popupDialogTitle = GlobalConstants.TetherConfigurationTitle;
+      this.popupDialogBody = GlobalConstants.TetherConfigurationText;
+      this.cd.detectChanges();
+    }
+
     if (event.key === GlobalConstants.MSG_TITLE || event.key === GlobalConstants.MSG_CONTENT) {
       this.dialogTitle = this.facade.getStorage(GlobalConstants.MSG_TITLE) as string;
       this.dialogBody = this.facade.getStorage(GlobalConstants.MSG_CONTENT) as string;
@@ -477,6 +486,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.msgPopupVisible = true;
       }
     }
+
     if (event.key === GlobalConstants.DuplicateItemsUpdate) {
       const response = JSON.parse(event.newValue);
       if (response) {
@@ -613,6 +623,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   //#endregion
+
+  public onOkClickTetherConfiguration(){
+    if(!this.isTetherConfiguration){
+      this.okClickPopupMessage(this.getPopupMessageType());
+    }
+    this.isTetherConfiguration = false;
+    localStorage.removeItem(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE);
+    this.cd.detectChanges();
+  }
 
   private initializeSubscriptions(): void {
     this.worksharingService.worksharingSyncNecessary$

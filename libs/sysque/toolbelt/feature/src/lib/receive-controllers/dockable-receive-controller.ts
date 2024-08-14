@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
+import { BackendService, LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
 import { GlobalConstants } from '../constants/global-constants';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { FamilyInformationItem } from '../models/family-information-model';
@@ -12,12 +12,37 @@ import { WorksharingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-wo
 import { ProcessingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
 import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { from } from 'rxjs';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 
 export class DockableReceiveController {
   constructor(private localStorageService: LocalStorageService, private worksharingService: WorksharingService,
-    private processingService: ProcessingService, private dockableMessagesService: DockableMessagesService, private acrylicSurfaceService: AcrylicSurfaceService
-  ) { }
+    private processingService: ProcessingService, private dockableMessagesService: DockableMessagesService, private backendService: BackendService,
+    private acrylicSurfaceService: AcrylicSurfaceService
+  ) {}
+
+  public GetSystemsList(systemsList: SystemInfo[] | any): void {
+    const systemList: SystemInfo[] = (systemsList as SystemInfo[]).map((item) => {
+      const transformedItem = {};
+      Object.keys(item).forEach(key => {
+        const newKey = key.charAt(0).toLowerCase() + key.slice(1);
+        transformedItem[newKey] = item[key];
+      });
+      return {
+        id: transformedItem['id'],
+        name: transformedItem['name'],
+        unitType: transformedItem['unitType'],
+        inVisibility: transformedItem['inVisibility'],
+        systemShape: transformedItem['systemShape'],
+        isHangerEnabled: transformedItem['isHangerEnabled'],
+        isClearance: transformedItem['isClearance'],
+      } as SystemInfo;
+    });
+    this.processingService.setSystemsInfo(systemList);
+    from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync('ShowDockable'));
+  }
+
 
   public UpdateSelectionChangesStatus(response: boolean): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
