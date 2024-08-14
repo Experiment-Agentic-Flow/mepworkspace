@@ -27,6 +27,13 @@
   .breadcrumb-active {
     color: $col_trimble_brand_neutral_gray !important;
     height: initial !important;
+
+    span {
+      line-height: 16px;
+      max-width: 57vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 
   .ticons {

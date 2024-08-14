@@ -123,13 +123,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "10.00",
-    "Price": "10.00",
+    "Price": "998.09",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "10.00",
+    "NetPrice": "998.09",
     "Labor": "6.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "1.00",
+    "TotalPrice": "99.81",
     "TotalLabor": "0.600"
   },
   // *********************** Length based Favorites Trade Service Item ***********************

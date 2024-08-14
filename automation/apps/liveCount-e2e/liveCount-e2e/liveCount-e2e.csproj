@@ -315,8 +315,6 @@
     <Folder Include="Features\Annotations\AutoCount\SecondaryAutoCount\" />
     <Folder Include="Features\Annotations\AutoCount\PrimaryAutoCount\RepeatPrimaryAutoCountSearch\" />
     <Folder Include="Features\Annotations\Circle\BasicDraw\" />
-    <Folder Include="Features\Annotations\Dimension\Delete\" />
-    <Folder Include="Features\Annotations\Dimension\Move\" />
     <Folder Include="Features\Annotations\FreehandHighlighter\BasicDraw\" />
     <Folder Include="Features\Annotations\LineHighlighter\Basic Draw\" />
     <Folder Include="Features\Annotations\LinkedArea\Delete\" />

@@ -2,7 +2,7 @@
   <div class="d-flex flex-row justify-content-between">
     <div class="flex-column">
       <h5 class="project-name">{{ project?.projectName }}</h5>
-      <div class="flex-row d-flex item-address align-items-center" *ngIf="project?.formattedAddress">
+      <div class="flex-row d-flex item-address" *ngIf="project?.formattedAddress">
         <i class="icon icon-marker"></i>
         <span>{{project?.formattedAddress}}</span>
       </div>
@@ -19,3 +19,4 @@
       </div>
     </div>
   </div>
+</div>

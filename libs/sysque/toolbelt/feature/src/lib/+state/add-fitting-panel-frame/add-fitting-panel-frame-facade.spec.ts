@@ -29,7 +29,7 @@ describe('AddFittingPanelFrameFacade', () => {
   let stateManager: SystemStateManager;
   let backendService = <BackendService>(<unknown>{
     messageHandler: {
-      sendRequest: jest.fn(),
+      sendRequestAsync: jest.fn(),
     },
   });
 
@@ -80,7 +80,7 @@ describe('AddFittingPanelFrameFacade', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   beforeEach(() => {
@@ -106,7 +106,7 @@ describe('AddFittingPanelFrameFacade', () => {
             checkForDuplicateItems: jest.fn(),
           },
         },
-        { provide: BackendService, useValue: { messageHandler: { sendRequest: jest.fn() } } },
+        { provide: BackendService, useValue: { messageHandler: { sendRequestAsync: jest.fn() } } },
       ],
     });
 
@@ -325,7 +325,7 @@ describe('AddFittingPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -380,7 +380,7 @@ describe('AddFittingPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
