@@ -24,7 +24,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
     }
     public void AddWBSTag(string tagName)
     {
-      _wbsPage.ClickCategory();
+      _wbsPage.ClickAreaCategory();
       if (!_wbsPage.IsWbsTagDisplayed(tagName))
       {
         _wbsPage.ClickCreateTagButton();
@@ -42,7 +42,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
     public void DeleteAllWbsTags()
     {
       _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/mycontent/companywbs");
-      _wbsPage.ClickCategory();
+      _wbsPage.ClickAreaCategory();
      
       var count = _wbsPage.ReturnCountOfWbsTags();
 

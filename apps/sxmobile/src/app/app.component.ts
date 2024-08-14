@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import DevExpress from 'devextreme';
@@ -16,7 +16,7 @@ export class AppComponent implements OnInit, OnDestroy {
   tabletView = false;
   private unsubscribe = new Subject<void>();
   selectedProjectId: string;
-  allUserProjectsItems$: Observable<ProcurementProject[]>;
+  allUserProjectsItems: ProcurementProject[];
 
   constructor(
     private router: Router,
@@ -28,10 +28,19 @@ export class AppComponent implements OnInit, OnDestroy {
     this.tabletView = this.navigationStateService.tabletView;
     this.navigationStateService.projectId$.subscribe((projectId) => {
       if (projectId) {
+        const selectedProject = this.getProjectById(projectId);
+
         this.selectedProjectId = projectId;
+
+        this.projectsFacade.setSelectedProject(selectedProject);
       }
     });
-    this.allUserProjectsItems$ = this.projectsFacade.allUserProjectsItems$;
+
+    this.projectsFacade.allUserProjectsItems$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((projects: ProcurementProject[]) => {
+        this.allUserProjectsItems = [...projects];
+      });
   }
 
   projectsDropdownVisible() {
@@ -40,6 +49,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   changeProject(e: ValueChangedEvent) {
     this.router.navigate([`/projects/${e.value}`]);
+  }
+
+  getProjectById(projectId: string): ProcurementProject {
+    return this.allUserProjectsItems.find((project) => project.id === projectId);
   }
 
   onContentReady(e: any) {
