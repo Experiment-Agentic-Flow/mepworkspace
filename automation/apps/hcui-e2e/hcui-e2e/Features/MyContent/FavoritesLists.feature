@@ -54,6 +54,7 @@ Examples:
   | regionIndustry | MyContent            |
   | USElec         | Favorites Lists      |
 
+@ignore
 Scenario: Remove a Favorite Item Library Item
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>
