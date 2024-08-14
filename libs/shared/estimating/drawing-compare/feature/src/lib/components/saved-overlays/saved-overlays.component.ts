@@ -96,7 +96,7 @@ export class SavedOverlaysComponent implements OnChanges {
   // value property binding *changes*, so we talk to it directly.
   getCurrentOverlayToggleState(): boolean {
     let state = false;
-    this.drawingCompareApi.toggleNewVersionOverlay(false);
+    this.toggleOffNewVersionOverlay();
     if (this.currentOverlayToggleComponent?.option)
       state = this.currentOverlayToggleComponent.option('value');
 
@@ -172,5 +172,11 @@ export class SavedOverlaysComponent implements OnChanges {
     this.selectedItem = null;
     this.setCurrentOverlayToggleState(false);
     this.currentOverlayToggleComponent = null;
+  }
+
+  toggleOffNewVersionOverlay() {
+    this.drawingCompareApi.newVersionOverlayToggle$.pipe(take(1)).subscribe((toggle) => {
+      if (toggle) this.drawingCompareApi.toggleNewVersionOverlay(false);
+    });
   }
 }

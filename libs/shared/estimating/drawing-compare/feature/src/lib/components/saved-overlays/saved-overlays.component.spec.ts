@@ -423,12 +423,34 @@ describe('SavedOverlaysComponent', () => {
   });
 
   describe('getCurrentOverlayToggleState', () => {
-    it('should call toggleNewVersionOverlay with false', () => {
-      jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
+    it('should call toggleOffNewVersionOverlay', () => {
+      jest.spyOn(component, 'toggleOffNewVersionOverlay');
 
       component.getCurrentOverlayToggleState();
 
+      expect(component.toggleOffNewVersionOverlay).toHaveBeenCalled();
+    });
+  });
+
+  describe('toggleOffNewVersionOverlay', () => {
+    it('should toggle off new version overlay if toggle is true', () => {
+      drawingCompareApi.newVersionOverlayToggle$ = of(true);
+
+      jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
+
+      component.toggleOffNewVersionOverlay();
+
       expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
+    });
+
+    it('should NOT toggle off if toggle state is already false', () => {
+      drawingCompareApi.newVersionOverlayToggle$ = of(false);
+
+      jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
+
+      component.toggleOffNewVersionOverlay();
+
+      expect(drawingCompareApi.toggleNewVersionOverlay).not.toHaveBeenCalled();
     });
   });
 
