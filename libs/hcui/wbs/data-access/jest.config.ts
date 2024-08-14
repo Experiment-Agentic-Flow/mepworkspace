@@ -4,9 +4,9 @@ export default jestConfigBuilder('hcui/wbs/data-access', {
   coverageThreshold: {
     global: {
       functions: 100,
-      statements: 98,
+      statements: 100,
       branches: 100,
-      lines: 98,
+      lines: 100,
     },
   },
 });
