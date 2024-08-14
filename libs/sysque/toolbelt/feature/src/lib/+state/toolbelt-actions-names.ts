@@ -72,14 +72,6 @@ export class ToolbeltActionsNames {
 
   static InitializePanelListSuccess = (): string => '[Toolbelt] InitializePanelListSuccess Success';
 
-  static checkPanelSystem = (): string => '[Toolbelt] checkPanelSystem';
-
-  static checkPanelSystemSuccess = (): string => '[Toolbelt] checkPanelSystemSuccess Success';
-
-  static getDockableCircuitList = (): string => '[Toolbelt] getDockableCircuitList';
-
-  static getDockableCircuitListSuccess = (): string => '[Toolbelt] getDockableCircuitListSuccess Success';
-
   static updateIsHanger = (): string => '[Toolbelt] updateIsHanger';
 
   static updateIsHangerSuccess = (): string => '[Toolbelt] updateIsHangerSuccess Success';

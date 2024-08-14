@@ -12,6 +12,10 @@ import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 import { MockService } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { validateDevExtremeLicense } from 'devextreme-validator'; 
+
+validateDevExtremeLicense();
+
 
 describe('SavedOverlaysComponent', () => {
   let component: SavedOverlaysComponent;

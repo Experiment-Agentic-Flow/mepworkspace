@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { ProjectsService } from './projects.service';
 import { SxmobileProjectsActions } from '@hcworkspace/sxmobile/projects/data-access';
-import { mapTo, take } from 'rxjs/operators';
 import { merge } from 'rxjs';
+import { mapTo, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -17,11 +17,23 @@ export class ProjectListsResolverService {
   resolve() {
     this.projectsService.loadAllPresetLists();
 
-    const success$ = this.actions$.pipe(ofType(SxmobileProjectsActions.loadPresetListsSuccess), mapTo(true));
+    this.projectsService.loadAllPurchaseLists();
+
+    const loadPresetSuccess$ = this.actions$.pipe(ofType(SxmobileProjectsActions.loadPresetListsSuccess), mapTo(true));
+
+    const loadPurchaseSuccess$ = this.actions$.pipe(
+      ofType(SxmobileProjectsActions.loadPurchaseListsSuccess),
+      mapTo(true)
+    );
+
+    const successLoadActions$ = merge(loadPresetSuccess$, loadPurchaseSuccess$);
 
     // Return false to stop the resolver getting into a continual loop
-    const error$ = this.actions$.pipe(ofType(SxmobileProjectsActions.loadPresetListsFailure), mapTo(false));
+    const error$ = this.actions$.pipe(
+      ofType(SxmobileProjectsActions.loadPresetListsFailure, SxmobileProjectsActions.loadPurchaseListsFailure),
+      mapTo(false)
+    );
 
-    return merge(success$, error$).pipe(take(1));
+    return merge(successLoadActions$, error$).pipe(take(1));
   }
 }

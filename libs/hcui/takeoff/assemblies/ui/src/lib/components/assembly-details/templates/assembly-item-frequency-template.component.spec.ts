@@ -4,6 +4,9 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { AssemblyItemFrequencyCellTemplateComponent } from './assembly-item-frequency-template.component';
+import { validateDevExtremeLicense } from 'devextreme-validator'; 
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">

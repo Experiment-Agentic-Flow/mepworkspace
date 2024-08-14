@@ -139,6 +139,8 @@ describe('Projects Reducer', () => {
           pageNumber: null,
           pageSize: null,
         },
+        selectedProject: null,
+        selectedPurchaseList: null,
       },
       action
     );

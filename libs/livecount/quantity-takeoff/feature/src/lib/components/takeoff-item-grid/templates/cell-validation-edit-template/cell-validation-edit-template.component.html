@@ -6,10 +6,10 @@
     [attr.data-test-field]="cell.column.dataField"
     [ngClass]="{
       'cell-value-manually-changed': isCellManuallyChanged(cell),
-      'read-only-cell': extensionMethods.takeoffQuantityCellLookupData(cell)?.isReadOnly
+      'read-only-cell': cell.data[cell.column.name]?.isReadOnly || cell.data[cell.column.name]?.hasAnnotation,
     }"
   >
-    <ng-container *ngIf="extensionMethods.takeoffQuantityCellLookupData(cell)?.isReadOnly; else unlinkedQuantity">
+    <ng-container *ngIf="cell.data[cell.column.name]?.isReadOnly || cell.data[cell.column.name]?.hasAnnotation; else unlinkedQuantity">
       <div disabled="true" class="row">
         <div
           #takeoffQuantityAnnotationIcon
@@ -17,7 +17,7 @@
           class="col-auto link-icon-container"
           placement="top"
           container="body"
-          *ngIf="showAnnotation(cell)"
+          *ngIf="cell.data[cell.column.name]?.hasAnnotation"
         >
           <dx-tooltip
             id="takeoffQuantityAnnotationIconTooltip"
@@ -34,14 +34,14 @@
           <svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
         </div>
         <div class="col text-truncate">
-          {{ cell.data[cell.column.name]?.value }}
+          {{ cell.data[cell.column.name]?.value | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
         </div>
       </div>
     </ng-container>
 
     <ng-template #unlinkedQuantity>
       <dx-number-box
-        [value]="cell.data[cell.column.name]?.value"
+        [value]="cell.data[cell.column.name]?.value | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
         id="unlinkedCellText"
         (onValueChanged)="onDataChange($event, cell)"
       >
