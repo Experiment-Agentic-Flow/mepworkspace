@@ -325,7 +325,7 @@ describe('Import Item Reduced', () => {
       const result = importItemsReducer(
         {
           ...state,
-          selectedFile
+          selectedFile,
         },
         ImportItemsActions.importHubConnectionLost()
       );
@@ -335,12 +335,12 @@ describe('Import Item Reduced', () => {
 
     it('should NOT mark the selected file as having an error when processing', () => {
       const selectedFile = createSelectedFile({
-        importStatus: ImportItemsStatus.collectionExtracted
+        importStatus: ImportItemsStatus.collectionExtracted,
       });
       const result = importItemsReducer(
         {
           ...state,
-          selectedFile
+          selectedFile,
         },
         ImportItemsActions.importHubConnectionLost()
       );
@@ -355,7 +355,7 @@ describe('Import Item Reduced', () => {
       const result = importItemsReducer(
         {
           ...state,
-          selectedFile
+          selectedFile,
         },
         ImportItemsActions.fileUploadFailed()
       );
@@ -370,7 +370,7 @@ describe('Import Item Reduced', () => {
       const result = importItemsReducer(
         {
           ...state,
-          selectedFile
+          selectedFile,
         },
         ImportItemsActions.fileExtractionFailed()
       );
@@ -383,7 +383,7 @@ describe('Import Item Reduced', () => {
       const result = importItemsReducer(
         {
           ...state,
-          selectedFile
+          selectedFile,
         },
         ImportItemsActions.fileExtractionFailed()
       );
@@ -409,6 +409,96 @@ describe('Import Item Reduced', () => {
 
       expect(result.selectedFile.progressValue).toEqual(100);
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.awaitingConfirmation);
+    });
+  });
+
+  describe('confirmImport', () => {
+    it('should update the status to finalizing migration', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 50,
+            importStatus: undefined,
+          } as any,
+        },
+        ImportItemsActions.confirmImport()
+      );
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.finalizingMigration);
+    });
+  });
+
+  describe('finalizingMigration', () => {
+    it('should update the status to finalizing migration', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 50,
+            importStatus: undefined,
+          } as any,
+        },
+        ImportItemsActions.finalizingMigration()
+      );
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.finalizingMigration);
+    });
+  });
+
+  describe('confirmImportFailed', () => {
+    it('should update the status to finalizing migration failed', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 50,
+            importStatus: undefined,
+          } as any,
+        },
+        ImportItemsActions.confirmImportFailed()
+      );
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.finalizingMigrationFailed);
+    });
+  });
+
+  describe('finalizingMigrationFailed', () => {
+    it('should update the status to finalizing migration failed', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 50,
+            importStatus: undefined,
+          } as any,
+        },
+        ImportItemsActions.finalizingMigrationFailed()
+      );
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.finalizingMigrationFailed);
+    });
+  });
+
+  describe('migrationFinalized', () => {
+    it('should update the status to migration finalized', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 50,
+            importStatus: undefined,
+          } as any,
+        },
+        ImportItemsActions.migrationFinalized()
+      );
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.migrationFinalized);
     });
   });
 });

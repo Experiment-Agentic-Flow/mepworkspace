@@ -2,7 +2,7 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, ReplaySubject, of, throwError } from 'rxjs';
+import { EMPTY, ReplaySubject, Subject, of, throwError } from 'rxjs';
 import * as ImportItemsActions from './import-items.actions';
 import { signalrConnected, signalrError, signalrReconnecting } from 'ngrx-signalr-core';
 import { ImportItemsService } from '../service/import-items.service';
@@ -122,6 +122,18 @@ describe('ImportItemsEffects', () => {
         importStatus: ImportItemsStatus.awaitingConfirmation,
         action: ImportItemsActions.awaitingConfirmation(),
       },
+      {
+        importStatus: ImportItemsStatus.finalizingMigration,
+        action: ImportItemsActions.finalizingMigration(),
+      },
+      {
+        importStatus: ImportItemsStatus.migrationFinalized,
+        action: ImportItemsActions.migrationFinalized(),
+      },
+      {
+        importStatus: ImportItemsStatus.finalizingMigrationFailed,
+        action: ImportItemsActions.finalizingMigrationFailed(),
+      }
     ].forEach((input) => {
       it(`should start hub, handle status updated event for ${input.importStatus}`, () => {
         const hub = {
@@ -442,4 +454,45 @@ describe('ImportItemsEffects', () => {
       expect(emits[1]).toEqual(ImportItemsActions.clearSelectedFile());
     });
   });
+
+  describe('confirmImport$', () => {
+    it('confirmImport should confirm import and receive success response', () => {
+      const subject = TestBed.inject(ImportItemsEffects);
+      const store = TestBed.inject(MockStore);
+      const importItemsService = TestBed.inject(ImportItemsService);
+      jest.spyOn(importItemsService, 'confirmImport').mockReturnValue(of({}));
+
+      const selectedFile = createSelectedFile();
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+      const emits = [];
+      subject.confirmImport$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(ImportItemsActions.confirmImport());
+
+      // Assert
+      expect(emits[0]).toEqual(ImportItemsActions.confirmImportSuccess());
+    });
+
+    it('confirmImport should fail request when request exceeds timelimit', fakeAsync(() => {
+      const subject = TestBed.inject(ImportItemsEffects);
+      const store = TestBed.inject(MockStore);
+      const importItemsService = TestBed.inject(ImportItemsService);
+      const confirmImportReturn = new Subject();
+      jest.spyOn(importItemsService, 'confirmImport').mockReturnValue(confirmImportReturn.asObservable());
+
+      const selectedFile = createSelectedFile();
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+      const emits = [];
+      subject.confirmImport$.subscribe((result) => emits.push(result));
+
+      // Act
+      actions$.next(ImportItemsActions.confirmImport());
+      tick(70000);
+      confirmImportReturn.next({});
+
+      // Assert
+      expect(emits[0]).toEqual(ImportItemsActions.confirmImportFailed());
+    }));
+  })
 });
