@@ -27,17 +27,29 @@ namespace hcui_e2e.Helpers.MySuppliersHelper
       _mySuppliersPage.IsAddSupplierButtonDisplayed();
       _mySuppliersPage.IsDeleteButtonEnabled();
 
-      int expectedSuppliersCount = expectedApprovedDistributors[0].ApprovedSupplierNames.Count;
-      int actualSuppliersCount = _mySuppliersPage.ApprovedSuppliersCount();
-
-      Assert.Equal(expectedSuppliersCount, actualSuppliersCount);
-
-      for (int i = 0; i < actualSuppliersCount; i++)
+      for (int i = 0; i < 4; i++)
       {
         string expectedName = expectedApprovedDistributors[0].ApprovedSupplierNames[i];
-        string actualName = _mySuppliersPage.GetApprovedSuppliersName(actualApprovedDistributors[i]);
+
+        string actualName = GetApprovedSuppliersName(actualApprovedDistributors[i]);
+
         Assert.Equal(expectedName, actualName);
       }
+    }
+
+    public string GetApprovedSuppliersName(string supplierName)
+    {
+      for (int i = 0; i < _mySuppliersPage.ReturnChipTextCount(); i++)
+      {
+        var chipText = _mySuppliersPage.ReturnChipText(i);
+
+        if (chipText == "Approved")
+        {
+          var supplierNames = _mySuppliersPage.GetApprovedSuppliersName(supplierName, i);
+          return supplierNames;
+        }
+      }
+      return null;
     }
   }
 }

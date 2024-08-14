@@ -4,6 +4,7 @@ import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { Router } from "@angular/router";
 
 @Component({
   selector: 'mep-purchase-lists',
@@ -18,7 +19,8 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   purchaseLists: PurchaseList[] = [];
   selectedProject: ProcurementProject;
 
-  constructor(private projectsFacade: SxmobileProjectsFacade) {}
+  constructor(private projectsFacade: SxmobileProjectsFacade,
+              private router: Router) {}
 
   ngOnInit() {
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
@@ -86,6 +88,11 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
 
   onItemSelected($event: any) {
     this.projectsFacade.projectBreadcrumbsChanged($event);
+  }
+
+  handlePurchaseItemClick(purchaseList: PurchaseList) {
+    this.projectsFacade.setSelectedPurchaseList(purchaseList);
+    this.router.navigate([`projects/${this.selectedProject.id}/purchaselist/${purchaseList.id}`]);
   }
 
   ngOnDestroy(): void {

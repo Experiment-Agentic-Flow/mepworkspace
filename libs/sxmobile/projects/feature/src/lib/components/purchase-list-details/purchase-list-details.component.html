@@ -1,0 +1,97 @@
+<div class="purchase-list-details-header-container">
+  <div class="breadcrumbs-container">
+    <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
+                    maxItemsShown="2"></mep-breadcrumb>
+  </div>
+  <div class="purchase-list-details-header">
+    <h5 class="purchase-list-name">{{ selectedPurchaseList?.name }}</h5>
+    <div class="header-buttons">
+      <div class="sort-btn-wrapper">
+        <mep-sort-button (isAscending)="sortDirectionChanged($event)"></mep-sort-button>
+      </div>
+      <div class="toggle-btn-wrapper" *ngIf="toggleVisible">
+        <mep-toggle-button
+          [toggleConfigs]="toggleConfigs"
+          (toggleChange)="handleToggleChange($event)"
+        ></mep-toggle-button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="purchase-list-details-body-container">
+  <div class="results-text">5 results matched criteria</div>
+  <mep-card
+    [id]="'id'"
+    [showBorders]="false"
+    [navOnClick]="true"
+    class="custom-card purchase-list-item"
+    [isHeaderHidden]="true"
+    *ngFor="let item of purchaseListItems; let i = index"
+    [ngClass]="{'purchase-list-item-card-view':cardView, 'purchase-list-item-list-view':!cardView}"
+  >
+    <ng-template #bodyTemplate>
+      <div class="custom-card-body">
+        <div class="card-image-wrapper">
+          <img [src]="'/assets/images/placeholders/'+ item.img + '.png'" class="card-image">
+        </div>
+        <div class="card-text-wrapper">
+          <div class="card-title">{{ item.title }}</div>
+          <div class="card-manufacturer">{{ item.manufacturer }}</div>
+          <div class="card-catalog-code">{{ item.catalogCode }}</div>
+        </div>
+        <div class="quick-list-btn-wrapper" *ngIf="!cardView">
+          <dx-button
+            id="quickList"
+            stylingMode="outlined"
+            class="mobile-btn-outlined quick-list-btn"
+            type="default"
+            *ngIf="!item.addedToQuickList"
+            (click)="addToQuickList(item, i)"
+          >
+            <img src="/assets/images/quick-list-white.svg" class="chevron-icon" />
+          </dx-button>
+          <ng-container *ngIf="item.addedToQuickList">
+            <mep-counter-button [(counter)]="item.amount"></mep-counter-button>
+            <dx-button
+              id="binBtn"
+              stylingMode="outlined"
+              class="mobile-btn-outlined quick-list-btn"
+              type="default"
+              (click)="removeFromQuickList(item, i)"
+            >
+              <img src="/assets/images/bin-white.svg" class="chevron-icon" />
+            </dx-button>
+          </ng-container>
+        </div>
+      </div>
+    </ng-template>
+    <ng-template #footerTemplate *ngIf="cardView">
+      <div class="custom-card-footer">
+        <div class="quick-list-btn-wrapper">
+          <dx-button
+            id="quickList"
+            stylingMode="outlined"
+            class="mobile-btn-outlined quick-list-btn"
+            type="default"
+            *ngIf="!item.addedToQuickList"
+            (click)="addToQuickList(item, i)"
+          >
+            <img src="/assets/images/quick-list-white.svg" class="chevron-icon" />
+          </dx-button>
+          <ng-container *ngIf="item.addedToQuickList">
+            <mep-counter-button [(counter)]="item.amount"></mep-counter-button>
+            <dx-button
+              id="binBtn"
+              stylingMode="outlined"
+              class="mobile-btn-outlined quick-list-btn"
+              type="default"
+              (click)="removeFromQuickList(item, i)"
+            >
+              <img src="/assets/images/bin-white.svg" class="chevron-icon" />
+            </dx-button>
+          </ng-container>
+        </div>
+      </div>
+    </ng-template>
+  </mep-card>
+</div>

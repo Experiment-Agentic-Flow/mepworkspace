@@ -10,7 +10,7 @@
 <div class="purchase-list-container">
   <ng-container *ngIf="purchaseLists?.length && !showSpinner">
     <h4 class="list-title">Purchase lists</h4>
-    <mep-purchase-list-item *ngFor="let list of purchaseLists" [item]="list"></mep-purchase-list-item>
+    <mep-purchase-list-item *ngFor="let list of purchaseLists" [item]="list" (click)="handlePurchaseItemClick(list)"></mep-purchase-list-item>
   </ng-container>
   <ng-container *ngIf="presetLists?.length && !showSpinner">
     <h4 class="list-title">Trimble Preset Lists</h4>

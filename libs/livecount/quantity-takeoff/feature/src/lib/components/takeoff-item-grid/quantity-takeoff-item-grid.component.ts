@@ -318,7 +318,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.gridConfig.loadItemTypeCellLookupData,
-      takeoffQuantityCellLookupData: this.gridConfig.takeoffQuantityCellLookupData,
       customCellDisplayValue: this.gridConfig.getCustomCellDisplayValue,
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);

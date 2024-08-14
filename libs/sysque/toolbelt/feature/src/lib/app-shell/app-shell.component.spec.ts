@@ -4,7 +4,8 @@
 
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, ViewContainerRef } from '@angular/core';
+import { DxAccordionComponent, DxTemplateDirective } from 'devextreme-angular';
+import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, ViewContainerRef } from '@angular/core';
 import { AppShellComponent } from './app-shell.component';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
@@ -40,6 +41,7 @@ describe('AppShellComponent', () => {
   let component: AppShellComponent;
   let fixture: ComponentFixture<AppShellComponent>;
   let facade: IToolbeltFacade;
+  let cd: { detectChanges: jest.Mock };
   let copyPasteService = new SysQueCopyPasteService();
   facade = {} as IToolbeltFacade;
   facade.sendPopupRoutingAction = jest.fn();
@@ -65,6 +67,7 @@ describe('AppShellComponent', () => {
     checkInvalidShortcuts: jest.fn().mockReturnValue(ElectricalSettingsReturnCodes.Success),
     sendPopupRoutingAction: jest.fn(),
     updateLocalStorage: jest.fn(),
+    getExistingFittings: jest.fn()
   };
 
   const item1: Item = {
@@ -114,7 +117,7 @@ describe('AppShellComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   let mockWorksharingService = <WorksharingService>(<unknown>{
@@ -247,6 +250,8 @@ describe('AppShellComponent', () => {
   });
 
   beforeEach(async () => {
+    cd = { detectChanges: jest.fn() };
+
     await TestBed.configureTestingModule({
       declarations: [AppShellComponent],
       imports: [
@@ -268,6 +273,7 @@ describe('AppShellComponent', () => {
         { provide: WorksharingService, useValue: mockWorksharingService },
         { provide: ProcessingService, useValue: mockProcessingService },
         { provide: DockableMessagesService, useValue: mockDockableMessagesService },
+        { provide: ChangeDetectorRef, useValue: cd }
       ],
     }).compileComponents();
   });
@@ -613,6 +619,28 @@ describe('AppShellComponent', () => {
     expect(component.isProcessingConduitRunsBendAngleError).toBe(false);
     expect(component.popupDialogTitle).toBe('');
     expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should call okClickPopupMessage and remove item from localStorage when isTetherConfiguration is false', () => {
+    component.isTetherConfiguration = false;
+    const removeItemSpy = jest.spyOn(Storage.prototype, 'removeItem');
+
+    component.onOkClickTetherConfiguration();
+
+    expect(removeItemSpy).toHaveBeenCalledWith(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE);
+    expect(component.isTetherConfiguration).toBe(false);
+  });
+
+  it('should only remove item from localStorage and call detectChanges when isTetherConfiguration is true', () => {
+    component.isTetherConfiguration = true;
+    const removeItemSpy = jest.spyOn(Storage.prototype, 'removeItem');
+    const okClickPopupMessageSpy = jest.spyOn(component, 'okClickPopupMessage');
+
+    component.onOkClickTetherConfiguration();
+
+    expect(okClickPopupMessageSpy).not.toHaveBeenCalled();
+    expect(removeItemSpy).toHaveBeenCalledWith(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE);
+    expect(component.isTetherConfiguration).toBe(false);
   });
 
   it('should update maxAngle, bendAngle and isProcessingConduitRunsAngleError with correct values when processingConduitRunsAngleError$ emits number greater than 0', () => {
@@ -1812,6 +1840,78 @@ describe('AppShellComponent', () => {
     expect(component.replaceAll).toBeFalsy();
   });
 
+  it('should handle storage event', () => {
+    const result: Item[] = [{
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceTypeColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offsetType: '',
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+      centerRadius: '',
+      height: ''
+    }];
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SYSQUE_CONNECT_RESULT,
+      newValue: JSON.stringify('5'),
+    });
+  
+    component.msgPopupVisible = true;
+    component.dialogTitle = 'Test Title';
+    component.dialogBody = 'Test Body';
+  
+    
+    jest.spyOn(component.facade, 'updateStorage');
+    jest.spyOn(component.facade, 'getStorage').mockReturnValue('Test Storage Value');
+    jest.spyOn(component.facade,'getExistingFittings').mockReturnValue(result);
+  
+    component.handleStorageEvent(event);
+  
+    expect(component.msgPopupVisible).toBe(false);
+    expect(component.dialogTitle).toBe('Test Title');
+    expect(component.dialogBody).toBe('Test Body');
+    expect(component.facade.updateStorage).toHaveBeenCalled();
+    expect(component.facade.getStorage).toHaveBeenCalled();
+  });
+
   it('should hide the message popup and clear the dialog properties on okClickPopupMessage(Duplicate)', () => {
     // Act
     const mockWorksharingService = TestBed.inject(WorksharingService);
@@ -1965,4 +2065,70 @@ describe('AppShellComponent', () => {
     expect(component.popupDialogTitle).toBe('');
     expect(component.popupDialogBody).toBe('');
   });
+
+  it('should handle storage event', () => {
+    // Arrange
+    const result: Item[] = [{
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceTypeColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offsetType: '',
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+      centerRadius: '',
+      height: ''
+    }];
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SYSQUE_CONNECT_RESULT,
+      newValue: JSON.stringify('7'),
+    });
+    jest.spyOn(component.facade, 'getStorage').mockReturnValue('testTitle');
+    jest.spyOn(component.facade, 'updateStorage');
+    jest.spyOn(appShellFacade, 'updateLocalStorage');
+    
+    // Act
+    component.handleStorageEvent(event);
+    
+    // Assert
+    expect(component.facade.updateStorage).toHaveBeenCalled();
+  });
 });
+

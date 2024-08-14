@@ -370,7 +370,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     // Arrange
     const button: SysqueSwitchButtonVM = {
       title: 'Project Data',
-      enabled: false,
+      enabled: true,
       labelForEnabled: 'Enabled',
       labelForDisabled: 'Disabled',
       hasOptionButton: true,
