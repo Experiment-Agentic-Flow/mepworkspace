@@ -26,7 +26,7 @@ describe('DrawingCompare Selectors', () => {
 
   describe('getNewVersionOverlayToggle()', () => {
     it('should return the current newVersionOverlayToggle state', () => {
-      state.drawingCompare.toggleNewVersionOverlay = false;
+      state.drawingCompare.newVersionOverlayToggle = false;
       const result = DrawingCompareSelectors.getNewVersionOverlayToggle(state);
       expect(result).toEqual(false);
 

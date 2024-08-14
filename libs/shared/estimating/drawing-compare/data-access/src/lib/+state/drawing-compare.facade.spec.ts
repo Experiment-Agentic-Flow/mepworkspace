@@ -34,7 +34,6 @@ describe('DrawingCompareFacade', () => {
   describe('toggleNewVersionOverlay', () => {
     it('should dispatch a toggle new version overlay action', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(DrawingCompareSelectors.getNewVersionOverlayToggle, true);
       const subject = TestBed.inject(DrawingCompareFacade);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 

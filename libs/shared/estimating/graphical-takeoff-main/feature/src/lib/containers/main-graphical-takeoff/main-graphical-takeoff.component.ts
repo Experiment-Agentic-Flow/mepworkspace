@@ -157,7 +157,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   newVersionToast: boolean;
   newVersionConfig = {
-    id: 'drawingnewVersion',
+    id: 'drawingNewVersion',
     type: 'snack-feature',
     okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.drawingNewVersion.compareButton'),
     icon: 'stars',
