@@ -80,7 +80,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   const item2: Item = {
@@ -130,7 +130,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
   const destState: SysqueElectricalState = {
     selectedSystem: 'System1',

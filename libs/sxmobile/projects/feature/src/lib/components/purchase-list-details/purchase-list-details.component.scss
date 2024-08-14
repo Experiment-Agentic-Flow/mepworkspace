@@ -1,0 +1,176 @@
+@import 'trimbleThemes/theme.scss';
+
+.breadcrumbs-container {
+  padding: 24px 24px 0;
+  background-color: $col_neutral_white;
+}
+
+.purchase-list-details-header-container {
+  background-color: $col_neutral_white;
+  position: relative;
+  width: 100%;
+  height: 228px;
+  display: block;
+
+  .purchase-list-details-header {
+    padding: 24px;
+    display: flex;
+    justify-content: space-between;
+    flex-direction: row;
+
+    .purchase-list-name {
+      font-size: 24px;
+    }
+
+    .header-buttons {
+      display: flex;
+    }
+
+    .toggle-btn-wrapper {
+      margin-left: 8px;
+      width: 96px;
+    }
+  }
+}
+
+.purchase-list-details-body-container {
+  padding: 0 19px 16px 19px;
+
+  @media screen and (max-width: 767px) {
+    padding: 0 24px 16px 24px;
+  }
+
+  .purchase-list-item {
+    &-card-view {
+
+      width: 235px;
+      height: auto;
+      display: inline-block;
+      margin: 4px;
+
+      ::ng-deep .mep-card {
+        height: auto !important;
+      }
+
+      @media screen and (max-width: 534px) {
+        width: 100%;
+        margin: 4px 0;
+      }
+
+      .custom-card-body {
+        padding: 8px;
+
+        .card-image {
+          width: 219px;
+          height: 186px;
+
+          @media screen and (max-width: 534px) {
+            width: 100%;
+            object-fit: contain;
+            height: auto;
+          }
+        }
+
+        .card-title {
+          font-size: $font-size-16;
+          font-style: normal;
+          font-weight: 600;
+          line-height: 24px;
+          letter-spacing: 0.15px;
+          margin-bottom: 4px;
+        }
+
+        .card-manufacturer, .card-catalog-code {
+          color: $col_neutral_gray_6;
+          font-size: $font-size-12;
+          font-style: normal;
+          font-weight: 700;
+          line-height: 18px;
+          letter-spacing: 0.15px;
+        }
+      }
+
+      .custom-card-footer {
+        padding: 10px 16px;
+        height: 70px;
+      }
+    }
+
+    &-list-view {
+      padding: 4px 0;
+      display: flex;
+
+      .custom-card-body {
+        height: 108px;
+        padding: 8px;
+        display: flex;
+        flex-direction: row;
+
+        .card-image-wrapper {
+          align-items: center;
+          display: flex;
+          height: 92px;
+          width: 64px;
+          margin-right: 16px;
+
+          .card-image {
+            width: 100%;
+          }
+        }
+
+        .card-text-wrapper {
+          padding: 8px;
+
+          .card-title {
+            font-size: $font-size-16;
+            font-style: normal;
+            font-weight: 600;
+            line-height: 24px;
+            letter-spacing: 0.15px;
+            margin-bottom: 4px;
+          }
+
+          .card-manufacturer, .card-catalogCode {
+            font-size: $font-size-14;
+            font-weight: 700;
+            line-height: 24px;
+            letter-spacing: 0.15px;
+            color: $col_neutral_gray_6;
+          }
+        }
+
+        .quick-list-btn-wrapper {
+          align-self: center;
+          margin-left: auto;
+          margin-right: 8px;
+        }
+      }
+    }
+
+    .quick-list-btn-wrapper {
+      float: right;
+
+      .quick-list-btn {
+        height: 48px;
+        width: 48px;
+        background-color: $col_trimble_blue;
+      }
+
+      mep-counter-button {
+        margin-right: 8px;
+      }
+    }
+  }
+
+  .results-text {
+    padding: 16px 0 12px 0;
+    font-size: $font-size-14;
+    font-weight: 400;
+    line-height: 20px;
+    letter-spacing: 0.25px;
+
+    @media screen and (max-width: 767px) {
+      padding: 16px 0 12px 0;
+    }
+  }
+}

@@ -12,6 +12,7 @@ export interface SxmobileProjectsState {
   presetLists: Paginated<PresetList>;
   purchaseLists: Paginated<PurchaseList>;
   selectedProject: ProcurementProject;
+  selectedPurchaseList: PurchaseList;
 }
 
 export interface ProjectsPartialState {
@@ -45,6 +46,7 @@ export const initialState: SxmobileProjectsState = {
     pageSize: null,
   },
   selectedProject: null,
+  selectedPurchaseList: null,
 };
 
 export const projectsReducer = createReducer(
@@ -104,5 +106,9 @@ export const projectsReducer = createReducer(
   on(projectsActions.setSelectedProject, (state, { project }) => ({
     ...state,
     selectedProject: project,
+  })),
+  on(projectsActions.setSelectedPurchaseList, (state, { purchaseList }) => ({
+    ...state,
+    selectedPurchaseList: purchaseList,
   }))
 );

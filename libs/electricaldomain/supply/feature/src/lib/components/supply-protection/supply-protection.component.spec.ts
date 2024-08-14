@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { provideMockStore } from '@ngrx/store/testing';
 import { CircuitProtectionDeviceType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigationService';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { SupplyProtectionComponent } from './supply-protection.component';
 
@@ -15,7 +15,9 @@ describe('SupplyProtectionComponent', () => {
   beforeEach(async () => {
     protectivedeviceFacadeStub = {
       handleNavigationAction: jest.fn(),
-      addDevice: jest.fn()
+      applyCombinationChanges: jest.fn(),
+      addDevice: jest.fn(),
+      removeDevice: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -65,12 +67,35 @@ describe('SupplyProtectionComponent', () => {
     const projectId = 'projectId';
     const supplyId = 'supplyId';
     const locationId = 'locationId';
+    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
 
     component.projectId = projectId;
     component.supplyId = supplyId;
     component.locationId = locationId;
 
-    component.onAddDevice(CircuitProtectionDeviceType.AddOnRcd);
-    expect(addDevice).toHaveBeenCalledWith(projectId, supplyId, locationId, CircuitProtectionDeviceType.AddOnRcd);
+    component.onAddDevice(deviceType);
+    expect(addDevice).toHaveBeenCalledWith(projectId, supplyId, locationId, deviceType);
+  });
+
+  it('should removeDevice', () => {
+    const removeDevice = jest.spyOn(protectivedeviceFacadeStub, 'removeDevice');
+    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+
+    component.onRemoveDevice(deviceType);
+    expect(removeDevice).toHaveBeenCalledWith(deviceType);
+  });
+
+  it('should saveSupplyProtection', () => {
+    const saveSupplyProtection = jest.spyOn(protectivedeviceFacadeStub, 'applyCombinationChanges');
+    const projectId = 'projectId';
+    const supplyId = 'supplyId';
+    const locationId = 'locationId';
+
+    component.projectId = projectId;
+    component.supplyId = supplyId;
+    component.locationId = locationId;
+
+    component.saveSupplyProtection();
+    expect(saveSupplyProtection).toHaveBeenCalledWith(projectId, supplyId, locationId);
   });
 });
