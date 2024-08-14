@@ -1,7 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { TrimbleContentExplorerHelperService } from './trimble-content-explorer-helper.service';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { ExtendedDiscoveryItem, TrimbleContentListItem, TrimbleContentProps } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
+import {
+  ExtendedDiscoveryItem,
+  TrimbleContentListItem,
+  TrimbleContentProps,
+} from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 describe('Service: RegionsIndustriesHelper', () => {
   let service: TrimbleContentExplorerHelperService;
@@ -10,7 +15,7 @@ describe('Service: RegionsIndustriesHelper', () => {
     id: '548730',
     itemDescription: 'testItem',
     laborHours: 30,
-    unitPrice: 50
+    unitPrice: 50,
   } as DiscoveryItem;
 
   beforeEach(() => {
@@ -39,17 +44,12 @@ describe('Service: RegionsIndustriesHelper', () => {
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: false,
         discountMultiplierManuallyChanged: false,
+        priceOrigin: null,
       } as ExtendedDiscoveryItem;
-
-      const trimbleContentListItem: TrimbleContentListItem = {
-        id: '87269',
-        listId: '5423972',
-        itemProps: {}
-      } as TrimbleContentListItem
 
       const result = service.calculateCustomProperties(discoveryItem, undefined);
 
-      expect(result).toEqual(extendedDiscoveryItem)
+      expect(result).toEqual(extendedDiscoveryItem);
     });
 
     it('should return Extended discovery item with default values if no extended data exists', () => {
@@ -65,17 +65,12 @@ describe('Service: RegionsIndustriesHelper', () => {
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: false,
         discountMultiplierManuallyChanged: false,
+        priceOrigin: null,
       } as ExtendedDiscoveryItem;
-
-      const trimbleContentListItem: TrimbleContentListItem = {
-        id: '87269',
-        listId: '5423972',
-        itemProps: {}
-      } as TrimbleContentListItem
 
       const result = service.calculateCustomProperties(discoveryItem, undefined);
 
-      expect(result).toEqual(extendedDiscoveryItem)
+      expect(result).toEqual(extendedDiscoveryItem);
     });
 
     it('should return Extended discovery item with updated labour values if extended labour data exists', () => {
@@ -83,8 +78,8 @@ describe('Service: RegionsIndustriesHelper', () => {
         id: '87269',
         listId: '5423972',
         itemProps: {
-          customLabor: 90
-        } as TrimbleContentProps
+          customLabor: 90,
+        } as TrimbleContentProps,
       } as TrimbleContentListItem;
 
       const extendedDiscoveryItem: ExtendedDiscoveryItem = {
@@ -99,11 +94,12 @@ describe('Service: RegionsIndustriesHelper', () => {
         customLaborManuallyChanged: true,
         netPriceManuallyChanged: false,
         discountMultiplierManuallyChanged: false,
+        priceOrigin: null,
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
 
-      expect(result).toEqual(extendedDiscoveryItem)
+      expect(result).toEqual(extendedDiscoveryItem);
     });
 
     it('should return extendedDiscoveryItem with updated netPrice values and calculate discountMultiplier if extended netPrice data exists', () => {
@@ -111,8 +107,8 @@ describe('Service: RegionsIndustriesHelper', () => {
         id: '87269',
         listId: '5423972',
         itemProps: {
-          netPrice: 90
-        } as TrimbleContentProps
+          netPrice: 90,
+        } as TrimbleContentProps,
       } as TrimbleContentListItem;
 
       const extendedDiscoveryItem: ExtendedDiscoveryItem = {
@@ -127,11 +123,12 @@ describe('Service: RegionsIndustriesHelper', () => {
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: true,
         discountMultiplierManuallyChanged: false,
+        priceOrigin: PriceOrigin.CompanyDefined,
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
 
-      expect(result).toEqual(extendedDiscoveryItem)
+      expect(result).toEqual(extendedDiscoveryItem);
     });
 
     it('should return extendedDiscoveryItem with updated discountMultiplier values and calculate netPrice if extended discountMultiplier data exists', () => {
@@ -139,8 +136,8 @@ describe('Service: RegionsIndustriesHelper', () => {
         id: '87269',
         listId: '5423972',
         itemProps: {
-          discountMultiplier: 20
-        } as TrimbleContentProps
+          discountMultiplier: 20,
+        } as TrimbleContentProps,
       } as TrimbleContentListItem;
 
       const extendedDiscoveryItem: ExtendedDiscoveryItem = {
@@ -155,11 +152,12 @@ describe('Service: RegionsIndustriesHelper', () => {
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: false,
         discountMultiplierManuallyChanged: true,
+        priceOrigin: PriceOrigin.CompanyDefined,
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
 
-      expect(result).toEqual(extendedDiscoveryItem)
+      expect(result).toEqual(extendedDiscoveryItem);
     });
   });
 });
