@@ -22,7 +22,7 @@
               <span class="item-description-value">{{ item.updatedAt | date: 'MM/dd/yyyy' }}</span>
               <span class="item-description-divider">|</span>
             </div>
-            <div class="item-description flex-row align-items-center font-weight-bold d-flex" *ngIf="item.ownerName">
+            <div class="item-description flex-row font-weight-bold d-flex" *ngIf="item.ownerName">
               <span class="item-description-label">Owner:</span>
               <span class="item-description-value">{{ item.ownerName }}</span>
             </div>
