@@ -11,7 +11,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { SymbolCellTemplateComponent } from './templates/symbol-cell-template/symbol-cell-template.component';
 import { SymbolPointToggleCellTemplateComponent } from './templates/symbol-point-toggle-cell-template/symbol-point-toggle-cell-template.component';
 
-type SymbolPointData = {
+export type SymbolPointData = {
   id: string;
   name: string;
   enabled: boolean;
