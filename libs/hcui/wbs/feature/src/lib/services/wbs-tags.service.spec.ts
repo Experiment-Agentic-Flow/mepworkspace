@@ -1,27 +1,28 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { BehaviorSubject, EMPTY, mapTo, of, throwError, timer } from 'rxjs';
+import { BehaviorSubject, EMPTY, mapTo, of, Subject, throwError, timer } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { WbsTagsService } from './wbs-tags.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { TestScheduler } from 'rxjs/testing';
+import { MockService } from 'ng-mocks';
 
 describe('WbsTagsService', () => {
-  const wbsFacadeStub: WbsFacade = <any>{
-    wbsNodes$: of([]),
-    defaultNodeCopies$: of([]),
-    deletedWbsNodes$: of([]),
-    selectedCategory$: EMPTY,
-    tagCreatedSuccess$: of(false),
-    tagCreatedFailure$: of(false),
-    tagDeletedSuccess$: of(false),
-    tagDeletedFailure$: of(false),
-    bulkUpdateNodes() {},
-  };
-
   beforeEach(() => {
+    const wbsFacadeStub = MockService(WbsFacade, {
+      wbsNodes$: new Subject<WbsNode[]>(),
+      defaultNodeCopies$: EMPTY,
+      deletedWbsNodes$: EMPTY,
+      selectedCategory$: EMPTY,
+      tagCreatedSuccess$: EMPTY,
+      tagCreatedFailure$: EMPTY,
+      tagDeletedSuccess$: EMPTY,
+      tagDeletedFailure$: EMPTY,
+      bulkUpdateNodes: jest.fn(),
+    });
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [WbsTagsService, { provide: WbsFacade, useFactory: () => wbsFacadeStub }],
@@ -297,14 +298,14 @@ describe('WbsTagsService', () => {
       const wbsFacade = TestBed.inject(WbsFacade);
       const bulkUpdateNodespy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
       wbsFacade.wbsNodes$ = of([
-        <any>{
+        <WbsNode>{
           id: '1',
           nodeName: 'rewbs1',
           treeId: 'tr1',
           forestId: 'forestId3',
           deleted: false,
         },
-        <any>{
+        <WbsNode>{
           id: '123',
           nodeName: 'node1',
           treeId: 'tr1',

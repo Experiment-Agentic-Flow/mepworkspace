@@ -192,7 +192,7 @@ describe('CompanyTagsComponent', () => {
         },
       ];
       const companyTagsGridConfig: CompanyTagsGridConfig = TestBed.inject(CompanyTagsGridConfig);
-      companyTagsGridConfig.getGridOptions = jest.fn()(<any>{
+      companyTagsGridConfig.getGridOptions = jest.fn().mockReturnValue(<MEPGridOptions>{
         columns: columns,
         editing: {
           mode: 'cell',
@@ -201,7 +201,7 @@ describe('CompanyTagsComponent', () => {
           visible: true,
           items: [],
         },
-        dataSource: <any>{},
+        dataSource: <CustomStore>{},
       });
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
@@ -218,6 +218,7 @@ describe('CompanyTagsComponent', () => {
       ];
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
+
       fixture.detectChanges();
 
       const result = (component.gridOptions.dataSource as CustomStore).load({});
