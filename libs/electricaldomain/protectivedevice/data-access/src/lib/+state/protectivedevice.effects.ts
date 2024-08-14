@@ -190,16 +190,16 @@ export class ProtectivedeviceEffects {
 
   getConnectionOptions$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ProtectivedeviceActions.getConnectionOptions),
+      ofType(ProtectivedeviceActions.getCombinationOptionsForCable),
       switchMap((action) => {
-        return this.protectivedeviceService$.getConnectionOptions(action.projectId, action.cableId).pipe(
+        return this.protectivedeviceService$.getCombinationOptionsForCable(action.projectId, action.cableId).pipe(
           map((response) => {
-            return ProtectivedeviceActions.getConnectionOptionsSuccess({ connectionOptions: response });
+            return ProtectivedeviceActions.getCombinationOptionsForCableSuccess({ deviceCombinationEntityForCable: response });
           }),
           catchError((error) => {
             console.log(error.error.errors);
             alert(error.message);
-            return of(ProtectivedeviceActions.getConnectionOptionsFailure({ error }));
+            return of(ProtectivedeviceActions.getCombinationOptionsForCableFailure({ error }));
           })
         );
       })
