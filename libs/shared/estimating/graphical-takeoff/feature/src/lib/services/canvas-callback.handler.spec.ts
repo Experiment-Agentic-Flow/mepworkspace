@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationFiltersService } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
   ActionType,
   Annotation,
@@ -13,8 +12,8 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
-  AnnotationsConstants,
   AnnotationSerializer,
+  AnnotationsConstants,
   SerializedAnnotationObject,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
@@ -24,7 +23,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CANVAS_CALLBACK_NAME, CanvasCallback } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { CanvasCallbackHandler, DataHandlerOptions } from './canvas-callback.handler';
 
@@ -33,7 +32,6 @@ describe('CanvasCallbackHandler', () => {
   let annotationsFacade: AnnotationsFacade;
   let annotationSerializer: AnnotationSerializer;
   let annotationObjectInfo: AnnotationObjectInfo;
-  let annotationFiltersService: AnnotationFiltersService;
   let stateService: StateService;
 
   beforeEach(() => {
@@ -49,9 +47,6 @@ describe('CanvasCallbackHandler', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
-    annotationFiltersService = MockService(AnnotationFiltersService);
-    spyOnAllFunctions(annotationFiltersService);
-
     stateService = MockService(StateService);
     spyOnAllFunctions(stateService);
     stateService.selectedEstimateId$ = new Subject<string>();
@@ -63,7 +58,6 @@ describe('CanvasCallbackHandler', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
-        { provide: AnnotationFiltersService, useValue: annotationFiltersService },
         { provide: StateService, useValue: stateService },
       ],
     });
@@ -435,42 +429,6 @@ describe('CanvasCallbackHandler', () => {
 
         expect(saveLinkedAnnotationGroupsCallBack).toHaveBeenCalledWith([saveObject1, saveObject2]);
         expect(annotationsFacade.saveAnnotationGroupsByAction).not.toHaveBeenCalled();
-      });
-
-      it('should append takeoffIds to actual takeoff filters', () => {
-        takeoffId = 'test-takeoffId';
-
-        const commandObject = {
-          objects: [{ takeoffId }],
-        };
-
-        const annotationGroup = {
-          id: 'groupId',
-          estimateLineItemId: takeoffId,
-          annotations: [{ id: '1', takeoffId, groupType: 'pointGroup' }],
-        } as AnnotationGroup;
-
-        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
-
-        const eventData = {
-          action: 'saveGroups',
-          data: {
-            objects: [
-              { command: commandObject, crudOperation: 'save' },
-              { command: commandObject, crudOperation: 'save' },
-            ],
-            options: { actionType: ActionType.split },
-          },
-        };
-
-        (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
-        (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([
-          { estimateLineItemId: takeoffId } as AnnotationGroup,
-        ]);
-
-        canvasCallbackHandler.handleDataCallback(eventData, dataHandlerOptions, 'activeDrawingId');
-
-        expect(annotationFiltersService.appendTakeoffIdsToFilter).toHaveBeenCalledWith([takeoffId, takeoffId]);
       });
 
       [
@@ -858,35 +816,6 @@ describe('CanvasCallbackHandler', () => {
         canvasCallbackHandler.saveAnnotationObjects(mockCanvasObjects, groupCount, options, dataHandlerOptions, 'c3');
 
         expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
-      });
-
-      it('should append takeoffId to actual takeoff filters', () => {
-        const mockObject = { groupType, groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
-        const mockCanvasObjects = [mockObject] as SerializedAnnotationObject[];
-
-        const annotationGroup = {
-          id: 'a1',
-          drawingId: 'c3',
-          estimateId: 'b2',
-          estimateLineItemId: takeoffId,
-          annotations: mockCanvasObjects,
-          multiPageId: null,
-          subJobId: undefined,
-          totalIsoLength: null,
-          order: 1,
-        } as AnnotationGroup;
-
-        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
-
-        (stateService.selectedEstimateId$ as Subject<string>).next('b2');
-        (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);
-        (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
-        const options = { runEnded: true, isNew: true };
-        const groupCount = { countedLength: 5, countedCount: 20 };
-
-        canvasCallbackHandler.saveAnnotationObjects(mockCanvasObjects, groupCount, options, dataHandlerOptions, 'c3');
-
-        expect(annotationFiltersService.appendTakeoffIdsToFilter).toHaveBeenCalledWith([takeoffId]);
       });
 
       it('should emit endRun if run ended and is new', () => {

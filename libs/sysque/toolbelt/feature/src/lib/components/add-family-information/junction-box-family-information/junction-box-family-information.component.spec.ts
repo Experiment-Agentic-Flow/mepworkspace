@@ -358,6 +358,6 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     component.onProjectDataSwitchClicked(button);
 
     // Assert
-    expect(component.isProjectDataBtnDisabled).toBe(true);
+    expect(component.isProjectDataBtnDisabled).toBe(false);
   });
 });

@@ -13,8 +13,7 @@ import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/compon
 import { DxButtonModule } from 'devextreme-angular';
 import { RouterModule, Routes } from '@angular/router';
 import { UserCustomContentFamilyInformation } from './user-custom-content-family-information.component';
-import { SysquePdfLocationComponent, SysquePdfLocationModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-pdf-location';
-import { FormsModule } from '@angular/forms';
+import { SysquePdfLocationModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-pdf-location';
 
 const routes: Routes = [
   { path: 'dialog/user-custom-content-family-information-dialog', component: UserCustomContentFamilyInformation },

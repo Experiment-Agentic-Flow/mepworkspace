@@ -446,6 +446,80 @@ export function getUserCustomContentConnectors(): connectorDescription[] {
 
 //#endregion
 
+//#region Device Equipment Details
+
+export function getDeviceEquipmentConnectors(): connectorDescription[] {
+  return [{
+    connector: 'Male Threads',
+    connectsTo: 'Female Threads',
+    notation: 100
+  },
+  {
+    connector: 'Female Threads',
+    connectsTo: 'Male Threads',
+    notation: 101
+  },
+  {
+    connector: 'Compression Male',
+    connectsTo: 'Compression Female',
+    notation: 102
+  },
+  {
+    connector: 'Compression Female',
+    connectsTo: 'Compression Male',
+    notation: 103
+  },
+  {
+    connector: 'PVC Plain',
+    connectsTo: 'PVC Socket',
+    notation: 104
+  },
+  {
+    connector: 'PVC Socket',
+    connectsTo: 'PVC Plain',
+    notation: 105
+  },
+  {
+    connector: 'Plain',
+    connectsTo: 'Bell',
+    notation: 106
+  },
+  {
+    connector: 'Bell',
+    connectsTo: 'Plain',
+    notation: 107
+  },
+  {
+    connector: 'Knockout Male',
+    connectsTo: 'Knockout Female',
+    notation: 108
+  },
+  {
+    connector: 'Knockout Female',
+    connectsTo: 'Knockout Male',
+    notation: 109
+  },
+  {
+    connector: 'Plain End',
+    connectsTo: 'Female End',
+    notation: 200
+
+  },
+  {
+    connector: 'Female End',
+    connectsTo: 'Plain End',
+    notation: 201
+  },
+  {
+    connector: 'Flanged End',
+    connectsTo: 'Flanged End',
+    notation: 202
+  }
+  ] as connectorDescription[];
+}
+
+//#endregion
+
 export function convertFeetToMm(feet: number): number {
   return feet * 304.8;
 }

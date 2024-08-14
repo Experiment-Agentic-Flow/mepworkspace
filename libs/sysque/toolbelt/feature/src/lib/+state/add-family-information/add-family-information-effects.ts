@@ -4,7 +4,7 @@
 
 import { Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, DeleteServiceType, DeleteServiceTypeSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, GetUserCustomImage, GetUserCustomImageSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveServiceType, SaveServiceTypeSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
+import { ApplyDeviceEquipmentDetails, ApplyDeviceEquipmentDetailsSuccess, ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, DeleteServiceType, DeleteServiceTypeSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, GetUserCustomImage, GetUserCustomImageSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveServiceType, SaveServiceTypeSuccess, SendClosePopupAction, SendClosePopupActionSuccess, ValidateAndGetData, ValidateAndGetDataSuccess } from "./add-family-information-actions";
 import { concatMap, map, of } from "rxjs";
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 
@@ -108,6 +108,28 @@ export class FamilyInformationEffects {
         this.familyInformationService
           .getUserCustomImage(action.systemName, action.name)
           .pipe(map((data) => data && GetUserCustomImageSuccess({ response: data })))
+      )
+    );
+  });
+
+  validateAndGetData$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(ValidateAndGetData),
+      concatMap(() => 
+        this.familyInformationService.validateAndGetData()
+        .pipe(map((data) => data && ValidateAndGetDataSuccess({ response: data })))
+      )  
+    );
+  });
+
+  applyDeviceEquipmentDetails$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(ApplyDeviceEquipmentDetails),
+      concatMap((action) => {
+        this.familyInformationService
+          .deviceEquipmentDetailsApplyData(action.item);
+        return of(ApplyDeviceEquipmentDetailsSuccess({ response: 'OK' }));
+      }
       )
     );
   });

@@ -54,6 +54,9 @@ import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
+import { is } from 'date-fns/locale';
+import { link } from 'fs';
+import test from 'node:test';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -723,7 +726,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
     });
 
-    it('should call cancel takeoff panel if it is opened ', () => {
+    it('should call cancel takeoff panel if it is opened', () => {
       takeoffPanelFacade.isTakeoffPanelOpen$ = of(true);
       const drawing = {
         id: 'id',
@@ -773,6 +776,55 @@ describe('GraphicalTakeoffComponent', () => {
       selectedDrawingSubject.next(drawing);
 
       expect(component.isBottomPanelOpen).toEqual(false);
+    });
+
+    [
+      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
+      { scaleId: 'scaleId',  isDigitalDrawing: false, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.notStarted, expectedResult: false },
+      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
+      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: true },
+      { scaleId: 'scaleId',  isDigitalDrawing: false, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: true },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: false },
+      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: true },
+      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.started, expectedResult: false },
+      { scaleId: 'scaleId',  isDigitalDrawing: false, linkingProgress: LinkedViewStep.started, expectedResult: false },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.started, expectedResult: false },
+      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.started, expectedResult: false },
+      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
+      { scaleId: 'scaleId',  isDigitalDrawing: false, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
+      { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
+      { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
+    ].forEach((testCase) => {
+      it(`should ${testCase.expectedResult ? "open and enable": "close and disable" } the bottom panel when is scale is set is ${ !!testCase.scaleId } 
+        and is digital drawing is ${testCase.isDigitalDrawing} and linkingProgress is ${testCase.linkingProgress}`, () => {
+        const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
+        stateService.selectedDrawing$ = selectedDrawingSubject;
+        linkedViewService.linkingProgress$ = new BehaviorSubject(testCase.linkingProgress);
+
+        createComponent();
+        spyOn(component,'openAndEnableBottomPanel').and.returnValue();
+        spyOn(component,'closeAndDisableBottomPanel').and.returnValue();
+
+        const drawing = {
+          id: 'id',
+          isDigitalDrawing: testCase.isDigitalDrawing,
+          name: 'name',
+          scaleId: testCase.scaleId,
+        } as Drawing;
+
+        selectedDrawingSubject.next(drawing);
+
+        if (testCase.expectedResult) {
+          expect(component.openAndEnableBottomPanel).toHaveBeenCalled();
+          expect(component.closeAndDisableBottomPanel).not.toHaveBeenCalled();
+        }
+        else{
+          expect(component.openAndEnableBottomPanel).not.toHaveBeenCalled();
+          expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
+        }
+      
+      });
     });
   });
 
@@ -1899,34 +1951,26 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('closeAndOpenBottomPanelDuringLinkedView()', () => {
-    it('should close and disable bottom panel when LinkedView is in progress', () => {
-      const linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
-      linkedViewService.linkingProgress$ = linkingProgress$;
+    [
+      { linkedViewStep: LinkedViewStep.started, expectedResults: [true, false] },
+      { linkedViewStep: LinkedViewStep.firstLinkAdded, expectedResults: [true, false] },
+      { linkedViewStep: LinkedViewStep.secondLinkAdded, expectedResults: [false, true] },
+      { linkedViewStep: LinkedViewStep.notStarted, expectedResults: [false , true] },
+    ].forEach((testCase) => {
+      it(`should ${testCase.expectedResults[0] ? "close and disable": "open and enable" } the bottom panel when the LinkedView is ${testCase.linkedViewStep}`, () => {
+        const linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
+        linkedViewService.linkingProgress$ = linkingProgress$;
 
-      createComponent();
-      linkingProgress$.next(LinkedViewStep.started);
+        createComponent();
+        linkingProgress$.next(testCase.linkedViewStep);
 
-      const results = [];
-      component.disableBottomPanel$.subscribe((result) => {
-        results.push(result);
+        const results = [];
+        component.disableBottomPanel$.subscribe((result) => {
+          results.push(result);
+        });
+        expect(results[0]).toBe(testCase.expectedResults[0]);
+        expect(component.isBottomPanelOpen).toBe(testCase.expectedResults[1]);
       });
-      expect(results[0]).toBe(true);
-      expect(component.isBottomPanelOpen).toBe(false);
-    });
-
-    it('should open and enable bottom panel when LinkedView is no longer progress', () => {
-      const linkingProgress$ = new BehaviorSubject(LinkedViewStep.started);
-      linkedViewService.linkingProgress$ = linkingProgress$;
-
-      createComponent();
-      linkingProgress$.next(LinkedViewStep.notStarted);
-
-      const results = [];
-      component.disableBottomPanel$.subscribe((result) => {
-        results.push(result);
-      });
-      expect(results[0]).toBe(false);
-      expect(component.isBottomPanelOpen).toBe(true);
     });
   });
 

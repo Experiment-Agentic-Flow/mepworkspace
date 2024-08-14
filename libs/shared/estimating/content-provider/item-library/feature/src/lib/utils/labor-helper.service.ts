@@ -14,6 +14,12 @@ export class LaborHelperService {
         return LaborCustomDataField.Labor2Hours;
       case LaborUnits.TrimbleLabor:
         return LaborCustomDataField.LaborHours;
+      case LaborUnits.NECANormal:
+        return LaborCustomDataField.NECANormal;
+      case LaborUnits.NECADifficult:
+        return LaborCustomDataField.NECADifficult;
+      case LaborUnits.NECAVeryDifficult:
+        return LaborCustomDataField.NECAVeryDifficult;
       default:
         return undefined;
     }
