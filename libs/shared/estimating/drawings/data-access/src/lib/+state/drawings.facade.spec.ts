@@ -601,12 +601,15 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.orchestrateCopyAnnotations('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+      const originalDrawing = <Drawing>{id: 'drawing1'};
+      const revisedDrawing = <Drawing>{id: 'drawing2'};
+
+      subject.orchestrateCopyAnnotations(originalDrawing, revisedDrawing, { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         orchestrateCopyAnnotationsToNewDrawing({
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
+          originalDrawing: originalDrawing,
+          revisedDrawing: revisedDrawing,
           matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         })
       );
