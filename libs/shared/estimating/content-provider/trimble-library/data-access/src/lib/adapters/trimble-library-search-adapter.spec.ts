@@ -1,6 +1,5 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import {
   PagedSearchParams,
   PagedSearchResults,
@@ -296,7 +295,7 @@ describe('TrimbleLibrarySearchAdapter', () => {
     });
 
     [null, undefined].forEach((laborHours) => {
-      it('should return laborHours from topaz item as string when labor units is TrimbleLabor and item has no customLabor(in custom properties) and topaz labor cannot be converted to number', fakeAsync(async () => {
+      it(`should return laborHours=${laborHours} when topaz labor cannot be converted to number and labor units is TrimbleLabor and item has no customLabor(in custom properties)`, fakeAsync(async () => {
         const topazItem = {
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
@@ -365,14 +364,15 @@ describe('TrimbleLibrarySearchAdapter', () => {
       LaborUnits.NECAVeryDifficult,
       LaborUnits.UKLabour,
     ].forEach((laborUnit) => {
-      it('should return item with updated laborHours from discoveryItemMapper when labor units is not TrimbleLabor', fakeAsync(async () => {
+      it('should return laborHours from topazItem received from discoveryAdapter search result when labor units is not TrimbleLabor', fakeAsync(async () => {
+        const expectedLaborHours = 100;
         const topazItem = {
           catalogNumber: 'catalog-number-1',
           id: 'component-id-1',
           itemDescription: 'description-1',
           itemType: 'class-1',
           installationType: 'installation-type-1',
-          laborHours: 100,
+          laborHours: expectedLaborHours,
           laborQuantity: 0,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
@@ -385,14 +385,12 @@ describe('TrimbleLibrarySearchAdapter', () => {
           color: 'color-1',
           finish: 'finish-1',
         };
+
         const pagedSearchParams = { pageNumber: 1, pageSize: 10, searchTerm: 'cable' } as PagedSearchParams;
 
-        discoverySearchAdapter = MockService(DiscoverySearchAdapter, {
-          laborUnits: laborUnit,
-        });
+        discoverySearchAdapter = MockService(DiscoverySearchAdapter, { laborUnits: laborUnit });
         adapter = new TrimbleLibrarySearchAdapter(trimbleContentExplorerApi, discoverySearchAdapter);
 
-        const laborHoursFromLaborValueSpy = jest.spyOn(discoveryItemMapper, 'laborHoursFromLaborValue');
         jest
           .spyOn(discoverySearchAdapter, 'runPagedSearchQuery')
           .mockReturnValue(of({ totalCount: 1, data: [topazItem] } as PagedSearchResults));
@@ -408,43 +406,45 @@ describe('TrimbleLibrarySearchAdapter', () => {
         tick(100);
 
         await expect(result[0].totalCount).toEqual(1);
-        expect(laborHoursFromLaborValueSpy).toHaveBeenCalledWith(
-          topazItem.laborHours,
-          topazItem.laborValues,
-          laborUnit
-        );
+        await expect(result[0].data[0].laborHours).toEqual(100);
       }));
     });
   });
 
-  it(' should call discoverySearchAdapter.loadResultFilters on loadResultFilters', () => {
-    const searchText = 'test';
-    const categoryFilters = [{ filterKey: 'class', filterValue: ['product-class'] } as SearchFilterCategory];
+  describe('loadResultFilters', () => {
+    it('should call loadResultFilters from discoverySearchAdapter', () => {
+      const searchText = 'test';
+      const categoryFilters = [{ filterKey: 'class', filterValue: ['product-class'] } as SearchFilterCategory];
 
-    const loadResultFiltersSpy = jest.spyOn(discoverySearchAdapter, 'loadResultFilters');
+      const loadResultFiltersSpy = jest.spyOn(discoverySearchAdapter, 'loadResultFilters');
 
-    adapter.loadResultFilters(searchText, categoryFilters);
+      adapter.loadResultFilters(searchText, categoryFilters);
 
-    expect(loadResultFiltersSpy).toHaveBeenCalledWith(searchText, categoryFilters);
+      expect(loadResultFiltersSpy).toHaveBeenCalledWith(searchText, categoryFilters);
+    });
   });
 
-  it(' should call discoverySearchAdapter.loadFilterCategories on loadFilterCategories', () => {
-    const loadFilterCategoriesSpy = jest.spyOn(discoverySearchAdapter, 'loadFilterCategories');
+  describe('loadFilterCategories', () => {
+    it('should call loadFilterCategories from discoverySearchAdapter', () => {
+      const loadFilterCategoriesSpy = jest.spyOn(discoverySearchAdapter, 'loadFilterCategories');
 
-    adapter.loadFilterCategories();
+      adapter.loadFilterCategories();
 
-    expect(loadFilterCategoriesSpy).toHaveBeenCalled();
+      expect(loadFilterCategoriesSpy).toHaveBeenCalled();
+    });
   });
 
-  it(' should call discoverySearchAdapter.loadFilterSubCategories on loadFilterSubCategories', () => {
-    const categoryKey = 'category';
-    const categoryValue = 'value';
-    const parentCategories = [{ filterKey: 'class', filterValue: ['product-class'] } as SearchFilterCategory];
+  describe('loadFilterSubCategories', () => {
+    it('should call loadFilterSubCategories from discoverySearchAdapter', () => {
+      const categoryKey = 'category';
+      const categoryValue = 'value';
+      const parentCategories = [{ filterKey: 'class', filterValue: ['product-class'] } as SearchFilterCategory];
 
-    const loadFilterSubCategoriesSpy = jest.spyOn(discoverySearchAdapter, 'loadFilterSubCategories');
+      const loadFilterSubCategoriesSpy = jest.spyOn(discoverySearchAdapter, 'loadFilterSubCategories');
 
-    adapter.loadFilterSubCategories(categoryKey, categoryValue, parentCategories);
+      adapter.loadFilterSubCategories(categoryKey, categoryValue, parentCategories);
 
-    expect(loadFilterSubCategoriesSpy).toHaveBeenCalledWith(categoryKey, categoryValue, parentCategories);
+      expect(loadFilterSubCategoriesSpy).toHaveBeenCalledWith(categoryKey, categoryValue, parentCategories);
+    });
   });
 });
