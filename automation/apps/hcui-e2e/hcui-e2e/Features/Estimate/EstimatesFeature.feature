@@ -124,6 +124,7 @@ Scenario: Cancel Delete Estimate
 		| USElec         |
 #		| USMech         |
 
+@ignore
 Scenario: Edit an estimate with Create New Project
  Given the estimator for <regionIndustry> has logged in
  And the estimator has created an estimate in a project

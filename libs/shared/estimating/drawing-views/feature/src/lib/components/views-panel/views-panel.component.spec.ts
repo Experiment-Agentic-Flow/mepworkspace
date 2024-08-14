@@ -13,12 +13,14 @@ import { By } from '@angular/platform-browser';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExtendedView } from '../../models/extended-view';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('ViewsPanelComponent', () => {
   let component: ViewsPanelComponent;
   let fixture: ComponentFixture<ViewsPanelComponent>;
   let canvasManager: CanvasManager;
   let drawingsApi: DrawingsApi;
+  let toastService: MepToastService;
 
   drawingsApi = MockService(DrawingsApi, {
     allActiveDrawings$: of([]),
@@ -167,6 +169,9 @@ describe('ViewsPanelComponent', () => {
   ];
 
   beforeEach(async () => {
+    toastService = MockService(MepToastService);
+    spyOnAllFunctions(toastService);
+
     canvasManager = MockService(CanvasManager);
     canvasManager.getViewportTransform = () => [11, 22, 33, 44, 55, 66];
     const viewsFacadeStub = {
@@ -186,6 +191,7 @@ describe('ViewsPanelComponent', () => {
         { provide: ViewsFacade, useValue: viewsFacadeStub },
         { provide: ViewsService, useValue: viewsService },
         { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: MepToastService, useValue: toastService},
       ],
       imports: [
         ReactiveFormsModule,
@@ -548,6 +554,7 @@ describe('ViewsPanelComponent', () => {
       component.deletePinnedView(view);
 
       expect(viewsFacade.deletePinnedView).toHaveBeenCalledWith(view);
+      expect(toastService.success).toHaveBeenCalledWith('sharedViews.deleteDialog.viewDeleted')
     });
   });
 

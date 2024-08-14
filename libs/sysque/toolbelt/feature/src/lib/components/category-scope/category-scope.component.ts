@@ -132,7 +132,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       itemName: item.name,
       itemType: item.itemType,
       isProcessOnlyFitting: this.dockedState.onlyFittingProcess,
-      isSysQueConnectOn: false,
+      isSysQueConnectOn: this.categoryFacade.getSysqueConnectState(),
       isHangerNeeded: this.dockedState.isHangerNeeded,
     };
 
