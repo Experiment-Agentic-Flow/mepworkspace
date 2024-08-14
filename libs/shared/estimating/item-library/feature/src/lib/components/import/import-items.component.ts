@@ -5,7 +5,7 @@ import {
   UploadFile,
   ImportItemsStatus,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { map } from 'rxjs';
+import { filter, map, take } from 'rxjs';
 
 @Component({
   selector: 'mep-import-items',
@@ -21,7 +21,6 @@ export class ImportItemsComponent {
   isFileProcessing: Signal<boolean>;
   importStatusMessageKey: Signal<string>;
   isImportEnabled: Signal<boolean>;
-  showBusy: Signal<boolean>;
 
   constructor(private importItemFacade: ImportItemsFacade) {
     this.isFileProcessing = toSignal(
@@ -39,9 +38,6 @@ export class ImportItemsComponent {
     this.isImportEnabled = toSignal(
       this.importItemFacade.importStatus$.pipe(map((status) => status >= ImportItemsStatus.awaitingConfirmation))
     );
-
-    this.showBusy = toSignal(
-      this.importItemFacade.importStatus$.pipe(map((status) => status === ImportItemsStatus.finalizingMigration)))
   }
 
   uploadFile(event) {
@@ -55,7 +51,7 @@ export class ImportItemsComponent {
 
   cancelImport() {
     this.invalidFileFormat = false;
-    this.popupClosed.emit();
+    this.popupClosed.emit(false);
   }
 
   cancelFileUpload() {
@@ -68,5 +64,6 @@ export class ImportItemsComponent {
 
   onImportButtonClicked() {
     this.importItemFacade.confirmImport();
+    this.popupClosed.emit(true);
   }
 }
