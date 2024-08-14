@@ -5,9 +5,9 @@ import { filter, switchMap, take } from 'rxjs/operators';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Observable } from 'rxjs';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
-import { TrimbleContentListItem } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { TopazComponentContentProvider } from './topaz-component-content-provider';
+import { TrimbleContentExplorerHelperService } from '../../../../../../../shared/estimating/item-library/feature/src/lib/services/trimble-content-explorer-helper.service';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 @Injectable({ providedIn: 'root' })
 export class TrimbleLibraryContentProvider implements ContentProvider {
@@ -15,11 +15,12 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
   providerName = 'Trade Service';
   laborUnits = LaborUnits.TrimbleLabor;
   private readonly trimbleContentExplorerApi = inject(TrimbleContentExplorerApi);
-  private readonly topazComponentProvider = inject(TopazComponentContentProvider)
+  private readonly trimbleContentExplorerHelperService = inject(TrimbleContentExplorerHelperService);
+  private readonly topazComponentProvider = inject(TopazComponentContentProvider);
 
   getContentDetails(itemId: string): Observable<ContentItem> {
     const itemDetails$ = this.topazComponentProvider.getContentDetails(itemId);
-    return itemDetails$.pipe(      
+    return itemDetails$.pipe(
       switchMap((itemDetails) => {
         return this.setCustomProperties(itemId, itemDetails).then((updatedItem) => {
           return updatedItem;
@@ -28,10 +29,7 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
     );
   }
 
-  private setCustomProperties(
-    itemId: string,
-    contentItem: ContentItem,    
-  ): Promise<ContentItem> {      
+  private setCustomProperties(itemId: string, contentItem: ContentItem): Promise<ContentItem> {
     this.trimbleContentExplorerApi.getExtendedData([itemId]);
 
     return new Promise((resolve, reject) => {
@@ -41,11 +39,15 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
           take(1)
         )
         .subscribe((extendedData) => {
-          const useCompanyDefinedValues = this.useCompanyDefinedValues(extendedData);
-          const netPrice = useCompanyDefinedValues ? extendedData[0].itemProps.netPrice : contentItem.unitPrice;
-          const discountMultiplier = useCompanyDefinedValues ? extendedData[0].itemProps.discountMultiplier : 1;
-          const priceOrigin = useCompanyDefinedValues ? PriceOrigin.CompanyDefined : null;
-       
+          var extendedDiscoveryItem = this.trimbleContentExplorerHelperService.calculateCustomProperties(
+            contentItem as unknown as DiscoveryItem,
+            extendedData[0]
+          );
+
+          const netPrice = extendedDiscoveryItem.netPrice;
+          const discountMultiplier = extendedDiscoveryItem.discountMultiplier;
+          const priceOrigin = extendedDiscoveryItem.priceOrigin;
+
           const item: ContentItem = {
             ...contentItem,
             netPrice,
@@ -56,12 +58,5 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
           resolve(item);
         });
     });
-  }
-
-  private useCompanyDefinedValues(extendedData: TrimbleContentListItem[]): boolean {
-    return (
-      extendedData.length > 0 &&
-      (extendedData[0].itemProps.netPriceManuallyChanged || extendedData[0].itemProps.discountMultiplierManuallyChanged)
-    );
   }
 }
