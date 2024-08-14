@@ -11,7 +11,6 @@ import {
   effect,
   untracked,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -50,7 +49,6 @@ import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/fea
 import { Drawing, DrawingOverlay, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { flags } from '@hcworkspace/shared/estimating/graphical-takeoff-main/flags';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   ActiveCanvasService,
@@ -87,9 +85,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
-import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 @Component({
@@ -114,7 +111,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
 
   @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
-  @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
@@ -185,8 +181,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       })
     );
   readonly isAnnotationPropertiesOpen$ = this.annotationsFacade.isAnnotationDetailsPanelOpen$;
-  annotationGroupIdToDelete: string = null;
-
   /**
    * TODO: Use `annotationGroupsBySubJob$`
    */
@@ -233,10 +227,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly hasVisibleAnnotations$ = this.activeAnnotations$.pipe(
     map((activeAnnotations) => activeAnnotations.some((annotation) => annotation.hidden !== true))
   );
-
-  isDeleteTakeoffDialogVisible = false;
-  takeoffIdToDelete: string = null;
-  takeoffIdsToDelete: string[] = [];
 
   readonly activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   activeCommand: CanvasCommand = null;
@@ -293,7 +283,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDebugToolsPanelOpen = false;
 
   isDrawingComparePanelOpen = false;
-  currentDrawingOverlay: DrawingOverlay = null;
 
   readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
   readonly selectedAddersElevation$ =
@@ -868,15 +857,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.showDrawingCompareDrawingListDialog();
   }
 
-  currentOverlayChanged(currentOverlay: DrawingOverlay) {
-    this.currentDrawingOverlay = currentOverlay;
-  }
-
-  onCloseCurrentOverlay() {
-    this.currentDrawingOverlay = null;
-    this.savedOverlaysService.closeOverlayClicked();
-  }
-
   onFilterSelected(show: boolean) {
     if (!show) {
       this.closeLeftCanvasPanel();
@@ -1241,19 +1221,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private deleteLinkedAnnotationGroup(args: { takeoffId?: string; groupId: string }) {
-    let annotationsList = [];
-    annotationsList = this.annotationGroups?.find((annotationGroup) => {
-      return annotationGroup.id === args.groupId;
-    })?.annotations;
-
-    //get all the takeoff ids from an annotation, including fittings and line item ids
-    let takeoffIds = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))] as string[];
-
     if (this.stateService.canDeleteLinkedAnnotations()) {
-      this.takeoffIdToDelete = args.takeoffId;
-      this.takeoffIdsToDelete = takeoffIds;
-      this.annotationGroupIdToDelete = args.groupId;
-      this.isDeleteTakeoffDialogVisible = true;
+      this.annotationsApi.promptDeleteLinkedGroup(args.groupId);
     } else {
       this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
     }
@@ -1358,30 +1327,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       subJobId: this.selectedSubJob?.id,
       userName: this.userName,
     };
-  }
-
-  hideDeleteTakeoffDialog() {
-    this.takeoffIdToDelete = null;
-    this.isDeleteTakeoffDialogVisible = false;
-  }
-
-  deleteTakeoff() {
-    const deleteTakeoff = <any>{
-      itemId: this.takeoffIdToDelete,
-      itemDescription: null,
-      annotationGroupIdToDelete: this.annotationGroupIdToDelete,
-    };
-
-    if (this.takeoffIdsToDelete != null && this.takeoffIdsToDelete.length > 0) {
-      deleteTakeoff.takeoffIdsToDelete = this.takeoffIdsToDelete;
-    }
-
-    this.canvasAnnotationsDeleted.emit(deleteTakeoff);
-    this.takeoffIdToDelete = null;
-    this.takeoffIdsToDelete = [];
-    this.annotationGroupIdToDelete = null;
-
-    this.hideDeleteTakeoffDialog();
   }
 
   ngOnDestroy(): void {
