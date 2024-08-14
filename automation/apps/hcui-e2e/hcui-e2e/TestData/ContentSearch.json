@@ -99,7 +99,7 @@
     "SearchString": "TP709",
     "CatalogNumber": "TP709",
     "ItemDescription": "Add-A-Depth Ring for Switch Box",
-    "Price": "10.00",
+    "Price": "998.09",
     "Labor": "6.000",
     "LaborUnit": "100",
     "PriceUnit": "100",
@@ -109,12 +109,12 @@
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
     "Area": "Area 1",
-    "NetPrice": "10.00",
+    "NetPrice": "998.09",
     "MeasureType": "Count Based",
     "Count": "10.00",
     "Size": "No Size",
     "TotalLabor": "0.600",
-    "TotalPrice": "1.00"
+    "TotalPrice": "99.81"
   },
   // NA Elec Count based Assembly
   {
@@ -576,7 +576,7 @@
     "ItemDescription": "Add-A-Depth Ring for Switch Box",
     "MeasureType": "Count Based",
     "Source": "Trade Service",
-    "Price": "10.00",
+    "Price": "998.09",
     "Labor": "6.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
