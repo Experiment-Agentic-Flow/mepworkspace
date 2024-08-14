@@ -12,4 +12,3 @@ export const getFilteredResponse = createSelector(selectProtectivedeviceState, (
 export const getCurrentlySelectedDeviceResponse = createSelector(selectProtectivedeviceState, (state: ProtectivedeviceState) => state.currentlySelectedDeviceData);
 export const deviceCombinationEntity = createSelector(selectProtectivedeviceState, (state: ProtectivedeviceState) => state.deviceCombinationEntity);
 export const deviceCombination = createSelector(selectProtectivedeviceState, (state: ProtectivedeviceState) => state.deviceCombinationEntity?.currentState);
-export const getConnectionOptionsResponse = createSelector(selectProtectivedeviceState, (state: ProtectivedeviceState) => state.connectionOptions);
