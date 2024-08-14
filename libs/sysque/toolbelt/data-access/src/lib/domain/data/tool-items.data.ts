@@ -92,15 +92,18 @@ export const toolGroupsData = [{
             items: [
                 {
                     itemName:'Panel/Circuit Information',
-                    itemIcon: 'report-panel-circuit-info_32x32.png'
+                    itemIcon: 'report-panel-circuit-info_32x32.png',
+                    disabled: false
                 },
                 {
                     itemName:'Conduit Information',    
-                    itemIcon: 'report-conduit-info_32x32.png'
+                    itemIcon: 'report-conduit-info_32x32.png',
+                    disabled: false
                 },
                 {
                     itemName:'Cable Tray Information',
-                    itemIcon: 'cable-tray-info_32x32.png'
+                    itemIcon: 'cable-tray-info_32x32.png',
+                    disabled: false
                 }
             ]
         },

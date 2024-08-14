@@ -48,6 +48,19 @@ describe('TrimbleContentExplorerApiService', () => {
     });
   });
 
+  describe('listId$', () => {
+    it('should provide the listId', () => {
+      const expectedListId = 'listId';
+
+      store.overrideSelector(trimbleContentExplorerQuery.getListId, expectedListId);
+
+      const emits = [];
+      trimbleContentExplorerApiService.listId$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual(expectedListId);
+    });
+  });
+
   describe('getExtendedData', () => {
     it('should get the extended data for a content list item', () => {
       store.dispatch = jest.fn();

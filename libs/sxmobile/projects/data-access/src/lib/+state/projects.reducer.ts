@@ -1,10 +1,8 @@
 import { createReducer, on } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
-import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
-import { PresetList } from '../../../../model/src/lib/models/preset-list';
-import { PurchaseList } from '../../../../model/src/lib/models/purchase-list';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -13,6 +11,8 @@ export interface SxmobileProjectsState {
   projects: Paginated<ProcurementProject>;
   presetLists: Paginated<PresetList>;
   purchaseLists: Paginated<PurchaseList>;
+  selectedProject: ProcurementProject;
+  selectedPurchaseList: PurchaseList;
 }
 
 export interface ProjectsPartialState {
@@ -45,6 +45,8 @@ export const initialState: SxmobileProjectsState = {
     pageNumber: null,
     pageSize: null,
   },
+  selectedProject: null,
+  selectedPurchaseList: null,
 };
 
 export const projectsReducer = createReducer(
@@ -100,5 +102,13 @@ export const projectsReducer = createReducer(
         items: [...state?.purchaseLists?.items, ...(action?.purchaseLists?.items ?? [])],
       },
     };
-  })
+  }),
+  on(projectsActions.setSelectedProject, (state, { project }) => ({
+    ...state,
+    selectedProject: project,
+  })),
+  on(projectsActions.setSelectedPurchaseList, (state, { purchaseList }) => ({
+    ...state,
+    selectedPurchaseList: purchaseList,
+  }))
 );
