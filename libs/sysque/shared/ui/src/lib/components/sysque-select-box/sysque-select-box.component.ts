@@ -3,16 +3,17 @@
  */
 
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { DxSelectBoxComponent } from "devextreme-angular";
+import { DxSelectBoxComponent } from 'devextreme-angular';
 import { DropDownOptions } from '../../models/sysque-dropdown-vm';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
 @Component({
   selector: 'sysque-select-box',
   templateUrl: './sysque-select-box.component.html',
-  styleUrls: ['./sysque-select-box.component.scss'],
+  styleUrls: ['./sysque-select-box.component.scss']
 })
 export class SysqueSelectBoxComponent {
-  @Input() data: any[];
+  @Input() data: SystemInfo[];
   @Input() disabled: boolean;
   @Input() key: string | null;
   @Input() showClearButton: boolean;
@@ -24,6 +25,8 @@ export class SysqueSelectBoxComponent {
   @Input() dropDownOptions: DropDownOptions;
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
   @ViewChild('dxSelectBox') dxSelectBox: DxSelectBoxComponent;
+
+  constructor() {}
 
   onValueChanged(event: any): void {
     this.valueChanged.emit(event);
