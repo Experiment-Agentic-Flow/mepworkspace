@@ -3,6 +3,7 @@
 
   .breadcrumb {
     align-items: center;
+    line-height: normal;
   }
 
   .breadcrumb-separator {
@@ -29,7 +30,6 @@
     height: initial !important;
 
     span {
-      line-height: 16px;
       max-width: 57vw;
       overflow: hidden;
       text-overflow: ellipsis;
