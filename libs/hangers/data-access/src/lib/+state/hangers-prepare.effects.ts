@@ -39,9 +39,9 @@ export class HangersPrepareEffects {
       concatMap(([_, storeState]) => {
         return this.propertiesClient.getProperties(storeState.sessionId).pipe(
           map((properties) => {
-            return this.store$.dispatch(prepareActions.LoadUserPreferencesSuccess({
+            return prepareActions.LoadUserPreferencesSuccess({
               distributionProperties: properties,
-            }));
+            });
           }),
           catchError(() => of(prepareActions.LoadUserPreferencesFailure()))
         );
@@ -55,7 +55,7 @@ export class HangersPrepareEffects {
       withLatestFrom(this.store$.select((store) => store.hangers)),
       map(() => {
         console.error('Loading property model failed!');
-        return this.store$.dispatch(prepareActions.PrepareDistributionIgnore());
+        return prepareActions.PrepareDistributionIgnore();
       })
     )
   );
@@ -65,7 +65,7 @@ export class HangersPrepareEffects {
       ofType(prepareActions.PollUploadModelStatus),
       map(() => {
         if (!this.controller.isAvailable()) {
-          return this.store$.dispatch(prepareActions.PollUploadModelStatusSuccess());
+          return prepareActions.PollUploadModelStatusSuccess();
         }
 
         this.controller.getTransferStatus().subscribe((transferStatus) =>
@@ -132,7 +132,7 @@ export class HangersPrepareEffects {
     this.action$.pipe(
       ofType(prepareActions.PrepareDistributionFailure),
       map(() => {
-        return this.store$.dispatch(prepareActions.PrepareDistributionIgnore()); //todo - navigate errors?
+        return prepareActions.PrepareDistributionIgnore(); //todo - navigate errors?
       })
     )
   );
@@ -152,7 +152,7 @@ export class HangersPrepareEffects {
           }
         );
 
-        return this.store$.dispatch(prepareActions.PrepareDistributionIgnore());
+        return prepareActions.PrepareDistributionIgnore();
       })
     )
   );
@@ -196,7 +196,7 @@ export class HangersPrepareEffects {
           this.store$.dispatch(prepareActions.PollUploadModelStatusProgress({ status }));
         });
 
-        return this.store$.dispatch(prepareActions.PrepareDistributionIgnore());
+        return prepareActions.PrepareDistributionIgnore();
       })
     )
   );
@@ -228,7 +228,7 @@ export class HangersPrepareEffects {
           });
         });
 
-        return this.store$.dispatch(prepareActions.PrepareDistributionIgnore());
+        return prepareActions.PrepareDistributionIgnore();
       })
     )
   );
