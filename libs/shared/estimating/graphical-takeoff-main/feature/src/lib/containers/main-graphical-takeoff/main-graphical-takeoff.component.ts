@@ -81,7 +81,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -161,7 +161,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     type: 'snack-feature',
     okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.drawingNewVersion.compareButton'),
     icon: 'stars',
-  };
+  } as FeatureSnackbarConfig;
 
   isDrawingCompareListDialogVisible = false;
   revisedDrawingForCompare: Drawing;
