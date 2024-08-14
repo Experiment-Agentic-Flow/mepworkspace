@@ -320,4 +320,70 @@ describe('MepGridRowEditingService', () => {
       expect(valueChangedArgs.value).toEqual(null);
     });
   });
+
+  describe('trim cell values when contains white spaces', () => {
+    it('should trim the values', () => {
+      const subject = TestBed.inject(MepGridRowEditingService);
+      subject.setEditingOptions({ trimValues: true });
+      const args = {
+        editorOptions: { onValueChanged: () => {} },
+        parentType: 'dataRow',
+      } as any;
+
+      // Act
+      subject.onEditorPreparing(args);
+      const valueChangedArgs = { value: '  dummy value with space   ' };
+      args.editorOptions.onValueChanged(valueChangedArgs);
+
+      expect(valueChangedArgs.value).toEqual('dummy value with space');
+    });
+
+    it('should not trim the values if they are not of string type', () => {
+      const subject = TestBed.inject(MepGridRowEditingService);
+      subject.setEditingOptions({ trimValues: true });
+      const args = {
+        editorOptions: { onValueChanged: () => {} },
+        parentType: 'dataRow',
+      } as any;
+
+      // Act
+      subject.onEditorPreparing(args);
+      const valueChangedArgs = { value: 123 };
+      args.editorOptions.onValueChanged(valueChangedArgs);
+
+      expect(valueChangedArgs.value).toEqual(123);
+    });
+
+    it('should trim the values when grid cell contains more input fields', () => {
+     const subject = TestBed.inject(MepGridRowEditingService);
+      subject.setEditingOptions({ trimValues: true });
+      const args = {
+        editorOptions: { onValueChanged: () => {} },
+        parentType: 'dataRow',
+      } as any;
+
+      // Act
+      subject.onEditorPreparing(args);
+      const valueChangedArgs = { value: [' value 1 ', ' value 2 ', ' value 3 '] };
+      args.editorOptions.onValueChanged(valueChangedArgs);
+
+      expect(valueChangedArgs.value).toEqual(['value 1', 'value 2', 'value 3']);
+    });
+
+    it('should not trim the values when trim values options is disabled', () => {
+      const subject = TestBed.inject(MepGridRowEditingService);
+      subject.setEditingOptions({ trimValues: false });
+      const args = {
+        editorOptions: { onValueChanged: () => {} },
+        parentType: 'dataRow',
+      } as any;
+
+      // Act
+      subject.onEditorPreparing(args);
+      const valueChangedArgs = { value: '  dummy value with space   ' };
+      args.editorOptions.onValueChanged(valueChangedArgs);
+
+      expect(valueChangedArgs.value).toEqual('  dummy value with space   ');
+    });
+  });
 });

@@ -61,6 +61,8 @@ describe('Projects Selectors', () => {
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
         purchaseLists: { items: mockPurchaseLists } as Paginated<PurchaseList>,
         presetLists: { items: mockPresetLists } as Paginated<PresetList>,
+        selectedProject: undefined,
+        selectedPurchaseList: undefined,
       },
     };
   });
@@ -72,6 +74,8 @@ describe('Projects Selectors', () => {
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
         purchaseLists: { items: mockPurchaseLists } as Paginated<PurchaseList>,
         presetLists: { items: mockPresetLists } as Paginated<PresetList>,
+        selectedProject: undefined,
+        selectedPurchaseList: undefined,
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,

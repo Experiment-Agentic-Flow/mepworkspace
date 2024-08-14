@@ -39,7 +39,7 @@ export const detailsLoaded = createAction(
     details: TakeoffDetail & { measureType: ItemMeasureType };
     length?: number;
     isLinked?: boolean;
-    isLengthAndCount?: boolean // HON-26282 - Investigate core takeoff supporting length and count measure
+    isLengthAndCount?: boolean; // HON-26282 - Investigate core takeoff supporting length and count measure
   }>()
 );
 

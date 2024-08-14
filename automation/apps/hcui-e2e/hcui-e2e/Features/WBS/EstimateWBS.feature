@@ -33,3 +33,14 @@ Scenario:Takeoff an item with added Estimate WBS
 Examples:
   | regionIndustry |
   | USElec         |
+
+Scenario:Created estimate wbs tag not available in company wbs
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator created project,estimate and adds new tag in area category
+  When the estimator navigates to company wbs
+  And the estimate clicks on area category
+  Then estimate wbs tag is not available in company wbs
+
+Examples:
+  | regionIndustry |
+  | USElec         |
