@@ -4,16 +4,18 @@
     <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
                     maxItemsShown="2"></mep-breadcrumb>
   </div>
-  <mep-project-details></mep-project-details>
+  <mep-project-details [project]="selectedProject"></mep-project-details>
 </div>
 
 <div class="purchase-list-container">
   <ng-container *ngIf="purchaseLists?.length && !showSpinner">
     <h4 class="list-title">Purchase lists</h4>
-    <mep-purchase-list-item *ngFor="let list of purchaseLists" [item]="list"></mep-purchase-list-item>
+    <mep-purchase-list-item *ngFor="let list of purchaseLists" [item]="list" (click)="handlePurchaseItemClick(list)"></mep-purchase-list-item>
   </ng-container>
-  <h4 class="list-title">Trimble Preset Lists</h4>
-  <mep-purchase-list-item *ngFor="let list of presetLists" [item]="list" [isPresetList]="true"></mep-purchase-list-item>
+  <ng-container *ngIf="presetLists?.length && !showSpinner">
+    <h4 class="list-title">Trimble Preset Lists</h4>
+    <mep-purchase-list-item *ngFor="let list of presetLists" [item]="list" [isPresetList]="true"></mep-purchase-list-item>
+  </ng-container>
   <ng-container *ngIf="!purchaseLists?.length && !showSpinner">
     <div class="no-data-text text-center">
       Your Purchase lists have not been added yet

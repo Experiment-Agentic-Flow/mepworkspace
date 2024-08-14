@@ -3,6 +3,23 @@
 :host {
   .projects-container {
     padding: 24px;
+
+    .icon {
+      margin-bottom: 16px;
+    }
+
+    .no-data-text {
+      color: #6a6e79;
+      margin-top: 185px;
+
+      @media screen and (max-width: 767px) {
+        margin-top: 70px;
+      }
+
+      @media screen and (max-width: 850px) and (orientation: landscape) {
+        margin-top: 70px;
+      }
+    }
   }
 
   .page-title {

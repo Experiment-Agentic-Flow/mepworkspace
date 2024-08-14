@@ -1,0 +1,40 @@
+<div class="sort-button-wrapper">
+  <dx-button
+    [id]="'sortBtn'+activeBtn.toUpperCase()"
+    stylingMode="outlined"
+    class="mobile-btn-outlined"
+    type="default"
+    height="48px"
+    [width]="fullButtonSize ? '184px' : '72px'"
+    (click)="toggleDropdown()"
+    [ngClass]="{'toggle-dropdown': dropdownOpen}"
+  >
+    <img [src]="'/assets/images/sort-'+activeBtn+'-'+ (dropdownOpen ? 'white' : 'black') +'.svg'" />
+    <span
+      *ngIf="fullButtonSize"
+      class="mobile-btn-outlined-text"
+      [ngClass]="{'toggle-dropdown-text': dropdownOpen}">
+      {{ activeBtn === ascending ? ascendingText : descendingText }}
+    </span>
+    <img [src]="'/assets/images/chevron-down-'+ (dropdownOpen ? 'white' : 'black') +'.svg'"
+         class="chevron-icon"
+         [ngClass]="{'chevron-icon-up': dropdownOpen}" />
+  </dx-button>
+  <dx-button
+    id="sortBtnDesc"
+    stylingMode="outlined"
+    class="mobile-btn-outlined"
+    type="default"
+    height="48px"
+    [width]="fullButtonSize ? '184px' : '72px'"
+    (click)="handleValueChanges()"
+    *ngIf="dropdownOpen"
+  >
+    <img [src]="'/assets/images/sort-'+(activeBtn !== ascending ? ascending : descending)+'-black.svg'" />
+    <span
+      *ngIf="fullButtonSize"
+      class="mobile-btn-outlined-text">
+      {{ activeBtn !== ascending ? ascendingText : descendingText }}
+    </span>
+  </dx-button>
+</div>
