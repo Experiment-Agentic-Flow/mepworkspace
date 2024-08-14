@@ -14,6 +14,10 @@ import { CurateSearchVm } from '../../../models/curate-search-vm';
 import { CurateSearchFacade } from '../../../+state/curate-search/curate-search-facade';
 import { of } from 'rxjs';
 import { CURATE_SEARCH_FACADE_TOKEN } from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/curate-search-facade-interface';
+import { SysqueSelectBoxModule } from '../../../../../../../shared/ui/src/lib/components/sysque-select-box';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+
 
 const initialState = {
   toolItemGroups: toolGroupsData,
@@ -32,7 +36,7 @@ describe('CurateSearchComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CurateSearchComponent],
-      imports: [DxSelectBoxModule, DxButtonModule],
+      imports: [CommonModule, MockModule(SysqueSelectBoxModule)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({

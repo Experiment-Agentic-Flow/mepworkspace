@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableTraySystemComponent } from './cable-tray-system.component';
-import { DxSelectBoxComponent, DxSelectBoxModule } from 'devextreme-angular';
+import { DxButtonModule, DxSelectBoxComponent, DxSelectBoxModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { GlobalConstants } from '../../../constants/global-constants';
 import {
@@ -12,6 +12,9 @@ import {
   ICableTraySystemFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/cable-tray-system-facade-interface';
 import { of } from 'rxjs';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MockComponent, MockModule } from 'ng-mocks';
 
 describe('CableTraySystemComponent', () => {
   let component: CableTraySystemComponent;
@@ -20,11 +23,11 @@ describe('CableTraySystemComponent', () => {
   facade = {} as ICableTraySystemFacade;
   facade.getLocalStorage = jest.fn().mockReturnValue(of({}));
   facade.applyPanelDataLogic = jest.fn().mockReturnValue(of({}));
-
+  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CableTraySystemComponent],
-      imports: [DxSelectBoxModule],
+      declarations: [CableTraySystemComponent, MockComponent(DxSelectBoxComponent)],
+      imports: [CommonModule, MockModule(DxSelectBoxModule), MockModule(DxButtonModule), FormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{ provide: CABLE_TRAY_SYSTEM_FACADE_TOKEN, useValue: facade }],
     }).compileComponents();
@@ -262,7 +265,7 @@ describe('CableTraySystemComponent', () => {
     expect(wireFillSelectBox.opened).toBe(false);
     expect(component.disableApplyBtn).toBe(false);
   });
-  
+
   it('should enable apply button when ELEMENT_SELECTION_STATUS is set to true', () => {
     // Arrange
     const event = new StorageEvent('storage', {

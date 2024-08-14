@@ -6,7 +6,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddFittingTabComponent } from './add-fitting-tab.component';
 import { CurateSearchComponent } from './curate-search/curate-search.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { DxSelectBoxModule } from 'devextreme-angular';
 import { Store } from '@ngrx/store';
 import { ToolBeltState } from '../../+state/tool-belt.reducer';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -15,6 +14,11 @@ import { FittingTreeViewComponent } from './fitting-tree-view/fitting-tree-view.
 import { AddFittingTabFacade } from '../../+state/add-fitting-tab/add-fitting-tab-facade';
 import { ADD_FITTING_TAB_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
 import { BehaviorSubject } from 'rxjs';
+import { CommonModule } from '@angular/common';
+import { SysqueTabModule } from '../../../../../../shared/ui/src/lib/components/sysque-tab';
+import { CurateSearchModule } from './curate-search/curate-search.module';
+import { FittingTreeViewModule } from './fitting-tree-view/fitting-tree-view.module';
+import { MockModule } from 'ng-mocks';
 
 const initialState = {
   toolItemGroups: toolGroupsData,
@@ -28,10 +32,11 @@ describe('AddFittingTabComponent', () => {
   facade.initializeRootPath = jest.fn();
   facade.getLocalStorageUpdate = jest.fn().mockReturnValue(new BehaviorSubject<string>(''));
   facade.notifySelectorChange = new BehaviorSubject("");
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AddFittingTabComponent, CurateSearchComponent],
-      imports: [DxSelectBoxModule],
+      imports: [CommonModule, MockModule(SysqueTabModule), MockModule(CurateSearchModule), MockModule(FittingTreeViewModule)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({
@@ -53,8 +58,6 @@ describe('AddFittingTabComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  
 
   it('should dispatch InitializeRootPath init', () => {
     const spy1 = jest.spyOn(component.addFittingTabFacade, 'initializeRootPath');

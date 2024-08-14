@@ -3,7 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxButtonModule, DxSelectBoxModule, DxTreeViewModule } from 'devextreme-angular';
+import { DxTreeViewModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { FittingTreeViewComponent } from './fitting-tree-view.component';
 import { Store } from '@ngrx/store';
@@ -13,8 +13,10 @@ import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
 import { of } from 'rxjs';
 import { FITTING_TREE_VIEW_FACADE_TOKEN } from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/fitting-tree-view-facade-interface';
 import { FittingTreeViewFacade } from '../../../+state/fitting-tree-view/fitting-tree-view-facade';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
 
-describe('CurateSearchComponent', () => {
+describe('FittingTreeViewComponent', () => {
   let component: FittingTreeViewComponent;
   let fixture: ComponentFixture<FittingTreeViewComponent>;
   let store: Store<ToolBeltState>;
@@ -29,7 +31,7 @@ describe('CurateSearchComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [FittingTreeViewComponent],
-      imports: [DxSelectBoxModule, DxButtonModule, DxTreeViewModule],
+      imports: [CommonModule, MockModule(DxTreeViewModule)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({

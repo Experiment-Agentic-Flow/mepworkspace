@@ -135,12 +135,12 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       declarations: [JunctionBoxFamilyInformation],
       imports: [
         CommonModule,
-        SysquePropertiesListModule,
-        SysqueNumberBoxOptionsLineModule,
-        SysqueTextBoxDescriptionModule,
-        SysqueToggleButtonModule,
-        SysqueDropdownConnectorsModule,
-        SysqueAlertModule,
+        MockModule(SysquePropertiesListModule),
+        MockModule(SysqueNumberBoxOptionsLineModule),
+        MockModule(SysqueTextBoxDescriptionModule),
+        MockModule(SysqueToggleButtonModule),
+        MockModule(SysqueDropdownConnectorsModule),
+        MockModule(SysqueAlertModule),
         MockModule(DxButtonModule)
       ],
       providers: [

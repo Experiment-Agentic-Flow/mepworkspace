@@ -9,6 +9,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AngularDraggableModule } from 'angular2-draggable';
 import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { MockModule } from 'ng-mocks';
 
 describe('CreateServiceTypeComponent', () => {
   let component: CreateServiceTypeComponent;
@@ -25,7 +26,7 @@ describe('CreateServiceTypeComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [CreateServiceTypeComponent],
-      imports: [CommonModule, FormsModule, AngularDraggableModule, SysqueAlertModule]
+      imports: [CommonModule, FormsModule, MockModule(AngularDraggableModule), MockModule(SysqueAlertModule)]
     }).compileComponents();
   });
 

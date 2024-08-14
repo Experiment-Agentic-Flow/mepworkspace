@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApplyPanelDataComponent } from './apply-panel-data.component';
-import { DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { DxButtonModule, DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade-interface';
 import { of } from 'rxjs';
@@ -12,6 +12,11 @@ import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { MockModule } from 'ng-mocks';
 
 describe('ApplyPanelDataComponent', () => {
   let component: ApplyPanelDataComponent;
@@ -26,7 +31,7 @@ describe('ApplyPanelDataComponent', () => {
     windowResize: jest.fn().mockReturnValue(of(500)),
     localStorageUpdate: jest.fn(),
     closeWindow: jest.fn().mockReturnValue(of(true)),
-    applyPanelData: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.Success)),    
+    applyPanelData: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.Success)),
   };
 
   beforeEach(async () => {
@@ -36,17 +41,16 @@ describe('ApplyPanelDataComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ApplyPanelDataComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [DxTemplateModule, DxPopupModule, DxSelectBoxModule, DxScrollViewModule],
+      imports: [CommonModule, FormsModule, MockModule(DxSelectBoxModule), MockModule(DxButtonModule), SysqueFrameModule, SysqueAlertModule],
       providers: [
         { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
       ],
     }).compileComponents();
   });
 
-  
   beforeEach(() => {
-    fixture = TestBed.createComponent(ApplyPanelDataComponent);    
+    fixture = TestBed.createComponent(ApplyPanelDataComponent);
     component = fixture.componentInstance;
     component.checkCircuits = [];
     component.projectList = ['project1'];
@@ -160,7 +164,7 @@ describe('ApplyPanelDataComponent', () => {
     component.project = 'project1';
     component.panel = 'panel1';
     const mockCircuitData = [{ circuitName: 'circuit1', isSelected: false }];
-    const getCircuitDataSpy = jest.spyOn(mockPanelDataFacade, 'getCircuitData');//.mockResolvedValue(mockCircuitData);
+    const getCircuitDataSpy = jest.spyOn(mockPanelDataFacade, 'getCircuitData'); //.mockResolvedValue(mockCircuitData);
 
     await component.getCircuitData();
 
