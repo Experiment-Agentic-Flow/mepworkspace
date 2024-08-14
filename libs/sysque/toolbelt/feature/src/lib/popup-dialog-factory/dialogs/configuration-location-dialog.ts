@@ -16,7 +16,7 @@ export class ConfigurationLocationDialog implements PopupDialog {
     (sysquePopupConfig.data as ConfigurationLocationInfo).applyName = GlobalConstants.ApplyButton;
     (sysquePopupConfig.data as ConfigurationLocationInfo).revertName = GlobalConstants.RevertButton;
     sysquePopupConfig.width = 493;
-    sysquePopupConfig.height = 282;
+    sysquePopupConfig.height = 300;
     sysquePopupConfig.componentTitle = GlobalConstants.ConfigurationLocationDialogName;
   }
 }
