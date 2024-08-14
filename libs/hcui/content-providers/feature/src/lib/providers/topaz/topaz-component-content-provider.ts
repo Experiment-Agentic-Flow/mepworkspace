@@ -2,9 +2,7 @@ import { Injectable } from '@angular/core';
 import { ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import {
-  TOPAZ_COMPONENT_PROVIDER_KEY,
-} from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 import { StateService } from '../../application-services/state.service';
@@ -41,6 +39,9 @@ export class TopazComponentContentProvider implements ContentProvider {
           catalogNumber: discoveryItem.catalogNumber,
           itemType: discoveryItem.itemType,
           installationType: discoveryItem.installationType,
+          material: discoveryItem.material,
+          color: discoveryItem.color,
+          finish: discoveryItem.finish,
           priceQuantity: discoveryItem.priceQuantity,
           laborQuantity: discoveryItem.laborQuantity,
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
