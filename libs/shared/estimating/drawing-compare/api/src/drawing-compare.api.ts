@@ -13,5 +13,5 @@ export abstract class DrawingCompareApi {
   /**
    * Toggle the new version drawing overlay
    */
-    abstract toggleNewVersionOverlay(value: boolean): void;
+  abstract toggleNewVersionOverlay(value: boolean): void;
 }
