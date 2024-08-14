@@ -1,6 +1,5 @@
 import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import {
   ContentSearchAdapter,
   PagedSearchParams,
@@ -76,16 +75,12 @@ export class TrimbleLibrarySearchAdapter implements ContentSearchAdapter {
   }
 
   private getLaborForItem(extendedAttributesItem: TrimbleContentListItem, topazItem: DiscoveryItem): number {
-    const topazItemLaborHours = topazItem.laborHours != null ? Number(topazItem.laborHours) : topazItem.laborHours; //laborHours is string in topaz;
+    let topazItemLaborHours = topazItem.laborHours != null ? Number(topazItem.laborHours) : topazItem.laborHours; //laborHours is string in topaz;
 
     if (this.discoverySearchAdapter.laborUnits === LaborUnits.TrimbleLabor) {
-      return extendedAttributesItem?.itemProps.customLabor ?? topazItemLaborHours;
+      topazItemLaborHours = extendedAttributesItem?.itemProps.customLabor ?? topazItemLaborHours;
     }
-    return discoveryItemMapper.laborHoursFromLaborValue(
-      topazItem.laborHours,
-      topazItem.laborValues,
-      this.discoverySearchAdapter.laborUnits
-    );
+    return topazItemLaborHours;
   }
 
   loadResultFilters(

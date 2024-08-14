@@ -40,85 +40,106 @@ export class LibraryTakeoffSearchConfigFactory {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         const region = this.applicationSettingsApi.region();
 
-        if (featureTopazUserPricing) {
-          if (isUKLicense) {
-            if (industry === DiscriminatorIndustry.Electrical) {
-              configs.push(
-                this.trimbleLibrarySearchConfigFactory.getSearchConfig(
-                  TopazComponentProvider.ElectricalUK,
-                  LaborUnits.TrimbleLabor,
-                  region
-                )
-              );
-            }
-            if (industry === DiscriminatorIndustry.Mechanical) {
-              configs.push(
-                this.trimbleLibrarySearchConfigFactory.getSearchConfig(
-                  TopazComponentProvider.MechanicalUK,
-                  LaborUnits.TrimbleLabor,
-                  region
-                )
-              );
-            }
-          } else {
-            if (industry === DiscriminatorIndustry.Electrical) {
-              configs.push(
-                this.trimbleLibrarySearchConfigFactory.getSearchConfig(
-                  TopazComponentProvider.ElectricalNA,
-                  laborUnits,
-                  region
-                )
-              );
-            } else {
-              configs.push(
-                this.trimbleLibrarySearchConfigFactory.getSearchConfig(
-                  TopazComponentProvider.MechanicalNA,
-                  laborUnits,
-                  region
-                )
-              );
-            }
+        const getSearchConfig = (factory, provider, laborUnits) => {
+          return factory.getSearchConfig(provider, laborUnits, region);
+        };
+
+        const factory = featureTopazUserPricing
+          ? this.trimbleLibrarySearchConfigFactory
+          : this.topazComponentSearchConfigFactory;
+
+        if (isUKLicense) {
+          if (industry === DiscriminatorIndustry.Electrical) {
+            configs.push(getSearchConfig(factory, TopazComponentProvider.ElectricalUK, LaborUnits.TrimbleLabor));
+          } else if (industry === DiscriminatorIndustry.Mechanical) {
+            configs.push(getSearchConfig(factory, TopazComponentProvider.MechanicalUK, LaborUnits.TrimbleLabor));
           }
         } else {
-          if (isUKLicense) {
-            if (industry === DiscriminatorIndustry.Electrical) {
-              configs.push(
-                this.topazComponentSearchConfigFactory.getSearchConfig(
-                  TopazComponentProvider.ElectricalUK,
-                  LaborUnits.TrimbleLabor,
-                  region
-                )
-              );
-            }
-            if (industry === DiscriminatorIndustry.Mechanical) {
-              configs.push(
-                this.topazComponentSearchConfigFactory.getSearchConfig(
-                  TopazComponentProvider.MechanicalUK,
-                  LaborUnits.TrimbleLabor,
-                  region
-                )
-              );
-            }
+          if (industry === DiscriminatorIndustry.Electrical) {
+            configs.push(getSearchConfig(factory, TopazComponentProvider.ElectricalNA, laborUnits));
           } else {
-            if (industry === DiscriminatorIndustry.Electrical) {
-              configs.push(
-                this.topazComponentSearchConfigFactory.getSearchConfig(
-                  TopazComponentProvider.ElectricalNA,
-                  laborUnits,
-                  region
-                )
-              );
-            } else {
-              configs.push(
-                this.topazComponentSearchConfigFactory.getSearchConfig(
-                  TopazComponentProvider.MechanicalNA,
-                  laborUnits,
-                  region
-                )
-              );
-            }
+            configs.push(getSearchConfig(factory, TopazComponentProvider.MechanicalNA, laborUnits));
           }
         }
+        // if (featureTopazUserPricing) {
+        //   if (isUKLicense) {
+        //     if (industry === DiscriminatorIndustry.Electrical) {
+        //       configs.push(
+        //         this.trimbleLibrarySearchConfigFactory.getSearchConfig(
+        //           TopazComponentProvider.ElectricalUK,
+        //           LaborUnits.TrimbleLabor,
+        //           region
+        //         )
+        //       );
+        //     }
+        //     if (industry === DiscriminatorIndustry.Mechanical) {
+        //       configs.push(
+        //         this.trimbleLibrarySearchConfigFactory.getSearchConfig(
+        //           TopazComponentProvider.MechanicalUK,
+        //           LaborUnits.TrimbleLabor,
+        //           region
+        //         )
+        //       );
+        //     }
+        //   } else {
+        //     if (industry === DiscriminatorIndustry.Electrical) {
+        //       configs.push(
+        //         this.trimbleLibrarySearchConfigFactory.getSearchConfig(
+        //           TopazComponentProvider.ElectricalNA,
+        //           laborUnits,
+        //           region
+        //         )
+        //       );
+        //     } else {
+        //       configs.push(
+        //         this.trimbleLibrarySearchConfigFactory.getSearchConfig(
+        //           TopazComponentProvider.MechanicalNA,
+        //           laborUnits,
+        //           region
+        //         )
+        //       );
+        //     }
+        //   }
+        // } else {
+        //   if (isUKLicense) {
+        //     if (industry === DiscriminatorIndustry.Electrical) {
+        //       configs.push(
+        //         this.topazComponentSearchConfigFactory.getSearchConfig(
+        //           TopazComponentProvider.ElectricalUK,
+        //           LaborUnits.TrimbleLabor,
+        //           region
+        //         )
+        //       );
+        //     }
+        //     if (industry === DiscriminatorIndustry.Mechanical) {
+        //       configs.push(
+        //         this.topazComponentSearchConfigFactory.getSearchConfig(
+        //           TopazComponentProvider.MechanicalUK,
+        //           LaborUnits.TrimbleLabor,
+        //           region
+        //         )
+        //       );
+        //     }
+        //   } else {
+        //     if (industry === DiscriminatorIndustry.Electrical) {
+        //       configs.push(
+        //         this.topazComponentSearchConfigFactory.getSearchConfig(
+        //           TopazComponentProvider.ElectricalNA,
+        //           laborUnits,
+        //           region
+        //         )
+        //       );
+        //     } else {
+        //       configs.push(
+        //         this.topazComponentSearchConfigFactory.getSearchConfig(
+        //           TopazComponentProvider.MechanicalNA,
+        //           laborUnits,
+        //           region
+        //         )
+        //       );
+        //     }
+        //   }
+        //}
 
         configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(region, laborUnits));
 
