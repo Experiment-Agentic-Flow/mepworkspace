@@ -1305,8 +1305,8 @@ describe('DrawingsEffects', () => {
     it('should call orchestrateCopyAnnotationsToNewDrawing and dispatch orchestrateCopyAnnotationsToNewDrawingSuccess() action when service result is valid', () => {
       actions$ = hot('a', {
         a: orchestrateCopyAnnotationsToNewDrawing({
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
+          originalDrawing: <Drawing>{id: 'drawing1'},
+          revisedDrawing: <Drawing>{id: 'drawing1'},
           matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         }),
       });
@@ -1324,8 +1324,8 @@ describe('DrawingsEffects', () => {
     it('should call orchestrateCopyAnnotationsToNewDrawing() method and dispatch orchestrateCopyAnnotationsToNewDrawingError when the service errors', () => {
       actions$ = hot('a', {
         a: orchestrateCopyAnnotationsToNewDrawing({
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
+          originalDrawing: <Drawing>{id: 'drawing1'},
+          revisedDrawing: <Drawing>{id: 'drawing2'},
           matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         }),
       });

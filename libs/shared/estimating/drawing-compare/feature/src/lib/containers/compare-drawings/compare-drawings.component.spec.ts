@@ -1348,7 +1348,7 @@ describe('CompareDrawingsComponent', () => {
       expect(selectSpy).toHaveBeenCalledWith('orig_1234');
     });
 
-    it(`should call orchestrateCopyAnnotations with original drawing id and revised drawing id
+    it(`should call orchestrateCopyAnnotations with original drawing and revised drawing
     and created matrix when the featureDrawingVersioningSagaEnabled = true and the values are not null`, () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
       jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
@@ -1377,7 +1377,7 @@ describe('CompareDrawingsComponent', () => {
 
       component.onCopyAllAnnotations();
 
-      expect(drawingsApi.orchestrateCopyAnnotations).toHaveBeenCalledWith('orig_1234', 'rev_5678', {
+      expect(drawingsApi.orchestrateCopyAnnotations).toHaveBeenCalledWith(component.drawingCompareConfig.originalDrawing, component.drawingCompareConfig.revisedDrawing, {
         a: 7,
         b: 8,
         c: 9,
