@@ -6,8 +6,8 @@
     "closeButtonTooltip": "Fermer",
     "typicalsNameLabel": "Nom",
     "validationMessage": {
-      "typicalNameRequired": "Le nom typique est requis",
-      "typicalNameUnique": "Le nom typique doit être unique"
+      "typicalsNameRequired": "Le nom typique est requis",
+      "typicalsNameUnique": "Le nom typique doit être unique"
     }
   },
   "workBreakdown": {

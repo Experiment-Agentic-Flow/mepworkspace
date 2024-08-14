@@ -9,6 +9,7 @@ import { typicalsQuery } from './typicals.selectors';
 })
 export class TypicalsFacade {
   isTypicalSuccessfullyCreated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyCreated);
+  existingTypicals$ = this.store.select(typicalsQuery.getExistingTypicals);
 
   constructor(private store: Store<TypicalsPartialState>) {}
 

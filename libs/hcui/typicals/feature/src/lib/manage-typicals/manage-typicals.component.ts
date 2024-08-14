@@ -18,7 +18,7 @@ import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { Observable, Subject, of, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
@@ -66,6 +66,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   isDisabledSaveButton = false;
   manageTypicalsForm: FormGroup;
   estimateId: string;
+  existingTypicals: { name: string }[] = [];
 
   constructor(private router: Router, private typicalsFacade: TypicalsFacade, private estimatesApi: EstimatesApi) {
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
@@ -74,9 +75,15 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   ngOnInit(): void {
+    this.typicalsFacade.existingTypicals$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((existingTypicals) => {
+        this.existingTypicals = existingTypicals;
+      });
+
     this.isSpinnerVisible$ = of(false);
     this.manageTypicalsForm = new FormGroup({
-      typicalsName: new FormControl('', [Validators.required]),
+      typicalsName: new FormControl('', [Validators.required], [this.typicalsNameUniqueValidator.bind(this)]),
     });
 
     this.typicalsFacade.isTypicalSuccessfullyCreated$
@@ -87,6 +94,18 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
           this.closePopUp();
         }
       });
+  }
+
+  typicalsNameUniqueValidator(control: AbstractControl) {
+    const controlValue = control.value;
+
+    const regex = new RegExp(controlValue?.toString(), 'i'); //case-insensitive
+    const isExisting = this.existingTypicals?.some(typical => regex.test(typical.name));
+
+    if(isExisting) {
+      return of({ notUniqueName: true });
+    }
+    return of(null);
   }
 
   ngOnChanges(): void {
@@ -122,7 +141,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
 
   createTypicals() {
     this.isOnSubmit = true;
-
     if(this.manageTypicalsForm.valid) {
       this.isSpinnerVisible$ = of(true);
       const createTypicalRequest = { estimateId: this.estimateId, name: this.typicalName.value };
@@ -134,6 +152,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   public get showErrorForWhitespaceInvalidTypicalsName() {
-    return this.isTypicalNameInvalid() && (this.typicalName.errors?.required);
+    return this.isTypicalNameInvalid() && this.typicalName.errors?.required;
+  }
+
+  public get showErrorForUniqueTypicalsName() {
+    return this.isOnSubmit && this.typicalName.errors?.notUniqueName;
   }
 }

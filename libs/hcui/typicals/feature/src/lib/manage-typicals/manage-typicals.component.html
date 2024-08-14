@@ -45,7 +45,7 @@
             id="typicalsName"
             class="theme-input input-with-clearinput-with-clear"
             name="typicalsName"
-            [class.invalid]="showErrorForWhitespaceInvalidTypicalsName"
+            [class.invalid]="showErrorForWhitespaceInvalidTypicalsName || showErrorForUniqueTypicalsName"
             formControlName="typicalsName"
             [(ngModel)]="typicalsName"
             mepClearButton
@@ -53,7 +53,10 @@
             trim = 'blur'
           />
           <label class="theme-input-error-message" *ngIf="showErrorForWhitespaceInvalidTypicalsName">
-            {{ t('typicals.manageTypicals.validationMessage.typicalNameRequired') }}
+            {{ t('typicals.manageTypicals.validationMessage.typicalsNameRequired') }}
+          </label>
+          <label class="theme-input-error-message" *ngIf="showErrorForUniqueTypicalsName">
+            {{ t('typicals.manageTypicals.validationMessage.typicalsNameUnique') }}
           </label>
         </div>
         <mep-work-breakdown-quantity></mep-work-breakdown-quantity>
