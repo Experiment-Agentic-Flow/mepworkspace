@@ -183,6 +183,7 @@ import { JobsGuard } from './services/guards/jobs.guard';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
+import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent],
@@ -210,6 +211,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedDrawingsDataAccessModule,
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule,
+    SharedEstimatingDrawingCompareDataAccessModule,
     LivecountJobsDataAccessModule,
     HotkeyModule.forRoot(),
     SharedPlatformGainsightUtilModule,

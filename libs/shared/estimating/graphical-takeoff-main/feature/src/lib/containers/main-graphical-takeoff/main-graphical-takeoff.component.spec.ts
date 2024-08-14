@@ -1776,7 +1776,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
         component.isDrawingComparePanelOpen = true;
-        jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
+        jest.spyOn(component, 'toggleOffNewVersionOverlay');
 
         component.showDrawingCompareDrawingListDialog();
         fixture.detectChanges();
@@ -1784,7 +1784,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.isDrawingCompareListDialogVisible).toBe(true);
         expect(component.isDrawingComparePanelOpen).toBe(false);
         expect(component.isDrawingComparePanelOpen).toBe(false);
-        expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
+        expect(component.toggleOffNewVersionOverlay).toHaveBeenCalled();
       });
 
       it('should NOT open the popup if fetching drawings with annotations fails', () => {
@@ -4418,6 +4418,30 @@ describe('MainGraphicalTakeoffComponent', () => {
         commandArgs: false,
       });
       expect(component.isDrawingComparePanelOpen).toBe(false);
+    });
+  });
+
+  describe('toggleOffNewVersionOverlay', () => {
+    it('should toggle off new version overlay if toggle is true', () => {
+      createComponent();
+      drawingCompareApi.newVersionOverlayToggle$ = of(true);
+
+      jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
+
+      component.toggleOffNewVersionOverlay();
+
+      expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
+    });
+
+    it('should NOT toggle off if toggle state is already false', () => {
+      createComponent();
+      drawingCompareApi.newVersionOverlayToggle$ = of(false);
+
+      jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
+
+      component.toggleOffNewVersionOverlay();
+
+      expect(drawingCompareApi.toggleNewVersionOverlay).not.toHaveBeenCalled();
     });
   });
 
