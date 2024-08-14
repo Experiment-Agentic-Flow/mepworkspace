@@ -170,36 +170,8 @@
 <ng-container>
   <mep-rename-drawing-popup [containerElement]="'#' + renameCurrentDrawingToolId"></mep-rename-drawing-popup>
 
-  <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
-    <dx-popup
-      #deleteTakeoffDialog
-      [height]="'auto'"
-      [width]="'auto'"
-      [showTitle]="true"
-      title="{{ d('title') }}"
-      [dragEnabled]="false"
-      [shading]="true"
-      [hideOnOutsideClick]="true"
-      [showCloseButton]="false"
-      [(visible)]="isDeleteTakeoffDialogVisible"
-      (onHidden)="hideDeleteTakeoffDialog()"
-      [wrapperAttr]="{ id: 'deleteTakeoffItemDialog', class: 'delete-dialog graphical-takeoff-dialog' }"
-    >
-      <div *dxTemplate="let data of 'content'">
-        <div id="deleteDialogMessage" class="dialog-message">
-          {{ d('deleteMessage') }}
-        </div>
-        <div id="deleteDialogButtons" class="dialog-buttons">
-          <button id="button-cancel" class="th-button theme-button-secondary" (click)="hideDeleteTakeoffDialog()">
-            {{ 'cancel' | transloco }}
-          </button>
-          <button id="buttonDeleteAnnotations" class="th-button theme-button-danger" (click)="deleteTakeoff()">
-            {{ d('deleteButton') }}
-          </button>
-        </div>
-      </div>
-    </dx-popup>
-  </div>
+  <mep-delete-takeoff-popup></mep-delete-takeoff-popup>
+
   <mep-create-workspace-popup></mep-create-workspace-popup>
 
   <mep-symbol-point-create> </mep-symbol-point-create>
