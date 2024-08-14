@@ -44,15 +44,15 @@
     &-card-view {
 
       width: 235px;
-      height: 368px;
+      height: auto;
       display: inline-block;
       margin: 4px;
 
       ::ng-deep .mep-card {
-        height: 368px !important;
+        height: auto !important;
       }
 
-      @media screen and (max-width: 767px) {
+      @media screen and (max-width: 534px) {
         width: 100%;
         margin: 4px 0;
       }
@@ -64,8 +64,10 @@
           width: 219px;
           height: 186px;
 
-          @media screen and (max-width: 767px) {
+          @media screen and (max-width: 534px) {
             width: 100%;
+            object-fit: contain;
+            height: auto;
           }
         }
 
