@@ -415,7 +415,7 @@ describe('ImportItemsComponent', () => {
         .nativeElement as HTMLButtonElement;
       cancelImportButton.click();
 
-      expect(component.popupClosed.emit).toHaveBeenCalled();
+      expect(component.popupClosed.emit).toHaveBeenCalledWith(false);
     });
   });
 
@@ -471,7 +471,7 @@ describe('ImportItemsComponent', () => {
         const errorTextDiv = fixture.debugElement.query(By.css(`[data-test-text='errorText']`))
           .nativeElement as HTMLDivElement;
 
-          // using contains to better handle formatting changes which introduce whitespace
+        // using contains to better handle formatting changes which introduce whitespace
         expect(errorTextDiv.innerHTML).toContain('itemLibrary.importItems.errorUploading');
       });
 
@@ -484,7 +484,7 @@ describe('ImportItemsComponent', () => {
         const errorTextDiv = fixture.debugElement.query(By.css(`[data-test-text='errorText']`))
           .nativeElement as HTMLDivElement;
 
-        expect(errorTextDiv.innerHTML).toContain('itemLibrary.importItems.errorProcessing'); 
+        expect(errorTextDiv.innerHTML).toContain('itemLibrary.importItems.errorProcessing');
       });
 
       it('should NOT show an error icon and message when there is no error', () => {
@@ -563,7 +563,7 @@ describe('ImportItemsComponent', () => {
 
   describe('Import Button', () => {
     const queryImportButton = () =>
-      fixture.debugElement.query(By.css(`[data-test-button='import']`)).nativeElement as HTMLButtonElement
+      fixture.debugElement.query(By.css(`[data-test-button='import']`)).nativeElement as HTMLButtonElement;
 
     [
       { status: ImportItemsStatus.awaitingFileUpload, isDisabled: true },
@@ -574,7 +574,6 @@ describe('ImportItemsComponent', () => {
       { status: ImportItemsStatus.dataMigrationInProgress, isDisabled: true },
       { status: ImportItemsStatus.dataMigrationFailed, isDisabled: true },
       { status: ImportItemsStatus.awaitingConfirmation, isDisabled: false },
-      
     ].forEach((testCase) => {
       it('should ONLY enable the import button when processing is complete', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
@@ -590,16 +589,29 @@ describe('ImportItemsComponent', () => {
 
     it('should confirm the import when the import button is clicked', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of({ file: {} } as any);
-        importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingConfirmation);
-        jest.spyOn(importItemsFacade, 'confirmImport');
+      importItemsFacade.selectedFile$ = of({ file: {} } as any);
+      importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingConfirmation);
+      jest.spyOn(importItemsFacade, 'confirmImport');
 
-        initComponent();
+      initComponent();
 
-        const importButton = queryImportButton();
-        importButton.click();
+      const importButton = queryImportButton();
+      importButton.click();
 
-        expect(importItemsFacade.confirmImport).toHaveBeenCalled();
+      expect(importItemsFacade.confirmImport).toHaveBeenCalled();
+    });
+
+    it('should close the dialog when the import button is clicked', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      importItemsFacade.selectedFile$ = of({ file: {} } as any);
+      importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingConfirmation);
+      initComponent();
+      jest.spyOn(component.popupClosed, 'emit');
+
+      const importButton = queryImportButton();
+      importButton.click();
+
+      expect(component.popupClosed.emit).toHaveBeenCalledWith(true);
     });
   });
 });

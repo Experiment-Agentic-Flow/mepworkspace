@@ -1,12 +1,12 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
-import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../../feature-scope';
 import { StateService } from '../../application-services/state.service';
@@ -16,6 +16,8 @@ import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-opt
 import { ItemLibraryContainerComponent } from './item-library-container.component';
 import { TrimbleContentExplorerContainerComponent } from '.././trimble-content-explorer-container/trimble-content-explorer-container.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('ItemLibraryContainerComponent', () => {
   let component: ItemLibraryContainerComponent;
@@ -49,7 +51,11 @@ describe('ItemLibraryContainerComponent', () => {
       },
     });
 
-    const importItemsFacade = MockService(ImportItemsFacade);
+    const importItemsFacade = MockService(ImportItemsFacade, {
+      importStatus$: EMPTY,
+    });
+
+    const toastService = MockService(MepToastService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -67,6 +73,7 @@ describe('ItemLibraryContainerComponent', () => {
         MockComponent(ContentListContainerComponent),
         MockComponent(ItemLibraryToolbarComponent),
         MockComponent(TrimbleContentExplorerContainerComponent),
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         {
@@ -84,6 +91,10 @@ describe('ItemLibraryContainerComponent', () => {
         {
           provide: FeatureFlagsApi,
           useValue: featureFlagsApi
+        },
+        {
+          provide: MepToastService,
+          useFactory: () => toastService
         }
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -264,7 +275,7 @@ describe('ItemLibraryContainerComponent', () => {
 
       component.isImportItemsPopupVisible = true;
 
-      component.closePopup();
+      component.closePopup(false);
 
       expect(component.isImportItemsPopupVisible).toBeFalsy();
     });
@@ -276,9 +287,50 @@ describe('ItemLibraryContainerComponent', () => {
 
       component.isImportItemsPopupVisible = true;
 
-      component.closePopup();
+      component.closePopup(false);
 
       expect(importItemsFacade.fileImportCancelled).toHaveBeenCalled();
+    });
+
+    it('should emit import cancel event when popup is closed', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      jest.spyOn(importItemsFacade, 'fileImportCancelled');
+      initComponent();
+
+      component.isImportItemsPopupVisible = true;
+
+      component.closePopup(false);
+
+      expect(importItemsFacade.fileImportCancelled).toHaveBeenCalled();
+    });
+
+    it('should refresh item library list and list items when popup got close with import got success', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      importItemsFacade.importStatus$ = of(ImportItemsStatus.migrationFinalized);
+      initComponent();
+      component.contentListOptions.refresh = new EventEmitter();
+      jest.spyOn(component.contentListOptions.refresh, 'emit');
+
+      component.isImportItemsPopupVisible = true;
+
+      component.closePopup(true);
+
+      expect(component.contentListOptions.refresh.emit).toHaveBeenCalled();
+    });
+
+    
+    it('should show success toast message when popup got close with import got success', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      importItemsFacade.importStatus$ = of(ImportItemsStatus.migrationFinalized);
+      const toastService = TestBed.inject(MepToastService);
+      jest.spyOn(toastService, 'success');
+      initComponent();
+
+      component.isImportItemsPopupVisible = true;
+
+      component.closePopup(true);
+
+      expect(toastService.success).toHaveBeenCalledWith('importItems.importSuccess');
     });
   });
 

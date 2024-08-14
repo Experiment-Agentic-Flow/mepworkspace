@@ -17,7 +17,8 @@
     "percentComplete": "{{percent}}% complete",
     "estimatedTimeRemaining": "Estimated remaining time: {{estimatedTime}} minutes",
     "errorUploading": "Error uploading. Please try again",
-    "errorProcessing": "Error processing the file"
+    "errorProcessing": "Error processing the file",
+    "importSuccess": "Data has been successfully imported"
   },
   "columns": {
     "description": {
