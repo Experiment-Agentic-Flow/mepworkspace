@@ -177,9 +177,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void SetStrokeWidth(string strokeWidth)
     {
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(strokeWidth);
-      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("xlarge");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("xlarge");
     }
 
     public void UpdateCanvasStyleProperties(string pointSize, string linePattern, string strokeWidth)
