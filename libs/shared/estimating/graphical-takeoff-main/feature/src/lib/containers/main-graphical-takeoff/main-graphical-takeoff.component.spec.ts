@@ -19,6 +19,7 @@ import {
   CanvasAlertComponent,
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
+  DeleteTakeOffPopupComponent,
   QuantityPopupComponent,
   ScaleChangeNotificationPopUpComponent,
   ScalesService,
@@ -196,6 +197,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsApi = MockService(AnnotationsApi, {
       currentAdderOrElevationValue$: of(null),
       updateCurrentAdderOrElevationValue(value) {},
+      promptDeleteLinkedGroup(groupId: string) {},
       get filteredAnnotationGroups$() {
         return of([]);
       },
@@ -430,6 +432,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(SymbolPointCreateComponent),
         MockComponent(AddImageComponent),
         MockComponent(AutoCountContainerComponent),
+        MockComponent(DeleteTakeOffPopupComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -2267,55 +2270,33 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       describe('deleteLinkedAnnotationGroupCallback', () => {
-        it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
+        it('should call promptDeleteLinkedGroup if linked annotations can be deleted', () => {
           const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
           createComponent();
           jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(true as any);
-          component.takeoffIdToDelete = null;
-          component.isDeleteTakeoffDialogVisible = false;
+          jest.spyOn(annotationsApi, 'promptDeleteLinkedGroup');
 
           component.onNotifyUser({} as CanvasCallback);
           const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
 
           options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
 
-          expect(component.takeoffIdToDelete).toBe('123456');
-          expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+          expect(annotationsApi.promptDeleteLinkedGroup).toHaveBeenCalledWith('test-groupId');
         });
 
         it('should show warning toast when linked annotations cannot be deleted ', () => {
           const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
           createComponent();
           jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(false as any);
-          component.isDeleteTakeoffDialogVisible = false;
+          jest.spyOn(annotationsApi, 'promptDeleteLinkedGroup');
 
           component.onNotifyUser({} as CanvasCallback);
           const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
 
           options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
 
-          expect(component.isDeleteTakeoffDialogVisible).toBe(false);
           expect(toastService.warning).toHaveBeenCalledWith('cannotDeleteTakeoffToast');
-        });
-
-        it('should set takeoffIdsToDelete with all takeoffId from annotation group of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
-          const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
-          const groups = <any>[{ id: '676', annotations: [{ takeoffId: '123' }, { takeoffId: '456' }] }];
-          jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(true as any);
-
-          createComponent();
-          component.annotationGroups = groups;
-          component.takeoffIdToDelete = null;
-          component.takeoffIdsToDelete = [];
-          component.isDeleteTakeoffDialogVisible = false;
-
-          component.onNotifyUser({} as CanvasCallback);
-          const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
-          options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123', groupId: '676' });
-
-          expect(component.takeoffIdToDelete).toBe('123');
-          expect(component.takeoffIdsToDelete).toEqual(['123', '456']);
-          expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+          expect(annotationsApi.promptDeleteLinkedGroup).not.toHaveBeenCalled();
         });
       });
     });
@@ -3095,86 +3076,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(canvasManager.cancelMerge).toHaveBeenCalled();
       expect(canvasManager.cancelSplit).toHaveBeenCalled();
-    });
-  });
-
-  describe('delete button clicked', () => {
-    it('should call deleteTakeoff with the estimateLineItemId when delete is clicked', fakeAsync(() => {
-      createComponent();
-      component.takeoffIdToDelete = '123456';
-      component.isDeleteTakeoffDialogVisible = true;
-      fixture.detectChanges();
-      const buttonElement = fixture.debugElement.query(By.css('#buttonDeleteAnnotations'));
-
-      jest.spyOn(component.canvasAnnotationsDeleted, 'emit');
-
-      buttonElement.triggerEventHandler('click', null);
-      flush();
-
-      expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalled();
-    }));
-  });
-
-  describe('hideDeleteTakeoffDialog', () => {
-    it('should set isDeleteTakeoffDialogVisible to false', () => {
-      createComponent();
-      component.isDeleteTakeoffDialogVisible = true;
-      component.hideDeleteTakeoffDialog();
-      expect(component.isDeleteTakeoffDialogVisible).toBe(false);
-    });
-
-    it('should reset the takeoff id to delete', () => {
-      createComponent();
-      component.takeoffIdToDelete = 'test-takeoff-id';
-      component.hideDeleteTakeoffDialog();
-      expect(component.takeoffIdToDelete).toBeFalsy();
-    });
-  });
-
-  describe('deleteTakeoff()', () => {
-    it('should emit canvasAnnotationsDeleted with takeoff id to delete and annotationGroupIdToDelete', () => {
-      const expectedAnnotationGroupIdToDelete = 'annotationGroup_id1';
-      const expectedTakeoffIdToDelete = '123';
-      createComponent();
-      component.takeoffIdToDelete = expectedTakeoffIdToDelete;
-      component.annotationGroupIdToDelete = expectedAnnotationGroupIdToDelete;
-      const canvasAnnotationsDeletedSpy = jest.spyOn(component.canvasAnnotationsDeleted, 'emit');
-
-      component.deleteTakeoff();
-
-      expect(canvasAnnotationsDeletedSpy).toHaveBeenCalledWith({
-        itemId: expectedTakeoffIdToDelete,
-        itemDescription: null,
-        annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete,
-      });
-    });
-
-    it('should reset the takeoff id to delete, takeoff ids to delete and annotationGroupIdToDelete', () => {
-      createComponent();
-      component.takeoffIdToDelete = '123';
-      component.takeoffIdsToDelete = ['123', '456'];
-
-      component.deleteTakeoff();
-      expect(component.takeoffIdToDelete).toBeFalsy();
-      expect(component.takeoffIdsToDelete).toEqual([]);
-      expect(component.annotationGroupIdToDelete).toBeNull();
-    });
-
-    it('should emit canvasAnnotationsDeleted with itemId and takeoffIdsToDelete to delete', () => {
-      createComponent();
-      component.takeoffIdToDelete = '123';
-      component.takeoffIdsToDelete = ['123', '456'];
-      jest.spyOn(component.canvasAnnotationsDeleted, 'emit');
-
-      component.deleteTakeoff();
-      fixture.detectChanges();
-
-      expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith({
-        itemId: '123',
-        itemDescription: null,
-        takeoffIdsToDelete: ['123', '456'],
-        annotationGroupIdToDelete: null,
-      });
     });
   });
 
