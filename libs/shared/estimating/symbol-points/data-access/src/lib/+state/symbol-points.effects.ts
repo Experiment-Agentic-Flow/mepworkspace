@@ -70,7 +70,9 @@ export class SymbolPointsEffects {
             chosenSymbolPointIds,
           })
           .pipe(
-            map(() => SymbolPointsActions.saveCompanySettingsSuccess()),
+            map(() => {
+              return SymbolPointsActions.saveCompanySettingsSuccess();
+            }),
             catchError(() => {
               this.toastService.error(this.translocoService.translate('symbolPoints.symbolPointsCouldNotBeUpdated'));
               return of(SymbolPointsActions.saveCompanySettingsFailure());
