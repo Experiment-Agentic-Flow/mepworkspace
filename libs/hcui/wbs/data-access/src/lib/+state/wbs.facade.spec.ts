@@ -14,8 +14,6 @@ import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 
-import cloneDeep from 'lodash/cloneDeep';
-
 describe('WbsFacade', () => {
   const initialState: WbsState = {
     customerForest: 'forestId',
@@ -401,7 +399,7 @@ describe('WbsFacade', () => {
   });
 
   describe('getCompanyCategoriesWithoutTier', () => {
-    it('getCompanyCategoriesWithoutTier should return the company categories without tier', () => {
+    it('should return the company categories without tier', () => {
       const subject = TestBed.inject(WbsFacade);
       const region: WbsRegion = 'UK';
       const companyIndustries: DiscriminatorIndustry[] = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
@@ -471,10 +469,6 @@ describe('WbsFacade', () => {
           type: ''
         },
       ];
-
-      (cloneDeep as any).mockImplementationOnce((data) => {
-        return jest.requireActual('lodash/cloneDeep')(data);
-      });
 
       jest.spyOn(store, 'select').mockReturnValueOnce(of(wbsReferenceData)).mockReturnValueOnce(of(customerTrees));
 
