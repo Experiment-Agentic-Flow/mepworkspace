@@ -378,11 +378,11 @@ describe('CompanyWbsComponent', () => {
 
     const transloco = TestBed.inject(TranslocoService);
     jest
-      .spyOn(transloco, 'selectTranslate')
-      .mockReturnValueOnce(of('Phase'))
-      .mockReturnValueOnce(of('Area'))
-      .mockReturnValueOnce(of('System'))
-      .mockReturnValueOnce(of('Work Breakdown'));
+      .spyOn(transloco, 'translate')
+      .mockReturnValueOnce('Phase')
+      .mockReturnValueOnce('Area')
+      .mockReturnValueOnce('System')
+      .mockReturnValueOnce('Work Breakdown');
 
     const fixture = TestBed.createComponent(CompanyWbsComponent);
     const component = fixture.componentInstance;

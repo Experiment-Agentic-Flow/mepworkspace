@@ -108,10 +108,11 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       expect(optionSpy).toHaveBeenCalledTimes(3);
       expect(optionSpy.mock.calls[0][0]).toEqual('editing.changes');
       expect(optionSpy.mock.calls[1][0]).toEqual('editing.changes');
-      expect(optionSpy.mock.calls[1][1]).toEqual({
+      expect(optionSpy.mock.calls[1][1][0]).toEqual({
         type: 'insert',
         data: expectedNewRowInfo,
         key: rowId,
+        insertAfterKey: areaNode.id,
       });
       expect(optionSpy.mock.calls[2][0]).toEqual('editing.editRowKey');
       expect(optionSpy.mock.calls[2][1]).toEqual(rowId);
@@ -282,17 +283,18 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       expect(optionSpy).toHaveBeenCalledTimes(5);
       expect(optionSpy.mock.calls[0][0]).toEqual('editing.changes');
       expect(optionSpy.mock.calls[1][0]).toEqual('editing.changes');
-      expect(optionSpy.mock.calls[1][1]).toEqual({
-        type: 'insert',
+      expect(optionSpy.mock.calls[1][1][0]).toEqual({
+        type: 'update',
         data: expectedNewRowInfo,
         key: expectedNewRowInfo.id,
+        insertAfterKey: placeholderAreaCategory.id,
       });
       expect(optionSpy.mock.calls[2][0]).toEqual('editing.editRowKey');
       expect(optionSpy.mock.calls[2][1]).toEqual(expectedNewRowInfo.id);
       expect(optionSpy.mock.calls[3][0]).toEqual('editing.changes');
       expect(optionSpy.mock.calls[4][0]).toEqual('editing.changes');
-      expect(optionSpy.mock.calls[4][1]).toEqual({
-        type: 'insert',
+      expect(optionSpy.mock.calls[4][1][0]).toEqual({
+        type: 'update',
         data: expectedPlaceholderPhaseCategory,
         key: expectedPlaceholderPhaseCategory.id,
       });
