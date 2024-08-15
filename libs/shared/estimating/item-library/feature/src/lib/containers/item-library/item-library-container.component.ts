@@ -10,7 +10,9 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { flags } from '../../../../../flags';
 import { forkJoin } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoService } from '@ngneat/transloco';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-item-library-container',
@@ -29,7 +31,8 @@ export class ItemLibraryContainerComponent {
     private itemLibraryGridColumnDefinition: ItemLibraryGridColumnDefinition,
     private importItemsFacade: ImportItemsFacade,
     private featureFlagsApi: FeatureFlagsApi,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private translocoService: TranslocoService
   ) {
     forkJoin([
       this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)),
@@ -54,8 +57,18 @@ export class ItemLibraryContainerComponent {
     });
 
     this.showBusy = toSignal(
-      this.importItemsFacade.importStatus$.pipe(map((status) => status === ImportItemsStatus.finalizingMigration))
+      this.importItemsFacade.importStatus$.pipe(map((status) => status === ImportItemsStatus.confirmingImport))
     );
+
+    this.importItemsFacade.importStatus$
+      .pipe(
+        filter((status) => status === ImportItemsStatus.importSuccess),
+        takeUntilDestroyed()
+      )
+      .subscribe(() => {
+        this.contentListOptions.refresh?.emit();
+        this.toastService.success(this.translocoService.translate(`${featureScopeName}.importItems.importSuccess`));
+      });
   }
 
   canDeactivate() {
@@ -66,22 +79,22 @@ export class ItemLibraryContainerComponent {
     this.isImportItemsPopupVisible = true;
   }
 
-  closePopup(isImportSuccess: boolean) {
-    this.isImportItemsPopupVisible = false;
-
-    if (isImportSuccess) {
-      this.importItemsFacade.importStatus$
-        .pipe(
-          filter((status) => status === ImportItemsStatus.migrationFinalized),
-          take(1)
-        )
-        .subscribe(() => {
-          this.contentListOptions.refresh?.emit();
-          this.toastService.success('importItems.importSuccess');
-        });
-    } else {
+  onImportPopupHiding() {
+    // This event fires whenever the dialog is hiding and does not include any context as to why that is happening e.g. import cancelled, popup closed, import clicked.
+    // We should only cancel here when the popup was closed via the native close button i.e. no other action is already closing the popup
+    if(this.isImportItemsPopupVisible) 
+    {
+      this.isImportItemsPopupVisible = false;
       this.importItemsFacade.fileImportCancelled();
     }
+  }
+
+  onCancelImportClicked() {
+    this.isImportItemsPopupVisible = false;
+  }
+
+  onImportClicked() {
+    this.isImportItemsPopupVisible = false;
   }
 
   onActiveToolbarItemChange(toolbarItem: ItemLibraryToolbarOptions) {

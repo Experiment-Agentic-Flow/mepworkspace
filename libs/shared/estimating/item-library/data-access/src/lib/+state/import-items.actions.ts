@@ -12,15 +12,17 @@ export const fileExtractionCompleted = createAction('[ImportItems] File Extracti
 
 export const fileExtractionFailed = createAction('[ImportItems] File Extraction Failed');
 
-export const dataMigrationInProgress = createAction('[ImportItems] Data Migration In Progress');
+export const dataStagingInProgress = createAction('[ImportItems] Data Staging In Progress');
+
+export const dataStagingFailed = createAction('[ImportItems] Data Staging Failed');
 
 export const awaitingConfirmation = createAction('[ImportItems] Awaiting Confirmation');
 
-export const finalizingMigration = createAction('[ImportItems] Finalizing Migration');
+export const confirmingImport = createAction('[ImportItems] Confirming Import');
 
-export const finalizingMigrationFailed = createAction('[ImportItems] Finalizing Migration Failed');
+export const confirmingImportFailed = createAction('[ImportItems] Confirming Import Failed');
 
-export const migrationFinalized = createAction('[ImportItems] Migration Finalized');
+export const importSuccess = createAction('[ImportItems] Import Success');
 
 export const fileImportCancelled = createAction('[ImportItems] File Import Cancelled');
 

@@ -68,9 +68,10 @@ const reducer = createReducer(
   }),
   on(ImportItemsActions.fileUploadProgressChanged, (state, action) => {
     if (state.selectedFile.importStatus >= ImportItemsStatus.fileUploadCompleted) {
-      // We're in processing phase, ignore any progress delayed progress changes
-      // This scenario occurs when on a slow network connection. The file gets uploaded and we recieve a signalR message
-      // from the service that we have consumed the file and then the local azure client provides a final progress change event.
+      // We're in processing phase, ignore any delayed file upload progress changes
+      // This scenario presents itself when on a slow network connection. The file is uploaded and we recieve the signalR message
+      // from the service that we have consumed the file which is then followed the local azure client providing a final progress change event
+      // even though the file was confirmed as being uploaded already.
       return state;
     }
 
@@ -147,12 +148,20 @@ const reducer = createReducer(
       hasError: true,
     },
   })),
-  on(ImportItemsActions.dataMigrationInProgress, (state) => ({
+  on(ImportItemsActions.dataStagingInProgress, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
       progressValue: state.selectedFile.progressValue + 5,
-      importStatus: ImportItemsStatus.dataMigrationInProgress,
+      importStatus: ImportItemsStatus.dataStagingInProgress,
+    },
+  })),
+  on(ImportItemsActions.dataStagingFailed, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      hasError: true,
+      importStatus: ImportItemsStatus.dataStagingFailed,
     },
   })),
   on(ImportItemsActions.awaitingConfirmation, (state) => ({
@@ -163,25 +172,26 @@ const reducer = createReducer(
       importStatus: ImportItemsStatus.awaitingConfirmation,
     },
   })),
-  on(ImportItemsActions.confirmImport, ImportItemsActions.finalizingMigration, (state) => ({
+  on(ImportItemsActions.confirmImport, ImportItemsActions.confirmingImport, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      importStatus: ImportItemsStatus.finalizingMigration,
+      importStatus: ImportItemsStatus.confirmingImport,
     },
   })),
-  on(ImportItemsActions.finalizingMigrationFailed, ImportItemsActions.confirmImportFailed, (state) => ({
+  on(ImportItemsActions.confirmingImportFailed, ImportItemsActions.confirmImportFailed, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      importStatus: ImportItemsStatus.finalizingMigrationFailed,
+      hasError: true,
+      importStatus: ImportItemsStatus.confirmingImportFailed,
     },
   })),
-  on(ImportItemsActions.migrationFinalized, (state) => ({
+  on(ImportItemsActions.importSuccess, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      importStatus: ImportItemsStatus.migrationFinalized,
+      importStatus: ImportItemsStatus.importSuccess,
     },
   }))
 );
