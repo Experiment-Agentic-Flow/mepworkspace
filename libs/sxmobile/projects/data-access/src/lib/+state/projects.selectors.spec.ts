@@ -61,8 +61,8 @@ describe('Projects Selectors', () => {
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
         purchaseLists: { items: mockPurchaseLists } as Paginated<PurchaseList>,
         presetLists: { items: mockPresetLists } as Paginated<PresetList>,
-        selectedProject: undefined,
-        selectedPurchaseList: undefined,
+        selectedProject: mockProjects[0],
+        selectedPurchaseList: mockPurchaseLists[0],
       },
     };
   });
@@ -128,5 +128,15 @@ describe('Projects Selectors', () => {
   it('getPurchaseListItems should return the current purchase list items', () => {
     const result = projectsQuery.getPurchaseListItems(storeState);
     expect(result).toEqual(mockPurchaseLists);
+  });
+
+  it('getSelectedProject should return the selected project', () => {
+    const result = projectsQuery.getSelectedProject(storeState);
+    expect(result).toEqual(mockProjects[0]);
+  });
+
+  it('getSelectedPurchaseList should return the selected Purchase List', () => {
+    const result = projectsQuery.getSelectedPurchaseList(storeState);
+    expect(result).toEqual(mockPurchaseLists[0]);
   });
 });
