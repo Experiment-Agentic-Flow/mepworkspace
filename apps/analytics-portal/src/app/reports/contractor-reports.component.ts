@@ -137,8 +137,6 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
         return 'Analytics';
       case('accubid'):
         return 'Anywhere';
-      case('connect2fab'):
-        return 'Connect2Fab';
       default:
         this.displayError('Unrecognized report');
         return null;
