@@ -314,4 +314,34 @@ describe('Projects Reducer', () => {
       expect(result.purchaseLists).toEqual(initialState.purchaseLists);
     });
   });
+
+  describe('setSelectedProject', () => {
+    it('should set Selected Project', () => {
+      const action = ProjectsActions.setSelectedProject({ project: mockProjects[0] });
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          selectedProject: mockProjects[0],
+        },
+        action
+      );
+
+      expect(result.selectedProject).toEqual(mockProjects[0]);
+    });
+  });
+
+  describe('setSelectedPurchaseList', () => {
+    it('should set Purchase List', () => {
+      const action = ProjectsActions.setSelectedPurchaseList({ purchaseList: mockPurchaseLists[0] });
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          selectedPurchaseList: mockPurchaseLists[0],
+        },
+        action
+      );
+
+      expect(result.selectedPurchaseList).toEqual(mockPurchaseLists[0]);
+    });
+  });
 });
