@@ -5,6 +5,15 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: (options) => {
+      return options;
+    },
+  };
+});
+
 describe('Wbs Reducer', () => {
   it('should set customerForest with forestId and the additionalTreesToCreate on createCustomerForestWbsSuccess', () => {
     const treeResponse: WbsTreeResponse = <any>{
@@ -466,10 +475,21 @@ describe('Wbs Reducer', () => {
         },
       ];
 
+      const oldActiveNodes: WbsNode[] = [
+        {
+          id: '1',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 2',
+          deleted: false,
+          isDefaultNodeCopy: false,
+        },
+      ];
+
       const expectedDefaultNodeCopies: WbsNode[] = [...oldDefaultNodeCopies, nodesToUpdate[0]];
 
       const initialState: WbsState = <any>{
-        activeNodes: [],
+        activeNodes: oldActiveNodes,
         deletedNodes: [],
         defaultNodeCopies: oldDefaultNodeCopies,
       };
@@ -579,11 +599,22 @@ describe('Wbs Reducer', () => {
           isDefaultNodeCopy: true,
         },
       ];
+      const oldActiveNodes: WbsNode[] = [
+        {
+          id: '1',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 2',
+          deleted: false,
+          isDefaultNodeCopy: false,
+        },
+      ];
+
 
       const expectedDefaultNodeCopies: WbsNode[] = [...oldDefaultNodeCopies, nodesToUpdate[0]];
 
       const initialState: WbsState = <any>{
-        activeNodes: [],
+        activeNodes: oldActiveNodes,
         deletedNodes: [],
         defaultNodeCopies: oldDefaultNodeCopies,
       };
