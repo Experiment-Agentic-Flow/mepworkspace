@@ -4,7 +4,6 @@ using hcui_e2e.Pages.CustomAssembly;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using Microsoft.IdentityModel.Tokens;
 
 namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
 {
@@ -91,15 +90,28 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
       _addAssemblyPage.ClickClosePanel();
     }
 
+    public void CommonStepsBeforeTakeoffEstimateAssembly()
+    {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickEstimateAssembliesLink();
+      _contentSearchPage.ClickRowSelector("0");
+      _contentSearchPage.ClickEstimateAssemblyTakeoffButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _addAssemblyPage.WaitforAssemblyDescriptionToBeVisible();
+    }
+
     public void MakeEstimateAssembliesDescriptionUnique()
     {
       _contentSearchPage.WaitForNotUniqueDescriptionToBeDisplayed();
       _contentSearchPage.AppendCustomToDescription();
     }
 
-    public void TakeoffEstimateAssemblies(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)
+    public void TakeoffEstimateAssemblies(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, bool newEstimateAssembly = true)
     {
-      MakeEstimateAssembliesDescriptionUnique();
+      if (newEstimateAssembly == true)
+      {
+        MakeEstimateAssembliesDescriptionUnique();
+      }
       CommonStepsToEnterDataInTakeoffPanel(content, quantity, takeoffAssembly);
       CommonStepsAfterTakeoff();
     }
