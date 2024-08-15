@@ -40,7 +40,9 @@
           'flex-row':!cardView
         }">
         <div class="card-image-wrapper" [ngClass]="{ 'd-flex':!cardView }">
-          <img [src]="'/assets/images/placeholders/'+ item.img + '.png'" class="card-image">
+          <img [src]="'/assets/images/placeholders/'+ item.img + '.png'"
+               [ngClass]="{ 'w-100':!cardView }"
+               class="card-image">
         </div>
         <div class="card-text-wrapper">
           <div class="card-title">{{ item.title }}</div>
