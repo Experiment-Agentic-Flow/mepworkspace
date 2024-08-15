@@ -102,16 +102,18 @@ export class ImportItemsEffects {
                 return ImportItemsActions.fileExtractionCompleted();
               case ImportItemsStatus.fileExtractionFailed:
                 return ImportItemsActions.fileExtractionFailed();
-              case ImportItemsStatus.dataMigrationInProgress:
-                return ImportItemsActions.dataMigrationInProgress();
+              case ImportItemsStatus.dataStagingInProgress:
+                return ImportItemsActions.dataStagingInProgress();
+              case ImportItemsStatus.dataStagingFailed:
+                  return ImportItemsActions.dataStagingFailed();
               case ImportItemsStatus.awaitingConfirmation:
                 return ImportItemsActions.awaitingConfirmation();
-              case ImportItemsStatus.finalizingMigration:
-                return ImportItemsActions.finalizingMigration();
-                case ImportItemsStatus.finalizingMigrationFailed:
-                  return ImportItemsActions.finalizingMigrationFailed();
-              case ImportItemsStatus.migrationFinalized:
-                return ImportItemsActions.migrationFinalized();
+              case ImportItemsStatus.confirmingImport:
+                return ImportItemsActions.confirmingImport();
+                case ImportItemsStatus.confirmingImportFailed:
+                  return ImportItemsActions.confirmingImportFailed();
+              case ImportItemsStatus.importSuccess:
+                return ImportItemsActions.importSuccess();
               default:
                 return { type: 'NO_ACTION' };
             }
@@ -249,8 +251,8 @@ export class ImportItemsEffects {
     });
 
     // Azure client will notify a progress change when a failure occurs
-    // This progress change misleadingly shows loaded bytes to be equal to total bytes
-    // Added debouce as we're only interested in the failure itself i.e. the most recent emission of the two
+    // This progress change event misleadingly shows the loaded bytes to be equal to total bytes
+    // Added a debouce as we're only interested in the failure itself i.e. the most recent emission of the two
     return upload$.pipe(debounceTime(100));
   }
 }
