@@ -213,6 +213,7 @@
       "@hcworkspace/hcui/takeoff/summary/feature": ["libs/hcui/takeoff/summary/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/tokens": ["libs/hcui/takeoff/summary/tokens.ts"],
       "@hcworkspace/hcui/takeoff/tokens": ["libs/hcui/takeoff/tokens.ts"],
+      "@hcworkspace/hcui/typicals/api": ["libs/hcui/typicals/api/src/index.ts"],
       "@hcworkspace/hcui/typicals/data-access": ["libs/hcui/typicals/data-access/src/index.ts"],
       "@hcworkspace/hcui/typicals/feature": ["libs/hcui/typicals/feature/src/index.ts"],
       "@hcworkspace/hcui/wbs/api": ["libs/hcui/wbs/api/src/index.ts"],
@@ -493,6 +494,7 @@
       "@hcworkspace/shared/estimating/graphical-takeoff/model": [
         "libs/shared/estimating/graphical-takeoff/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/item-library/api": ["libs/shared/estimating/item-library/api/src/index.ts"],
       "@hcworkspace/shared/estimating/item-library/data-access": [
         "libs/shared/estimating/item-library/data-access/src/index.ts"
       ],
@@ -520,6 +522,7 @@
       ],
       "@hcworkspace/shared/estimating/wbs/feature": ["libs/shared/estimating/wbs/feature/src/index.ts"],
       "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
+      "@hcworkspace/shared/feature-flags/api": ["libs/shared/feature-flags/api/src/index.ts"],
       "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
       "@hcworkspace/shared/hvac/hvac-settings/feature": ["libs/shared/hvac/hvac-settings/feature/src/index.ts"],
       "@hcworkspace/shared/hvac/standards/data-access": ["libs/shared/hvac/standards/data-access/src/index.ts"],

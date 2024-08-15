@@ -50,6 +50,10 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     }
   }
 
+  public getSysqueConnectState(): boolean {
+    return this.localStorageService.getStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON);
+  }
+
   public sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): void {
     this.backendService.messageHandler.sendRequestAsync(drawingAction, [drawingObjectProperties]);
   }

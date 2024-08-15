@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
 import { DevExtremeModule, DxContextMenuComponent, DxSelectBoxModule } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
+import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
@@ -21,10 +21,14 @@ import { IImageLabel } from '../../models/image-label-interface';
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
   let fixture: ComponentFixture<CategoryScopeComponent>;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
+  let cdr: ChangeDetectorRef;
+
   const mockCategoryScopeFacade = {
     registerControllers: jest.fn(),
     sendDrawingOptions: jest.fn(),
@@ -44,6 +48,7 @@ describe('CategoryScopeComponent', () => {
     getAddFamilyInformationDialogType: jest.fn().mockReturnValue(''),
     createAddFamilyInformationBasedOnItemType: jest.fn().mockReturnValue([]),
     getLocalStorage: jest.fn(),
+    getSysqueConnectState: jest.fn().mockReturnValue(true),
     windowKey: {
       next: jest.fn(),
     },
@@ -101,7 +106,7 @@ describe('CategoryScopeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   const famInfoItem = fittingItem1 as IFamilyInformationItem;
@@ -153,7 +158,7 @@ describe('CategoryScopeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
   const item: Item = {
     displayPosition: 'testPosition',
@@ -201,7 +206,7 @@ describe('CategoryScopeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   beforeEach(() => {
@@ -214,6 +219,10 @@ describe('CategoryScopeComponent', () => {
   });
 
   beforeEach(async () => {
+    acrylicSurfaceService = {
+      show: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
     await TestBed.configureTestingModule({
       declarations: [CategoryScopeComponent],
       imports: [DxSelectBoxModule, DevExtremeModule],
@@ -221,6 +230,7 @@ describe('CategoryScopeComponent', () => {
       providers: [
         { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
       ],
     }).compileComponents();
 
@@ -304,7 +314,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
 
@@ -361,17 +371,18 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const dockedState = {
       selectedSystem: 'system',
       selectedCategory: 'category',
       onlyFittingProcess: false,
       isHangerNeeded: false,
-    }; // Update with your actual DockedState structure
+      isSysQueConnectOn: false,
+    }; 
     jest.spyOn(mockCategoryScopeFacade, 'getLocalStorage').mockReturnValue(dockedState);
     const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
-
+    jest.spyOn(mockCategoryScopeFacade, 'getSysqueConnectState').mockReturnValue(true);
     component.onItemClick(item);
 
     const expectedDrawingObject: DockableDrawingObject = {
@@ -380,7 +391,7 @@ describe('CategoryScopeComponent', () => {
       itemName: item.name,
       itemType: item.itemType,
       isProcessOnlyFitting: dockedState.onlyFittingProcess,
-      isSysQueConnectOn: false,
+      isSysQueConnectOn: true,
       isHangerNeeded: dockedState.isHangerNeeded,
     };
     expect(spy).toHaveBeenCalledWith(GlobalConstants.DrawingCommand, expectedDrawingObject);
@@ -433,7 +444,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
 
@@ -489,7 +500,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
 
@@ -545,7 +556,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
 
@@ -601,7 +612,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const imageLabel: IImageLabel = { label: '', hasDescription: false };
 
@@ -691,7 +702,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
@@ -754,6 +765,7 @@ describe('CategoryScopeComponent', () => {
         classList: {
           contains: jest.fn().mockReturnValue(false),
         },
+        closest: jest.fn().mockReturnValue(null),
       },
     };
     const index = 0;
@@ -764,6 +776,24 @@ describe('CategoryScopeComponent', () => {
     expect(component.fittingList[0].tooltipVisible).toBe(false);
     expect(component.fittingList[1].tooltipVisible).toBe(false);
     expect(cdrSpy).toHaveBeenCalled();
+  });
+
+  it('should clear the tooltip timeout if it is set', () => {
+    component.tooltipTimeout = setTimeout(() => {}, 1000);
+    jest.spyOn(window, 'clearTimeout');
+
+    component.tooltipContainerMouseEnter();
+
+    expect(clearTimeout).toHaveBeenCalledWith(component.tooltipTimeout);
+  });
+
+  it('should not call clearTimeout if tooltipTimeout is not set', () => {
+    component.tooltipTimeout = null;
+    jest.spyOn(window, 'clearTimeout');
+
+    component.tooltipContainerMouseEnter();
+
+    expect(clearTimeout).not.toHaveBeenCalled();
   });
 
   it('should add "Copy" and "Duplicate" to defaultItems for key Dockable', () => {
@@ -815,7 +845,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     component.updateMenuItems(item);
 
@@ -876,7 +906,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     component.updateMenuItems(item);
 
@@ -932,7 +962,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     component.updateMenuItems(item);
 
@@ -1312,6 +1342,7 @@ it('should handle "remove default"', () => {
     component.onContextMenuItemClick(event, famInfoItem, index);
 
     expect(famInfoItem.isFromEdit).toEqual(true);
+    expect(acrylicSurfaceService.show).toHaveBeenCalled();
   });
 
   it('should handle Duplicate', () => {
@@ -1488,6 +1519,7 @@ it('should handle "remove default"', () => {
     component.addFittingClickedNotification();
 
     expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(acrylicSurfaceService.show).toHaveBeenCalled();
   });
 
   it('should return correct tooltip data', () => {

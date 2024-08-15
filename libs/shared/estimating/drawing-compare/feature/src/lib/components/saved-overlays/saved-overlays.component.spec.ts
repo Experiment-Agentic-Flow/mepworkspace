@@ -9,9 +9,13 @@ import { Subject, of } from 'rxjs';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { SavedOverlaysComponent } from './saved-overlays.component';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { MockService } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { validateDevExtremeLicense } from 'devextreme-validator'; 
+
+validateDevExtremeLicense();
+
 
 describe('SavedOverlaysComponent', () => {
   let component: SavedOverlaysComponent;
@@ -23,7 +27,7 @@ describe('SavedOverlaysComponent', () => {
       notifyOverlayClosed$: new Subject<any>(),
     };
 
-    const licenseApi = MockService(LicenseApi, {
+    const featureFlagsApi = MockService(FeatureFlagsApi, {
       getFeatureFlagStatus: () => of(false),
     });
 
@@ -49,7 +53,7 @@ describe('SavedOverlaysComponent', () => {
       ],
       providers: [
         { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
-        { provide: LicenseApi, useFactory: () => licenseApi },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
       ],
     }).compileComponents();
   });

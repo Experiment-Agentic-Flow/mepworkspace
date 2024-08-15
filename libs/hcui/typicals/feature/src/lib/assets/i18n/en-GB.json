@@ -19,7 +19,8 @@
     },
     "grid": {
       "name": "Name",
-      "quantity": "Quantity"
+      "quantity": "Quantity",
+      "tagsQuantity": "Quantity must be a number greater than or equal to 0"
     },
     "createTypicalSucces": "Typical successfully saved"
   },
@@ -78,6 +79,10 @@
       "UPCCODE": "Supplier Priced",
       "EstimateAssembly": "Estimate Assemblies",
       "CustomLibrary": "Custom Library"
-    }
-  }
+    },
+    "deleteButtonTooltip": "Delete",
+    "disabledDeleteButtonTooltip": "To delete item(s), select one or more rows"
+  },
+  "createTypical":"Create New Typical",
+  "addToExistingTypical":"Add to Existing Typical"
 }

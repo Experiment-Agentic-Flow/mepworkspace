@@ -14,7 +14,7 @@ export interface TrimbleContentExplorerPartialState {
 }
 
 export const initialTrimbleContentExplorerState: TrimbleContentExplorerState = {
-  extendedData: undefined,
+  extendedData: [],
   listId: undefined,
 };
 
@@ -35,6 +35,10 @@ const reducer = createReducer(
   on(TrimbleContentExplorerActions.getExtendedData, (state) => ({
     ...state,
     extendedData: undefined,
+  })),
+  on(TrimbleContentExplorerActions.getExtendedDataFailure, (state) => ({
+    ...state,
+    extendedData: [],
   })),
   on(TrimbleContentExplorerActions.createExtendedDataItemSuccess, (state, action) => ({
     ...state,
@@ -67,9 +71,11 @@ export function updateProperty(
   }
   if (itemProps.discountMultiplier !== undefined) {
     updatedItem.itemProps.discountMultiplier = itemProps.discountMultiplier;
+    updatedItem.itemProps.discountMultiplierManuallyChanged = itemProps.discountMultiplierManuallyChanged;
   }
   if (itemProps.netPrice !== undefined) {
     updatedItem.itemProps.netPrice = itemProps.netPrice;
+    updatedItem.itemProps.netPriceManuallyChanged = itemProps.netPriceManuallyChanged;
   }
 
   return updatedItem;

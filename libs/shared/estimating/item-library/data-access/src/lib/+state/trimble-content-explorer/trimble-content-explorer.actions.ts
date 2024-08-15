@@ -69,7 +69,7 @@ export const loadListSuccess = createAction(
   props<{ listId: string }>()
 );
 
-export const loadListFailure = createAction('[Trimble Content Explorer] Create List Failure');
+export const loadListFailure = createAction('[Trimble Content Explorer] Load List Failure');
 
 export const createListSuccess = createAction(
   '[Trimble Content Explorer] Create List Success',

@@ -5,17 +5,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { IFamilyInformationItem } from '../add-family-information-types';
+import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
 import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
 import { GlobalConstants } from '../../../constants/global-constants';
 import { KickHandAndMachineBendFamilyInformation } from './kick-hand-and-machine-bend-family-information.component';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { of } from 'rxjs';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 
 describe('KickHandAndMachineBendFamilyInformationComponent', () => {
   let component: KickHandAndMachineBendFamilyInformation;
   let fixture: ComponentFixture<KickHandAndMachineBendFamilyInformation>;
   let addFamilyInformationFacade: any;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
 
   const item = {
     descriptionInstance: '',
@@ -111,12 +114,22 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
       saveFamilyInformationInXml: jest.fn(),
       updateItem: jest.fn(),
       windowResize: jest.fn(),
-      sendClosePopupAction: jest.fn()
+      sendClosePopupAction: jest.fn(),
+      updateLocalStorage: jest.fn(),
+      getUpdatedProjectParameters: jest.fn(),
+      onClickedToOpenProjectData: jest.fn(),
+      getEditFamilyInformationItem: jest.fn(),
     };
+
+    acrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
     TestBed.configureTestingModule({
       declarations: [KickHandAndMachineBendFamilyInformation],
       providers: [
         { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
     }).compileComponents();
 
@@ -280,6 +293,24 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
 
   it('should handle success response from saveFamilyInformationInXml', () => {
     // Arrange
+    const paramList: Parameters = {
+      parameters: [
+        {
+          name: 'name',
+          value: 'value',
+          type: 'type',
+          category: 'category',
+          group: 'group',
+          groupParameterUnder: 'groupParameterUnder',
+          isInstance: 'isInstance',
+          isShared: 'isShared',
+          lstSizes: [],
+          isPushOption: true,
+          index: 0,
+        },
+      ],
+    };
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
 
     // Act
@@ -287,6 +318,8 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
@@ -318,6 +351,76 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);
+  });
+
+  it('should handle error response from saveFamilyInformationInXml', () => {
+    // Arrange
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
+     
+    const item = {
+      pushParameters: 'param1,param2,param3',
+    };
+  
+    const paramList: Parameters = {
+      parameters: [
+        {
+          name: 'name',
+          value: 'value',
+          type: 'type',
+          category: 'category',
+          group: 'group',
+          groupParameterUnder: 'groupParameterUnder',
+          isInstance: 'isInstance',
+          isShared: 'isShared',
+          lstSizes: [],
+          isPushOption: true,
+          index: 0,
+        },
+      ],
+    };
+  
+    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue(item);
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
+  
+    // Act
+    component.doneClick();
+  
+    // Assert
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();
+    expect(mockSpyFamilyItem).toHaveBeenCalled();
+    expect(item.pushParameters).toEqual('param1,param2,param3');
+    expect(component.item.parameters[0]).toEqual(paramList);
+  });
+  
+  it('should open the project data dialog when onProjectDataButtonClicked is called', () => {
+    // Arrange
+    const onClickedToOpenProjectDataSpy = jest.spyOn(addFamilyInformationFacade, 'onClickedToOpenProjectData');
+  
+    // Act
+    component.onProjectDataButtonClicked();
+  
+    // Assert
+    expect(onClickedToOpenProjectDataSpy).toHaveBeenCalled();
+  });
+  
+  it('should disable project data button', () => {
+    // Arrange
+    const button: SysqueSwitchButtonVM = {
+      title: 'Project Data',
+      enabled: false,
+      labelForEnabled: 'Enabled',
+      labelForDisabled: 'Disabled',
+      hasOptionButton: true,
+    };
+  
+    // Act
+    component.onProjectDataSwitchClicked(button);
+  
+    // Assert
+    expect(component.isProjectDataBtnDisabled).toBe(true);
   });
 
 });

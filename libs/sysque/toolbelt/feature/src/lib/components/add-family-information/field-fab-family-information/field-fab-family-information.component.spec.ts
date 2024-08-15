@@ -6,17 +6,20 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FieldFabFamilyInformation } from './field-fab-family-information.component';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { IFamilyInformationItem } from '../add-family-information-types';
+import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
 import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm'
 import { Subscription, of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('FieldFabFamilyInformation', () => {
   let component: FieldFabFamilyInformation;
   let fixture: ComponentFixture<FieldFabFamilyInformation>;
   let addFamilyInformationFacade: any;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
+
   const item = {
     descriptionInstance: '',
     descriptionType: '',
@@ -118,13 +121,22 @@ describe('FieldFabFamilyInformation', () => {
       applyCreateServiceTypeChanges: jest.fn(),
       saveServiceType: jest.fn(),
       applyDeleteServiceTypeChanges: jest.fn(),
-      deleteServiceType: jest.fn()
+      deleteServiceType: jest.fn(),
+      updateLocalStorage: jest.fn(),
+      getUpdatedProjectParameters: jest.fn(),
+      onClickedToOpenProjectData: jest.fn(),
+      getEditFamilyInformationItem: jest.fn(),
     };
+
+    acrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     TestBed.configureTestingModule({
       declarations: [FieldFabFamilyInformation],
       providers: [
         { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
     }).compileComponents();
 
@@ -144,6 +156,48 @@ describe('FieldFabFamilyInformation', () => {
   it('should have the correct initial properties', () => {
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe('');
+  });
+
+  it('should call acrylicSurfaceService.hide when doneClick is called', () => {
+    // Arrange
+    const paramList: Parameters = {
+      parameters: [
+        {
+          name: 'name',
+          value: 'value',
+          type: 'type',
+          category: 'category',
+          group: 'group',
+          groupParameterUnder: 'groupParameterUnder',
+          isInstance: 'isInstance',
+          isShared: 'isShared',
+          lstSizes: [],
+          isPushOption: true,
+          index: 0,
+        },
+      ],
+    };
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
+    jest.spyOn(component, 'validateInput').mockReturnValue(true);
+    component.item = item;
+  
+    // Act
+    component.doneClick();
+  
+    // Assert
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();
+  });
+
+  it('should not call acrylicSurfaceService.hide if validateInput returns false', () => {
+    // Arrange
+    jest.spyOn(component, 'validateInput').mockReturnValue(false);
+
+    // Act
+    component.doneClick();
+
+    // Assert
+    expect(acrylicSurfaceService.hide).not.toHaveBeenCalled();
   });
 
   it('should call showWindow on the facade when ngOnInit is called', () => {
@@ -375,12 +429,30 @@ describe('FieldFabFamilyInformation', () => {
   it('should handle success response from saveFamilyInformationInXml', () => {
     // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
-
+    const paramList: Parameters = {
+      parameters: [
+        {
+          name: 'name',
+          value: 'value',
+          type: 'type',
+          category: 'category',
+          group: 'group',
+          groupParameterUnder: 'groupParameterUnder',
+          isInstance: 'isInstance',
+          isShared: 'isShared',
+          lstSizes: [],
+          isPushOption: true,
+          index: 0,
+        },
+      ],
+    };
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
     // Act
     component.doneClick();
 
     // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
@@ -673,7 +745,7 @@ describe('FieldFabFamilyInformation', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
-      pushParameters: '',
+      pushParameters: 'param1,param2,param3',
       parameters: undefined,
       csvName: '',
       centerRadius: '',
@@ -742,6 +814,77 @@ describe('FieldFabFamilyInformation', () => {
     expect(component.item.lineWeight).toBe('2');
     expect(component.item.serviceTypeColor).toBe('#ffffff');
     expect(component.isLineGraphicsDialogOpen).toBeFalsy();
+  });
+
+  it('should handle error response from saveFamilyInformationInXml', () => {
+    // Arrange
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
+    component.validateInput = jest.fn().mockReturnValue(true);
+
+    const item = {
+      pushParameters: 'param1,param2,param3',
+    };
+
+    const paramList: Parameters = {
+      parameters: [
+        {
+          name: 'name',
+          value: 'value',
+          type: 'type',
+          category: 'category',
+          group: 'group',
+          groupParameterUnder: 'groupParameterUnder',
+          isInstance: 'isInstance',
+          isShared: 'isShared',
+          lstSizes: [],
+          isPushOption: true,
+          index: 0,
+        },
+      ],
+    };
+
+    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue(item);
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
+
+    // Act
+    component.doneClick();
+
+    // Assert
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();
+    expect(mockSpyFamilyItem).toHaveBeenCalled();
+    expect(item.pushParameters).toEqual('param1,param2,param3');
+    expect(component.item.parameters[0]).toEqual(paramList);
+  });
+
+  it('should open the project data dialog when onProjectDataButtonClicked is called', () => {
+    // Arrange
+    const onClickedToOpenProjectDataSpy = jest.spyOn(addFamilyInformationFacade, 'onClickedToOpenProjectData');
+
+    // Act
+    component.onProjectDataButtonClicked();
+
+    // Assert
+    expect(onClickedToOpenProjectDataSpy).toHaveBeenCalled();
+  });
+
+  it('should disable project data button', () => {
+    // Arrange
+    const button: SysqueSwitchButtonVM = {
+      title: 'Project Data',
+      enabled: false,
+      labelForEnabled: 'Enabled',
+      labelForDisabled: 'Disabled',
+      hasOptionButton: true,
+    };
+
+    // Act
+    component.onProjectDataSwitchClicked(button);
+
+    // Assert
+    expect(component.isProjectDataBtnDisabled).toBe(true);
   });
 
   //#endregion

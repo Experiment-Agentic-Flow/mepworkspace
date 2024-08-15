@@ -1,6 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationFiltersService } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
@@ -19,7 +18,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CANVAS_CALLBACK_NAME, CanvasCallback } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Subject, combineLatest } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 export interface NotifyHandlerOptions {
@@ -61,7 +60,6 @@ export class CanvasCallbackHandler implements OnDestroy {
     private annotationsFacade: AnnotationsFacade,
     private annotationSerializer: AnnotationSerializer,
     private annotationObjectInfo: AnnotationObjectInfo,
-    private annotationFiltersService: AnnotationFiltersService,
     private stateService: StateService
   ) {
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
@@ -174,12 +172,6 @@ export class CanvasCallbackHandler implements OnDestroy {
 
     if (annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup as AnnotationGroup))) {
       dataHandlerOptions.saveLinkedAnnotationGroupsCallBack?.(annotationGroupSaveObjects);
-
-      const takeoffIds: string[] = annotationGroupSaveObjects
-        .filter((x) => Boolean(x.annotationGroup.estimateLineItemId))
-        .map((x) => x.annotationGroup.estimateLineItemId);
-
-      this.annotationFiltersService.appendTakeoffIdsToFilter(takeoffIds);
     } else if (annotationGroupSaveObjects.length > 0) {
       this.annotationsFacade.saveAnnotationGroupsByAction(annotationGroupSaveObjects);
     }
@@ -204,13 +196,21 @@ export class CanvasCallbackHandler implements OnDestroy {
       this.subJobId,
       existingGroup
     );
+
+    if (options.isNew) {
+      let maxOrder = 0;
+      this.annotationsFacade.maxOrder$.pipe(take(1)).subscribe((max) => {
+        maxOrder = max;
+      });
+
+      annotationGroup.order = maxOrder + 1;
+    }
+
     if (this.isLinked(annotationGroup)) {
       if (options.runEnded && options.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
 
         dataHandlerOptions.endRunCallBack?.(annotationGroup);
-
-        this.annotationFiltersService.appendTakeoffIdsToFilter([annotationGroup.estimateLineItemId]);
       } else {
         this.updateLinkedAnnotationObjects(
           annotationGroup,
@@ -245,7 +245,7 @@ export class CanvasCallbackHandler implements OnDestroy {
     }
   }
 
-  private getAnnotationGroupSaveObjects(saveObjects, actionType, activeDrawingId: string) {
+  private getAnnotationGroupSaveObjects(saveObjects, actionType, activeDrawingId: string): AnnotationGroupSaveObject[] {
     const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [];
 
     saveObjects.forEach((saveObject) => {
