@@ -118,40 +118,40 @@
         </div>
       </dx-dialog>
     </div>
-  
-  <div *ngIf="msgPopupVisible" class="loading-overlay">
-    <dx-dialog>
-      <div class="dialog-content">
-        <p class="dialog-title">{{ dialogTitle }}</p>
-        <p class="dialog-body">{{ dialogBody }}</p>
-      </div>
-      <div class="button-grid">
-        <button class="button-yes-no" (click)="okClick()">OK</button>
-      </div>
-    </dx-dialog>
-  </div>
 
-  <div *ngIf="isWorksharingSyncInProgress || isProgressBarVisible" class="loading-overlay">
-    <div style="z-index: 2; width: 70%">
-      <sysque-progress-bar
-        #sysqueProgress
-        [actionName]="progressBarTitle"
-        [actionText]="progressBarBody"
-        [value]="false"
-      ></sysque-progress-bar>
+    <div *ngIf="msgPopupVisible" class="loading-overlay">
+      <dx-dialog>
+        <div class="dialog-content">
+          <p class="dialog-title">{{ dialogTitle }}</p>
+          <p class="dialog-body">{{ dialogBody }}</p>
+        </div>
+        <div class="button-grid">
+          <button class="button-yes-no" (click)="okClick()">OK</button>
+        </div>
+      </dx-dialog>
+    </div>
+
+    <div *ngIf="isWorksharingSyncInProgress || isProgressBarVisible" class="loading-overlay">
+      <div style="z-index: 2; width: 70%">
+        <sysque-progress-bar
+          #sysqueProgress
+          [actionName]="progressBarTitle"
+          [actionText]="progressBarBody"
+          [value]="false"
+        ></sysque-progress-bar>
+      </div>
+    </div>
+    <div *ngIf="shouldDisplayPopup() || isTetherConfiguration" class="loading-overlay">
+      <dx-dialog>
+        <div class="dialog-content">
+          <p class="dialog-title">{{ popupDialogTitle }}</p>
+          <p class="dialog-body">{{ popupDialogBody }}</p>
+        </div>
+        <div class="button-grid">
+          <button class="button-yes-no" (click)="onOkClickTetherConfiguration()">OK</button>
+        </div>
+      </dx-dialog>
     </div>
   </div>
-  <div *ngIf="shouldDisplayPopup()" class="loading-overlay">
-    <dx-dialog>
-      <div class="dialog-content">
-        <p class="dialog-title">{{ popupDialogTitle }}</p>
-        <p class="dialog-body">{{ popupDialogBody }}</p>
-      </div>
-      <div class="button-grid">
-        <button class="button-yes-no" 
-          (click)="okClickPopupMessage(getPopupMessageType())">OK</button>
-      </div>
-    </dx-dialog>
-  </div>
+  <div adPopupDirective></div>
 </div>
-<div adPopupDirective></div>
