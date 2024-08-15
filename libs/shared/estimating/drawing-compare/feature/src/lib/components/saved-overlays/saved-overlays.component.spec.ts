@@ -284,6 +284,31 @@ describe('SavedOverlaysComponent', () => {
       expect(component.showOverlayClicked.emit).toHaveBeenCalledWith({ show: true, overlayId: '5678' });
     });
 
+    it(`should call setCurrentOverlayToggleState when newVersionOverlayToggle is true`, () => {
+      component.userToggleInProgress = true;
+      component.lastItemClicked = '5678';
+      component.newVersionOverlayToggle = true;
+      component.currentOverlayToggleComponent = null;
+
+      const event = {
+        component: { name: 'last item clicked', option: () => true },
+        value: true,
+      };
+
+      jest.spyOn(component.showOverlayClicked, 'emit');
+      jest.spyOn(component, 'setCurrentOverlayToggleState');
+
+      component.onToggleValueChanged(event, '5678');
+
+      expect(component.userToggleInProgress).toBe(false);
+      expect(component.setCurrentOverlayToggleState).toHaveBeenCalledWith(false);
+      expect(component.showOverlayClicked.emit).toHaveBeenCalledTimes(2);
+      expect(component.showOverlayClicked.emit).toHaveBeenNthCalledWith(1, { show: false, overlayId: undefined });
+      expect(component.showOverlayClicked.emit).toHaveBeenNthCalledWith(2, { show: true, overlayId: '5678' });
+      expect(component.currentOverlayToggleComponent).toBe(event.component);
+      expect(component.currentToggledOnId).toBe('5678');
+    });
+
     it('should not emit showOverlayClicked twice if the itemId is not the actual item that was clicked', () => {
       component.userToggleInProgress = true;
       component.lastItemClicked = '1234';

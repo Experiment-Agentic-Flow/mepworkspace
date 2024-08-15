@@ -27,6 +27,7 @@ export class SavedOverlaysComponent implements OnChanges {
   lastItemClicked : string;
   currentToggledOnId : string;
   featureRealignDrawingsEnabled: boolean = false;
+  newVersionOverlayToggle: boolean = false;
 
   constructor(
     private savedOverlaysService: SavedOverlaysService,
@@ -49,8 +50,9 @@ export class SavedOverlaysComponent implements OnChanges {
       takeUntilDestroyed()
     )
     .subscribe(({ toggleState, selectedDrawing }) => {
+      this.newVersionOverlayToggle = toggleState;
       const newOverlay = this.overlaysForDrawing?.find(overlay => overlay.revisedDrawingId === selectedDrawing.id);
-      if (toggleState && !!newOverlay) {
+      if (this.newVersionOverlayToggle && !!newOverlay) {
         this.currentToggledOnId = newOverlay.id;
         this.showOverlayClicked.emit({ show: true, overlayId: newOverlay.id });
       }
@@ -109,7 +111,11 @@ export class SavedOverlaysComponent implements OnChanges {
     if (valueWasChangedByUser) {
       this.userToggleInProgress = false;
 
-      if (this.currentOverlayToggleComponent && this.currentOverlayToggleComponent !== e.component) {
+      if (
+        this.currentOverlayToggleComponent
+        && this.currentOverlayToggleComponent !== e.component
+        || this.newVersionOverlayToggle
+      ) {
         this.setCurrentOverlayToggleState(false);
         this.showOverlayClicked.emit({ show: false, overlayId: this.currentToggledOnId });
       }
