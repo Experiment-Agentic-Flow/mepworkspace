@@ -8,6 +8,7 @@ import { GlobalConstants } from '../../../../feature/src/lib/constants/global-co
 import { Observable, from, of } from "rxjs";
 import { AddFamilyInformationReturnCodes, InputData, ServiceType } from "../../../../feature/src/lib/models/family-information-model";
 import { IFamilyInformationItem } from "../../../../feature/src/lib/components/add-family-information/add-family-information-types";
+import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData } from 'libs/sysque/toolbelt/feature/src/lib/models/device-equipment-details-return-codes';
 
 @Injectable({
   providedIn: 'root',
@@ -49,5 +50,13 @@ export class FamilyInformationService {
 
   public getUserCustomImage(systemName: string, name: string): Observable<string> {
     return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.GET_USER_CUSTOM_IMAGE_METHOD_NAME, [systemName, name]));
+  }
+
+  public validateAndGetData(): Observable<DeviceEquipmentDetailsInputData> {
+    return from<Promise<DeviceEquipmentDetailsInputData>>(this.messageHandler.sendRequestAsync(GlobalConstants.VALIDATE_AND_GET_DATA_METHOD_NAME));
+  }
+
+  public deviceEquipmentDetailsApplyData(data: DeviceEquipmentDetailsDataToApply): Observable<void> {
+    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.DEVICE_EQUIPMENT_DETAILS_APPLY_DATA_METHOD_NAME, [data]));
   }
 }

@@ -41,6 +41,7 @@ import { FamilyInformationItem } from '../../models/family-information-model';
 import { MenuItems } from '../../models/menu-items';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -85,6 +86,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public showTooltip: boolean = true;
   public copiedItemNameList: string[] = [];
   public defaultCategory: string;
+  public hoveredItemIndex: number | null = null;
 
   private dialogTypeSubscription: Subscription;
   private dockedState: SysqueElectricalState;
@@ -95,7 +97,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     @Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade,
     public copyPasteService: SysQueCopyPasteService,
     private zone: NgZone,
-    public cdr: ChangeDetectorRef
+    public cdr: ChangeDetectorRef,
+    private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
   public ngOnDestroy(): void {
@@ -129,7 +132,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       itemName: item.name,
       itemType: item.itemType,
       isProcessOnlyFitting: this.dockedState.onlyFittingProcess,
-      isSysQueConnectOn: false,
+      isSysQueConnectOn: this.categoryFacade.getSysqueConnectState(),
       isHangerNeeded: this.dockedState.isHangerNeeded,
     };
 
@@ -305,6 +308,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         famInfoItem.isFromEdit = true;
         famInfoItem.isFromDuplicate = false;
         this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
+        this.acrylicSurfaceService.show();
         break;
       }
       case GlobalConstants.Duplicate: {
@@ -677,35 +681,48 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       if (index !== i) {
         this.fittingList[index].tooltipVisible = false;
       } else {
-        // Cancel any existing timeout to prevent
-        // multiple tooltips from being scheduled
         if (this.tooltipTimeout) {
           clearTimeout(this.tooltipTimeout);
         }
         this.tooltipTimeout = setTimeout(() => {
           this.fittingList[i].tooltipVisible = true;
+          this.hoveredItemIndex = i;
           this.cdr.detectChanges();
         }, 3000);
       }
     }
   }
-
+  
   public tooltipMouseLeave(e: any, i: number): void {
+    if (
+      e?.relatedTarget?.classList?.contains('dx-overlay-content') ||
+      e?.relatedTarget?.classList?.contains('dx-popover-arrow') ||
+      e?.relatedTarget?.closest('.sysque-tooltip')
+    ) {
+      this.cdr.detectChanges();
+      return;
+    }
     for (let index = 0; index < this.fittingList.length; index++) {
-      if (
-        (e?.relatedTarget?.classList?.contains('dx-overlay-content') ||
-          e?.relatedTarget?.classList?.contains('dx-popover-arrow')) &&
-        index === i
-      ) {
-        this.cdr.detectChanges();
-        return;
-      } else {
-        clearTimeout(this.tooltipTimeout);
-        this.fittingList[index].tooltipVisible = false;
-        this.cdr.detectChanges();
+      clearTimeout(this.tooltipTimeout);
+      this.fittingList[index].tooltipVisible = false;
+      if (this.hoveredItemIndex === i) {
+        this.hoveredItemIndex = null;
       }
+      this.cdr.detectChanges();
     }
   }
+  
+  public tooltipContainerMouseEnter(): void {
+    if (this.tooltipTimeout) {
+      clearTimeout(this.tooltipTimeout);
+    }
+  }
+  
+  public tooltipContainerMouseLeave(): void {
+    this.hoveredItemIndex = null;
+    this.cdr.detectChanges();
+  }
+  
 
   public getTooltipInputData(item: Item, key: string): ITooltip {
     return {
@@ -718,6 +735,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public addFittingClickedNotification(): void {
     this.categoryFacade.updateLocalStorage(GlobalConstants.ADD_FITTING_MODE_CLICKED, true);
+    this.acrylicSurfaceService.show();
   }
 
   public handleStorageEvent(event: StorageEvent): void {

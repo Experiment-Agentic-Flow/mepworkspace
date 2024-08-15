@@ -15,40 +15,11 @@ import { of } from 'rxjs';
 describe('CableTraySpoolTagComponent', () => {
   let component: CableTraySpoolTagComponent;
   let fixture: ComponentFixture<CableTraySpoolTagComponent>;
-  let xmlAnnotation: Annotation = {
-    id: Guid.create().toString(),
-    annotationName: GlobalConstants.SPOOL_ANNOTATION_NAME,
-    annotationID: '1',
-    active: 'true',
-    option: 'test',
-    location: 'test',
-    xOffset: '1',
-    yOffset: '1',
-    tagPath: 'test',
-    showLeader: 'true',
-    horizontal: 'true',
-    showBorder: 'true',
-    fittingTagPath: 'test',
-    ignoreLength: '10'
-  };
-  let cableTraySpoolDataSelection: Annotation = {
-    id: Guid.create().toString(),
-    annotationName: GlobalConstants.SPOOL_ANNOTATION_NAME,
-    annotationID: '1',
-    active: 'true',
-    option: 'test',
-    location: 'test',
-    xOffset: '1',
-    yOffset: '1',
-    tagPath: 'test',
-    showLeader: 'true',
-    horizontal: 'true',
-    showBorder: 'true',
-    fittingTagPath: 'test',
-    ignoreLength: '10'
-  }
+  let xmlAnnotation = new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022');
+  let cableTraySpoolDataSelection = new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022');
+
   const mockAnnotationSettingsFacade = {
-    getDisplayUnitsFromStore : jest.fn().mockReturnValue(of(DisplayUnit.Metric)),
+    getRevitInformationFromStore : jest.fn().mockReturnValue(of({ revitDisplayUnit: DisplayUnit.Metric, revitVersion: '2022'})),
     getTagDataFromLocalStorageByTagName: jest.fn().mockReturnValue(cableTraySpoolDataSelection),
     getOccurrencePropertyByName: jest.fn().mockReturnValue(true),
     getPropertiesPropertyByName: jest.fn().mockReturnValue(true),
@@ -61,6 +32,7 @@ describe('CableTraySpoolTagComponent', () => {
     setIgnoreStraightsValueToStorage: jest.fn(),
     setTagPathValueToStorage: jest.fn(),
     getTagLocationPath: jest.fn().mockReturnValue(of('test')),
+    setFittingTagPathValueToStorage: jest.fn(),
     getTagsStateFromStorageByTabName: jest.fn(),
     loadImageByTabAndState: jest.fn()
   };
@@ -91,7 +63,7 @@ describe('CableTraySpoolTagComponent', () => {
   });
 
   it('should have a value location placeholder', () => {
-    expect(component.locationPlaceholder).toBe("C:\\ProgramData\\Building Data\\Support");
+    expect(component.locationPlaceholder).toBe("");
   });
 
   it('should have a value offset label', () => {
@@ -128,8 +100,8 @@ describe('CableTraySpoolTagComponent', () => {
 
   it('should have a value offsetItems', () => {
     expect(component.offsetItems).toEqual([
-      { label: GlobalConstants.X_OFFSET, value: 1, isMetric: true },
-      { label: GlobalConstants.Y_OFFSET, value: 1, isMetric: true }
+      { label: GlobalConstants.X_OFFSET, value: 0, isMetric: true },
+      { label: GlobalConstants.Y_OFFSET, value: 0, isMetric: true }
     ]);
   });
 
@@ -149,7 +121,7 @@ describe('CableTraySpoolTagComponent', () => {
 
   it('should have a value ignoreStraightsItems', () => {
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: 10, isMetric: true }
+      { label: '', value: 0, isMetric: true }
     ]);
   });
 
@@ -162,25 +134,41 @@ describe('CableTraySpoolTagComponent', () => {
   });
 
   it('should call loadData', () => {
+    // Arrange
     jest.spyOn(component, 'loadData');
+
+    // Act
     component.ngOnInit();
+
+    // Assert
     expect(component.loadData).toHaveBeenCalled();
   });
 
   it('should call loadData for no selection', () => {
+    // Arrange
     jest.spyOn(component, 'loadData');
     jest.spyOn(mockAnnotationSettingsFacade, 'getTagDataFromLocalStorageByTagName').mockReturnValue(null);
+
+    // Act
     component.ngOnInit();
+
+    // Assert
     expect(component.loadData).toHaveBeenCalled();
   });
 
   it('should set placementSelectedValue', () => {
+    // Act
     component.loadData(xmlAnnotation);
+
+    // Assert
     expect(component.placementSelectedValue).toBe(xmlAnnotation.location);
   });
 
   it('should set offsetItems', () => {
+    // Act
     component.loadData(xmlAnnotation);
+
+    // Assert
     expect(component.offsetItems).toEqual([
       { label: GlobalConstants.X_OFFSET, value: parseInt(xmlAnnotation.xOffset), isMetric: true },
       { label: GlobalConstants.Y_OFFSET, value: parseInt(xmlAnnotation.yOffset), isMetric: true }
@@ -188,14 +176,20 @@ describe('CableTraySpoolTagComponent', () => {
   });
 
   it('should set occurrenceItems', () => {
+    // Act
     component.loadData(xmlAnnotation);
+
+    // Assert
     expect(component.occurrenceItems).toEqual([
       { label: GlobalConstants.PER_SPOOL, isChecked: true },
     ]);
   });
 
   it('should set propertiesItems', () => {
+    // Act
     component.loadData(xmlAnnotation);
+
+    // Assert
     expect(component.propertiesItems).toEqual([
       { label: GlobalConstants.SHOW_LEADER, isChecked: true },
       { label: GlobalConstants.HORIZONTAL_TEXT, isChecked: true },
@@ -204,57 +198,122 @@ describe('CableTraySpoolTagComponent', () => {
   });
 
   it('should set ignoreStraightsItems', () => {
+    // Act
     component.loadData(xmlAnnotation);
+
+    // Assert
     expect(component.ignoreStraightsItems).toEqual([
       { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true }
     ]);
   });
 
   it('should call setPlacementValueToStorage', () => {
+    // Arrange
     jest.spyOn(mockAnnotationSettingsFacade, 'setPlacementValueToStorage');
+
+    //
     component.onPlacementValueChanged('test');
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setPlacementValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setOffsetValueToStorage', () => {
+    // Arrange
     jest.spyOn(mockAnnotationSettingsFacade, 'setOffsetValueToStorage');
+
+    // Act
     component.onOffsetValueChanged({label:'test', value: 1});
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setOffsetValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setOccurrenceValueToStorage', () => {
+    // Arrange
     jest.spyOn(mockAnnotationSettingsFacade, 'setOccurrenceValueToStorage');
+
+    // Act
     component.onOccurrenceValueChanged({ label: 'test', isChecked: true});
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setPropertiesValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setPropertiesValueToStorage', () => {
+    // Arrange
     jest.spyOn(mockAnnotationSettingsFacade, 'setPropertiesValueToStorage');
+
+    // Act
     component.onPropertiesValueChanged({ label: 'test', isChecked: true });
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setPropertiesValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setIgnoreStraightsValueToStorage', () => {
+    // Arrange
     jest.spyOn(mockAnnotationSettingsFacade, 'setIgnoreStraightsValueToStorage');
+
+    // Act
     component.onIgnoreStraightValueChanged({label:'test', value: 1});
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setIgnoreStraightsValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setTagDataToStorageByTagName', () => {
+    // Arrange
     jest.spyOn(mockAnnotationSettingsFacade, 'setTagPathValueToStorage');
+
+    // Act
     component.onLocationValueChanged('test');
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setTagPathValueToStorage).toHaveBeenCalled();
   });
 
+  it('should call setFittingTagPathValueToStorage', () => {
+    // Arrange
+    jest.spyOn(mockAnnotationSettingsFacade, 'setFittingTagPathValueToStorage');
+
+    // Act
+    component.onFittingsLocationValueChanged('test');
+
+    // Assert
+    expect(mockAnnotationSettingsFacade.setFittingTagPathValueToStorage).toHaveBeenCalled();
+  });
+
   it('should call getTagLocationPath', () => {
+    // Arrange
     jest.spyOn(mockAnnotationSettingsFacade, 'getTagLocationPath');
+
+    // Act
     component.getTagLocationPath();
+
+    // Assert
+    expect(mockAnnotationSettingsFacade.getTagLocationPath).toHaveBeenCalled();
+  });
+
+  it('should call getFittingsTagLocationPath', () => {
+    // Arrange
+    jest.spyOn(mockAnnotationSettingsFacade, 'getTagLocationPath');
+
+    // Act
+    component.getFittingsTagLocationPath();
+
+    // Assert
     expect(mockAnnotationSettingsFacade.getTagLocationPath).toHaveBeenCalled();
   });
 
   it('should call ngOnDestroy', () => {
+    // Arrange
     jest.spyOn(component, 'ngOnDestroy');
+
+    // Act
     component.ngOnDestroy();
+
+    // Assert
     expect(component.ngOnDestroy).toHaveBeenCalled();
   });
 });

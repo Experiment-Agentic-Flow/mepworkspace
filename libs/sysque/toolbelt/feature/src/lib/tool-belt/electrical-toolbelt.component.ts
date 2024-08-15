@@ -18,6 +18,8 @@ import { BooleanObject } from '../models/boolean-object';
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-segment-directions';
+import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 @Component({
   selector: 'sysque-electrical-toolbelt',
@@ -43,7 +45,9 @@ export class ElectricalToolbeltComponent implements OnInit {
   public selectedItem: ToolItem;
   public selectionExist = false;
   public isReportingDialog = false;
-  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade, private cdr: ChangeDetectorRef) {
+  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade,
+    private cdr: ChangeDetectorRef,
+    private acrylicSurfaceService: AcrylicSurfaceService) {
     this.emitRotationValue = this.emitRotationValue.bind(this);
   }
 
@@ -76,6 +80,15 @@ export class ElectricalToolbeltComponent implements OnInit {
         this.selectionExist = event.newValue === 'true';
         this.cdr.detectChanges();
         break;
+      case GlobalConstants.SHOW_ACRYLIC_SURFACE:
+        if (result === true) { 
+            this.acrylicSurfaceService.show();
+          }
+        else {
+          this.acrylicSurfaceService.hide();
+        }
+        this.cdr.detectChanges();
+        break;
       default:
         return;
     }
@@ -87,6 +100,7 @@ export class ElectricalToolbeltComponent implements OnInit {
     this.processStatus$.subscribe((response) => {
       this.processStatus = response.value;
       this.dockedState.onlyFittingProcess = response.value;
+      this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     });
   }
@@ -158,33 +172,59 @@ export class ElectricalToolbeltComponent implements OnInit {
       GlobalConstants.CONFIGURATION_EXPORT_DIALOG,
       GlobalConstants.CONDUIT_REPORT_DIALOG,
       GlobalConstants.CABLETRAY_REPORT_DIALOG,
-      GlobalConstants.PANELCIRCUIT_REPORT_DIALOG
+      GlobalConstants.PANELCIRCUIT_REPORT_DIALOG,
+      GlobalConstants.APPLY_EQUIPMENT_DETAILS,
+      GlobalConstants.APPLY_SYSTEM_DATA,
+      GlobalConstants.APPLY_NOMINAL_SIZE,
+      GlobalConstants.UPDATE_EXTENDED_DATA
     ];
     const dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
     if (this.isItemDisabled(item)) {
       return;
     }
+
     if (item.items !== undefined) {
       this.toggleNestedMenu(item);
     }
-    if (item.itemName === GlobalConstants.AddDataParameters) {
+
+    if (item.itemName === 'Direct Take Off') {
+      this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, true);
+    }
+    if (item.itemName === GlobalConstants.AddDataParameters || item.itemName === GlobalConstants.CODE_CHECKING) {
       item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !this.selectionExist));
     }
+
     if (dialogConstants.includes(item.itemName)) {
       this.facade.sendPopupRoutingWpfDialogs(item.itemName, dockedState.selectedSystem);
+      // This line currently covers WPF dialogues as well, but there is no Close in the BE for WPF dialogues
+      this.acrylicSurfaceService.show();
       return;
     }
-    if (item.itemName === 'Check for Exceeding Fill %' || item.itemName === 'Check for Exceeding Max Angle')
-    {
-        this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem);
-        return;
+
+    if (
+      item.itemName === 'Check for Exceeding Fill %' ||
+      item.itemName === 'Check for Exceeding Max Angle' ||
+      item.itemName === 'Direct Take Off'
+    ) {
+      this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem, dockedState.selectedCategory);
+      if(item.itemName === 'Direct Take Off') {
+        this.acrylicSurfaceService.show();
+      }
+      return;
     }
 
-    this.isReportingDialog = item.itemName === 'Reporting';
+    this.isReportingDialog = item.itemName === GlobalConstants.Reporting;
     this.itemName = item.itemName;
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, item.itemName);
+    if (
+      item.itemName !== GlobalConstants.AddDataParameters &&
+      !this.isReportingDialog &&
+      item.itemName !== 'Code Checking'
+    ) {
+      this.acrylicSurfaceService.show();
+    }
     if (item.items == undefined || item.items.length == 0) {
       this.facade.sendPopupRoutingAction(item.itemName, sysquePopupConfig.width, sysquePopupConfig.height);
       this.resetSelection();
@@ -194,13 +234,17 @@ export class ElectricalToolbeltComponent implements OnInit {
   isItemDisabled(item: MenuItem) {
     let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
-    if (['Convert System', 'Place Coupling', 'Apply Equipment Details'].includes(item.itemName)) {
+    if (['Convert System','Place Coupling','Apply Equipment Details','Apply System Data','Apply Nominal Size',
+        'Reporting', 'Direct Take Off'].includes(item.itemName)
+    ) {
       let shouldBeDisabled = true;
 
       if (this.selectionExist && (item.itemName !== 'Apply Equipment Details' ? dockedState.selectedSystem : true)) {
         shouldBeDisabled = false;
       }
-
+      if (item.itemName === 'Direct Take Off' && dockedState.selectedSystem) {
+        shouldBeDisabled = !this.facade.getLocalStorage(GlobalConstants.IS_DIRECT_TAKEOFF_ENABLED);
+      }
       item.disabled = shouldBeDisabled;
       return shouldBeDisabled;
     }

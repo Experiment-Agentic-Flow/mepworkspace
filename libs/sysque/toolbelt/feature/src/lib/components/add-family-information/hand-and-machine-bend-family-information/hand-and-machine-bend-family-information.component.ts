@@ -12,6 +12,8 @@ import { SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from "../../../../../../../
 import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem } from "../../../models/family-information-model";
 import { GlobalConstants } from "../../../constants/global-constants";
 import { HandAndMachineBendSizeRangeVM, IFamilyInformationItem } from "../add-family-information-types";
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 
 @Component({
   selector: 'sysque-hand-and-machine-bend-family-information',
@@ -40,13 +42,16 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   public item: IFamilyInformationItem;
   private alertHeight = 815;
   private withoutAlertHeight = 765;
+  public isProjectDataBtnDisabled = false;
 
-  constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) { }
+  constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
+              private acrylicSurfaceService: AcrylicSurfaceService) { }
 
   public ngOnInit(): void {
     this.addFamilyInformationFacade.registerControllers();
     this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
@@ -150,7 +155,7 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   private projectDataInit(): void {
     this.projectDataButtonInfo = {
       title: GlobalConstants.PROJECT_DATA_LABEL,
-      enabled: true,
+      enabled: Array.isArray(this.item.parameters) && this.item.parameters.length > 0,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
       hasOptionButton: true
@@ -230,7 +235,9 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
 
 
   public doneClick(): void {
+    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);   
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
+    this.acrylicSurfaceService.hide();
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -246,6 +253,21 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
         this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
       } 
     }
+  }
+
+  /**
+   * Handles the click event of the project data button.
+   */
+  public onProjectDataButtonClicked(): void {
+    this.addFamilyInformationFacade.onClickedToOpenProjectData();
+  }
+  
+  /**
+   * Handles the click event of the project data switch button.
+   * @param button - The SysqueSwitchButtonVM representing the clicked button.
+   */
+  public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
+    this.isProjectDataBtnDisabled = !button.enabled;
   }
 
   //#region alert
@@ -300,5 +322,7 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
       item.offsetType = data.OffsetType;
       item.fittingType = data.FittingType;
     }
+    item.familyCategoryName = data.FamilyCategoryName;
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }
 }

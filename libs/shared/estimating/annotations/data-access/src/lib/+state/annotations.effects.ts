@@ -1,10 +1,13 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import {
+  ActionType,
   AnnotationGroup,
+  AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
-  TakeoffAnnotation,
+  CrudOperation,
   TakeOffIdsByDrawingIdAndMultiPageId,
+  TakeoffAnnotation,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
@@ -12,20 +15,24 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { format } from 'date-fns';
 import cloneDeep from 'lodash/cloneDeep';
-import { combineLatest, EMPTY, of } from 'rxjs';
-import { catchError, concatMap, filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { EMPTY, Subject, combineLatest, of } from 'rxjs';
+import { catchError, concatMap, filter, map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
+import { AnnotationsPartialState } from './annotations.reducer';
 
 @Injectable()
-export class AnnotationsEffects {
+export class AnnotationsEffects implements OnInitEffects, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
+
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private annotationsService: AnnotationsService,
@@ -36,6 +43,7 @@ export class AnnotationsEffects {
     private drawingCompareService: DrawingCompareService,
     private measurementReportService: MeasurementReportService,
     private drawingsFacade: DrawingsFacade,
+    private store: Store<AnnotationsPartialState>,
     private toastService: MepToastService
   ) {}
 
@@ -700,6 +708,95 @@ export class AnnotationsEffects {
     )
   );
 
+  setOrderAndSaveAnnotationGroups$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.setOrderAndSaveAnnotationGroups),
+      withLatestFrom(
+        this.annotationsFacade.annotationGroups$,
+        this.annotationsFacade.maxOrder$,
+        this.annotationsFacade.minOrder$
+      ),
+      concatMap(([action, annotationGroups, maxOrder, minOrder]) => {
+        const annotationGroupsClone = [...annotationGroups];
+        const annotationGroupsToChange = action.groupIds
+          .map((gId) => annotationGroupsClone.find((g) => g.id === gId))
+          .filter((g) => g);
+
+        if (annotationGroupsToChange.length === 0) {
+          return EMPTY;
+        }
+
+        const updatedAnnotationGroupIds: Set<string> = new Set<string>();
+
+        annotationGroupsToChange.forEach((annotationGroup, index) => {
+          switch (action.orderDirection) {
+            case 'front':
+              annotationGroup.order = maxOrder + index + 1;
+              break;
+            case 'back':
+              annotationGroup.order = minOrder - index - 1;
+              break;
+            case 'backward': {
+              const groupIndex = annotationGroupsClone
+                .sort((a, b) => a.order - b.order)
+                .findIndex((g) => g.id === annotationGroup.id);
+              if (groupIndex > 0) {
+                const previousGroup = annotationGroupsClone[groupIndex - 1];
+                const currentGroupOrder = annotationGroup.order;
+                annotationGroup.order = previousGroup.order;
+                previousGroup.order = currentGroupOrder;
+
+                updatedAnnotationGroupIds.add(previousGroup.id);
+              }
+              break;
+            }
+            case 'forward': {
+              const groupIndex = annotationGroupsClone
+                .sort((a, b) => a.order - b.order)
+                .findIndex((g) => g.id === annotationGroup.id);
+
+              if (groupIndex < annotationGroupsClone.length - 1) {
+                const nextGroup = annotationGroupsClone[groupIndex + 1];
+                const currentGroupOrder = annotationGroup.order;
+                annotationGroup.order = nextGroup.order;
+                nextGroup.order = currentGroupOrder;
+
+                updatedAnnotationGroupIds.add(nextGroup.id);
+              }
+              break;
+            }
+          }
+
+          updatedAnnotationGroupIds.add(annotationGroup.id);
+        });
+
+        const saveAnnotationGroups: AnnotationGroupSaveObject[] = annotationGroupsClone
+          .filter((g) => updatedAnnotationGroupIds.has(g.id))
+          .map((group) => ({
+            annotationGroup: group,
+            crudOperation: CrudOperation.save,
+            actionType: ActionType.setOrder,
+          }));
+
+        return of(AnnotationActions.saveAnnotationGroups(saveAnnotationGroups));
+      })
+    )
+  );
+
+  ngrxOnInitEffects() {
+    this.updateAnnotationFilterCategories();
+
+    return AnnotationActions.initAnnotations();
+  }
+
+  private updateAnnotationFilterCategories() {
+    this.annotationsFacade.annotationGroupsBySubJob$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((annotationGroups) => {
+        this.store.dispatch(AnnotationActions.updateAnnotationFilterCategories(annotationGroups));
+      });
+  }
+
   private buildExcelFileName(estimateName: string) {
     var currentDate = format(new Date(), 'yyyyMMdd');
     var fileName = estimateName + '_' + currentDate + '.xlsx';
@@ -712,5 +809,9 @@ export class AnnotationsEffects {
     link.href = window.URL.createObjectURL(response);
     link.download = fileName;
     link.click();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

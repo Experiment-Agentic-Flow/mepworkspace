@@ -1,17 +1,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { provideMockStore } from '@ngrx/store/testing';
+import { CircuitProtectionDeviceType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
-import { MockService } from 'ng-mocks';
 import { SupplyProtectionComponent } from './supply-protection.component';
 
 describe('SupplyProtectionComponent', () => {
   let component: SupplyProtectionComponent;
   let fixture: ComponentFixture<SupplyProtectionComponent>;
-  let protectivedeviceFacadeStub: ProtectivedeviceFacade;
+  let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade>;
+  let navigationService: ProtectivedeviceSelectorNavigationService;
 
   beforeEach(async () => {
-    protectivedeviceFacadeStub = MockService(ProtectivedeviceFacade);
+    protectivedeviceFacadeStub = {
+      handleNavigationAction: jest.fn(),
+      applyCombinationChanges: jest.fn(),
+      addDevice: jest.fn(),
+      removeDevice: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         SupplyProtectionComponent,
@@ -25,6 +33,7 @@ describe('SupplyProtectionComponent', () => {
 
     fixture = TestBed.createComponent(SupplyProtectionComponent);
     component = fixture.componentInstance;
+    navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
 
     fixture.detectChanges();
   });
@@ -34,16 +43,59 @@ describe('SupplyProtectionComponent', () => {
   });
 
   it('should ngOnInit -> handleNavigationAction', () => {
-    // Remark:
-    // The logic inside the handleNavigationAction method is thoroughly tested in the protectivedevice.facade.spec.ts file.
-    // This test is mainly created to call component.ngOnInit -> handleNavigationAction.
+    const handleNavigationAction = jest.spyOn(protectivedeviceFacadeStub, 'handleNavigationAction');
+    const projectId = 'projectId';
+    const supplyId = 'supplyId';
+    const locationId = 'locationId';
+
+    component.projectId = projectId;
+    component.supplyId = supplyId;
+    component.locationId = locationId;
+
     component.ngOnInit()
+    expect(handleNavigationAction).toHaveBeenCalledWith(projectId, supplyId, locationId);
   });
 
   it('should showPdc', () => {
-    // Remark:
-    // The logic inside the showPdc method is thoroughly tested in the protectivedevice.facade.spec.ts file.
-    // This test is mainly created to call component.showPdc.
+    const showPdc = jest.spyOn(navigationService, 'showPdc');
     component.showPdc(undefined);
+    expect(showPdc).toHaveBeenCalledWith(undefined);
+  });
+
+  it('should onAddDevice', () => {
+    const addDevice = jest.spyOn(protectivedeviceFacadeStub, 'addDevice');
+    const projectId = 'projectId';
+    const supplyId = 'supplyId';
+    const locationId = 'locationId';
+    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+
+    component.projectId = projectId;
+    component.supplyId = supplyId;
+    component.locationId = locationId;
+
+    component.onAddDevice(deviceType);
+    expect(addDevice).toHaveBeenCalledWith(projectId, supplyId, locationId, deviceType);
+  });
+
+  it('should removeDevice', () => {
+    const removeDevice = jest.spyOn(protectivedeviceFacadeStub, 'removeDevice');
+    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+
+    component.onRemoveDevice(deviceType);
+    expect(removeDevice).toHaveBeenCalledWith(deviceType);
+  });
+
+  it('should saveSupplyProtection', () => {
+    const saveSupplyProtection = jest.spyOn(protectivedeviceFacadeStub, 'applyCombinationChanges');
+    const projectId = 'projectId';
+    const supplyId = 'supplyId';
+    const locationId = 'locationId';
+
+    component.projectId = projectId;
+    component.supplyId = supplyId;
+    component.locationId = locationId;
+
+    component.saveSupplyProtection();
+    expect(saveSupplyProtection).toHaveBeenCalledWith(projectId, supplyId, locationId);
   });
 });

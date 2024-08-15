@@ -1,10 +1,10 @@
-<div class="h-100" [ngClass]="{'tablet-view': tabletView, 'logo-hidden': !tabletView && !isProjectsRoute()}">
-  <ng-container *ngIf="!isProjectsRoute()">
+<div class="h-100" [ngClass]="{'tablet-view': tabletView, 'logo-hidden': !tabletView && projectsDropdownVisible()}">
+  <ng-container *ngIf="projectsDropdownVisible()">
     <dx-select-box
       id="projectsDropdown"
       displayExpr="projectName"
       valueExpr="id"
-      [items]="allUserProjectsItems$ | async"
+      [items]="allUserProjectsItems"
       (onValueChanged)="changeProject($event)"
       [value]="selectedProjectId"
       itemTemplate="item"

@@ -89,6 +89,7 @@ describe('Models Reducer', () => {
           projectId: 'ProjectId',
           versionId: '1',
           quantityMappings: [],
+          isMetricJob: true,
         },
       });
       const result: ModelsState = modelsReducer(<any>state, action);
