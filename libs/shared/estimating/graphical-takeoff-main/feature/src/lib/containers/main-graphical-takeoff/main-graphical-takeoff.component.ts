@@ -1598,9 +1598,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onNewVersionOverlayCompare() {
-    this.isDrawingComparePanelOpen = true;
+    const command = { ...this.toolsProvider.drawingCompare };
+    this.onToolSelected(command);
     this.drawingCompareApi.toggleNewVersionOverlay(true);
-    this.newVersionToast = false;
   }
 
   closeContext() {

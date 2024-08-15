@@ -4322,13 +4322,16 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('onNewVersionOverlayCompare', () => {
-    it('should open the drawing compare panel and toggle the new version overlay', () => {
+    it('should call onToolSelected, open the drawing compare panel, and toggle the new version overlay', () => {
       createComponent();
+      const command = {...toolsProvider.drawingCompare};
 
       jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
+      jest.spyOn(component, 'onToolSelected');
 
       component.onNewVersionOverlayCompare();
 
+      expect(component.onToolSelected).toHaveBeenCalledWith(command);
       expect(component.isDrawingComparePanelOpen).toBe(true);
       expect(component.newVersionToast).toEqual(false);
       expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(true);
