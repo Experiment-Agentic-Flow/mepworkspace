@@ -26,6 +26,9 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byCountTxtBox = By.CssSelector("#countInput > div > div.dx-texteditor-input-container > input");
     private By _byDeleteContainer = By.Id("deleteContainer");
     private By _byDescription = By.Id("itemDescriptionTextArea");
+    private By _byEstimateAssemblyLink = By.Id("estimateAssembliesTakeoff");
+    private By _byEstimateAssemblyRowSelector = By.CssSelector(".row-selector.read-only-cell");
+    private By _byEstimateAssemblyTakeoffButton = By.Id("createButton");
     private By _byEstimateTakeoffAuditTrail = By.Id("estimateTakeoffAuditTrail");
     private By _byFavoritesFirstItem = By.CssSelector(".dx-treelist-text-content");
     private By _byFavoritesTakeoff = By.Id("favoritesTakeoff");
@@ -91,6 +94,10 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickContentSourcesDropdownArrow() => ActionsHelper.Click(_byContentSources);
 
+    public void ClickEstimateAssemblyTakeoffButton() => ActionsHelper.Click(_byEstimateAssemblyTakeoffButton);
+
+    public void ClickEstimateAssembliesLink() => ActionsHelper.Click(_byEstimateAssemblyLink);
+
     public void ClickFavoritesFirstItem(int index = 1)
     {
       if (index == 1)
@@ -130,6 +137,12 @@ namespace hcui_e2e.Pages.ContentSearch
     public void ClickRow4Drilldown() => ActionsHelper.Click(_bySelectRow4Drilldown);
 
     public void ClickRow5Drilldown() => ActionsHelper.Click(_bySelectRow5Drilldown);
+
+    public void ClickRowSelector(string rowIndexOfItem)
+    {
+      By _byRowSelector = By.CssSelector("td[class=\"row-selector read-only-cell\"]");
+      ActionsHelper.Click(_byRowSelector);
+    }
 
     public void ClickSearchButton() => ActionsHelper.Click(_bySearchButton);
 
