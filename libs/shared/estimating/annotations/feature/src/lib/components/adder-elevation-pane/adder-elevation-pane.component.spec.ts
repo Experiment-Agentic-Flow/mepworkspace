@@ -46,6 +46,24 @@ describe('AdderElevationPaneComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('onFocusIn()', () => {
+    it('should select the whole value so it will be overwritten when the box is typed in', () => {
+     // Arrange
+     const mockParentEl = document.createElement("div");
+     const mockEl = document.createElement("input");
+     mockEl.className = "dx-texteditor-input";
+     mockEl.value = "1234";
+     mockParentEl.appendChild(mockEl);
+     jest.spyOn(mockEl, "select");
+ 
+     // Act
+     component.onFocusIn({ element: mockParentEl });
+ 
+     // Assert
+     expect(mockEl.select).toHaveBeenCalled();
+    });
+  });
+
   describe('ngOnChanges()', () => {
     it('should update the form value for adderElevation form group input value change', () => {
       const changesObj = {

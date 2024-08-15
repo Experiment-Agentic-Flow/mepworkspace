@@ -1,6 +1,6 @@
+@Ignore
 Feature: Favorites-ItemLibrary-CustomAssembly
 
-@ignore
 Scenario: Create a Custom Count only assembly by adding a Count based Favorites item and a count only Assembly
 	Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new count based item in an item list
@@ -12,7 +12,6 @@ Scenario: Create a Custom Count only assembly by adding a Count based Favorites 
   | regionIndustry |
   | USElec         |
 
-@ignore
   Scenario: Create a Custom LnC assembly by adding a Length based Favorites item and a count only Assembly
 	Given the estimator for <regionIndustry> has logged in
   And the estimator creates a length based item
@@ -24,7 +23,6 @@ Scenario: Create a Custom Count only assembly by adding a Count based Favorites 
   | regionIndustry |
   | USElec         |
 
-@ignore
   Scenario: Create a Custom Length only assembly by adding a Length based Favorites item and a Custom Length only assembly
 	Given the estimator for <regionIndustry> has logged in
   And the estimator creates a length based item
@@ -36,7 +34,6 @@ Scenario: Create a Custom Count only assembly by adding a Count based Favorites 
   | regionIndustry |
   | USElec         |
 
-@ignore
   Scenario: Create a Custom LnC assembly by adding a Count based Favorites item and a Custom LnC assembly
 	Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new count based item in an item list
@@ -48,7 +45,6 @@ Scenario: Create a Custom Count only assembly by adding a Count based Favorites 
   | regionIndustry |
   | USElec         |
 
-@ignore
   Scenario: Create a Custom LnC assembly by adding a Count based Favorites item with a Custom LnC assembly
 	Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new count based item in an item list
@@ -60,7 +56,6 @@ Scenario: Create a Custom Count only assembly by adding a Count based Favorites 
   | regionIndustry |
   | USElec         |
 
-@ignore
   Scenario: Create a Custom LnC assembly by adding a length based Favorites item and a Custom LnC assembly
 	Given the estimator for <regionIndustry> has logged in
   And the estimator creates a length based item
