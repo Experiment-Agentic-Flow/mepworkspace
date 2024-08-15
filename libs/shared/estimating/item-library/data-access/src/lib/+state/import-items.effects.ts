@@ -104,8 +104,10 @@ export class ImportItemsEffects {
                 return ImportItemsActions.fileExtractionFailed();
               case ImportItemsStatus.dataMigrationInProgress:
                 return ImportItemsActions.dataMigrationInProgress();
-                case ImportItemsStatus.awaitingConfirmation:
-                  return ImportItemsActions.awaitingConfirmation();
+              case ImportItemsStatus.awaitingConfirmation:
+                return ImportItemsActions.awaitingConfirmation();
+              case ImportItemsStatus.multiUserImportFailed:
+                return ImportItemsActions.multiUserImportFailed();
               default:
                 return { type: 'NO_ACTION' };
             }
