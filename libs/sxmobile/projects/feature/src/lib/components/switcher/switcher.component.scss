@@ -5,7 +5,11 @@
   justify-content: left;
 }
 
-.sort-button-wrapper {
+:host ::ng-deep .mobile-btn-size .dx-button .dx-button-content {
+  padding: 0 !important;
+}
+
+.switcher-button-wrapper {
   position: relative;
   background-color: $col_neutral_white;
 
@@ -33,7 +37,7 @@
     display: none;
   }
 
-  #sortBtnDesc {
+  #switcherBtnDesc {
     position: absolute;
     left: 0;
     top: 49px;
