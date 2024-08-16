@@ -18,14 +18,14 @@ describe('DrawingCompareFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('newVersionOverlayToggle$', () => {
+  describe('showNewVersionOverlay$', () => {
     it('should provide the new version overlay toggle state', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(DrawingCompareSelectors.getNewVersionOverlayToggle, true);
+      store.overrideSelector(DrawingCompareSelectors.getShowNewVersionOverlay, true);
       const subject = TestBed.inject(DrawingCompareFacade);
 
       let toggleResult;
-      subject.newVersionOverlayToggle$.subscribe((value) => (toggleResult = value));
+      subject.showNewVersionOverlay$.subscribe((value) => (toggleResult = value));
 
       expect(toggleResult).toEqual(true);
     });

@@ -8,7 +8,7 @@ import * as DrawingCompareSelectors from './drawing-compare.selectors';
   providedIn: 'root',
 })
 export class DrawingCompareFacade {
-  newVersionOverlayToggle$ = this.store.select(DrawingCompareSelectors.getNewVersionOverlayToggle);
+  showNewVersionOverlay$ = this.store.select(DrawingCompareSelectors.getShowNewVersionOverlay);
 
   constructor(private store: Store<DrawingComparePartialState>) {}
 
