@@ -1,6 +1,6 @@
 <div class="sort-button-wrapper">
   <dx-button
-    [id]="'sortBtn'+activeBtn.toUpperCase()"
+    [id]="'sortBtn'+activeBtn.charAt(0).toUpperCase() + activeBtn.slice(1)"
     stylingMode="outlined"
     class="mobile-btn-outlined"
     type="default"
