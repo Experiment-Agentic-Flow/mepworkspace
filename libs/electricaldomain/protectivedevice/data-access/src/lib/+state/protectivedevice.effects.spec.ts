@@ -3,9 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { cold, hot } from 'jasmine-marbles';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
+import { BehaviorSubject, Observable, Subscription } from 'rxjs';
+import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
 import { ProtectivedeviceDataAccessConfig } from '../config/protectivedevice.config';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
@@ -19,6 +20,8 @@ describe('ProtectivedeviceEffects', () => {
   let facade: Partial<ProtectivedeviceFacade>;
   let service: Partial<ProtectivedeviceService>;
   let navigationService: ProtectivedeviceSelectorNavigationService;
+  let webViewService: WebViewService;
+  let subscription: Subscription;
 
   let deviceCombination: DeviceCombination | undefined;
   let deviceCombinationSubject: BehaviorSubject<DeviceCombination | undefined>;
@@ -48,6 +51,13 @@ describe('ProtectivedeviceEffects', () => {
 
     effects = TestBed.inject(ProtectivedeviceEffects);
     navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
+    webViewService = TestBed.inject(WebViewService);
+  });
+
+  afterEach(() => {
+    if (subscription) {
+      subscription.unsubscribe();
+    }
   });
 
   it('should create', () => {
@@ -149,6 +159,105 @@ describe('ProtectivedeviceEffects', () => {
 
       expect(effects.getCombinationOptionsWithCurrentState$).toBeObservable(expected);
       expect(navigationService.updateCombinationOptionsIsSuccessful).toBe(false);
+    });
+  });
+
+  describe('applyCombinationChanges effect', () => {
+    it('applyCombinationChanges -> should dispatch applyCombinationChangesFailure when applyCombinationChanges action is dispatched with undefined data', () => {
+      deviceCombination = undefined;
+      deviceCombinationSubject.next(deviceCombination);
+      const action = ProtectivedeviceActions.applyCombinationChanges({
+        projectId: 'projectId',
+        ownerId: 'ownerId',
+        locationId: 'locationId'
+      });
+      const outcome = ProtectivedeviceActions.applyCombinationChangesFailure({ error: 'Device combination is undefined' });
+      const expected = cold('b', { b: outcome });
+
+      actions$ = hot('a', { a: action });
+
+      expect(effects.applyCombinationChanges$).toBeObservable(expected);
+    });
+
+    it('applyCombinationChanges -> should dispatch applyCombinationChangesSuccess when applyCombinationChanges action is dispatched with valid data', () => {
+      deviceCombination = {} as DeviceCombination;
+      deviceCombinationSubject.next(deviceCombination);
+      const action = ProtectivedeviceActions.applyCombinationChanges({
+        projectId: 'projectId',
+        ownerId: 'ownerId',
+        locationId: 'locationId'
+      });
+      const response = {} as ApplyResponse;
+      const outcome = ProtectivedeviceActions.applyCombinationChangesSuccess({ applyResponse: response });
+      const expected = cold('b', { b: outcome });
+
+      actions$ = hot('a', { a: action });
+      service.applyCombinationChanges = jest.fn(() => cold('a', { a: response }));
+
+      expect(effects.applyCombinationChanges$).toBeObservable(expected);
+    });
+
+    it('applyCombinationChanges -> should return a failure action on error', () => {
+      deviceCombination = {} as DeviceCombination;
+      deviceCombinationSubject.next(deviceCombination);
+      const action = ProtectivedeviceActions.applyCombinationChanges({
+        projectId: 'projectId',
+        ownerId: 'ownerId',
+        locationId: 'locationId'
+      });
+      const error = new Error('Error');
+      const outcome = ProtectivedeviceActions.applyCombinationChangesFailure({ error });
+      const expected = cold('b', { b: outcome });
+
+      actions$ = hot('a', { a: action });
+      service.applyCombinationChanges = jest.fn(() => cold('#', {}, error));
+
+      expect(effects.applyCombinationChanges$).toBeObservable(expected);
+    });
+  });
+
+  describe('applyCombinationChangesSuccess effect', () => {
+    it('applyCombinationChangesSuccess -> should dispatch emitCombinationTriggeredEvents', () => {
+      const action = ProtectivedeviceActions.applyCombinationChangesSuccess({
+        applyResponse: {
+          success: true,
+          errors: [],
+          eventIds: []
+        }
+      });
+      const outcome = ProtectivedeviceActions.emitCombinationTriggeredEvents({
+        eventIds: action.applyResponse.eventIds
+      });
+      const expected = cold('b', { b: outcome });
+
+      actions$ = hot('a', { a: action });
+
+      expect(effects.applyCombinationChangesSuccess$).toBeObservable(expected);
+    });
+  });
+
+  describe('emitCombinationTriggeredEvents effect', () => {
+    it('applyCombinatiemitCombinationTriggeredEventsonChanges -> should dispatch emitCombinationTriggeredEventsSuccess', () => {
+      const action = ProtectivedeviceActions.emitCombinationTriggeredEvents({
+        eventIds: []
+      });
+      const outcome = ProtectivedeviceActions.emitCombinationTriggeredEventsSuccess();
+      const expected = cold('b', { b: outcome });
+
+      actions$ = hot('a', { a: action });
+
+      expect(effects.emitCombinationTriggeredEvents$).toBeObservable(expected);
+
+      const postMessage = jest.spyOn(webViewService, 'postMessage');
+      const webViewMessage = {
+        type: 'eventsTriggered',
+        data: {
+          eventIds: action.eventIds
+        }
+      };
+      subscription = effects.emitCombinationTriggeredEvents$.subscribe(() => {
+        expect(postMessage).toHaveBeenCalledWith(webViewMessage);
+      });
     });
   });
 

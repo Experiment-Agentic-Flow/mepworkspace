@@ -7,23 +7,13 @@
 
 .purchase-list-details-header-container {
   background-color: $col_neutral_white;
-  position: relative;
-  width: 100%;
   height: 228px;
-  display: block;
 
   .purchase-list-details-header {
     padding: 24px;
-    display: flex;
-    justify-content: space-between;
-    flex-direction: row;
 
     .purchase-list-name {
       font-size: 24px;
-    }
-
-    .header-buttons {
-      display: flex;
     }
 
     .toggle-btn-wrapper {
@@ -42,17 +32,14 @@
 
   .purchase-list-item {
     &-card-view {
-
       width: 235px;
-      height: 368px;
-      display: inline-block;
       margin: 4px;
 
       ::ng-deep .mep-card {
-        height: 368px !important;
+        height: auto !important;
       }
 
-      @media screen and (max-width: 767px) {
+      @media screen and (max-width: 534px) {
         width: 100%;
         margin: 4px 0;
       }
@@ -64,8 +51,10 @@
           width: 219px;
           height: 186px;
 
-          @media screen and (max-width: 767px) {
+          @media screen and (max-width: 534px) {
             width: 100%;
+            object-fit: contain;
+            height: auto;
           }
         }
 
@@ -96,24 +85,16 @@
 
     &-list-view {
       padding: 4px 0;
-      display: flex;
 
       .custom-card-body {
         height: 108px;
         padding: 8px;
-        display: flex;
-        flex-direction: row;
 
         .card-image-wrapper {
           align-items: center;
-          display: flex;
           height: 92px;
           width: 64px;
           margin-right: 16px;
-
-          .card-image {
-            width: 100%;
-          }
         }
 
         .card-text-wrapper {

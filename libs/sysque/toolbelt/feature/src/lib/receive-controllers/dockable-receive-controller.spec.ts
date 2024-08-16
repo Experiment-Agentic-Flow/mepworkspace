@@ -13,6 +13,8 @@ import { WorksharingService } from '../../../../utils/src/lib/sysque-worksharing
 import { ProcessingService } from '../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 import { DockableMessagesService } from '../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
+import { BackendService } from '../../../../utils/src/lib/sysque-backend/backend.service';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 
 describe('DockableReceiveController', () => {
@@ -38,7 +40,8 @@ describe('DockableReceiveController', () => {
     setProcessingFieldFabConduits: jest.fn(),
     setProcessingExtendTrimError: jest.fn(),
     setProcessingConduitRunsBendAngleError: jest.fn(),
-    setProcessingConduitRunsAngleError: jest.fn()
+    setProcessingConduitRunsAngleError: jest.fn(),
+    setSystemsInfo: jest.fn(),
   });
 
   let dockableMessagesService: DockableMessagesService = <DockableMessagesService>(<unknown>{
@@ -57,11 +60,17 @@ describe('DockableReceiveController', () => {
 
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
 
+  let backendService: BackendService = <BackendService>(<unknown>{
+    messageHandler: {
+      sendRequestAsync: jest.fn().mockResolvedValue(undefined),
+    },
+  });
+
   beforeEach(() => {
     acrylicSurfaceService = {
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
-    controller = new DockableReceiveController(localStorageService, worksharingService, processingService, dockableMessagesService, acrylicSurfaceService);
+    controller = new DockableReceiveController(localStorageService, worksharingService, processingService, dockableMessagesService, backendService, acrylicSurfaceService);
   });
 
   it('should update the element selection status in local storage', () => {
@@ -71,6 +80,37 @@ describe('DockableReceiveController', () => {
     controller.UpdateSelectionChangesStatus(response);
 
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
+  });
+
+  it('should transform and set systems info correctly', async () => {
+    const systemsList = [
+      {
+        Id: '1',
+        Name: 'System1',
+        UnitType: 'Type1',
+        InVisibility: 'true',
+        SystemShape: 'Shape1',
+        IsHangerEnabled: false,
+        IsClearance: true,
+      },
+    ];
+
+    const expectedTransformedList: SystemInfo[] = [
+      {
+        id: '1',
+        name: 'System1',
+        unitType: 'Type1',
+        inVisibility: 'true',
+        systemShape: 'Shape1',
+        isHangerEnabled: false,
+        isClearance: true,
+      },
+    ];
+
+    controller.GetSystemsList(systemsList);
+
+    expect(processingService.setSystemsInfo).toHaveBeenCalledWith(expectedTransformedList);
+    expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith('ShowDockable');
   });
 
   it('should update the dockable panel data response and fitting count in local storage', () => {

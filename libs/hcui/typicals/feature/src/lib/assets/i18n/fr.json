@@ -82,5 +82,7 @@
       },
     "deleteButtonTooltip": "Supprimer",
     "disabledDeleteButtonTooltip": "Pour supprimer une ou plusieurs articles, sélectionnez une ou plusieurs lignes"
-  }
+  },
+  "createTypical":"Créer un nouveau typique",
+  "addToExistingTypical":"Ajouter à la liste existante typique"
 }
