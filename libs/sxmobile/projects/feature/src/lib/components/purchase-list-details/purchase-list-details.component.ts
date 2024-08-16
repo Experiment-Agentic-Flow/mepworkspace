@@ -162,6 +162,10 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.purchaseListItems[i].amount = 0;
   }
 
+  handleIndustryChange($event: boolean) {
+    console.log($event);
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
