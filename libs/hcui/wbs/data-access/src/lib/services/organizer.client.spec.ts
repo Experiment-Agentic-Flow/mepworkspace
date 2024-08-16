@@ -1,4 +1,3 @@
-import { using } from 'jasmine-test-cases';
 import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { WbsStateService } from '../application-services/wbs-state.service';
@@ -44,19 +43,29 @@ describe('OrganizerClient', () => {
     expect(orgClient.config.credentials.token).toEqual(TOKEN);
   });
 
-  using.cases([null], [undefined]).it('should NOT populate config when token is undefined', (token: string) => {
-    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    wbsStateService.accessToken$ = of(token);
+  const cases = [
+      {
+        token:null,
+      },
+      {
+        token: undefined
+      }
+    ];
+  cases.forEach((testData) => {
+    it('should NOT populate config when token is undefined', () => {
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      wbsStateService.accessToken$ = of(testData.token);
 
-    const organizerURI = TestBed.inject(ORGANIZER_URI);
+      const organizerURI = TestBed.inject(ORGANIZER_URI);
 
-    const orgClient: OrganizerClient = new OrganizerClient(organizerURI, wbsStateService);
+      const orgClient: OrganizerClient = new OrganizerClient(organizerURI, wbsStateService);
 
-    expect(orgClient).toBeTruthy();
-    expect(orgClient.config).toBeTruthy();
+      expect(orgClient).toBeTruthy();
+      expect(orgClient.config).toBeTruthy();
 
-    expect(orgClient.config.credentials).toBeUndefined();
-    expect(orgClient.config.serviceUri).toBeDefined(); //serviceUri is always set with default value
+      expect(orgClient.config.credentials).toBeUndefined();
+      expect(orgClient.config.serviceUri).toBeDefined(); //serviceUri is always set with default value
+    });
   });
 
   it('should set isAlive on false when ngOnDestroy is called', () => {
