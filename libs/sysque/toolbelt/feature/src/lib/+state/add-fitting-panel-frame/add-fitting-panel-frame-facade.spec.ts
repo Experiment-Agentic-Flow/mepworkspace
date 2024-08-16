@@ -29,7 +29,7 @@ describe('AddFittingPanelFrameFacade', () => {
   let stateManager: SystemStateManager;
   let backendService = <BackendService>(<unknown>{
     messageHandler: {
-      sendRequest: jest.fn(),
+      sendRequestAsync: jest.fn(),
     },
   });
 
@@ -106,7 +106,7 @@ describe('AddFittingPanelFrameFacade', () => {
             checkForDuplicateItems: jest.fn(),
           },
         },
-        { provide: BackendService, useValue: { messageHandler: { sendRequest: jest.fn() } } },
+        { provide: BackendService, useValue: { messageHandler: { sendRequestAsync: jest.fn() } } },
       ],
     });
 

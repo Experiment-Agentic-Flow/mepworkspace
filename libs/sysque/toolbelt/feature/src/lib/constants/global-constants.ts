@@ -75,6 +75,7 @@ export class GlobalConstants {
   public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
   public static REORDERED_FITTINGS_SUCCESS = 'reorderedFittingsSuccess';
   public static LINE_GRAPHICS_SUCCESS = 'lineGraphicsSuccess';
+  public static SHOW_LINKED_PROJECT_MESSAGE = 'TetheredConfigurationApplied';
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE = 'manageModeDestinationSystemState';
@@ -437,7 +438,7 @@ export class GlobalConstants {
   public static ChangeDialogDimensions = 'ChangeDialogDimensions';
   public static HangerSpecifications = 'hangerSpecifications';
   public static GetCategories = 'GetCategories';
-  public static OnApplyClick = 'OnApplyClick';
+  public static GetNewSystems = 'GetNewSystems';
   public static OnFolderPickerClick = 'OnFolderPickerClick';
   public static GetFittingsBySystemNameAndCategory = 'GetFittingsBySystemNameAndCategory';
   public static GetRootPath = 'GetRootPath';
@@ -652,6 +653,8 @@ export class GlobalConstants {
   public static RotateElementInvalidSelection =
     'Coupling besides the fitting/straight should be selected for rotation.';
   public static ShiftElementFieldFabSelected = "Can't move FieldFabConduit.";
+  public static TetherConfigurationTitle = 'Tethered configuration';
+  public static TetherConfigurationText = 'Please sync/save your project to complete the Project Linking.'
 
   //#region Keys for download missing/unreferenced families messages
 
@@ -771,6 +774,11 @@ export class GlobalConstants {
 
   // Keys for Change Configuration Location
   public static PathLabel = 'Current path';
+  public static LinkProject = 'Link configuration to project?';
+  public static RevertConfigurationLocation = 'GetLastSavedConfigurationLocation';
+  public static GetConfigurationLocationPath = 'GetConfigurationLocation';
+  public static ApplyConfigurationLocationPath = 'OnApplyConfigurationLocation';
+  public static SetTetherConfigurationLocationPath = 'SetTetheredConfigurationLocation';
 
   //#region Convert Options Dialog
 

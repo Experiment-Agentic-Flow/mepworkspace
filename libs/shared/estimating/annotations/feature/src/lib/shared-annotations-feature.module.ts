@@ -19,6 +19,7 @@ import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import {
   DxDataGridModule,
@@ -46,10 +47,10 @@ import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pa
 import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.component';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
+import { DeleteTakeOffPopupComponent } from './components/delete-takeoff-popup/delete-takeoff-popup.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { featureScopeFactory } from './transloco.scope';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @NgModule({
   imports: [
@@ -108,6 +109,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     AnnotationStyleInputsComponent,
     AnnotationFlyoutComponent,
     AnnotationDetailsStyleCreator,
+    DeleteTakeOffPopupComponent,
   ],
   exports: [
     CanvasAlertComponent,
@@ -125,6 +127,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
     AnnotationDetailsStyleCreator,
+    DeleteTakeOffPopupComponent,
   ],
   providers: [
     {

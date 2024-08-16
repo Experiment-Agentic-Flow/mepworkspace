@@ -1,12 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
+import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
 import { AnnotationsApiService } from './annotations-api.service';
 
 describe('AnnotationsApiService', () => {
   let annotationsFacade: AnnotationsFacade;
+  let actions$: Subject<any>;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade, {
@@ -19,8 +22,14 @@ describe('AnnotationsApiService', () => {
       currentAdderOrElevationValue$: of(12345),
     });
 
+    actions$ = new Subject();
+
     TestBed.configureTestingModule({
-      providers: [AnnotationsApiService, { provide: AnnotationsFacade, useValue: annotationsFacade }],
+      providers: [
+        AnnotationsApiService,
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: Actions, useValue: actions$ },
+      ],
     });
   });
 
@@ -101,6 +110,34 @@ describe('AnnotationsApiService', () => {
       api.setOrderAndSaveAnnotationGroups(['123', '456'], 'back');
 
       expect(setOrderAndSaveAnnotationGroupsSpy).toHaveBeenCalledWith(['123', '456'], 'back');
+    });
+  });
+
+  describe('deleteLinkedGroupConfirmed$', () => {
+    it('should return the annotation group when a linked group is deleted', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const emits = [];
+
+      api.deleteLinkedGroupConfirmed$.subscribe((value) => emits.push(value));
+
+      const annotationGroup: AnnotationGroup = {
+        id: '123',
+        ...({ drawingId: 'testDrawingId', estimateId: 'testEstimateId' } as AnnotationGroup),
+      };
+      actions$.next(AnnotationActions.deleteLinkedGroupConfirmed(annotationGroup));
+
+      expect(emits[0]).toEqual(annotationGroup);
+    });
+  });
+
+  describe('promptDeleteLinkedGroup', () => {
+    it('should prompt deletion of a linked group', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const promptDeleteLinkedGroupSpy = spyOn(annotationsFacade, 'promptDeleteLinkedGroup');
+
+      api.promptDeleteLinkedGroup('123');
+
+      expect(promptDeleteLinkedGroupSpy).toHaveBeenCalledWith('123');
     });
   });
 });
