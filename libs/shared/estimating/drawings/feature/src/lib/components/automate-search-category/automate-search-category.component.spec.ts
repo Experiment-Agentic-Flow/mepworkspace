@@ -5,6 +5,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
@@ -15,15 +16,24 @@ describe('AutomateSearchCategoryComponent', () => {
   let component: AutomateSearchCategoryComponent;
   let fixture: ComponentFixture<AutomateSearchCategoryComponent>;
 
-  let drawingsFacade: DrawingsFacade;
   let autocountApi: AutocountApi;
+  let drawingsFacade: DrawingsFacade;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
-    autocountApi = MockService(AutocountApi, { runAIForSelectedDrawings: () => {} });
+    autocountApi = MockService(AutocountApi, {
+      runAIForSelectedDrawings: () => {},
+    });
     spyOnAllFunctions(autocountApi);
 
-    drawingsFacade = MockService(DrawingsFacade, { allActiveDrawings$: EMPTY });
+    drawingsFacade = MockService(DrawingsFacade, {
+      allActiveDrawings$: EMPTY,
+    });
     spyOnAllFunctions(drawingsFacade);
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFeatureFlagStatus: () => of(false),
+    });
 
     TestBed.configureTestingModule({
       declarations: [AutomateSearchCategoryComponent],
@@ -41,6 +51,7 @@ describe('AutomateSearchCategoryComponent', () => {
       providers: [
         { provide: AutocountApi, useValue: autocountApi },
         { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     }).compileComponents();
 
@@ -61,7 +72,28 @@ describe('AutomateSearchCategoryComponent', () => {
   });
 
   describe('initialize', () => {
-    it('should initialize AICategories', () => {
+    it('should initialize AICategories with switchRecognition', () => {
+      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
+
+      createComponent();
+
+      expect(component.AICategories).toEqual([
+        {
+          id: AutocountAICategory.ReceptacleRecognition,
+          name: 'drawingsFeature.runAIOnDrawings.receptacleRecognition',
+          checked: true,
+        },
+        {
+          id: AutocountAICategory.SwitchRecognition,
+          name: 'drawingsFeature.runAIOnDrawings.switchRecognition',
+          checked: true,
+        },
+      ]);
+    });
+
+    it('should initialize AICategories without switchRecognition', () => {
+      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(false));
+
       createComponent();
 
       expect(component.AICategories).toEqual([
