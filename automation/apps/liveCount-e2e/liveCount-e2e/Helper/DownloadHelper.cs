@@ -3,7 +3,7 @@ using System.IO;
 
 namespace liveCount_e2e.Helper
 {
-  public class DrawingDownloadHelper
+  public class DownloadHelper
   {
     public static bool CheckFileExistence(string filename, double expectedFileSizeKB, string fileExtension)
     {

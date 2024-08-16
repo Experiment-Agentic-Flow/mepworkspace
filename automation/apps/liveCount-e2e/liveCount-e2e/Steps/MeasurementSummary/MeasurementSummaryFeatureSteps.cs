@@ -1,8 +1,11 @@
 using liveCount_e2e.Helper;
+using liveCount_e2e.Pages.Jobs;
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
@@ -21,6 +24,8 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+    private JobsPage _jobsPage;
+    private WaitHelper _waitHelper;
 
     #endregion Private Variables
 
@@ -39,7 +44,9 @@ namespace liveCount_e2e.Steps.MeasurementSummary
      CanvasToasterPage canvasToasterPage,
      DebugToolsSidePanelHelper debugToolsSidePanelHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-     GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage
+     GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
+     JobsPage jobsPage,
+     WaitHelper waitHelper
      )
     {
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
@@ -48,15 +55,22 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
+      _jobsPage = jobsPage;
+      _waitHelper = waitHelper;
     }
 
     #endregion Constructor
 
-    [Then(@"the estimator validates download measurement summary toaster message")]
-    public void ThenTheEstimatorValidatesDownloadMeasurementSummaryToasterMessage()
+    [Then(@"the estimator validates the measurement summary is downloaded")]
+    public void ThenTheEstimatorValidatesTheMeasurementSummaryIsDownloaded()
     {
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(downloadMeasurementSummary.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+
+      _waitHelper.PowerNap("large");
+
+      bool result = DownloadHelper.CheckFileExistence(_jobsPage.ReturnJobNameTextHeader() + "_" + DateTime.Now.ToString("yyyyMMdd"), 4, ".xlsx");
+      Assert.True(result, "The file should exist with the exact size and extension.");
     }
 
     [When(@"the estimator downloads the measurement summary with linked length annotation")]
@@ -70,6 +84,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryDownloadButton();
     }
   }
