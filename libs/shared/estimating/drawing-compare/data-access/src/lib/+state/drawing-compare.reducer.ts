@@ -4,7 +4,7 @@ import * as DrawingCompareActions from './drawing-compare.actions';
 export const DRAWING_COMPARE_FEATURE_KEY = 'drawingCompare';
 
 export interface DrawingCompareState {
-  newVersionOverlayToggle: boolean;
+  showNewVersionOverlay: boolean;
 }
 
 export interface DrawingComparePartialState {
@@ -12,14 +12,14 @@ export interface DrawingComparePartialState {
 }
 
 export const initialDrawingCompareState: DrawingCompareState = {
-  newVersionOverlayToggle: false,
+  showNewVersionOverlay: false,
 };
 
 const reducer = createReducer(
   initialDrawingCompareState,
   on(DrawingCompareActions.toggleNewVersionOverlay, (state, action) => ({
     ...state,
-    newVersionOverlayToggle: action.value
+    showNewVersionOverlay: action.value
   })),
 );
 

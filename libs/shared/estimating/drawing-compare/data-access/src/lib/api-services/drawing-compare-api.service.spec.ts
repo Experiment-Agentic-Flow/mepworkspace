@@ -10,7 +10,7 @@ describe('DrawingCompareApiService', () => {
 
   beforeEach(() => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
-      newVersionOverlayToggle$: of(false),
+      showNewVersionOverlay$: of(false),
       toggleNewVersionOverlay: jest.fn(),
     });
 
@@ -29,12 +29,12 @@ describe('DrawingCompareApiService', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('newVersionOverlayToggle$', () => {
+  describe('showNewVersionOverlay$', () => {
     it('should represent toggle state for new version overlay', () => {
-      drawingCompareFacade.newVersionOverlayToggle$ = of(true);
+      drawingCompareFacade.showNewVersionOverlay$ = of(true);
       const subject = TestBed.inject(DrawingCompareApiService);
       let toggle: boolean = false;
-      subject.newVersionOverlayToggle$.subscribe((value) => (toggle = value));
+      subject.showNewVersionOverlay$.subscribe((value) => (toggle = value));
 
       expect(toggle).toEqual(true);
     });

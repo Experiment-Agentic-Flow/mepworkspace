@@ -14,7 +14,7 @@ import { DrawingCompareFacade } from '../+state/drawing-compare.facade';
 })
 export class DrawingCompareApiService implements DrawingCompareApi {
 
-  newVersionOverlayToggle$ = this.drawingCompareFacade.newVersionOverlayToggle$;
+  showNewVersionOverlay$ = this.drawingCompareFacade.showNewVersionOverlay$;
 
   constructor(private drawingCompareFacade: DrawingCompareFacade) {}
 

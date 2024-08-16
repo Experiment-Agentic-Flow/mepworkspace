@@ -49,12 +49,13 @@ describe('SavedOverlaysComponent', () => {
     };
 
     drawingCompareApi = MockService(DrawingCompareApi, {
-      newVersionOverlayToggle$: new Subject<boolean>(),
+      showNewVersionOverlay$: new Subject<boolean>(),
       toggleNewVersionOverlay: () => {},
     });
 
     drawingsApi = MockService(DrawingsApi, {
-      selectedDrawing$: new Subject<any>()
+      selectedDrawing$: new Subject<any>(),
+      allActiveDrawings$: new Subject<any>(),
     });
 
     const featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -284,10 +285,10 @@ describe('SavedOverlaysComponent', () => {
       expect(component.showOverlayClicked.emit).toHaveBeenCalledWith({ show: true, overlayId: '5678' });
     });
 
-    it(`should call setCurrentOverlayToggleState when newVersionOverlayToggle is true`, () => {
+    it(`should call setCurrentOverlayToggleState when showNewVersionOverlay is true`, () => {
       component.userToggleInProgress = true;
       component.lastItemClicked = '5678';
-      component.newVersionOverlayToggle = true;
+      component.showNewVersionOverlay = true;
       component.currentOverlayToggleComponent = null;
 
       const event = {
@@ -452,60 +453,56 @@ describe('SavedOverlaysComponent', () => {
   });
 
   describe('getCurrentOverlayToggleState', () => {
-    it('should call toggleOffNewVersionOverlay', () => {
-      jest.spyOn(component, 'toggleOffNewVersionOverlay');
+    it('should call toggleNewVersionOverlay', () => {
+      jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
 
       component.getCurrentOverlayToggleState();
 
-      expect(component.toggleOffNewVersionOverlay).toHaveBeenCalled();
-    });
-  });
-
-  describe('toggleOffNewVersionOverlay', () => {
-    it('should toggle off new version overlay if toggle is true', () => {
-      drawingCompareApi.newVersionOverlayToggle$ = of(true);
-
-      jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
-
-      component.toggleOffNewVersionOverlay();
-
       expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
-    });
-
-    it('should NOT toggle off if toggle state is already false', () => {
-      drawingCompareApi.newVersionOverlayToggle$ = of(false);
-
-      jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
-
-      component.toggleOffNewVersionOverlay();
-
-      expect(drawingCompareApi.toggleNewVersionOverlay).not.toHaveBeenCalled();
     });
   });
 
   describe('New version overlay', () => {
     it('should emit showOverlayClicked with correct overlayId when toggleState is true and newOverlay exists', () => {
-      const newVersionOverlayToggle$ = drawingCompareApi.newVersionOverlayToggle$ as Subject<boolean>;
+      const showNewVersionOverlay$ = drawingCompareApi.showNewVersionOverlay$ as Subject<boolean>;
       const selectedDrawing$ = drawingsApi.selectedDrawing$ as Subject<Drawing>;
+      const activeDrawings$ = drawingsApi.allActiveDrawings$ as Subject<Drawing[]>;
       jest.spyOn(component.showOverlayClicked, 'emit');
 
       component.overlaysForDrawing = [mockOverlay];
 
-      newVersionOverlayToggle$.next(true);
+      activeDrawings$.next([{id: 'mockInitialDrawingId2'}] as Drawing[]);
+      showNewVersionOverlay$.next(true);
       selectedDrawing$.next({ id: 'mockRevisedDrawingId1' } as Drawing);
 
       expect(component.currentToggledOnId).toBe('mockOverlayId1');
       expect(component.showOverlayClicked.emit).toHaveBeenCalledWith({ show: true, overlayId: 'mockOverlayId1' });
     });
 
+    it('should NOT emit showOverlayClicked when overlay is from another active drawing', () => {
+      const showNewVersionOverlay$ = drawingCompareApi.showNewVersionOverlay$ as Subject<boolean>;
+      const selectedDrawing$ = drawingsApi.selectedDrawing$ as Subject<Drawing>;
+      const activeDrawings$ = drawingsApi.allActiveDrawings$ as Subject<Drawing[]>;
+      jest.spyOn(component.showOverlayClicked, 'emit');
+
+      component.overlaysForDrawing = [mockOverlay];
+
+      activeDrawings$.next([{id: 'mockInitialDrawingId1'}, {id: 'mockInitialDrawingId2'}] as Drawing[]);
+      showNewVersionOverlay$.next(true);
+      selectedDrawing$.next({ id: 'mockRevisedDrawingId1' } as Drawing);
+
+      expect(component.currentToggledOnId).toBeUndefined();
+      expect(component.showOverlayClicked.emit).not.toHaveBeenCalled();
+    });
+
     it('should NOT emit showOverlayClicked when toggleState is false', () => {
-      const newVersionOverlayToggle$ = drawingCompareApi.newVersionOverlayToggle$ as Subject<boolean>;
+      const showNewVersionOverlay$ = drawingCompareApi.showNewVersionOverlay$ as Subject<boolean>;
       const selectedDrawing$ = drawingsApi.selectedDrawing$ as Subject<Drawing>;
       jest.spyOn(component.showOverlayClicked, 'emit');
 
       component.overlaysForDrawing = [mockOverlay];
 
-      newVersionOverlayToggle$.next(false);
+      showNewVersionOverlay$.next(false);
       selectedDrawing$.next({ id: 'mockRevisedDrawingId1' } as Drawing);
 
       expect(component.currentToggledOnId).toBeUndefined();
@@ -513,13 +510,13 @@ describe('SavedOverlaysComponent', () => {
     });
 
     it('should NOT emit showOverlayClicked when newOverlay does not exist', () => {
-      const newVersionOverlayToggle$ = drawingCompareApi.newVersionOverlayToggle$ as Subject<boolean>;
+      const showNewVersionOverlay$ = drawingCompareApi.showNewVersionOverlay$ as Subject<boolean>;
       const selectedDrawing$ = drawingsApi.selectedDrawing$ as Subject<Drawing>;
       jest.spyOn(component.showOverlayClicked, 'emit');
 
       component.overlaysForDrawing = [];
 
-      newVersionOverlayToggle$.next(true);
+      showNewVersionOverlay$.next(true);
       selectedDrawing$.next({ id: 'mockRevisedDrawingId1' } as Drawing);
 
       expect(component.currentToggledOnId).toBeUndefined();
