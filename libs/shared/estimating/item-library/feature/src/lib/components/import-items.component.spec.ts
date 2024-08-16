@@ -392,6 +392,18 @@ describe('ImportItemsComponent', () => {
         'en'
       );
     });
+
+    it('should hide the estimated time remaining when awaiting confirmation i.e. processing complete', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      importItemsFacade.selectedFile$ = of({ file: {} } as any);
+      importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingConfirmation);
+
+      initComponent();
+
+      const timeRemainingElement = fixture.debugElement.query(By.css('.estimated-time'));
+
+      expect(timeRemainingElement).toBeNull();
+    });
   });
 
   describe('Cancel Import', () => {
@@ -453,6 +465,7 @@ describe('ImportItemsComponent', () => {
       it('should show an upload error message when an error occurs during upload', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
         importItemsFacade.selectedFile$ = of({ file: {}, hasError: true } as any);
+        importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingFileUpload);
 
         initComponent();
 
@@ -472,6 +485,19 @@ describe('ImportItemsComponent', () => {
           .nativeElement as HTMLDivElement;
 
         expect(errorTextDiv.innerHTML).toEqual('itemLibrary.importItems.errorProcessing');
+      });
+
+      it('should show a multi user import error message when a multi user import error occurs', () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({ file: {}, hasError: true } as any);
+        importItemsFacade.importStatus$ = of(ImportItemsStatus.multiUserImportFailed);
+        initComponent();
+
+        const errorTextDiv = fixture.debugElement.query(By.css(`[data-test-text='errorText']`))
+          .nativeElement as HTMLDivElement;
+
+        expect(errorTextDiv.innerHTML).toEqual('itemLibrary.importItems.multiUserError');
+
       });
 
       it('should NOT show an error icon and message when there is no error', () => {
@@ -544,6 +570,31 @@ describe('ImportItemsComponent', () => {
         retryImportButton.click();
 
         expect(importItemsFacade.retryImport).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('Import Button', () => {
+    [
+      { status: ImportItemsStatus.awaitingFileUpload, isDisabled: true },
+      { status: ImportItemsStatus.fileExtractionInProgress, isDisabled: true },
+      { status: ImportItemsStatus.collectionExtracted, isDisabled: true },
+      { status: ImportItemsStatus.fileExtractionCompleted, isDisabled: true },
+      { status: ImportItemsStatus.fileExtractionFailed, isDisabled: true },
+      { status: ImportItemsStatus.dataMigrationInProgress, isDisabled: true },
+      { status: ImportItemsStatus.dataMigrationFailed, isDisabled: true },
+      { status: ImportItemsStatus.awaitingConfirmation, isDisabled: false },
+
+    ].forEach((testCase) => {
+      it('should ONLY enable the import button when processing is complete', () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({ file: {} } as any);
+        importItemsFacade.importStatus$ = of(testCase.status);
+        initComponent();
+
+        const importButton = fixture.debugElement.query(By.css(`[data-test-button='import']`)).nativeElement as HTMLButtonElement;
+
+        expect(importButton.disabled).toEqual(testCase.isDisabled);
       });
     });
   });

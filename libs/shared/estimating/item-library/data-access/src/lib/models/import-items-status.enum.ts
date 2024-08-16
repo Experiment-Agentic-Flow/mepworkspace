@@ -6,4 +6,7 @@ export enum ImportItemsStatus {
     fileExtractionCompleted = 4,
     fileExtractionFailed = 5,
     dataMigrationInProgress = 6,
+    dataMigrationFailed = 7,
+    awaitingConfirmation = 8,
+    multiUserImportFailed = 9,
 }

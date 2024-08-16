@@ -467,7 +467,13 @@ export enum NavigationServiceAction {
     Cancel,
 
     // The select action.
-    Select
+    Select,
+
+    // The add action.
+    Add,
+
+    // The remove action.
+    Remove
 }
 
 // A use case for the device being selected, this is used to pre-restrict the devices.
