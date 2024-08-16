@@ -2,6 +2,7 @@ using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Jobs;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Pages;
+using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
@@ -26,8 +27,8 @@ namespace liveCount_e2e.Steps.DrawingDownload
 
     private CanvasSetupHelper _canvasSetupHelper;
     private CanvasToasterPage _canvasToasterPage;
-    private DrawingDownloadHelper _drawingDownloadHelper;
     private DrawingsPage _drawingsPage;
+    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private JobsPage _jobsPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
@@ -41,8 +42,8 @@ namespace liveCount_e2e.Steps.DrawingDownload
      (
      CanvasSetupHelper canvasSetupHelper,
      CanvasToasterPage canvasToasterPage,
-     DrawingDownloadHelper drawingDownloadHelper,
      DrawingsPage drawingsPage,
+     GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
      JobsPage jobsPage,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
@@ -51,8 +52,8 @@ namespace liveCount_e2e.Steps.DrawingDownload
     {
       _canvasSetupHelper = canvasSetupHelper;
       _canvasToasterPage = canvasToasterPage;
-      _drawingDownloadHelper = drawingDownloadHelper;
       _drawingsPage = drawingsPage;
+      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _jobsPage = jobsPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
@@ -66,20 +67,25 @@ namespace liveCount_e2e.Steps.DrawingDownload
     [Then(@"the estimator validates the drawing is downloaded from the canvas")]
     public void ThenTheEstimatorValidatesTheDrawingIsDownloadedFromTheCanvas()
     {
-      string filename = "SinglePage";
-      double expectedFileSizeKB = 48; // Size in kilobytes with no decimal
-      string fileExtension = ".pdf";
-
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(downloadDrawing.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
-      bool result = DrawingDownloadHelper.CheckFileExistence(filename, expectedFileSizeKB, fileExtension);
+      _waitHelper.PowerNap("large");
+      bool result = DownloadHelper.CheckFileExistence("SinglePage", 60, ".pdf");
       Assert.True(result, "The file should exist with the exact size and extension.");
     }
 
     [When(@"the estimator downloads the active drawing with annotations from the canvas")]
     public void WhenTheEstimatorDownloadsTheActiveDrawingWithAnnotationsFromTheCanvas()
     {
+      PointCoords[] xyCoordsLength = { new(85, 85), new(100, 85), new(100, 200), new(250, 200) };
+      PointCoords[] xyCoordsCount = { new(300, 85), new(350, 85), new(400, 200), new(450, 200) };
+
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", xyCoordsLength);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedManualCount", xyCoordsCount);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickDrawingDownloadButton();
     }
 
@@ -90,11 +96,7 @@ namespace liveCount_e2e.Steps.DrawingDownload
     [Then(@"the estimator validates the drawings are downloaded from the drawings page")]
     public void ThenTheEstimatorValidatesTheDrawingsAreDownloadedFromTheDrawingsPage()
     {
-      string filename = _jobsPage.ReturnJobNameTextHeader();
-      long expectedFileSizeKB = 1980; // Size in kilobytes with no decimal
-      string fileExtension = ".zip";
-
-      bool result = DrawingDownloadHelper.CheckFileExistence(filename, expectedFileSizeKB, fileExtension);
+      bool result = DownloadHelper.CheckFileExistence(_jobsPage.ReturnJobNameTextHeader(), 1980, ".zip");
       Assert.True(result, "The file should exist with the exact size and extension.");
     }
 
