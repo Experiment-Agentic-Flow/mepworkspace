@@ -77,7 +77,7 @@ describe('ProtectivedeviceCombinationComponent', () => {
     expect(addDevice).toHaveBeenCalledWith(projectId, ownerId, locationId, deviceType);
   });
 
-  it('should removeDevice', () => {
+  it('should onRemoveDevice', () => {
     const removeDevice = jest.spyOn(protectivedeviceFacadeStub, 'removeDevice');
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
 
