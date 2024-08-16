@@ -1,6 +1,6 @@
-<div class="sort-button-wrapper">
+<div class="switcher-button-wrapper" [ngClass]="{'mobile-btn-size': !fullButtonSize}">
   <dx-button
-    [id]="'sortBtn'+activeBtn"
+    [id]="'switcherBtn'+activeBtn"
     stylingMode="outlined"
     class="mobile-btn-outlined"
     type="default"
@@ -21,7 +21,7 @@
          [ngClass]="{'chevron-icon-up': dropdownOpen}" />
   </dx-button>
   <dx-button
-    id="sortBtnDesc"
+    id="switcherBtnDesc"
     stylingMode="outlined"
     class="mobile-btn-outlined"
     type="default"
