@@ -1,6 +1,6 @@
 <div class="switcher-button-wrapper" [ngClass]="{'mobile-btn-size': !fullButtonSize}">
   <dx-button
-    [id]="'switcherBtn'+activeBtn"
+    [id]="'switcherBtn'+activeBtn.charAt(0).toUpperCase() + activeBtn.slice(1)"
     stylingMode="outlined"
     class="mobile-btn-outlined"
     type="default"
