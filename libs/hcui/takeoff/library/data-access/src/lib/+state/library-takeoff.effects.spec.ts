@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -14,6 +14,8 @@ import { LibraryTakeoffEffects } from './library-takeoff.effects';
 import { LibraryTakeoffState, initialState } from './library-takeoff.reducer';
 import * as LibraryTakeoffQuery from './library-takeoff.selectors';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('LibraryTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -64,9 +66,13 @@ describe('LibraryTakeoffEffects', () => {
     it('should dispatch a contentLoading action when recommended content has been selected for takeoff', () => {
       const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
 
-      actions$.next(LibraryTakeoffAction.takeoffRecommendedLibraryContent({ 
-        catalog: 'test-catalog', itemId: 'item-id-1', annotationGroup: <any>{ annotations: [{ id: '1'}]} 
-      }));
+      actions$.next(
+        LibraryTakeoffAction.takeoffRecommendedLibraryContent({
+          catalog: 'test-catalog',
+          itemId: 'item-id-1',
+          annotationGroup: { annotations: [{ id: '1' } as Annotation] } as AnnotationGroup,
+        })
+      );
 
       const effect = TestBed.inject(LibraryTakeoffEffects);
       const emits = [];
@@ -138,9 +144,11 @@ describe('LibraryTakeoffEffects', () => {
     when recommended content has been selected for takeoff`, () => {
       const expectedProvider = {
         providerKey: 'test-catalog',
-        getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of({
-          itemProps: { },
-        })),
+        getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(
+          of({
+            itemProps: {},
+          })
+        ),
       };
 
       const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
@@ -149,7 +157,11 @@ describe('LibraryTakeoffEffects', () => {
         { providerKey: 'other-provider', getContentDetails: () => undefined },
       ] as any);
 
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', annotationGroup: <any>{ annotations: [{ id: '1'}]} };
+      const selectedContent = {
+        catalog: 'test-catalog',
+        itemId: 'item-id-1',
+        annotationGroup: { annotations: [{ id: '1' } as Annotation] } as AnnotationGroup,
+      };
       actions$.next(LibraryTakeoffAction.takeoffRecommendedLibraryContent(selectedContent));
       const effect = TestBed.inject(LibraryTakeoffEffects);
 
@@ -177,29 +189,34 @@ describe('LibraryTakeoffEffects', () => {
 
       const mockStateService = TestBed.inject(LibraryTakeoffDataAccessStateService);
       mockStateService.contentProviders$ = of([expectedProvider] as any);
-   
-      const selectedContent = { catalog: 'item-catalog', itemId: 'item-id', annotationGroup: <any>{ annotations: [{ id: '1'}]} };
+
+      const selectedContent = {
+        catalog: 'item-catalog',
+        itemId: 'item-id',
+        annotationGroup: { annotations: [{ id: '1' } as Annotation] } as AnnotationGroup,
+      };
       actions$.next(LibraryTakeoffAction.takeoffRecommendedLibraryContent(selectedContent));
       const effect = TestBed.inject(LibraryTakeoffEffects);
 
       const emits = [];
       effect.loadRecommendedContent$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(LibraryTakeoffAction.contentDetailsLoaded(<any>{
-        content: {
-          catalog: 'item-catalog',
-          itemId: 'item-id',
-          catalogNumber: 'cat-no',
-          itemDescription: 'component',
-          measureType: ItemMeasureType.Count,
-          manufacturerName: 'Trimble',
-          itemProps: { 
-            annotationGroup: selectedContent.annotationGroup 
-          },
-        },
-      }));
+      expect(emits[0]).toEqual(
+        LibraryTakeoffAction.contentDetailsLoaded({
+          content: {
+            catalog: 'item-catalog',
+            itemId: 'item-id',
+            catalogNumber: 'cat-no',
+            itemDescription: 'component',
+            measureType: ItemMeasureType.Count,
+            manufacturerName: 'Trimble',
+            itemProps: {
+              annotationGroup: selectedContent.annotationGroup,
+            },
+          } as ContentItem,
+        })
+      );
     });
-    
   });
 
   describe('takeoffDetails$', () => {
@@ -211,7 +228,7 @@ describe('LibraryTakeoffEffects', () => {
         itemDescription: 'description',
         itemType: 'item-type',
         measureType: ItemMeasureType.Count,
-        manufacturerName: 'Trimble',       
+        manufacturerName: 'Trimble',
       };
       actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
       const effect = TestBed.inject(LibraryTakeoffEffects);
@@ -230,7 +247,7 @@ describe('LibraryTakeoffEffects', () => {
             description: 'description',
             itemType: 'item-type',
             measureType: ItemMeasureType.Count,
-            manufacturer: 'Trimble', 
+            manufacturer: 'Trimble',
           } as any,
         })
       );
@@ -244,8 +261,8 @@ describe('LibraryTakeoffEffects', () => {
         itemDescription: 'description',
         itemType: 'item-type',
         measureType: ItemMeasureType.Count,
-        manufacturerName: 'Trimble',   
-        itemProps: { annotationGroup: { annotations: [{ id: '1' }, { id: '2' }] } },    
+        manufacturerName: 'Trimble',
+        itemProps: { annotationGroup: { annotations: [{ id: '1' }, { id: '2' }] } },
       };
       actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
       const effect = TestBed.inject(LibraryTakeoffEffects);
@@ -264,7 +281,7 @@ describe('LibraryTakeoffEffects', () => {
             description: 'description',
             itemType: 'item-type',
             measureType: ItemMeasureType.Count,
-            manufacturer: 'Trimble', 
+            manufacturer: 'Trimble',
           } as any,
         })
       );
@@ -272,23 +289,52 @@ describe('LibraryTakeoffEffects', () => {
   });
 
   describe('pricingDetails$', () => {
-    it('should map content details loaded action into takeoff price loaded action', () => {
-      const contentDetails = {
-        unitPrice: 1.12,
-        priceQuantity: 100,
-      };
-      actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
-      const effect = TestBed.inject(LibraryTakeoffEffects);
-
-      const emits = [];
-      effect.pricingDetails$.subscribe((action) => emits.push(action));
-
-      expect(emits[0]).toEqual(
-        CoreTakeoffAction.pricingLoaded({
-          price: 1.12,
+    [undefined, null].forEach((discountMultiplier) => {
+      it(`should map content details loaded action into takeoff price loaded action using unitPrice 
+        when discountMultiplier is ${JSON.stringify(discountMultiplier)}`, () => {
+        const contentDetails = {
+          unitPrice: 1.12,
           priceQuantity: 100,
-        })
-      );
+          discountMultiplier,
+        } as ContentItem;
+        actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails }));
+        const effect = TestBed.inject(LibraryTakeoffEffects);
+
+        const emits = [];
+        effect.pricingDetails$.subscribe((action) => emits.push(action));
+
+        expect(emits[0]).toEqual(
+          CoreTakeoffAction.pricingLoaded({
+            price: 1.12,
+            priceQuantity: 100,
+          })
+        );
+      });
+
+      [0, 1, 0.5].forEach((discountMultiplier) => {
+        it(`should map content details loaded action into takeoff price loaded action using netPrice 
+            when discountMultiplier is set to ${discountMultiplier}`, () => {
+          const netPrice = 1.12 * discountMultiplier;
+          const contentDetails = {
+            unitPrice: 1.12,
+            netPrice,
+            priceQuantity: 100,
+            discountMultiplier,
+          } as ContentItem;
+          actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails }));
+          const effect = TestBed.inject(LibraryTakeoffEffects);
+
+          const emits = [];
+          effect.pricingDetails$.subscribe((action) => emits.push(action));
+
+          expect(emits[0]).toEqual(
+            CoreTakeoffAction.pricingLoaded({
+              price: netPrice,
+              priceQuantity: 100,
+            })
+          );
+        });
+      });
     });
   });
 
@@ -327,13 +373,16 @@ describe('LibraryTakeoffEffects', () => {
     it('should dispatch the takeoff orchestrator generateLineItem action with partial line details', () => {
       const takeoffState = {
         ...cloneDeep(initialState),
-        contentCatalog: 'catalog',
+        contentCatalog: 'Assemblies',
         availableSizes: [{ size: '1x1', unitPrice: 1, laborHours: 0 }],
         itemSize: '1x1',
         installationType: 'installation-type',
         material: 'material',
         color: 'color',
         finish: 'finish',
+        priceOrigin: PriceOrigin.CompanyDefined,
+        discountMultiplier: 0.5,
+        unitPrice: 1.23,
       } as LibraryTakeoffState;
 
       const storeMock = TestBed.inject(MockStore);
@@ -345,21 +394,26 @@ describe('LibraryTakeoffEffects', () => {
       const emits = [];
       effect.generateLineItem$.subscribe((action) => emits.push(action));
 
+      const expectedLineItem: Partial<EstimateLineItem> = {
+        catalog: Catalog.Assemblies,
+        sizeString: '1x1',
+        sizes: ['1x1'],
+        componentProperties: {
+          installationType: 'installation-type',
+          material: 'material',
+          color: 'color',
+          finish: 'finish',
+        },
+        priceOrigin: PriceOrigin.CompanyDefined,
+        discountMultiplier: 0.5,
+        unitPrice: 1.23,
+      };
+
       expect(emits[0]).toEqual(
         jasmine.objectContaining(
           TakeoffOrchestratorAction.generateLineItem({
-            estimateLineItem: {
-              catalog: 'catalog',
-              sizeString: '1x1',
-              sizes: ['1x1'],
-              componentProperties: {
-                installationType: 'installation-type',
-                material: 'material',
-                color: 'color',
-                finish: 'finish',
-              }
-            },
-          } as any)
+            estimateLineItem: expectedLineItem,
+          })
         )
       );
     });

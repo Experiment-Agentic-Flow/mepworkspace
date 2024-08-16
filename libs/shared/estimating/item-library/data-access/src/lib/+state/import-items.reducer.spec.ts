@@ -391,4 +391,52 @@ describe('Import Item Reduced', () => {
       expect(result.selectedFile.hasError).toEqual(true);
     });
   });
+
+  describe('awaitingConfirmation', () => {
+    it('should increase file progress value to 100 and update the status', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 50,
+            importStatus: undefined,
+          } as any,
+        },
+        ImportItemsActions.awaitingConfirmation()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(100);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.awaitingConfirmation);
+    });
+  });
+
+  describe('multiUserImportFailed', () => {
+    it('should update the file status', () => {
+      const selectedFile = createSelectedFile();
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile
+        },
+        ImportItemsActions.multiUserImportFailed()
+      );
+
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.multiUserImportFailed);
+    });
+
+    it('should mark the selected file as having an error', () => {
+      const selectedFile = createSelectedFile();
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile
+        },
+        ImportItemsActions.multiUserImportFailed()
+      );
+
+      expect(result.selectedFile.hasError).toEqual(true);
+    });
+  });
 });

@@ -1,4 +1,3 @@
-@ignore
 Feature: AddModel 
 
 As an estimator, I want to add 3D models to my current job so that I can use these models during 3D quantity takeoff
@@ -14,4 +13,4 @@ Scenario: Add the 3D model file from the Document Manager to the current job
 
   Examples: 
     | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      |
+    | LcQaVenkat     | Imperial (feet, inches)      |

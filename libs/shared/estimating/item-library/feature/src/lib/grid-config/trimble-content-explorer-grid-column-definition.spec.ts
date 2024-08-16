@@ -64,6 +64,34 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       const column = getColumnForTest(descriptionField);
       expect(column.cellTemplate).toEqual('precisionThreeCell');
     });
+
+    it('should have validation rules with translated message', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          validationRules: [
+            {
+              min: 0.0,
+              message: 'itemLibrary.trimbleContentExplorer.gridColumns.discountMultiplierGreater',
+              type: 'range',
+            },
+          ],
+        })
+      );
+    });
+
+    it('should have editor options', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: {
+            format: '#0.000',
+            step: 0,
+            showClearButton: true,
+          },
+        })
+      );
+    });
   });
 
   describe('NetPrice', () => {
@@ -97,6 +125,35 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       const column = getColumnForTest(descriptionField);
       expect(column.cellTemplate).toEqual('precisionTwoCell');
     });
+
+    it('should have validation rules with translated message', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          validationRules: [
+            {
+              max: 99999.0,
+              min: 0.0,
+              message: 'itemLibrary.trimbleContentExplorer.gridColumns.netPriceGreater',
+              type: 'range',
+            },
+          ],
+        })
+      );
+    });
+
+    it('should have editor options', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: {
+            format: '#0.00',
+            step: 0,
+            showClearButton: true,
+          },
+        })
+      );
+    });
   });
 
   describe('CustomLabor', () => {
@@ -124,6 +181,34 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
     it('should be number', () => {
       const column = getColumnForTest(descriptionField);
       expect(column.dataType).toEqual('number');
+    });
+
+    it('should have validation rules with translated message', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          validationRules: [
+            {
+              min: 0.0,
+              message: 'itemLibrary.trimbleContentExplorer.gridColumns.laborGreater',
+              type: 'range',
+            },
+          ],
+        })
+      );
+    });
+
+    it('should have editor options', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: {
+            format: '#0.000',
+            step: 0,
+            showClearButton: true,
+          },
+        })
+      );
     });
   });
 

@@ -3,8 +3,8 @@ import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/d
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   CanvasSettings,
@@ -13,6 +13,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { combineLatest } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -32,7 +33,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
-  drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
@@ -54,7 +54,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
 
-  isDrawingsLoaded$ = this.drawingsFacade.loaded$;
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
   );
@@ -83,24 +82,14 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
 
-  featureDrawingVersioningSagaEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_DrawingVersioningSaga)
-  );
-
   deleteDrawingOverlay = (drawingOverlayId: string) => {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
   };
   getDrawingOverlays = (estimateId: string) => {
     this.drawingsFacade.getDrawingOverlays(estimateId);
   };
-  replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
-  saveDrawingOverlay = (overlay: DrawingOverlay, onCopyAnnotations: boolean) =>
-    this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
-  selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
   setActiveLayer = (layerId: string) => this.layersFacade.setActiveLayer(layerId);
-  createDrawingVersion = (originalDrawingId, revisedDrawingId, revisedDrawingMatrix) =>
-    this.drawingsFacade.createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
   updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
   setDrawingsListFilterText = (filteredText: string) => {
     this.drawingsFacade.setDrawingsListFilterText(filteredText);
@@ -110,7 +99,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private annotationsFacade: AnnotationsFacade,
     private canvasStyleMapper: CanvasStyleMapper,
     private drawingsFacade: DrawingsFacade,
-    private drawingService: DrawingsService,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
     private featureFlagsApi: FeatureFlagsApi,
@@ -139,9 +127,5 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
 
   selectNextSelectedDrawing(): void {
     this.drawingsFacade.selectNextSelectedDrawing();
-  }
-
-  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
-    this.drawingsFacade.orchestrateCopyAnnotations(originalDrawingId, revisedDrawingId, matrix);
   }
 }

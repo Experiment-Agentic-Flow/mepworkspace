@@ -118,6 +118,14 @@ describe('ImportItemsEffects', () => {
         importStatus: ImportItemsStatus.dataMigrationInProgress,
         action: ImportItemsActions.dataMigrationInProgress(),
       },
+      {
+        importStatus: ImportItemsStatus.awaitingConfirmation,
+        action: ImportItemsActions.awaitingConfirmation(),
+      },
+      {
+        importStatus: ImportItemsStatus.multiUserImportFailed,
+        action: ImportItemsActions.multiUserImportFailed(),
+      },
     ].forEach((input) => {
       it(`should start hub, handle status updated event for ${input.importStatus}`, () => {
         const hub = {

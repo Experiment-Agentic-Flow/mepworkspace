@@ -6,7 +6,7 @@ import { Component, EventEmitter, Inject, OnInit, Output, ViewChild } from '@ang
 import {
   IPanelDataFacade,
   PANEL_DATA_FACADE_TOKEN
-} from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+} from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade-interface';
 import { Observable, Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
 import { CircuitList } from '../../../models/paneldata-info';
@@ -31,13 +31,9 @@ export class ApplyPanelDataComponent implements OnInit {
   panel: string;
   isWarning: boolean = false;
   project$: Observable<string[]>;
-  panel$: Observable<string[]>;
-  circuit$: Observable<CircuitList[]>;
   validSelection$: Observable<any>;
   validSelectionSubscription: Subscription;
   projectSubscription: Subscription;
-  panelSubscription: Subscription;
-  circuitSubscription: Subscription;
   isValid: boolean = false;
   isApplyButtonDisabled: boolean = true;
   checkCircuits: string[] = [];
@@ -121,17 +117,12 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   ngOnDestroy(): void {
+    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
     if (this.validSelectionSubscription) {
       this.validSelectionSubscription.unsubscribe();
     }
     if (this.projectSubscription) {
       this.projectSubscription.unsubscribe();
-    }
-    if (this.panelSubscription) {
-      this.panelSubscription.unsubscribe();
-    }
-    if (this.circuitSubscription) {
-      this.circuitSubscription.unsubscribe();
     }
   }
 
@@ -225,9 +216,9 @@ export class ApplyPanelDataComponent implements OnInit {
     this.selectBox.instance.option('isDirty', true);
   }
 
-  getPanelData(initialize: boolean): void {
-    this.panel = '';
-    this.fetchPanelData(this.project, initialize);
+  public async getPanelData(initialize: boolean): Promise<void> {
+    this.panel = '';    
+    this.panelList = (await this.panelDataFacade.getPanelData(this.project, initialize)) as string[];
 
     if (this.isPanelNameValid() && initialize) {
       this.setActivePanel();
@@ -237,13 +228,6 @@ export class ApplyPanelDataComponent implements OnInit {
       this.panelList.splice(0, 1);
       this.circuitList = [];
     }
-  }
-
-  private fetchPanelData(project: string, initialize: boolean) {
-    this.panel$ = this.panelDataFacade.getPanelData(project, initialize);
-    this.panelSubscription = this.panel$.subscribe((response) => {
-      this.panelList = response;
-    });
   }
 
   private isPanelNameValid(): boolean {
@@ -261,23 +245,16 @@ export class ApplyPanelDataComponent implements OnInit {
     this.panelIndex = this.panelList.findIndex((panel) => panel === this.panel);
   }
 
-  getCircuitData(): void {
+  public async getCircuitData(): Promise<void> {
     this.isWarning = false;
     if (this.isProjectAndPanelValid()) {
-      this.fetchCircuitData();
+      this.circuitList = (await this.panelDataFacade.getCircuitData(this.project, this.panel)) as CircuitList[];
       this.updateCircuitCheckAndButtonStatus();
     }
   }
 
   private isProjectAndPanelValid(): boolean {
     return this.project !== '' && this.panel !== '';
-  }
-
-  async fetchCircuitData() {
-    this.circuit$ = this.panelDataFacade.getCircuitData(this.project, this.panel);
-    this.circuitSubscription = this.circuit$.subscribe((response) => {
-      this.circuitList = response;
-    });
   }
 
   updateCircuitCheckAndButtonStatus() {

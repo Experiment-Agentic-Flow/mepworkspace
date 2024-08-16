@@ -14,6 +14,8 @@ export const fileExtractionFailed = createAction('[ImportItems] File Extraction 
 
 export const dataMigrationInProgress = createAction('[ImportItems] Data Migration In Progress');
 
+export const awaitingConfirmation = createAction('[ImportItems] Awaiting Confirmation');
+
 export const fileImportCancelled = createAction('[ImportItems] File Import Cancelled');
 
 export const fileUploadCancelled = createAction('[ImportItems] File Upload Cancelled');
@@ -31,6 +33,8 @@ export const startImportSuccess = createAction('[ImportItems] Start Import Succe
 export const startImport = createAction('[ImportItems] Start Import', props<{ file: File }>());
 
 export const startImportFailed = createAction('[ImportItems] Start Import Failed');
+
+export const multiUserImportFailed = createAction('[ImportItems] Multi User Import Failed');
 
 export const importSignalRHubConnected = createAction('[ImportItems] Import SignalR Hub Connected');
 
