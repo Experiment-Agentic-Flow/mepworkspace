@@ -894,6 +894,7 @@ export class GlobalConstants {
   public static ProcessingConduitRunsAngleErrorBody = 'The total angle of this conduit run has exceeded the maximum angle defined in Conduit Settings. Maximum angle = ';
   public static ProcessingConduitRunsAngleErrorBodyCurrentRun = ', Current run = ';
   public static ProcessingConduitRunsAngleNotExceededBody = 'The total angle of this conduit run has not exceeded the maximum angle defined in Conduit Settings. Maximum angle = ';
+  public static ProcessingFabConduitsConnectivityBody = 'Fab conduits are processed for connectivity.';
 
   //#endregion
 

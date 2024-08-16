@@ -21,6 +21,7 @@ export class ProcessingService {
   private processingExtendTrimErrorSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private processingConduitRunsBendAngleErrorSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private processingConduitRunsAngleErrorSubject: BehaviorSubject<number[]> = new BehaviorSubject<number[]>([0, 0]);
+  private processingFabConduitsConnectivitySubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
 
   public initializeProcessing$: Observable<boolean> = this.initializeProcessingSubject.asObservable();
   public processingWorksharingNoAccess$: Observable<boolean> = this.processingWorksharingNoAccessSubject.asObservable();
@@ -33,6 +34,7 @@ export class ProcessingService {
   public processingExtendTrimError$: Observable<boolean> = this.processingExtendTrimErrorSubject.asObservable();
   public processingConduitRunsBendAngleError$: Observable<boolean> = this.processingConduitRunsBendAngleErrorSubject.asObservable();
   public processingConduitRunsAngleError$: Observable<number[]> = this.processingConduitRunsAngleErrorSubject.asObservable();
+  public processingFabConduitsConnectivity$: Observable<number> = this.processingFabConduitsConnectivitySubject.asObservable();
 
   public setInitializeProcessing(value: boolean): void {
     this.initializeProcessingSubject.next(value);    
@@ -121,4 +123,14 @@ export class ProcessingService {
   public getProcessingConduitRunsAngleError(): number[] {
     return this.processingConduitRunsAngleErrorSubject.getValue();
   }
+
+  public setProcessingFabConduitsConnectivity(value: number): void {
+    this.processingFabConduitsConnectivitySubject.next(value);    
+  }
+
+  public getProcessingFabConduitsConnectivity(): number {
+    return this.processingFabConduitsConnectivitySubject.getValue();
+  }
+
+  
 }

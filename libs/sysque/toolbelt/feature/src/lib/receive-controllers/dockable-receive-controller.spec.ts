@@ -35,6 +35,7 @@ describe('DockableReceiveController', () => {
     setProcessingConduitFittings: jest.fn(),
     setProcessingConduits: jest.fn(),
     setProcessingFieldFabConduits: jest.fn(),
+    setProcessingFabConduitsConnectivity: jest.fn(),
     setProcessingExtendTrimError: jest.fn(),
     setProcessingConduitRunsBendAngleError: jest.fn(),
     setProcessingConduitRunsAngleError: jest.fn(),
@@ -241,6 +242,12 @@ describe('DockableReceiveController', () => {
   it('should call setProcessingFieldFabConduits with the value of ProcessingFieldFabConduits when it is called', () => {
     const spy = jest.spyOn(processingService, 'setProcessingFieldFabConduits');
     controller.ProcessingFieldFabConduits(9);
+    expect(spy).toHaveBeenCalledWith(9);
+  });
+
+  it('should call setProcessingFabConduitsConnectivity with the value of ProcessingFabConduitsConnectivity when it is called', () => {
+    const spy = jest.spyOn(processingService, 'setProcessingFabConduitsConnectivity');
+    controller.ProcessingFabConduitsConnectivity(9);
     expect(spy).toHaveBeenCalledWith(9);
   });
 
