@@ -5,11 +5,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueGaugeComponent } from './sysque-gauge-component';
 import { CommonModule } from '@angular/common';
-import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame/sysque-frame.module';
 import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.module';
 import { MockModule } from 'ng-mocks';
-import { DxButtonModule, DxCircularGaugeModule, DxNumberBoxModule } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SYSQUE_GAUGE_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/sysque-gauge-facade-interface';
