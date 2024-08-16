@@ -180,6 +180,12 @@ describe('FittingTreeViewComponent', () => {
 
   it('should call GetResultInformationFromTreeViewFolder when onItemCollapsed is called', () => {
     const spy = jest.spyOn(component.fittingTreeViewFacade, 'getResultInformationFromTreeViewFolder');
+    component.treeView = {
+      instance: {
+        collapseItem: jest.fn(),
+      } as any,
+    } as any;
+  
     const colapseSpy = jest.spyOn(component.treeView.instance, 'collapseItem');
     const childNodes = [
       { id: '1', expanded: true },
@@ -216,6 +222,12 @@ describe('FittingTreeViewComponent', () => {
   });
 
   it('should scroll when showInEnclosingFolder is called', () => {
+    component.treeView = {
+      instance: {
+        collapseItem: jest.fn(),
+        scrollToItem: jest.fn(),
+      } as any,
+    } as any;
     const spy = jest.spyOn(component.treeView.instance, 'scrollToItem');
     const item = { id: '1' } as FittingTreeView;
     component.showInEnclosingFolder(item);

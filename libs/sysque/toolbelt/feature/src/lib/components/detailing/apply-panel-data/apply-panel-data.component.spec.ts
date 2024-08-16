@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApplyPanelDataComponent } from './apply-panel-data.component';
-import { DxButtonModule, DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { DxButtonModule, DxPopupModule, DxScrollViewModule, DxSelectBoxComponent, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade-interface';
 import { of } from 'rxjs';
@@ -22,6 +22,14 @@ describe('ApplyPanelDataComponent', () => {
   let component: ApplyPanelDataComponent;
   let fixture: ComponentFixture<ApplyPanelDataComponent>;
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
+
+  const mockDxSelectBoxComponent = {
+    instance: {
+      option: jest.fn().mockReturnValue(true),
+      reset: jest.fn(),
+      close: jest.fn(),
+    },
+  } as unknown as DxSelectBoxComponent;
 
   const mockPanelDataFacade = {
     initializeProjectData: jest.fn().mockReturnValue(of(['project1'])),
@@ -45,6 +53,7 @@ describe('ApplyPanelDataComponent', () => {
       providers: [
         { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        { provide: DxSelectBoxComponent, useValue: mockDxSelectBoxComponent }
       ],
     }).compileComponents();
   });
@@ -88,6 +97,7 @@ describe('ApplyPanelDataComponent', () => {
     component.isWarning = true;
     const getPanelDataSpy = jest.spyOn(component, 'getPanelData');
     const resetDropDownSpy = jest.spyOn(component, 'resetDropDown');
+    component.selectBox = mockDxSelectBoxComponent;
 
     component.onProjectValueChanged(event);
 
@@ -110,6 +120,7 @@ describe('ApplyPanelDataComponent', () => {
     component.isWarning = true;
     const getCircuitDataSpy = jest.spyOn(component, 'getCircuitData');
     const windowResizeSpy = jest.spyOn(component, 'windowResize');
+    component.selectBox = mockDxSelectBoxComponent;
 
     component.onPanelValueChanged(event);
 
@@ -122,11 +133,13 @@ describe('ApplyPanelDataComponent', () => {
 
   it('should reset drop down when isDirty is true and panel is not selected', () => {
     // Arrange
+    component.selectBox = mockDxSelectBoxComponent;
     component.selectBox.instance.option('isDirty', true);
     component.panel = '';
     jest.spyOn(component.selectBox.instance, 'option');
     jest.spyOn(component.selectBox.instance, 'reset');
     jest.spyOn(component.selectBox.instance, 'close');
+
     // Act
     component.resetDropDown();
 
@@ -139,6 +152,7 @@ describe('ApplyPanelDataComponent', () => {
   it('should close drop down when isDropDownOpened is true', () => {
     // Arrange
     component.isDropDownOpened = true;
+    component.selectBox = mockDxSelectBoxComponent;
     component.selectBox.instance.option('isDirty', true);
     component.panel = 'panel';
     jest.spyOn(component.selectBox.instance, 'option');

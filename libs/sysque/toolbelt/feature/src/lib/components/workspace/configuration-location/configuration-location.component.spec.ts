@@ -14,7 +14,7 @@ import {
   ConfigurationLocationPathPicker,
   ConfigurationLocationReturnCodes,
 } from '../../../models/configuration-location-return-codes';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { CONFIGURATION_LOCATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
 import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
@@ -29,10 +29,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 describe('ConfigurationLocationComponent', () => {
   let component: ConfigurationLocationComponent;
   let fixture: ComponentFixture<ConfigurationLocationComponent>;
-  let sysqueStateService = <SysQueStateService>(<unknown>{
-    setElectricalState: jest.fn(),
-    electricalState$: of(new SysqueElectricalState()),
-  });
+  let sysqueStateService: jest.Mocked<SysQueStateService>;
   let acrylicSurfaceService: { hide: jest.Mock };
   const mockConfigurationLocationFacade = {
     folderSelection: jest.fn(),
@@ -58,18 +55,25 @@ describe('ConfigurationLocationComponent', () => {
       hide: jest.fn()
     };
 
+    const sysqueStateServiceMock = {
+      setElectricalState: jest.fn(),
+      electricalState$: of('mockState')
+    };
+
     await TestBed.configureTestingModule({
       declarations: [ConfigurationLocationComponent, SysqueAlertComponent],
       imports: [CommonModule, FormsModule, MockModule(DxButtonModule), SysqueFrameModule, SysqueAlertModule],
         providers: [
             { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },
-            { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+            { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+            { provide: SysQueStateService, useValue: sysqueStateServiceMock }
         ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
 
   beforeEach(() => {
+    sysqueStateService = TestBed.inject(SysQueStateService) as jest.Mocked<SysQueStateService>;
     fixture = TestBed.createComponent(ConfigurationLocationComponent);
     component = fixture.componentInstance;
     component.data = new ConfigurationLocationInfo();

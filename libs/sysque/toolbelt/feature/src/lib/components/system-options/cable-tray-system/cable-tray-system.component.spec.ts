@@ -23,13 +23,23 @@ describe('CableTraySystemComponent', () => {
   facade = {} as ICableTraySystemFacade;
   facade.getLocalStorage = jest.fn().mockReturnValue(of({}));
   facade.applyPanelDataLogic = jest.fn().mockReturnValue(of({}));
+  const mockDxSelectBoxComponent = {
+    instance: {
+      option: jest.fn().mockReturnValue(true),
+      reset: jest.fn(),
+      close: jest.fn(),
+    },
+  } as unknown as DxSelectBoxComponent;
   
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CableTraySystemComponent, MockComponent(DxSelectBoxComponent)],
+      declarations: [CableTraySystemComponent],
       imports: [CommonModule, MockModule(DxSelectBoxModule), MockModule(DxButtonModule), FormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: CABLE_TRAY_SYSTEM_FACADE_TOKEN, useValue: facade }],
+      providers: [
+        { provide: CABLE_TRAY_SYSTEM_FACADE_TOKEN, useValue: facade },
+        { provide: DxSelectBoxComponent, useValue: mockDxSelectBoxComponent }
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableTraySystemComponent);
@@ -56,21 +66,25 @@ describe('CableTraySystemComponent', () => {
     // Arrange
     const event = { value: 'test value' };
     const emitSpy = jest.spyOn(component.onProjectChanged, 'emit');
+    const resetDropDownSpy = jest.spyOn(component, 'resetDropDown');
+    component.wireFillSelectBox = mockDxSelectBoxComponent;
 
     // Act
     component.onProjectValueChanged(event);
 
     // Assert
     expect(emitSpy).toHaveBeenCalledWith(event.value);
+    expect(resetDropDownSpy).toHaveBeenCalled();
   });
 
   it('should update selectedProject, selectedWireFill, disableApplyBtn and emit onProjectChanged event when onProjectValueChanged is called with a truthy value', () => {
     // Arrange
     const event = { value: 'test value' };
+    const emitSpy = jest.spyOn(component.onProjectChanged, 'emit');
+    component.wireFillSelectBox = mockDxSelectBoxComponent;
     component.selectedProject = '';
     component.selectedWireFill = 'test wire fill';
     component.disableApplyBtn = false;
-    const emitSpy = jest.spyOn(component.onProjectChanged, 'emit');
 
     // Act
     component.onProjectValueChanged(event);
@@ -102,7 +116,7 @@ describe('CableTraySystemComponent', () => {
 
   it('should call reset, close and option methods of selectBox.instance when isDirty and isDropDownOpened are true', () => {
     // Arrange
-    component.wireFillSelectBox.instance.option('isDirty', true) as any;
+    component.wireFillSelectBox = mockDxSelectBoxComponent;
     component.isProjectOpened = false;
     component.isWireFillOpened = false;
     jest.spyOn(component.wireFillSelectBox.instance, 'option');
@@ -288,6 +302,8 @@ describe('CableTraySystemComponent', () => {
       newValue: 'test value',
     });
     const resetDropDownSpy = jest.spyOn(component, 'resetDropDown');
+    component.projectSelectBox = mockDxSelectBoxComponent;
+    component.wireFillSelectBox = mockDxSelectBoxComponent;
     component.selectedWireFill = 'test value';
     component.disableApplyBtn = false;
     component.selectedProject = 'test value';
