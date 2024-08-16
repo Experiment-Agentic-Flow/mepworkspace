@@ -27,6 +27,7 @@ import { PurchaseListDetailsComponent } from "./components/purchase-list-details
 import { ToggleButtonComponent } from "./components/toggle-button/toggle-button.component";
 import { SortButtonComponent } from "./components/sort-button/sort-button.component";
 import { CounterButtonComponent } from "./components/counter-button/counter-button.component";
+import { SwitcherComponent } from "./components/switcher/switcher.component";
 
 export const projectRoutes: Route[] = [
   {
@@ -77,6 +78,7 @@ export const projectRoutes: Route[] = [
     ToggleButtonComponent,
     SortButtonComponent,
     CounterButtonComponent,
+    SwitcherComponent,
   ],
   exports: [
     ProjectsComponent,
@@ -84,6 +86,7 @@ export const projectRoutes: Route[] = [
     ToggleButtonComponent,
     SortButtonComponent,
     CounterButtonComponent,
+    SwitcherComponent,
   ],
   providers: [
     {

@@ -1,0 +1,40 @@
+<div class="sort-button-wrapper">
+  <dx-button
+    [id]="'sortBtn'+activeBtn"
+    stylingMode="outlined"
+    class="mobile-btn-outlined"
+    type="default"
+    height="48px"
+    [width]="fullButtonSize ? '184px' : '72px'"
+    (click)="toggleDropdown()"
+    [ngClass]="{'toggle-dropdown': dropdownOpen}"
+  >
+    <img [src]="'/assets/images/'+activeBtn+'-'+ (dropdownOpen ? 'white' : 'black') +'.svg'" />
+    <span
+      *ngIf="fullButtonSize"
+      class="mobile-btn-outlined-text"
+      [ngClass]="{'toggle-dropdown-text': dropdownOpen}">
+      {{ activeBtn === firstBtn ? firstBtn : secondBtn }}
+    </span>
+    <img [src]="'/assets/images/chevron-down-'+ (dropdownOpen ? 'white' : 'black') +'.svg'"
+         class="chevron-icon"
+         [ngClass]="{'chevron-icon-up': dropdownOpen}" />
+  </dx-button>
+  <dx-button
+    id="sortBtnDesc"
+    stylingMode="outlined"
+    class="mobile-btn-outlined"
+    type="default"
+    height="48px"
+    [width]="fullButtonSize ? '184px' : '72px'"
+    (click)="handleValueChanges()"
+    *ngIf="dropdownOpen"
+  >
+    <img [src]="'/assets/images/'+(activeBtn !== firstBtn ? firstBtn : secondBtn)+'-black.svg'" />
+    <span
+      *ngIf="fullButtonSize"
+      class="mobile-btn-outlined-text">
+      {{ activeBtn !== firstBtn ? firstBtn : secondBtn }}
+    </span>
+  </dx-button>
+</div>

@@ -7,6 +7,9 @@
     <h5 class="purchase-list-name">{{ selectedPurchaseList?.name }}</h5>
     <div class="header-buttons d-flex">
       <div class="sort-btn-wrapper">
+        <mep-switcher firstBtn="electrical" secondBtn="plumbing" activeBtn="electrical" (firstBtnActive)="handleIndustryChange($event)"></mep-switcher>
+      </div>
+      <div class="sort-btn-wrapper">
         <mep-sort-button (isAscending)="sortDirectionChanged($event)"></mep-sort-button>
       </div>
       <div class="toggle-btn-wrapper" *ngIf="toggleVisible">
