@@ -9,12 +9,12 @@
     (click)="toggleDropdown()"
     [ngClass]="{'toggle-dropdown': dropdownOpen}"
   >
-    <img [src]="'/assets/images/'+activeBtn+'-'+ (dropdownOpen ? 'white' : 'black') +'.svg'" />
+    <img [src]="'/assets/images/'+(prefix ? prefix+'-' : '')+activeBtn+'-'+ (dropdownOpen ? 'white' : 'black') +'.svg'" />
     <span
       *ngIf="fullButtonSize"
       class="mobile-btn-outlined-text"
       [ngClass]="{'toggle-dropdown-text': dropdownOpen}">
-      {{ activeBtn === firstBtn ? firstBtn : secondBtn }}
+      {{ activeBtn === firstBtn ? firstBtnTxt : secondBtnTxt }}
     </span>
     <img [src]="'/assets/images/chevron-down-'+ (dropdownOpen ? 'white' : 'black') +'.svg'"
          class="chevron-icon"
@@ -30,11 +30,11 @@
     (click)="handleValueChanges()"
     *ngIf="dropdownOpen"
   >
-    <img [src]="'/assets/images/'+(activeBtn !== firstBtn ? firstBtn : secondBtn)+'-black.svg'" />
+    <img [src]="'/assets/images/'+(prefix ? prefix+'-' : '')+(activeBtn !== firstBtn ? firstBtn : secondBtn)+'-black.svg'" />
     <span
       *ngIf="fullButtonSize"
       class="mobile-btn-outlined-text">
-      {{ activeBtn !== firstBtn ? firstBtn : secondBtn }}
+      {{ activeBtn !== firstBtn ? firstBtnTxt : secondBtnTxt }}
     </span>
   </dx-button>
 </div>

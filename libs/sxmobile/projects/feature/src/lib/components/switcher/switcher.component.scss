@@ -7,6 +7,7 @@
 
 :host ::ng-deep .mobile-btn-size .dx-button .dx-button-content {
   padding: 0 !important;
+  justify-content: space-between;
 }
 
 .switcher-button-wrapper {
@@ -37,7 +38,7 @@
     display: none;
   }
 
-  #switcherBtnDesc {
+  .mobile-btn-outlined:nth-child(2) {
     position: absolute;
     left: 0;
     top: 49px;
