@@ -166,6 +166,10 @@ describe('AppShellComponent', () => {
     get processingExtendTrimError$() {
       return EMPTY;
     },
+    setProcessingFabConduitsConnectivity: jest.fn(),
+    get processingFabConduitsConnectivity$() {
+      return EMPTY;
+    },
     setProcessingExtendTrimError: jest.fn(),
     get processingConduitRunsBendAngleError$() {
       return EMPTY;
@@ -1170,6 +1174,40 @@ describe('AppShellComponent', () => {
     // Arrange
     const mockProcessingService = TestBed.inject(ProcessingService);
     Object.defineProperty(mockProcessingService, 'processingFieldFabConduits$', {
+      get: jest.fn(() => of(0)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.progressBarBody).toBe('');
+    expect(component.progressBarTitle).toBe('');
+  });
+
+  it('should update processingBody when processingFabConduitsConnectivity$ emits a value bigger than 0', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingFabConduitsConnectivity$', {
+      get: jest.fn(() => of(3)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.progressBarBody).toBe(3 + ' ' + GlobalConstants.ProcessingFabConduitsConnectivityBody);
+    expect(component.progressBarTitle).toBe(GlobalConstants.ProcessingTitle);
+  });
+
+  it('should reset processingBody when processingFabConduitsConnectivity$ emits a 0 value', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingFabConduitsConnectivity$', {
       get: jest.fn(() => of(0)),
     });
 

@@ -134,6 +134,10 @@ export class DockableReceiveController {
     this.processingService.setProcessingConduitRunsAngleError(maxAngle, bendAngle);
   }
 
+  public ProcessingFabConduitsConnectivity(totalCount: number): void {
+    this.processingService.setProcessingFabConduitsConnectivity(totalCount);
+  }
+
   public SelectionMismatchCableTray(): void {
     this.dockableMessagesService.setSelectionMismatchCodeChecking(true);
   }
