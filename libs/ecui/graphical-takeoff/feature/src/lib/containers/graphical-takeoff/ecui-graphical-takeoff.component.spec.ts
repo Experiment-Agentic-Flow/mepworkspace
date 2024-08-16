@@ -3,7 +3,9 @@ import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -12,11 +14,10 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowService } from 'ngx-multi-window';
-import { EMPTY, NEVER, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
-import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -26,6 +27,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   let canvasManager: CanvasManager;
   let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let titleBarService: TitleBarService;
+  let annotationsApi: AnnotationsApi;
 
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -97,6 +99,10 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       },
     };
 
+    annotationsApi = MockService(AnnotationsApi, {
+      deleteLinkedGroupConfirmed$: new BehaviorSubject(null as AnnotationGroup),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -124,6 +130,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
         { provide: TitleBarService, useValue: titleBarService },
+        { provide: AnnotationsApi, useValue: annotationsApi },
       ],
     }).compileComponents();
   });
@@ -297,20 +304,23 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     expect(component.selectedAnnotationGroup).toEqual(mockAnnotationGroup);
   });
 
-  it('should delete annotation by group id and assign unlink details', () => {
-    let mockAnnotationGroup = {
-      id: 'ag-123',
-      annotations: [{ id: 'an-123' }],
+  it('should call startDeleteTakeoff on stateService when deleteLinkedGroupConfirmed$ is emitted', () => {
+    const annotationGroupToDelete = {
+      id: 'annotationGroupId',
+      estimateId: 'estimateId',
+      estimateLineItemId: 'estimateLineItemId',
     } as AnnotationGroup;
+
+    const deleteLinkedGroupConfirmed$ = annotationsApi.deleteLinkedGroupConfirmed$ as BehaviorSubject<AnnotationGroup>;
 
     const stateService = TestBed.inject(StateService);
     spyOn(stateService, 'deleteAnnotationGroupById');
 
-    component.selectedAnnotationGroup = mockAnnotationGroup;
-    component.onCanvasAnnotationsDeleted({ itemId: 'est-item-1' });
+    component.selectedAnnotationGroup = annotationGroupToDelete;
 
-    expect(component.unlinkDetails).toBeDefined();
-    expect(stateService.deleteAnnotationGroupById).toHaveBeenCalledWith(mockAnnotationGroup.id);
+    deleteLinkedGroupConfirmed$.next(annotationGroupToDelete);
+
+    expect(stateService.deleteAnnotationGroupById).toHaveBeenCalledWith(annotationGroupToDelete.id);
   });
 
   it('should set title bar item based on state service', () => {

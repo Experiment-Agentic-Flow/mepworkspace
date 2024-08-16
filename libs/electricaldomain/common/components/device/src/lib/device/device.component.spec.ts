@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigationService';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { DeviceComponent } from './device.component';
 
 describe('DeviceComponent', () => {
@@ -57,24 +57,30 @@ describe('DeviceComponent', () => {
     expect(showDevice).toBe(true);
   });
 
-  it('should switchClickOnOff', () => {
-    component.isDeviceAdded = true;
-    component.device = {} as ProtectiveDevice;
-    component.deviceType = CircuitProtectionDeviceType.AddOnRcd;
+  it('should switchClickOnOff -> On', () => {
+    component.isDeviceAdded = false;
+    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+    component.deviceType = deviceType;
     const addDevice = jest.spyOn(component.addDevice, 'emit');
+    const removeDevice = jest.spyOn(component.removeDevice, 'emit');
+
+    component.switchClickOnOff(true);
+    expect(component.isDeviceAdded).toBe(true);
+    expect(addDevice).toHaveBeenCalledWith(deviceType);
+    expect(removeDevice).not.toHaveBeenCalled();
+  });
+
+  it('should switchClickOnOff -> Off', () => {
+    component.isDeviceAdded = true;
+    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+    component.deviceType = deviceType;
+    const addDevice = jest.spyOn(component.addDevice, 'emit');
+    const removeDevice = jest.spyOn(component.removeDevice, 'emit');
 
     component.switchClickOnOff(false);
     expect(component.isDeviceAdded).toBe(false);
     expect(addDevice).not.toHaveBeenCalled();
-
-    component.switchClickOnOff(true);
-    expect(component.isDeviceAdded).toBe(true);
-    expect(addDevice).not.toHaveBeenCalled();
-
-    component.device = null;
-    component.switchClickOnOff(true);
-    expect(component.isDeviceAdded).toBe(true);
-    expect(addDevice).toHaveBeenCalledWith(CircuitProtectionDeviceType.AddOnRcd);
+    expect(removeDevice).toHaveBeenCalledWith(deviceType);
   });
 
   it('should isCheckedOnOff', () => {

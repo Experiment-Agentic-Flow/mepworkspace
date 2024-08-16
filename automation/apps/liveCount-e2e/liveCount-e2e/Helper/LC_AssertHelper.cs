@@ -151,19 +151,14 @@ namespace liveCount_e2e.Helper
       Assert.Equal(circleData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
     }
 
-    public void DimensionAssertHelper(DimensionData dimensionData, string expectedTotalLength)
+    public void DimensionAssertHelper(CommonAnnotationData commonAnnotationData, DimensionData dimensionData)
     {
-      // After an annotation group is updated (for example by being moved), properties in the side panel only update
-      // after the update has successfully completed on the server. As such, here we wait until the expected length is
-      // there (rather than reading it immediately, expecting it to already have the expected new value).
-      _graphicalTakeoffAnnotationSidePanelPage.WaitForTotalLengthText(expectedTotalLength);
-
-      Assert.Equal(dimensionData.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(dimensionData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(dimensionData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       Assert.Equal(dimensionData.lineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
       Assert.Equal(dimensionData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
       Assert.Equal(dimensionData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
+      Assert.Equal(dimensionData.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
     }
 
     public void FillOutlineAssertHelper(CommonAnnotationData commonAnnotationData)
