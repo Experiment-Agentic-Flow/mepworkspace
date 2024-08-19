@@ -4,13 +4,6 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElectricalToolbeltComponent } from './electrical-toolbelt.component';
-import {
-  DxAccordionModule,
-  DxButtonModule,
-  DxNumberBoxModule,
-  DxSwitchModule,
-  DxTemplateModule
-} from 'devextreme-angular';
 import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
 import { RotateElementComponent } from '../rotate-element/rotate-element.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
@@ -31,6 +24,11 @@ import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-segment-directions';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
+import { CommonModule } from '@angular/common';
+import { SwitchWithLabelVModule } from '../switch-with-label-v/switch-with-label-v.module';
+import { ShiftSegmentModule } from '../shift-segment/shift-segment.module';
+import { RotateElementModule } from '../rotate-element/rotate-element.module';
+import { MockModule } from 'ng-mocks';
 
 const initialState = {
   toolItemGroups: [],
@@ -63,13 +61,8 @@ describe('ElectricalToolbeltComponent', () => {
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
     await TestBed.configureTestingModule({
-      declarations: [
-        ElectricalToolbeltComponent,
-        ShiftSegmentComponent,
-        SwitchWithLabelVComponent,
-        RotateElementComponent,
-      ],
-      imports: [DxTemplateModule, DxAccordionModule, DxNumberBoxModule, DxButtonModule, DxSwitchModule],
+      declarations: [ElectricalToolbeltComponent],
+      imports: [CommonModule, MockModule(SwitchWithLabelVModule), MockModule(ShiftSegmentModule), MockModule(RotateElementModule)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({

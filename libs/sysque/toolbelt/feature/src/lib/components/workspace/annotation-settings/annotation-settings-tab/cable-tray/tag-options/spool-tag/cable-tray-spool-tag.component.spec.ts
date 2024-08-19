@@ -4,13 +4,18 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableTraySpoolTagComponent } from './cable-tray-spool-tag.component';
-import { GlobalConstants } from "../../../../../../../constants/global-constants";
-import { FormsModule } from '@angular/forms';
-import { DxButtonModule } from 'devextreme-angular';
-import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
+import { GlobalConstants } from '../../../../../../../constants/global-constants';
+import { ANNOTATION_SETTINGS_FACADE_TOKEN } from '../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import { Guid } from 'guid-typescript';
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 import { of } from 'rxjs';
+import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SysqueDropdownOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-dropdown-options-line';
+import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-check-box-options-line';
+import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
+import { MockModule } from 'ng-mocks';
 
 describe('CableTraySpoolTagComponent', () => {
   let component: CableTraySpoolTagComponent;
@@ -34,15 +39,20 @@ describe('CableTraySpoolTagComponent', () => {
     getTagLocationPath: jest.fn().mockReturnValue(of('test')),
     setFittingTagPathValueToStorage: jest.fn(),
     getTagsStateFromStorageByTabName: jest.fn(),
-    loadImageByTabAndState: jest.fn()
+    loadImageByTabAndState: jest.fn(),
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CableTraySpoolTagComponent],
-      imports: [FormsModule, DxButtonModule],
-      providers: [
-        { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }
-      ]
+      imports: [
+        CommonModule,
+        MockModule(SysqueDropdownOptionsLineModule),
+        MockModule(SysqueNumberBoxOptionsLineModule),
+        MockModule(SysqueCheckBoxOptionsLineModule),
+        MockModule(SysqueLocationOptionsLineModule),
+      ],
+      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableTraySpoolTagComponent);
@@ -106,16 +116,14 @@ describe('CableTraySpoolTagComponent', () => {
   });
 
   it('should have a value occurrenceItems', () => {
-    expect(component.occurrenceItems).toEqual([
-      { label: GlobalConstants.PER_SPOOL, isChecked: true }
-    ]);
+    expect(component.occurrenceItems).toEqual([{ label: GlobalConstants.PER_SPOOL, isChecked: true }]);
   });
 
   it('should have a value propertiesItems', () => {
     expect(component.propertiesItems).toEqual([
       { label: GlobalConstants.SHOW_LEADER, isChecked: true },
       { label: GlobalConstants.HORIZONTAL_TEXT, isChecked: true },
-      { label: GlobalConstants.SHOW_BORDER, isChecked: true }
+      { label: GlobalConstants.SHOW_BORDER, isChecked: true },
     ]);
   });
 
@@ -171,7 +179,7 @@ describe('CableTraySpoolTagComponent', () => {
     // Assert
     expect(component.offsetItems).toEqual([
       { label: GlobalConstants.X_OFFSET, value: parseInt(xmlAnnotation.xOffset), isMetric: true },
-      { label: GlobalConstants.Y_OFFSET, value: parseInt(xmlAnnotation.yOffset), isMetric: true }
+      { label: GlobalConstants.Y_OFFSET, value: parseInt(xmlAnnotation.yOffset), isMetric: true },
     ]);
   });
 
@@ -193,7 +201,7 @@ describe('CableTraySpoolTagComponent', () => {
     expect(component.propertiesItems).toEqual([
       { label: GlobalConstants.SHOW_LEADER, isChecked: true },
       { label: GlobalConstants.HORIZONTAL_TEXT, isChecked: true },
-      { label: GlobalConstants.SHOW_BORDER, isChecked: true }
+      { label: GlobalConstants.SHOW_BORDER, isChecked: true },
     ]);
   });
 
@@ -203,7 +211,7 @@ describe('CableTraySpoolTagComponent', () => {
 
     // Assert
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true }
+      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true },
     ]);
   });
 
