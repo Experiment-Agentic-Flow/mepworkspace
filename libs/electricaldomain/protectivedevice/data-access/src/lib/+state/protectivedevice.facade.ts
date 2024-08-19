@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { GetDeviceRequest, GetFilteredRequest } from './protectivedevice.models';
 import * as ProtectivedeviceSelectors from './protectivedevice.selectors';
@@ -29,6 +29,10 @@ export class ProtectivedeviceFacade {
     this.store.dispatch(ProtectivedeviceActions.getCombinationOptions({ projectId, ownerId, locationId }));
   }
 
+  applyCombinationChanges(projectId: string, ownerId: string, locationId: string): void {
+    this.store.dispatch(ProtectivedeviceActions.applyCombinationChanges({ projectId, ownerId, locationId }));
+  }
+
   changeDevice(projectId: string, ownerId: string, locationId: string,
     deviceDataId: DeviceDataId, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number): void {
     this.store.dispatch(ProtectivedeviceActions.changeDevice({ projectId, ownerId, locationId, deviceDataId, deviceType, isAutoRating, rating }));
@@ -37,6 +41,11 @@ export class ProtectivedeviceFacade {
   addDevice(projectId: string, ownerId: string, locationId: string, deviceType: CircuitProtectionDeviceType): void {
     this.navigationService.action = NavigationServiceAction.Add;
     this.store.dispatch(ProtectivedeviceActions.addDevice({ projectId, ownerId, locationId, deviceType }));
+  }
+
+  removeDevice(deviceType: CircuitProtectionDeviceType): void {
+    this.navigationService.action = NavigationServiceAction.Remove;
+    this.store.dispatch(ProtectivedeviceActions.removeDevice({ deviceType }));
   }
 
   getCurrentlySelectedDevice(getDeviceRequest: GetDeviceRequest): void {
@@ -51,6 +60,7 @@ export class ProtectivedeviceFacade {
     switch (this.navigationService.action) {
       case NavigationServiceAction.Cancel:
       case NavigationServiceAction.Add:
+      case NavigationServiceAction.Remove:
         return;
       case NavigationServiceAction.Select:
         this.changeDevice(projectId, ownerId, locationId,

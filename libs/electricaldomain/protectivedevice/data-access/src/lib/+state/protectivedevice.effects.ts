@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, of, switchMap, withLatestFrom } from 'rxjs';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
+import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombinationEntity, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { ProtectivedeviceFacade } from './protectivedevice.facade';
@@ -14,6 +15,7 @@ export class ProtectivedeviceEffects {
   private protectivedeviceService$ = inject(ProtectivedeviceService);
   private navigationService$ = inject(ProtectivedeviceSelectorNavigationService);
   private facade$ = inject(ProtectivedeviceFacade);
+  private webViewService = inject(WebViewService);
 
   getFiltered$ = createEffect(() =>
     this.actions$.pipe(
@@ -69,6 +71,57 @@ export class ProtectivedeviceEffects {
             })
           );
       })
+    )
+  );
+
+  applyCombinationChanges$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProtectivedeviceActions.applyCombinationChanges),
+      withLatestFrom(this.facade$.deviceCombination$),
+      switchMap(([action, deviceCombination]) => {
+        if (deviceCombination === undefined) {
+          return of(ProtectivedeviceActions.applyCombinationChangesFailure({ error: 'Device combination is undefined' }));
+        }
+        return this.protectivedeviceService$.applyCombinationChanges(
+          action.projectId, action.ownerId, action.locationId, deviceCombination).pipe(
+            map(
+              (response: ApplyResponse) => ProtectivedeviceActions.applyCombinationChangesSuccess({ applyResponse: response })
+            ),
+            catchError((error) => {
+              console.log(error);
+              alert(error.message);
+              return of(ProtectivedeviceActions.applyCombinationChangesFailure({ error }));
+            })
+          )
+      })
+    )
+  );
+
+  applyCombinationChangesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProtectivedeviceActions.applyCombinationChangesSuccess),
+      switchMap(
+        action => {
+          return of(ProtectivedeviceActions.emitCombinationTriggeredEvents({ eventIds: action.applyResponse.eventIds }));
+        }
+      )
+    )
+  );
+
+  emitCombinationTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProtectivedeviceActions.emitCombinationTriggeredEvents),
+      switchMap(
+        action => {
+          this.webViewService.postMessage({
+            type: 'eventsTriggered',
+            data: {
+              eventIds: action.eventIds
+            }
+          });
+          return of(ProtectivedeviceActions.emitCombinationTriggeredEventsSuccess());
+        }
+      )
     )
   );
 

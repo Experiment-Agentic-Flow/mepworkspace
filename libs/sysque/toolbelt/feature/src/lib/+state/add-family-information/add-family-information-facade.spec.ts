@@ -267,16 +267,18 @@ describe('AddFamilyInformationFacade', () => {
   });
   
 
-  it('should update item correctly', () => {
+  it('should update item correctly', async () => {
     // Arrange
     const item: IFamilyInformationItem = { id: '1' } as IFamilyInformationItem;
     const state = new SysqueElectricalState();
     state.fittingList = [item];
-
+    facade.fittingList = [item];    
+   
+    jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve([item]));
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(state);
 
     // Act
-    facade.updateItem(item);
+    await facade.updateItem(item);
     // Assert
     expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
   });

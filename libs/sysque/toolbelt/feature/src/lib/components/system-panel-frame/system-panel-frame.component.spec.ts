@@ -26,6 +26,7 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
+import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 
 describe('SystemPanelFrameComponent', () => {
   let event: StorageEvent;
@@ -33,6 +34,7 @@ describe('SystemPanelFrameComponent', () => {
   let fixture: ComponentFixture<SystemPanelFrameComponent>;
   let facade: ISystemPanelFrameFacade;
   let copyPasteService = new SysQueCopyPasteService();
+  let processingService: ProcessingService;
   copyPasteService.setCopiedItemsList = jest.fn();
   copyPasteService.copiedItemsList$ = of([]);
   let ngZone: NgZone;
@@ -118,7 +120,7 @@ describe('SystemPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   const item2: Item = {
@@ -168,7 +170,7 @@ describe('SystemPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   beforeEach(async () => {
@@ -642,7 +644,11 @@ describe('SystemPanelFrameComponent', () => {
         getFittings: jest.fn().mockReturnValue(of([])),
       } as unknown as ISystemPanelFrameFacade;
 
-      component = new SystemPanelFrameComponent(facade, copyPasteService, ngZone, cd, acrylicSurfaceService);
+      processingService = {
+        systemsInfo$: of([{ id: '1', name: 'System1' }])
+      } as unknown as ProcessingService;
+
+      component = new SystemPanelFrameComponent(facade, copyPasteService, processingService, ngZone, cd, acrylicSurfaceService);
     });
 
     it('should have the manage-mode class when in manage mode', () => {
