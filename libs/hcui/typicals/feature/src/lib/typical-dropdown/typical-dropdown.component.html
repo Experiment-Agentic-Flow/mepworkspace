@@ -10,13 +10,13 @@
         <span>{{ t('addToExistingTypical') }}</span>
       </div>
       <div id="dropDownContent">
-        <dx-list #list id="existingTypicalList" [dataSource]="existingTypicalItems" (onItemClick)="itemClick()">
+        <dx-list #list id="existingTypicalList" [dataSource]="dataSource" pageLoadMode="scrollBottom" (onItemClick)="itemClick()">
           <div *dxTemplate="let item of 'item'" class="cls{{ item.id }}">
             <div>
-              <div id="typicalItem">{{ item.text }}</div>
+              <div id="typicalItem">{{ item.itemDescription }}</div>
               <dx-tooltip target=".cls{{ item.id }}" showEvent="mouseenter" hideEvent="mouseleave" position="top">
                 <div *dxTemplate="let data = data of 'content'">
-                  {{ item.text }}
+                  {{ item.itemDescription }}
                 </div>
               </dx-tooltip>
             </div>
