@@ -16,6 +16,7 @@ import { SysqueDropdownOptionsLineModule } from '../../../../../../../../../../.
 import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
 import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-check-box-options-line';
 import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
+import { MockModule } from 'ng-mocks';
 
 describe('ConduitSettingsSpoolTagComponent', () => {
   let component: ConduitSettingsSpoolTagComponent;
@@ -47,10 +48,10 @@ describe('ConduitSettingsSpoolTagComponent', () => {
       imports: [
         CommonModule,
         FormsModule,
-        SysqueDropdownOptionsLineModule,
-        SysqueNumberBoxOptionsLineModule,
-        SysqueCheckBoxOptionsLineModule,
-        SysqueLocationOptionsLineModule,
+        MockModule(SysqueDropdownOptionsLineModule),
+        MockModule(SysqueNumberBoxOptionsLineModule),
+        MockModule(SysqueCheckBoxOptionsLineModule),
+        MockModule(SysqueLocationOptionsLineModule),
       ],
       providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

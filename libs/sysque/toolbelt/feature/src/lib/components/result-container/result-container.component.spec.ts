@@ -42,7 +42,7 @@ describe('ResultContainerComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [ResultContainerComponent],
-      imports: [CommonModule, FormsModule, MockModule(DxContextMenuModule), SysqueProgressBarModule],
+      imports: [CommonModule, FormsModule, MockModule(DxContextMenuModule), MockModule(SysqueProgressBarModule)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{ provide: RESULT_CONTAINER_FACADE_TOKEN, useValue: facade }],
     }).compileComponents();

@@ -17,6 +17,7 @@ import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../../../../
 import { SysqueRadioButtonOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-radio-button-options-line';
 import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-check-box-options-line';
 import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
+import { MockModule } from 'ng-mocks';
 
 describe('ConduitSettingsElevationTagComponent', () => {
   let component: ConduitSettingsElevationTagComponent;
@@ -47,11 +48,11 @@ describe('ConduitSettingsElevationTagComponent', () => {
       imports: [
         CommonModule,
         FormsModule,
-        SysqueDropdownOptionsLineModule,
-        SysqueNumberBoxOptionsLineModule,
-        SysqueRadioButtonOptionsLineModule,
-        SysqueCheckBoxOptionsLineModule,
-        SysqueLocationOptionsLineModule,
+        MockModule(SysqueDropdownOptionsLineModule),
+        MockModule(SysqueNumberBoxOptionsLineModule),
+        MockModule(SysqueRadioButtonOptionsLineModule),
+        MockModule(SysqueCheckBoxOptionsLineModule),
+        MockModule(SysqueLocationOptionsLineModule),
       ],
       providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
