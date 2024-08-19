@@ -113,7 +113,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
        component.itemData = inputDataMock;
     component.ngOnInit();
     expect(addFamilyInformationFacade.validateAndGetData).toHaveBeenCalled();
-    expect(component.warningMessage).toBe(GlobalConstants.SELECTION_MISMATCH_EQUIPMENT);
+    expect(component.warningMessage).toBe(GlobalConstants.SelectionMismatchEquipmentBody);
     expect(component.alertType).toBe(AlertType.Warning);
   });
 
@@ -129,7 +129,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
        component.itemData = inputDataMock;
     component.ngOnInit();
     expect(addFamilyInformationFacade.validateAndGetData).toHaveBeenCalled();
-    expect(component.warningMessage).toBe(GlobalConstants.FAMILY_DOES_NOT_EXIST);
+    expect(component.warningMessage).toBe(GlobalConstants.FamilyNotExistsBody);
     expect(component.alertType).toBe(AlertType.Warning);
   });
 
