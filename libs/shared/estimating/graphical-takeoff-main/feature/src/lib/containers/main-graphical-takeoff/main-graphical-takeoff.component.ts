@@ -516,7 +516,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.closeLeftCanvasPanel();
         }
 
-        this.toggleOffNewVersionOverlay();
+        this.drawingCompareApi.toggleNewVersionOverlay(false);
         this.newVersionToast = (this.activeDrawing?.status == StatusType.NewVersion);
       });
 
@@ -848,7 +848,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => {
         this.isDrawingComparePanelOpen = false;
-        this.toggleOffNewVersionOverlay();
+        this.drawingCompareApi.toggleNewVersionOverlay(false);
         this.isDrawingCompareListDialogVisible = true;
       });
   }
@@ -1589,12 +1589,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onManageSymbolPointsCancelled() {
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
-  }
-
-  toggleOffNewVersionOverlay() {
-    this.drawingCompareApi.newVersionOverlayToggle$.pipe(take(1)).subscribe((toggle) => {
-      if (toggle) this.drawingCompareApi.toggleNewVersionOverlay(false);
-    });
   }
 
   onNewVersionOverlayCompare() {
