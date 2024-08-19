@@ -334,6 +334,60 @@ describe('AppShellComponent', () => {
     expect(component.config).toBeTruthy();
   });
 
+  it('it should return SELECTION_MISMATCH_EQUIPMENT', () => {
+    component.isSelectionMismatchEquipment = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.SELECTION_MISMATCH_EQUIPMENT);
+  });
+
+  it('it should return FAMILY_NOT_EXISTS', () => {
+    component.isFamilyNotExists = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.FAMILY_NOT_EXISTS);
+  });
+
+  it('it should return WIRE_FILL_SPEC_INFORMATION_NOT_AVAILABLE', () => {
+    component.isWireFillSpecInformationNotAvailable = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.WIRE_FILL_SPEC_INFORMATION_NOT_AVAILABLE);
+  });
+
+  it('it should return COMMENTS_OR_CONDUIT_ID_MISSING', () => {
+    component.isCommentsOrConduitIdMissing = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.COMMENTS_OR_CONDUIT_ID_MISSING);
+  });
+
+  it('it should return CODE_CHECKING_EXCEEDING_MAXIMUM_ANGLE', () => {
+    component.isCodeCheckingExceedingMaximumAngle = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.CODE_CHECKING_EXCEEDING_MAXIMUM_ANGLE);
+  });
+
+  it('it should return SPECIFICATION_MISSING', () => {
+    component.isSpecificationMissing = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.SPECIFICATION_MISSING);
+  });
+
+  it('it should return SELECTION_MISMATCH_CONDUITS', () => {
+    component.isSelectionMismatchConduits = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.SELECTION_MISMATCH_CONDUITS);
+  });
+
+  it('it should return SELECTION_MISMATCH_CABLETRAY', () => {
+    component.isSelectionMismatchCableTray = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.SELECTION_MISMATCH_CABLETRAY);
+  });
+
+  it('it should return INVALID_SELECTION', () => {
+    component.isInvalidSelection = true;
+    const result = component.getPopupMessageType();
+    expect(result).toEqual(GlobalConstants.INVALID_SELECTION);
+  });
+  
   it('should update isWorksharingSyncInProgress to true when worksharingInProgress$ emits true', () => {
     // Arrange
     const mockWorksharingService = TestBed.inject(WorksharingService);
@@ -912,6 +966,78 @@ describe('AppShellComponent', () => {
 
     // Assert
     expect(component.isSpecificationMissing).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should update isSelectionMismatchEquipment to true when selectionMismatchEquipment$ emits true', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'selectionMismatchEquipment$', {
+      get: jest.fn(() => of(true)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isSelectionMismatchEquipment).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.SelectionMismatchCableTrayTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.SelectionMismatchEquipmentBody);
+  });
+
+  it('should not update isSelectionMismatchEquipment when selectionMismatchEquipment$ emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'selectionMismatchEquipment$', {
+      get: jest.fn(() => of(false)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isSelectionMismatchEquipment).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should update isFamilyNotExists to true when familyNotExists$ emits true', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'familyNotExists$', {
+      get: jest.fn(() => of(true)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isFamilyNotExists).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.FamilyNotExistsTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.FamilyNotExistsBody);
+  });
+
+  it('should not update isFamilyNotExists when familyNotExists$ emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'familyNotExists$', {
+      get: jest.fn(() => of(false)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isFamilyNotExists).toBe(false);
     expect(component.popupDialogTitle).toBe('');
     expect(component.popupDialogBody).toBe('');
   });
