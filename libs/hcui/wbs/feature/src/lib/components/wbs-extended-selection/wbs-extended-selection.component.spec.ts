@@ -6,9 +6,8 @@ import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/w
 import { WbsSelectedTagsViewComponent } from '@hcworkspace/hcui/wbs/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDropDownBoxComponent, DxDropDownBoxModule, DxTemplateDirective } from 'devextreme-angular';
-import { MockComponent, MockDirective, MockModule } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { ManageExtendedWbsComponent } from '../../containers/manage-extended-wbs/manage-extended-wbs.component';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
@@ -18,8 +17,8 @@ describe('WbsExtendedSelectionComponent', () => {
   let component: WbsExtendedSelectionComponent;
   let fixture: ComponentFixture<WbsExtendedSelectionComponent>;
 
-  beforeEach(() => {
-    const wbsFacadeStub = <any>{
+  beforeEach(async () => {
+    const wbsFacade = MockService(WbsFacade, {
       wbsNodes$: of([
         <WbsNodeExtended>{
           id: '9999',
@@ -28,24 +27,20 @@ describe('WbsExtendedSelectionComponent', () => {
           treeName: 'WorkBreakdown2',
         },
       ]),
-      get selectedNodesExtended$() {
-        return of([]);
-      },
+      selectedNodesExtended$: of([]),
       defaultNodeCopies$: of(),
       deletedWbsNodes$: of(),
-      setSelectedNodesExtended() {},
-    };
+      setSelectedNodesExtended: jest.fn(),
+    });
 
-    const wbsStateService: WbsStateService = <any>{
-      get estimateWbsTreeList$() {
-        return of([
-          <WorkBreakdownTree>{
-            id: '9999',
-            name: 'node1',
-          },
-        ]);
-      },
-    };
+    const wbsStateService = MockService(WbsStateService, {
+      estimateWbsTreeList$: of([
+        <WorkBreakdownTree>{
+          id: '9999',
+          name: 'node1',
+        },
+      ]),
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -56,27 +51,37 @@ describe('WbsExtendedSelectionComponent', () => {
             defaultLang: 'en',
           },
         }),
-        TranslocoLocaleModule,
         MockModule(DxDropDownBoxModule),
       ],
       declarations: [
+        WbsExtendedSelectionComponent,
         MockComponent(WbsSelectedTagsViewComponent),
         MockDirective(DxTemplateDirective),
         MockComponent(ManageExtendedWbsComponent),
+        MockComponent(MEPGridComponent),
+        MockComponent(DxDropDownBoxComponent),
       ],
       providers: [
         WbsSelectionGridColumnDefinition,
         {
           provide: WbsFacade,
-          useFactory: () => wbsFacadeStub,
+          useFactory: () => wbsFacade,
         },
         { provide: WbsStateService, useFactory: () => wbsStateService },
       ],
     }).compileComponents();
+  });
 
+  beforeEach(() => {
+    createComponent();
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  function createComponent() {
     fixture = TestBed.createComponent(WbsExtendedSelectionComponent);
     component = fixture.componentInstance;
-  });
+  }
 
   it('should create', () => {
     fixture.detectChanges();
@@ -147,17 +152,15 @@ describe('WbsExtendedSelectionComponent', () => {
   });
 
   it('should close and open first time when try to open the dropdown', () => {
-    component.dxDropdownBox = <any>{
-      instance: {
-        close() {},
-        open() {},
-      },
-    };
-
     fixture.detectChanges();
-
     const dropdown = fixture.debugElement.query(By.directive(DxDropDownBoxComponent))
       .componentInstance as DxDropDownBoxComponent;
+
+    dropdown.instance = {
+      close: jest.fn(),
+      open: jest.fn(),
+    } as any;
+
     const contentElement = {
       style: { padding: undefined },
       parentElement: {
@@ -182,17 +185,17 @@ describe('WbsExtendedSelectionComponent', () => {
   });
 
   it('should not close and open second time when is repaint the dropdown', () => {
-    component.dxDropdownBox = <any>{
-      instance: {
-        close() {},
-        open() {},
-      },
-    };
-    component.isRepaint = true;
-
     fixture.detectChanges();
     const dropdown = fixture.debugElement.query(By.directive(DxDropDownBoxComponent))
       .componentInstance as DxDropDownBoxComponent;
+
+    dropdown.instance = {
+      close: jest.fn(),
+      open: jest.fn(),
+    } as any;
+
+    component.isRepaint = true;
+
     const contentElement = {
       style: { padding: undefined },
       parentElement: {
@@ -329,7 +332,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
   it('should not display the dropdown wbsDropdownBox when no tags for any wbs categories', () => {
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of([]));
+    wbsStateService.estimateWbsTreeList$ = of([]);
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.wbsNodes$ = of([]);
 
@@ -349,7 +352,7 @@ describe('WbsExtendedSelectionComponent', () => {
     fixture.detectChanges();
 
     const selectedElement = fixture.debugElement.query(By.css('#manageWbsButton')).nativeElement;
-    const actualPlaceholder = selectedElement.innerText;
+    const actualPlaceholder = selectedElement.textContent;
 
     // this is needed because when we take the div text from html, it will come with an extra space at the beginning of the text and with an extra space at the end of the text
     expectedPlaceholder = ' ' + expectedPlaceholder + ' ';
@@ -363,7 +366,7 @@ describe('WbsExtendedSelectionComponent', () => {
     fixture.detectChanges();
 
     const selectedElement = fixture.debugElement.query(By.css('.wbs-title')).nativeElement;
-    const actualheader = selectedElement.innerText;
+    const actualheader = selectedElement.textContent.trim();
 
     expect(actualheader).toEqual(expectedHeader);
   });
@@ -398,7 +401,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -458,7 +461,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: nameTree2, color: colorTree2 },
       ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -537,7 +540,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -593,7 +596,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: nameTree2, color: colorTree2 },
       ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockReturnValue(nameTree1).mockReturnValue(nameTree2);
 
@@ -672,7 +675,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -736,7 +739,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -802,7 +805,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -928,7 +931,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
       const wbsTrees: WorkBreakdownTree[] = [wbsTree];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       component.form = new FormBuilder().group({
         workBreakdowns: new FormBuilder().group({
@@ -1019,7 +1022,7 @@ describe('WbsExtendedSelectionComponent', () => {
       ];
 
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
 
       const wbsNodes: WbsNode[] = [
         {
@@ -1088,7 +1091,7 @@ describe('WbsExtendedSelectionComponent', () => {
       ];
 
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
 
       const wbsNodes: WbsNode[] = [
         {
@@ -1147,7 +1150,7 @@ describe('WbsExtendedSelectionComponent', () => {
       ];
 
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
 
       const wbsNodes: WbsNode[] = [
         {
@@ -1201,7 +1204,7 @@ describe('WbsExtendedSelectionComponent', () => {
       ];
 
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
 
       const wbsNodes: WbsNode[] = [
         {
@@ -1386,10 +1389,10 @@ describe('WbsExtendedSelectionComponent', () => {
     ];
 
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+    wbsStateService.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
 
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    jest.spyOn(wbsFacade, 'selectedNodesExtended$', 'get').mockReturnValue(of(usedWorkBreakdowns));
+    wbsFacade.selectedNodesExtended$ = new BehaviorSubject<WbsNodeExtended[]>(usedWorkBreakdowns);
     component.form = new FormBuilder().group({
       workBreakdowns: new FormBuilder().group({
         WorkBreakdown3: <any>{},
@@ -1413,7 +1416,7 @@ describe('WbsExtendedSelectionComponent', () => {
     fixture.detectChanges();
 
     const manageWbsEmpty = fixture.debugElement.query(By.css('#manageWbsEmpty')).nativeElement;
-    expect(manageWbsEmpty.innerText).toEqual('workBreakdownStructure.workBreakdownSelection.addTag');
+    expect(manageWbsEmpty.textContent.trim()).toEqual('workBreakdownStructure.workBreakdownSelection.addTag');
   });
 
   it('should display the manageWbsEmpty if isSimpleMode is false and there are active nodes', () => {
@@ -1494,7 +1497,7 @@ describe('WbsExtendedSelectionComponent', () => {
       { id: treeId2, name: nameTree2, color: colorTree2 },
     ];
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+    wbsStateService.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
 
     const forestId = 'forest1';
     const nodeId1 = '1';
@@ -1612,7 +1615,7 @@ describe('WbsExtendedSelectionComponent', () => {
       { id: '678', name: 'WorkBreakdown4', color: 'green' },
     ];
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+    wbsStateService.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
 
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.wbsNodes$ = of(activeNodes);
@@ -1667,9 +1670,9 @@ describe('WbsExtendedSelectionComponent', () => {
     ];
 
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+    wbsStateService.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    jest.spyOn(wbsFacade, 'selectedNodesExtended$', 'get').mockReturnValue(of(wbsNodes));
+    wbsFacade.selectedNodesExtended$ = new BehaviorSubject<WbsNodeExtended[]>(wbsNodes);
     wbsFacade.wbsNodes$ = new BehaviorSubject<WbsNode[]>(wbsNodes);
     component.form = new FormBuilder().group({
       workBreakdowns: new FormBuilder().group({}),
@@ -1745,7 +1748,7 @@ describe('WbsExtendedSelectionComponent', () => {
     ];
 
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
+    wbsStateService.estimateWbsTreeList$ = new BehaviorSubject<WorkBreakdownTree[]>(wbsTrees);
 
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.wbsNodes$ = of(activeNodes);
