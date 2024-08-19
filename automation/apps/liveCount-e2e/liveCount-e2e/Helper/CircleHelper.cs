@@ -68,7 +68,9 @@ namespace liveCount_e2e.Helper
     public void UpdateCircleStyleProperties()
     {
       _graphicalTakeoffAnnotationSidePanelHelper.SetFillColorPink();
+      _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelHelper.SetOutlineColorPurple();
+      _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelHelper.SetStrokeWidth("15");
       _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(50);
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
