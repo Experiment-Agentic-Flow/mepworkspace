@@ -4,9 +4,8 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DeleteSystemCategoryComponent } from './delete-system-category.component';
-import { FormsModule } from '@angular/forms';
 import { DeleteSystemCategory } from '../models/delete-system-category';
-import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
+import { DxButtonModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import {
   IDeleteSystemCategoryFacade,
@@ -17,6 +16,10 @@ import { GlobalConstants } from '../constants/global-constants';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { ActivatedRoute } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SysqueFrameModule } from '../../../../../shared/ui/src/lib/components/sysque-frame';
 
 describe('DeleteSystemCategoryComponent', () => {
   let component: DeleteSystemCategoryComponent;
@@ -41,7 +44,7 @@ describe('DeleteSystemCategoryComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [DeleteSystemCategoryComponent],
-      imports: [FormsModule, DxPopupModule, DxButtonModule],
+      imports: [CommonModule, SysqueFrameModule, MockModule(DxButtonModule)],
       providers: [
         {
           provide: LocalStorageService,
@@ -50,6 +53,7 @@ describe('DeleteSystemCategoryComponent', () => {
         { provide: DELETE_SYSTEM_CATEGORY_FACADE_TOKEN, useValue: facade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DeleteSystemCategoryComponent);
