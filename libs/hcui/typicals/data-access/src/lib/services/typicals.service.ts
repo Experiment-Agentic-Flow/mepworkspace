@@ -2,11 +2,11 @@ import { Inject, Injectable } from '@angular/core';
 import { Observable, map, take, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
-import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 import DataSource from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -34,7 +34,7 @@ export class TypicalsService {
       throw new Error('Invalid options provided: estimate id was not provided!');
     }
     let loadUrl: string;
-    loadUrl = `${this.estimateLineItemURI}/customlineitem/records/custom-items`;
+    loadUrl = `${this.estimateLineItemURI}/v2/estimatelineitem/records`;
 
     
     const options: AspNetData.Options = {
@@ -52,7 +52,6 @@ export class TypicalsService {
     };
 
     options.loadParams = {
-      distinctBy: 'ItemId',
       estimateId: this.selectedEstimateId,
     };
     const store = AspNetData.createStore(options);
@@ -70,7 +69,7 @@ export class TypicalsService {
 
   private buildFilter() {
     const filter = [['estimateId', '=', this.selectedEstimateId]];
-    filter.push(['catalog', '=', ContentCatalog.Custom]);
+    filter.push(['catalog', '=', Catalog.Typical]);
 
     return filter;
   }
