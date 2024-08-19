@@ -194,7 +194,6 @@ import { SharedLayerStateService } from './module-services/shared-layer-state.se
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
-import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -299,7 +298,6 @@ const env = browserWindow['__environment'] || {};
     SharedFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule,
-    SharedEstimatingDrawingCompareDataAccessModule,
     SharedDrawingsDataAccessModule,
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
