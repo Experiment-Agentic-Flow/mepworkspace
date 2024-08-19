@@ -115,24 +115,28 @@ describe('ImportItemsEffects', () => {
         action: ImportItemsActions.fileExtractionFailed(),
       },
       {
-        importStatus: ImportItemsStatus.dataMigrationInProgress,
-        action: ImportItemsActions.dataMigrationInProgress(),
+        importStatus: ImportItemsStatus.dataStagingInProgress,
+        action: ImportItemsActions.dataStagingInProgress(),
+      },
+      {
+        importStatus: ImportItemsStatus.dataStagingFailed,
+        action: ImportItemsActions.dataStagingFailed(),
       },
       {
         importStatus: ImportItemsStatus.awaitingConfirmation,
         action: ImportItemsActions.awaitingConfirmation(),
       },
       {
-        importStatus: ImportItemsStatus.finalizingMigration,
-        action: ImportItemsActions.finalizingMigration(),
+        importStatus: ImportItemsStatus.confirmingImport,
+        action: ImportItemsActions.confirmingImport(),
       },
       {
-        importStatus: ImportItemsStatus.migrationFinalized,
-        action: ImportItemsActions.migrationFinalized(),
+        importStatus: ImportItemsStatus.importSuccess,
+        action: ImportItemsActions.importSuccess(),
       },
       {
-        importStatus: ImportItemsStatus.finalizingMigrationFailed,
-        action: ImportItemsActions.finalizingMigrationFailed(),
+        importStatus: ImportItemsStatus.confirmingImportFailed,
+        action: ImportItemsActions.confirmingImportFailed(),
       },
       {
         importStatus: ImportItemsStatus.multiUserImportFailed,

@@ -7,7 +7,7 @@ import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estima
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../../feature-scope';
 import { StateService } from '../../application-services/state.service';
 import { ItemLibraryToolbarComponent } from '../../components/item-library-toolbar/item-library-toolbar.component';
@@ -32,19 +32,17 @@ describe('ItemLibraryContainerComponent', () => {
       searchProviderConfigs$: EMPTY,
     });
 
-    featureFlagsApi = MockService(FeatureFlagsApi,
-      {
-        getFeatureFlagStatus: () => of(false)
-      }
-    );
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFeatureFlagStatus: () => of(false),
+    });
 
     const itemLibraryGridColumnDefinition = MockService(ItemLibraryGridColumnDefinition, {
       getColumns(isMultipleLaborEnabled): any {
-        if(isMultipleLaborEnabled){
+        if (isMultipleLaborEnabled) {
           return [
             { caption: 'labor1', dataField: 'labor1' },
             { caption: 'labor2', dataField: 'labor2' },
-            { caption: 'labor3', dataField: 'labor3' }
+            { caption: 'labor3', dataField: 'labor3' },
           ];
         }
         return [{ caption: 'caption', dataField: 'dataField' }];
@@ -90,12 +88,12 @@ describe('ItemLibraryContainerComponent', () => {
         },
         {
           provide: FeatureFlagsApi,
-          useValue: featureFlagsApi
+          useValue: featureFlagsApi,
         },
         {
           provide: MepToastService,
-          useFactory: () => toastService
-        }
+          useFactory: () => toastService,
+        },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
@@ -178,7 +176,7 @@ describe('ItemLibraryContainerComponent', () => {
       expect(contentListContainer.options.listItemOptions.columnOptions).toEqual([
         { caption: 'labor1', dataField: 'labor1' },
         { caption: 'labor2', dataField: 'labor2' },
-        { caption: 'labor3', dataField: 'labor3' }
+        { caption: 'labor3', dataField: 'labor3' },
       ]);
     });
 
@@ -195,18 +193,19 @@ describe('ItemLibraryContainerComponent', () => {
     });
 
     [true, false].forEach((isImportItemsEnabled) => {
-      it(`should ${isImportItemsEnabled ? '' : 'not'
-        } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${isImportItemsEnabled}`, () => {
-          stateService.featureMigrateLegacyItems$ = of(isImportItemsEnabled);
+      it(`should ${
+        isImportItemsEnabled ? '' : 'not'
+      } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${isImportItemsEnabled}`, () => {
+        stateService.featureMigrateLegacyItems$ = of(isImportItemsEnabled);
 
-          initComponent();
-          component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;
-          fixture.detectChanges();
+        initComponent();
+        component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;
+        fixture.detectChanges();
 
-          const contentListContainer = contentListContainerQuery();
+        const contentListContainer = contentListContainerQuery();
 
-          expect(contentListContainer.options.isImportEnabled).toEqual(isImportItemsEnabled);
-        });
+        expect(contentListContainer.options.isImportEnabled).toEqual(isImportItemsEnabled);
+      });
     });
   });
 
@@ -270,67 +269,90 @@ describe('ItemLibraryContainerComponent', () => {
       expect(component.isImportItemsPopupVisible).toBeTruthy();
     });
 
-    it('should close the import items popup when the closePopup method is called', () => {
+    it('should close the import items popup when cancel import is clicked', () => {
       initComponent();
 
       component.isImportItemsPopupVisible = true;
 
-      component.closePopup(false);
+      component.onCancelImportClicked();
 
       expect(component.isImportItemsPopupVisible).toBeFalsy();
     });
 
-    it('should emit import cancel event when popup is closed', () => {
+    it('should close the import items popup when import is clicked', () => {
+      initComponent();
+
+      component.isImportItemsPopupVisible = true;
+
+      component.onImportClicked();
+
+      expect(component.isImportItemsPopupVisible).toBeFalsy();
+    });
+
+    it('should close the import items popup when popup is hiding', () => {
+      initComponent();
+
+      component.isImportItemsPopupVisible = true;
+
+      component.onImportPopupHiding();
+
+      expect(component.isImportItemsPopupVisible).toBeFalsy();
+    });
+
+    it('should cancel import when popup is hiding', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       jest.spyOn(importItemsFacade, 'fileImportCancelled');
       initComponent();
 
       component.isImportItemsPopupVisible = true;
 
-      component.closePopup(false);
+      component.onImportPopupHiding();
 
       expect(importItemsFacade.fileImportCancelled).toHaveBeenCalled();
     });
 
-    it('should emit import cancel event when popup is closed', () => {
+    it('should not call cancel import when popup is hiding called but popup is not open', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       jest.spyOn(importItemsFacade, 'fileImportCancelled');
       initComponent();
 
-      component.isImportItemsPopupVisible = true;
+      component.isImportItemsPopupVisible = false;
 
-      component.closePopup(false);
+      component.onImportPopupHiding();
 
-      expect(importItemsFacade.fileImportCancelled).toHaveBeenCalled();
+      expect(importItemsFacade.fileImportCancelled).not.toHaveBeenCalled();
     });
+  });
 
+  describe('Import Items Success', () => {
     it('should refresh item library list and list items when popup got close with import got success', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.migrationFinalized);
+      const importStatusSubject = new BehaviorSubject<ImportItemsStatus>(ImportItemsStatus.confirmingImport);
+      importItemsFacade.importStatus$ = importStatusSubject.asObservable();
       initComponent();
       component.contentListOptions.refresh = new EventEmitter();
       jest.spyOn(component.contentListOptions.refresh, 'emit');
 
       component.isImportItemsPopupVisible = true;
 
-      component.closePopup(true);
+      importStatusSubject.next(ImportItemsStatus.importSuccess);
 
       expect(component.contentListOptions.refresh.emit).toHaveBeenCalled();
     });
 
-    
     it('should show success toast message when popup got close with import got success', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.migrationFinalized);
+      const importStatusSubject = new BehaviorSubject<ImportItemsStatus>(ImportItemsStatus.confirmingImport);
+      importItemsFacade.importStatus$ = importStatusSubject.asObservable();
       const toastService = TestBed.inject(MepToastService);
       jest.spyOn(toastService, 'success');
       initComponent();
 
       component.isImportItemsPopupVisible = true;
 
-      component.closePopup(true);
+      importStatusSubject.next(ImportItemsStatus.importSuccess);
 
-      expect(toastService.success).toHaveBeenCalledWith('importItems.importSuccess');
+      expect(toastService.success).toHaveBeenCalledWith('itemLibrary.importItems.importSuccess');
     });
   });
 
