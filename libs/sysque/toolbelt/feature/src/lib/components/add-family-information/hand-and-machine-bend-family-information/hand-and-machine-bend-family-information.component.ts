@@ -288,8 +288,6 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
     item.bendType = data.BendType;
     item.connectorCount = data.ConnectorCount;
     item.serviceTypeColor = data.ServiceTypeColor;
-    item.lineWeight = data.LineWeight;
-    item.linePattern = data.LinePattern;
     item.length = data.Length ?? item.length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;

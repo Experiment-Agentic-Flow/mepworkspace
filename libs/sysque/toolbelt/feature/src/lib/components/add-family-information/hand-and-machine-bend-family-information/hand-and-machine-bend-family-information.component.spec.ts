@@ -43,12 +43,12 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     unit: '',
     spacing: '',
     distFromFittings: '',
-    distFromCouplings: '',
+    distFromCoupling: '',
     distFromBeam: '',
     diameter: '',
     depth: '',
     width: '',
-    errorRodLength: '',
+    errorHangerRodLength: '',
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
@@ -96,7 +96,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
       Length: ''
     },
     ReturnCode: 0,
-    DialogType: 4
+    DialogType: 8
   };
 
   beforeEach(() => {

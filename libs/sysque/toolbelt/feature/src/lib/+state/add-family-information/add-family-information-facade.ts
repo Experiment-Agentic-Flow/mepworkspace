@@ -24,6 +24,9 @@ import {
   convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString,
   getUserCustomContentConnectors,
   getDeviceEquipmentConnectors,
+  convertIntARGBToRGBHex,
+  convertRGBHexToIntARGB,
+  convertRGBAStringToIntARGB,
 } from '../../../../../utils/src/lib/family-information.utils';
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
@@ -166,6 +169,18 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public getDeviceEquipmentConnectors(): connectorDescription[] {
     return getDeviceEquipmentConnectors();
+  }
+
+  public convertIntARGBToRGBHex(argb: number): string {
+    return convertIntARGBToRGBHex(argb);
+  }
+
+  public convertRGBHexToIntARGB(hex: string): number | null {
+    return convertRGBHexToIntARGB(hex);
+  }
+
+  public convertRGBAStringToIntARGB(color: string): number {
+    return convertRGBAStringToIntARGB(color);
   }
 
   public saveFamilyInformationInXml(item: IFamilyInformationItem): void {

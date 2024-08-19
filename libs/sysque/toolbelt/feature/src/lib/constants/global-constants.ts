@@ -30,6 +30,7 @@ export class GlobalConstants {
   public static HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG = 'Hand and Machine Bend Family Information';
   public static KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG = 'Kick Hand and Machine Bend Family Information';
   public static USER_CUSTOM_CONTENT_FAMILY_INFORMATION_DIALOG = 'User Custom Content Family Information';
+  public static HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG = 'Hanger Specification Family Information';
   public static SYSTEM_MANAGER_DIALOG = 'System Manager';
   public static ELECTRICAL_SETTINGS_DIALOG = 'Electrical Settings';
   public static ADD_NEW_PROJECT_DIALOG = 'Add New Project';
@@ -248,12 +249,22 @@ export class GlobalConstants {
   public static LENGTH_LABEL = 'Length';
   public static SERVICE_TYPE_LABEL = 'Service Type';
   public static MAX_BEND_ANGLE_LABEL = 'Max Bend Angle';
+  public static MAX_DIAMETER_LABEL = 'Max Diameter';
+  public static MAX_WIDTH_LABEL = 'Max Width';
+  public static MAX_DEPTH_LABEL = 'Max Depth';
+  public static ROD_DIAMETER_LABEL = 'Rod Diameter';
+  public static HANGER_SPACING_LABEL = 'Hanger Spacing';
+  public static DISTANCE_FROM_FITTINGS_LABEL = 'Distance from Fittings';
+  public static DISTANCE_FROM_COUPLINGS_LABEL = 'Distance from Couplings';
+  public static DISTANCE_FROM_EDGE_OF_BEAM_LABEL = 'Distance from Edge of Beam';
+  public static ROD_LENGTH_LABEL = 'Rod Length';
   public static CONNECTORS_LABEL = 'Connectors';
   public static SUPPORT_DISCIPLINE_LABEL = 'Support Discipline';
   public static DISCIPLINE_LABEL = 'Discipline';
   public static INSTANCE_DESCRIPTION_LABEL = 'Instance Description';
   public static TYPE_DESCRIPTION_LABEL = 'Type Description';
   public static PROJECT_DATA_LABEL = 'Project Data';
+  public static NO_OVERRIDE_LABEL = 'No Override';
   public static PANEL_CIRCUIT_LABEL = 'Panel Circuit';
   public static FIELD_FAB_CONDUIT_LABEL = 'Field Fab Conduit';
   public static WALL_TYPE_LABEL = 'Wall Type';
@@ -311,6 +322,8 @@ export class GlobalConstants {
   public static CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT = 'Conduit name already exists in Revit.';
   public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM = 'This family is already added in system.';
   public static PDF_FILE_DOES_NOT_EXIST = 'The specified PDF file does not exist.';
+  public static DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION = 'Diameter already exists in current Specification.';
+  public static WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION = 'Width and depth already exist in current Specification.';
   public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO = 'Length should be greater than 0.';
   public static PLEASE_ENTER_CABLE_TRAY_NAME = 'Please enter Cable Tray Name.';
   public static PLEASE_ENTER_CONDUIT_NAME = 'Please enter Conduit Name.';
@@ -318,6 +331,8 @@ export class GlobalConstants {
   public static EXPORTED_SUCCESSFULLY = 'Successfully exported ';
   public static ASSIGN_PROJECT_PARAMETER_ERROR = 'Something went wrong. Please contact administrator.';
   public static MODIFY_PROJECT_PARAMS_ERROR = 'Please enter the values for the selected parameter';
+  public static SHOULD_BE_GREATER_THAN_ZERO_OR_NA = ' should be greater than 0 or 0 which means NA value.';
+  public static SHOULD_BE_GREATER_THAN_ZERO = ' should be greater than 0.';
   public static IMPORTED_SUCCESSFULLY = 'Data added successfully';
   public static DUPLICATE_PARAMETER_ERRORS = 'Please select unique project parameter.';
   public static INPUT_PARAMETER_NAME_ERROR = 'Please select project parameter(s).';
@@ -974,11 +989,9 @@ export const dialogMap = new Map<string, string>([
   ['junction-box-family-information-dialog', GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG],
   ['field-fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
   ['hand-and-machine-bend-family-information-dialog', GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG],
-  [
-    'kick-hand-and-machine-bend-family-information-dialog',
-    GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
-  ],
+  ['kick-hand-and-machine-bend-family-information-dialog', GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG],
   ['user-custom-content-family-information-dialog', GlobalConstants.USER_CUSTOM_CONTENT_FAMILY_INFORMATION_DIALOG],
+  ['hanger-specification-family-information-dialog', GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG],
   ['device-equipment-family-information-dialog', GlobalConstants.APPLY_EQUIPMENT_DETAILS],
   ['system-manager-dialog', GlobalConstants.SYSTEM_MANAGER_DIALOG],
   ['add-new-project-dialog', GlobalConstants.ADD_NEW_PROJECT_DIALOG],

@@ -57,12 +57,12 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     unit: '',
     spacing: '',
     distFromFittings: '',
-    distFromCouplings: '',
+    distFromCoupling: '',
     distFromBeam: '',
     diameter: '',
     depth: '',
     width: '',
-    errorRodLength: '',
+    errorHangerRodLength: '',
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
@@ -129,12 +129,12 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     unit: string;
     spacing: string;
     distFromFittings: string;
-    distFromCouplings: string;
+    distFromCoupling: string;
     distFromBeam: string;
     diameter: string;
     depth: string;
     width: string;
-    errorRodLength: string;
+    errorHangerRodLength: string;
     errorHangerColor: string;
     rodDiameter: string;
     noOverride: false;
@@ -335,12 +335,12 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
