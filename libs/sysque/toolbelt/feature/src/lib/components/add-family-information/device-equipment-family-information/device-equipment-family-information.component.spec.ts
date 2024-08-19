@@ -10,7 +10,14 @@ import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData, Dev
 import { GlobalConstants } from '../../../constants/global-constants';
 import { of } from 'rxjs';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
-
+import { CommonModule } from '@angular/common';
+import { DxButtonModule } from 'devextreme-angular';
+import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
+import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { SysquePdfLocationModule } from '../../../../../../../shared/ui/src/lib/components/sysque-pdf-location';
+import { MockModule } from 'ng-mocks';
 
 describe('DeviceEquipmentFamilyInformationComponent', () => {
   let component: DeviceEquipmentFamilyInformation;
@@ -62,6 +69,15 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [DeviceEquipmentFamilyInformation],
+      imports: [
+        CommonModule,
+        MockModule(SysquePropertiesListModule),
+        MockModule(SysqueNumberBoxOptionsLineModule),
+        MockModule(SysqueDropdownConnectorsModule),
+        MockModule(SysquePdfLocationModule),
+        MockModule(SysqueAlertModule),
+        MockModule(DxButtonModule)
+      ],
       providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
                   { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
