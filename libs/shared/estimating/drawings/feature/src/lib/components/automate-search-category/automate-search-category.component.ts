@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -36,7 +35,7 @@ export class AutomateSearchCategoryComponent {
   ) {
     this.featureFlagsApi
       .getFeatureFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSwitches')
-      .pipe(takeUntilDestroyed())
+      .pipe(take(1))
       .subscribe((TruEst_LC_2DCanvas_AutomateTakeoffSwitches) => {
         if (TruEst_LC_2DCanvas_AutomateTakeoffSwitches) {
           this.AICategories.push({
