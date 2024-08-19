@@ -51,7 +51,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public alertName = '';
   public toolBeltItems$: Observable<ToolGroup[]>;
   public config: SysquePopupConfig = null;
-  public msgPopupVisible: boolean = false;
+  public isMsgPopupVisible: boolean = false;
   public selectSysquePopup$: any;
   public isLoading = false;
   public areMissing = false;
@@ -406,7 +406,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public okClick(): void {
-    this.msgPopupVisible = false;
+    this.isMsgPopupVisible = false;
     this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
     this.dialogTitle = '';
@@ -467,7 +467,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    this.msgPopupVisible = false;
+    this.isMsgPopupVisible = false;
     if (JSON.parse(event.newValue) === '') {
       return;
     }
@@ -483,7 +483,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.dialogTitle = this.facade.getStorage(GlobalConstants.MSG_TITLE) as string;
       this.dialogBody = this.facade.getStorage(GlobalConstants.MSG_CONTENT) as string;
       if (this.dialogTitle && this.dialogBody) {
-        this.msgPopupVisible = true;
+        this.isMsgPopupVisible = true;
       }
     }
 
@@ -499,12 +499,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
       }
       const response: SysQueGaugeReturnCodes = JSON.parse(event.newValue);
       if (response === SysQueGaugeReturnCodes.ResetAll) {
-        var existingFittings = this.facade.getExistingFittings();
+        let existingFittings = this.facade.getExistingFittings();
         if (existingFittings !== null && existingFittings.length !== 0) {
-          var dockState = this.facade.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
+          let dockState = this.facade.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
           this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
           dockState.fittingList = [];
-          for (var i = 0; i < existingFittings.length; i++) {
+          for (let i = 0; i < existingFittings.length; i++) {
             dockState.fittingList.push(existingFittings[i]);
           }
 
@@ -981,6 +981,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
   private getFaceBasedAlertInfo(): void {
     this.dialogTitle = GlobalConstants.TitleForSysQueConnect;
     this.dialogBody = GlobalConstants.BodyForSysQueConnect;
-    this.msgPopupVisible = true;
+    this.isMsgPopupVisible = true;
   }
 }
