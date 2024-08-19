@@ -97,9 +97,7 @@
             src="/assets/estimation/images/info-outlined.svg"
           ></svg-icon>
         </div>
-        <div class="error-text" data-test-text="errorText">
-          {{ isFileProcessing() ? t('errorProcessing') : t('errorUploading') }}
-        </div>
+        <div class="error-text" data-test-text="errorText">{{ t(errorMessageKey()) }}</div>
       </div>
 
       <ng-template #progressInfo>

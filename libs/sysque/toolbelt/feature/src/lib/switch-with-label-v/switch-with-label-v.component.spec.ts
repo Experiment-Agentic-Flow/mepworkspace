@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SwitchWithLabelVComponent } from './switch-with-label-v.component';
 import { DxSwitchModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
+import { MockModule } from 'ng-mocks';
 
 @Component({ selector: 'modus-switch', template: '' })
 export class ModusTabsComponentStub {
@@ -14,7 +15,7 @@ describe('SwitchWithLabelVComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SwitchWithLabelVComponent],
-      imports: [DxSwitchModule],
+      imports: [MockModule(DxSwitchModule)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

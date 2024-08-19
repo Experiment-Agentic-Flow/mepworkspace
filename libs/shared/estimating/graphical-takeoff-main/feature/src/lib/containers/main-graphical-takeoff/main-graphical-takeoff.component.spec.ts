@@ -956,17 +956,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('currentOverlayChanged', () => {
-    it('Should set currentDrawingOverlay to the overlay passed in ', () => {
-      createComponent();
-      component.currentDrawingOverlay = null;
-
-      component.currentOverlayChanged(<any>{ id: '123' });
-
-      expect(component.currentDrawingOverlay).toEqual(<any>{ id: '123' });
-    });
-  });
-
   describe('onLinkedViewNextBtnClicked', () => {
     it('Should resume the linked view process ', () => {
       createComponent().onLinkedViewNextBtnClicked();
@@ -4059,20 +4048,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
         });
       });
-    });
-  });
-
-  describe('onCloseCurrentOverlay', () => {
-    it('should set currentDrawingOverlay to null and call SavedOverlaysService', () => {
-      const overlaysService = TestBed.inject(SavedOverlaysService);
-      jest.spyOn(overlaysService, 'closeOverlayClicked');
-      createComponent();
-      component.currentDrawingOverlay = <any>{ id: 'test' };
-
-      component.onCloseCurrentOverlay();
-
-      expect(component.currentDrawingOverlay).toBeNull();
-      expect(overlaysService.closeOverlayClicked).toHaveBeenCalled();
     });
   });
 

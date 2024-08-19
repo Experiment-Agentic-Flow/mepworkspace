@@ -10,5 +10,6 @@ export enum ImportItemsStatus {
     awaitingConfirmation = 8,
     confirmingImport = 9,
     confirmingImportFailed = 10,
-    importSuccess = 11
+    importSuccess = 11,
+    multiUserImportFailed = 12,
 }

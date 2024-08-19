@@ -133,7 +133,11 @@ describe('ImportItemsEffects', () => {
       {
         importStatus: ImportItemsStatus.finalizingMigrationFailed,
         action: ImportItemsActions.finalizingMigrationFailed(),
-      }
+      },
+      {
+        importStatus: ImportItemsStatus.multiUserImportFailed,
+        action: ImportItemsActions.multiUserImportFailed(),
+      },
     ].forEach((input) => {
       it(`should start hub, handle status updated event for ${input.importStatus}`, () => {
         const hub = {

@@ -6,6 +6,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template.component';
 import { SystemManagerRowVm } from '../../../models/system-manager-row-vm';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SystemManagerRowComponent', () => {
   let component: SystemManagerRowTemplateComponent;
@@ -14,6 +18,8 @@ describe('SystemManagerRowComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [SystemManagerRowTemplateComponent],
+      imports: [CommonModule, FormsModule, SysqueContextMenuModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
   });
 
