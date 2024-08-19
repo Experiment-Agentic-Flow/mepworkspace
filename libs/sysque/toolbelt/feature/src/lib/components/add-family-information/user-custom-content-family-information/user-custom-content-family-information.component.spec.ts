@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UserCustomContentFamilyInformation } from './user-custom-content-family-information.component';
 import { IFamilyInformationItem, Param } from '../add-family-information-types';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
@@ -13,6 +13,17 @@ import { of, Subscription } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { DxButtonModule } from 'devextreme-angular';
+import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
+import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
+import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
+import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { SysquePdfLocationModule } from '../../../../../../../shared/ui/src/lib/components/sysque-pdf-location';
+import { MockModule } from 'ng-mocks';
 
 describe('UserCustomContentFamilyInformationComponent', () => {
   let component: UserCustomContentFamilyInformation;
@@ -125,9 +136,22 @@ describe('UserCustomContentFamilyInformationComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [UserCustomContentFamilyInformation],
-      providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-                  { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+      imports: [
+        CommonModule,
+        MockModule(SysquePropertiesListModule),
+        MockModule(SysqueNumberBoxOptionsLineModule),
+        MockModule(SysqueTextBoxDescriptionModule),
+        MockModule(SysqueToggleButtonModule),
+        MockModule(SysqueDropdownConnectorsModule),
+        MockModule(SysquePdfLocationModule),
+        MockModule(SysqueAlertModule),
+        MockModule(DxButtonModule),
       ],
+      providers: [
+        { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     addFamilyInformationFacade = TestBed.inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN);
@@ -220,7 +244,7 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     jest.spyOn(addFamilyInformationFacade, 'getUserCustomImage').mockReturnValue(of(response));
     component.item.systemName = 'systemName';
     component.item.name = 'name';
-    
+
     // Act
     component.onButtonClick();
 

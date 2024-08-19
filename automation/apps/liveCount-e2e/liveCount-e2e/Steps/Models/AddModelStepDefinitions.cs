@@ -93,20 +93,28 @@ namespace liveCount_e2e.Steps.Models
       _modelsPage.ClickAddModelContinueButton();
       _waitHelper.PowerNap("xlarge");
 
+      //Map Quantities
       _modelsPage.SelectOrDeselectTakeoffQuantityByTheirValues(_takeoffQuantities.takeoffQuantities);
 
-      // Access the value from the JSON file
       string volume = _modelProperties.modelProperties[0]; // Assuming "Volume" is the first element in the JSON array
 
       _modelsPage.MapPropertiesToTakeoffQuantities(new string[] { volume });
 
       _modelsPage.ClickAddModelContinueButton();
 
+      //Select the TOI Builder
+
+      string material = _modelProperties.modelProperties[1];
+      _modelsPage.SelectOrDeselectAPropertyStructureDropdownItemsByValue(new string[] { material });
+
+      _modelsPage.ClickAddModelContinueButton();
+
       //  _modelsPage.ClickApplyFieldsButton();
-      //_toastsPage.WaitForVisibilityOfToastMessage();
+      _toastsPage.WaitForVisibilityOfToastMessage();
     }
 
     [When(@"the estimator opens the recently created Job, and clicks the Add Model button in the Models page")]
+    [Given(@"the estimator opens the recently created Job, and clicks the Add Model button in the Models page")]
     public void WhenTheEstimatorOpensTheRecentlyCreatedJobAndClicksTheAddModelButtonInTheModelsPage()
     {
       // Open the first job

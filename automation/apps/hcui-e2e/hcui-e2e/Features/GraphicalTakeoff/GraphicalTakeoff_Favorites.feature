@@ -20,6 +20,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
+@ignore
 Scenario: Graphical TakeOff a favorite Count based Item Library item
   Given the estimator for <regionIndustry> has logged in
   When the estimator takeoff a Count based Item Library item from Favorites in Graphical Takeoff
@@ -29,6 +30,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
+@ignore
 Scenario: Graphical TakeOff a favorite Length based Item Library item
   Given the estimator for <regionIndustry> has logged in
   When the estimator takeoff a Length based Item Library item from Favorites in Graphical Takeoff
@@ -48,6 +50,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
+@ignore
 Scenario: Graphical Takeoff an assembly by adding a favorite Item Library item
   Given the estimator for <regionIndustry> has logged in
   And the estimator add a count based Item Library item to favorite

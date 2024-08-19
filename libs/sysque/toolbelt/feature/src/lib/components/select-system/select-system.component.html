@@ -1,6 +1,6 @@
 <div style="width: '{{width}}'">
 <sysque-select-box
-    [data]="systemInfo$ | async"
+    [data]="systemList"
     [key]="key"
     [disabled]="disabled"
     [showClearButton]="showClearButton"
@@ -9,6 +9,5 @@
     [height]="height"
     (valueChanged)="onValueChanged($event)"
     [(value)]="selectedSystem"
-  
 ></sysque-select-box>
 </div>

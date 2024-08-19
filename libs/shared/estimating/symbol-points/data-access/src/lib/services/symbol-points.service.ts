@@ -1,43 +1,40 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
-  CompanySymbolPointsIds,
-  DefaultSymbolPointIds,
-  SymbolPointResponse,
-  SymbolPoints
+  JSend,
+  SaveSymbolPointCompanySettingsRequest,
+  SymbolPoint,
+  SymbolPointCompanySetting,
 } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SYMBOL_POINTS_BASE_URI } from '@hcworkspace/shared/estimating/symbol-points/tokens';
-import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SymbolPointsService {
-  constructor(@Inject(SYMBOL_POINTS_BASE_URI) private symbolPointsBaseUri, private http: HttpClient) {}
-  getAllIds(): Observable<DefaultSymbolPointIds> {
-    return this.http.get<DefaultSymbolPointIds>(this.symbolPointsBaseUri + '/symbolpoint/all/ids');
+  constructor(
+    @Inject(SYMBOL_POINTS_BASE_URI) private symbolPointsBaseUri: string,
+    private http: HttpClient
+  ) {}
+
+  getAllIds() {
+    return this.http.get<JSend<string[]>>(this.symbolPointsBaseUri + '/symbolpoint/all/ids');
   }
 
-  getByIds(IDs: string[]): Observable<SymbolPoints> {
-    return this.http.post<SymbolPoints>(this.symbolPointsBaseUri + '/symbolpoint/list', { symbolPointIds: IDs });
+  getByIds(symbolPointIds: string[]) {
+    return this.http.post<JSend<SymbolPoint[]>>(this.symbolPointsBaseUri + '/symbolpoint/list', { symbolPointIds });
   }
 
-  getCompanySelectedSymbolPointsIds(): Observable<CompanySymbolPointsIds> {
-    return this.http.get<CompanySymbolPointsIds>(this.symbolPointsBaseUri + '/CompanySetting');
+  getCompanySettings() {
+    return this.http.get<JSend<SymbolPointCompanySetting>>(this.symbolPointsBaseUri + '/companySetting');
   }
 
-  saveCompanySelectedSymbolPointIds(
-    selectedIds: string[],
-    areDefaultSymbolPointIds: boolean
-  ): Observable<CompanySymbolPointsIds> {
-    return this.http.post<CompanySymbolPointsIds>(this.symbolPointsBaseUri + '/CompanySetting', {
-      chosenSymbolPointIds: selectedIds,
-      areDefaultSymbolPointIds,
-    });
+  saveCompanySettings(request: SaveSymbolPointCompanySettingsRequest) {
+    return this.http.post<JSend<SymbolPointCompanySetting>>(this.symbolPointsBaseUri + '/companySetting', request);
   }
 
-  createCompanySymbolPoint(name: string, content: string): Observable<SymbolPointResponse> {
-    return this.http.put<SymbolPointResponse>(this.symbolPointsBaseUri + '/symbolpoint/', {
+  createCompanySymbolPoint(name: string, content: string) {
+    return this.http.put<JSend<SymbolPoint>>(this.symbolPointsBaseUri + '/symbolpoint/', {
       name,
       content,
       fileType: 'svg',

@@ -4,6 +4,9 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueGaugeComponent } from './sysque-gauge-component';
+import { CommonModule } from '@angular/common';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.module';
+import { MockModule } from 'ng-mocks';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SYSQUE_GAUGE_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/sysque-gauge-facade-interface';
@@ -84,12 +87,19 @@ describe('SysqueGaugeComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueGaugeComponent],
-      imports: [DxButtonModule, SysqueFrameModule, DxCircularGaugeModule, DxNumberBoxModule],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
-      providers: [
-        { provide: SYSQUE_GAUGE_FACADE_TOKEN, useValue: mockFacade },
-        { provide: ActivatedRoute, useValue: mockActivatedRoute },
+      imports: [
+        CommonModule,
+        SysqueFrameModule,
+        SysqueAlertModule,
+        MockModule(DxButtonModule),
+        MockModule(DxCircularGaugeModule),
+        MockModule(DxNumberBoxModule),
       ],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
+        providers: [
+            { provide: SYSQUE_GAUGE_FACADE_TOKEN, useValue: mockFacade },
+            { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        ],
     }).compileComponents();
   });
 
