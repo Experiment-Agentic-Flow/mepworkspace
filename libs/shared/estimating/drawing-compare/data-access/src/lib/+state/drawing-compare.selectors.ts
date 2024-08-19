@@ -3,7 +3,7 @@ import { DRAWING_COMPARE_FEATURE_KEY, DrawingCompareState } from './drawing-comp
 
 export const getDrawingCompareState = createFeatureSelector<DrawingCompareState>(DRAWING_COMPARE_FEATURE_KEY);
 
-export const getNewVersionOverlayToggle = createSelector(
+export const getShowNewVersionOverlay = createSelector(
   getDrawingCompareState,
-  (state: DrawingCompareState) => state.newVersionOverlayToggle
+  (state: DrawingCompareState) => state.showNewVersionOverlay
 );

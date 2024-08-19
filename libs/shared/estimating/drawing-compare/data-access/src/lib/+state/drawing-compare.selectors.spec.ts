@@ -24,20 +24,20 @@ describe('DrawingCompare Selectors', () => {
     });
   });
 
-  describe('getNewVersionOverlayToggle()', () => {
-    it('should return the current newVersionOverlayToggle state', () => {
-      state.drawingCompare.newVersionOverlayToggle = false;
-      const result = DrawingCompareSelectors.getNewVersionOverlayToggle(state);
+  describe('getShowNewVersionOverlay()', () => {
+    it('should return the current showNewVersionOverlay state', () => {
+      state.drawingCompare.showNewVersionOverlay = false;
+      const result = DrawingCompareSelectors.getShowNewVersionOverlay(state);
       expect(result).toEqual(false);
 
       const state2 = {
         drawingCompare: {
           ...initialDrawingCompareState,
-          newVersionOverlayToggle: true,
+          showNewVersionOverlay: true,
         },
       };
 
-      const result2 = DrawingCompareSelectors.getNewVersionOverlayToggle(state2);
+      const result2 = DrawingCompareSelectors.getShowNewVersionOverlay(state2);
       expect(result2).toEqual(true);
     });
   });

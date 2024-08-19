@@ -6,9 +6,9 @@ import { Observable } from "rxjs";
 export abstract class DrawingCompareApi {
 
   /**
-   * Represents toggle for new version overlay
+   * Show the new version overlay
    */
-  newVersionOverlayToggle$: Observable<boolean | undefined>;
+  showNewVersionOverlay$: Observable<boolean | undefined>;
 
   /**
    * Toggle the new version drawing overlay
