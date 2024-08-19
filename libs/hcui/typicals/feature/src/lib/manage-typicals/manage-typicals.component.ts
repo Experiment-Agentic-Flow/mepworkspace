@@ -97,10 +97,9 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   typicalsNameUniqueValidator(control: AbstractControl) {
-    const controlValue = control.value;
+    const controlValue = control.value?.toString();
 
-    const regex = new RegExp(controlValue?.toString(), 'i'); //case-insensitive
-    const isExisting = this.existingTypicals?.some(typical => regex.test(typical.name));
+    const isExisting = this.existingTypicals?.some(typical => typical.name.toLowerCase() === controlValue.toLowerCase());
 
     if(isExisting) {
       return of({ notUniqueName: true });
