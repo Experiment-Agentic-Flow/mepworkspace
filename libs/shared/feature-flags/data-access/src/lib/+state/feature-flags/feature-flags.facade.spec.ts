@@ -407,5 +407,20 @@ describe('FeatureFlagsFacade', () => {
         expect(emits).toEqual([testCase.expectedResult]);
       });
     });
+
+    [{ featureFlagData: { TruEst_DEV_TSIUPCCodePricing: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
+      it('featureDevTSIUPCCodePricing$ should return TruEst_DEV_TSIUPCCodePricing FF value', () => {
+        spyOn(store, 'select').and.callFake((selector) => {
+          if (selector === featureFlagsQuery.getFlagsData) {
+            return of(testCase.featureFlagData);
+          }
+        });
+        const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
+        const emits = [];
+        facade.featureDevTSIUPCCodePricing$.subscribe((data) => emits.push(data));
+
+        expect(emits).toEqual([testCase.expectedResult]);
+      });
+    });
   });
 });
