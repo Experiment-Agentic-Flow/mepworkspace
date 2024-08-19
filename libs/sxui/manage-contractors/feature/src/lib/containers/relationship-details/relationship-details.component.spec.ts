@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angul
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxAccordionModule, DxScrollViewModule } from 'devextreme-angular';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { RelationshipDetailsComponent } from './relationship-details.component';
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
 import {
@@ -90,7 +90,7 @@ describe('RelationshipDetailsComponent', () => {
             defaultLang: 'en'
           }
         }),
-        TranslocoLocaleModule, DxScrollViewModule, DxAccordionModule
+        TranslocoLocaleModule, MockModule(DxScrollViewModule), MockModule(DxAccordionModule)
       ],
       providers: [
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },

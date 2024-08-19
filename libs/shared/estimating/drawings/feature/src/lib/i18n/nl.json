@@ -192,6 +192,7 @@
     "runAIProcesses": "AI-processen uitvoeren",
     "chooseWhichAIProcesses": "Kies welke AI-processen u wilt uitvoeren op de geselecteerde tekening(en).",
     "receptacleRecognition": "Wandcontactdozen herkenning",
+    "switchRecognition": "Schakelaars herkenning",
     "automateTakeoffInProgress": "Automatisch hoeveelheden bepalen in uitvoering",
     "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid",
     "beta": "Bèta"

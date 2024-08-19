@@ -7,6 +7,7 @@ export * from './lib/components/calibrate-drawing-pane/calibrate-drawing-pane.co
 export * from './lib/components/canvas-alert/canvas-alert.component';
 export * from './lib/components/create-workspace-popup/create-workspace-popup.component';
 export * from './lib/components/debug-tools-panel/debug-tools-panel.component';
+export * from './lib/components/delete-takeoff-popup/delete-takeoff-popup.component';
 export * from './lib/components/quantity-popup/quantity-popup.component';
 export * from './lib/components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 export * from './lib/services/detached-window.service';

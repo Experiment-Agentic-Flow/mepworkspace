@@ -10,7 +10,7 @@ export class HvacTakeoffToolbarComponent implements OnInit {
 
   @Output() activeToolbarOptionChange = new EventEmitter<HvacTakeoffToolbarOptions>();
 
-  private _activeToolbarOption: HvacTakeoffToolbarOptions;
+  _activeToolbarOption: HvacTakeoffToolbarOptions;
   @Input() set activeToolbarOption(value: HvacTakeoffToolbarOptions) {
     this._activeToolbarOption = value;
   }

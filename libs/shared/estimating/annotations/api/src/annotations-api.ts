@@ -16,7 +16,11 @@ export abstract class AnnotationsApi {
   readonly annotationGroups$: Observable<AnnotationGroup[]>;
 
   /**
-   * Emits the annotations groups filtered:
+   * Emits a value when the user confirms the deletion of a linked group from the delete linked annotation popup
+   */
+  readonly deleteLinkedGroupConfirmed$: Observable<AnnotationGroup>;
+
+  /** Emits the annotations groups filtered:
    * - by Users, Layers and Annotation Type from the UI;
    * - or alternatively, by takeoffIds set via the `updateFilterTakeoffIds` method.
    */
@@ -36,4 +40,11 @@ export abstract class AnnotationsApi {
   abstract updateFilterTakeoffIds(takeoffIds: string[]): void;
 
   abstract setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void;
+
+  /**
+   * Called when the user requests a linked annotation deletion, to prompt to confirm or cancel the deletion.
+   *
+   * deleteLinkedGroupConfirmed$ emits on confirmation.
+   */
+  abstract promptDeleteLinkedGroup(annotationGroupId: string): void;
 }
