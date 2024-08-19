@@ -31,12 +31,6 @@ describe('SystemManagerEffects', () => {
   backendService.onSystemManagerItemClick = jest.fn();
   
   beforeEach(() => {
-    if (!(window as any).DotNetRequest) {
-      (window as any).DotNetRequest = function (message: any) {
-        console.log('Mock DotNetRequest handler called with message:', message);
-      };
-    }
-    
     TestBed.configureTestingModule({
       imports: [],
       providers: [

@@ -24,12 +24,6 @@ describe('RootPathSelectorFacade', () => {
   };
 
   beforeEach(() => {
-    if (!(window as any).DotNetRequest) {
-      (window as any).DotNetRequest = function (message: any) {
-        console.log('Mock DotNetRequest handler called with message:', message);
-      };
-    }
-    
     service.setRootPathChange = jest.fn();
     messageService = { sendRequestAsync: jest.fn() } as any;
     TestBed.configureTestingModule({
