@@ -46,9 +46,12 @@ import { BackendService } from "../../../../../../toolbelt/utils/src/lib/sysque-
 import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/components/add-family-information/line-graphics';
 import { CreateServiceTypeDialogConfig } from "../../components/add-family-information/create-service-type";
 import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData } from "../../models/device-equipment-details-return-codes";
+import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info/tooltip-item-info";
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
+ public fittingList: Item[] = [];
+ public state: SysqueElectricalState = new SysqueElectricalState();
   constructor(
     private store: Store<AddFamilyInformationState>,
     private readonly receiveMessageHandler: ReceiveMessageHandler,
@@ -123,7 +126,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
   }
 
   public updateItem(item: IFamilyInformationItem): void {
-    let state = this.localStorageService.getStorage(
+   this.state = this.localStorageService.getStorage(
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
     ) as SysqueElectricalState;
 
@@ -132,20 +135,18 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
       ? (element: Item) => element.id === item.id && element.name === item.name
       : (element: Item) => element.id === item.id;
 
-    let index = state.fittingList.findIndex(predicate);
+    let index = this.state.fittingList.findIndex(predicate);
 
     // If the item is not found, exit the function
     if (index === -1) {
       return;
     }
-
     if (item.isFromEdit) {
-      state.fittingList[index] = item;
-    } else {
-      state.fittingList.splice(index + 1, 0, item);
+      this.state.fittingList[index] = item;
+      this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
+    } else {     
+      this.updateItemsList(item);    
     }
-
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
   }
 
   public getCableTrayConnectors(): connectorDescription[] {
@@ -247,4 +248,26 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
   public applyDeviceEquipmentDetails(item: DeviceEquipmentDetailsDataToApply): void {
     this.store.dispatch(ApplyDeviceEquipmentDetails({ item: item }));
   }
+
+  private async updateItemsList(item: Item): Promise<void> {
+    this.fittingList = await this.getFittings(this.state.selectedSystem, this.state.selectedCategory);
+    for (let index = 0; index < this.fittingList.length; index++) {
+      this.fittingList[index].tooltipItems = new TooltipItemInfo().getTooltipItemInfo(
+        item,
+        this.state.selectedCategory
+      );
+    }
+    this.state.fittingList = [];
+    this.fittingList.forEach((item) => {
+      this.state.fittingList.push(item);
+    });
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
+  }
+
+  private getFittings(systemName: string, categoryName: string): Promise<Item[]> {
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+      systemName,
+      categoryName,
+    ]);
+  }  
 }
