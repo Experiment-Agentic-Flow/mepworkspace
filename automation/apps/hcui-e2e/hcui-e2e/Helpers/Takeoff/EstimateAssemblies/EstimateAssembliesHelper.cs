@@ -1,6 +1,7 @@
 using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomAssembly;
+using hcui_e2e.Pages.EstimateAssemblies;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -10,6 +11,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
   public class EstimateAssembliesHelper
   {
     private ContentSearchPage _contentSearchPage;
+    private EstimateAssembliesPage _estimateAssembliesPage;
     private AddAssemblyPage _addAssemblyPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
@@ -18,10 +20,11 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
     private int itemIndex = 0;
 
     public EstimateAssembliesHelper(
-    ContentSearchPage contentSearchPage, AddAssemblyPage addAssemblyPage, Spinners spinner,
+    ContentSearchPage contentSearchPage, EstimateAssembliesPage estimateAssembliesPage, AddAssemblyPage addAssemblyPage, Spinners spinner,
       WBSHelper wbsHelper, WaitHelper waitHelper)
     {
       _contentSearchPage = contentSearchPage;
+      _estimateAssembliesPage = estimateAssembliesPage;
       _addAssemblyPage = addAssemblyPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
@@ -93,9 +96,9 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
     public void CommonStepsBeforeTakeoffEstimateAssembly()
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickEstimateAssembliesLink();
-      _contentSearchPage.ClickRowSelector("0");
-      _contentSearchPage.ClickEstimateAssemblyTakeoffButton();
+      _estimateAssembliesPage.ClickEstimateAssembliesLink();
+      _estimateAssembliesPage.ClickRowSelector();
+      _estimateAssembliesPage.ClickEstimateAssemblyTakeoffButton();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _addAssemblyPage.WaitforAssemblyDescriptionToBeVisible();
     }
