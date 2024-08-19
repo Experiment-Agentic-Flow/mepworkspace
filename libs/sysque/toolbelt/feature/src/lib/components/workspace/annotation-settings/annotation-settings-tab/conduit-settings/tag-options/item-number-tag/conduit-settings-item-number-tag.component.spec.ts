@@ -13,6 +13,7 @@ import { SysqueDropdownOptionsLineModule } from '../../../../../../../../../../.
 import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-check-box-options-line';
 import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { MockModule } from 'ng-mocks';
 
 describe('ConduitSettingsItemNumberTagComponent', () => {
   let component: ConduitSettingsItemNumberTagComponent;
@@ -40,7 +41,7 @@ describe('ConduitSettingsItemNumberTagComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ConduitSettingsItemNumberTagComponent],
-      imports: [CommonModule, SysqueDropdownOptionsLineModule, SysqueCheckBoxOptionsLineModule, SysqueLocationOptionsLineModule],
+      imports: [CommonModule, MockModule(SysqueDropdownOptionsLineModule), MockModule(SysqueCheckBoxOptionsLineModule), MockModule(SysqueLocationOptionsLineModule)],
       providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();

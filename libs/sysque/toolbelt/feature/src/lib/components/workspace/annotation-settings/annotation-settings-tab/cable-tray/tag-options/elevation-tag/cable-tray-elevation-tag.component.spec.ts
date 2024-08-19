@@ -6,7 +6,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableTrayElevationTagComponent } from './cable-tray-elevation-tag.component';
 import { GlobalConstants } from '../../../../../../../constants/global-constants';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from '../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
-import { Guid } from 'guid-typescript';
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -16,6 +15,7 @@ import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../../../../
 import { SysqueRadioButtonOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-radio-button-options-line';
 import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-check-box-options-line';
 import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
+import { MockModule } from 'ng-mocks';
 
 describe('CableTrayElevationTagComponent', () => {
   let component: CableTrayElevationTagComponent;
@@ -47,11 +47,11 @@ describe('CableTrayElevationTagComponent', () => {
       declarations: [CableTrayElevationTagComponent],
       imports: [
         CommonModule,
-        SysqueDropdownOptionsLineModule,
-        SysqueNumberBoxOptionsLineModule,
-        SysqueRadioButtonOptionsLineModule,
-        SysqueCheckBoxOptionsLineModule,
-        SysqueLocationOptionsLineModule,
+        MockModule(SysqueDropdownOptionsLineModule),
+        MockModule(SysqueNumberBoxOptionsLineModule),
+        MockModule(SysqueRadioButtonOptionsLineModule),
+        MockModule(SysqueCheckBoxOptionsLineModule),
+        MockModule(SysqueLocationOptionsLineModule),
       ],
       providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

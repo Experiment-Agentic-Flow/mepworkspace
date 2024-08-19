@@ -17,6 +17,7 @@ import { ConduitSettingsSpoolTagModule } from './tag-options/spool-tag';
 import { ConduitSettingsSizeTagModule } from './tag-options/size-tag';
 import { ConduitSettingsItemNumberTagModule } from './tag-options/item-number-tag';
 import { ConduitSettingsElevationTagModule } from './tag-options/elevation-tag';
+import { MockModule } from 'ng-mocks';
 
 describe('ConduitSettingsComponent', () => {
   let component: ConduitSettingsComponent;
@@ -51,11 +52,11 @@ describe('ConduitSettingsComponent', () => {
       declarations: [ConduitSettingsComponent],
       imports: [
         CommonModule,
-        SysqueOptionsLineModule,
-        ConduitSettingsSpoolTagModule,
-        ConduitSettingsSizeTagModule,
-        ConduitSettingsItemNumberTagModule,
-        ConduitSettingsElevationTagModule,
+        MockModule(SysqueOptionsLineModule),
+        MockModule(ConduitSettingsSpoolTagModule),
+        MockModule(ConduitSettingsSizeTagModule),
+        MockModule(ConduitSettingsItemNumberTagModule),
+        MockModule(ConduitSettingsElevationTagModule),
       ],
       providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

@@ -9,6 +9,7 @@ import { SELECT_CATEGORY_FACADE_TOKEN } from '../../../../../data-access/src/lib
 import { SysqueSelectBoxModule } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
 
 describe('SelectCategoryComponent', () => {
   let component: SelectCategoryComponent;
@@ -20,7 +21,7 @@ describe('SelectCategoryComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SelectCategoryComponent],
-      imports: [CommonModule, SysqueSelectBoxModule],
+      imports: [CommonModule, MockModule(SysqueSelectBoxModule)],
       providers: [{ provide: SELECT_CATEGORY_FACADE_TOKEN, useValue: mockSelectCategoryFacade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

@@ -28,6 +28,7 @@ import { CommonModule } from '@angular/common';
 import { SwitchWithLabelVModule } from '../switch-with-label-v/switch-with-label-v.module';
 import { ShiftSegmentModule } from '../shift-segment/shift-segment.module';
 import { RotateElementModule } from '../rotate-element/rotate-element.module';
+import { MockModule } from 'ng-mocks';
 
 const initialState = {
   toolItemGroups: [],
@@ -60,13 +61,8 @@ describe('ElectricalToolbeltComponent', () => {
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
     await TestBed.configureTestingModule({
-      declarations: [
-        ElectricalToolbeltComponent,
-        ShiftSegmentComponent,
-        SwitchWithLabelVComponent,
-        RotateElementComponent,
-      ],
-      imports: [CommonModule, SwitchWithLabelVModule, ShiftSegmentModule, RotateElementModule],
+      declarations: [ElectricalToolbeltComponent],
+      imports: [CommonModule, MockModule(SwitchWithLabelVModule), MockModule(ShiftSegmentModule), MockModule(RotateElementModule)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({

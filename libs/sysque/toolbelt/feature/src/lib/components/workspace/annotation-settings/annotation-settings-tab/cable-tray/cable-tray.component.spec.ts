@@ -17,6 +17,7 @@ import { CableTraySpoolTagModule } from './tag-options/spool-tag';
 import { CableTraySizeTagModule } from './tag-options/size-tag';
 import { CableTrayItemNumberTagModule } from './tag-options/item-number-tag';
 import { CableTrayElevationTagModule } from './tag-options/elevation-tag';
+import { MockModule } from 'ng-mocks';
 
 describe('CableTrayComponent', () => {
   let component: CableTrayComponent;
@@ -48,11 +49,11 @@ describe('CableTrayComponent', () => {
       declarations: [CableTrayComponent],
       imports: [
         CommonModule,
-        SysqueOptionsLineModule,
-        CableTraySpoolTagModule,
-        CableTraySizeTagModule,
-        CableTrayItemNumberTagModule,
-        CableTrayElevationTagModule,
+        MockModule(SysqueOptionsLineModule),
+        MockModule(CableTraySpoolTagModule),
+        MockModule(CableTraySizeTagModule),
+        MockModule(CableTrayItemNumberTagModule),
+        MockModule(CableTrayElevationTagModule),
       ],
       providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
