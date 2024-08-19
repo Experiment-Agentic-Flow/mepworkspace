@@ -1,27 +1,98 @@
 @import 'trimbleThemes/theme.scss';
 
-#symbol-points-container {
-  width: 100%;
+:host {
   height: 100%;
-  background-color: $col_white;
-  margin-left: $spacing-02;
   display: flex;
   flex-direction: column;
+  gap: $spacing-03;
+  padding-bottom: $spacing-03;
+
+  > * {
+    padding-left: $spacing-03;
+    padding-right: $spacing-03;
+  }
 }
 
-#symbolPointsList {
-  margin-top: $spacing-02;
+.nav {
+  background-color: transparent;
+  min-height: 54px;
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-weight: $font-weight-bold;
+    font-size: $font-size-14;
+    color: $col_trimble_brand_neutral_gray;
+    border: 1px solid transparent;
+    cursor: pointer;
+    max-height: 48px;
+    min-height: 48px;
+
+    &.active {
+      border-bottom-color: $col_blue_light;
+      border-bottom-width: 3px;
+      color: $col_blue_light;
+    }
+
+    &:focus {
+      text-decoration: none;
+    }
+
+    &:hover {
+      text-decoration: none;
+      color: $col_blue_light;
+      background-color: $col_blue_pale;
+    }
+  }
 }
 
-.symbol-point-style-viewer {
-  vertical-align: middle;
+.action-bar {
+  border-bottom: 1px solid $col_neutral_gray_2;
+
+  padding-bottom: $spacing-02;
 }
 
-.actions-section {
-  margin-bottom: $spacing-02;
-  position: absolute;
-  bottom: 0;
-  right: $spacing-03;
+// Search input mostly copied from Modus https://modus-web-components.trimble.com/?path=/docs/user-inputs-text-input--default#default
+// Replace this in the future with their implementation from @trimble-oss/modus-web-components
+.input-container {
+  align-items: center;
+  border: 1px solid $col_neutral_gray_6;
+  border-radius: 4px;
+  display: flex;
+  min-height: 32px;
+  max-width: 260px;
+
+  .modus-icons {
+    font-size: 16px;
+    padding: 0px 6px;
+    color: $col_neutral_gray_6;
+  }
+
+  input {
+    border: none;
+    color: $col_trimble_brand_neutral_gray;
+    outline: none;
+    padding: 0 $spacing-02 0 0;
+    width: 100%;
+  }
+}
+
+span.help {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+
+  padding-top: $spacing-02;
+
+  .modus-icons {
+    font-size: 18px;
+  }
+}
+
+mep-grid {
+  min-height: 0;
 }
 
 .centeredMessageCardContainer {
@@ -49,62 +120,6 @@
     .secondaryCenteredMessage {
       margin: $spacing-02 0;
       font-size: $font-size-14;
-    }
-  }
-}
-
-:host #symbol-points-container {
-  ::ng-deep .nav {
-    background-color: transparent;
-  }
-
-  ::ng-deep .nav-tabs {
-    min-height: 54px;
-
-    .nav-link {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-weight: $font-weight-bold;
-      font-size: $font-size-14;
-      color: $col_trimble_brand_neutral_gray;
-      border: 1px solid transparent;
-      cursor: pointer;
-      max-height: 48px;
-      min-height: 48px;
-
-      &.active {
-        border-bottom-color: $col_blue_light;
-        border-bottom-width: 0.1875rem;
-        color: $col_blue_light;
-      }
-
-      &:focus {
-        text-decoration: none;
-      }
-
-      &:hover {
-        text-decoration: none;
-        color: $col_blue_light;
-        background-color: $col_blue_pale;
-      }
-    }
-  }
-
-  ::ng-deep {
-    .dx-list-search {
-      width: 300px;
-    }
-
-    .dx-list-item {
-      float: left;
-      width: 33%;
-      border: none !important;
-    }
-
-    .dx-list-select-checkbox-container {
-      vertical-align: baseline;
     }
   }
 }
