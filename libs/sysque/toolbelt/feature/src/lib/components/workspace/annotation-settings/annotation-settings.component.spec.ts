@@ -4,15 +4,24 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationSettingsComponent } from './annotation-settings.component';
-import { Annotation, AnnotationSettingsInfo, AnnotationSettingsTabType} from '../../../models/annotation-settings';
+import { Annotation, AnnotationSettingsInfo, AnnotationSettingsTabType } from '../../../models/annotation-settings';
 import { FormsModule } from '@angular/forms';
-import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
-import { ANNOTATION_SETTINGS_TOKEN, IAnnotationSettingsInterface } from "../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-interface";
-import { GlobalConstants } from "../../../constants/global-constants";
+import { ANNOTATION_SETTINGS_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
+import {
+  ANNOTATION_SETTINGS_TOKEN,
+  IAnnotationSettingsInterface,
+} from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-interface';
+import { GlobalConstants } from '../../../constants/global-constants';
 import { of } from 'rxjs';
-import { QueryList } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { AnnotationSettingsTabComponent } from './annotation-settings-tab/annotation-settings-tab.component';
 import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settings-codes';
+import { CommonModule } from '@angular/common';
+import { DxButtonModule } from 'devextreme-angular';
+import { MockComponent, MockModule } from 'ng-mocks';
+import { SysqueFrameModule, SysQuePopupComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { SysqueAlertComponent, SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { AnnotationSettingsTabModule } from './annotation-settings-tab';
 
 describe('AnnotationSettingsComponent', () => {
   let component: AnnotationSettingsComponent;
@@ -58,7 +67,7 @@ describe('AnnotationSettingsComponent', () => {
     getTagsStateFromStorageByTabName: jest.fn().mockReturnValue({}),
     loadImageByTabAndState: jest.fn(),
     getDataToLoadByTabAndAnnonationName: jest.fn().mockReturnValue(itemsFromXml),
-  }
+  };
 
   const mockAnnotationSettings = {
     reload: jest.fn(),
@@ -67,22 +76,40 @@ describe('AnnotationSettingsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AnnotationSettingsComponent],
-      imports: [FormsModule],
+      declarations: [
+        AnnotationSettingsComponent,
+        MockComponent(SysQuePopupComponent),
+        MockComponent(SysqueAlertComponent),
+        MockComponent(AnnotationSettingsTabComponent)
+      ],
+      imports: [
+        CommonModule,
+        FormsModule,
+        MockModule(DxButtonModule),
+        MockModule(SysqueFrameModule),
+        MockModule(SysqueAlertModule),
+        MockModule(AnnotationSettingsTabModule),
+      ],
       providers: [
         { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
-        { provide: ANNOTATION_SETTINGS_TOKEN, useValue: mockAnnotationSettings }]
+        { provide: ANNOTATION_SETTINGS_TOKEN, useValue: mockAnnotationSettings },
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AnnotationSettingsComponent);
     component = fixture.componentInstance;
     component.data = {
-      discardButtonName: "Discard",
-      saveButtonName: "Save",
-      applyToSelectionButtonName: "Apply to Selection",
-      textId: ''
+      discardButtonName: 'Discard',
+      saveButtonName: 'Save',
+      applyToSelectionButtonName: 'Apply to Selection',
+      textId: '',
     };
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
   });
 
   it('should create', () => {
@@ -148,7 +175,6 @@ describe('AnnotationSettingsComponent', () => {
     expect((component as any).warningMessage).toBe('This is a warning message');
     expect((component as any).alertType).toBe('warning');
   });
-
 
   it('should hide alert', () => {
     // Act
