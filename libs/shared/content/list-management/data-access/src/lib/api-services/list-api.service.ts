@@ -5,11 +5,11 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListFacade } from '../+state/list/content-list.facade';
 
 /**
- * `AssembliesApiService`
- * Implements the AssembliesApi interface that provides access to Assemblies related state and operations
+ * `ListApiService`
+ * Implements the ListApi interface that provides access to selectedList
  *
- * IMPORTANT: This class is responsible for satisfying the AssembliesApi. It is not intended to be used directly.
- * Consumers should instead inject the AssembliesApi abstract type
+ * IMPORTANT: This class is responsible for satisfying the ListApi. It is not intended to be used directly.
+ * Consumers should instead inject the ListApi abstract type
  */
 @Injectable({ providedIn: 'root' })
 export class ListApiService implements ListApi {

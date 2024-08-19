@@ -83,6 +83,7 @@ import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assem
 import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 import { ListApi } from '@hcworkspace/shared/content/list-management/api';
+import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
 
 if (environment.production) {
   enableProdMode();
@@ -132,6 +133,7 @@ bootstrapApplication(AppComponent, {
       AssemblyItemsUpdateMonitor,
       SharedLegacyUiModule,
       SharedApplicationNavigationFeatureModule,
+      SharedContentListManagementFeatureModule,
       SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
       SharedPlatformGainsightUtilModule,
       SharedAssembliesDataAccessModule,
