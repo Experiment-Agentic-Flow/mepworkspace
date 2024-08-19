@@ -176,8 +176,7 @@ describe('ImportItemsComponent', () => {
 
     it('should NOT show drop zone error when an invalid file format was uploaded and the import is cancelled', () => {
       initComponent();
-      jest.spyOn(component.popupClosed, 'emit');
-
+      
       const cancelImportButton = fixture.debugElement.query(By.css('.buttons-area #cancel'))
         .nativeElement as HTMLButtonElement;
       cancelImportButton.click();
@@ -214,7 +213,7 @@ describe('ImportItemsComponent', () => {
       ImportItemsStatus.fileExtractionInProgress,
       ImportItemsStatus.collectionExtracted,
       ImportItemsStatus.fileExtractionFailed,
-      ImportItemsStatus.dataMigrationInProgress,
+      ImportItemsStatus.dataStagingInProgress,
     ].forEach((importStatus) => {
       it(`should show message for processing the file step for import status: ${importStatus}`, () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
@@ -407,15 +406,27 @@ describe('ImportItemsComponent', () => {
   });
 
   describe('Cancel Import', () => {
-    it('should emit event when cancel import', () => {
+    it('should cancel file import when cancel button is clicked', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      jest.spyOn(importItemsFacade, 'fileImportCancelled');
       initComponent();
-      jest.spyOn(component.popupClosed, 'emit');
 
       const cancelImportButton = fixture.debugElement.query(By.css('.buttons-area #cancel'))
         .nativeElement as HTMLButtonElement;
       cancelImportButton.click();
 
-      expect(component.popupClosed.emit).toHaveBeenCalledWith(false);
+      expect(importItemsFacade.fileImportCancelled).toHaveBeenCalled();
+    });
+
+    it('should emit event when cancel import', () => {
+      initComponent();
+      jest.spyOn(component.cancelClicked, 'emit');
+
+      const cancelImportButton = fixture.debugElement.query(By.css('.buttons-area #cancel'))
+        .nativeElement as HTMLButtonElement;
+      cancelImportButton.click();
+
+      expect(component.cancelClicked.emit).toHaveBeenCalled();
     });
   });
 
@@ -585,8 +596,8 @@ describe('ImportItemsComponent', () => {
       { status: ImportItemsStatus.collectionExtracted, isDisabled: true },
       { status: ImportItemsStatus.fileExtractionCompleted, isDisabled: true },
       { status: ImportItemsStatus.fileExtractionFailed, isDisabled: true },
-      { status: ImportItemsStatus.dataMigrationInProgress, isDisabled: true },
-      { status: ImportItemsStatus.dataMigrationFailed, isDisabled: true },
+      { status: ImportItemsStatus.dataStagingInProgress, isDisabled: true },
+      { status: ImportItemsStatus.dataStagingFailed, isDisabled: true },
       { status: ImportItemsStatus.awaitingConfirmation, isDisabled: false },
 
     ].forEach((testCase) => {
@@ -621,12 +632,12 @@ describe('ImportItemsComponent', () => {
       importItemsFacade.selectedFile$ = of({ file: {} } as any);
       importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingConfirmation);
       initComponent();
-      jest.spyOn(component.popupClosed, 'emit');
+      jest.spyOn(component.importClicked, 'emit');
 
       const importButton = queryImportButton();
       importButton.click();
 
-      expect(component.popupClosed.emit).toHaveBeenCalledWith(true);
+      expect(component.importClicked.emit).toHaveBeenCalled();
     });
   });
 });

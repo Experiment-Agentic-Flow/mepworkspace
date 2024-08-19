@@ -230,8 +230,8 @@ describe('Import Item Reduced', () => {
     });
   });
 
-  describe('dataMigrationInProgress', () => {
-    it('should increase file progress value when data migration in progress', () => {
+  describe('dataStagingInProgress', () => {
+    it('should increase file progress value when data staging in progress', () => {
       const result = importItemsReducer(
         {
           ...state,
@@ -245,11 +245,34 @@ describe('Import Item Reduced', () => {
             hasError: false,
           },
         },
-        ImportItemsActions.dataMigrationInProgress()
+        ImportItemsActions.dataStagingInProgress()
       );
 
       expect(result.selectedFile.progressValue).toEqual(5);
-      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataMigrationInProgress);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataStagingInProgress);
+    });
+  });
+
+  describe('dataStagingFailed', () => {
+    it('should change import status when data staging is failed', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.dataStagingFailed()
+      );
+
+      expect(result.selectedFile.hasError).toBeTruthy()
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataStagingFailed);
     });
   });
 
@@ -413,7 +436,7 @@ describe('Import Item Reduced', () => {
   });
 
   describe('confirmImport', () => {
-    it('should update the status to finalizing migration', () => {
+    it('should update the status to confirm import', () => {
       const result = importItemsReducer(
         {
           ...state,
@@ -426,25 +449,7 @@ describe('Import Item Reduced', () => {
         },
         ImportItemsActions.confirmImport()
       );
-      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.finalizingMigration);
-    });
-  });
-
-  describe('finalizingMigration', () => {
-    it('should update the status to finalizing migration', () => {
-      const result = importItemsReducer(
-        {
-          ...state,
-          selectedFile: {
-            file: new File([''], 'filename'),
-            id: 'id-1',
-            progressValue: 50,
-            importStatus: undefined,
-          } as any,
-        },
-        ImportItemsActions.finalizingMigration()
-      );
-      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.finalizingMigration);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.confirmingImport);
     });
   });
 
@@ -462,29 +467,11 @@ describe('Import Item Reduced', () => {
         },
         ImportItemsActions.confirmImportFailed()
       );
-      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.finalizingMigrationFailed);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.confirmingImportFailed);
     });
   });
 
-  describe('finalizingMigrationFailed', () => {
-    it('should update the status to finalizing migration failed', () => {
-      const result = importItemsReducer(
-        {
-          ...state,
-          selectedFile: {
-            file: new File([''], 'filename'),
-            id: 'id-1',
-            progressValue: 50,
-            importStatus: undefined,
-          } as any,
-        },
-        ImportItemsActions.finalizingMigrationFailed()
-      );
-      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.finalizingMigrationFailed);
-    });
-  });
-
-  describe('migrationFinalized', () => {
+  describe('importSuccess', () => {
     it('should update the status to migration finalized', () => {
       const result = importItemsReducer(
         {
@@ -496,9 +483,9 @@ describe('Import Item Reduced', () => {
             importStatus: undefined,
           } as any,
         },
-        ImportItemsActions.migrationFinalized()
+        ImportItemsActions.importSuccess()
       );
-      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.migrationFinalized);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.importSuccess);
     });
   });
 
