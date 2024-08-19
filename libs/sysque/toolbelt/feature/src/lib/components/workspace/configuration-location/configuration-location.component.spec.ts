@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConfigurationLocationComponent } from './configuration-location.component';
 import { SysqueAlertComponent } from '../.././../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
 import { FormsModule } from '@angular/forms';
-import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { DxButtonModule } from 'devextreme-angular';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
@@ -14,8 +14,13 @@ import {
   ConfigurationLocationPathPicker,
   ConfigurationLocationReturnCodes,
 } from '../../../models/configuration-location-return-codes';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { CONFIGURATION_LOCATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SysQueStateService } from '../../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
@@ -24,10 +29,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 describe('ConfigurationLocationComponent', () => {
   let component: ConfigurationLocationComponent;
   let fixture: ComponentFixture<ConfigurationLocationComponent>;
-  let sysqueStateService = <SysQueStateService>(<unknown>{
-    setElectricalState: jest.fn(),
-    electricalState$: of(new SysqueElectricalState()),
-  });
+  let sysqueStateService: jest.Mocked<SysQueStateService>;
   let acrylicSurfaceService: { hide: jest.Mock };
   const mockConfigurationLocationFacade = {
     folderSelection: jest.fn(),
@@ -53,18 +55,25 @@ describe('ConfigurationLocationComponent', () => {
       hide: jest.fn()
     };
 
+    const sysqueStateServiceMock = {
+      setElectricalState: jest.fn(),
+      electricalState$: of('mockState')
+    };
+
     await TestBed.configureTestingModule({
       declarations: [ConfigurationLocationComponent, SysqueAlertComponent],
-      imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule],
-      providers: [
-        { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },
-        { provide: SysQueStateService, useValue: sysqueStateService },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
-      ],
+      imports: [CommonModule, FormsModule, MockModule(DxButtonModule), SysqueFrameModule, SysqueAlertModule],
+        providers: [
+            { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },
+            { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+            { provide: SysQueStateService, useValue: sysqueStateServiceMock }
+        ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
 
   beforeEach(() => {
+    sysqueStateService = TestBed.inject(SysQueStateService) as jest.Mocked<SysQueStateService>;
     fixture = TestBed.createComponent(ConfigurationLocationComponent);
     component = fixture.componentInstance;
     component.data = new ConfigurationLocationInfo();
