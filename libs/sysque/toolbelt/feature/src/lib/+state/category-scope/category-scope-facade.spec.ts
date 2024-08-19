@@ -108,12 +108,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -171,12 +171,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -234,12 +234,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -296,12 +296,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -357,12 +357,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -415,12 +415,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -498,12 +498,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -751,6 +751,26 @@ describe('CategoryScopeFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
   });
 
+  it('should create add family information based on item type', () => {
+    // Arrange
+    const sysquePopupConfig = {
+      width: 1280,
+      height: 765,
+    };
+    jest.spyOn(storeMock, 'dispatch');
+    const sendPopupRoutingActionSpy = jest.fn().mockReturnValue({
+      route: GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG,
+      width: sysquePopupConfig.width,
+      height: sysquePopupConfig.height,
+    });
+    jest.spyOn(storeMock, 'dispatch').mockImplementation(sendPopupRoutingActionSpy);
+
+    // Act
+    facade.createAddFamilyInformationBasedOnItemType(AddFamilyInformationTypeDialog.HangerSpecificationDialog);
+
+    // Assert
+    expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
+  });
 
   it('getAddFamilyInformationDialogType', () => {
     // Arrange
@@ -782,12 +802,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,

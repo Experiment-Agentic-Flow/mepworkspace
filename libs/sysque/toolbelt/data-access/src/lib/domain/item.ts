@@ -38,14 +38,14 @@ export interface Item {
   unit: string;
   spacing: string;
   distFromFittings: string;
-  distFromCouplings: string;
+  distFromCoupling: string;
   distFromBeam: string;
   diameter: string;
   centerRadius: string;
   depth: string;
   width: string;
   height: string;
-  errorRodLength: string;
+  errorHangerRodLength: string;
   errorHangerColor: string;
   rodDiameter: string;
   noOverride: boolean;

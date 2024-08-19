@@ -58,6 +58,10 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
+  public HangerSpecificationFamilyInformationResult(response: FamilyInformationItem): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  }
+
   public ShowNonStandardResult(response: boolean): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SHOW_NON_STANDARD_RESPONSE, response);
   }
