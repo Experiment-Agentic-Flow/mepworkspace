@@ -16,15 +16,22 @@ import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/
 import { GlobalConstants } from '../../constants/global-constants';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
-import { QueryList } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
 import { ReorderEvent } from 'devextreme/ui/sortable';
-import { DxoItemDraggingModule } from 'devextreme-angular/ui/nested';
 import { DxButtonModule, DxListModule, DxMenuModule } from 'devextreme-angular';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MockModule } from 'ng-mocks';
+import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { SysqueTextButtonModule } from '../../../../../../shared/ui/src/lib/components/sysque-text-button';
+import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { SystemManagerRowTemplateModule } from './system-manager-row-template';
 
 describe('SystemManagerComponent', () => {
   let component: SystemManagerComponent;
@@ -45,8 +52,20 @@ describe('SystemManagerComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [DxoItemDraggingModule, DxButtonModule, DxListModule, DxMenuModule],
       declarations: [SystemManagerComponent],
+      imports: [
+        CommonModule,
+        FormsModule,
+        MockModule(DxButtonModule),
+        MockModule(DxMenuModule),
+        MockModule(DxListModule),
+        SysqueFrameModule,
+        SysqueTextButtonModule,
+        SysqueAlertModule,
+        SysqueContextMenuModule,
+        SystemManagerRowTemplateModule,
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{ provide: SYSTEM_MANAGER_FACADE_TOKEN, useValue: systemManagerFacade }],
     }).compileComponents();
 

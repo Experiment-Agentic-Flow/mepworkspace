@@ -1,10 +1,19 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationSettingsTabComponent } from './annotation-settings-tab.component';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
-import { FormsModule } from '@angular/forms';
 import { GlobalConstants } from "../../../../constants/global-constants";
 import { of } from 'rxjs';
 import { Annotation, CurrentSelectionResult } from '../../../../models/annotation-settings';
+import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SysqueTabModule } from '../../../../../../../../shared/ui/src/lib/components/sysque-tab';
+import { ConduitSettingsModule } from './conduit-settings';
+import { CableTrayModule } from './cable-tray';
+import { MockModule } from 'ng-mocks';
 
 describe('AnnotationSettingsTabComponent', () => {
   let component: AnnotationSettingsTabComponent;
@@ -20,7 +29,7 @@ describe('AnnotationSettingsTabComponent', () => {
   result.validForCableTray = true;
   result.validForConduit = false;
 
-  const mockAnnotationSettingsFacade = {  
+  const mockAnnotationSettingsFacade = {
     getCurrentSelectionResult: jest.fn().mockReturnValue(of(result)),
     getTagDataFromLocalStorageByTagName: jest.fn(),
     getActivePropertyByTagName: jest.fn(),
@@ -44,15 +53,15 @@ describe('AnnotationSettingsTabComponent', () => {
     setFittingTagPathValueToStorage: jest.fn(),
     loadImageByTabAndState: jest.fn(),
     getTagsStateFromStorageByTabName: jest.fn(),
-    getDataToLoadByTabAndAnnonationName : jest.fn().mockReturnValue(itemsFromXml[0])
+    getDataToLoadByTabAndAnnonationName: jest.fn().mockReturnValue(itemsFromXml[0]),
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AnnotationSettingsTabComponent],
-      imports: [FormsModule],
-      providers: [
-        { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }]
+      imports: [CommonModule, MockModule(SysqueTabModule), MockModule(ConduitSettingsModule), MockModule(CableTrayModule)],
+      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AnnotationSettingsTabComponent);
@@ -127,5 +136,4 @@ describe('AnnotationSettingsTabComponent', () => {
     // Assert
     expect(ngOnInitSpy).toHaveBeenCalled();
   });
-
 });
