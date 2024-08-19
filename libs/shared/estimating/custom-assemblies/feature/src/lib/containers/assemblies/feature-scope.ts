@@ -1,0 +1,1 @@
+export const FEATURE_SCOPE_IDENTIFIER = 'Estimating:CustomLibrary'
