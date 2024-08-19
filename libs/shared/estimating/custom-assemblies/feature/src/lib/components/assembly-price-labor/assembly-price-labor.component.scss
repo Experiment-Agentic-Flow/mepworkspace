@@ -1,5 +1,10 @@
 @import 'trimbleThemes/theme.scss';
-
+::ng-deep .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2){
+  border-bottom-width:1px ;
+}
+::ng-deep .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2)>td{
+  border-bottom-width:1px ;
+}
 #assemblyPriceLaborContainer {
   max-height: 150px;
   #assemblyPriceLaborContent {
