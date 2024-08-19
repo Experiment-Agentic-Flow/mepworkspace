@@ -248,29 +248,18 @@ describe('Estimates Wbs Guard', () => {
     })
   );
 
-  using
-    .cases([
-      {
-        data: undefined,
-      },
-      {
-        data: {
-          estimateWbsGuard: undefined,
-        },
-      },
-      {
-        data: {
-          estimateWbsGuard: { redirectTo: undefined },
-        },
-      },
-    ])
-    .it('should not activate, when next data is undefined', (next: ActivatedRouteSnapshot) => {
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      const emits = [];
+  test.each([
+    { data: undefined },
+    { data: { estimateWbsGuard: undefined } },
+    { data: { estimateWbsGuard: { redirectTo: undefined } } },
+  ])('should not activate, when next data is undefined', (next: Partial<ActivatedRouteSnapshot>) => {
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    const emits = [];
 
-      estimatesFacade.selectedEstimate$ = of(undefined);
-      subject.canActivate(next).subscribe((result) => emits.push(result));
+    estimatesFacade.selectedEstimate$ = of(undefined);
+    const guard = TestBed.inject(EstimateWbsGuard);
+    guard.canActivate(next as ActivatedRouteSnapshot).subscribe((result) => emits.push(result));
 
-      expect(emits).toEqual([true]);
-    });
+    expect(emits).toEqual([true]);
+  });
 });

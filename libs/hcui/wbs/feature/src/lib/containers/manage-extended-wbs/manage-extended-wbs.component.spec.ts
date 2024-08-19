@@ -9,10 +9,10 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { CustomRule, RequiredRule } from 'devextreme/ui/validation_rules';
+import { CustomRule, RequiredRule, ValidationCallbackData } from 'devextreme/ui/validation_rules';
 import { Guid } from 'guid-typescript';
 import { using } from 'jasmine-test-cases';
-import { MockComponent, MockDirective } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
 import { WBSGridExtensionMethods } from '../../components/configuration/wbs-grid-extension-methods';
@@ -22,30 +22,20 @@ describe('ManageExtendedWbsComponent', () => {
   let component: ManageExtendedWbsComponent;
   let fixture: ComponentFixture<ManageExtendedWbsComponent>;
 
-  const wbsFacadeStub = <any>{
-    get customerForestId$() {
-      return 'forestId';
-    },
-    get wbsNodes$() {
-      return of([]);
-    },
-    get defaultNodeCopies$() {
-      return of([]);
-    },
-    get deletedWbsNodes$() {
-      return of([]);
-    },
-    bulkUpdateNodes() {},
-    createNode() {},
-  };
-
-  const wbsStateService = <any>{
-    get estimateWbsTreeList$() {
-      return of([]);
-    },
-  };
-
   beforeEach(async () => {
+    const wbsFacade = MockService(WbsFacade, {
+      customerForestId$: of('forestId'),
+      wbsNodes$: of([]),
+      defaultNodeCopies$: of([]),
+      deletedWbsNodes$: of([]),
+      bulkUpdateNodes: jest.fn(),
+      createNode: jest.fn(),
+    });
+
+    const wbsStateService = MockService(WbsStateService, {
+      estimateWbsTreeList$: of([]),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -67,17 +57,23 @@ describe('ManageExtendedWbsComponent', () => {
       ],
       providers: [
         ManageExtendedWbsGridColumnDefinition,
-        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        { provide: WbsFacade, useFactory: () => wbsFacade },
         { provide: WbsStateService, useFactory: () => wbsStateService },
       ],
     }).compileComponents();
   });
 
   beforeEach(() => {
+    createComponent();
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  function createComponent() {
     fixture = TestBed.createComponent(ManageExtendedWbsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -87,7 +83,7 @@ describe('ManageExtendedWbsComponent', () => {
     component.mepGrid = <any>{
       dxGrid: <any>{
         instance: <any>{
-          clearSelection: jasmine.createSpy('clearSelection'),
+          clearSelection: jest.fn(),
         },
       },
     };
@@ -113,7 +109,7 @@ describe('ManageExtendedWbsComponent', () => {
     it('ngOnInit() should set the grid options', () => {
       const customerForestId = 'id1234';
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
+      wbsFacade.customerForestId$ = of(customerForestId);
 
       const updateDataSourceSpy = jest.spyOn(component, 'updateDataSource');
       component.gridOptions = <any>{
@@ -170,7 +166,7 @@ describe('ManageExtendedWbsComponent', () => {
 
     it('should call updateDataSource when wbsNodes$ emits and isNodeReactivated is true', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of([<any>{ id: '1' }, <any>{ id: '2' }]));
+      wbsFacade.wbsNodes$ = of([<any>{ id: '1' }, <any>{ id: '2' }]);
 
       const updateDataSourceSpy = jest.spyOn(component, 'updateDataSource');
       component.isNodeReactivated = true;
@@ -183,7 +179,7 @@ describe('ManageExtendedWbsComponent', () => {
 
     it('should not call updateDataSource when wbsNodes$ emits but isNodeReactivated is false', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of([<any>{ id: '1' }, <any>{ id: '2' }]));
+      wbsFacade.wbsNodes$ = of([<any>{ id: '1' }, <any>{ id: '2' }]);
 
       const updateDataSourceSpy = jest.spyOn(component, 'updateDataSource');
       component.isNodeReactivated = false;
@@ -200,7 +196,7 @@ describe('ManageExtendedWbsComponent', () => {
 
       const wbsTrees: WorkBreakdownTree[] = [wbsTree1, wbsTree2];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
 
@@ -219,7 +215,7 @@ describe('ManageExtendedWbsComponent', () => {
         forestId: forestId,
         deleted: false,
       };
-      spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of([wbsNode1, wbsNode2]));
+      wbsFacade.wbsNodes$ = of([wbsNode1, wbsNode2]);
 
       const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       const component = fixture.componentInstance;
@@ -252,11 +248,11 @@ describe('ManageExtendedWbsComponent', () => {
       const wbsTrees: WorkBreakdownTree[] = [wbsTree1, wbsTree2];
 
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      wbsStateService.estimateWbsTreeList$ = of(wbsTrees);
 
       const forestId = 'customerForestId';
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(forestId));
+      wbsFacade.customerForestId$ = of(forestId);
       const wbsNodeForTree1: WbsNode = {
         id: 'idNode1',
         nodeName: 'nodeName1',
@@ -264,10 +260,10 @@ describe('ManageExtendedWbsComponent', () => {
         forestId: forestId,
         deleted: false,
       };
-      spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of([wbsNodeForTree1]));
+      wbsFacade.wbsNodes$ = of([wbsNodeForTree1]);
 
       const placeholderIdForTree2 = '4321';
-      Guid.create = jasmine.createSpy('create').and.returnValue(placeholderIdForTree2);
+      Guid.create = jest.fn().mockReturnValue(placeholderIdForTree2);
 
       const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       const component = fixture.componentInstance;
@@ -312,23 +308,24 @@ describe('ManageExtendedWbsComponent', () => {
     expect(emit[0]).toEqual(null);
   });
 
-  using
-    .cases([null, 1], [undefined, 1], ['test-placeholder', 0])
-    .it('onEditorPrepared() should set the placeholder on the added row', (placeholder, times) => {
-      const event = <any>{ editorOptions: { placeholder: placeholder } };
-      const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = jest.spyOn(translocoService, 'translate');
+  test.each([
+    [null, 1],
+    [undefined, 1],
+    ['test-placeholder', 0],
+  ])('onEditorPrepared() should set the placeholder on the added row', (placeholder, times) => {
+    const event = <any>{ editorOptions: { placeholder: placeholder } };
+    const translocoService = TestBed.inject(TranslocoService);
+    const translateSpy = jest.spyOn(translocoService, 'translate');
 
-      component.gridOptions.onEditorPrepared(event);
+    component.gridOptions.onEditorPrepared(event);
 
-      expect(translateSpy).toHaveBeenCalledTimes(times);
-    });
-
+    expect(translateSpy).toHaveBeenCalledTimes(times);
+  });
   describe('deleteSelectedNode()', () => {
     it('should delete selectedNode and delete the row when the node is an existing one and has the forest id equal to the customerForestId', () => {
       const customerForestId = '1234Forest';
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
+      wbsFacade.customerForestId$ = of(customerForestId);
       const bulkUpdateNodesSpy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
 
       const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
@@ -345,8 +342,8 @@ describe('ManageExtendedWbsComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getRowIndexByKey: (key: string) => 0,
-            deleteRow: jasmine.createSpy('deleteRow'),
-            getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedNode]),
+            deleteRow: jest.fn(),
+            getSelectedRowsData: jest.fn().mockReturnValue([selectedNode]),
           },
         },
       };
@@ -372,8 +369,8 @@ describe('ManageExtendedWbsComponent', () => {
         isDefaultNodeCopy: true,
       };
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
-      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([defaultNode]));
+      wbsFacade.customerForestId$ = of(customerForestId);
+      wbsFacade.defaultNodeCopies$ = of([defaultNode]);
       const bulkUpdateNodesSpy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
 
       const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
@@ -390,8 +387,8 @@ describe('ManageExtendedWbsComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getRowIndexByKey: (key: string) => 1,
-            deleteRow: jasmine.createSpy('deleteRow'),
-            getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedNode]),
+            deleteRow: jest.fn(),
+            getSelectedRowsData: jest.fn().mockReturnValue([selectedNode]),
           },
         },
       };
@@ -416,8 +413,8 @@ describe('ManageExtendedWbsComponent', () => {
     it('should delete a copy of the selectedNode when the node is a default non-existing one and has the forest id different of the customerForestId', () => {
       const customerForestId = '1234Forest';
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
-      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
+      wbsFacade.customerForestId$ = of(customerForestId);
+      wbsFacade.defaultNodeCopies$ = of([]);
       const bulkUpdateNodesSpy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
 
       const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
@@ -434,8 +431,8 @@ describe('ManageExtendedWbsComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getRowIndexByKey: (key: string) => 1,
-            deleteRow: jasmine.createSpy('deleteRow'),
-            getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedNode]),
+            deleteRow: jest.fn(),
+            getSelectedRowsData: jest.fn().mockReturnValue([selectedNode]),
           },
         },
       };
@@ -567,7 +564,7 @@ describe('ManageExtendedWbsComponent', () => {
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
-            clearSelection: jasmine.createSpy('clearSelection'),
+            clearSelection: jest.fn(),
           },
         },
       };
@@ -647,6 +644,10 @@ describe('ManageExtendedWbsComponent', () => {
   });
 
   it('should set tagName column options', () => {
+    const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
     const tagNameColumn = component.tagNameColumn;
     expect(tagNameColumn.allowEditing).toBeTruthy();
     expect(tagNameColumn.dataField).toEqual('nodeName');
@@ -667,9 +668,21 @@ describe('ManageExtendedWbsComponent', () => {
     expect(customRule.validationCallback).toBeDefined();
 
     const validateExistingWbsSpy = jest.spyOn(component, 'validateExistingWbs');
-    customRule.validationCallback(<any>{ value: 'nodeName' });
 
-    expect(validateExistingWbsSpy).toHaveBeenCalledWith({ value: 'nodeName' } as any);
+    const mockOptions: ValidationCallbackData = {
+      value: 'nodeName',
+      data: {
+        treeId: 'someTreeId',
+      },
+      rule: customRule,
+      validator: {
+        validate: jest.fn(),
+      },
+    };
+
+    customRule.validationCallback(mockOptions);
+
+    expect(validateExistingWbsSpy).toHaveBeenCalledWith(mockOptions);
   });
 
   it('should set toolbar items properly', () => {
@@ -688,6 +701,16 @@ describe('ManageExtendedWbsComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
+    const dxGridMock = {
+      instance: {
+        getRowIndexByKey: jest.fn().mockReturnValue(0),
+        getSelectedRowsData: jest.fn().mockReturnValue([{}]),
+        deleteRow: jest.fn(),
+        clearSelection: jest.fn(),
+      },
+    };
+    component.mepGrid = { dxGrid: dxGridMock } as any;
+
     const deleteSelectedNodeSpy = jest.spyOn(component, 'deleteSelectedNode');
 
     component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
@@ -700,7 +723,7 @@ describe('ManageExtendedWbsComponent', () => {
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
-            clearSelection: jasmine.createSpy('clearSelection'),
+            clearSelection: jest.fn(),
           },
         },
       };
@@ -723,7 +746,7 @@ describe('ManageExtendedWbsComponent', () => {
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
-            clearSelection: jasmine.createSpy('clearSelection'),
+            clearSelection: jest.fn(),
           },
         },
       };
@@ -743,28 +766,30 @@ describe('ManageExtendedWbsComponent', () => {
     });
   });
 
-  using
-    .cases(['Level  1', false], ['Level 2', true], ['Level 3', false])
-    .it('validateExistingWbs() should validate if the node name is unique', (nodeName, expectedResult) => {
-      const forestId = '99834';
-      const treeId = '5665';
-      const options = <any>{ value: nodeName, data: { treeId: treeId } };
+  test.each([
+    ['Level 1', false],
+    ['Level 2', true],
+    ['Level 3', false],
+  ])('validateExistingWbs() should validate if the node name is unique', (nodeName, expectedResult) => {
+    const forestId = '99834';
+    const treeId = '5665';
+    const options = <any>{ value: nodeName, data: { treeId: treeId } };
 
-      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const wbsNodes: WbsNode[] = [
-        { nodeName: 'Level 1', id: '12', treeId: treeId, forestId: forestId },
-        { nodeName: 'Level 3', id: '13', treeId: treeId, forestId: 'defaultForest' },
-      ];
-      spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of(wbsNodes));
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const wbsNodes: WbsNode[] = [
+      { nodeName: 'Level 1', id: '12', treeId: treeId, forestId: forestId },
+      { nodeName: 'Level 3', id: '13', treeId: treeId, forestId: 'defaultForest' },
+    ];
+    wbsFacade.wbsNodes$ = of(wbsNodes);
 
-      const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+    const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
 
-      const result = component.validateExistingWbs(options);
+    const result = component.validateExistingWbs(options);
 
-      expect(result).toEqual(expectedResult);
-    });
+    expect(result).toEqual(expectedResult);
+  });
 
   describe('onRowValidating()', () => {
     it('should set newWbsTag with the new value and return true if the new row is valid', () => {
@@ -833,7 +858,7 @@ describe('ManageExtendedWbsComponent', () => {
     it('should create the node using the newWbsTagNode if it is not a deleted one', () => {
       const wbsFacade = TestBed.inject(WbsFacade);
       const createNodeSpy = jest.spyOn(wbsFacade, 'createNode');
-      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerForestId'));
+      wbsFacade.customerForestId$ = of('customerForestId');
 
       const wbsNode = {
         id: 'id',
@@ -869,9 +894,9 @@ describe('ManageExtendedWbsComponent', () => {
       };
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'deletedWbsNodes$').and.returnValue(of([deletedWbsNode]));
-      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
-      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
+      wbsFacade.deletedWbsNodes$ = of([deletedWbsNode]);
+      wbsFacade.defaultNodeCopies$ = of([]);
+      wbsFacade.customerForestId$ = of(customerForestId);
       const bulkUpdateNodespy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
 
       fixture = TestBed.createComponent(ManageExtendedWbsComponent);
@@ -914,9 +939,9 @@ describe('ManageExtendedWbsComponent', () => {
       };
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'deletedWbsNodes$').and.returnValue(of([]));
-      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([defaultWbsNodeCopy]));
-      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
+      wbsFacade.deletedWbsNodes$ = of([]);
+      wbsFacade.defaultNodeCopies$ = of([defaultWbsNodeCopy]);
+      wbsFacade.customerForestId$ = of(customerForestId);
       const bulkUpdateNodespy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
 
       fixture = TestBed.createComponent(ManageExtendedWbsComponent);
@@ -952,8 +977,8 @@ describe('ManageExtendedWbsComponent', () => {
     it('should call cancelEditData when hasEditData is true', () => {
       const event = <any>{
         component: <any>{
-          cancelEditData: jasmine.createSpy('cancelEditData'),
-          hasEditData: jasmine.createSpy('hasEditData').and.returnValue(true),
+          cancelEditData: jest.fn(),
+          hasEditData: jest.fn().mockReturnValue(true),
         },
       };
 
@@ -965,8 +990,8 @@ describe('ManageExtendedWbsComponent', () => {
     it('should not call cancelEditData when hasEditData is false', () => {
       const event = <any>{
         component: <any>{
-          cancelEditData: jasmine.createSpy('cancelEditData'),
-          hasEditData: jasmine.createSpy('hasEditData').and.returnValue(false),
+          cancelEditData: jest.fn(),
+          hasEditData: jest.fn().mockReturnValue(false),
         },
       };
 
@@ -979,7 +1004,7 @@ describe('ManageExtendedWbsComponent', () => {
   it('should set the customer forest Id on customerForestId extension property from gridOptions.extensionMethods', () => {
     const customerForestId = 'customer_ForestId';
     const wbsFacade = TestBed.inject(WbsFacade);
-    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
+    wbsFacade.customerForestId$ = of(customerForestId);
 
     fixture = TestBed.createComponent(ManageExtendedWbsComponent);
     component = fixture.componentInstance;
