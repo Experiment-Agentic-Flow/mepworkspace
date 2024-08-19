@@ -19,7 +19,6 @@ describe('SelectSystemComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SelectSystemComponent],
-      imports: [],
       providers: [
         { provide: SELECT_SYSTEM_FACADE_TOKEN, useValue: facade },
         { provide: ChangeDetectorRef, useValue: { detectChanges: () => {jest.fn()} } }],

@@ -501,4 +501,32 @@ describe('Import Item Reduced', () => {
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.migrationFinalized);
     });
   });
+
+  describe('multiUserImportFailed', () => {
+    it('should update the file status', () => {
+      const selectedFile = createSelectedFile();
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile,
+        },
+        ImportItemsActions.multiUserImportFailed()
+      );
+
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.multiUserImportFailed);
+    });
+
+    it('should mark the selected file as having an error', () => {
+      const selectedFile = createSelectedFile();
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile,
+        },
+        ImportItemsActions.multiUserImportFailed()
+      );
+
+      expect(result.selectedFile.hasError).toEqual(true);
+    });
+  });
 });

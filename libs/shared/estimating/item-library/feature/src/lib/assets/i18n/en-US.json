@@ -18,7 +18,8 @@
     "estimatedTimeRemaining": "Estimated remaining time: {{estimatedTime}} minutes",
     "errorUploading": "Error uploading. Please try again",
     "errorProcessing": "Error processing the file",
-    "importSuccess": "Data has been successfully imported"
+    "importSuccess": "Data has been successfully imported",
+    "multiUserError": "The process to import items has already been started by another user"
   },
   "columns": {
     "description": {

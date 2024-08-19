@@ -42,6 +42,8 @@ export const startImport = createAction('[ImportItems] Start Import', props<{ fi
 
 export const startImportFailed = createAction('[ImportItems] Start Import Failed');
 
+export const multiUserImportFailed = createAction('[ImportItems] Multi User Import Failed');
+
 export const importSignalRHubConnected = createAction('[ImportItems] Import SignalR Hub Connected');
 
 export const retryImport = createAction('[ImportItems] Retry Import');

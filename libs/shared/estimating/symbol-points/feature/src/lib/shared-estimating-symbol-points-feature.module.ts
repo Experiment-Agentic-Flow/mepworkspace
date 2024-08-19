@@ -4,13 +4,17 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxListModule, DxPopupModule } from 'devextreme-angular';
+import { DxPopupModule } from 'devextreme-angular';
 import { SymbolPointCreateComponent } from './components/symbol-point-create/symbol-point-create.component';
 import { SymbolPointSelectorComponent } from './components/symbol-point-selector/symbol-point-selector.component';
 import { SymbolPointsOverviewComponent } from './components/symbol-points-overview/symbol-points-overview.component';
+import { SymbolCellTemplateComponent } from './components/symbol-points-overview/templates/symbol-cell-template/symbol-cell-template.component';
+import { SymbolPointToggleCellTemplateComponent } from './components/symbol-points-overview/templates/symbol-point-toggle-cell-template/symbol-point-toggle-cell-template.component';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -22,12 +26,19 @@ import { featureScopeFactory } from './transloco.scope';
     SharedCanvasFrameworkFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule,
-    DxListModule,
     NgSelectModule,
+    SharedUserInterfaceToggleButtonModule,
+    SharedUserInterfaceMepGridModule,
     SharedSymbolPointsDataAccessModule,
     SharedLegacyUiModule,
   ],
-  declarations: [SymbolPointsOverviewComponent, SymbolPointSelectorComponent, SymbolPointCreateComponent],
+  declarations: [
+    SymbolCellTemplateComponent,
+    SymbolPointCreateComponent,
+    SymbolPointSelectorComponent,
+    SymbolPointsOverviewComponent,
+    SymbolPointToggleCellTemplateComponent,
+  ],
   exports: [SymbolPointsOverviewComponent, SymbolPointSelectorComponent, SymbolPointCreateComponent],
   providers: [
     {
