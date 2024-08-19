@@ -1,56 +1,40 @@
-<div id="symbol-points-container">
+<ng-container *transloco="let t; read: 'symbolPoints'">
   <div class="nav nav-tabs">
-    <ng-container *ngFor="let tab of tabs">
+    @for (tab of tabs$ | async; track $index) {
       <div class="nav-item">
-        <div class="nav-link" [class.active]="tab.id === activeTab" (click)="onTabChange(tab)">
+        <div class="nav-link" [class.active]="tab.id === (activeTabId$ | async)" (click)="onTabChange(tab.id)">
           {{ tab.label }}
         </div>
       </div>
-    </ng-container>
-  </div>
-  <div id="symbol-points-content" *ngIf="hasItemsDataSource; else showNoItems">
-    <section *transloco="let t; read: 'symbolPoints'">
-      <dx-list
-        #symbolPointList
-        id="symbolPointsList"
-        [dataSource]="dataSource"
-        [searchEnabled]="true"
-        itemTemplate="item"
-        noDataText="{{ t('noDataFound') }}"
-        [searchExpr]="['name']"
-        [selectionMode]="'multiple'"
-        [showSelectionControls]="true"
-        class="large-checkbox"
-        [selectedItemKeys]="selectedSymbolPointIds"
-      >
-        <div *dxTemplate="let item of 'item'" id="preview-container">
-          <mep-point-style-viewer
-            *ngIf="item"
-            class="symbol-point-style-viewer"
-            [circleStyle]="'symbolPoint'"
-            [symbolPointId]="item.id"
-            [fill]="'#000'"
-            [strokeColor]="'#000'"
-            [strokeWidth]="3"
-            [radius]="7"
-            [height]="25"
-            [width]="25"
-          >
-          </mep-point-style-viewer>
-          <span> {{ item.name }}</span>
-        </div>
-        <dxo-search-editor-options placeholder="{{ t('search') }}"> </dxo-search-editor-options>
-      </dx-list>
-      <div class="actions-section">
-        <button class="btn btn-primary" (click)="onUpdateSymbolPoints(symbolPointList.selectedItemKeys)">
-          {{ t('applyChanges') }}
-        </button>
-      </div>
-    </section>
+    }
   </div>
 
-  <ng-template #showNoItems>
-    <div class="centeredMessageCardContainer" *transloco="let t; read: 'symbolPoints'">
+  @if (anySymbolPoints$ | async) {
+    <div class="action-bar">
+      <!--
+        Search input mostly copied from Modus https://modus-web-components.trimble.com/?path=/docs/user-inputs-text-input--default#default
+        Replace this in the future with their implementation from @trimble-oss/modus-web-components
+      -->
+      <div class="input-container">
+        <i class="modus-icons">search</i>
+        <input
+          id="symbolPointsGridSearchInput"
+          type="text"
+          [placeholder]="t('search')"
+          (ngModelChange)="onSearchInputChange($event)"
+          [ngModel]="searchText$ | async"
+        />
+      </div>
+    </div>
+
+    <span class="help">
+      {{ t('enablingASymbolPointAllowsPointStyleOnCanvas') }}
+      <i class="modus-icons">help_outlined</i>
+    </span>
+
+    <mep-grid [gridOptions]="gridOptions$ | async" [isLoadPanelDisabled]="true"></mep-grid>
+  } @else {
+    <div class="centeredMessageCardContainer">
       <div class="centeredNoDocumentsMessageCard">
         <div class="mainCenteredMessage">
           {{ t('noCompanySymbolsAddedMessage') }}
@@ -60,5 +44,5 @@
         </div>
       </div>
     </div>
-  </ng-template>
-</div>
+  }
+</ng-container>

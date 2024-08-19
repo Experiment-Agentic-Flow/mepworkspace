@@ -1435,7 +1435,7 @@ describe('AppShellComponent', () => {
 
   it('should hide the message popup and clear the storage and dialog properties on okClick', () => {
     // Arrange
-    component.msgPopupVisible = true;
+    component.isMsgPopupVisible = true;
     component.dialogTitle = 'Some title';
     component.dialogBody = 'Some content';
 
@@ -1443,7 +1443,7 @@ describe('AppShellComponent', () => {
     component.okClick();
 
     // Assert
-    expect(component.msgPopupVisible).toBe(false);
+    expect(component.isMsgPopupVisible).toBe(false);
     expect(component.facade.updateStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, '');
     expect(component.facade.updateStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, '');
     expect(component.dialogTitle).toBe('');
@@ -1819,7 +1819,7 @@ describe('AppShellComponent', () => {
 
     component.handleStorageEvent(event);
 
-    expect(component.msgPopupVisible).toBeTruthy();
+    expect(component.isMsgPopupVisible).toBeTruthy();
   });
 
   it('should handle storage event for execute paste logic', () => {
@@ -1894,7 +1894,7 @@ describe('AppShellComponent', () => {
       newValue: JSON.stringify('5'),
     });
   
-    component.msgPopupVisible = true;
+    component.isMsgPopupVisible = true;
     component.dialogTitle = 'Test Title';
     component.dialogBody = 'Test Body';
   
@@ -1905,7 +1905,7 @@ describe('AppShellComponent', () => {
   
     component.handleStorageEvent(event);
   
-    expect(component.msgPopupVisible).toBe(false);
+    expect(component.isMsgPopupVisible).toBe(false);
     expect(component.dialogTitle).toBe('Test Title');
     expect(component.dialogBody).toBe('Test Body');
     expect(component.facade.updateStorage).toHaveBeenCalled();

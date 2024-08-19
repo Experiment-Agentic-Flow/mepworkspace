@@ -2,8 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { provideMockStore } from '@ngrx/store/testing';
 import { CircuitProtectionDeviceType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
+import { Subscription } from 'rxjs';
 import { SupplyProtectionComponent } from './supply-protection.component';
 
 describe('SupplyProtectionComponent', () => {
@@ -11,6 +13,7 @@ describe('SupplyProtectionComponent', () => {
   let fixture: ComponentFixture<SupplyProtectionComponent>;
   let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade>;
   let navigationService: ProtectivedeviceSelectorNavigationService;
+  let saveService: ProtectivedeviceSaveService;
 
   beforeEach(async () => {
     protectivedeviceFacadeStub = {
@@ -34,12 +37,14 @@ describe('SupplyProtectionComponent', () => {
     fixture = TestBed.createComponent(SupplyProtectionComponent);
     component = fixture.componentInstance;
     navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
+    saveService = TestBed.inject(ProtectivedeviceSaveService)
 
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(component.subscriptions.length).toBe(1);
   });
 
   it('should ngOnInit -> handleNavigationAction', () => {
@@ -54,6 +59,20 @@ describe('SupplyProtectionComponent', () => {
 
     component.ngOnInit()
     expect(handleNavigationAction).toHaveBeenCalledWith(projectId, supplyId, locationId);
+
+    const saveSupplyProtection = jest.spyOn(component, 'saveSupplyProtection');
+    saveService.saveProtectionEvent.next();
+    expect(saveSupplyProtection).toHaveBeenCalled();
+  });
+
+  it('should unsubscribe from subscription on ngOnDestroy', () => {
+    const subscription = new Subscription();
+    component.subscriptions.push(subscription);
+    const unsubscribeSpy = jest.spyOn(subscription, 'unsubscribe');
+
+    component.ngOnDestroy();
+
+    expect(unsubscribeSpy).toHaveBeenCalled();
   });
 
   it('should showPdc', () => {
@@ -77,7 +96,7 @@ describe('SupplyProtectionComponent', () => {
     expect(addDevice).toHaveBeenCalledWith(projectId, supplyId, locationId, deviceType);
   });
 
-  it('should removeDevice', () => {
+  it('should onRemoveDevice', () => {
     const removeDevice = jest.spyOn(protectivedeviceFacadeStub, 'removeDevice');
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
 
