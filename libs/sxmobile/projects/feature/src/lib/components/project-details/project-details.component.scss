@@ -13,6 +13,11 @@
 
     .item-address {
       margin: 6px 0;
+
+      .icon {
+        min-width: 24px;
+        margin-right: 8px;
+      }
     }
   }
 }

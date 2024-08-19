@@ -475,7 +475,7 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     // Arrange
     const button: SysqueSwitchButtonVM = {
       title: 'Project Data',
-      enabled: true,
+      enabled: false,
       labelForEnabled: 'Enabled',
       labelForDisabled: 'Disabled',
       hasOptionButton: true,
@@ -485,6 +485,6 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     component.onProjectDataSwitchClicked(button);
 
     // Assert
-    expect(component.isProjectDataBtnDisabled).toBe(false);
+    expect(component.isProjectDataBtnDisabled).toBe(true);
   });
 });

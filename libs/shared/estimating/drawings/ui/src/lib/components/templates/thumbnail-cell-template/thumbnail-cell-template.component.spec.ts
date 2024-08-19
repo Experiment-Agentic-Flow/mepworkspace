@@ -5,6 +5,9 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { DxDataGridModule } from 'devextreme-angular';
 import { Component, Input, Pipe, PipeTransform } from '@angular/core';
+import { validateDevExtremeLicense } from 'devextreme-license-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
