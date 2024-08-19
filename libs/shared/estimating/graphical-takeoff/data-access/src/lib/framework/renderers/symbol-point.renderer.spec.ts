@@ -96,9 +96,9 @@ describe('Symbol Point Renderer', () => {
 
   describe('render', () => {
     it('should fail when symbolPointId is null or undefined ', () => {
-      spyOn(console, 'warn');
+      spyOn(console, 'debug');
       symbolPointRenderer.render(undefined, VALID_SIZE, VALID_FILL, VALID_STROKE, VALID_CACHE_MISS_CALLBACK);
-      expect(console.warn).toHaveBeenCalled();
+      expect(console.debug).toHaveBeenCalled();
     });
 
     it('should render a circle as a fallback when svg render fails', () => {
@@ -109,7 +109,7 @@ describe('Symbol Point Renderer', () => {
     });
 
     it('should fail when symbolPoint is not found', () => {
-      spyOn(console, 'warn');
+      spyOn(console, 'debug');
       symbolPointRenderer.render(
         VALID_SYMBOL_POINT_ID,
         VALID_SIZE,
@@ -117,7 +117,7 @@ describe('Symbol Point Renderer', () => {
         VALID_STROKE,
         VALID_CACHE_MISS_CALLBACK
       );
-      expect(console.warn).toHaveBeenCalled();
+      expect(console.debug).toHaveBeenCalled();
     });
 
     it('should set canvas context and render a transparent circle', () => {
@@ -134,16 +134,16 @@ describe('Symbol Point Renderer', () => {
     });
 
     it('should fail if file type is not svg', () => {
-      spyOn(console, 'warn');
+      spyOn(console, 'debug');
       symbolPointRenderer.setCanvasContext({ con: 'text' });
       symbolPointRenderer.render(PNG_SYMBOL_POINT_ID, VALID_SIZE, VALID_FILL, VALID_STROKE, VALID_CACHE_MISS_CALLBACK);
-      expect(console.warn).toHaveBeenCalled();
+      expect(console.debug).toHaveBeenCalled();
     });
 
     it('should fail if the ctx is undefined', () => {
-      spyOn(console, 'warn');
+      spyOn(console, 'debug');
       symbolPointRenderer.render(PNG_SYMBOL_POINT_ID, VALID_SIZE, VALID_FILL, VALID_STROKE, VALID_CACHE_MISS_CALLBACK);
-      expect(console.warn).toHaveBeenCalled();
+      expect(console.debug).toHaveBeenCalled();
     });
   });
 
