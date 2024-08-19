@@ -34,7 +34,7 @@ describe('SymbolPoints Reducer', () => {
 
   describe('LoadCompanySelectedSymbolPointIds', () => {
     it('should set loadedCompanySelectedSymbolPointIds to false', () => {
-      const action = SymbolPointsActions.loadCompanySelectedSymbolPointIds();
+      const action = SymbolPointsActions.loadCompanySettings();
       const result: SymbolPointsState = reducer(initialState, action);
       expect(result).toBeDefined();
     });
@@ -43,7 +43,7 @@ describe('SymbolPoints Reducer', () => {
   describe('LoadCompanySelectedSymbolPointIdsSuccess', () => {
     it('should update companySelectedSymbolPointIds, companySelectedDefaultSymbolPointIds and loadedCompanySelectedSymbolPointIds to true', () => {
       const mockPayload = ['1', '2'];
-      const action = SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess({
+      const action = SymbolPointsActions.loadCompanySettingsSuccess({
         chosenSymbolPointIds: mockPayload,
         chosenDefaultSymbolPointIds: mockPayload,
       });
@@ -56,40 +56,86 @@ describe('SymbolPoints Reducer', () => {
 
   describe('LoadCompanySelectedSymbolPointIdsFailure', () => {
     it('should set loadedCompanySelectedSymbolPointIds to false', () => {
-      const action = SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure();
-      const result: SymbolPointsState = reducer(initialState, action);
-      expect(result).toBeDefined();
-    });
-  });
-
-  describe('SaveCompanySelectedSymbolPointIds', () => {
-    it('should set savedCompanySymbolPointIds to false', () => {
-      const action = SymbolPointsActions.saveCompanySelectedSymbolPointIds({
-        chosenSymbolPointIds: ['1', '2'],
-        areDefaultSymbolPointIds: false,
-      });
+      const action = SymbolPointsActions.loadCompanySettingsFailure();
       const result: SymbolPointsState = reducer(initialState, action);
       expect(result).toBeDefined();
     });
   });
 
   describe('SaveCompanySelectedSymbolPointIdsSuccess', () => {
-    it('should update companySelectedSymbolPointIds, companySelectedDefaultSymbolPointIds and savedCompanySymbolPointIds to true', () => {
-      const mockPayload = ['1', '2'];
-      const action = SymbolPointsActions.saveCompanySelectedSymbolPointIdsSuccess({
-        chosenSymbolPointIds: mockPayload,
-        chosenDefaultSymbolPointIds: mockPayload,
-      });
-      const result: SymbolPointsState = reducer(initialState, action);
-      expect(result).toBeDefined();
-      expect(result.selectedCompanySymbolPointIds).toEqual(mockPayload);
-      expect(result.selectedDefaultSymbolPointIds).toEqual(mockPayload);
+    it('happy', () => {
+      let state: SymbolPointsState = {
+        ...initialState,
+        allSymbolPoints: [
+          { id: 'default1', isDefault: true },
+          { id: 'default2', isDefault: true },
+          { id: 'default3', isDefault: true },
+          { id: 'company1', isDefault: false },
+          { id: 'company2', isDefault: false },
+          { id: 'company3', isDefault: false },
+          { id: 'company4', isDefault: false },
+        ] as SymbolPoint[],
+        selectedDefaultSymbolPointIds: ['default1', 'default3'],
+        selectedCompanySymbolPointIds: ['company2', 'company4'],
+      };
+
+      // select default
+      state = reducer(
+        state,
+        SymbolPointsActions.toggleCompanySelectedSymbolPoint({ symbolPointId: 'default2', selected: true })
+      );
+      expect(state.selectedDefaultSymbolPointIds).toEqual(['default1', 'default3', 'default2']);
+      expect(state.selectedCompanySymbolPointIds).toEqual(['company2', 'company4']);
+
+      // deselect default
+      state = reducer(
+        state,
+        SymbolPointsActions.toggleCompanySelectedSymbolPoint({ symbolPointId: 'default3', selected: false })
+      );
+      expect(state.selectedDefaultSymbolPointIds).toEqual(['default1', 'default2']);
+      expect(state.selectedCompanySymbolPointIds).toEqual(['company2', 'company4']);
+
+      // select company
+      state = reducer(
+        state,
+        SymbolPointsActions.toggleCompanySelectedSymbolPoint({ symbolPointId: 'company1', selected: true })
+      );
+      expect(state.selectedDefaultSymbolPointIds).toEqual(['default1', 'default2']);
+      expect(state.selectedCompanySymbolPointIds).toEqual(['company2', 'company4', 'company1']);
+
+      // deselect company
+      state = reducer(
+        state,
+        SymbolPointsActions.toggleCompanySelectedSymbolPoint({ symbolPointId: 'company2', selected: false })
+      );
+      expect(state.selectedDefaultSymbolPointIds).toEqual(['default1', 'default2']);
+      expect(state.selectedCompanySymbolPointIds).toEqual(['company4', 'company1']);
+    });
+
+    it('should do nothing if the symbol point is not found by id', () => {
+      const state: SymbolPointsState = {
+        ...initialState,
+        allSymbolPoints: [
+          { id: 'default1', isDefault: true },
+          { id: 'default2', isDefault: true },
+          { id: 'company1', isDefault: false },
+          { id: 'company2', isDefault: false },
+        ] as SymbolPoint[],
+        selectedDefaultSymbolPointIds: ['default1'],
+        selectedCompanySymbolPointIds: ['company2'],
+      };
+
+      const result = reducer(
+        state,
+        SymbolPointsActions.toggleCompanySelectedSymbolPoint({ symbolPointId: 'company3', selected: true })
+      );
+      expect(result).toBe(state);
     });
   });
 
   describe('SaveCompanySelectedSymbolPointIdsFailure', () => {
     it('should set savedCompanySymbolPointIds to false', () => {
-      const action = SymbolPointsActions.saveCompanySelectedSymbolPointIdsFailure();
+      const action = SymbolPointsActions.saveCompanySettingsFailure();
       const result: SymbolPointsState = reducer(initialState, action);
       expect(result).toBeDefined();
     });
@@ -97,13 +143,20 @@ describe('SymbolPoints Reducer', () => {
 
   describe('createCustomCompanySymbolPointSuccess', () => {
     it('should update symbolPoints', () => {
-      const mockPayload = { id: '1', name: 'test 1', tags: [], url: 'https://test.url', fileType: 'svg' } as SymbolPoint;
-      const action = SymbolPointsActions.createCustomCompanySymbolPointSuccess({ symbolPoint: mockPayload });
+      const createdSymbolPoint = {
+        id: '1',
+        name: 'test 1',
+        tags: [],
+        url: 'https://test.url',
+        fileType: 'svg',
+      } as SymbolPoint;
+      const action = SymbolPointsActions.createCustomCompanySymbolPointSuccess({ symbolPoint: createdSymbolPoint });
 
       const result: SymbolPointsState = reducer(initialState, action);
 
       expect(result).toBeDefined();
-      expect(result.allSymbolPoints).toEqual([mockPayload]);
+      expect(result.allSymbolPoints).toEqual([createdSymbolPoint]);
+      expect(result.selectedCompanySymbolPointIds).toEqual([createdSymbolPoint.id]);
     });
   });
 });
