@@ -97,7 +97,7 @@
             src="/assets/estimation/images/info-outlined.svg"
           ></svg-icon>
         </div>
-        <div class="error-text" data-test-text="errorText">{{ isFileProcessing() ? t('errorProcessing') : t('errorUploading') }}</div>
+        <div class="error-text" data-test-text="errorText">{{ t(errorMessageKey()) }}</div>
       </div>
 
       <ng-template #progressInfo>
@@ -114,7 +114,12 @@
     <button id="cancel" class="theme-button-outline" (click)="cancelImport()">
       {{ t('cancel') }}
     </button>
-    <button id="import" data-test-button="import" class="theme-button-primary btn-primary" [disabled]="!isImportEnabled()">
+    <button
+      id="import"
+      data-test-button="import"
+      class="theme-button-primary btn-primary"
+      [disabled]="!isImportEnabled()"
+    >
       {{ t('import') }}
     </button>
   </div>

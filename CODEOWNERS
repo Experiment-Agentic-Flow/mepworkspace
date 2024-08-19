@@ -108,16 +108,17 @@ libs/shared/content/list-management/	            @@Willow
 libs/shared/content-providers/                      @@Willow
 libs/shared/content/unified-search/	                @@Willow
 
+libs/shared/estimating/annotation-layers/           @@PinkPanther
 libs/shared/estimating/annotations/	                @@PinkPanther @@Phoenix
-libs/shared/estimating/annotation-layers/	        @@PinkPanther
-libs/shared/estimating/autocount/	                @@PinkPanther
+libs/shared/estimating/autocount/                   @@PinkPanther
 libs/shared/estimating/autorename/	                @@Willow
-libs/shared/estimating/custom-assemblies/	        @@Atom
+libs/shared/estimating/custom-assemblies/           @@Atom
 libs/shared/estimating/drawing-compare/	            @@Phoenix
 libs/shared/estimating/drawings/                    @@PinkPanther
 libs/shared/estimating/estimates/                   @@Beethoven @@Quantum @@PinkPanther
-libs/shared/estimating/graphical-takeoff/	        @@PinkPanther @@Phoenix
-libs/shared/estimating/graphical-takeoff-main/	  @@PinkPanther
+libs/shared/estimating/graphical-takeoff-main/      @@PinkPanther
+libs/shared/estimating/graphical-takeoff-settings/	@@PinkPanther
+libs/shared/estimating/graphical-takeoff/           @@PinkPanther @@Phoenix
 libs/shared/estimating/symbol-points/               @@PinkPanther
 
 libs/shared/feature-flags/                          @@Beethoven

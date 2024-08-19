@@ -11,7 +11,11 @@ export class SymbolPointRenderer {
   private ctx: CanvasRenderingContext2D;
   private symbolPoints: SymbolPoint[];
 
-  constructor(private canvasRenderer: CanvasRenderer, private svgRenderer: SvgRenderer, stateService: StateService) {
+  constructor(
+    private canvasRenderer: CanvasRenderer,
+    private svgRenderer: SvgRenderer,
+    stateService: StateService
+  ) {
     stateService.symbolPoints$.subscribe((x) => (this.symbolPoints = x));
   }
 
@@ -43,7 +47,7 @@ export class SymbolPointRenderer {
         throw `"${JSON.stringify(symbolPoint.fileType)}" is not a known symbol point file type.`;
       }
     } catch (err) {
-      console.warn(`Failed to render symbol point: "${err}"`);
+      console.debug(`Failed to render symbol point: "${err}"`);
       if (this.ctx) {
         this.canvasRenderer.setCanvasContext(this.ctx);
         this.canvasRenderer.renderCircle(size / 2, fill, stroke);
