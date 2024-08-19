@@ -26,9 +26,7 @@ import {
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import {
-  SharedFeatureFlagsDataAccessModule,
-} from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
@@ -63,6 +61,7 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssemblyItemsUpdateMonitor,
+  AssemblyListItemResolver,
   StateService as SharedAssembliesStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
@@ -81,6 +80,9 @@ import {
   SharedLegacyUtilsCommonModule,
 } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
+import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
+import { ListApi } from '@hcworkspace/shared/content/list-management/api';
 
 if (environment.production) {
   enableProdMode();
@@ -174,5 +176,11 @@ bootstrapApplication(AppComponent, {
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
+    { provide: ListApi, useExisting: ListApiService },
+    {
+      provide: CONTENT_LIST_ITEM_RESOLVER,
+      useClass: AssemblyListItemResolver,
+      multi: true,
+    },
   ],
 }).catch((err) => console.error(err));

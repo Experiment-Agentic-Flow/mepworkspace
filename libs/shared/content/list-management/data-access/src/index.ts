@@ -1,3 +1,4 @@
+export * from './lib/api-services/list-api.service';
 export * from './lib/shared-content-list-management-data-access.module';
 export * from './lib/+state/list-item/content-list-item.facade';
 export * from './lib/+state/list/content-list.facade';

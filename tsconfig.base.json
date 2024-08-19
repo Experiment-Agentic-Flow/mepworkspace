@@ -307,6 +307,9 @@
       "@hcworkspace/shared/content/list-management/feature": [
         "libs/shared/content/list-management/feature/src/index.ts"
       ],
+      "@hcworkspace/shared/content/list-management/api": [
+        "libs/shared/content/list-management/api/src/index.ts"
+      ],
       "@hcworkspace/shared/content/list-management/model": ["libs/shared/content/list-management/model/src/index.ts"],
       "@hcworkspace/shared/content/list-management/tokens": ["libs/shared/content/list-management/tokens.ts"],
       "@hcworkspace/shared/content/provider/assembly-library/assemblies/api": [

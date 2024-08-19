@@ -41,7 +41,9 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() isListManagementDisabled: boolean = false;
   @Input() isSelectionChangeDisabled: boolean = false;
   isImportEnabled = input(false);
+
   @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
+  @Output() dropElementToList: EventEmitter<any> = new EventEmitter();
 
   isListManagementDisabledSignal = signal(false); // Can be removed once input signals are available
   isListSelected = signal(false);
@@ -140,7 +142,12 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.setupToolbarItems();
-    this.contentListFacade.loadLists(this.categories);
+    this.contentListFacade.selectedList$.pipe(takeUntilDestroyed()).subscribe((selectedList) => {
+      this.selectedList = selectedList;
+      this.isListSelected.set(!!selectedList);
+      this.isListReadOnly.set(selectedList?.isSeeded);
+      this.selectedRowKeys = [selectedList?.id];
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
