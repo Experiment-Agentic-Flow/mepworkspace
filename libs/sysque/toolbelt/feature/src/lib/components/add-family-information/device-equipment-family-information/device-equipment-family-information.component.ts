@@ -96,9 +96,9 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
     if (this.itemData.returnCode === DeviceEquipmentDetailsReturnCodes.ValidSelection) {
       this.hideAlert();
     } else if (this.itemData.returnCode === DeviceEquipmentDetailsReturnCodes.SelectionMismatchEquipment) {
-      this.showAlert(GlobalConstants.SELECTION_MISMATCH_EQUIPMENT, AlertType.Warning);
+      this.showAlert(GlobalConstants.SelectionMismatchEquipmentBody, AlertType.Warning);
     } else if (this.itemData.returnCode === DeviceEquipmentDetailsReturnCodes.FamilyNotExists) {
-      this.showAlert(GlobalConstants.FAMILY_DOES_NOT_EXIST, AlertType.Warning);
+      this.showAlert(GlobalConstants.FamilyNotExistsBody, AlertType.Warning);
     }
   }
 

@@ -343,9 +343,7 @@ export class GlobalConstants {
   public static ENTER_PART_ID = 'Enter Part ID.';
   public static ENTER_NOMINAL_SIZE = 'Enter Nominal Size.';
   public static SELECT_PDF_PATH = 'Select PDF Path.';
-  public static SELECTION_MISMATCH_EQUIPMENT = 'Please select only one Equipment/Device and try again.';
-  public static FAMILY_DOES_NOT_EXIST = 'To apply Device/Equipment details, the family should be in the physical path.';
-
+ 
   // css classes keys
   public static ODD_BACKGROUND_SELECTED = 'odd-background-selected';
   public static ODD_BACKGROUND_UNSELECTED = 'odd-background-unselected';
@@ -926,8 +924,8 @@ export class GlobalConstants {
   public static ProcessingConduitRunsAngleErrorBody =
     'The total angle of this conduit run has exceeded the maximum angle defined in Conduit Settings. Maximum angle = ';
   public static ProcessingConduitRunsAngleErrorBodyCurrentRun = ', Current run = ';
-  public static ProcessingConduitRunsAngleNotExceededBody =
-    'The total angle of this conduit run has not exceeded the maximum angle defined in Conduit Settings. Maximum angle = ';
+  public static ProcessingConduitRunsAngleNotExceededBody = 'The total angle of this conduit run has not exceeded the maximum angle defined in Conduit Settings. Maximum angle = ';
+  public static ProcessingFabConduitsConnectivityBody = 'Fab conduits are processed for connectivity.';
 
   //#endregion
 
@@ -936,6 +934,8 @@ export class GlobalConstants {
   public static SELECTION_MISMATCH_CABLETRAY = 'SelectionMismatchCableTray';
   public static INVALID_SELECTION = 'InvalidSelection';
   public static SELECTION_MISMATCH_CONDUITS = 'SelectionMismatchConduits';
+  public static FAMILY_NOT_EXISTS = 'FamilyNotExists';
+  public static SELECTION_MISMATCH_EQUIPMENT = 'SelectionMismatchEquipment';
   public static SPECIFICATION_MISSING = 'SpecificationMissing';
   public static CODE_CHECKING_EXCEEDING_MAXIMUM_ANGLE = 'CodeCheckingExceedingMaximumAngle';
   public static WIRE_FILL_SPEC_INFORMATION_NOT_AVAILABLE = 'WireFillSpecInformationNotAvailable';
@@ -952,7 +952,10 @@ export class GlobalConstants {
   public static InvalidSelectionTitle = 'Invalid selection.';
   public static InvalidSelectionBody = 'Please select only one structure at a time.';
 
+  public static SelectionMismatchEquipmentBody = 'Please select only one Equipment/Device and try again.';
+
   public static FamilyNotExistsTitle = 'Family does not exist';
+  public static FamilyNotExistsBody = 'To apply Device/Equipment details, the family should be in the physical path.';
 
   public static ApplyNominalSizeTitle = 'Applying nominal sizes';
   public static UpdatingNominalSizeStatusBody = 'Updating nominal sizes for';
