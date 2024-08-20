@@ -82,7 +82,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
   selectedItems = [];
-  private ids: string[];
 
   constructor(
     private translocoService: TranslocoService,
@@ -167,7 +166,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           return this.convertToPromise(success$, failure$);
         },
         errorHandler: () => {
-          this.ids = undefined;
           this.isPageLoading = false;
         },
       })
@@ -327,9 +325,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   private setCustomProperties(topazData: DiscoveryItem[]): Promise<ExtendedDiscoveryItem[]> {
     const currentIds = topazData.map((item) => item.id);
-    if (!isEqual(this.ids, currentIds)) {
-      this.ids = topazData.map((item) => item.id);
-    }
+
     this.trimbleContentExplorerFacade.getExtendedData(currentIds);
 
     return new Promise((resolve, reject) => {
