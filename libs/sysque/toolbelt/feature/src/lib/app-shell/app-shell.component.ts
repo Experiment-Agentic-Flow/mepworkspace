@@ -860,7 +860,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
     this.processingService.processingFabConduitsConnectivity$ .pipe(takeUntil(this.closed$)).subscribe((value) => {
       this.isProgressBarVisible = value !== 0;
-      if (value !== 0) {
+      if (this.isProgressBarVisible) {
         this.progressBarBody =  value + ' ' + GlobalConstants.ProcessingFabConduitsConnectivityBody;
         this.progressBarTitle = GlobalConstants.ProcessingTitle;
       } else {
