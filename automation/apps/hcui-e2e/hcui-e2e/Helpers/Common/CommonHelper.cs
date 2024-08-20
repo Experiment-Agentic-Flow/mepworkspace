@@ -203,7 +203,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsTillNECANormalTakeOffWithoutDrawings()
     {
       SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1");
+      _estimateWbsHelper.AddWBSTag("Area 1",0);
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -214,7 +214,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsTillNECADifficultTakeOffWithoutDrawings()
     {
       SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1");
+      _estimateWbsHelper.AddWBSTag("Area 1",0);
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -225,7 +225,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsTillNECAVeryDifficultTakeOffWithoutDrawings()
     {
       SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1");
+      _estimateWbsHelper.AddWBSTag("Area 1",0);
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -237,7 +237,7 @@ namespace hcui_e2e.Helpers.Common
     {
       _userSettingsHelper.UpdateMCAAToken();
       SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1");
+      _estimateWbsHelper.AddWBSTag("Area 1",0);
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -248,7 +248,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsTillTakeOffWithDrawings()
     {
       SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1");
+      _estimateWbsHelper.AddWBSTag("Area 1",0);
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -259,7 +259,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsTillTakeOffWithoutDrawings()
     {
       SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1");
+      _estimateWbsHelper.AddWBSTag("Area 1",0);
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -1206,7 +1206,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToCreateCompanyWBSProjectAndEstimate()
     {
       SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1");
+      _estimateWbsHelper.AddWBSTag("Area 1",0);
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
