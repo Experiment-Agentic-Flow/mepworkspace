@@ -1239,6 +1239,59 @@ describe('TrimbleContentExplorerGridComponent', () => {
           );
         }));
       });
+
+      [
+        {
+          customLabor: null
+        } as TrimbleContentProps,
+        {
+          customLabor: undefined
+        } as TrimbleContentProps,
+        {
+          netPrice: null
+        } as TrimbleContentProps,
+        {
+          netPrice: undefined
+        } as TrimbleContentProps,
+        {
+          discountMultiplier: null
+        } as TrimbleContentProps,
+        {
+          discountMultiplier: undefined
+        } as TrimbleContentProps,
+      ].forEach((testCase) => {
+        it(`should not update properties when the update value is null or undefined`, fakeAsync(() => {
+          const updateSpy = jest.spyOn(trimbleContentExplorerFacade, 'updateExtendedDataItem');
+          const gridDataItem = { id: '1', extendedDataId: '12', laborHours: 2, customLabor: 4, discountMultiplier: 1 };
+
+          const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+          const component = fixture.componentInstance;
+          component.config = {
+            gridOptions: createGridOptions({
+              columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+            }),
+          };
+          fixture.detectChanges();
+          component.resultsGrid = {
+            dxGrid: {
+              pager: {
+                visible: false,
+              },
+            },
+          } as any;
+          const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+          const gridDataSource = grid.gridOptions.dataSource as DataSource;
+          gridDataSource
+            .items()
+            .push(gridDataItem);
+
+          gridDataSource.store().update('1', testCase);
+          tick(100);
+
+          expect(updateSpy).not.toHaveBeenCalled();
+          expect(gridDataSource.items()).toEqual([gridDataItem])
+        }));
+      });
     });
   });
   [
