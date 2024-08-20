@@ -97,6 +97,11 @@ export const projectsReducer = createReducer(
         ...(action?.presetLists?.items?.map(item => item.industryType) ?? [])
       ])
     ];
+    let selectedPresetListsIndustry = presetListsIndustries.length > 1 ? 'electrical' : presetListsIndustries[0];
+    // todo: temp solution, plumbing industry name should be corrected in DB
+    if (selectedPresetListsIndustry === 'PlumbingMechanical' || selectedPresetListsIndustry === 'Plumbing') {
+      selectedPresetListsIndustry = 'plumbing';
+    }
     return {
       ...state,
       presetLists: {
@@ -104,7 +109,7 @@ export const projectsReducer = createReducer(
         items: [...state?.presetLists?.items, ...(action?.presetLists?.items ?? [])],
       },
       presetListsIndustries,
-      selectedPresetListsIndustry: presetListsIndustries.length > 1 ? 'electrical' : presetListsIndustries[0]
+      selectedPresetListsIndustry
     };
   }),
   on(projectsActions.loadPurchaseListsSuccess, (state, action) => {
