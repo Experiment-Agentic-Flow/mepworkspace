@@ -744,7 +744,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [When(@"the estimator takesoff the UK assembly")]
     public void WhenTheEstimatorTakesoffTheUKAssembly()
     {
-      _commonHelper.Takeoff(_ukAssembly, quantity, true);
+      _commonHelper.Takeoff(_ukAssembly, quantity, true, _scenarioRegionIndustry);
     }
 
     [Given(@"the estimator takeoff no size trade service item")]
