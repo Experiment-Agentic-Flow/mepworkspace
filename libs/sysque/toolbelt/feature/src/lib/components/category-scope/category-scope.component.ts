@@ -354,6 +354,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
           }
           this.isLoading = false;
         }
+        this.cdr.detectChanges();
       });
     }, 1500);
   }
@@ -366,13 +367,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.alertMessage = '<strong>Downloading</strong>' + '  ' + itemName;
   }
 
-  public updateTootltip(itemName: string, i: number): void {
-    this.categoryFacade
-      .getFittings(this.selectedSystem, this.selectedCategory)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        this.fittings = response;
-      });
+  public async updateTootltip(itemName: string, i: number): Promise<void> {
+    this.fittings = await this.categoryFacade.getFittings(this.selectedSystem, this.selectedCategory);
     for (let index = 0; index < this.fittings.length; index++) {
       if (this.fittings[index].name === itemName) {
         this.fittingList[i] = this.fittings[index];
@@ -380,6 +376,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
           this.fittingList[i],
           this.defaultCategory
         );
+        break;
       }
     }
   }
@@ -395,7 +392,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   //#region Set/Remove default & enable/disable logic
 
-  public setRemoveDefaultLogic($event, item: Item, i: number): void {
+  public async setRemoveDefaultLogic($event, item: Item, i: number): Promise< void> {
     if (!item.name || !this.selectedCategory || !this.selectedSystem) {
       this.caseErrorDefault();
       return;
@@ -406,13 +403,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       itemName: item.name,
     };
     const isDefault = $event.itemData.text.toLowerCase() === GlobalConstants.SetAsDefault;
-    let result: FittingDefaultReturnCodes;
-    this.categoryFacade
-      .setRemoveDefaultFitting(menuItemProperties, isDefault)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        result = response;
-      });
+    let result: FittingDefaultReturnCodes = await this.categoryFacade.setRemoveDefaultFitting(menuItemProperties, isDefault)
     switch (result) {
       case FittingDefaultReturnCodes.SetAsDefault:
       case FittingDefaultReturnCodes.RemoveAsDefault: {
@@ -439,13 +430,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.updateItemsList();
   }
 
-  public updateItemsList(): void {
-    this.categoryFacade
-      .getFittings(this.selectedSystem, this.selectedCategory)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        this.fittingList = response;
-      });
+  public async updateItemsList(): Promise<void> {
+    this.fittingList = await this.categoryFacade.getFittings(this.selectedSystem, this.selectedCategory);
     for (let index = 0; index < this.fittingList.length; index++) {
       this.fittingList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(
         this.fittingList[index],
@@ -482,7 +468,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   //#region Enable/Disable logic
 
-  public enableDisableFittingLogic($event, item: Item, i: number): void {
+  public async enableDisableFittingLogic($event, item: Item, i: number): Promise<void> {
     if (!item.name || !this.selectedCategory || !this.selectedSystem) {
       this.caseErrorEnableDisable();
       return;
@@ -491,14 +477,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       categoryName: this.selectedCategory,
       systemName: this.selectedSystem,
       itemName: item.name,
-    };
-    let result: FittingEnableDisableReturnCodes;
-    this.categoryFacade
-      .enableDisableFitting(menuItemProperties)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        result = response;
-      });
+    };    
+    let result: FittingEnableDisableReturnCodes = await this.categoryFacade.enableDisableFitting(menuItemProperties);
     switch (result) {
       case FittingEnableDisableReturnCodes.Enable:
       case FittingEnableDisableReturnCodes.Disable: {

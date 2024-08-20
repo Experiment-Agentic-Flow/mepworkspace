@@ -52,3 +52,15 @@ Examples:
   | USElec         |
 
 
+  Scenario: Takeoff an Estimate Assembly in Fullscreen
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, estimate and clicks the takeoff without drawings button
+  And the estimator choose to take off a count based assembly
+	And the estimator edits the How Many of first item in the edit takeoff assembly slider
+  When the estimator take off the edited count only assembly from estimate assembly tab
+	Then the estimate assembly is displayed in audit trail grid
+
+    
+Examples:
+  | regionIndustry |
+  | USElec         |

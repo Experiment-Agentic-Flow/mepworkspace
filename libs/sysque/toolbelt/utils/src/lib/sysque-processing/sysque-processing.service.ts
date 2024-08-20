@@ -3,6 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
@@ -21,6 +22,7 @@ export class ProcessingService {
   private processingExtendTrimErrorSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private processingConduitRunsBendAngleErrorSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private processingConduitRunsAngleErrorSubject: BehaviorSubject<number[]> = new BehaviorSubject<number[]>([0, 0]);
+  private systemsInfoSubject: BehaviorSubject<SystemInfo[]> = new BehaviorSubject<SystemInfo[]>([]);
 
   public initializeProcessing$: Observable<boolean> = this.initializeProcessingSubject.asObservable();
   public processingWorksharingNoAccess$: Observable<boolean> = this.processingWorksharingNoAccessSubject.asObservable();
@@ -33,6 +35,15 @@ export class ProcessingService {
   public processingExtendTrimError$: Observable<boolean> = this.processingExtendTrimErrorSubject.asObservable();
   public processingConduitRunsBendAngleError$: Observable<boolean> = this.processingConduitRunsBendAngleErrorSubject.asObservable();
   public processingConduitRunsAngleError$: Observable<number[]> = this.processingConduitRunsAngleErrorSubject.asObservable();
+  public systemsInfo$: Observable<SystemInfo[]> = this.systemsInfoSubject.asObservable();
+
+  public setSystemsInfo(value: SystemInfo[]): void {
+    this.systemsInfoSubject.next(value);    
+  }
+
+  public getSystemsInfo(): SystemInfo[] {
+    return this.systemsInfoSubject.getValue();
+  }
 
   public setInitializeProcessing(value: boolean): void {
     this.initializeProcessingSubject.next(value);    

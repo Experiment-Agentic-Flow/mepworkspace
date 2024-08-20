@@ -7,11 +7,28 @@ import { FieldFabFamilyInformation } from './field-fab-family-information.compon
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
 import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
-import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
+import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm'
+import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { Subscription, of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
+import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueDropdownServiceTypeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-service-type';
+import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
+import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
+import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
+import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { SysquePdfLocationModule } from '../../../../../../../shared/ui/src/lib/components/sysque-pdf-location';
+import { LineGraphicsModule } from '../line-graphics';
+import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { CreateServiceTypeModule } from '../create-service-type';
+import { DeleteServiceTypeModule } from '../delete-service-type';
+import { CommonModule } from '@angular/common';
+import { DxButtonModule, DxTabPanelModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('FieldFabFamilyInformation', () => {
@@ -77,7 +94,7 @@ describe('FieldFabFamilyInformation', () => {
     linePattern: '',
     length: '',
     serviceTypes: [],
-    supportDiscipline: ''
+    supportDiscipline: '',
   } as IFamilyInformationItem;
 
   const response = {
@@ -94,10 +111,10 @@ describe('FieldFabFamilyInformation', () => {
       ServiceTypeColor: '',
       LineWeight: '',
       LinePattern: '',
-      Length: ''
+      Length: '',
     },
     ReturnCode: 0,
-    DialogType: 0
+    DialogType: 0,
   };
 
   beforeEach(() => {
@@ -134,10 +151,29 @@ describe('FieldFabFamilyInformation', () => {
 
     TestBed.configureTestingModule({
       declarations: [FieldFabFamilyInformation],
-      providers: [
-        { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+      imports: [
+        CommonModule,
+        MockModule(SysquePropertiesListModule),
+        MockModule(SysqueNumberBoxOptionsLineModule),
+        MockModule(SysqueDropdownServiceTypeModule),
+        MockModule(SysqueDropdownConnectorsModule),
+        MockModule(SysqueToggleButtonModule),
+        MockModule(SysqueTextBoxDescriptionModule),
+        MockModule(SysqueDatagridSizeRangeModule),
+        MockModule(SysquePdfLocationModule),
+        MockModule(DxButtonModule),
+        MockModule(DxTabPanelModule),
+        MockModule(SysqueAlertModule),
+        MockModule(LineGraphicsModule),
+        MockModule(CreateServiceTypeModule),
+        MockModule(DeleteServiceTypeModule),
+        MockModule(SysqueContextMenuModule),
       ],
+      providers: [
+          { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+           { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     addFamilyInformationFacade = TestBed.inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN);
@@ -216,10 +252,10 @@ describe('FieldFabFamilyInformation', () => {
         ServiceTypeColor: '',
         LineWeight: '',
         LinePattern: '',
-        Length: ''
+        Length: '',
       },
       ReturnCode: 1,
-      DialogType: 0
+      DialogType: 0,
     });
 
     // Act
@@ -277,7 +313,6 @@ describe('FieldFabFamilyInformation', () => {
     expect(component.item.manufacturer).toEqual('value3');
   });
 
-
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
     // Act
     component.onPropertiesValueChanged({ value: 'value4', label: GlobalConstants.ID_LABEL });
@@ -296,7 +331,7 @@ describe('FieldFabFamilyInformation', () => {
 
   it('should call onConnectorValueChanged when onConnectorCountValueChanged is called', () => {
     // Arrange
-    component.item.connectors = 'test x test'
+    component.item.connectors = 'test x test';
 
     // Act
     component.onConnectorValueChanged({ value: 'value', label: 'C2' });
@@ -329,16 +364,28 @@ describe('FieldFabFamilyInformation', () => {
 
   it('should call onFieldFabConduitClicked when onFieldFabConduitClicked is called', () => {
     // Act
-    component.onFieldFabConduitClicked({ title: 'test', enabled: true, labelForDisabled: 'Off', labelForEnabled: 'On', hasOptionButton: false } as SysqueSwitchButtonVM);
-    
+    component.onFieldFabConduitClicked({
+      title: 'test',
+      enabled: true,
+      labelForDisabled: 'Off',
+      labelForEnabled: 'On',
+      hasOptionButton: false,
+    } as SysqueSwitchButtonVM);
+
     // Assert
-    expect(component.item.isUpgradeFieldFabBend).toEqual("true");
+    expect(component.item.isUpgradeFieldFabBend).toEqual('true');
   });
 
   it('should cal onWallTypeClicked when onWallTypeClicked is called', () => {
     // Act
-    component.onPanelCircuitClicked({ title: 'test', enabled: true, labelForDisabled: 'Off', labelForEnabled: 'On', hasOptionButton: false } as SysqueSwitchButtonVM);
-    
+    component.onPanelCircuitClicked({
+      title: 'test',
+      enabled: true,
+      labelForDisabled: 'Off',
+      labelForEnabled: 'On',
+      hasOptionButton: false,
+    } as SysqueSwitchButtonVM);
+
     // Assert
     expect(component.item.panelCircuitChecked).toEqual(true);
   });
@@ -388,14 +435,22 @@ describe('FieldFabFamilyInformation', () => {
 
   it('should update sizeRange on onSizeRangeSelectedItems', () => {
     // Arrange
-    const sizeRangeItems = [{ id: 1, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }, { id: 2, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }];
+    const sizeRangeItems = [
+      { id: 1, isChecked: 0, Diameter: 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 },
+      { id: 2, isChecked: 0, Diameter: 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 },
+    ];
     component.dataGrid.sizeRangeItems = sizeRangeItems;
-    
-    jest.spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeItemsVMToFieldFab').mockReturnValue({ sizeRange: '1,1', bendRadius: '2,2', leadLength: '3,3', takeUp: '4,4' });
-    
+
+    jest
+      .spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeItemsVMToFieldFab')
+      .mockReturnValue({ sizeRange: '1,1', bendRadius: '2,2', leadLength: '3,3', takeUp: '4,4' });
+
     // Act
     component.onSizeRangeSelectedItems([{ id: 1 }]);
-    expect(component.dataGrid.sizeRangeItems).toEqual([{ id: 1, isChecked: 1, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }, { id: 2, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }]);
+    expect(component.dataGrid.sizeRangeItems).toEqual([
+      { id: 1, isChecked: 1, Diameter: 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 },
+      { id: 2, isChecked: 0, Diameter: 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 },
+    ]);
   });
 
   it('should call handleDataGridCellChanges when onCellValueChanged is called', () => {
@@ -577,7 +632,7 @@ describe('FieldFabFamilyInformation', () => {
     // Arrange
     component.deleteServiceTypeDialogConfig = {
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
     jest.spyOn(component, 'openDeleteServiceTypeDialog');
 
@@ -588,17 +643,20 @@ describe('FieldFabFamilyInformation', () => {
     expect(component.openDeleteServiceTypeDialog).toHaveBeenCalled();
   });
 
-   //#region Create Service Type
+  //#region Create Service Type
 
-   it('should open create service type dialog', () => {
+  it('should open create service type dialog', () => {
     // Arrange
     component.createServiceTypeDialogConfig = {
       serviceTypeName: 'ServiceType',
       serviceTypes: ['ServiceType1', 'ServiceType2'],
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
-    item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
+    item.serviceTypes = [
+      { Id: '1', ServiceName: 'ServiceType1' },
+      { Id: '2', ServiceName: 'ServiceType2' },
+    ];
 
     // Act
     component.openCreateServiceTypeDialog();
@@ -623,9 +681,12 @@ describe('FieldFabFamilyInformation', () => {
       serviceTypeName: 'ServiceType1',
       serviceTypes: ['ServiceType1', 'ServiceType2'],
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
-    component.item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
+    component.item.serviceTypes = [
+      { Id: '1', ServiceName: 'ServiceType1' },
+      { Id: '2', ServiceName: 'ServiceType2' },
+    ];
 
     jest.spyOn(addFamilyInformationFacade, 'applyCreateServiceTypeChanges').mockReturnValue(createdServiceType);
 
@@ -633,7 +694,10 @@ describe('FieldFabFamilyInformation', () => {
     component.applyCreateServiceTypeChanges();
 
     // Assert
-    expect(component.item.serviceTypes).toEqual([{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }]);
+    expect(component.item.serviceTypes).toEqual([
+      { Id: '1', ServiceName: 'ServiceType1' },
+      { Id: '2', ServiceName: 'ServiceType2' },
+    ]);
     expect(component.isCreateServiceTypeDialogOpen).toBeFalsy();
   });
 
@@ -644,7 +708,7 @@ describe('FieldFabFamilyInformation', () => {
     // Arrange
     component.deleteServiceTypeDialogConfig = {
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
 
     // Act
@@ -666,9 +730,12 @@ describe('FieldFabFamilyInformation', () => {
     };
     component.deleteServiceTypeDialogConfig = {
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
-    component.item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
+    component.item.serviceTypes = [
+      { Id: '1', ServiceName: 'ServiceType1' },
+      { Id: '2', ServiceName: 'ServiceType2' },
+    ];
 
     jest.spyOn(addFamilyInformationFacade, 'applyDeleteServiceTypeChanges').mockReturnValue(true);
 
@@ -676,7 +743,10 @@ describe('FieldFabFamilyInformation', () => {
     component.applyDeleteServiceTypeChanges();
 
     // Assert
-    expect(component.item.serviceTypes).toEqual([{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }]);
+    expect(component.item.serviceTypes).toEqual([
+      { Id: '1', ServiceName: 'ServiceType1' },
+      { Id: '2', ServiceName: 'ServiceType2' },
+    ]);
     expect(component.isDeleteServiceTypeDialogOpen).toBeFalsy();
   });
 
@@ -781,7 +851,7 @@ describe('FieldFabFamilyInformation', () => {
       currentPattern: 'pattern1',
       lineWeight: 2,
       apply: expect.any(Function),
-      close: expect.any(Function)
+      close: expect.any(Function),
     });
   });
 
@@ -798,7 +868,7 @@ describe('FieldFabFamilyInformation', () => {
       currentPattern: 'pattern1',
       lineWeight: 2,
       apply: jest.fn(),
-      close: jest.fn()
+      close: jest.fn(),
     };
     component.item.linePattern = 'pattern2';
     component.item.lineWeight = '3';
