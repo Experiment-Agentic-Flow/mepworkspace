@@ -1,10 +1,9 @@
-using hcui_e2e.Helpers.Common;
 using hcui_e2e.Pages.WBS;
-using MEP.automation.core.Configuration;
 using MEP.automation.core;
+using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using MEP.automation.project.Pages;
+using Xunit;
 
 namespace hcui_e2e.Helpers.Takeoff.WBS
 {
@@ -22,9 +21,17 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
       _waitHelper= waitHelper;
       _webDriverManager= webDriverManager;
     }
-    public void AddWBSTag(string tagName)
+    public void AddWBSTag(string tagName,int categoryIndex)
     {
-      _wbsPage.ClickAreaCategory();
+      if(categoryIndex==0){
+        _wbsPage.ClickAreaCategory();
+      }
+      else if (categoryIndex == 1){
+        _wbsPage.ClickPhaseCategory();
+      }
+      else if (categoryIndex == 2){
+        _wbsPage.ClickSystemCategory();
+      }
       if (!_wbsPage.IsWbsTagDisplayed(tagName))
       {
         _wbsPage.ClickCreateTagButton();
@@ -56,6 +63,31 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
         _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
         _wbsPage.IsDeleteWbsIconDisabled();
       }
+    }
+    public void NavigateToCategory(int categoryIndex)
+    {
+      if (categoryIndex == 0)
+      {
+        _wbsPage.ClickAreaCategory();
+      }
+      else if (categoryIndex == 1)
+      {
+        _wbsPage.ClickPhaseCategory();
+      }
+      else if (categoryIndex == 2)
+      {
+        _wbsPage.ClickSystemCategory();
+      }
+    }
+    public void AssertTagDisplayedInCategory(string tagName)
+    {
+      bool value = _wbsPage.IsTagDisplayedInGrid(tagName);
+      Assert.True(value);
+    }
+    public void AssertTagNotDisplayedInCategory(string tagName)
+    {
+      bool value = _wbsPage.IsTagDisplayedInGrid(tagName);
+      Assert.False(value);
     }
   }
 }

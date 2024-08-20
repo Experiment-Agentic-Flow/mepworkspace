@@ -14,7 +14,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
-using Xunit;
 
 namespace hcui_e2e.Steps.WBSSteps
 {
@@ -53,29 +52,30 @@ namespace hcui_e2e.Steps.WBSSteps
       takeoffItemWithWbsTag = _commonHelper.GenerateRandomValue();
       companyWbsAreaTag1 = _commonHelper.GenerateRandomValue();
     }
+
     [Given(@"the estimator navigates to My Content - Work Breakdown")]
     public void GivenTheEstimatorNavigatesToMyContent_WorkBreakdown()
     {
       _commonHelper.SelectMenuFromMyContent("Work Breakdown");
     }
 
-    [When(@"the estimator adds new tag")]
-    public void WhenTheEstimatorAddsNewTag()
+    [When(@"the estimator adds new tag in area category")]
+    public void WhenTheEstimatorAddsNewTagInAreaCategory()
     {
-      _estimateWbsHelper.AddWBSTag(_countBasedCustomItem.Area);
+      _estimateWbsHelper.AddWBSTag(_countBasedCustomItem.Area, 0);
     }
 
-    [Then(@"tag should be added in the grid")]
-    public void ThenTagShouldBeAddedInTheGrid()
+    [Then(@"tag should be added in the area category grid")]
+    public void ThenTagShouldBeAddedInTheAreaCategoryGrid()
     {
-      bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.Area);
-      Assert.True(value);
+      _estimateWbsHelper.AssertTagDisplayedInCategory(_countBasedCustomItem.Area);
       _estimateWbsHelper.DeleteWBSTag(_countBasedCustomItem.Area);
     }
-    [Given(@"the estimator adds new tag")]
-    public void GivenTheEstimatorAddsNewTag()
+
+    [Given(@"the estimator adds new tag in area category")]
+    public void GivenTheEstimatorAddsNewTagInAreaCategory()
     {
-      WhenTheEstimatorAddsNewTag();
+      WhenTheEstimatorAddsNewTagInAreaCategory();
     }
 
     [When(@"the estimator deletes the tag")]
@@ -87,13 +87,13 @@ namespace hcui_e2e.Steps.WBSSteps
     [Then(@"tag should be deleted from the grid")]
     public void ThenTagShouldBeDeletedFromTheGrid()
     {
-      bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.Area);
-      Assert.False(value);
+      _estimateWbsHelper.AssertTagNotDisplayedInCategory(_countBasedCustomItem.Area);
     }
+
     [When(@"the estimator takeoff a estimate item with wbs")]
     public void WhenTheEstimatorTakeoffAEstimateItemWithWbs()
     {
-      _estimateWbsHelper.AddWBSTag(takeoffItemWithWbsTag);
+      _estimateWbsHelper.AddWBSTag(takeoffItemWithWbsTag,0);
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, true, takeoffItemWithWbsTag);
@@ -111,6 +111,7 @@ namespace hcui_e2e.Steps.WBSSteps
       _wbsPage.ClickAreaCategory();
       _estimateWbsHelper.DeleteWBSTag(takeoffItemWithWbsTag);
     }
+
     [Given(@"the estimator has created a company wbs,project and estimate")]
     public void GivenTheEstimatorHasCreatedACompanyWbsProjectAndEstimate()
     {
@@ -121,23 +122,59 @@ namespace hcui_e2e.Steps.WBSSteps
     public void GivenTheEstimatorNavigatesToCompanyWbsAndAddsNewTagInAreaCategory()
     {
       _commonHelper.SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag(companyWbsAreaTag1);
+      _estimateWbsHelper.AddWBSTag(companyWbsAreaTag1,0);
     }
 
     [Then(@"company wbs is copied to estimate wbs")]
     public void ThenCompanyWbsIsCopiedToEstimateWbs()
     {
-      bool value = _wbsPage.IsTagDisplayedInGrid(companyWbsAreaTag1);
-      Assert.True(value);
+      _estimateWbsHelper.AssertTagDisplayedInCategory(companyWbsAreaTag1);
       _projectHelper.DeleteAllProjects();
       _commonHelper.SelectMenuFromMyContent("Work Breakdown");
       _wbsPage.ClickAreaCategory();
       _estimateWbsHelper.DeleteWBSTag(companyWbsAreaTag1);
     }
+
     [When(@"the estimator navigates to company wbs")]
     public void WhenTheEstimatorNavigatesToCompanyWbs()
     {
       GivenTheEstimatorNavigatesToMyContent_WorkBreakdown();
+    }
+
+    [When(@"the estimator navigates to company wbs and adds new tag in area category")]
+    public void WhenTheEstimatorNavigatesToCompanyWbsAndAddsNewTagInAreaCategory()
+    {
+      GivenTheEstimatorNavigatesToCompanyWbsAndAddsNewTagInAreaCategory();
+    }
+
+    [Then(@"tag created in company wbs area category is not available in phase and system category")]
+    public void ThenTagCreatedInCompanyWbsAreaCategoryIsNotAvailableInPhaseAndSystemCategory()
+    {
+      _commonHelper.SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.NavigateToCategory(1);
+      _estimateWbsHelper.AssertTagNotDisplayedInCategory(companyWbsAreaTag1);
+      _commonHelper.SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.NavigateToCategory(2);
+      _estimateWbsHelper.AssertTagNotDisplayedInCategory(companyWbsAreaTag1);
+      _commonHelper.SelectMenuFromMyContent("Work Breakdown");
+      _wbsPage.ClickAreaCategory();
+      _estimateWbsHelper.DeleteWBSTag(companyWbsAreaTag1);
+    }
+
+    [Then(@"the estimator adds same company wbs tag in phase and system category")]
+    public void ThenTheEstimatorAddsSameCompanyWbsTagInPhaseAndSystemCategory()
+    {
+      _commonHelper.SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag(companyWbsAreaTag1, 1);
+      _estimateWbsHelper.AssertTagDisplayedInCategory(companyWbsAreaTag1);
+      _estimateWbsHelper.DeleteWBSTag(companyWbsAreaTag1);
+      _commonHelper.SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag(companyWbsAreaTag1, 2);
+      _estimateWbsHelper.AssertTagDisplayedInCategory(companyWbsAreaTag1);
+      _estimateWbsHelper.DeleteWBSTag(companyWbsAreaTag1);
+      _commonHelper.SelectMenuFromMyContent("Work Breakdown");
+      _wbsPage.ClickAreaCategory();
+      _estimateWbsHelper.DeleteWBSTag(companyWbsAreaTag1);
     }
   }
 }
