@@ -5,6 +5,10 @@
     "linkButton": "Associer",
     "cancelButton": "Annuler"
   },
+  "drawingNewVersion": {
+    "toastContent": "Ce dessin a été récemment versionné. Vous souhaitez le comparer à la version précédente et ajuster votre décollage ?",
+    "compareButton": "Comparer"
+  },
   "drawings": {
     "manualRenameDrawing": "Renommer manuellement",
     "autoRenameDrawing": "Renommer automatiquement",
@@ -23,7 +27,7 @@
     "firstStepInstructions": {
       "content": "Placez le premier nœud sur le dessin.",
       "cancelButton": "Annuler"
-    }    
+    }
   },
   "projectsWithoutConnect": {
     "title": "Ajouter une image",

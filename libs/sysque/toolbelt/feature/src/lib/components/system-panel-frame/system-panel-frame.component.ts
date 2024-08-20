@@ -248,7 +248,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.ClearValueOnProjectChange();
     this.dockedState.projectName = event;
-    this.wireSpecList = (await this.facade.getWireFillList(event, this.dockedState.selectedCategory)) as string[];
+    this.wireSpecList = await this.facade.getWireFillList(event, this.dockedState.selectedCategory);
   }
 
   private ClearValueOnProjectChange(): void {
@@ -408,7 +408,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public async initializeSystemType(): Promise<void> {
-    this.isPanelSystem = (await this.facade.getPanelType(this.dockedState.selectedSystem)) as boolean;
+    this.isPanelSystem = await this.facade.getPanelType(this.dockedState.selectedSystem);
     if (this.isPanelSystem) {
       this.facade.notifyGetDockablePanelListAction();
       this.panelList$ = this.facade.selectDockablePanelList();
@@ -490,7 +490,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.checkedCircuit = [];
     this.circuitList$ = of([]);
     this.disableApplyBtn = true;
-    this.circuitList = (await this.facade.getCircuitList(event.PanelName, event.ProjectName)) as string[];
+    this.circuitList = await this.facade.getCircuitList(event.PanelName, event.ProjectName);
 
     this.circuitList.forEach((element) => {
       this.checkBoxConfigs.push(CheckBoxConfig.create(element, false));
