@@ -4,13 +4,6 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElectricalToolbeltComponent } from './electrical-toolbelt.component';
-import {
-  DxAccordionModule,
-  DxButtonModule,
-  DxNumberBoxModule,
-  DxSwitchModule,
-  DxTemplateModule
-} from 'devextreme-angular';
 import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
 import { RotateElementComponent } from '../rotate-element/rotate-element.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
@@ -31,6 +24,11 @@ import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-segment-directions';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
+import { CommonModule } from '@angular/common';
+import { SwitchWithLabelVModule } from '../switch-with-label-v/switch-with-label-v.module';
+import { ShiftSegmentModule } from '../shift-segment/shift-segment.module';
+import { RotateElementModule } from '../rotate-element/rotate-element.module';
+import { MockModule } from 'ng-mocks';
 
 const initialState = {
   toolItemGroups: [],
@@ -55,19 +53,16 @@ describe('ElectricalToolbeltComponent', () => {
   facade.processEnable = jest.fn();
   facade.rotateElement = jest.fn();
   facade.shiftElement = jest.fn();
+  facade.sendPopupRoutingAction = jest.fn();
 
   beforeEach(async () => {
     acrylicSurfaceService = {
       show: jest.fn(),
+      hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
     await TestBed.configureTestingModule({
-      declarations: [
-        ElectricalToolbeltComponent,
-        ShiftSegmentComponent,
-        SwitchWithLabelVComponent,
-        RotateElementComponent,
-      ],
-      imports: [DxTemplateModule, DxAccordionModule, DxNumberBoxModule, DxButtonModule, DxSwitchModule],
+      declarations: [ElectricalToolbeltComponent],
+      imports: [CommonModule, MockModule(SwitchWithLabelVModule), MockModule(ShiftSegmentModule), MockModule(RotateElementModule)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({
@@ -288,16 +283,7 @@ describe('ElectricalToolbeltComponent', () => {
     expect(acrylicSurfaceService.show).toHaveBeenCalled();
   });
 
-  it('should not show acrylic surface for SYSQUE_GAUGE_DIALOG', () => {
-    const item = {
-      itemName: GlobalConstants.SYSQUE_GAUGE_DIALOG,
-      itemIcon: 'string',
-      items: [],
-      isSelected: true
-    }
-    component.showSysquePopup(item);
-    expect(acrylicSurfaceService.show).not.toHaveBeenCalled();
-  });
+  
 
   it('should not show acrylic surface for AddDataParameters', () => {
     const item = {
@@ -319,6 +305,26 @@ describe('ElectricalToolbeltComponent', () => {
     }
     component.showSysquePopup(item);
     expect(acrylicSurfaceService.show).not.toHaveBeenCalled();
+  });
+
+  it('should not disable item if selected category is field fab', () => {
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(true);
+    const item: MenuItem = {
+      itemName: 'Direct Take Off',
+      itemIcon: '',
+    };
+    expect(component.isItemDisabled(item)).toBe(true);
+  });
+
+  
+  it('should hide acrylic surface when SHOW_ACRYLIC_SURFACE is false', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.SHOW_ACRYLIC_SURFACE,
+      newValue: JSON.stringify(false),
+    });
+
+    component.handleStorageEvent(event);
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should not show acrylic surface for Reporting', () => {

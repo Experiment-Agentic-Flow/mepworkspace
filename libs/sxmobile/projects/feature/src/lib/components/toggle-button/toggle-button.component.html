@@ -1,0 +1,14 @@
+<dx-button
+  *ngFor="let config of toggleConfigs; let i = index"
+  [id]="config.btnId"
+  [stylingMode]="config.stylingMode"
+  [class]="config.class"
+  [type]="config.type"
+  [height]="config.height"
+  [width]="config.width"
+  [ngClass]="{'toggle-btn-active': config.active, 'intermediate-btn': toggleConfigs.length > 2 && i !== 0 && i !== toggleConfigs.length - 1}"
+  (click)="handleToggleClick(config.active, i)"
+>
+  <img [src]="config.imgWhite" *ngIf="config.active" />
+  <img [src]="config.imgBlack" *ngIf="!config.active" />
+</dx-button>

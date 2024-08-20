@@ -341,45 +341,6 @@ describe('TakeoffItemGridConfig', () => {
     });
   });
 
-  describe('takeoffQuantityCellLookupData() ', () => {
-    it('should set the cell as read only or not based on the item type ', () => {
-      let gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
-      let cellData = {
-        column: {
-          dataField: 'count',
-          name: 'count',
-        },
-        row: {
-          data: { itemType: 'window' },
-        },
-        data: {
-          count: { value: 12, annotationId: '12-34' },
-        },
-      };
-
-      const columnDefinitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      columnDefinitions.getDefaultColumnDefinitions('count', 'Count', '');
-
-      let result = gridConfigFactory.takeoffQuantityCellLookupData(cellData);
-      expect(result).toEqual({ isReadOnly: true, showAnnotationIcon: true });
-
-      cellData = {
-        column: {
-          dataField: 'itemType',
-          name: 'itemType',
-        },
-        row: {
-          data: { itemType: 'window' },
-        },
-        data: {
-          count: { value: 12, annotationId: '12-34' },
-        },
-      };
-      result = gridConfigFactory.takeoffQuantityCellLookupData(cellData);
-      expect(result).toEqual({ isReadOnly: false, showAnnotationIcon: false });
-    });
-  });
-
   describe('getPropertiesColumnConfiguration ', () => {
     it('should get property colun configuration from cofiguration file ', () => {
       let gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);

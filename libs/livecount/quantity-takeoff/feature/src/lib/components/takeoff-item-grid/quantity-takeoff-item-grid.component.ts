@@ -311,14 +311,13 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.remoteOperations = true;
     this.gridOptions.dataSource = this.takeoffItems;
-    this.gridOptions.trimValues = true;
+    this.gridOptions.editing.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.stateStoring.customLoad = this.stateService.loadSelectedViewGridConfig;
     this.gridOptions.stateStoring.customSave = (e) => this.currentGridState(e);
 
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.gridConfig.loadItemTypeCellLookupData,
-      takeoffQuantityCellLookupData: this.gridConfig.takeoffQuantityCellLookupData,
       customCellDisplayValue: this.gridConfig.getCustomCellDisplayValue,
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
@@ -372,7 +371,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       setTimeout(() => {
         this.updatedCurrentGridStateInfo();
       }, 2000);
-    } 
+    }
   }
 
   onElementUpdated(e: string){
