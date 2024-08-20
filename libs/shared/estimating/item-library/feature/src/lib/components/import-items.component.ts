@@ -20,6 +20,7 @@ export class ImportItemsComponent {
   invalidFileFormat = false;
   isFileProcessing: Signal<boolean>;
   importStatusMessageKey: Signal<string>;
+  errorMessageKey: Signal<string>;
   isImportEnabled: Signal<boolean>;
 
   constructor(private importItemFacade: ImportItemsFacade) {
@@ -33,6 +34,17 @@ export class ImportItemsComponent {
 
     this.importStatusMessageKey = computed(() =>
       this.isFileProcessing() ? 'uploadingFile.messageProcessing' : 'uploadingFile.messageUploading'
+    );
+
+    this.errorMessageKey = toSignal(
+      this.importItemFacade.importStatus$.pipe(
+        map((status) => {
+          if (status === ImportItemsStatus.multiUserImportFailed) {
+            return 'multiUserError';
+          }
+          return this.isFileProcessing() ? 'errorProcessing' : 'errorUploading';
+        })
+      )
     );
 
     this.isImportEnabled = toSignal(
