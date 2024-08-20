@@ -31,7 +31,7 @@ describe('Service: RegionsIndustriesHelper', () => {
   });
 
   describe('calculateCustomProperties', () => {
-    it('should return Extended discovery item with default values if no extended data exist', () => {
+    it('should return ExtendedDiscoveryItem with default values if no extended data exist', () => {
       const extendedDiscoveryItem: ExtendedDiscoveryItem = {
         id: '548730',
         itemDescription: 'testItem',
@@ -52,15 +52,22 @@ describe('Service: RegionsIndustriesHelper', () => {
       expect(result).toEqual(extendedDiscoveryItem);
     });
 
-    it('should return Extended discovery item with default values if no extended data exists', () => {
+    it('should return ExtendedDiscoveryItem with null values if no topaz values exist and no extended data exists', () => {
+      const discoveryItem: DiscoveryItem = {
+        id: '548730',
+        itemDescription: 'testItem',
+        laborHours: null,
+        unitPrice: null,
+      } as DiscoveryItem;
+
       const extendedDiscoveryItem: ExtendedDiscoveryItem = {
         id: '548730',
         itemDescription: 'testItem',
-        laborHours: 30,
-        unitPrice: 50,
+        laborHours: null,
+        unitPrice: null,
         discountMultiplier: 1,
-        netPrice: 50,
-        customLabor: 30,
+        netPrice: null,
+        customLabor: null,
         extendedDataId: undefined,
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: false,

@@ -83,8 +83,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     private destroyRef: DestroyRef,
     private regionService: RegionService,
     private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService
-
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
@@ -126,7 +125,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           const updatePropertyValue = Object.values(values)[0];
           if (updatePropertyValue == null) {
             return;
-          };
+          }
 
           const foundItem = this.gridDataSource.items().find((item) => item.id === key);
 
@@ -142,7 +141,11 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           } else if (hasSameValuesAsTopaz) {
             this.trimbleContentExplorerFacade.deleteExtendedDataItem(foundItem.extendedDataId);
           } else {
-            this.trimbleContentExplorerFacade.updateExtendedDataItem(foundItem.extendedDataId, resultExtendedData.updatedValues, resultExtendedData.deletedValues);
+            this.trimbleContentExplorerFacade.updateExtendedDataItem(
+              foundItem.extendedDataId,
+              resultExtendedData.updatedValues,
+              resultExtendedData.deletedValues
+            );
           }
 
           const success$ = this.trimbleContentExplorerFacade.createExtendedDataItemSuccess$.pipe(
@@ -273,27 +276,33 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   private loadResults(pageToLoad: number): Promise<{ data: ExtendedDiscoveryItem[]; totalCount: number }> {
     return new Promise((resolve, reject) => {
-      this.results$.pipe(first()).subscribe((result) => {
-        // always propagate data when dealing with full dataset i.e client side paging
-        this.paginationMode === 'client' ||
-          // wait for latest page data to have been published before propagating, unless this is the first page, in which case propagate immediately
-          result.pageNumber === pageToLoad ||
-          pageToLoad === 1;
+      this.results$
+        .pipe(
+          filter(
+            (result) =>
+              // always propagate data when dealing with full dataset i.e client side paging
+              this.paginationMode === 'client' ||
+              // wait for latest page data to have been published before propagating, unless this is the first page, in which case propagate immediately
+              result.pageNumber === pageToLoad ||
+              pageToLoad === 1
+          ),
+          first()
+        )
+        .subscribe((result) => {
+          if (!result.data?.length) {
+            return resolve({
+              data: [],
+              totalCount: 0,
+            });
+          }
 
-        if (!result.data?.length) {
-          return resolve({
-            data: [],
-            totalCount: 0,
-          });
-        }
-
-        this.setCustomProperties(result.data).then((data) => {
-          return resolve({
-            data,
-            totalCount: result.totalCount,
+          this.setCustomProperties(result.data).then((data) => {
+            return resolve({
+              data,
+              totalCount: result.totalCount,
+            });
           });
         });
-      });
     });
   }
 
@@ -315,7 +324,10 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
           const data: ExtendedDiscoveryItem[] = topazData.map((item) => {
             const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
-            return this.trimbleContentExplorerHelperService.calculateCustomProperties(item, foundExtendedAttributesItem);
+            return this.trimbleContentExplorerHelperService.calculateCustomProperties(
+              item,
+              foundExtendedAttributesItem
+            );
           });
           return resolve(data);
         });
@@ -356,7 +368,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     let deletedValues: Partial<TrimbleContentProps>;
 
     if (hasNetPrice) {
-      deletedValues = { discountMultiplier: item.discountMultiplier, };
+      deletedValues = { discountMultiplier: item.discountMultiplier };
 
       const netPriceIsEqual = this.areNumbersEqual(item.netPrice, item.unitPrice);
       if (netPriceIsEqual) {
@@ -366,7 +378,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
 
     if (hasDiscountMultiplier) {
-      deletedValues = { netPrice: item.netPrice, };
+      deletedValues = { netPrice: item.netPrice };
 
       const discountIsEqual = item.discountMultiplier === 1;
       if (discountIsEqual) {
@@ -385,7 +397,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
     return {
       deletedValues: deletedValues,
-      updatedValues: values
+      updatedValues: values,
     };
   }
 
@@ -394,7 +406,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       const observer = {
         next: (item: T) => resolve(item),
         error: (e) => reject(e),
-        complete: () => { },
+        complete: () => {},
       };
       const failureWithError$ = failure$.pipe(
         map(() => {
