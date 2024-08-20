@@ -64,6 +64,10 @@
       "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
       "netPriceGreater": "Net price must be between 0.00 and 99999.00",
       "laborGreater": "Labour must be a value of 0.000 or greater"
+    },
+    "errors": {
+      "unableLoadData": "<b>Unable to Load Data</b>",
+      "connectToServer": "We can't seem to connect to the server. Please try again."
     }
   }
 }
