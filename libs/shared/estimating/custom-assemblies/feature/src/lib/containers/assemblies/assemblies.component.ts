@@ -8,7 +8,6 @@ import { ContentList, ListCategories, ReplaceAssemblyRequest, SplitterConfig } f
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
-import { AssemblyListItemResolver } from './assemblies-list-item.resolver';
 import { ListApi } from '@hcworkspace/shared/content/list-management/api';
 import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
@@ -27,11 +26,6 @@ import { Subject } from 'rxjs';
   ],
   
   providers: [
-    {
-      provide: CONTENT_LIST_ITEM_RESOLVER,
-      useClass: AssemblyListItemResolver,
-      multi: true,
-    },
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,

@@ -61,7 +61,6 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssemblyItemsUpdateMonitor,
-  AssemblyListItemResolver,
   StateService as SharedAssembliesStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
@@ -179,10 +178,6 @@ bootstrapApplication(AppComponent, {
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: ListApi, useExisting: ListApiService },
-    {
-      provide: CONTENT_LIST_ITEM_RESOLVER,
-      useClass: AssemblyListItemResolver,
-      multi: true,
-    },
+    { provide: CONTENT_LIST_ITEM_RESOLVER, useValue:{} }
   ],
 }).catch((err) => console.error(err));
