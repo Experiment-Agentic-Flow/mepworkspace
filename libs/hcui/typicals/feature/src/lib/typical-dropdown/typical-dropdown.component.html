@@ -2,7 +2,8 @@
   [icon]="'assets/estimation/images/typical.svg'" [showArrowIcon]="false"
   dropDownContentTemplate="typicalDropDownMenuTemplate"
   [dropDownOptions]="{ height: 'auto', width: 'auto', wrapperAttr:{ id: 'toolbarDropDownMenu'} }"
-  [disabled]="disableButton$ | async">
+  [disabled]="disableButton$ | async"
+  (onButtonClick)="dropdownButtonClick()">
 
   <div *dxTemplate="let data of 'typicalDropDownMenuTemplate'">
     <div *transloco="let t; read: 'typicals'" id="typicalDropDownMenu" class="typical-dropdown-content">
@@ -10,7 +11,7 @@
         <span>{{ t('addToExistingTypical') }}</span>
       </div>
       <div id="dropDownContent">
-        <dx-list #list id="existingTypicalList" [dataSource]="dataSource" pageLoadMode="scrollBottom" (onItemClick)="itemClick()">
+        <dx-list #list id="existingTypicalList" [dataSource]="existingTypicalItems" pageLoadMode="scrollBottom" (onItemClick)="itemClick()">
           <div *dxTemplate="let item of 'item'" class="cls{{ item.id }}">
             <div>
               <div id="typicalItem">{{ item.itemDescription }}</div>

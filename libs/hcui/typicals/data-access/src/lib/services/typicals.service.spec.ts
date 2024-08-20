@@ -2,14 +2,38 @@ import { fakeAsync, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TypicalsService } from './typicals.service';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { of } from 'rxjs';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import CustomStore from 'devextreme/data/custom_store';
+import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+
+jest.mock('devextreme-aspnet-data-nojquery', () => ({
+  createStore: jest.fn(),
+}));
 
 describe('TypicalsService', () => {
-  beforeEach(() =>
+  const accessTokenValue = 'accessToken';
+
+  beforeEach(() =>{
+    const estimatesApiStub = {
+      selectedEstimateId$: of('123456'),
+    };
+
+    const authenticateApiStub = {
+      accessToken$: of(accessTokenValue),
+    };
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [TypicalsService, { provide: ESTIMATE_LINE_ITEM_BASE_URI, useValue: 'http://estimate-line-item.com' }],
+      providers: [TypicalsService, 
+        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useValue: 'http://estimate-line-item.com' },
+        { provide: EstimatesApi, useFactory: () => estimatesApiStub },
+        { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
+      ],
     })
-  );
+  });
 
   it('should be created', () => {
     const service: TypicalsService = TestBed.inject(TypicalsService);
@@ -31,4 +55,37 @@ describe('TypicalsService', () => {
     expect(response[0]).toEqual(true);
     expect(req.request.method).toEqual('POST');
   }));
+
+  it('should append token on header before making request', () => {
+    const getStore = (options) => new CustomStore(options);
+    const options = {
+      key: 'id',
+      onBeforeSend: (method, options) => {},
+      loadUrl: `estimateLineItemUri`,
+      errorHandler: (error) => {},
+    };
+  
+    const typicalsService = TestBed.inject(TypicalsService);
+  
+    (AspNetData.createStore as jest.Mock).mockReturnValue(getStore(options));
+  
+    typicalsService.getDataSourceConfiguration(null);
+    const beforeSendOptions = { headers: <any>{} };
+    (AspNetData.createStore as jest.Mock).mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
+  
+    expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
+  });
+
+  it('getDataSourceConfiguration should set the filter with estimateId and typical catalog', () => {
+    const expectedFilterOptions = [
+      ['estimateId', '=', '123456'],
+      ['catalog', '=', Catalog.Typical],
+    ];
+
+    const typicalsService = TestBed.inject(TypicalsService);
+    const result = typicalsService.getDataSourceConfiguration(null);
+
+    expect(result).toBeDefined();
+    expect(result.filter()).toEqual(expectedFilterOptions);
+  });
 });
