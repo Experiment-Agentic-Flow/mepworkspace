@@ -10,7 +10,6 @@ import { featureScopeFactory } from '../../transloco.scope';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
 import { ListApi } from '@hcworkspace/shared/content/list-management/api';
 import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
-import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 import { Subject } from 'rxjs';
 
 @Component({
@@ -49,11 +48,9 @@ export class AssembliesComponent {
     private listApi: ListApi
   ) {
 
-    const categories: ListCategories = {
-      rootIdentifier: 'Estimating:Assemblies'
-    };
-
-    this.setSelectedCategories(categories);
+    this.setSelectedCategories({
+      rootIdentifier: this.categories[0]
+    });
 
     this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
