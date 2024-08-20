@@ -6,14 +6,14 @@
   <div class="purchase-list-details-header d-flex flex-row justify-content-between">
     <h5 class="purchase-list-name">{{ selectedPurchaseList?.name }}</h5>
     <div class="header-buttons d-flex">
-      <div class="sort-btn-wrapper">
+      <div class="switcher-btn-wrapper">
         <mep-switcher
           firstBtn="electrical"
           secondBtn="plumbing"
           activeBtn="electrical"
           (firstBtnActive)="handleIndustryChange($event)"></mep-switcher>
       </div>
-      <div class="sort-btn-wrapper">
+      <div class="switcher-btn-wrapper">
         <mep-switcher
           firstBtn="asc"
           secondBtn="desc"
