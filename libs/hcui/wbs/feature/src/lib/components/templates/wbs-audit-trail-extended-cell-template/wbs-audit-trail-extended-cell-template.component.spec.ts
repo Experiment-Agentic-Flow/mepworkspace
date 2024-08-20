@@ -6,7 +6,7 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 import { WbsAuditTrailExtendedCellTemplateComponent } from './wbs-audit-trail-extended-cell-template.component';
-import { validateDevExtremeLicense } from 'devextreme-license-validator';
+import { validateDevExtremeLicense } from 'devextreme-validator';
 validateDevExtremeLicense();
 
 @Component({

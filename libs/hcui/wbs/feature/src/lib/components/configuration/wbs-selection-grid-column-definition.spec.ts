@@ -20,15 +20,12 @@ describe('WbsSelectionGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        WbsSelectionGridColumnDefinition,
-        { provide: WbsStateService, useFactory: () => stateServiceStub },
-      ],
+      providers: [WbsSelectionGridColumnDefinition, { provide: WbsStateService, useFactory: () => stateServiceStub }],
     });
   });
 
@@ -83,12 +80,13 @@ describe('WbsSelectionGridColumnDefinition', () => {
         };
 
         const translocoService = TestBed.inject(TranslocoService);
-        spyOn(translocoService, 'translate')
-           .withArgs('workBreakdownStructure.treeNames.' + testCase.name)
-           .and.returnValue(testCase.translateValue);
+        jest
+          .spyOn(translocoService, 'translate')
+          .mockImplementation((arg) => 'workBreakdownStructure.treeNames.' + testCase.name)
+          .mockReturnValue(testCase.translateValue);
 
         const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-        spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of([workBreakdownTree]));
+        jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of([workBreakdownTree]));
 
         const definitions = TestBed.inject(WbsSelectionGridColumnDefinition);
         const result = definitions.getTreeName({ treeId: 'treeId' });
@@ -110,7 +108,7 @@ describe('WbsSelectionGridColumnDefinition', () => {
       };
 
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of([workBreakdownTree]));
+      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of([workBreakdownTree]));
 
       const definitions = TestBed.inject(WbsSelectionGridColumnDefinition);
       const result = definitions.getTreeName({ treeId: 'treeId2' });
