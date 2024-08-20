@@ -41,11 +41,11 @@ describe('SwitcherComponent', () => {
   });
 
   it('should emit the correct value when handleValueChanges is called', () => {
-    jest.spyOn(component.firstBtnActive, 'emit');
+    jest.spyOn(component.changed, 'emit');
     component.handleValueChanges();
-    expect(component.firstBtnActive.emit).toHaveBeenCalledWith(false);
+    expect(component.changed.emit).toHaveBeenCalledWith('plumbing');
     component.handleValueChanges();
-    expect(component.firstBtnActive.emit).toHaveBeenCalledWith(true);
+    expect(component.changed.emit).toHaveBeenCalledWith('electrical');
   });
 
   it('should update fullButtonSize on window resize', () => {
