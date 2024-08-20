@@ -138,16 +138,17 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         translationKey: 'contentListsTree.listMovedDuplicateNameFailure',
       },
     });
-  }
 
-  ngOnInit(): void {
-    this.setupToolbarItems();
     this.contentListFacade.selectedList$.pipe(takeUntilDestroyed()).subscribe((selectedList) => {
       this.selectedList = selectedList;
       this.isListSelected.set(!!selectedList);
       this.isListReadOnly.set(selectedList?.isSeeded);
       this.selectedRowKeys = [selectedList?.id];
     });
+  }
+
+  ngOnInit(): void {
+    this.setupToolbarItems();
   }
 
   ngOnChanges(changes: SimpleChanges) {
