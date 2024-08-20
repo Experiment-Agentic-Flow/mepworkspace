@@ -59,6 +59,7 @@ namespace hcui_e2e.Steps.ContentSearch
     private EstimateLineItemData _naElecNECAVeryDifficultCountBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[32];
     private EstimateAssembliesHelper _estimateAssembliesHelper;
     private EstimateLineItemData naElecdrilldownitem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[25];
+    private EstimateLineItemData _ukAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[40];
     private Spinners _spinner;
     private int[] xyCoordsToScrollRight = { 0, 0, 500, 0 };
     private int[] xyCoordsToScrollLeft = { 500, 0, 0, 0 };
@@ -95,6 +96,16 @@ namespace hcui_e2e.Steps.ContentSearch
     public void GivenTheEstimatorCreatesAProjectMCAAEstimateAndClicksTheTakeOffWithoutDrawingsButton()
     {
       _commonHelper.CommonStepsTillMCAATakeOffWithoutDrawings();
+    }
+
+    [Then(@"the assembly is displayed in the audit trail")]
+    public void ThenTheAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForItemDescriptionToBeVisible();
+
+      AssertHelper(_ukAssembly);
+
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the Audit Trail Grid contains the count based assembly item")]
@@ -397,6 +408,12 @@ namespace hcui_e2e.Steps.ContentSearch
       _assembliesHelper.DrilldownForAssembly();
     }
 
+    [When(@"the estimator drillsdown to a UK assembly")]
+    public void WhenTheEstimatorDrillsdownToAUKAssembly()
+    {
+      _assembliesHelper.DrilldownToUKAssembly();
+    }
+
     [Then(@"the correct details are shown in the side panel")]
     public void ThenTheCorrectDetailsAreShownInTheSidePanel()
     {
@@ -486,6 +503,12 @@ namespace hcui_e2e.Steps.ContentSearch
     public void WhenTheEstimatorSearchesForNAMechLengthBasedTradeService()
     {
       _tradeServiceHelper.SearchContent(_naMechLengthBasedMCAATradeServiceItem, _scenarioRegionIndustry);
+    }
+
+    [When(@"the estimator searches for a UK assembly")]
+    public void WhenTheEstimatorSearchesForAUKAssembly()
+    {
+      _assembliesHelper.SearchForAssembly(_ukAssembly.Source, _ukAssembly.SearchString);
     }
 
     [Given(@"the estimator takeoff a count based Trade Service item in Fullscreen Takeoff")]
@@ -716,6 +739,12 @@ namespace hcui_e2e.Steps.ContentSearch
     public void WhenTheUserCancelsAssemblyTakeOff()
     {
       _commonHelper.CancelTakeoffContent(_countBasedAssembly, quantity, true);
+    }
+
+    [When(@"the estimator takesoff the UK assembly")]
+    public void WhenTheEstimatorTakesoffTheUKAssembly()
+    {
+      _commonHelper.Takeoff(_ukAssembly, quantity, true);
     }
 
     [Given(@"the estimator takeoff no size trade service item")]
