@@ -1,5 +1,4 @@
 import { Route } from '@angular/router';
-import { ProjectSummaryComponent, CreateProjectComponent } from '@hcworkspace/electricaldomain/controlpanel/feature';
 import {
   DistributionBoardComponent,
   DistributionBoardDetailsComponent,
@@ -7,7 +6,7 @@ import {
   DistributionBoardLoadingMethodComponent,
   DistributionBoardProtectionComponent
 } from '@hcworkspace/electricaldomain/distributionboard/feature';
-import { ProtectivedeviceCombinationComponent, ProtectivedeviceSelectorComponent} from '@hcworkspace/electricaldomain/protectivedevice/feature';
+import { ProtectivedeviceCombinationComponent, ProtectivedeviceSelectorComponent } from '@hcworkspace/electricaldomain/protectivedevice/feature';
 import { SupplyComponent, SupplyProtectionComponent } from '@hcworkspace/electricaldomain/supply/feature';
 import { CableConnectionComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-connection/cable-connection.component';
 import { CableDetailsComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-details/cable-details.component';
@@ -24,10 +23,10 @@ import { SupplyFaultLevelsComponent } from 'libs/electricaldomain/supply/feature
 import { SupplyOverviewComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-overview/supply-overview.component';
 
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { PageNotFoundComponent } from 'electricaldomain/common/components/page-not-found';
 import { SingleLineDiagramComponent } from 'libs/electricaldomain/singlelinediagram/feature/src/lib/components/singlelinediagram/singlelinediagram.component';
 import { DesktopAccessTokenLoginGuard } from './guards/desktop-access-token-login.guard';
 import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard';
-import { PageNotFoundComponent } from 'electricaldomain/common/components/page-not-found';
 export const appRoutes: Route[] = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   {
@@ -43,17 +42,15 @@ export const appRoutes: Route[] = [
     children: [
       { path: "overview", component: SupplyOverviewComponent },
       { path: "faultconditions", component: SupplyFaultLevelsComponent },
-      { path: "faultconditions/", redirectTo: "faultconditions", pathMatch:'prefix'  },
-      { path: "cable", component: CableComponent },
-      { path: "cable/", redirectTo: "cable", pathMatch:'prefix' },
+      { path: "faultconditions/", redirectTo: "faultconditions", pathMatch: 'prefix' },
       { path: "connectionvoltage", component: SupplyConnectionVoltageComponent },
-      { path: "connectionvoltage/", redirectTo: "connectionvoltage", pathMatch:'prefix' },
+      { path: "connectionvoltage/", redirectTo: "connectionvoltage", pathMatch: 'prefix' },
       { path: "protection", component: SupplyProtectionComponent },
-      { path: "protection/", redirectTo: "protection", pathMatch:'prefix' },
+      { path: "protection/", redirectTo: "protection", pathMatch: 'prefix' },
       { path: "", redirectTo: "overview", pathMatch: 'full' },
       { path: "**", redirectTo: "overview", pathMatch: 'full' },
     ],
-    canActivate : [DesktopAccessTokenGuard]
+    canActivate: [DesktopAccessTokenGuard]
   },
   {
     path: 'project',
@@ -61,7 +58,7 @@ export const appRoutes: Route[] = [
     data: {
       routeTranslationKey: 'project',
     },
-    canActivate : [DesktopAccessTokenGuard]
+    canActivate: [DesktopAccessTokenGuard]
   },
   {
     path: 'cable/:projectId/:cableId',
@@ -72,15 +69,15 @@ export const appRoutes: Route[] = [
       { path: "details", component: CableDetailsComponent },
       { path: "details/", redirectTo: "details", pathMatch: 'prefix' },
       { path: "grouping", component: CableGroupingComponent },
-      { path: "grouping/", redirectTo: "grouping", pathMatch: 'prefix'  },
+      { path: "grouping/", redirectTo: "grouping", pathMatch: 'prefix' },
       { path: "connection", component: CableConnectionComponent },
       { path: "connection/", redirectTo: "connection", pathMatch: 'prefix' },
       { path: "protection", component: CableProtectionComponent },
-      { path: "protection/", redirectTo: "protection", pathMatch:'prefix' },
+      { path: "protection/", redirectTo: "protection", pathMatch: 'prefix' },
       { path: "", redirectTo: "overview", pathMatch: 'full' },
       { path: "**", redirectTo: "overview", pathMatch: 'full' },
     ],
-    canActivate : [DesktopAccessTokenGuard]
+    canActivate: [DesktopAccessTokenGuard]
   },
   {
     path: 'load/:projectId/:loadId',
@@ -95,7 +92,7 @@ export const appRoutes: Route[] = [
       { path: "", redirectTo: "details", pathMatch: 'full' },
       { path: "**", redirectTo: "details", pathMatch: 'full' },
     ],
-    canActivate : [DesktopAccessTokenGuard]
+    canActivate: [DesktopAccessTokenGuard]
   },
   {
     path: 'db/:projectId/:dbId',
@@ -112,7 +109,7 @@ export const appRoutes: Route[] = [
       { path: "", redirectTo: "details", pathMatch: 'full' },
       { path: "**", redirectTo: "details", pathMatch: 'full' },
     ],
-    canActivate : [DesktopAccessTokenGuard]
+    canActivate: [DesktopAccessTokenGuard]
   },
   {
     path: 'singlelinediagram/:projectId',
@@ -121,12 +118,12 @@ export const appRoutes: Route[] = [
       routeTranslationKey: 'singlelinediagram',
       component: SingleLineDiagramComponent
     },
-    canActivate : [DesktopAccessTokenGuard]
+    canActivate: [DesktopAccessTokenGuard]
   },
   {
     path: 'pd/selector',
     component: ProtectivedeviceSelectorComponent,
-    canActivate : [DesktopAccessTokenGuard]
+    canActivate: [DesktopAccessTokenGuard]
   },
   {
     path: 'pd/combination/:projectId/:ownerId/:locationId',
@@ -138,6 +135,6 @@ export const appRoutes: Route[] = [
   {
     path: "**",
     component: PageNotFoundComponent,
-    canActivate : [DesktopAccessTokenGuard]
+    canActivate: [DesktopAccessTokenGuard]
   }
 ];
