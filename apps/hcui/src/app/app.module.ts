@@ -50,11 +50,6 @@ import {
   BreadcrumbsStateService as BreadcrumbsStateServiceInterface,
   HcuiSharedUtilBreadcrumbsModule,
 } from '@hcworkspace/hcui/shared/util/breadcrumbs';
-import {
-  HcuiTakeoffSplitDrawingFeatureModule,
-  HcuiTakeoffSplitWindowFeatureModule,
-  PrimaryDrawingStateService as HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
-} from '@hcworkspace/hcui/takeoff/split-window/feature';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { StateService as AutomaticFittingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
@@ -68,12 +63,18 @@ import { TakeoffHvacFeatureStateServiceInterface } from '@hcworkspace/hcui/takeo
 import { LibraryTakeoffDataAccessStateService } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { HcuiTakeoffLibraryFeatureStateService } from '@hcworkspace/hcui/takeoff/library/feature';
 import { TakeoffRecommendedFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/recommended/feature';
+import {
+  PrimaryDrawingStateService as HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
+  HcuiTakeoffSplitDrawingFeatureModule,
+  HcuiTakeoffSplitWindowFeatureModule,
+} from '@hcworkspace/hcui/takeoff/split-window/feature';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { HcuiTypicalsDataAccessModule } from '@hcworkspace/hcui/typicals/data-access';
+import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 import {
   HcuiWbsDataAccessModule,
   WbsStateService as WbsStateServiceInterface,
 } from '@hcworkspace/hcui/wbs/data-access';
-import { HcuiTypicalsDataAccessModule } from '@hcworkspace/hcui/typicals/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -132,6 +133,8 @@ import {
 import { SharedEstimatingContentProviderItemLibraryFeatureModule } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
+import { SharedEstimatingContentProviderTrimbleLibraryDataAccessModule } from '@hcworkspace/shared/estimating/content-provider/trimble-library/data-access';
+import { SharedEstimatingContentProviderTrimbleLibraryFeatureModule } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
 import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 import {
@@ -163,9 +166,9 @@ import {
   StateService as FavoriteListsFeatureStateServiceInterface,
   SharedEstimatingFavoriteListsFeatureModule,
 } from '@hcworkspace/shared/estimating/favorite-lists/feature';
+import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   StateService as ItemLibraryFeatureStateServiceInterface,
@@ -173,9 +176,7 @@ import {
 } from '@hcworkspace/shared/estimating/item-library/feature';
 import { StateService as SharedEstimatingSymbolPointsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import {
-  SharedFeatureFlagsDataAccessModule,
-} from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -319,8 +320,6 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
-
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -491,11 +490,13 @@ import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
       provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
-    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService }
+    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
   ],
   imports: [
     AppEndpointModule,
     SharedEstimatingContentProviderTopazComponentFeatureModule,
+    SharedEstimatingContentProviderTrimbleLibraryFeatureModule,
+    SharedEstimatingContentProviderTrimbleLibraryDataAccessModule,
     SharedLegacyUtilsCommonModule,
     BrowserModule,
     HttpClientModule,
