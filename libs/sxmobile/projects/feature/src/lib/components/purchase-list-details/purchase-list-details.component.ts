@@ -90,6 +90,8 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   selectedProject: ProcurementProject;
   showSpinner: boolean;
   selectedPurchaseList: PurchaseList;
+  industrySwitcherVisible = false;
+  selectedIndustry: string;
 
   constructor(private projectsFacade: SxmobileProjectsFacade,
               private router: Router) {}
@@ -101,6 +103,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       this.selectedPurchaseList = selectedPurchaseList;
     });
     this.setBreadcrumbs();
+    this.setIndustry();
   }
 
   setBreadcrumbs() {
@@ -131,11 +134,22 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     });
   }
 
+  setIndustry() {
+    this.projectsFacade.selectedPresetListsIndustry$.pipe(takeUntil(this.unsubscribe$)).subscribe((industry: string) => {
+      this.selectedIndustry = industry;
+    });
+    this.projectsFacade.presetListsIndustries$.pipe(takeUntil(this.unsubscribe$)).subscribe((industries: string[]) => {
+      if (industries?.length > 1) {
+        this.industrySwitcherVisible = true;
+      }
+    });
+  }
+
   onItemSelected($event: number) {
     this.projectsFacade.projectBreadcrumbsChanged($event);
   }
 
-  sortDirectionChanged($event: boolean) {
+  sortDirectionChanged($event: string) {
   }
 
   handleToggleChange($event: string) {
@@ -162,8 +176,16 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.purchaseListItems[i].amount = 0;
   }
 
-  handleIndustryChange($event: boolean) {
-    console.log($event);
+  handleIndustryChange($event: string) {
+    this.projectsFacade.changeSelectedIndustry($event);
+  }
+
+  industryFirstBtn() {
+    return this.selectedIndustry === 'electrical' ? 'electrical' : 'plumbing';
+  }
+
+  industrySecondBtn() {
+    return this.selectedIndustry === 'plumbing' ? 'electrical' : 'plumbing';
   }
 
   ngOnDestroy(): void {

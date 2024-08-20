@@ -6,8 +6,8 @@ import { DeviceWidth } from "../../assets/constants/device-width.constants";
   templateUrl: './switcher.component.html',
   styleUrl: './switcher.component.scss',
 })
-export class SwitcherComponent implements OnInit, OnChanges {
-  @Output() firstBtnActive: EventEmitter<boolean> = new EventEmitter<boolean>();
+export class SwitcherComponent implements OnInit {
+  @Output() changed: EventEmitter<string> = new EventEmitter<string>();
   @Input() checkForScreenSize = true;
   @Input() firstBtn: string;
   @Input() secondBtn: string;
@@ -25,15 +25,6 @@ export class SwitcherComponent implements OnInit, OnChanges {
     this.fullButtonSize = this.isFullButtonSize();
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (!this.firstBtnTxt) {
-      this.firstBtnTxt = this.firstBtn;
-    }
-    if (!this.secondBtnTxt) {
-      this.secondBtnTxt = this.secondBtn;
-    }
-  }
-
   toggleDropdown() {
     this.dropdownOpen = !this.dropdownOpen;
   }
@@ -41,7 +32,7 @@ export class SwitcherComponent implements OnInit, OnChanges {
   handleValueChanges() {
     this.activeBtn = this.activeBtn === this.firstBtn ? this.secondBtn : this.firstBtn;
     this.toggleDropdown();
-    this.firstBtnActive.emit(this.activeBtn === this.firstBtn);
+    this.changed.emit(this.activeBtn);
   }
 
   @HostListener('window:resize', ['$event'])

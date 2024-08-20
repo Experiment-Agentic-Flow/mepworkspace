@@ -3,6 +3,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 
 import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
+import { changeSelectedIndustry } from "./projects.actions";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -11,6 +12,8 @@ export interface SxmobileProjectsState {
   projects: Paginated<ProcurementProject>;
   presetLists: Paginated<PresetList>;
   purchaseLists: Paginated<PurchaseList>;
+  presetListsIndustries: string[];
+  selectedPresetListsIndustry: string;
   selectedProject: ProcurementProject;
   selectedPurchaseList: PurchaseList;
 }
@@ -45,6 +48,8 @@ export const initialState: SxmobileProjectsState = {
     pageNumber: null,
     pageSize: null,
   },
+  presetListsIndustries: [],
+  selectedPresetListsIndustry: null,
   selectedProject: null,
   selectedPurchaseList: null,
 };
@@ -86,12 +91,20 @@ export const projectsReducer = createReducer(
     purchaseLists: initialState.purchaseLists,
   })),
   on(projectsActions.loadPresetListsSuccess, (state, action) => {
+    const presetListsIndustries: string[] = [
+      ...new Set([
+        ...state?.presetLists?.items.map(item => item.industryType),
+        ...(action?.presetLists?.items?.map(item => item.industryType) ?? [])
+      ])
+    ];
     return {
       ...state,
       presetLists: {
         ...action.presetLists,
         items: [...state?.presetLists?.items, ...(action?.presetLists?.items ?? [])],
       },
+      presetListsIndustries,
+      selectedPresetListsIndustry: presetListsIndustries.length > 1 ? 'electrical' : presetListsIndustries[0]
     };
   }),
   on(projectsActions.loadPurchaseListsSuccess, (state, action) => {
@@ -110,5 +123,9 @@ export const projectsReducer = createReducer(
   on(projectsActions.setSelectedPurchaseList, (state, { purchaseList }) => ({
     ...state,
     selectedPurchaseList: purchaseList,
-  }))
+  })),
+  on(projectsActions.changeSelectedIndustry, (state, { selectedPresetListsIndustry }) => ({
+    ...state,
+    selectedPresetListsIndustry,
+  })),
 );
