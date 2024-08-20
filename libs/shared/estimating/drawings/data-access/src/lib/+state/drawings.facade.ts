@@ -323,7 +323,7 @@ export class DrawingsFacade {
     this.store.dispatch(setCurrentDrawingsSelection({ currentDrawingsSelection }));
   }
 
-  orchestrateCopyAnnotations(originalDrawing: Drawing, revisedDrawing: Drawing, matrix: TransformMatrix) {
-    this.store.dispatch(orchestrateCopyAnnotationsToNewDrawing({ originalDrawing, revisedDrawing, matrix }));
+  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
+    this.store.dispatch(orchestrateCopyAnnotationsToNewDrawing({ originalDrawingId, revisedDrawingId, matrix }));
   }
 }

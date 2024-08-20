@@ -90,8 +90,8 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   }
 
-  orchestrateCopyAnnotations(originalDrawing: Drawing, revisedDrawing: Drawing, matrix: TransformMatrix) {
-    this.drawingsFacade.orchestrateCopyAnnotations(originalDrawing, revisedDrawing, matrix);
+  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
+    this.drawingsFacade.orchestrateCopyAnnotations(originalDrawingId, revisedDrawingId, matrix);
   }
 
   createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix) {

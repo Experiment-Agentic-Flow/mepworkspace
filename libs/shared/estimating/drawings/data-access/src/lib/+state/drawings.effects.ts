@@ -393,7 +393,7 @@ export class DrawingsEffects implements OnInitEffects {
       withLatestFrom(this.stateService.selectedEstimateId$),
       concatMap(([action, estimateId]) => {
         return this.drawingService
-          .orchestrateCopyAnnotationsToNewDrawing(action.originalDrawing, action.revisedDrawing, action.matrix, estimateId)
+          .orchestrateCopyAnnotationsToNewDrawing(action.originalDrawingId, action.revisedDrawingId, action.matrix, estimateId)
           .pipe(
             map(() => {
               return orchestrateCopyAnnotationsToNewDrawingSuccess();
