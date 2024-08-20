@@ -182,8 +182,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
       if (this.featureDrawingVersioningSagaEnabled) {
         this.drawingsApi.orchestrateCopyAnnotations(
-          originalDrawing,
-          revisedDrawing,
+          originalDrawing.id,
+          revisedDrawing.id,
           this.currentMatrix
         );
       }
