@@ -241,18 +241,18 @@ export class ProtectivedeviceEffects {
     )
   );
 
-  getConnectionOptions$ = createEffect(() =>
+  getCombinationOptionsForConductor$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ProtectivedeviceActions.getCombinationOptionsForCable),
+      ofType(ProtectivedeviceActions.getCombinationOptionsForConductor),
       switchMap((action) => {
-        return this.protectivedeviceService$.getCombinationOptionsForCable(action.projectId, action.cableId).pipe(
-          map((response) => {
-            return ProtectivedeviceActions.getCombinationOptionsForCableSuccess({ deviceCombinationEntityForCable: response });
+        return this.protectivedeviceService$.getCombinationOptionsForConductor(action.projectId, action.conductorId).pipe(
+          map((response: DeviceCombinationEntity) => {
+            return ProtectivedeviceActions.getCombinationOptionsForConductorSuccess({ deviceCombinationEntity: response });
           }),
           catchError((error) => {
-            console.log(error.error.errors);
+            console.log(error);
             alert(error.message);
-            return of(ProtectivedeviceActions.getCombinationOptionsForCableFailure({ error }));
+            return of(ProtectivedeviceActions.getCombinationOptionsForConductorFailure({ error }));
           })
         );
       })

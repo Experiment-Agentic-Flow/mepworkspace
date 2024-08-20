@@ -33,3 +33,7 @@ export const removeDevice = createAction('[Protective Device Remove Device]', pr
 export const getCurrentlySelectedDevice = createAction('[Protective Device Get Currently Selected Device]', props<{ getDeviceRequest: GetDeviceRequest }>());
 export const getCurrentlySelectedDeviceSuccess = createAction('[Protective Device Get Currently Selected Device] Success', props<{ getDeviceResponse: DeviceData }>());
 export const getCurrentlySelectedDeviceFailure = createAction('[Protective Device Get Currently Selected Device] Failure', props<{ error: any }>());
+
+export const getCombinationOptionsForConductor = createAction('[Protective Device Get Combination Options For Conductor]', props<{ projectId: string, conductorId: string }>());
+export const getCombinationOptionsForConductorSuccess = createAction('[Protective Device Get Combination Options For Conductor] Success', props<{ deviceCombinationEntity: DeviceCombinationEntity }>());
+export const getCombinationOptionsForConductorFailure = createAction('[Protective Device Get Combination Options For Conductor] Failure', props<{ error: any }>());

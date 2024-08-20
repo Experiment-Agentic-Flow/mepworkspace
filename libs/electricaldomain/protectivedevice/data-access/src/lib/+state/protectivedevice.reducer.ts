@@ -88,13 +88,13 @@ const reducer = createReducer(
   })),
   on(ProtectivedeviceActions.getCurrentlySelectedDeviceFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(ProtectivedeviceActions.getCombinationOptionsForCable, (state) => ({ ...state, loaded: false, error: null })),
-  on(ProtectivedeviceActions.getCombinationOptionsForCableSuccess, (state, { deviceCombinationEntityForCable }) => ({
+  on(ProtectivedeviceActions.getCombinationOptionsForConductor, (state) => ({ ...state, loaded: false, error: null })),
+  on(ProtectivedeviceActions.getCombinationOptionsForConductorSuccess, (state, { deviceCombinationEntity }) => ({
     ...state,
     loaded: true,
-    deviceCombinationEntity: deviceCombinationEntityForCable
+    deviceCombinationEntity: deviceCombinationEntity
   })),
-  on(ProtectivedeviceActions.getCombinationOptionsForCableFailure, (state, { error }) => ({ ...state, error, loaded: true }))
+  on(ProtectivedeviceActions.getCombinationOptionsForConductorFailure, (state, { error }) => ({ ...state, error, loaded: true }))
 
 );
 

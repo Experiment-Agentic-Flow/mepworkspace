@@ -52,9 +52,9 @@ export class ProtectivedeviceService {
         return this.httpClient.post<DeviceData>(url, getDeviceRequest);
     }
 
-    getCombinationOptionsForCable(projectId: string, cableId: string): Observable<DeviceCombinationEntity> {
-        console.log('%cGetCombinationOptionsForCable URL:', 'background: black; color: Orange');
-        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${cableId}`;
+    getCombinationOptionsForConductor(projectId: string, conductorId: string): Observable<DeviceCombinationEntity> {
+        console.log('%cGetCombinationOptionsForConductor URL:', 'background: black; color: Orange');
+        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${conductorId}`;
         console.log(url);
         return this.httpClient.get<DeviceCombinationEntity>(url);
     }

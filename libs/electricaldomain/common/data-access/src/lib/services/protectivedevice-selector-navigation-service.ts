@@ -18,6 +18,10 @@ export class ProtectivedeviceSelectorNavigationService {
 
   deviceUseCase: DeviceUseCase | null;
 
+  ownerId: string | null | undefined;
+  locationId: string | null | undefined;
+  isConnectedUpstream: boolean | undefined;
+
   constructor() {
     this.deviceCallerPath = "";
     this.deviceType = CircuitProtectionDeviceType.Ocpd;

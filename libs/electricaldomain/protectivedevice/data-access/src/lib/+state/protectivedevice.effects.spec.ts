@@ -600,4 +600,36 @@ describe('ProtectivedeviceEffects', () => {
       expect(effects.getCurrentlySelectedDevice$).toBeObservable(expected);
     });
   });
+
+  describe('getCombinatiogetCombinationOptionsForConductornOptions effect', () => {
+    it('getCombinationOptionsForConductor -> should return a success action', () => {
+      const action = ProtectivedeviceActions.getCombinationOptionsForConductor({
+        projectId: 'projectId',
+        conductorId: 'cableId'
+      });
+      const response = {} as DeviceCombinationEntity;
+      const outcome = ProtectivedeviceActions.getCombinationOptionsForConductorSuccess({ deviceCombinationEntity: response });
+      const expected = cold('b', { b: outcome });
+
+      actions$ = hot('a', { a: action });
+      service.getCombinationOptionsForConductor = jest.fn(() => cold('a', { a: response }));
+
+      expect(effects.getCombinationOptionsForConductor$).toBeObservable(expected);
+    });
+
+    it('getCombinationOptionsForConductor -> should return a failure action on error', () => {
+      const action = ProtectivedeviceActions.getCombinationOptionsForConductor({
+        projectId: 'projectId',
+        conductorId: 'cableId'
+      });
+      const error = new Error('Error');
+      const outcome = ProtectivedeviceActions.getCombinationOptionsForConductorFailure({ error });
+      const expected = cold('b', { b: outcome });
+
+      actions$ = hot('a', { a: action });
+      service.getCombinationOptionsForConductor = jest.fn(() => cold('#', {}, error));
+
+      expect(effects.getCombinationOptionsForConductor$).toBeObservable(expected);
+    });
+  });
 });

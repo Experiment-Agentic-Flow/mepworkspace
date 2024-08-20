@@ -1,32 +1,39 @@
-import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
-import { ActivatedRoute } from '@angular/router';
-import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigationService';
-import { Observable } from 'rxjs';
-import { ProtectionComponent } from 'electricaldomain/common/components/protection';
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import { TranslocoDirective } from '@ngneat/transloco';
+import { ProtectionComponent } from 'electricaldomain/common/components/protection';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { filter, Observable, Subscription } from 'rxjs';
 
 @Component({
   selector: 'mep-cable-protection',
   standalone: true,
-  imports: [CommonModule, FormsModule, ProtectionComponent],
-  
+  imports: [CommonModule, FormsModule, ProtectionComponent, TranslocoDirective],
+
   templateUrl: './cable-protection.component.html',
   styleUrl: './cable-protection.component.scss',
 })
 export class CableProtectionComponent {
   projectId: string;
   cableId: string;
-  ownerId: string | undefined;
-  locationId: string | undefined;
-  deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined> | undefined;
-  
+  ownerId: string | null | undefined;
+  locationId: string | null | undefined;
+  isConnectedUpstream: boolean | undefined;
+
+  deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
+  subscriptions: Subscription[] = []
+
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
     this.projectId = route.parent?.snapshot.paramMap.get('projectId') ?? '';
     this.cableId = route.parent?.snapshot.paramMap.get('cableId') ?? '';
+    this.ownerId = this.navigationService.ownerId;
+    this.locationId = this.navigationService.locationId;
+    this.isConnectedUpstream = this.navigationService.isConnectedUpstream;
 
     this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
 
@@ -34,29 +41,50 @@ export class CableProtectionComponent {
   }
 
   ngOnInit(): void {
-    this.deviceCombinationEntity$?.subscribe((deviceCombinationEntity) => {
-      if(deviceCombinationEntity){
-        this.ownerId = deviceCombinationEntity.options?.ownerId ?? '';
-        this.locationId = deviceCombinationEntity.options?.locationId ?? '';  
-      }
+    let subscription0$ = this.deviceCombinationEntity$.pipe(
+      filter(deviceCombinationEntity => {
+        const conductorOptions = deviceCombinationEntity?.options?.conductor;
+        return conductorOptions !== undefined && conductorOptions !== null;
+      }),
+    ).subscribe((deviceCombinationEntity) => {
+      const conductorOptions = deviceCombinationEntity?.options?.conductor;
+      this.ownerId = this.navigationService.ownerId = conductorOptions?.ownerId;
+      this.locationId = this.navigationService.locationId = conductorOptions?.locationId;
+      this.isConnectedUpstream = this.navigationService.isConnectedUpstream = conductorOptions?.isConnectedUpstream;
     });
+    this.subscriptions.push(subscription0$);
 
-    if(this.ownerId && this.locationId){
+    if (this.ownerId && this.locationId) {
       this.protectivedeviceFacade.handleNavigationAction(this.projectId, this.ownerId, this.locationId);
     }
     else {
-      // todo: find a way to move this inside the handleNavigationAction method instead of here
-      this.protectivedeviceFacade.getCombinationOptionsForCable(this.projectId, this.cableId);
+      this.protectivedeviceFacade.getCombinationOptionsForConductor(this.projectId, this.cableId);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
   }
 
   showPdc(deviceCombinationEntity: DeviceCombinationEntity | undefined): boolean {
-    return this.navigationService.showPdc(deviceCombinationEntity);
+    if (!this.ownerId || !this.locationId || this.isConnectedUpstream === undefined) {
+      return false;
+    }
+
+    return this.isConnectedUpstream && this.navigationService.showPdc(deviceCombinationEntity);
+  }
+
+  showCableNotConnectedUpstreamWarning(): boolean {
+    return !this.isConnectedUpstream;
   }
 
   onAddDevice(deviceType: CircuitProtectionDeviceType): void {
-    if(this.ownerId && this.locationId){
+    if (this.ownerId && this.locationId) {
       this.protectivedeviceFacade.addDevice(this.projectId, this.ownerId, this.locationId, deviceType);
     }
+  }
+
+  onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
+    this.protectivedeviceFacade.removeDevice(deviceType);
   }
 }
