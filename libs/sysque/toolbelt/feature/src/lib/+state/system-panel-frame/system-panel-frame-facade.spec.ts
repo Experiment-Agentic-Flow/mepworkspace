@@ -9,10 +9,8 @@ import {
   getFittingsListAction,
   getCategoryListAction,
   sendPopupRoutingAction,
-  initializeWireFillList,
   initializeProjectList,
   InitializePanelList,
-  getDockableCircuitList,
   updateIsHangerNeeded,
   updateIsClearance,
   GetConfigurationLocation,
@@ -20,12 +18,9 @@ import {
 import { Observable, of } from 'rxjs';
 import {
   selectCategories,
-  selectDockableCircuitList,
   selectDockablePanelList,
   selectDockableProjectList,
-  selectDockableWireSpecList,
   selectFittings,
-  selectSystemType,
   selectHangerNeeded,
   selectIsClearance,
 } from '../tool-belt.selector';
@@ -100,7 +95,7 @@ describe('SystemPanelFrameFacade', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   beforeEach(() => {
@@ -246,7 +241,7 @@ describe('SystemPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
 
     const result = facade.getTooltipItemInfo(item, 'Conduit');
@@ -264,31 +259,10 @@ describe('SystemPanelFrameFacade', () => {
     );
   });
 
-  it('should dispatch initializeWireFillList action', () => {
-    const projectName = 'test project';
-    const categoryName = 'test category';
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-    facade.getWireFillList(projectName, categoryName);
-
-    expect(dispatchSpy).toHaveBeenCalledWith(initializeWireFillList({ projectName, categoryName }));
-  });
-
   it('should dispatch getConfigurationLocation action', () => {
     const dispatchSpy = jest.spyOn(store, 'dispatch');
     facade.getConfigurationLocation();
     expect(dispatchSpy).toHaveBeenCalledWith(GetConfigurationLocation());
-  });
-
-  it('should select wire fill list when selectWireFillList is called', (done) => {
-    const wireFillList = ['wire1', 'wire2'];
-    store.select = jest.fn().mockReturnValue(of(wireFillList));
-
-    facade.selectWireFillList().subscribe((result) => {
-      expect(store.select).toHaveBeenCalledWith(selectDockableWireSpecList);
-      expect(result).toEqual(wireFillList);
-      done();
-    });
   });
 
   it('should select project list when selectProjectList is called', (done) => {
@@ -327,39 +301,6 @@ describe('SystemPanelFrameFacade', () => {
     facade.notifyGetDockablePanelListAction();
 
     expect(dispatchSpy).toHaveBeenCalledWith(InitializePanelList());
-  });
-
-  it('should select panel type when selectPanelType is called', (done) => {
-    const panelType = { value: true };
-    const systemName = 'testSystem';
-    store.select = jest.fn().mockReturnValue(of(panelType));
-
-    facade.selectPanelType(systemName).subscribe((result) => {
-      expect(store.select).toHaveBeenCalledWith(selectSystemType);
-      expect(result).toEqual(panelType);
-      done();
-    });
-  });
-
-  it('should dispatch getDockableCircuitList action when getcircuitList is called', () => {
-    const projectName = 'testProject';
-    const panelName = 'testPanel';
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-    facade.getCircuitList(projectName, panelName);
-
-    expect(dispatchSpy).toHaveBeenCalledWith(getDockableCircuitList({ projectName, panelName }));
-  });
-
-  it('should select circuit list when selectCircuitList is called', (done) => {
-    const circuitList = ['circuit1', 'circuit2'];
-    store.select = jest.fn().mockReturnValue(of(circuitList));
-
-    facade.selectCircuitList().subscribe((result) => {
-      expect(store.select).toHaveBeenCalledWith(selectDockableCircuitList);
-      expect(result).toEqual(circuitList);
-      done();
-    });
   });
 
   it('should dispatch updateIsHangerNeeded action when updateHangerNeeded is called', () => {
@@ -475,7 +416,7 @@ describe('SystemPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

@@ -12,20 +12,20 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
-  AnnotationFiltersService,
+  AnnotationFiltersPanelComponent,
   AnnotationFlyoutComponent,
   AnnotationPropertiesComponent,
   CalibrateDrawingPaneComponent,
   CanvasAlertComponent,
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
+  DeleteTakeOffPopupComponent,
   QuantityPopupComponent,
   ScaleChangeNotificationPopUpComponent,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
   Annotation,
-  AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
@@ -34,7 +34,7 @@ import {
   MeasurementReportRequest,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
@@ -98,6 +98,7 @@ import {
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   DxPopupTestDoubleComponent,
@@ -110,7 +111,7 @@ import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-sli
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -118,7 +119,6 @@ import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 jest.mock('lodash/cloneDeep', () => {
   return {
@@ -131,16 +131,14 @@ jest.mock('lodash/cloneDeep', () => {
 function spyOnAllFunctions(obj: any) {
   Object.keys(obj).forEach((key) => {
     if (typeof obj[key] === 'function') {
-      jest.spyOn(obj, key).mockReturnValue("");
+      jest.spyOn(obj, key).mockReturnValue('');
     }
   });
 }
 
 describe('MainGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
-  let annotationFiltersService: AnnotationFiltersService;
   let annotationLayersApi: AnnotationLayersApi;
-  let annotationObjectInfo: AnnotationObjectInfo;
   let annotationsApi: AnnotationsApi;
   let annotationSerializer: AnnotationSerializer;
   let annotationsFacade: AnnotationsFacade;
@@ -199,6 +197,11 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsApi = MockService(AnnotationsApi, {
       currentAdderOrElevationValue$: of(null),
       updateCurrentAdderOrElevationValue(value) {},
+      promptDeleteLinkedGroup(groupId: string) {},
+      get filteredAnnotationGroups$() {
+        return of([]);
+      },
+      updateFilterTakeoffIds: () => {},
     });
 
     autocountApi = MockService(AutocountApi, {
@@ -210,9 +213,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     jest
       .spyOn(annotationSerializer, 'ungroup')
       .mockImplementation((group) => (group.annotations || []) as UngroupedAnnotation[]);
-
-    annotationObjectInfo = MockService(AnnotationObjectInfo);
-    spyOnAllFunctions(annotationObjectInfo);
 
     autocountFacade = MockService(AutocountFacade, {
       activeContext$: of({ type: AutocountContextType.None } as AutocountContext),
@@ -375,23 +375,11 @@ describe('MainGraphicalTakeoffComponent', () => {
       autoRenameCompleted$: EMPTY,
     });
 
-    annotationFiltersService = MockService(AnnotationFiltersService, {
-      baseFilters$: of({
-        users: [],
-        layers: [],
-        annotationTypes: [],
-        isDisabled: false,
-      }),
-    });
-
     const drawingViewsApi = MockService(DrawingViewsApi, {
       allViews$: of([]),
       loaded$: EMPTY,
       loadViewsForEstimate: () => {},
     });
-
-    spyOnAllFunctions(annotationFiltersService);
-    jest.spyOn(annotationFiltersService, 'filterAnnotationGroups').mockImplementation((groups) => [...groups]);
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -417,6 +405,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MainGraphicalTakeoffComponent,
         MepSpinnerDirectiveStub,
         MockComponent(AdderElevationPaneComponent),
+        MockComponent(AnnotationFiltersPanelComponent),
         MockComponent(AnnotationFlyoutComponent),
         MockComponent(AnnotationPropertiesComponent),
         MockComponent(CalibrateDrawingPaneComponent),
@@ -443,6 +432,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(SymbolPointCreateComponent),
         MockComponent(AddImageComponent),
         MockComponent(AutoCountContainerComponent),
+        MockComponent(DeleteTakeOffPopupComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -458,8 +448,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
-        { provide: AnnotationFiltersService, useValue: annotationFiltersService },
-        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
@@ -965,17 +953,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.onCompareDrawingClicked();
 
       expect(component.showDrawingCompareDrawingListDialog).toHaveBeenCalled();
-    });
-  });
-
-  describe('currentOverlayChanged', () => {
-    it('Should set currentDrawingOverlay to the overlay passed in ', () => {
-      createComponent();
-      component.currentDrawingOverlay = null;
-
-      component.currentOverlayChanged(<any>{ id: '123' });
-
-      expect(component.currentDrawingOverlay).toEqual(<any>{ id: '123' });
     });
   });
 
@@ -2282,55 +2259,33 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       describe('deleteLinkedAnnotationGroupCallback', () => {
-        it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
+        it('should call promptDeleteLinkedGroup if linked annotations can be deleted', () => {
           const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
           createComponent();
           jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(true as any);
-          component.takeoffIdToDelete = null;
-          component.isDeleteTakeoffDialogVisible = false;
+          jest.spyOn(annotationsApi, 'promptDeleteLinkedGroup');
 
           component.onNotifyUser({} as CanvasCallback);
           const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
 
           options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
 
-          expect(component.takeoffIdToDelete).toBe('123456');
-          expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+          expect(annotationsApi.promptDeleteLinkedGroup).toHaveBeenCalledWith('test-groupId');
         });
 
         it('should show warning toast when linked annotations cannot be deleted ', () => {
           const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
           createComponent();
           jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(false as any);
-          component.isDeleteTakeoffDialogVisible = false;
+          jest.spyOn(annotationsApi, 'promptDeleteLinkedGroup');
 
           component.onNotifyUser({} as CanvasCallback);
           const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
 
           options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
 
-          expect(component.isDeleteTakeoffDialogVisible).toBe(false);
           expect(toastService.warning).toHaveBeenCalledWith('cannotDeleteTakeoffToast');
-        });
-
-        it('should set takeoffIdsToDelete with all takeoffId from annotation group of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
-          const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
-          const groups = <any>[{ id: '676', annotations: [{ takeoffId: '123' }, { takeoffId: '456' }] }];
-          jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(true as any);
-
-          createComponent();
-          component.annotationGroups = groups;
-          component.takeoffIdToDelete = null;
-          component.takeoffIdsToDelete = [];
-          component.isDeleteTakeoffDialogVisible = false;
-
-          component.onNotifyUser({} as CanvasCallback);
-          const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
-          options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123', groupId: '676' });
-
-          expect(component.takeoffIdToDelete).toBe('123');
-          expect(component.takeoffIdsToDelete).toEqual(['123', '456']);
-          expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+          expect(annotationsApi.promptDeleteLinkedGroup).not.toHaveBeenCalled();
         });
       });
     });
@@ -2526,10 +2481,11 @@ describe('MainGraphicalTakeoffComponent', () => {
           type: CANVAS_CALLBACK_TYPE.notify,
           data: { filterTakeoffIds },
         };
+        jest.spyOn(annotationsApi, 'updateFilterTakeoffIds');
 
         createComponent().onNotifyUser(event);
 
-        expect(annotationFiltersService.setOrClearFilterTakeoffIds).toHaveBeenCalledWith(filterTakeoffIds);
+        expect(annotationsApi.updateFilterTakeoffIds).toHaveBeenCalledWith(filterTakeoffIds);
       });
     });
 
@@ -3035,275 +2991,80 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('activeAnnotations$', () => {
-    it('happy', async () => {
-      const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
-      annotationsFacade.annotationGroups$ = annotationGroups$;
-      const baseFilters$ = new BehaviorSubject({
-        users: [
+  describe('filteredAnnotationGroups$', () => {
+    it('should return the filtered annotations', (done) => {
+      jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(
+        of([
           {
-            id: '1',
-            name: 'Zaphod',
-            isChecked: true,
-          },
-        ],
-      } as AnnotationFilterState);
-      annotationFiltersService.baseFilters$ = baseFilters$;
-      const activeContextRequiresCanvas$ = new BehaviorSubject(false);
-      autocountFacade.activeContextRequiresCanvas$ = activeContextRequiresCanvas$;
-      const activeDrawing$ = new BehaviorSubject({ id: 'test-drawingId' } as Drawing);
-      drawingsApi.selectedDrawing$ = activeDrawing$;
+            annotations: [{ groupType: AnnotationGroupType.areaTakeoff }],
+          } as AnnotationGroup,
+          {
+            annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
+          } as AnnotationGroup,
+        ] as AnnotationGroup[])
+      );
+      drawingsApi.selectedDrawing$ = of({ id: 'test-drawingId' } as Drawing);
+      autocountFacade.activeContextRequiresCanvas$ = of(false);
 
       createComponent();
 
-      // should emit based on initial values
-      {
-        expect(await firstValueFrom(component.activeAnnotations$)).toEqual([]);
-      }
-
-      // should emit based on annotationGroups$
-      {
-        annotationGroups$.next([
+      component.filteredAnnotationGroups$.subscribe((filteredAnnotationGroups) => {
+        expect(filteredAnnotationGroups).toEqual([
           {
-            id: 'gid1',
-            drawingId: 'test-drawingId',
-            annotations: [
-              { id: 'aid1-1', groupType: AnnotationGroupType.manualCountTakeoff },
-              { id: 'aid1-2', groupType: AnnotationGroupType.manualCountTakeoff },
-            ],
-          },
+            annotations: [{ groupType: AnnotationGroupType.areaTakeoff }],
+          } as AnnotationGroup,
           {
-            id: 'gid2',
-            drawingId: 'test-drawingId',
-            annotations: [{ id: 'aid2-1', groupType: AnnotationGroupType.rectangularWorkspace }],
-          },
-          {
-            id: 'gid3',
-            drawingId: 'test-drawingId',
-            annotations: [{ id: 'aid3-1', groupType: AnnotationGroupType.circle }],
-          },
-          {
-            id: 'gid4',
-            drawingId: 'test-drawingId',
-            annotations: [{ id: 'aid4-1', groupType: AnnotationGroupType.polygonWorkspace }],
-          },
+            annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
+          } as AnnotationGroup,
         ] as AnnotationGroup[]);
-
-        expect(await firstValueFrom(component.activeAnnotations$)).toEqual([
-          { id: 'aid1-1', groupType: AnnotationGroupType.manualCountTakeoff },
-          { id: 'aid1-2', groupType: AnnotationGroupType.manualCountTakeoff },
-          { id: 'aid2-1', groupType: AnnotationGroupType.rectangularWorkspace },
-          { id: 'aid3-1', groupType: AnnotationGroupType.circle },
-          { id: 'aid4-1', groupType: AnnotationGroupType.polygonWorkspace },
-        ] as UngroupedAnnotation[]);
-      }
-
-      // should reapply filtering when baseFilters$ emits
-      {
-        annotationFiltersService.filterAnnotationGroups = jest
-          .fn()
-          .mockImplementation((groups: AnnotationGroup[]) =>
-            groups.filter((g) => g.annotations[0].groupType !== AnnotationGroupType.manualCountTakeoff)
-          );
-        baseFilters$.next({} as AnnotationFilterState);
-
-        expect(await firstValueFrom(component.activeAnnotations$)).toEqual([
-          { id: 'aid2-1', groupType: AnnotationGroupType.rectangularWorkspace },
-          { id: 'aid3-1', groupType: AnnotationGroupType.circle },
-          { id: 'aid4-1', groupType: AnnotationGroupType.polygonWorkspace },
-        ] as UngroupedAnnotation[]);
-      }
-
-      // should only keep workspaces when reviewing autocount on drawing
-      {
-        activeContextRequiresCanvas$.next(true);
-
-        expect(await firstValueFrom(component.activeAnnotations$)).toEqual([
-          { id: 'aid2-1', groupType: AnnotationGroupType.rectangularWorkspace },
-          { id: 'aid4-1', groupType: AnnotationGroupType.polygonWorkspace },
-        ] as UngroupedAnnotation[]);
-      }
+        done();
+      });
     });
 
+    [AnnotationGroupType.rectangularWorkspace, AnnotationGroupType.polygonWorkspace].forEach((groupType) => {
+      it('should only keep workspaces when reviewing autocount on drawing', (done) => {
+        jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(
+          of([
+            { annotations: [{ groupType }] } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.areaTakeoff }],
+            } as AnnotationGroup,
+          ] as AnnotationGroup[])
+        );
+        drawingsApi.selectedDrawing$ = of({ id: 'test-drawingId' } as Drawing);
+        autocountFacade.activeContextRequiresCanvas$ = of(true);
+
+        createComponent();
+
+        component.filteredAnnotationGroups$.subscribe((filteredAnnotationGroups) => {
+          expect(filteredAnnotationGroups).toEqual([
+            { annotations: [{ groupType }] } as AnnotationGroup,
+          ] as AnnotationGroup[]);
+          done();
+        });
+      });
+    });
+  });
+
+  describe('activeAnnotations$', () => {
     it('should cancel merge and split on annotation filter change', () => {
-      const baseFilters$ = new BehaviorSubject({
-        users: [
+      jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(
+        of([
           {
-            id: '1',
-            name: 'Zaphod',
-            isChecked: true,
-          },
-        ],
-      } as AnnotationFilterState);
-      annotationFiltersService.baseFilters$ = baseFilters$;
+            annotations: [{ groupType: AnnotationGroupType.areaTakeoff }],
+          } as AnnotationGroup,
+          {
+            annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
+          } as AnnotationGroup,
+        ] as AnnotationGroup[])
+      );
+      drawingsApi.selectedDrawing$ = of({ id: 'test-drawingId' } as Drawing);
+      autocountFacade.activeContextRequiresCanvas$ = of(false);
 
       createComponent();
 
-      jest.spyOn(drawingCanvasSnackbarService, 'toggleAnnotationMerge').mockClear();
-      jest.spyOn(canvasManager, 'cancelMerge').mockClear();
-      jest.spyOn(drawingCanvasSnackbarService, 'toggleAnnotationSplit').mockClear();
-      jest.spyOn(canvasManager, 'cancelSplit').mockClear();
-
-      baseFilters$.next({
-        users: [
-          {
-            id: '1',
-            name: 'Zaphod',
-            isChecked: false,
-          },
-        ],
-      } as AnnotationFilterState);
-
-      expect(drawingCanvasSnackbarService.toggleAnnotationMerge).toHaveBeenCalledWith(false);
       expect(canvasManager.cancelMerge).toHaveBeenCalled();
-      expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(false);
       expect(canvasManager.cancelSplit).toHaveBeenCalled();
-    });
-  });
-
-  describe('updateAnnotationFilterCategories()', () => {
-    it('should update annotation filter categories when annotations or layers change', () => {
-      const annotationGroups$ = new BehaviorSubject([
-        { id: 'gid1', drawingId: 'did1', annotations: [{ id: 'aid1' }] },
-      ] as AnnotationGroup[]);
-      annotationsFacade.annotationGroups$ = annotationGroups$;
-
-      const allLayers$ = new BehaviorSubject([{ id: 'lid1' }] as LayerNode[]);
-      annotationLayersApi.layers$ = allLayers$;
-
-      const update = jest.spyOn(annotationFiltersService, 'updateAnnotationFilterCategories');
-      createComponent();
-
-      expect(update).toHaveBeenCalledWith(
-        [{ id: 'gid1', drawingId: 'did1', annotations: [{ id: 'aid1' }] }],
-        [{ id: 'lid1' }],
-        true // reset on first try
-      );
-      update.mockClear();
-
-      allLayers$.next([{ id: 'lid1' }, { id: 'lid2' }] as LayerNode[]);
-      expect(update).toHaveBeenCalledWith(
-        [{ id: 'gid1', drawingId: 'did1', annotations: [{ id: 'aid1' }] }],
-        [{ id: 'lid1' }, { id: 'lid2' }],
-        false // drawing did not change
-      );
-      update.mockClear();
-
-      annotationGroups$.next([
-        { id: 'gid2', drawingId: 'did2', annotations: [{ id: 'aid2' }] },
-        { id: 'gid3', drawingId: 'did2', annotations: [{ id: 'aid3' }] },
-      ] as AnnotationGroup[]);
-      expect(update).toHaveBeenCalledWith(
-        [
-          { id: 'gid2', drawingId: 'did2', annotations: [{ id: 'aid2' }] },
-          { id: 'gid3', drawingId: 'did2', annotations: [{ id: 'aid3' }] },
-        ],
-        [{ id: 'lid1' }, { id: 'lid2' }],
-        true // drawing changed
-      );
-    });
-
-    it('should update annotation filter categories when "sharedAnnotations" translations loaded successfully', () => {
-      const annotationGroups = [
-        { id: '1', user: { id: 'a1', name: 'Test' }, annotations: [{ layerId: 'a1', hidden: false }] },
-      ] as AnnotationGroup[];
-      annotationsFacade.annotationGroups$ = of(annotationGroups);
-
-      const translocoEvents$ = new Subject<TranslocoEvents>();
-      const translocoService = TestBed.inject(TranslocoService);
-      translocoService.events$ = translocoEvents$;
-
-      createComponent();
-
-      const update = jest.spyOn(annotationFiltersService, 'updateAnnotationFilterCategories');
-      update.mockClear();
-
-      translocoEvents$.next({
-        type: 'translationLoadSuccess',
-        payload: { scope: 'sharedAnnotations' },
-      } as TranslocoEvents);
-
-      expect(update).toHaveBeenCalledWith(annotationGroups, [], true);
-    });
-  });
-
-  describe('delete button clicked', () => {
-    it('should call deleteTakeoff with the estimateLineItemId when delete is clicked', fakeAsync(() => {
-      createComponent();
-      component.takeoffIdToDelete = '123456';
-      component.isDeleteTakeoffDialogVisible = true;
-      fixture.detectChanges();
-      const buttonElement = fixture.debugElement.query(By.css('#buttonDeleteAnnotations'));
-
-      jest.spyOn(component.canvasAnnotationsDeleted, 'emit');
-
-      buttonElement.triggerEventHandler('click', null);
-      flush();
-
-      expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalled();
-    }));
-  });
-
-  describe('hideDeleteTakeoffDialog', () => {
-    it('should set isDeleteTakeoffDialogVisible to false', () => {
-      createComponent();
-      component.isDeleteTakeoffDialogVisible = true;
-      component.hideDeleteTakeoffDialog();
-      expect(component.isDeleteTakeoffDialogVisible).toBe(false);
-    });
-
-    it('should reset the takeoff id to delete', () => {
-      createComponent();
-      component.takeoffIdToDelete = 'test-takeoff-id';
-      component.hideDeleteTakeoffDialog();
-      expect(component.takeoffIdToDelete).toBeFalsy();
-    });
-  });
-
-  describe('deleteTakeoff()', () => {
-    it('should emit canvasAnnotationsDeleted with takeoff id to delete and annotationGroupIdToDelete', () => {
-      const expectedAnnotationGroupIdToDelete = 'annotationGroup_id1';
-      const expectedTakeoffIdToDelete = '123';
-      createComponent();
-      component.takeoffIdToDelete = expectedTakeoffIdToDelete;
-      component.annotationGroupIdToDelete = expectedAnnotationGroupIdToDelete;
-      const canvasAnnotationsDeletedSpy = jest.spyOn(component.canvasAnnotationsDeleted, 'emit');
-
-      component.deleteTakeoff();
-
-      expect(canvasAnnotationsDeletedSpy).toHaveBeenCalledWith({
-        itemId: expectedTakeoffIdToDelete,
-        itemDescription: null,
-        annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete,
-      });
-    });
-
-    it('should reset the takeoff id to delete, takeoff ids to delete and annotationGroupIdToDelete', () => {
-      createComponent();
-      component.takeoffIdToDelete = '123';
-      component.takeoffIdsToDelete = ['123', '456'];
-
-      component.deleteTakeoff();
-      expect(component.takeoffIdToDelete).toBeFalsy();
-      expect(component.takeoffIdsToDelete).toEqual([]);
-      expect(component.annotationGroupIdToDelete).toBeNull();
-    });
-
-    it('should emit canvasAnnotationsDeleted with itemId and takeoffIdsToDelete to delete', () => {
-      createComponent();
-      component.takeoffIdToDelete = '123';
-      component.takeoffIdsToDelete = ['123', '456'];
-      jest.spyOn(component.canvasAnnotationsDeleted, 'emit');
-
-      component.deleteTakeoff();
-      fixture.detectChanges();
-
-      expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith({
-        itemId: '123',
-        itemDescription: null,
-        takeoffIdsToDelete: ['123', '456'],
-        annotationGroupIdToDelete: null,
-      });
     });
   });
 
@@ -4177,20 +3938,20 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('hasVisibleAnnotations$', () => {
     it('should emit true if there is at least one annotation that is not hidden', async () => {
-      const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
-      annotationsFacade.annotationGroups$ = annotationGroups$;
+      const filteredAnnotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
+      jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(filteredAnnotationGroups$);
 
       createComponent();
       expect(await firstValueFrom(component.hasVisibleAnnotations$)).toEqual(false);
 
-      annotationGroups$.next([
+      filteredAnnotationGroups$.next([
         {
           annotations: [{ id: '1', hidden: true }],
         },
       ] as AnnotationGroup[]);
       expect(await firstValueFrom(component.hasVisibleAnnotations$)).toEqual(false);
 
-      annotationGroups$.next([
+      filteredAnnotationGroups$.next([
         {
           annotations: [{ id: '1', hidden: false }],
         },
@@ -4287,20 +4048,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
         });
       });
-    });
-  });
-
-  describe('onCloseCurrentOverlay', () => {
-    it('should set currentDrawingOverlay to null and call SavedOverlaysService', () => {
-      const overlaysService = TestBed.inject(SavedOverlaysService);
-      jest.spyOn(overlaysService, 'closeOverlayClicked');
-      createComponent();
-      component.currentDrawingOverlay = <any>{ id: 'test' };
-
-      component.onCloseCurrentOverlay();
-
-      expect(component.currentDrawingOverlay).toBeNull();
-      expect(overlaysService.closeOverlayClicked).toHaveBeenCalled();
     });
   });
 

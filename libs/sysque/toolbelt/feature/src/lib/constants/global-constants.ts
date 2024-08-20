@@ -76,6 +76,7 @@ export class GlobalConstants {
   public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
   public static REORDERED_FITTINGS_SUCCESS = 'reorderedFittingsSuccess';
   public static LINE_GRAPHICS_SUCCESS = 'lineGraphicsSuccess';
+  public static SHOW_LINKED_PROJECT_MESSAGE = 'TetheredConfigurationApplied';
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE = 'manageModeDestinationSystemState';
@@ -105,6 +106,12 @@ export class GlobalConstants {
   public static WORKSHARING_PROGRESS_START = 'worksharingProgressStart';
   public static DUPLICATION_DEFAULT_TYPE_NOT_FOUND = 'duplicationDefaultTypeNotFound';
   public static PROJECT_DATA_CURRENT_CATEGORY = 'projectDataCurrentCategory';
+  public static EXISTING_FITTING_LIST = 'existingFittingList';
+  public static IS_SYSQUE_CONNECT_ON = 'isSysQueConnectOn';
+  public static IS_DIRECT_TAKEOFF_ENABLED = 'isDirectTakeOffEnabled';
+  public static SYSQUE_CONNECT_RESULT = 'sysQueConnectResult';
+  public static SHOW_ACRYLIC_SURFACE = 'showAcrylicSurface';
+  public static EXISTING_DOCK_STATE = 'existingDockState';
 
   //#region Annotation Settings data
 
@@ -446,7 +453,7 @@ export class GlobalConstants {
   public static ChangeDialogDimensions = 'ChangeDialogDimensions';
   public static HangerSpecifications = 'hangerSpecifications';
   public static GetCategories = 'GetCategories';
-  public static OnApplyClick = 'OnApplyClick';
+  public static GetNewSystems = 'GetNewSystems';
   public static OnFolderPickerClick = 'OnFolderPickerClick';
   public static GetFittingsBySystemNameAndCategory = 'GetFittingsBySystemNameAndCategory';
   public static GetRootPath = 'GetRootPath';
@@ -531,6 +538,9 @@ export class GlobalConstants {
   public static GetFittingsBySystemAndFittingType = 'GetFittingsBySystemAndFittingType';
   public static ReorderFittings = 'ReorderFittings';
   public static GetPatterns = 'GetPatterns';
+  public static RotateSysQueConnect = 'RotateSysQueConnect';
+  public static InitializeSysQueGauge = 'InitializeSysQueGauge';
+  public static GetSysQueConnectFittingVariables = 'GetSysQueConnectFittingVariables';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -635,6 +645,11 @@ export class GlobalConstants {
   public static BuildingLayout = 'buildinglayout';
   public static CopyCategory = 'copyCategory';
 
+  //Keys for sysque gauge
+  public static TitleForSysQueConnect = 'SysQue Connect';
+  public static BodyForSysQueConnect =
+    'Face-Based fittings are not operational in SysQueConnect. Therefore, SysQueConnect will be deleted.';
+
   //Keys for messages
   public static TitleForUnableToDownloadLatestFitting = 'Unable to download latest fitting';
   public static BodyForUnableToDownloadLatestFitting =
@@ -653,6 +668,8 @@ export class GlobalConstants {
   public static RotateElementInvalidSelection =
     'Coupling besides the fitting/straight should be selected for rotation.';
   public static ShiftElementFieldFabSelected = "Can't move FieldFabConduit.";
+  public static TetherConfigurationTitle = 'Tethered configuration';
+  public static TetherConfigurationText = 'Please sync/save your project to complete the Project Linking.'
 
   //#region Keys for download missing/unreferenced families messages
 
@@ -772,6 +789,11 @@ export class GlobalConstants {
 
   // Keys for Change Configuration Location
   public static PathLabel = 'Current path';
+  public static LinkProject = 'Link configuration to project?';
+  public static RevertConfigurationLocation = 'GetLastSavedConfigurationLocation';
+  public static GetConfigurationLocationPath = 'GetConfigurationLocation';
+  public static ApplyConfigurationLocationPath = 'OnApplyConfigurationLocation';
+  public static SetTetherConfigurationLocationPath = 'SetTetheredConfigurationLocation';
 
   //#region Convert Options Dialog
 
@@ -909,7 +931,8 @@ export class GlobalConstants {
   public static ProcessingConduits = 'conduit(s)';
   public static ProcessingFieldFabConduits = 'Fab conduit(s)';
   public static ProcessingExtendTrimErrorTitle = 'Extend/Trim';
-  public static ProcessingExtendTrimErrorBody = 'We\'re unable to process the fitting(s) because it is trying to connect to two different service types.';
+  public static ProcessingExtendTrimErrorBody =
+    "We're unable to process the fitting(s) because it is trying to connect to two different service types.";
   public static ProcessingConduitRunsBendAngleErrorTitle = 'Information';
   public static ProcessingConduitRunsBendAngleErrorBody =
     'The conduit runs currently being processed exceed the maximum' +

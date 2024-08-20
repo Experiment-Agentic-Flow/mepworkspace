@@ -34,6 +34,8 @@ import { SysQueCopyPasteService } from '../../../../utils/src/lib/sysque-copy-pa
 import { WorksharingService } from '../../../../../toolbelt/utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from '../../../../../toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
 import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
+import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -49,7 +51,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public alertName = '';
   public toolBeltItems$: Observable<ToolGroup[]>;
   public config: SysquePopupConfig = null;
-  public msgPopupVisible: boolean = false;
+  public isMsgPopupVisible: boolean = false;
   public selectSysquePopup$: any;
   public isLoading = false;
   public areMissing = false;
@@ -67,6 +69,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public confirmationButton = '';
   public disapprovalButton = '';
   public isDisapprovalButtonDisabled = true;
+  public isTetherConfiguration = false;
 
   //#region Copy/Paste members
 
@@ -403,7 +406,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public okClick(): void {
-    this.msgPopupVisible = false;
+    this.isMsgPopupVisible = false;
     this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
     this.dialogTitle = '';
@@ -464,22 +467,64 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    this.msgPopupVisible = false;
+    this.isMsgPopupVisible = false;
     if (JSON.parse(event.newValue) === '') {
       return;
     }
+
+    if (event.key === GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE) {
+      this.isTetherConfiguration = true;
+      this.popupDialogTitle = GlobalConstants.TetherConfigurationTitle;
+      this.popupDialogBody = GlobalConstants.TetherConfigurationText;
+      this.cd.detectChanges();
+    }
+
     if (event.key === GlobalConstants.MSG_TITLE || event.key === GlobalConstants.MSG_CONTENT) {
-      this.dialogTitle = this.facade.getStorage(GlobalConstants.MSG_TITLE);
-      this.dialogBody = this.facade.getStorage(GlobalConstants.MSG_CONTENT);
+      this.dialogTitle = this.facade.getStorage(GlobalConstants.MSG_TITLE) as string;
+      this.dialogBody = this.facade.getStorage(GlobalConstants.MSG_CONTENT) as string;
       if (this.dialogTitle && this.dialogBody) {
-        this.msgPopupVisible = true;
+        this.isMsgPopupVisible = true;
       }
     }
+
     if (event.key === GlobalConstants.DuplicateItemsUpdate) {
       const response = JSON.parse(event.newValue);
       if (response) {
         this.onShowDuplicateError(this.duplicateItemList);
       }
+    }
+    if (event.key === GlobalConstants.SYSQUE_CONNECT_RESULT) {
+      if (event.newValue === '') {
+        return;
+      }
+      const response: SysQueGaugeReturnCodes = JSON.parse(event.newValue);
+      if (response === SysQueGaugeReturnCodes.ResetAll) {
+        let existingFittings = this.facade.getExistingFittings();
+        if (existingFittings !== null && existingFittings.length !== 0) {
+          let dockState = this.facade.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
+          this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
+          dockState.fittingList = [];
+          for (let i = 0; i < existingFittings.length; i++) {
+            dockState.fittingList.push(existingFittings[i]);
+          }
+
+          this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, dockState);
+          this.facade.updateLocalStorage(GlobalConstants.EXISTING_DOCK_STATE, null);
+          this.cd.detectChanges();
+        }
+      }
+      if (response === SysQueGaugeReturnCodes.Reset) {
+        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
+      }
+      if (response === SysQueGaugeReturnCodes.FaceBased) {
+        this.getFaceBasedAlertInfo();
+      }
+
+      if(response === SysQueGaugeReturnCodes.ShowAcrylicSurface){
+        this.facade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
+        return;
+      }
+      this.facade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
     }
   }
 
@@ -578,6 +623,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   //#endregion
+
+  public onOkClickTetherConfiguration(){
+    if(!this.isTetherConfiguration){
+      this.okClickPopupMessage(this.getPopupMessageType());
+    }
+    this.isTetherConfiguration = false;
+    localStorage.removeItem(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE);
+    this.cd.detectChanges();
+  }
 
   private initializeSubscriptions(): void {
     this.worksharingService.worksharingSyncNecessary$
@@ -922,5 +976,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.popupDialogTitle = value ? GlobalConstants[titleKey] : '';
     this.popupDialogBody = value ? GlobalConstants[bodyKey] : '';
     this.cd.detectChanges();
+  }
+
+  private getFaceBasedAlertInfo(): void {
+    this.dialogTitle = GlobalConstants.TitleForSysQueConnect;
+    this.dialogBody = GlobalConstants.BodyForSysQueConnect;
+    this.isMsgPopupVisible = true;
   }
 }
