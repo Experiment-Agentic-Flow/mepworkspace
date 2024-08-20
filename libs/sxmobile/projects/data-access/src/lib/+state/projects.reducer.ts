@@ -3,7 +3,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 
 import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
-import { changeSelectedIndustry } from "./projects.actions";
+import isEqual from 'lodash/isEqual';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -97,10 +97,18 @@ export const projectsReducer = createReducer(
         ...(action?.presetLists?.items?.map(item => item.industryType) ?? [])
       ])
     ];
+    // By default, when user first open the Purchase list switcher is set to "Electrical" (in case user has two industries available)
     let selectedPresetListsIndustry = presetListsIndustries.length > 1 ? 'electrical' : presetListsIndustries[0];
-    // todo: temp solution, plumbing industry name should be corrected in DB
+
+    // todo: temp solution, plumbing industry name should be corrected in DB or API
     if (selectedPresetListsIndustry === 'PlumbingMechanical' || selectedPresetListsIndustry === 'Plumbing') {
       selectedPresetListsIndustry = 'plumbing';
+    }
+
+    // When user make selection inside Purchase list for industry Electrical/Plumbing, it should be saved across Purchase lists
+    // So we shouldn't replace selectedPresetListsIndustry when user navigates to project details page second time (the selectedPresetListsIndustry should remain the same)
+    if (isEqual(presetListsIndustries.sort(), [...state.presetListsIndustries].sort())) {
+      selectedPresetListsIndustry = state.selectedPresetListsIndustry;
     }
     return {
       ...state,
