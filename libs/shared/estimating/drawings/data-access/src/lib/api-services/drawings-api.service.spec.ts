@@ -254,12 +254,9 @@ describe('DrawingsApiService', () => {
     it('should call orchestrateCopyAnnotations on the drawings facade', () => {
       const subject = TestBed.inject(DrawingsApiService);
 
-      const originalDrawing = <Drawing>{id: 'drawing1'};
-      const revisedDrawing = <Drawing>{id: 'drawing2'};
+      subject.orchestrateCopyAnnotations('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
 
-      subject.orchestrateCopyAnnotations(originalDrawing, revisedDrawing, { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
-
-      expect(drawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith(originalDrawing, revisedDrawing, { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+      expect(drawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
     });
   });
 
