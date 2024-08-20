@@ -134,21 +134,57 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   }
 
   onChangedOverlaySettings(event: { isOverlayImage: boolean; color?: string, transparency?: number }) {
-    if (this.currentOverlay && event) {
+    if (this.currentOverlay && event) {      
       this.currentOverlay = this.cloneAndReplaceOverlay(this.overlaysForDrawing, this.currentOverlay);
 
-      if (event.isOverlayImage) {
-        if (event.color != undefined)
-          this.currentOverlay.revisedDrawingColor = event.color;
-        if (event.transparency != undefined)
-          this.currentOverlay.revisedDrawingTransparency = event.transparency;
-      } else {
-        if (event.color != undefined)
-          this.currentOverlay.initialDrawingColor = event.color;
-        if (event.transparency != undefined)
-          this.currentOverlay.initialDrawingTransparency = event.transparency;
+      if (this.activeDrawing.id === this.currentOverlay.initialDrawingId) {
+        if (!event.isOverlayImage) {
+          if (event.color !== undefined)
+            {
+              this.currentOverlay.initialDrawingColor = event.color;
+            }
+    
+            if (event.transparency !== undefined)
+            {
+              this.currentOverlay.initialDrawingTransparency = event.transparency;
+            }
+        }
+        else{
+          if (event.color !== undefined)
+            {
+              this.currentOverlay.revisedDrawingColor = event.color;
+            }
+    
+            if (event.transparency !== undefined)
+            {
+              this.currentOverlay.revisedDrawingTransparency = event.transparency;
+            }
+        }
       }
-
+      else {
+        if (!event.isOverlayImage) {
+          if (event.color !== undefined)
+          {
+            this.currentOverlay.revisedDrawingColor = event.color;
+          }
+  
+          if (event.transparency !== undefined)
+          {
+            this.currentOverlay.revisedDrawingTransparency = event.transparency;
+          }
+        }else{
+          if (event.color !== undefined)
+            {
+              this.currentOverlay.initialDrawingColor = event.color;
+            }
+    
+            if (event.transparency !== undefined)
+            {
+              this.currentOverlay.initialDrawingTransparency = event.transparency;
+            }
+        }
+        
+      }
       this.drawingsApi.updateDrawingOverlay(this.currentOverlay);
     }
   }
@@ -184,15 +220,17 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     let overlayMatrix: TransformMatrix;
     let invertOverlayMatrix = false;
     this.activeDrawingName = this.activeDrawing.name;
-
-    this.overlayDrawingColor = drawingOverlay.revisedDrawingColor;
-    this.overlayDrawingTransparency = drawingOverlay.revisedDrawingTransparency;
-    this.activeDrawingColor = drawingOverlay.initialDrawingColor;
+    
     this.activeDrawingTransparency = drawingOverlay.initialDrawingTransparency;
 
     if (drawingOverlay.revisedDrawingId === this.activeDrawing.id) {
       // revised is active => overlay is the initial
       overlayDrawingPath = drawingOverlay.initialDrawingPath;
+      this.overlayDrawingTransparency = drawingOverlay.initialDrawingTransparency;
+      this.activeDrawingTransparency = drawingOverlay.revisedDrawingTransparency;
+      this.overlayDrawingColor = drawingOverlay.initialDrawingColor;
+      this.activeDrawingColor = drawingOverlay.revisedDrawingColor;
+
       this.overlayDrawingName = this.getDrawingName(drawingOverlay.initialDrawingId);
 
       if (this.activeDrawing.transformMatrix) {
@@ -206,6 +244,10 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     } else {
       // original is active => overlay is the revised
       overlayDrawingPath = drawingOverlay.revisedDrawingPath;
+      this.overlayDrawingColor = drawingOverlay.revisedDrawingColor;
+      this.overlayDrawingTransparency = drawingOverlay.revisedDrawingTransparency;
+      this.activeDrawingColor = drawingOverlay.initialDrawingColor;
+      this.activeDrawingTransparency = drawingOverlay.initialDrawingTransparency;
       overlayMatrix = drawingOverlay.revisedDrawingMatrix;
       this.overlayDrawingName = this.getDrawingName(drawingOverlay.revisedDrawingId);
     }
