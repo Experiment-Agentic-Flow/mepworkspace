@@ -27,7 +27,6 @@ export class SwitcherComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (!this.firstBtnTxt) {
-      debugger
       this.firstBtnTxt = this.firstBtn;
     }
     if (!this.secondBtnTxt) {
