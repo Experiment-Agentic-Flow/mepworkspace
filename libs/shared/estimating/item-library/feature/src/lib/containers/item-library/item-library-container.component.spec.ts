@@ -17,7 +17,7 @@ import { ItemLibraryContainerComponent } from './item-library-container.componen
 import { TrimbleContentExplorerContainerComponent } from '.././trimble-content-explorer-container/trimble-content-explorer-container.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('ItemLibraryContainerComponent', () => {
   let component: ItemLibraryContainerComponent;
@@ -65,6 +65,7 @@ describe('ItemLibraryContainerComponent', () => {
           },
         }),
         DevextremeTestDoublesModule,
+        SharedUserInterfaceMepSpinnerModule
       ],
       declarations: [
         ItemLibraryContainerComponent,
