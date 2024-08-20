@@ -18,7 +18,7 @@ export class TypicalsService {
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemURI: string,
     private httpClient: HttpClient,
     private estimatesApi: EstimatesApi,
-    protected authenticateApi: AuthenticateApi
+    private authenticateApi: AuthenticateApi
   ) {
     this.estimatesApi.selectedEstimateId$.subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
@@ -30,12 +30,8 @@ export class TypicalsService {
   }
 
   getDataSourceConfiguration(dataSource: any) {
-    if (!this.selectedEstimateId) {
-      throw new Error('Invalid options provided: estimate id was not provided!');
-    }
     let loadUrl: string;
     loadUrl = `${this.estimateLineItemURI}/v2/estimatelineitem/records`;
-
     
     const options: AspNetData.Options = {
       key: 'id',
