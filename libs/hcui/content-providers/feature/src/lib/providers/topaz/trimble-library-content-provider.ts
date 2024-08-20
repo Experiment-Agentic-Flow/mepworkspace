@@ -1,13 +1,14 @@
 import { inject, Injectable } from '@angular/core';
 import { ContentItem, ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { filter, switchMap, take } from 'rxjs/operators';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { Observable } from 'rxjs';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import { TopazComponentContentProvider } from './topaz-component-content-provider';
-import { TrimbleContentExplorerHelperService } from '../../../../../../../shared/estimating/item-library/feature/src/lib/services/trimble-content-explorer-helper.service';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { Observable } from 'rxjs';
+import { filter, switchMap, take } from 'rxjs/operators';
+import { TrimbleContentExplorerHelperService } from '../../../../../../../shared/estimating/item-library/feature/src/lib/services/trimble-content-explorer-helper.service';
+import { TopazComponentContentProvider } from './topaz-component-content-provider';
 
 @Injectable({ providedIn: 'root' })
 export class TrimbleLibraryContentProvider implements ContentProvider {
@@ -46,7 +47,7 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
 
           const netPrice = extendedDiscoveryItem.netPrice;
           const discountMultiplier = extendedDiscoveryItem.discountMultiplier;
-          const priceOrigin = extendedDiscoveryItem.priceOrigin;
+          const priceOrigin = extendedDiscoveryItem.isCompanyDefined ? PriceOrigin.CompanyDefined : null;
 
           const item: ContentItem = {
             ...contentItem,

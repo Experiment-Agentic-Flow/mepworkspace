@@ -36,7 +36,7 @@ describe('TrimbleLibraryContentProvider', () => {
 
     trimbleContentExplorerHelperService = MockService(TrimbleContentExplorerHelperService, {
       calculateCustomProperties(topazData, foundExtendedAttributesItem) {
-        return { netPrice: 1000, discountMultiplier: 1, priceOrigin: null } as ExtendedDiscoveryItem;
+        return { netPrice: 1000, discountMultiplier: 1, isCompanyDefined: false } as ExtendedDiscoveryItem;
       },
     });
 
@@ -117,7 +117,7 @@ describe('TrimbleLibraryContentProvider', () => {
     spyOn(trimbleContentExplorerHelperService, 'calculateCustomProperties').and.returnValue({
       netPrice: 2000,
       discountMultiplier: 2,
-      priceOrigin: PriceOrigin.CompanyDefined,
+      isCompanyDefined: true,
     } as ExtendedDiscoveryItem);
 
     subject.getContentDetails('id-1').subscribe((item) => {

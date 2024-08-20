@@ -950,7 +950,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         gridDataSource.store().update('1', { customLabor: 3 });
         tick(100);
 
-        expect(updateSpy).toHaveBeenCalledWith('12', { customLabor: 3 }, undefined);
+        expect(updateSpy).toHaveBeenCalledWith('12', { customLabor: 3 }, {});
         expect(deleteSpy).not.toHaveBeenCalled();
         expect(createSpy).not.toHaveBeenCalled();
       }));
@@ -1034,7 +1034,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
           operation: 'update',
           expected: {
             updatedValues: { customLabor: 3 },
-            deletedValues: undefined,
+            deletedValues: {},
           },
         },
         {
@@ -1085,7 +1085,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
       [
         {
-          item: { id: '1', extendedDataId: '12', unitPrice: 3, discountMultiplier: 2 },
+          item: { id: '1', extendedDataId: '12', unitPrice: 3, discountMultiplier: 2, discountMultiplierManuallyChanged: true },
           netPrice: 4,
           value: 'different than',
           operation: 'delete discountMultiplier and update',
@@ -1096,36 +1096,25 @@ describe('TrimbleContentExplorerGridComponent', () => {
           },
         },
         {
-          item: { id: '1', extendedDataId: '12', unitPrice: 3, discountMultiplier: 1 },
+          item: { id: '1', extendedDataId: '12', unitPrice: 3, discountMultiplier: 1, discountMultiplierManuallyChanged: false },
           netPrice: 4,
           value: 'different than',
           operation: 'delete discountMultiplier and update',
           hasDifferentDiscountMultiplier: 'does not have',
           expected: {
             updatedValues: { netPrice: 4 },
-            deletedValues: { discountMultiplier: 1 },
+            deletedValues: {},
           },
         },
         {
-          item: { id: '1', extendedDataId: '12', unitPrice: 3, discountMultiplier: 2 },
-          netPrice: 3,
-          value: 'same as',
-          operation: 'delete discountMultiplier and',
-          hasDifferentDiscountMultiplier: 'has',
-          expected: {
-            updatedValues: null,
-            deletedValues: { discountMultiplier: 2, netPrice: 3 },
-          },
-        },
-        {
-          item: { id: '1', extendedDataId: '12', unitPrice: 3, discountMultiplier: 1, customLabor: 4 },
+          item: { id: '1', extendedDataId: '12', unitPrice: 3, discountMultiplier: 1, customLabor: 4, discountMultiplierManuallyChanged: false },
           netPrice: 3,
           value: 'same as',
           operation: 'delete discountMultiplier and',
           hasDifferentDiscountMultiplier: 'does not have',
           expected: {
             updatedValues: null,
-            deletedValues: { discountMultiplier: 1, netPrice: 3 },
+            deletedValues: { netPrice: 3 },
           },
         },
       ].forEach((testCase) => {
@@ -1163,7 +1152,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       });
       [
         {
-          item: { id: '1', extendedDataId: '12', unitPrice: 3, netPrice: 2, discountMultiplier: 1 },
+          item: { id: '1', extendedDataId: '12', unitPrice: 3, netPrice: 2, discountMultiplier: 1, netPriceManuallyChanged: true },
           discountMultiplier: 4,
           value: 'different than',
           operation: 'delete previously set netPrice and update',
@@ -1174,7 +1163,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
           },
         },
         {
-          item: { id: '1', extendedDataId: '12', unitPrice: 3, discountMultiplier: 1 },
+          item: { id: '1', extendedDataId: '12', unitPrice: 3, discountMultiplier: 1, netPriceManuallyChanged: false },
           discountMultiplier: 4,
           value: 'different than',
           operation: 'update',
@@ -1185,7 +1174,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
           },
         },
         {
-          item: { id: '1', extendedDataId: '12', unitPrice: 3, netPrice: 6, discountMultiplier: 1 },
+          item: { id: '1', extendedDataId: '12', unitPrice: 3, netPrice: 6, discountMultiplier: 1, customLabor: 4, netPriceManuallyChanged: true },
           discountMultiplier: 1,
           value: 'same as',
           operation: 'delete previously set netPrice and',
@@ -1196,7 +1185,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
           },
         },
         {
-          item: { id: '1', extendedDataId: '12', unitPrice: 3, discountMultiplier: 1, customLabor: 4 },
+          item: { id: '1', extendedDataId: '12', unitPrice: 3, discountMultiplier: 1, customLabor: 4, netPriceManuallyChanged: false },
           discountMultiplier: 1,
           value: 'same as',
           operation: 'delete',
