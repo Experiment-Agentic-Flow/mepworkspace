@@ -4,8 +4,6 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { MockService } from "ng-mocks";
 import { EMPTY } from "rxjs";
-import { Urls } from "@hcworkspace/sxmobile/projects/feature";
-import { PurchaseList } from "@hcworkspace/sxmobile/projects/model";
 
 describe('PurchaseListDetailsComponent', () => {
   let component: PurchaseListDetailsComponent;
@@ -14,27 +12,11 @@ describe('PurchaseListDetailsComponent', () => {
     selectedPurchaseList$: EMPTY,
     selectedProject$: EMPTY,
     projectBreadcrumbs$: EMPTY,
+    selectedPresetListsIndustry$: EMPTY,
+    presetListsIndustries$: EMPTY,
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
   });
-
-  const mockPurchaseList: PurchaseList = {
-    id: '1',
-    name: 'Office Supplies',
-    updatedAt: '2024-07-25T10:00:00Z',
-    ownerName: 'Alice Johnson',
-    itemCount: 15,
-    description: 'A collection of office supplies including pens, notepads, and staplers.',
-  };
-
-  const mockProject = {
-    id: '1',
-    projectName: 'Westminster Building',
-    managerName: 'Tom Green',
-    formattedAddress: '123 A St. Beverly Hills, CA 90210',
-    createdAt: new Date('01 July 2001').toDateString(),
-    startDate: new Date('17 July 2001').toDateString(),
-  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -109,5 +91,32 @@ describe('PurchaseListDetailsComponent', () => {
 
       expect(projectsFacade.projectBreadcrumbsChanged).toHaveBeenCalled();
     });
+  });
+
+  it('should handleIndustryChange', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const changeSelectedIndustrySpy = jest.spyOn(projectsFacade, 'changeSelectedIndustry')
+    component.handleIndustryChange('electrical');
+    expect(changeSelectedIndustrySpy).toHaveBeenCalledWith('electrical');
+  });
+
+  it('should return industryFirstBtn', () => {
+    component.selectedIndustry = 'electrical';
+    expect(component.industryFirstBtn()).toEqual('electrical');
+  });
+
+  it('should return industryFirstBtn', () => {
+    component.selectedIndustry = 'plumbing';
+    expect(component.industryFirstBtn()).toEqual('plumbing');
+  });
+
+  it('should return industrySecondBtn', () => {
+    component.selectedIndustry = 'plumbing';
+    expect(component.industrySecondBtn()).toEqual('electrical');
+  });
+
+  it('should return industrySecondBtn', () => {
+    component.selectedIndustry = 'electrical';
+    expect(component.industrySecondBtn()).toEqual('plumbing');
   });
 });
