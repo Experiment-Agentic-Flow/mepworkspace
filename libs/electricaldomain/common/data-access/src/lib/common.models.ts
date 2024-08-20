@@ -1,5 +1,3 @@
-import { Guid } from "guid-typescript";
-
 export enum SystemEarthing {
     Unspecified,
     Tn,

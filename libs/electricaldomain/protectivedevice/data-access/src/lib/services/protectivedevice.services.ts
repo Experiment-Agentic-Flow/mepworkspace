@@ -7,7 +7,6 @@ import { ProtectivedeviceDataAccessConfig } from "../config/protectivedevice.con
 
 const DEVICES_ENDPOINT = 'Devices';
 const DEVICECOMBINATION_ENDPOINT = 'DeviceCombination';
-const CONNECTION_ENDPOINT = 'Connection';
 @Injectable({
     providedIn: 'root'
 })
