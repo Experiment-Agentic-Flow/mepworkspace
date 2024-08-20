@@ -3,8 +3,8 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 
 export const environment: IEnvironment = {
   applicationHome: 'projects',
-  applicationId: 'sxmobile',
-  applicationName: 'SupplierXchange Mobile',
+  applicationId: 'vendorweb3d',
+  applicationName: 'VendorWeb3D',
   clientIdQ: '&client_id=',
   consumerKey: 'b9b6d9bc-717f-490f-8b53-5212e5727751',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
@@ -13,7 +13,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   productId: 'c521e721-2757-42f4-a17b-0a85e1a70d0d',
   production: true,
-  redirectUrl: 'https://sxmobile.trimble.com/login',
+  redirectUrl: 'https://vendorweb3d.trimble.com/login',
   region: 'EU',
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
