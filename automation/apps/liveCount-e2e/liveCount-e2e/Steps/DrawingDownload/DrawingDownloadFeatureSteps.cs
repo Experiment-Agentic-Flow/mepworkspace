@@ -6,7 +6,6 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
@@ -67,11 +66,20 @@ namespace liveCount_e2e.Steps.DrawingDownload
     [Then(@"the estimator validates the drawing is downloaded from the canvas")]
     public void ThenTheEstimatorValidatesTheDrawingIsDownloadedFromTheCanvas()
     {
+      // Wait for the toaster message to appear - validate text
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(downloadDrawing.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
-      _waitHelper.PowerNap("large");
-      bool result = DownloadHelper.CheckFileExistence("SinglePage", 60, ".pdf");
-      Assert.True(result, "The file should exist with the exact size and extension.");
+
+      // Set the expected file name
+      string fileName = "SinglePage.pdf";
+
+      // Wait for the file to be downloaded
+      bool isFileDownloaded = DownloadHelper.WaitForFileDownload(fileName);
+      Assert.True(isFileDownloaded, "The expected file was not downloaded within the 1 minute timeout period.");
+
+      // Get the file size in KB and validate it
+      var fileSizeInKb = DownloadHelper.GetDownloadedFileSizeInKb(fileName);
+      Assert.Equal(60, fileSizeInKb);
     }
 
     [When(@"the estimator downloads the active drawing with annotations from the canvas")]
@@ -96,22 +104,26 @@ namespace liveCount_e2e.Steps.DrawingDownload
     [Then(@"the estimator validates the drawings are downloaded from the drawings page")]
     public void ThenTheEstimatorValidatesTheDrawingsAreDownloadedFromTheDrawingsPage()
     {
-      bool result = DownloadHelper.CheckFileExistence(_jobsPage.ReturnJobNameTextHeader(), 1980, ".zip");
-      Assert.True(result, "The file should exist with the exact size and extension.");
+      // Set the expected file name with .zip extension
+      string jobName = _jobsPage.ReturnJobNameTextHeader();
+      string fileName = $"{jobName}.zip";
+
+      // Wait for the file to be downloaded
+      bool isFileDownloaded = DownloadHelper.WaitForFileDownload(fileName);
+      Assert.True(isFileDownloaded, "The expected file was not downloaded within the 1 minute timeout period.");
+
+      // Get the file size in KB and validate it
+      var fileSizeInKb = DownloadHelper.GetDownloadedFileSizeInKb(fileName);
+      Assert.Equal(1980, fileSizeInKb);
     }
 
     [When(@"the estimator downloads multiple drawings from the drawings page")]
     public void WhenTheEstimatorDownloadsMultipleDrawingsFromTheDrawingsPage()
     {
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
-      _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _waitHelper.WaitUntilUrlContains("drawings");
-      _waitHelper.PowerNap("large");
+      _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _drawingsPage.ClickDownloadDrawingsButton();
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
     }
 
     #endregion Scenario: Download Multiple Drawings from the Drawings Page

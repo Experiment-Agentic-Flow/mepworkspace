@@ -14,7 +14,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
   [Binding]
   internal class BasicDrawUnlinkedAreaAnnotationFeatureSteps
   {
-
     #region Common Annotation Data
 
     private static CommonAnnotationData _customStyleData;
@@ -117,6 +116,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     public void WhenTheEstimatorUploadsAMultiPageDrawingAndDrawsAnUnlinkedAreaAnnotationOnCustomLayerWithCustomStyle()
     {
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       DrawCustomUnlinkedArea();
     }
 
@@ -124,6 +124,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     public void WhenTheEstimatorUploadsAMultiPageDrawingAndDrawsAnUnlinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
     {
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       DrawDefaultUnlinkedArea();
     }
 

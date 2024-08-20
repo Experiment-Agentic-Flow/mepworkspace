@@ -64,13 +64,22 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     [Then(@"the estimator validates the measurement summary is downloaded")]
     public void ThenTheEstimatorValidatesTheMeasurementSummaryIsDownloaded()
     {
+      // Wait for the toaster message to appear - Validate Text
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(downloadMeasurementSummary.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
 
-      _waitHelper.PowerNap("large");
+      // Set the expected file name with date suffix
+      string dateSuffix = DateTime.Now.ToString("yyyyMMdd");
+      string fileName = _jobsPage.ReturnJobNameTextHeader();
+      string expectedFileName = $"{fileName}_{dateSuffix}.xlsx";
 
-      bool result = DownloadHelper.CheckFileExistence(_jobsPage.ReturnJobNameTextHeader() + "_" + DateTime.Now.ToString("yyyyMMdd"), 4, ".xlsx");
-      Assert.True(result, "The file should exist with the exact size and extension.");
+      // Wait for the file to be downloaded
+      bool isFileDownloaded = DownloadHelper.WaitForFileDownload(expectedFileName);
+      Assert.True(isFileDownloaded, "The expected file was not downloaded within the 1 minute timeout period.");
+
+      // Get the file size in KB and validate it
+      var fileSizeInKb = DownloadHelper.GetDownloadedFileSizeInKb(expectedFileName);
+      Assert.Equal(4, fileSizeInKb);
     }
 
     [When(@"the estimator downloads the measurement summary with linked length annotation")]

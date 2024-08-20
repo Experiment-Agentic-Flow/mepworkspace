@@ -238,6 +238,7 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
       PointCoords[] selectCircleCoords = { new(125, 125) };
 
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _circleHelper.DrawCircleOnLayerStyle("custom");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
       _assertHelper.CanvasStylePropertiesAssertHelperNoLine(_customStyleData);
