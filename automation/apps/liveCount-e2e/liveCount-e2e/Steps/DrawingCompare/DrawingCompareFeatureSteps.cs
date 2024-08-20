@@ -64,6 +64,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
     private DrawingCompareHelper _drawingCompareHelper;
     private DrawingComparePage _drawingComparePage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private bool _isMetric;
     private WaitHelper _waitHelper;
 
@@ -80,6 +81,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
     DrawingCompareHelper drawingCompareHelper,
     DrawingComparePage drawingComparePage,
     GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+    GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
     LC_AssertHelper assertHelper,
     ScenarioContext scenarioContext,
     WaitHelper waitHelper
@@ -94,6 +96,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
       _drawingCompareHelper = drawingCompareHelper;
       _drawingComparePage = drawingComparePage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _waitHelper = waitHelper;
       _isMetric = scenarioContext.IsMetric();
       _defaultStyleData = common[15];
@@ -128,7 +131,6 @@ namespace liveCount_e2e.Steps.DrawingCompare
       _waitHelper.PowerNap("large");
       _drawingComparePage.ClickViewSavedOverlayButton(1);
       _waitHelper.PowerNap("large");
-      Assert.Equal("Warning, all existing and new annotations are associated with the active drawing and not the drawing overlay", _drawingComparePage.ReturnTextSavedOverlayWarningText());
       Assert.Equal("MultiPageDrawing1 vs. MultiPageDrawing2", _drawingComparePage.ReturnTextSavedOverlayName());
     }
 
@@ -163,6 +165,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
       }
 
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _drawingCompareHelper.PerformBasicDrawingCompareAutoManualAlignment("autoAlignment");

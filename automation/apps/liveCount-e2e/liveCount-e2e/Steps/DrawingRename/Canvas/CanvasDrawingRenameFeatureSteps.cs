@@ -28,8 +28,8 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     private DrawingRenameHelper _drawingRenameHelper;
     private DrawingsHelper _drawingsHelper;
     private string[] _expectedDrawingsNames;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -131,6 +131,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     public void WhenTheEstimatorCreateJobAndUploadsAMultiPageDrawing()
     {
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
     }
 
     [When(@"the estimator renames the active drawing on canvas")]

@@ -1,71 +1,53 @@
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace liveCount_e2e.Helper
 {
   public class DownloadHelper
   {
-    public static bool CheckFileExistence(string filename, double expectedFileSizeKB, string fileExtension)
+    public static long GetDownloadedFileSizeInKb(string downloadedFileName)
     {
-      string path = GetDownloadPath();
-      string filePath = Path.Combine(path, filename + fileExtension);
+      var downloadsFolderPath = GetDownloadsFolderPath();
+      var filePath = Path.Combine(downloadsFolderPath, downloadedFileName);
 
-      // Debug output
-      Console.WriteLine($"Checking for file: {filePath}");
+      var fileInfo = new FileInfo(filePath);
 
-      if (CheckFileName(filePath) && CheckFileSize(filePath, expectedFileSizeKB))
-      {
-        return true;
-      }
-      else
-      {
-        return false;
-      }
+      var fileSizeInKb = fileInfo.Length / 1024;
+      return fileSizeInKb;
     }
 
-    private static bool CheckFileName(string filePath)
+    public static bool WaitForFileDownload(string downloadedFileName)
     {
-      // Checks if file exists with the given name and extension
-      if (File.Exists(filePath))
+      string downloadsFolderPath = GetDownloadsFolderPath();
+      string filePath = Path.Combine(downloadsFolderPath, downloadedFileName);
+      int timeoutInSeconds = 60; // Set timeout to 1 minute
+      int waitedTime = 0;
+      const int waitInterval = 1000; // Check every second
+
+      while (waitedTime < timeoutInSeconds * 1000)
       {
-        return true;
+        if (File.Exists(filePath))
+        {
+          Console.WriteLine($"File found: {filePath}");
+          return true;
+        }
+
+        Console.WriteLine($"File not found yet. Waiting {waitInterval / 1000} second(s)...");
+        Thread.Sleep(waitInterval);
+        waitedTime += waitInterval;
       }
-      else
-      {
-        return false;
-      }
+
+      Console.WriteLine("File download timed out.");
+      return false;
     }
 
-    private static bool CheckFileSize(string filePath, double expectedFileSizeKB)
+    private static string GetDownloadsFolderPath()
     {
-      // Gets file information
-      FileInfo thisFile = new FileInfo(filePath);
-
-      // Gets the file size in kilobytes, rounded to the nearest whole number
-      long actualFileSizeInKB = thisFile.Length / 1024;
-
-      // Check for exact file size
-      if (Math.Abs(actualFileSizeInKB - expectedFileSizeKB) < 0.0001)
-      {
-        return true;
-      }
-      else
-      {
-        return false;
-      }
-    }
-
-    private static string GetDownloadPath()
-    {
-      // Check the operating system
-      if (System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Windows))
-      {
-        return System.Environment.GetEnvironmentVariable("USERPROFILE") + "\\Downloads";
-      }
-      else
-      {
-        return System.Environment.GetEnvironmentVariable("HOME") + "/Downloads";
-      }
+      return RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+        ? $"{Environment.GetEnvironmentVariable("USERPROFILE")}\\Downloads"
+        : $"{Environment.GetEnvironmentVariable("HOME")}/Downloads";
     }
   }
 }
