@@ -119,6 +119,7 @@ libs/shared/estimating/estimates/                   @@Beethoven @@Quantum @@Pink
 libs/shared/estimating/graphical-takeoff-main/      @@PinkPanther
 libs/shared/estimating/graphical-takeoff-settings/	@@PinkPanther
 libs/shared/estimating/graphical-takeoff/           @@PinkPanther @@Phoenix
+libs/shared/estimating/item-library/                @@Beethoven
 libs/shared/estimating/symbol-points/               @@PinkPanther
 
 libs/shared/feature-flags/                          @@Beethoven

@@ -1,12 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { TrimbleContentExplorerHelperService } from './trimble-content-explorer-helper.service';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import {
   ExtendedDiscoveryItem,
   TrimbleContentListItem,
   TrimbleContentProps,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { TrimbleContentExplorerHelperService } from './trimble-content-explorer-helper.service';
 
 describe('Service: RegionsIndustriesHelper', () => {
   let service: TrimbleContentExplorerHelperService;
@@ -44,7 +43,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: false,
         discountMultiplierManuallyChanged: false,
-        priceOrigin: null,
+        isCompanyDefined: false,
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, undefined);
@@ -72,7 +71,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: false,
         discountMultiplierManuallyChanged: false,
-        priceOrigin: null,
+        isCompanyDefined: false,
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, undefined);
@@ -101,7 +100,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         customLaborManuallyChanged: true,
         netPriceManuallyChanged: false,
         discountMultiplierManuallyChanged: false,
-        priceOrigin: null,
+        isCompanyDefined: false,
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
@@ -130,7 +129,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: true,
         discountMultiplierManuallyChanged: false,
-        priceOrigin: PriceOrigin.CompanyDefined,
+        isCompanyDefined: true,
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
@@ -159,7 +158,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: false,
         discountMultiplierManuallyChanged: true,
-        priceOrigin: PriceOrigin.CompanyDefined,
+        isCompanyDefined: true,
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);

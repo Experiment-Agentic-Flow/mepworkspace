@@ -343,7 +343,31 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   }
 
   private hasSameValuesAsTopaz(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>): boolean {
-    const item = { ...foundItem, ...values };
+    let hasNetPrice = values.netPrice != null ? true : false;
+    let hasDiscountMultiplier = values.discountMultiplier != null ? true : false;
+    let hasCustomLabor = values.customLabor != null ? true : false;
+    let item;
+
+    if (hasNetPrice) {
+      item = {
+        ...foundItem, 
+        netPrice: values.netPrice,
+        discountMultiplier: values.netPrice / foundItem.unitPrice
+       };
+    }
+
+    if(hasDiscountMultiplier){
+      item = {
+        ...foundItem, 
+        discountMultiplier: values.discountMultiplier,
+        netPrice: values.discountMultiplier * foundItem.unitPrice
+       };
+    }
+
+    if(hasCustomLabor){
+      item = { ...foundItem, ...values };
+    }
+
     const priceIsEqual = this.areNumbersEqual(item.netPrice, item.unitPrice);
     const laborIsEqual = this.areNumbersEqual(item.customLabor, item.laborHours);
     return priceIsEqual && item.discountMultiplier === 1 && laborIsEqual;
@@ -365,10 +389,12 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     let hasNetPrice = values.netPrice != null ? true : false;
     let hasDiscountMultiplier = values.discountMultiplier != null ? true : false;
     let hasCustomLabor = values.customLabor != null ? true : false;
-    let deletedValues: Partial<TrimbleContentProps>;
+    let deletedValues: Partial<TrimbleContentProps> = {};
 
     if (hasNetPrice) {
-      deletedValues = { discountMultiplier: item.discountMultiplier };
+      if (item.discountMultiplierManuallyChanged) {
+        deletedValues = { discountMultiplier: item.discountMultiplier };
+      }
 
       const netPriceIsEqual = this.areNumbersEqual(item.netPrice, item.unitPrice);
       if (netPriceIsEqual) {
@@ -378,7 +404,9 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
 
     if (hasDiscountMultiplier) {
-      deletedValues = { netPrice: item.netPrice };
+      if (item.netPriceManuallyChanged) {
+        deletedValues = { netPrice: item.netPrice };
+      }
 
       const discountIsEqual = item.discountMultiplier === 1;
       if (discountIsEqual) {
