@@ -241,21 +241,16 @@ describe('DrawingService', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
-
-        const originalDrawing = <Drawing>{id: 'drawing1'};
-        const revisedDrawing = <Drawing>{id: 'drawing2'};
-        const matrix = <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
-
         subject
-          .orchestrateCopyAnnotationsToNewDrawing(originalDrawing, revisedDrawing, matrix, 'estimate-id')
+          .orchestrateCopyAnnotationsToNewDrawing('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }, 'estimate-id')
           .subscribe((drawings) => {});
 
         const req = httpTestingController.expectOne(`${drawingsBaseUri}/v2/drawing/versions`);
         expect(req.request.method).toEqual('POST');
         expect(req.request.body).toEqual({
-          originalDrawing: originalDrawing,
-          revisedDrawing: revisedDrawing,
-          transformMatrix: matrix,
+          originalDrawingId: 'drawing1',
+          revisedDrawingId: 'drawing2',
+          transformMatrix: '1,2,3,4,5,6',
           estimateId: 'estimate-id',
           correlationId: jasmine.any(String),
         });
