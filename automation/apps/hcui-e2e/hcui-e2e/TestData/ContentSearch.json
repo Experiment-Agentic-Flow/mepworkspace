@@ -99,7 +99,7 @@
     "SearchString": "TP709",
     "CatalogNumber": "TP709",
     "ItemDescription": "Add-A-Depth Ring for Switch Box",
-    "Price": "10.00",
+    "Price": "998.09",
     "Labor": "6.000",
     "LaborUnit": "100",
     "PriceUnit": "100",
@@ -109,12 +109,12 @@
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
     "Area": "Area 1",
-    "NetPrice": "10.00",
+    "NetPrice": "998.09",
     "MeasureType": "Count Based",
     "Count": "10.00",
     "Size": "No Size",
     "TotalLabor": "0.600",
-    "TotalPrice": "1.00"
+    "TotalPrice": "99.81"
   },
   // NA Elec Count based Assembly
   {
@@ -524,25 +524,25 @@
   },
   // NA Mechanical Count based trade service item - MCAA Labor
   {
-    "SearchString": "BFV P_2855E",
-    "CatalogNumber": "WD141",
+    "SearchString": "HP1LC06066",
+    "CatalogNumber": "HP1LC060",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
-    "ItemDescription": "WD141 Series BFV",
-    "Manufacturer": "Apollo Valves",
+    "ItemDescription": "150 CS Lug Style BFV",
+    "Manufacturer": "Milwaukee Valve",
     "Labor": "2.220",
     "MeasureType": "Count Based",
-    "NetPrice": "327.43",
+    "NetPrice": "5,523.61",
     "NoData": "Your Audit Trail is Currently Empty",
     "Origin": "Manual",
-    "Price": "327.43",
+    "Price": "5,523.61",
     "LaborUnit": "1",
     "PriceUnit": "1",
     "Quantity": "10.00",
     "Size": "6",
     "Source": "Trade Service",
     "TotalLabor": "22.200",
-    "TotalPrice": "3,274.30",
+    "TotalPrice": "55,236.10",
     "Area": ""
   },
   // NA Mechanical Length based trade service item - MCAA Labor
@@ -576,7 +576,7 @@
     "ItemDescription": "Add-A-Depth Ring for Switch Box",
     "MeasureType": "Count Based",
     "Source": "Trade Service",
-    "Price": "10.00",
+    "Price": "998.09",
     "Labor": "6.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
@@ -760,7 +760,7 @@
     "SearchString": "TP709",
     "CatalogNumber": "TP709",
     "ItemDescription": "Add-A-Depth Ring for Switch Box",
-    "Price": "10.00",
+    "Price": "998.09",
     "Labor": "6.000",
     "LaborUnit": "100",
     "PriceUnit": "100",
@@ -770,12 +770,12 @@
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
     "Area": "",
-    "NetPrice": "10.00",
+    "NetPrice": "998.09",
     "MeasureType": "Count Based",
     "Count": "2.00",
     "Size": "No Size",
     "TotalLabor": "0.120",
-    "TotalPrice": "0.20"
+    "TotalPrice": "19.96"
   },
   // na Elec Length based Trade Service Fav Item Split
   {
@@ -875,5 +875,32 @@
     "TotalLabor": "114.400",
     "TotalPrice": "68,632.94",
     "WorkBreakdown": "WBS"
+  },
+  // count based Estimate Assembly after takeoff
+  {
+    "AssemblyDescription": "30A 600V Fusible Safety Switch NEMA 1",
+    "CatalogNumber": "",
+    "Count": "20.00",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "HowMany": "10",
+    "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1 Custom",
+    "Labor": "11.440",
+    "Manufacturer": "",
+    "MeasureType": "Count Based",
+    "NetPrice": "6,863.29",
+    "NoData": "There are no items to display.",
+    "Origin": "Manual",
+    "Price": "6,863.29",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "Quantity": "20.00",
+    "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
+    "Size": "",
+    "Source": "Estimate Assemblies",
+    "TotalLabor": "228.800",
+    "TotalPrice": "137,265.88",
+    "WorkBreakdown": "WBS"
   }
+
 ]

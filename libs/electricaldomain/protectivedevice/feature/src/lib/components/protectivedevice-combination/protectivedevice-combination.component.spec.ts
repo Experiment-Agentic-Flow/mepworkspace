@@ -3,7 +3,7 @@ import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { CircuitProtectionDeviceType } from '../../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { ProtectivedeviceCombinationComponent } from './protectivedevice-combination.component';
 
@@ -16,7 +16,8 @@ describe('ProtectivedeviceCombinationComponent', () => {
   beforeEach(async () => {
     protectivedeviceFacadeStub = {
       handleNavigationAction: jest.fn(),
-      addDevice: jest.fn()
+      addDevice: jest.fn(),
+      removeDevice: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -66,12 +67,21 @@ describe('ProtectivedeviceCombinationComponent', () => {
     const projectId = 'projectId';
     const ownerId = 'ownerId';
     const locationId = 'locationId';
+    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
 
     component.projectId = projectId;
     component.ownerId = ownerId;
     component.locationId = locationId;
 
-    component.onAddDevice(CircuitProtectionDeviceType.AddOnRcd);
-    expect(addDevice).toHaveBeenCalledWith(projectId, ownerId, locationId, CircuitProtectionDeviceType.AddOnRcd);
+    component.onAddDevice(deviceType);
+    expect(addDevice).toHaveBeenCalledWith(projectId, ownerId, locationId, deviceType);
+  });
+
+  it('should onRemoveDevice', () => {
+    const removeDevice = jest.spyOn(protectivedeviceFacadeStub, 'removeDevice');
+    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+
+    component.onRemoveDevice(deviceType);
+    expect(removeDevice).toHaveBeenCalledWith(deviceType);
   });
 });

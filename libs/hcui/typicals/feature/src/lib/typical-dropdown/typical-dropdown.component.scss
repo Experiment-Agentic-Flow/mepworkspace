@@ -1,0 +1,68 @@
+@import 'trimbleThemes/theme.scss';
+
+#typicalDropDownMenu {
+  width: 200px;
+}
+
+#dropDownHeader {
+  height: auto;
+  padding: 15px 5px;
+  font-size: 13px;
+  font-weight: $tb_header_font_weight;
+}
+
+#existingTypicalList {
+  height: 150px;
+}
+
+#typicalItem {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#dropDownFooter {
+  border-top: 1px solid #ccc;
+
+  #createTypicalButton {
+    width: 100%;
+    padding: 0 5px;
+    font-size: 13px;
+    font-weight: $font-weight-regular;
+    height: 40px;
+    color: $col_trimble_gray;
+    display: flex;
+    align-items: center;
+
+    &:hover {
+      font-weight: $font-weight-semi-bold;
+    }
+
+    &:active {
+      border: none;
+    }
+  }
+}
+
+.image-dropdownbutton {
+  @include trimble-toolbar-icon-wrapper;
+  --fill: #{$col_gray_8};
+
+  .btn-disabled {
+    pointer-events: none;
+    color: $col_gray_2;
+    --fill: #{$col_gray_2};
+  }
+}
+
+::ng-deep #dropDownIconButton {
+  .dx-button-normal {
+    background-color: #fff;
+    border: none;
+  }
+}
+
+::ng-deep #toolbarDropDownMenu {
+  & .dx-popup-normal {
+    padding: 0;
+  }
+}

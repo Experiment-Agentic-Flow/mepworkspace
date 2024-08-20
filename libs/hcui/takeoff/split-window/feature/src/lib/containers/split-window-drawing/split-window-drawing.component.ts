@@ -6,6 +6,7 @@ import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
@@ -50,7 +51,8 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
     private toolsProvider: ToolsProvider,
-    private takeoffAutomaticFittingService: TakeoffAutomaticFittingService
+    private takeoffAutomaticFittingService: TakeoffAutomaticFittingService,
+    private annotationsApi: AnnotationsApi
   ) {
     this.splitWindowDrawingFacade.setIsWindowDrawingDetached();
 
@@ -116,6 +118,10 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       .subscribe((action) => {
         this.isPrimaryDrawingDisabled = action.isWindowDrawingDisabled;
       });
+
+    this.annotationsApi.deleteLinkedGroupConfirmed$.pipe(takeUntilDestroyed()).subscribe((annotationGroupToDelete) => {
+      this.deleteLinkedAnnotationGroup(annotationGroupToDelete);
+    });
   }
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data?: any }) {
@@ -156,12 +162,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       if (data.crudOperation === CrudOperation.save) {
         this.saveLinkedAnnotationGroup(annotationGroup);
       } else if (data.crudOperation === CrudOperation.delete) {
-        this.onCanvasAnnotationsDeleted({
-          annotationGroupIdToDelete: annotationGroup.id,
-          itemDescription: annotationGroup.description,
-          itemId: annotationGroup.estimateLineItemId,
-          takeoffIdsToDelete: [],
-        });
+        this.deleteLinkedAnnotationGroup(annotationGroup);
       }
 
       return false; // linked;
@@ -180,6 +181,15 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       countedLength: qty.countedLength,
       idsToDelete: [],
     });
+  }
+
+  private deleteLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
+    this.splitWindowDrawingFacade.startDeleteTakeoff(
+      annotationGroup.estimateLineItemId,
+      annotationGroup.id,
+      annotationGroup.estimateId
+    );
+    this.isSpinnerVisible = true;
   }
 
   onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
@@ -293,11 +303,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     if (scaleData.scaleMultiplier !== 1 && scaleData.scaleMultiplier !== Infinity) {
       this.splitWindowDrawingFacade.updateScale(scaleData.activeDrawing?.id, scaleData.scaleMultiplier);
     }
-  }
-
-  onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete, annotationGroupIdToDelete }) {
-    this.splitWindowDrawingFacade.startDeleteTakeoff(itemId, annotationGroupIdToDelete, this.selectedEstimateId);
-    this.isSpinnerVisible = true;
   }
 
   updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {

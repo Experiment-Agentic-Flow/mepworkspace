@@ -95,4 +95,9 @@ export class AdderElevationPaneComponent implements OnInit, OnChanges {
     this.commitButtonDisabled = false;
     this.adderElevationControl.setValue(e.value);
   }
+
+  onFocusIn(e){
+    let inputEl = e.element.querySelector(".dx-texteditor-input");  
+    inputEl.select();
+  }
 }

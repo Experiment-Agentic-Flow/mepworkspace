@@ -17,7 +17,8 @@
     "percentComplete": "{{percent}}% des travaux sont terminés",
     "estimatedTimeRemaining": "Temps restant estimé: {{estimatedTime}} minutes",
     "errorUploading": "Erreur de téléchargement. Veuillez réessayer",
-    "errorProcessing": "Erreur de traitement du fichier"
+    "errorProcessing": "Erreur de traitement du fichier",
+    "multiUserError": "Le processus d'importation d'articles a déjà été lancé par un autre utilisateur"
   },
   "columns": {
     "description": {
