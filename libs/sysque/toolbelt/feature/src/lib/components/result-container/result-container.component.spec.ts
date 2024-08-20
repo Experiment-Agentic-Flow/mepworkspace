@@ -3,9 +3,8 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CategoryScopeComponent } from '../category-scope/category-scope.component';
-import { DxSelectBoxModule } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { DxContextMenuModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ResultContainerComponent } from './result-container.component';
 import { CommonModule } from '@angular/common';
 import { CurateSearchVm } from '../../models/curate-search-vm';
@@ -18,35 +17,34 @@ import { AddToSystemReturnCodes } from '../../models/add-to-system-return-codes'
 import { Subscription } from 'rxjs';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { FormsModule } from '@angular/forms';
+import { MockModule } from 'ng-mocks';
+import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar';
 
 describe('ResultContainerComponent', () => {
   let component: ResultContainerComponent;
   let fixture: ComponentFixture<ResultContainerComponent>;
 
-  let facade: ResultContainerFacade = <ResultContainerFacade><unknown>{
+  let facade: ResultContainerFacade = <ResultContainerFacade>(<unknown>{
     getNext: jest.fn().mockReturnValue(of([])),
     selectCurateSearchResult: jest.fn().mockReturnValue(of([])),
     selectLastCurateSearchQuery: jest.fn().mockReturnValue(of(new CurateSearchVm())),
     selectTreeVewResult: jest.fn().mockReturnValue(of([])),
-    notifySelectorChange$: new BehaviorSubject(""),
+    notifySelectorChange$: new BehaviorSubject(''),
     result$: of([]),
     getLocalStorageUpdate: jest.fn().mockReturnValue(of('')),
     getLocalStorageItem: jest.fn().mockReturnValue(''),
     updateLocalStorage: jest.fn(),
     addToSystem: jest.fn(),
-    getAddFittingState: jest.fn()
-  };
+    getAddFittingState: jest.fn(),
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [CategoryScopeComponent,],
-      imports: [DxSelectBoxModule, CommonModule],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
-      providers: [
-        { provide: RESULT_CONTAINER_FACADE_TOKEN, useValue: facade },
-
-      ],
-
+      declarations: [ResultContainerComponent],
+      imports: [CommonModule, FormsModule, MockModule(DxContextMenuModule), MockModule(SysqueProgressBarModule)],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [{ provide: RESULT_CONTAINER_FACADE_TOKEN, useValue: facade }],
     }).compileComponents();
   });
 
@@ -155,7 +153,7 @@ describe('ResultContainerComponent', () => {
     };
     jest.spyOn(facade, 'getLocalStorageItem').mockReturnValue({
       categoryList: [{ tabName: 'test', isCustomContent: 'true', tabType: 'custom' }],
-      selectedCategory: 'test'
+      selectedCategory: 'test',
     });
 
     if (!component.addFittingState) {
@@ -190,7 +188,10 @@ describe('ResultContainerComponent', () => {
     }
     const serviceSpy = jest.spyOn(component.sysqueStateService, 'updateProperty');
     component.addFittingState.fittingList = [];
-    const event = new StorageEvent('storage', { key: 'addToSystemResponse', newValue: JSON.stringify(AddToSystemReturnCodes.Success) });
+    const event = new StorageEvent('storage', {
+      key: 'addToSystemResponse',
+      newValue: JSON.stringify(AddToSystemReturnCodes.Success),
+    });
     component.handleStorageEvent(event);
     expect(component.addFittingState.fittingList.length).toBe(1);
     expect(serviceSpy).toHaveBeenCalled();
@@ -205,7 +206,10 @@ describe('ResultContainerComponent', () => {
       { code: AddToSystemReturnCodes.InternetConnection, message: GlobalConstants.INTERNET_CONNECTION },
       { code: AddToSystemReturnCodes.AlreadyExist, message: GlobalConstants.ALREADY_EXIST },
       { code: AddToSystemReturnCodes.BuildingLayoutTab, message: GlobalConstants.BUILDING_LAYOUT_TAB },
-      { code: AddToSystemReturnCodes.AccessoriesCustomContentTab, message: GlobalConstants.ACCESORIES_CUSTOM_CONTENT_TAB },
+      {
+        code: AddToSystemReturnCodes.AccessoriesCustomContentTab,
+        message: GlobalConstants.ACCESORIES_CUSTOM_CONTENT_TAB,
+      },
       { code: AddToSystemReturnCodes.AssembliesTab, message: GlobalConstants.ASSEMBLIES_TAB },
       { code: AddToSystemReturnCodes.CustomContentTab, message: GlobalConstants.CUSTOM_CONTENT_TAB },
       { code: AddToSystemReturnCodes.AccessoriesTab, message: GlobalConstants.ACCESORIES_TAB },
@@ -224,7 +228,10 @@ describe('ResultContainerComponent', () => {
     cases.forEach(({ code, message }) => {
       component.getWarningMessage(code);
 
-      expect(component.resultContainerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.ADD_TO_SYSTEM_ALERT, message);
+      expect(component.resultContainerFacade.updateLocalStorage).toHaveBeenCalledWith(
+        GlobalConstants.ADD_TO_SYSTEM_ALERT,
+        message
+      );
     });
   });
 
@@ -275,7 +282,7 @@ describe('ResultContainerComponent', () => {
       imageDescriptionType: ImageDescriptionType.IDS,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
 
     const item = component.setItemProperties();
@@ -285,4 +292,4 @@ describe('ResultContainerComponent', () => {
     expect(item.image).toBe(component.item.image);
     expect(item.name).toBe(component.item.name);
   });
-})
+});

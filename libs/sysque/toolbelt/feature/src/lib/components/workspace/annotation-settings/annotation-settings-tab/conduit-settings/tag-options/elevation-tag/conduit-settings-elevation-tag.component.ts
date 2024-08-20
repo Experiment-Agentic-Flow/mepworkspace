@@ -62,7 +62,6 @@ export class ConduitSettingsElevationTagComponent implements OnInit, OnDestroy {
   public ngOnInit(): void {
     //retrieve data from xml file
     this.elevationDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME);
-    console.log('Elevation Tag Data', this.elevationDataFromXml);
 
     //retrieve selection data from local storage
     this.conduitSettingsElevationDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME);

@@ -2,21 +2,27 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GlobalConstants } from '../constants/global-constants';
 import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 import { AcrylicSurfaceService } from './acrylic-surface.service';
+import { AcrylicSurfaceComponent } from './acrylic-surface.component';
+import { CommonModule } from '@angular/common';
 
 describe('AcrylicSurfaceService', () => {
+  let component: AcrylicSurfaceComponent;
+  let fixture: ComponentFixture<AcrylicSurfaceComponent>;
   let service: AcrylicSurfaceService;
   let localStorageService: jest.Mocked<LocalStorageService>;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     const localStorageServiceMock = {
       updateDispatchLocalStorage: jest.fn()
     };
 
     TestBed.configureTestingModule({
+      declarations: [AcrylicSurfaceComponent],
+      imports: [CommonModule],
       providers: [
         AcrylicSurfaceService,
         { provide: LocalStorageService, useValue: localStorageServiceMock }
@@ -27,8 +33,20 @@ describe('AcrylicSurfaceService', () => {
     localStorageService = TestBed.inject(LocalStorageService) as jest.Mocked<LocalStorageService>;
   });
 
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AcrylicSurfaceComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  it('should add event listener on ngOnInit', () => {
+    const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+    component.ngOnInit();
+    expect(addEventListenerSpy).toHaveBeenCalledWith(GlobalConstants.STORAGE, expect.any(Function));
   });
 
   it('should initialize with isVisible$ as false', (done) => {

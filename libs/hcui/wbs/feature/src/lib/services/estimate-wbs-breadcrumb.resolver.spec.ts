@@ -11,7 +11,7 @@ describe('EstimateWbsBreadcrumbResolver', () => {
   const scope = [{ scope: 'wbs' }, { scope: 'test' }];
   beforeEach(() => {
     const wbsFacadeStub: WbsFacade = <any>{
-      getRegionalWbsReferenceDataByTier() { },
+      getRegionalWbsReferenceDataByTier() {},
     };
 
     TestBed.configureTestingModule({
@@ -44,10 +44,20 @@ describe('EstimateWbsBreadcrumbResolver', () => {
 
   it('should return the breadcrumbs for tags page', (done) => {
     const wbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.selectedCategory$ = of({ id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1', industry: DiscriminatorIndustry.Electrical });
+    wbsFacade.selectedCategory$ = of({
+      id: '1',
+      name: 'Area',
+      treeName: 'wbs3',
+      forestId: 'f1',
+      industry: DiscriminatorIndustry.Electrical,
+    });
 
     const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'translate').and.returnValues('Name', 'Estimate Breadcrumb', 'Area');
+    jest
+      .spyOn(transloco, 'translate')
+      .mockReturnValueOnce('Name')
+      .mockReturnValueOnce('Estimate Breadcrumb')
+      .mockReturnValueOnce('Area');
 
     const expectedBreadcrumbsData: BreadcrumbData[] = [
       {
@@ -63,7 +73,7 @@ describe('EstimateWbsBreadcrumbResolver', () => {
     const service = TestBed.inject(EstimateWbsBreadcrumbResolver);
 
     const route: ActivatedRouteSnapshot = <any>{
-      routeConfig: { path: ':estimateWbsCategory' }
+      routeConfig: { path: ':estimateWbsCategory' },
     };
 
     let result: any;
@@ -76,22 +86,28 @@ describe('EstimateWbsBreadcrumbResolver', () => {
 
   it('should return the breadcrumbs for category page', (done) => {
     const wbsFacade = TestBed.inject(WbsFacade);
-    wbsFacade.selectedCategory$ = of({ id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1', industry: DiscriminatorIndustry.Electrical });
+    wbsFacade.selectedCategory$ = of({
+      id: '1',
+      name: 'Area',
+      treeName: 'wbs3',
+      forestId: 'f1',
+      industry: DiscriminatorIndustry.Electrical,
+    });
 
     const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'translate').and.returnValues('Name', 'Estimate Breadcrumb');
+    jest.spyOn(transloco, 'translate').mockReturnValueOnce('Name').mockReturnValueOnce('Estimate Breadcrumb');
 
     const expectedBreadcrumbsData: BreadcrumbData[] = [
       {
         path: '/estimatewbs',
         name: 'Estimate Breadcrumb',
-      }
+      },
     ];
 
     const service = TestBed.inject(EstimateWbsBreadcrumbResolver);
 
     const route: ActivatedRouteSnapshot = <any>{
-      routeConfig: { path: '' }
+      routeConfig: { path: '' },
     };
 
     let result: any;

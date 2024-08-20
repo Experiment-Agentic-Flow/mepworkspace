@@ -465,6 +465,7 @@ describe('ImportItemsComponent', () => {
       it('should show an upload error message when an error occurs during upload', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
         importItemsFacade.selectedFile$ = of({ file: {}, hasError: true } as any);
+        importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingFileUpload);
 
         initComponent();
 
@@ -484,6 +485,19 @@ describe('ImportItemsComponent', () => {
           .nativeElement as HTMLDivElement;
 
         expect(errorTextDiv.innerHTML).toEqual('itemLibrary.importItems.errorProcessing');
+      });
+
+      it('should show a multi user import error message when a multi user import error occurs', () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({ file: {}, hasError: true } as any);
+        importItemsFacade.importStatus$ = of(ImportItemsStatus.multiUserImportFailed);
+        initComponent();
+
+        const errorTextDiv = fixture.debugElement.query(By.css(`[data-test-text='errorText']`))
+          .nativeElement as HTMLDivElement;
+
+        expect(errorTextDiv.innerHTML).toEqual('itemLibrary.importItems.multiUserError');
+
       });
 
       it('should NOT show an error icon and message when there is no error', () => {
@@ -570,7 +584,7 @@ describe('ImportItemsComponent', () => {
       { status: ImportItemsStatus.dataMigrationInProgress, isDisabled: true },
       { status: ImportItemsStatus.dataMigrationFailed, isDisabled: true },
       { status: ImportItemsStatus.awaitingConfirmation, isDisabled: false },
-      
+
     ].forEach((testCase) => {
       it('should ONLY enable the import button when processing is complete', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);

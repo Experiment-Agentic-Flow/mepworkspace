@@ -1,6 +1,7 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.Assemblies;
+using hcui_e2e.Helpers.Takeoff.EstimateAssemblies;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
@@ -18,6 +19,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
   public class Assembly_Edit_After_Takeoff_Steps
   {
     private AssembliesHelper _assembliesHelper;
+    private EstimateAssembliesHelper _estimateAssembliesHelper;
     private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
     private CommonHelper _commonHelper;
@@ -30,16 +32,17 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
 
     public Assembly_Edit_After_Takeoff_Steps(
-        ProjectHelper projectHelper, ScenarioContext scenarioContext,
-      AssertHelper assertHelper, AuditTrailPage auditTrailPage, AssembliesHelper assembliesHelper,
-      Spinners spinner, CommonHelper commonHelper
-      )
+       ProjectHelper projectHelper, ScenarioContext scenarioContext,
+     AssertHelper assertHelper, AuditTrailPage auditTrailPage, AssembliesHelper assembliesHelper, EstimateAssembliesHelper estimateAssembliesHelper,
+     Spinners spinner, CommonHelper commonHelper
+     )
 
     {
       _assembliesHelper = assembliesHelper;
       _assertHelper = assertHelper;
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
+      _estimateAssembliesHelper = estimateAssembliesHelper;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
@@ -85,14 +88,40 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the estimate assembly is displayed in audit trail grid")]
+    public void ThenTheEstimateAssemblyIsDisplayedInAuditTrailGrid()
+    {
+      _auditTrailPage.VerifyGreenToastMessage(toastMessageDataList[14].Message);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[39], 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [When(@"the estimator take off the edited count only assembly from estimate assembly tab")]
+    public void WhenTheEstimatorTakeOffTheEditedCountOnlyAssemblyFromEstimateAssemblyTab()
+    {
+      _estimateAssembliesHelper.CommonStepsBeforeTakeoffEstimateAssembly();
+      _estimateAssembliesHelper.TakeoffEstimateAssemblies(contentData[39], contentData[39].Quantity, true, false);
+    }
+
     [When(@"the estimator edits the count in the edit takeoff assembly slider")]
     public void WhenTheEstimatorEditsTheCountInTheEditTakeoffAssemblySlider()
     {
       _assembliesHelper.EditAssemblyQuantity(contentData[27].Quantity, 0, contentData[27].MeasureType);
     }
 
+    [Given(@"the estimator edits the How Many of first item in the edit takeoff assembly slider")]
     [When(@"the estimator edits the How Many of first item in the edit takeoff assembly slider")]
     public void WhenTheEstimatorEditsTheHowManyOfFirstItemInTheEditTakeoffAssemblySlider()
+    {
+      _assembliesHelper.OpenAssemblyInSlider(0);
+      _assembliesHelper.EditAssemblyHowMany(contentData[38].HowMany);
+      _commonHelper.CommonStepsAfterEditingAssemblyAfterTakeoff();
+    }
+
+    [Given(@"the estimator edits the assembly in the edit takeoff assembly slider")]
+    public void GivenTheEstimatorEditsTheAssemblyInTheEditTakeoffAssemblySlider()
     {
       _assembliesHelper.OpenAssemblyInSlider(0);
       _assembliesHelper.EditAssemblyHowMany(contentData[38].HowMany);

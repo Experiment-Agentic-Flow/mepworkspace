@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, Inject, OnInit } from '@angular/core';
 import { CurateSearchVm } from '../../../models/curate-search-vm';
 import { Observable, Subscription } from 'rxjs';
@@ -37,7 +41,6 @@ export class CurateSearchComponent implements OnInit {
   }
 
   onValueChanged(e: any, collection: any[], d: string) {
-    console.log(e);
     if (!e.value) {
       this.curateSearchVm[d] = null;
       this.setSearchButtonVisibility();
@@ -65,8 +68,6 @@ export class CurateSearchComponent implements OnInit {
   }
 
   setSearchButtonVisibility() {
-    console.log(this.curateSearchVm);
-    console.log(Object.keys(this.curateSearchVm));
     const check =
       Object.keys(this.curateSearchVm).filter((k) => 
         k !== 'recordCount' &&
