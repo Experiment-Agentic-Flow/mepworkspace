@@ -439,7 +439,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
           //in this case no need to make un-necessory call to update
           this.updateAnnotations(selectedScale, previousScale, e.value[0].key);
         }
-      } else if (e.value?.length === 1 && e.value[0].data?.status) {
+        //Allow for none status which is number 0
+      } else if (e.value?.length === 1 && e.value[0].data?.status > -1) {
         this.drawingsFacade.editDrawingStatus(e.value[0].key, e.value[0].data.status, e.previousValue[0]?.data.status);
       }
     }
