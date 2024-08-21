@@ -12,7 +12,17 @@ export const fileExtractionCompleted = createAction('[ImportItems] File Extracti
 
 export const fileExtractionFailed = createAction('[ImportItems] File Extraction Failed');
 
-export const dataMigrationInProgress = createAction('[ImportItems] Data Migration In Progress');
+export const dataStagingInProgress = createAction('[ImportItems] Data Staging In Progress');
+
+export const dataStagingFailed = createAction('[ImportItems] Data Staging Failed');
+
+export const awaitingConfirmation = createAction('[ImportItems] Awaiting Confirmation');
+
+export const confirmingImport = createAction('[ImportItems] Confirming Import');
+
+export const confirmingImportFailed = createAction('[ImportItems] Confirming Import Failed');
+
+export const importSuccess = createAction('[ImportItems] Import Success');
 
 export const fileImportCancelled = createAction('[ImportItems] File Import Cancelled');
 
@@ -32,8 +42,16 @@ export const startImport = createAction('[ImportItems] Start Import', props<{ fi
 
 export const startImportFailed = createAction('[ImportItems] Start Import Failed');
 
+export const multiUserImportFailed = createAction('[ImportItems] Multi User Import Failed');
+
 export const importSignalRHubConnected = createAction('[ImportItems] Import SignalR Hub Connected');
 
 export const retryImport = createAction('[ImportItems] Retry Import');
 
 export const importHubConnectionLost = createAction('[ImportItems] Import SignalR Hub Connection Lost');
+
+export const confirmImport = createAction('[ImportItems] Confirm Import');
+
+export const confirmImportSuccess = createAction('[ImportItems] Confirm Import Success');
+
+export const confirmImportFailed = createAction('[ImportItems] Confirm Import Failed');

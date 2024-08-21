@@ -5,6 +5,9 @@ import { ItemDescriptionCellTemplateComponent } from "./item-description-cell-te
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { MockComponent } from "ng-mocks";
 import { AlternateDialogComponent, SharedUserInterfaceMepAlternateDialogModule } from "@hcworkspace/shared/user-interface/mep-alternate-dialog";
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -29,7 +32,7 @@ describe('ItemDescriptionCellTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, 
+        imports: [DxDataGridModule, DxTemplateModule,
           TranslocoTestingModule.forRoot({
             langs: { en: {} },
             translocoConfig: {

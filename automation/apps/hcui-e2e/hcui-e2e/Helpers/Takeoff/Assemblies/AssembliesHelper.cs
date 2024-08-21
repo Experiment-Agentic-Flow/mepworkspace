@@ -81,6 +81,14 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       CommonStepsToDrilldownForAssemblies();
     }
 
+    public void DrilldownToUKAssembly()
+    {
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
+      _contentSearchPage.ClickAssembliesLink();
+      _contentSearchPage.ClickRow1Drilldown();
+      _contentSearchPage.ClickLevel3Row5Drilldown();
+    }
+
     public void EditAssemblyQuantity(string quantity, int index, string measureType)
     {
       _auditTrailHelper.SelectAnAssemblyToEdit(index);

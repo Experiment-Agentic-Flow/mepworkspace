@@ -76,7 +76,8 @@
     "linkedDrawingsEmptyText": "Les dessins liés s'afficheront ici.",
     "linkButton": "Lier",
     "linkButtonTooltip": "Lier la version actuelle du dessin sélectionné à la nouvelle version du dessin sélectionné",
-    "unlinkButtonTooltip": "Supprimer le lien"       
+    "unlinkButtonTooltip": "Supprimer le lien",
+    "drawingVersioning": "Versionnage de dessin"       
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
@@ -191,6 +192,7 @@
     "runAIProcesses": "Exécuter des processus d'IA",
     "chooseWhichAIProcesses": "Choisissez les processus d'IA à exécuter sur le(s) dessin(s) sélectionné(s).",
     "receptacleRecognition": "Reconnaissance des prises",
+    "switchRecognition": "Reconnaissance des commutateurs",
     "automateTakeoffInProgress": "Décollage automatisé en cours",
     "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé",
     "beta": "Bêta"

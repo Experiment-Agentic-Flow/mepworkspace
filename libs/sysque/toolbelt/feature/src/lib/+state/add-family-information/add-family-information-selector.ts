@@ -12,3 +12,5 @@ export const selectPdfLocationPath = createSelector(selectAddFamilyInformationSt
 export const selectOpenPdfFile = createSelector(selectAddFamilyInformationState, (state) => state.openPdfFile);
 
 export const selectUserCustomImage = createSelector(selectAddFamilyInformationState, (state) => state.userCustomImage);
+
+export const selectDeviceEquipmentInputData = createSelector(selectAddFamilyInformationState, (state) => state.deviceEquipmentInputData);

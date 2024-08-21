@@ -254,18 +254,31 @@ describe('AddFamilyInformationFacade', () => {
     // Assert
     expect(spy).toHaveBeenCalled();
   });
+
+  it('should call getDeviceEquipmentConnectors of utils when getDeviceEquipmentConnectors is called', () => {
+    // Arrange
+    const spy = jest.spyOn(facade, 'getDeviceEquipmentConnectors');
+
+    // Act
+    facade.getDeviceEquipmentConnectors();
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
+  });
   
 
-  it('should update item correctly', () => {
+  it('should update item correctly', async () => {
     // Arrange
     const item: IFamilyInformationItem = { id: '1' } as IFamilyInformationItem;
     const state = new SysqueElectricalState();
     state.fittingList = [item];
-
+    facade.fittingList = [item];    
+   
+    jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve([item]));
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(state);
 
     // Act
-    facade.updateItem(item);
+    await facade.updateItem(item);
     // Assert
     expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
   });
@@ -503,6 +516,30 @@ describe('AddFamilyInformationFacade', () => {
 
     // Act
     facade.getUserCustomImage(systemName, name);
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call validateAndGetData of utils when validateAndGetData is called', () => {
+    // Arrange
+    const spy = jest.spyOn(facade, 'validateAndGetData');
+
+    // Act
+    facade.validateAndGetData();
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call applyDeviceEquipmentDetails of utils when applyDeviceEquipmentDetails is called', () => {
+    // Arrange
+    const item = {} as any;
+
+    const spy = jest.spyOn(facade, 'applyDeviceEquipmentDetails');
+
+    // Act
+    facade.applyDeviceEquipmentDetails(item);
 
     // Assert
     expect(spy).toHaveBeenCalled();

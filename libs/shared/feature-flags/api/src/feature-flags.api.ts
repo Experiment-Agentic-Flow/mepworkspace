@@ -23,7 +23,7 @@ export abstract class FeatureFlagsApi {
   featureImproveFavorites$: Observable<boolean>;
   featureHvacIndustry$: Observable<boolean>;
   featureHvacDynamicForms$: Observable<boolean>;
-  featureSplitPrimaryDrawing$: Observable<boolean>; 
+  featureSplitPrimaryDrawing$: Observable<boolean>;
   featureDevRecommendedTakeoff$: Observable<boolean>;
   featureTruEstDevTopazPriceUpdateMock$: Observable<boolean>;
   featureMigrateLegacyItems$: Observable<boolean>;
@@ -32,6 +32,7 @@ export abstract class FeatureFlagsApi {
   featureTopazUserPricing$: Observable<boolean>;
 
   featureDevTypicals$: Observable<boolean>;
+  featureDevCreateEstimateIssue$: Observable<boolean>;
 
   /**
    * Return the feature flag data for the given feature flag keys

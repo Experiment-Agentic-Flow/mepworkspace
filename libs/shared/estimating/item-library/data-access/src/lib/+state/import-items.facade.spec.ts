@@ -109,4 +109,16 @@ describe('ImportItemsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.retryImport());
     });
   });
+
+  describe('confirmImport', () => {
+    it('should dispatch the confirm import action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(ImportItemsFacade);
+      subject.confirmImport();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.confirmImport());
+    });
+  });
 });

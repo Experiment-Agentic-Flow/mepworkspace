@@ -17,7 +17,9 @@
     "percentComplete": "{{percent}}% des travaux sont terminés",
     "estimatedTimeRemaining": "Temps restant estimé: {{estimatedTime}} minutes",
     "errorUploading": "Erreur de téléchargement. Veuillez réessayer",
-    "errorProcessing": "Erreur de traitement du fichier"
+    "errorProcessing": "Erreur de traitement du fichier",
+    "importSuccess": "Les données ont été importées avec succès",
+    "multiUserError": "Le processus d'importation d'articles a déjà été lancé par un autre utilisateur"
   },
   "columns": {
     "description": {
@@ -35,6 +37,9 @@
     "laborHours": "Travail 1",
     "labor2Hours": "Travail 2",
     "labor3Hours": "Travail 3",
+    "necaNormal": "NECA normal",
+    "necaDifficult": "NECA difficile",
+    "necaVeryDifficult": "NECA très difficile",
     "measureType": "Takeoff Base",
     "measureTypeLookup": {
       "count": "Basé sur le comptage",
@@ -56,7 +61,10 @@
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
       "customLabor": "Main d'œuvre personnalisée (Hrs)",
-      "laborUnit": "Unité de travail"
+      "laborUnit": "Unité de travail",
+      "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
+      "netPriceGreater": "Le prix net doit être compris entre 0,00 et 99999,00",
+      "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus"
     }
   }
 }

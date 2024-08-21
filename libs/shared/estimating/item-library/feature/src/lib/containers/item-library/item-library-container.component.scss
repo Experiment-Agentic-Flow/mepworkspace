@@ -1,0 +1,20 @@
+.mep-item-library-container{
+  height: calc(100% - 40px) !important;
+}
+
+::ng-deep .import-items-dialog {
+  & .dx-overlay-content {
+    padding: 0;
+  }
+  & .dx-popup-title.dx-toolbar {
+    padding: 16px 25px 0px 16px;
+    border-bottom: 0;
+  }
+  & .dx-popup-content {
+    padding: 16px;
+  }
+}
+
+.mep-spinner-background {
+  position: absolute;
+}
