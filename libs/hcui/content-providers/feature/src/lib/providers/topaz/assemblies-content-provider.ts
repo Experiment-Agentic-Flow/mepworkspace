@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
-import { map } from 'rxjs/operators';
+import { inject, Injectable } from '@angular/core';
+import { filter, switchMap, take } from 'rxjs/operators';
 import {
   Assembly,
   AssemblyType,
@@ -18,19 +18,27 @@ import { StateService } from '../../application-services/state.service';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesContentProvider implements ContentProvider<Assembly> {
   providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
   private laborUnits: LaborUnits;
+  private readonly trimbleContentExplorerApi = inject(TrimbleContentExplorerApi);
 
-  constructor(private assemblySearchService: AssemblySearchService, private stateService: StateService) {
+  constructor(
+    private assemblySearchService: AssemblySearchService,
+    private stateService: StateService
+  ) {
     this.stateService.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
   }
 
-  getContentDetails(assemblyId: string) {
-    return this.assemblySearchService.getAssemblyDetails(assemblyId).pipe(
-      map((assembly: LengthCountAssemblyDetail) => {
+  getContentDetails(assemblyId: string): Observable<ContentItem> {
+    const itemDetails$ = this.assemblySearchService.getAssemblyDetails(assemblyId);
+    return itemDetails$.pipe(
+      switchMap((assembly: LengthCountAssemblyDetail) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType as AssemblyType,
           itemId: assembly.assemblyId,
@@ -54,10 +62,10 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
           (item.assemblyType as string) === 'Count'
             ? AssemblyType.Count
             : (item.assemblyType as string) === 'Length'
-            ? AssemblyType.Length
-            : (item.assemblyType as string) === 'Length & Count'
-            ? AssemblyType.LengthAndCount
-            : item.assemblyType;
+              ? AssemblyType.Length
+              : (item.assemblyType as string) === 'Length & Count'
+                ? AssemblyType.LengthAndCount
+                : item.assemblyType;
         item.assemblyType = assemblyType;
 
         switch (item.assemblyType) {
@@ -77,9 +85,47 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
           }
         }
 
-        return item;
+        return this.setChildrenCustomProperties(item.children).then((updatedChildren) => {
+          return {
+            ...item,
+            children: updatedChildren,
+          };
+        });
       })
     );
+  }
+
+  private setChildrenCustomProperties(children: ContentItem[]): Promise<ContentItem[]> {
+    const childrenIds = children.map((item) => item.itemId);
+    this.trimbleContentExplorerApi.getExtendedData(childrenIds);
+
+    return new Promise((resolve, reject) => {
+      this.trimbleContentExplorerApi.extendedData$
+        .pipe(
+          filter((extendedData) => !!extendedData),
+          take(1)
+        )
+        .subscribe((extendedData) => {
+          const contentItemsWithExtendedDataMap = new Map(extendedData.map((item) => [item.sourceIdentifier, item]));
+
+          const data: ContentItem[] = children.map((item) => {
+            const contentItemWithExtendedData = contentItemsWithExtendedDataMap.get(item.itemId);
+            if (contentItemWithExtendedData) {
+              item.priceOrigin = PriceOrigin.CompanyDefined;
+              const { discountMultiplier, netPrice } = contentItemWithExtendedData.itemProps;
+              if (discountMultiplier) {
+                item.discountMultiplier = discountMultiplier;
+              }
+              if (netPrice) {
+                item.netPrice = netPrice;
+              }
+            }
+
+            return item;
+          });
+          return resolve(data);
+        });
+    });
   }
 
   private mapSplitPriceLaborAssemblyComponentToContentItem(

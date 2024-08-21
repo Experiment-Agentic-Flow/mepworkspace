@@ -1,6 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { AssemblyItem, AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import {
+  AssemblyItem,
+  AssemblyPriceLabor,
+  CalculateAssemblyPriceLaborRequest,
+} from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Observable, of } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
@@ -10,14 +14,14 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 export class AssemblyTakeoffService {
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
-    private httpClient: HttpClient,
-  ) { }
+    private httpClient: HttpClient
+  ) {}
 
   getAssemblyContents(estimateId: string, assemblyLineItemId: string) {
     return this.httpClient.get<EstimateLineItem[]>(
       `${this.estimateLineItemBaseURI}/assemblylineitem/records/get-assembly-contents` +
-      `?estimateId=${estimateId}` +
-      `&assemblyLineItemId=${assemblyLineItemId}`
+        `?estimateId=${estimateId}` +
+        `&assemblyLineItemId=${assemblyLineItemId}`
     );
   }
 
@@ -33,7 +37,7 @@ export class AssemblyTakeoffService {
 
     // This is the calculation that happens in the service call... or pretty close :)
     // We could avoid the service call and do the calculation here.
-    // 
+    //
     // let unitPrice = 0;
     // let unitLabor = 0;
     // let totalPrice = 0;
@@ -41,7 +45,7 @@ export class AssemblyTakeoffService {
     //
     // assemblyItems.forEach((child) => {
     //
-    //   const calculationBase = GetCalculationBase(child); // This is a helper function that gets the calculation base or converts the measureType to calculation base 
+    //   const calculationBase = GetCalculationBase(child); // This is a helper function that gets the calculation base or converts the measureType to calculation base
     //   const price = (child.unitPrice ?? 0) / (child.priceQuantity ?? 1);
     //   const labor = (child.laborHours ?? 0) / (child.laborQuantity ?? 1);
     //
@@ -59,21 +63,20 @@ export class AssemblyTakeoffService {
     const request = <CalculateAssemblyPriceLaborRequest>{
       assemblyCount: assemblyCount,
       assemblyLength: assemblyLength,
-      assemblyContents: assemblyItems
-        .map((child) => ({
-          discountMultiplier: 1,
-          quantity: child.totalQuantity ?? 0,
-          unitPrice: child.unitPrice ?? 0,
-          labor: child.laborHours ?? 0,
-          measureType: child.measureType,
-          priceQuantity: child.priceQuantity ?? 0,
-          laborQuantity: child.laborQuantity ?? 0,
-          assemblyProperties:  {
-            itemFrequency: child.frequency,
-            itemQuantity: child.quantity,
-            calculationBase: child.calculationBase
-          }
-        })),
+      assemblyContents: assemblyItems.map((child) => ({
+        discountMultiplier: child.discountMultiplier ?? 1,
+        quantity: child.totalQuantity ?? 0,
+        unitPrice: child.netPrice !== undefined ? child.netPrice : child.unitPrice ?? 0,
+        labor: child.laborHours ?? 0,
+        measureType: child.measureType,
+        priceQuantity: child.priceQuantity ?? 0,
+        laborQuantity: child.laborQuantity ?? 0,
+        assemblyProperties: {
+          itemFrequency: child.frequency,
+          itemQuantity: child.quantity,
+          calculationBase: child.calculationBase,
+        },
+      })),
     };
 
     const url = `${this.estimateLineItemBaseURI}/v2/assemblylineitem/calculate-pricelabor`;
@@ -84,9 +87,9 @@ export class AssemblyTakeoffService {
     const encodedDescription = encodeURIComponent(itemDescription);
     return this.httpClient.get(
       `${this.estimateLineItemBaseURI}/assemblylineitem/records/exists` +
-      `?estimateId=${estimateId}` +
-      `&itemDescription=${encodedDescription}` +
-      (originalItemId != null ? `&originalItemId=${originalItemId}` : '')
+        `?estimateId=${estimateId}` +
+        `&itemDescription=${encodedDescription}` +
+        (originalItemId != null ? `&originalItemId=${originalItemId}` : '')
     );
   }
 }
