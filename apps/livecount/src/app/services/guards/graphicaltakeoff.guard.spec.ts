@@ -1,23 +1,22 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { UrlTree } from '@angular/router';
-import { EMPTY, Observable, of } from 'rxjs';
-import { take } from 'rxjs/operators';
-import { StateService } from '../../../../../../libs/shared/legacy/utils-common/src';
+import { EMPTY, of } from 'rxjs';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { GraphicalTakeoffGuard } from './graphicaltakeoff.guard';
 
 describe('GraphicalTakeoffGuard', () => {
   let guard: GraphicalTakeoffGuard;
-  let stateService: StateService;
+  let featureFlagApi: FeatureFlagsApi;
 
   beforeEach(() => {
-    stateService = <any>{
+    featureFlagApi = <any>{
       featureFlagData$: EMPTY,
     };
 
     TestBed.configureTestingModule({
       providers: [
         GraphicalTakeoffGuard,
-        { provide: StateService, useFactory: () => stateService },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagApi },
       ],
     });
     guard = TestBed.inject(GraphicalTakeoffGuard);
@@ -34,7 +33,7 @@ describe('GraphicalTakeoffGuard', () => {
 
   describe('canActivate', () => {
     it('should activate if feature flag is false', () => {
-      stateService.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: false });
+      featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: false });
 
       const nextData = <any>{
         data: {
@@ -55,7 +54,7 @@ describe('GraphicalTakeoffGuard', () => {
     });
 
     it('should not activate if feature flag is true', () => {
-      stateService.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
+      featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
 
       const nextData = <any>{
         data: {
@@ -75,7 +74,7 @@ describe('GraphicalTakeoffGuard', () => {
     });
 
     it('should redirect to default home path if useDefaultRedirect is true or redirectTo is empty', () => {
-      stateService.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
+      featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
 
       const nextData = <any>{
         data: {
@@ -108,7 +107,7 @@ describe('GraphicalTakeoffGuard', () => {
     };
 
     it('should redirect to the specified path if feature flag value is true', () => {
-      stateService.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
+      featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
 
       const buildTreeSpy = spyOn(guard, 'buildTree').and.returnValue(of(new UrlTree()));
 
@@ -119,7 +118,7 @@ describe('GraphicalTakeoffGuard', () => {
     });
 
     it('should return true if feature flag value is false', () => {
-      stateService.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: false });
+      featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: false });
 
       const result$ = guard.activateRoute(nextData);
 
@@ -142,7 +141,7 @@ describe('GraphicalTakeoffGuard', () => {
     };
 
     it('should redirect to the specified path if feature flag value is true', () => {
-      stateService.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
+      featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
 
       const buildTreeSpy = spyOn(guard, 'buildTree').and.returnValue(of(new UrlTree()));
 
@@ -153,7 +152,7 @@ describe('GraphicalTakeoffGuard', () => {
     });
 
     it('should return true if feature flag value is false', () => {
-      stateService.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: false });
+      featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: false });
 
       const result$ = guard.canActivateChild(nextData);
 

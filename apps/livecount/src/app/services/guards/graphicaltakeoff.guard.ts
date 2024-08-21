@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { StateService } from '../../../../../../libs/shared/legacy/utils-common/src';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 
 @Injectable({
@@ -10,7 +10,7 @@ import { StateService } from '../../../../../../libs/shared/legacy/utils-common/
 })
 export class GraphicalTakeoffGuard {
   constructor(
-    private stateService: StateService,
+    private featureFlagsApi: FeatureFlagsApi,
     private router: Router
   ) {}
 
@@ -28,7 +28,7 @@ export class GraphicalTakeoffGuard {
   }
 
   activateRoute(next: ActivatedRouteSnapshot) {
-    return this.stateService.featureFlagData$.pipe(
+    return this.featureFlagsApi.featureFlagData$.pipe(
       switchMap((featureFlagData) => {
         if (featureFlagData[next.data?.graphicalTakeoffGuard?.name]) {
           // redirect to quantity takeoff path
