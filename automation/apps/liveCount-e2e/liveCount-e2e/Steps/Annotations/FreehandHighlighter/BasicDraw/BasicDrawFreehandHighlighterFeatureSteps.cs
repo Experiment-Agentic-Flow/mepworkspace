@@ -32,13 +32,14 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasContextMenuPage _canvasContextMenuPage;
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+    private CanvasLayerHelper _canvasLayerHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private CanvasToasterPage _canvasToasterPage;
-    private CanvasLayerHelper _canvasLayerHelper;
     private FreehandHighlighterHelper _freehandHighlighterHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
 
@@ -58,6 +59,7 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
      CanvasToasterPage canvasToasterPage,
      FreehandHighlighterHelper freehandHighlighterHelper,
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      LC_AssertHelper assertHelper,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
      WaitHelper waitHelper
@@ -74,6 +76,7 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       _canvasToasterPage = canvasToasterPage;
       _freehandHighlighterHelper = freehandHighlighterHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
     }
@@ -89,24 +92,6 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
     /// 3. Copy and paste the freehand highlighter annotation on same drawing > validate the note annotation
     /// 4. Lock the freehand highlighter annotation via the context menu > validate the context menu
     /// </summary>
-
-    [When(@"the estimator draws a freehand highlighter annotation on default layer with default style")]
-    public void WhenTheEstimatorDrawsAFreehandHighlighterAnnotationOnDefaultLayerWithDefaultStyle()
-    {
-      PointCoords[] selectFreehandHighlighterCoords = { new(85, 85) };
-
-      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _freehandHighlighterHelper.DrawFreehandHighlighterOnLayerStyle("default");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighterCoords);
-      _assertHelper.HighlighterAssertHelper(_defaultStyleLayer, _type, "10", "60%");
-    }
-
-    [When(@"the estimator updates the freehand highlighter style properties")]
-    public void WhenTheEstimatorUpdatesTheFreehandHighlighterStyleProperties()
-    {
-      _freehandHighlighterHelper.UpdateFreehandHighlighterStyleProperties();
-      _assertHelper.HighlighterAssertHelper(_defaultStyleLayer, _type, "35", "40%");
-    }
 
     [Then(@"the estimator copy and pastes the freehand highlighter on the same drawing")]
     public void ThenTheEstimatorCopyAndPastesTheFreehandHighlighterOnTheSameDrawing()
@@ -132,6 +117,24 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       Assert.Equal(contextMenuOption.unlock, _canvasContextMenuPage.ReturnTextLockedAnnotation());
     }
 
+    [When(@"the estimator draws a freehand highlighter annotation on default layer with default style")]
+    public void WhenTheEstimatorDrawsAFreehandHighlighterAnnotationOnDefaultLayerWithDefaultStyle()
+    {
+      PointCoords[] selectFreehandHighlighterCoords = { new(85, 85) };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _freehandHighlighterHelper.DrawFreehandHighlighterOnLayerStyle("default");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighterCoords);
+      _assertHelper.HighlighterAssertHelper(_defaultStyleLayer, _type, "10", "60%");
+    }
+
+    [When(@"the estimator updates the freehand highlighter style properties")]
+    public void WhenTheEstimatorUpdatesTheFreehandHighlighterStyleProperties()
+    {
+      _freehandHighlighterHelper.UpdateFreehandHighlighterStyleProperties();
+      _assertHelper.HighlighterAssertHelper(_defaultStyleLayer, _type, "35", "40%");
+    }
+
     #endregion Scenario: Draw a freehand highlighter annotation on default layer and style, update style, copy paste and lock annotation
 
     #region Scenario: Draw a freehand highlighter Annotation with on custom layer and style and copy paste
@@ -141,17 +144,6 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
     /// 1. Draw a freehand highlighter annotation on custom layer and style > validate the annotation properties side panel
     /// 2. Copy and Paste the freehand highlighter annotation on a different drawing > validate the annotation properties side panel
     /// </summary>
-
-    [When(@"the estimator draws a freehand highlighter annotation on custom layer with custom style")]
-    public void WhenTheEstimatorDrawsAFreehandHighlighterAnnotationOnCustomLayerWithCustomStyle()
-    {
-      PointCoords[] selectFreehandHighlighterCoords = { new(85, 85) };
-
-      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
-      _freehandHighlighterHelper.DrawFreehandHighlighterOnLayerStyle("custom");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighterCoords);
-      _assertHelper.HighlighterAssertHelper(_customStyleLayer, _type, "10", "60%");
-    }
 
     [Then(@"the estimator copy and pastes the freehand highlighter on a different drawing")]
     public void ThenTheEstimatorCopyAndPastesTheFreehandHighlighterOnADifferentDrawing()
@@ -170,6 +162,18 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       _assertHelper.HighlighterAssertHelper(_customStyleLayer, _type, "10", "60%");
     }
 
+    [When(@"the estimator draws a freehand highlighter annotation on custom layer with custom style")]
+    public void WhenTheEstimatorDrawsAFreehandHighlighterAnnotationOnCustomLayerWithCustomStyle()
+    {
+      PointCoords[] selectFreehandHighlighterCoords = { new(85, 85) };
+
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _freehandHighlighterHelper.DrawFreehandHighlighterOnLayerStyle("custom");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighterCoords);
+      _assertHelper.HighlighterAssertHelper(_customStyleLayer, _type, "10", "60%");
+    }
+
     #endregion Scenario: Draw a freehand highlighter Annotation with on custom layer and style and copy paste
 
     #region Scenario: Update freehand highlighter Annotation Layer, Move and Delete Annotation
@@ -182,19 +186,14 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
     /// 4. Delete the freehand highlighter annotaiton > validate toaster message
     /// </summary>
 
-    [When(@"the estimator updates the freehand highlighter layer")]
-    public void WhenTheEstimatorUpdatesTheFreehandHighlighterLayer()
+    [Then(@"the estimator deletes the freehand highlighter annotation")]
+    public void ThenTheEstimatorDeletesTheFreehandHighlighterAnnotation()
     {
-      PointCoords[] selectFreehandHighlighterCoords = { new(85, 85) };
-      PointCoords[] deselectFreehandHighlighterCoords = { new(500, 500) };
+      PointCoords deleteFreehandHighlighterCoords = new(250, 250);
 
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectFreehandHighlighterCoords);
-      _waitHelper.PowerNap("large");
-      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
-      _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectFreehandHighlighterCoords);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectFreehandHighlighterCoords);
-      Assert.Equal(_defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(deleteFreehandHighlighterCoords);
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
 
     [Then(@"the estimator moves the freehand highlighter to a new location")]
@@ -215,15 +214,21 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       Assert.Equal(_type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
     }
 
-    [Then(@"the estimator deletes the freehand highlighter annotation")]
-    public void ThenTheEstimatorDeletesTheFreehandHighlighterAnnotation()
+    [When(@"the estimator updates the freehand highlighter layer")]
+    public void WhenTheEstimatorUpdatesTheFreehandHighlighterLayer()
     {
-      PointCoords deleteFreehandHighlighterCoords = new(250, 250);
+      PointCoords[] selectFreehandHighlighterCoords = { new(85, 85) };
+      PointCoords[] deselectFreehandHighlighterCoords = { new(500, 500) };
 
-      _canvasAnnotationHelper.DeleteAnnotationWithDelete(deleteFreehandHighlighterCoords);
-      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
-      Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectFreehandHighlighterCoords);
+      _waitHelper.PowerNap("large");
+      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectFreehandHighlighterCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectFreehandHighlighterCoords);
+      Assert.Equal(_defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
     }
+
     #endregion Scenario: Update freehand highlighter Annotation Layer, Move and Delete Annotation
   }
 }

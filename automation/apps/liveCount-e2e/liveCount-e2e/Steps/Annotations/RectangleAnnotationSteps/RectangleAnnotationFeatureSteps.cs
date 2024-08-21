@@ -243,6 +243,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       PointCoords[] selectRectCoords = { new(125, 125) };
 
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _rectangleHelper.DrawRectangleOnLayerStyle("custom");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);

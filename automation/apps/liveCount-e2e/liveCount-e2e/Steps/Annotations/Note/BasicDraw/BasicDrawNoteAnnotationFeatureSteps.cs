@@ -55,6 +55,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
     private CanvasSetupHelper _canvasSetupHelper;
     private CanvasToasterPage _canvasToasterPage;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private HeaderPage _headerPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private NoteHelper _noteHelper;
@@ -76,6 +77,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
      CanvasSetupHelper canvasSetupHelper,
      CanvasToasterPage canvasToasterPage,
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      HeaderPage headerPage,
      LC_AssertHelper assertHelper,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
@@ -94,6 +96,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
       _canvasSetupHelper = canvasSetupHelper;
       _canvasToasterPage = canvasToasterPage;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _headerPage = headerPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _noteHelper = noteHelper;
@@ -182,6 +185,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
     public void WhenTheEstimatorDrawsANoteAnnotationOnCustomLayerWithCustomStyle()
     {
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _noteHelper.DrawNote("custom");
       _assertHelper.NoteAssertHelper(_customStyleLayer, _defaultStyleCustomTransparency);
     }
