@@ -20,12 +20,10 @@ export class GraphicalTakeoffGuard {
   }
 
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    debugger
     return this.activateRoute(next);
   }
 
   canActivateChild(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    debugger
     return this.activateRoute(next);
   }
 
