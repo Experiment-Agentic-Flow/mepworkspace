@@ -9,7 +9,7 @@
     (click)="toggleDropdown()"
     [ngClass]="{'toggle-dropdown': dropdownOpen}"
   >
-    <img [src]="'/assets/images/'+(prefix ? prefix+'-' : '')+activeBtn.toLowerCase()+'-'+ (dropdownOpen ? 'white' : 'black') +'.svg'" />
+    <img [src]="firstBtnImgSrc" />
     <span
       *ngIf="fullButtonSize"
       class="mobile-btn-outlined-text"
@@ -30,7 +30,7 @@
     (click)="handleValueChanges()"
     *ngIf="dropdownOpen"
   >
-    <img [src]="'/assets/images/'+(prefix ? prefix+'-' : '')+(activeBtn !== firstBtn ? firstBtn : secondBtn).toLowerCase()+'-black.svg'" />
+    <img [src]="secondBtnImgSrc" />
     <span
       *ngIf="fullButtonSize"
       class="mobile-btn-outlined-text">
