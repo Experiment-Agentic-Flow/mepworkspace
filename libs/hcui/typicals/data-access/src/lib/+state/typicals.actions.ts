@@ -9,10 +9,16 @@ export const createTypicalSuccess = createAction('[Typicals] Create Typical Succ
 
 export const resetTypicalCreated = createAction('[Typicals] Reset Typical Created');
 
+export const checkTypicalsItemExists = createAction('[Typicals] Check Typicals Item Exists', props<{ typicalData: { estimateId: string; name: string }  }>());
+
+export const typicalsExists = createAction('[Typicals] Typicals Exists', props<{ response: boolean }>());
+
 const typicalsActions = union({
   createTypical,
   createTypicalSuccess,
   resetTypicalCreated,
+  checkTypicalsItemExists,
+  typicalsExists
 });
 
 export type TypicalsActionsUnion = typeof typicalsActions;

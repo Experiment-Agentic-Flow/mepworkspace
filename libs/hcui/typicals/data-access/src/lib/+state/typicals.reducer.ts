@@ -5,7 +5,7 @@ export const TYPICALS_FEATURE_KEY = 'typicals';
 
 export interface TypicalsState {
   isTypicalSuccessfullyCreated: boolean;
-  existingTypicals: { name: string }[];
+  typicalItemExists: boolean;
 }
 
 export interface TypicalsPartialState {
@@ -14,18 +14,7 @@ export interface TypicalsPartialState {
 
 export const initialState: TypicalsState = {
   isTypicalSuccessfullyCreated: false,
-  existingTypicals: [
-    { name: 'room 1' },
-    { name: 'room 2' },
-    { name: 'room 3' },
-    { name: 'room 4' },
-    { name: 'room 5' },
-    { name: 'room 6' },
-    { name: 'room 7' },
-    { name: 'room 8' },
-    { name: 'room 9' },
-    { name: 'room 10' },
-  ]
+  typicalItemExists: false
 };
 
 export const reducer = createReducer(
@@ -37,6 +26,10 @@ export const reducer = createReducer(
   on(TypicalsActions.resetTypicalCreated, (state) => ({
     ...state,
     isTypicalSuccessfullyCreated: false,
+  })),
+  on(TypicalsActions.typicalsExists, (state, action) => ({
+    ...state,
+    typicalItemExists: action.response,
   }))
 );
 

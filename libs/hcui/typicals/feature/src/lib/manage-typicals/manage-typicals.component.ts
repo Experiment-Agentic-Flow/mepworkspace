@@ -15,11 +15,11 @@ import { featureScopeFactory } from '../transloco.scope';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
-import { Observable, Subject, of, takeUntil } from 'rxjs';
+import { Observable, Subject, map, of, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
+import { TypicalItemValidationService, TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 
@@ -66,24 +66,28 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   isDisabledSaveButton = false;
   manageTypicalsForm: FormGroup;
   estimateId: string;
-  existingTypicals: { name: string }[] = [];
+  trimOption: string;
+  typicalExists: boolean;
 
-  constructor(private router: Router, private typicalsFacade: TypicalsFacade, private estimatesApi: EstimatesApi) {
+  constructor(private router: Router, private typicalsFacade: TypicalsFacade, private estimatesApi: EstimatesApi,
+    private typicalsItemValidationService: TypicalItemValidationService) {
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.estimateId = selectedEstimateId;
     });
   }
 
   ngOnInit(): void {
-    this.typicalsFacade.existingTypicals$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((existingTypicals) => {
-        this.existingTypicals = existingTypicals;
-      });
+    this.typicalsFacade.typicalItemExists$.pipe(takeUntil(this.unsubscribe$)).subscribe((typicalExists) => {
+      this.typicalExists = typicalExists;
+    });
 
     this.isSpinnerVisible$ = of(false);
     this.manageTypicalsForm = new FormGroup({
-      typicalsName: new FormControl('', [Validators.required], [this.typicalsNameUniqueValidator.bind(this)]),
+      typicalsName: new FormControl('', {
+        validators: Validators.required,
+        asyncValidators: this.typicalsNameUniqueValidator.bind(this),
+        updateOn: 'submit'}
+      ),
     });
 
     this.typicalsFacade.isTypicalSuccessfullyCreated$
@@ -97,14 +101,15 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   typicalsNameUniqueValidator(control: AbstractControl) {
-    const controlValue = control.value?.toString();
-
-    const isExisting = this.existingTypicals?.some(typical => typical.name.toLowerCase() === controlValue.toLowerCase());
-
-    if(isExisting) {
-      return of({ notUniqueName: true });
+    if(!control.value) {
+      return of(null);
     }
-    return of(null);
+    // return this.typicalsItemValidationService.typicalsItemExists({ estimateId: this.estimateId, name: trimValue }).pipe(
+    //   map(exists => exists ? { notUniqueName: true } : null)
+    // );
+
+    console.log(this.typicalExists, "typical");
+    return this.typicalExists ? of({notUniqueName: true}) : of(null);
   }
 
   ngOnChanges(): void {
@@ -139,22 +144,23 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   createTypicals() {
+    //this.trimOption = 'submit';
     this.isOnSubmit = true;
+    //const trimValue = this.typicalName?.value.trim();
+    this.typicalsFacade.typicalItemExists({ estimateId: this.estimateId, name: this.typicalName?.value });
+
     if(this.manageTypicalsForm.valid) {
       this.isSpinnerVisible$ = of(true);
-      const createTypicalRequest = { estimateId: this.estimateId, name: this.typicalName.value };
+      const createTypicalRequest = { estimateId: this.estimateId, name: this.typicalName?.value };
       this.typicalsFacade.createTypical(createTypicalRequest);
     }
   }
-  private isTypicalNameInvalid() {
-    return !this.typicalName.valid && this.isOnSubmit;
-  }
 
   public get showErrorForWhitespaceInvalidTypicalsName() {
-    return this.isTypicalNameInvalid() && this.typicalName.errors?.required;
+    return !this.typicalName.valid && this.typicalName.errors?.required && this.isOnSubmit && this.typicalName.errors?.whitespace;
   }
 
   public get showErrorForUniqueTypicalsName() {
-    return this.isOnSubmit && this.typicalName.errors?.notUniqueName;
+    return this.typicalName.errors?.notUniqueName;
   }
 }
