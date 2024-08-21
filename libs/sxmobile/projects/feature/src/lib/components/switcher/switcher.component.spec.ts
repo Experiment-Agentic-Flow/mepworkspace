@@ -91,4 +91,51 @@ describe('SwitcherComponent', () => {
       expect(component.dropdownOpen).toBe(false);
     });
   });
+
+  describe('SwitcherComponent Image Source Getters', () => {
+    it('should return correct firstBtnImgSrc when dropdown is open', () => {
+      component.dropdownOpen = true;
+      component.activeBtn = DistributorIndustry.E;
+      component.prefix = 'test';
+      expect(component.firstBtnImgSrc).toBe('/assets/images/test-electrical-white.svg');
+    });
+
+    it('should return correct firstBtnImgSrc when dropdown is closed', () => {
+      component.dropdownOpen = false;
+      component.activeBtn = DistributorIndustry.E;
+      component.prefix = 'test';
+      expect(component.firstBtnImgSrc).toBe('/assets/images/test-electrical-black.svg');
+    });
+
+    it('should return correct firstBtnImgSrc without prefix', () => {
+      component.dropdownOpen = false;
+      component.activeBtn = DistributorIndustry.E;
+      component.prefix = '';
+      expect(component.firstBtnImgSrc).toBe('/assets/images/electrical-black.svg');
+    });
+
+    it('should return correct secondBtnImgSrc when activeBtn is firstBtn', () => {
+      component.activeBtn = DistributorIndustry.E;
+      component.firstBtn = DistributorIndustry.E;
+      component.secondBtn = DistributorIndustry.P;
+      component.prefix = 'test';
+      expect(component.secondBtnImgSrc).toBe('/assets/images/test-plumbing-black.svg');
+    });
+
+    it('should return correct secondBtnImgSrc when activeBtn is secondBtn', () => {
+      component.activeBtn = DistributorIndustry.P;
+      component.firstBtn = DistributorIndustry.E;
+      component.secondBtn = DistributorIndustry.P;
+      component.prefix = 'test';
+      expect(component.secondBtnImgSrc).toBe('/assets/images/test-electrical-black.svg');
+    });
+
+    it('should return correct secondBtnImgSrc without prefix', () => {
+      component.activeBtn = DistributorIndustry.P;
+      component.firstBtn = DistributorIndustry.E;
+      component.secondBtn = DistributorIndustry.P;
+      component.prefix = '';
+      expect(component.secondBtnImgSrc).toBe('/assets/images/electrical-black.svg');
+    });
+  });
 });
