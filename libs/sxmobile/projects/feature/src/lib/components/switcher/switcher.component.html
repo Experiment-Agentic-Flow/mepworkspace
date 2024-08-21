@@ -1,6 +1,6 @@
 <div class="switcher-button-wrapper" [ngClass]="{'mobile-btn-size': !fullButtonSize}">
   <dx-button
-    [id]="'switcherBtn'+activeBtn.charAt(0).toUpperCase() + activeBtn.slice(1)"
+    id="switcherFirstBtn"
     stylingMode="outlined"
     class="mobile-btn-outlined"
     type="default"
@@ -9,7 +9,7 @@
     (click)="toggleDropdown()"
     [ngClass]="{'toggle-dropdown': dropdownOpen}"
   >
-    <img [src]="'/assets/images/'+(prefix ? prefix+'-' : '')+activeBtn+'-'+ (dropdownOpen ? 'white' : 'black') +'.svg'" />
+    <img [src]="'/assets/images/'+(prefix ? prefix+'-' : '')+activeBtn.toLowerCase()+'-'+ (dropdownOpen ? 'white' : 'black') +'.svg'" />
     <span
       *ngIf="fullButtonSize"
       class="mobile-btn-outlined-text"
@@ -21,7 +21,7 @@
          [ngClass]="{'chevron-icon-up': dropdownOpen}" />
   </dx-button>
   <dx-button
-    id="switcherBtnDesc"
+    id="switcherSecondBtn"
     stylingMode="outlined"
     class="mobile-btn-outlined"
     type="default"
@@ -30,7 +30,7 @@
     (click)="handleValueChanges()"
     *ngIf="dropdownOpen"
   >
-    <img [src]="'/assets/images/'+(prefix ? prefix+'-' : '')+(activeBtn !== firstBtn ? firstBtn : secondBtn)+'-black.svg'" />
+    <img [src]="'/assets/images/'+(prefix ? prefix+'-' : '')+(activeBtn !== firstBtn ? firstBtn : secondBtn).toLowerCase()+'-black.svg'" />
     <span
       *ngIf="fullButtonSize"
       class="mobile-btn-outlined-text">
