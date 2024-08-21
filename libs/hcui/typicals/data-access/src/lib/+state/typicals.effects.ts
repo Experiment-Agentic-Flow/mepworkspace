@@ -42,4 +42,18 @@ export class TypicalsEffects {
       ),
     { dispatch: false }
   );
+
+  checkTypicalsExist$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TypicalsActions.checkTypicalsItemExists),
+        switchMap(action => {
+          return this.typicalsService.typicalsItemExists(action.typicalData).pipe(
+            map((result) => {
+                return TypicalsActions.typicalsExists({ response: result });
+            })
+          );
+        })
+      )
+  )
 }

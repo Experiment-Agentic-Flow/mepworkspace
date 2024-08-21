@@ -1,3 +1,4 @@
+import { TypicalsService } from './../services/typicals.service';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as TypicalsActions from './typicals.actions';
@@ -9,9 +10,9 @@ import { typicalsQuery } from './typicals.selectors';
 })
 export class TypicalsFacade {
   isTypicalSuccessfullyCreated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyCreated);
-  existingTypicals$ = this.store.select(typicalsQuery.getExistingTypicals);
+  typicalItemExists$ = this.store.select(typicalsQuery.getIsTypicalItemExists);
 
-  constructor(private store: Store<TypicalsPartialState>) {}
+  constructor(private store: Store<TypicalsPartialState>, private typicalsService: TypicalsService) {}
 
   createTypical(typicalData: { estimateId: string; name: string }) {
     this.store.dispatch(TypicalsActions.createTypical({ typicalData }));
@@ -19,5 +20,10 @@ export class TypicalsFacade {
 
   resetTypicalCreated() {
     this.store.dispatch(TypicalsActions.resetTypicalCreated());
+  }
+
+  typicalItemExists(typicalData: { estimateId: string; name: string } ) {
+    //return this.typicalsService.typicalsItemExists(typicalData);
+    this.store.dispatch(TypicalsActions.checkTypicalsItemExists({typicalData}));
   }
 }
