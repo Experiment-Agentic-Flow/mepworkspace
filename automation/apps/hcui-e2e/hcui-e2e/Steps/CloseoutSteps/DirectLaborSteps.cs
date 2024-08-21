@@ -170,5 +170,13 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _navigationMenuPage.ClickCloseoutLink();
       WhenTheEstimatorAddsAverageCrewRateForDirectLabor();
     }
+
+    [Given(@"the estimator clicks on closeout direct labor and adds calculated crew rate")]
+    public void GivenTheEstimatorClicksOnCloseoutDirectLaborAndAddsCalculatedCrewRate()
+    {
+      _navigationMenuPage.ClickCloseoutLink();
+      WhenTheEstimatorAddsCalculatedCrewRateForDirectLabor();
+    }
+
   }
 }
