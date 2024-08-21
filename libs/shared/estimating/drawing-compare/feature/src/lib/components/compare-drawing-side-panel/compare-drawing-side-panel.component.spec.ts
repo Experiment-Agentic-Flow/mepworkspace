@@ -402,10 +402,10 @@ describe('DrawingCompareSidePanelComponent', () => {
             overlayDrawingPath: 'test-initial-drawing-path',
             overlayMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
             invertOverlayMatrix: true,
-            overlayColor: 'test-revised-color',
-            activeColor: 'test-initial-color',
-            overlayOpacity: 0.65,
-            activeOpacity: 1,
+            overlayColor: 'test-initial-color',
+            activeColor: 'test-revised-color',
+            overlayOpacity: 1,
+            activeOpacity: 0.65,
           });
           expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
           expect(component.currentOverlay).toEqual(expectedOverlay);
@@ -444,10 +444,10 @@ describe('DrawingCompareSidePanelComponent', () => {
             overlayDrawingPath: 'test-initial-drawing-path',
             overlayMatrix: Object({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
             invertOverlayMatrix: false,
-            overlayColor: 'test-revised-color',
-            activeColor: 'test-initial-color',
-            overlayOpacity: 0.65,
-            activeOpacity: 1,
+            overlayColor: 'test-initial-color',
+            activeColor: 'test-revised-color',
+            overlayOpacity: 1,
+            activeOpacity: 0.65,
           });
           expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
           expect(component.currentOverlay).toEqual(expectedOverlay);
@@ -532,11 +532,70 @@ describe('DrawingCompareSidePanelComponent', () => {
   });
 
   describe('onChangedOverlaySettings', () => {
-    it('should change the color and/or transparancy', () => {
+    [
+      { 
+        isOverlayImage: true, color: "#123456", transparency: 22, activeDrawingId: "test-initial-drawing-id", 
+        expectedInititalDrawingColor: 'test-initial-color', expectedInitialDrawingTransparency: 85,
+        expectedRevisedDrawingColor: "#123456", expectedRevisedDrawingTransparency: 22
+      },
+      { 
+        isOverlayImage: false, color: "#123456", transparency: 22, activeDrawingId: "test-initial-drawing-id", 
+        expectedInititalDrawingColor: "#123456", expectedInitialDrawingTransparency: 22,
+        expectedRevisedDrawingColor: "test-revised-color", expectedRevisedDrawingTransparency: 35
+      },
+      { 
+        isOverlayImage: true, color: "#123456", transparency: 22, activeDrawingId: "test-revised-drawing-id",
+        expectedInititalDrawingColor: "#123456", expectedInitialDrawingTransparency: 22,
+        expectedRevisedDrawingColor: "test-revised-color", expectedRevisedDrawingTransparency: 35
+      },
+      { 
+        isOverlayImage: false, color: "#123456", transparency: 22, activeDrawingId: "test-revised-drawing-id" ,
+        expectedInititalDrawingColor: 'test-initial-color', expectedInitialDrawingTransparency: 85,
+        expectedRevisedDrawingColor: "#123456", expectedRevisedDrawingTransparency: 22
+      }
+    ].forEach((testCase) => {
+      it('should change the color and/or transparancy', () => {
+        const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+        const component = fixture.componentInstance;
+        component.activeDrawing = <any>{ id: testCase.activeDrawingId };
+        const currentOverlay = {
+          id: '456',
+          name: 'Test2',
+          initialDrawingId: 'test-initial-drawing-id',
+          initialDrawingPath: 'test-initial-drawing-path',
+          revisedDrawingId: 'test-revised-drawing-id',
+          revisedDrawingPath: 'test-revised-drawing-path',
+          initialDrawingColor: 'test-initial-color',
+          initialDrawingTransparency: 85,
+          initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          revisedDrawingColor: 'test-revised-color',
+          revisedDrawingTransparency: 35,
+          revisedDrawingMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
+        } as DrawingOverlay;
+
+        component.currentOverlay = currentOverlay;
+        component.overlaysForDrawing = [component.currentOverlay];
+
+        component.onChangedOverlaySettings({ 
+          isOverlayImage: testCase.isOverlayImage, 
+          color: testCase.color, 
+          transparency: testCase.transparency
+         });
+
+        expect(component.currentOverlay.initialDrawingColor).toEqual(testCase.expectedInititalDrawingColor);
+        expect(component.currentOverlay.initialDrawingTransparency).toEqual(testCase.expectedInitialDrawingTransparency);
+        expect(component.currentOverlay.revisedDrawingColor).toEqual(testCase.expectedRevisedDrawingColor)
+        expect(component.currentOverlay.revisedDrawingTransparency).toEqual(testCase.expectedRevisedDrawingTransparency);
+        expect(drawingsApiStub.updateDrawingOverlay).toHaveBeenCalledWith(component.currentOverlay);
+      });
+    });
+
+    it('should not change the color and/or transparancy if the event is falsy', () => {
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
       const component = fixture.componentInstance;
-      const event1 = { isOverlayImage: false, color: "#123456", transparency: 11};
-      const event2 = { isOverlayImage: true, color: "#654321", transparency: 22};
+      jest.spyOn(drawingsApiStub, 'updateDrawingOverlay');
+
+      component.activeDrawing = <any>{ id: "test-initial-drawing-id" };
       const currentOverlay = {
         id: '456',
         name: 'Test2',
@@ -545,7 +604,7 @@ describe('DrawingCompareSidePanelComponent', () => {
         revisedDrawingId: 'test-revised-drawing-id',
         revisedDrawingPath: 'test-revised-drawing-path',
         initialDrawingColor: 'test-initial-color',
-        initialDrawingTransparency: 0,
+        initialDrawingTransparency: 85,
         initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         revisedDrawingColor: 'test-revised-color',
         revisedDrawingTransparency: 35,
@@ -556,15 +615,8 @@ describe('DrawingCompareSidePanelComponent', () => {
       component.overlaysForDrawing = [component.currentOverlay];
 
       component.onChangedOverlaySettings(undefined);
-      expect(component.currentOverlay.initialDrawingTransparency).toBe(0);
 
-      component.onChangedOverlaySettings(event1);
-      expect(component.currentOverlay.initialDrawingColor).toBe("#123456");
-      expect(component.currentOverlay.initialDrawingTransparency).toBe(11);
-
-      component.onChangedOverlaySettings(event2);
-      expect(component.currentOverlay.revisedDrawingColor).toBe("#654321");
-      expect(component.currentOverlay.revisedDrawingTransparency).toBe(22);
+      expect(drawingsApiStub.updateDrawingOverlay).not.toHaveBeenCalled();
     });
   });
 
