@@ -156,11 +156,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
       this.elementRowSelected = false;
-      if (row && row[0]) {
-        this.selectedRow = row[0];
-        this.selectedRows.next([row[0]]);
+      if (row) {
+        this.selectedRow = row;
+        this.selectedRows.next([row]);
         this.fetchTakeoffItemDetails();
-        if (row[0].parentId) {
+        if (row.parentId) {
           this.elementRowSelected = true;
           this.mepGrid.dxGrid?.instance?.deselectAll();
         }
@@ -329,7 +329,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   private onSelectionChanged(e) {
     if (this.isRowSelected || this.rowDeselected(e)) {
-      this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
+      this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData[0]);
       this.selectedRows.next(e.selectedRowsData || []);
     }
   }

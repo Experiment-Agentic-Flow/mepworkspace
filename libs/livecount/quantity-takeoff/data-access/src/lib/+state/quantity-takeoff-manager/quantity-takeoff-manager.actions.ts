@@ -14,3 +14,6 @@ export const itemDeleteFailed = createAction('[Quantity Takeoff Manager] Delete 
 
 export const setCurrentGridState = createAction('[Quantity Takeoff Manager] Set Current Grid State', props<{ gridState: any }>());
 export const setGridEdited = createAction('[Quantity Takeoff Manager] Set Grid Edited', props<{ edited: boolean }>());
+
+export const set3DObjectsToHighlight = createAction('[Quantity Takeoff Manager] Set 3D Objects To Be Highlighted', props<{ value: number[] }>());
+export const clear3DObjectsToHighlight = createAction('[Quantity Takeoff Manager] Clear 3D Objects To Be Highlighted');

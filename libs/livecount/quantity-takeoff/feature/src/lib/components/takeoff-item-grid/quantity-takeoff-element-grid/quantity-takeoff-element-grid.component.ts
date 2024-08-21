@@ -46,18 +46,18 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.setUpGridOptions();
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
-      if (row && row[0]) {
-        if (!row[0].parentId) {
+      if (row) {
+        if (!row.parentId) {
           this.elementGrid.dxGrid?.instance?.deselectAll();
         } else if (
-          row[0].parentId !== null &&
+          row.parentId !== null &&
           this.selectedRow &&
           this.selectedRow?.parentId !== null &&
-          this.selectedRow?.parentId !== row[0].parentId //different takeoff element selected
+          this.selectedRow?.parentId !== row.parentId //different takeoff element selected
         ) {
           this.elementGrid.dxGrid?.instance?.deselectRows([this.selectedRow.id]);
         }
-        this.selectedRow = row[0];
+        this.selectedRow = row;
       }
     });
   }
@@ -136,7 +136,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   private onSelectionChanged(e) {
     if (this.isRowSelected) {
       // item grid selection changed and element grid selection cleared.
-      this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
+      this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData[0]);
       this.selectedRows.next(e.selectedRowsData || []);
       this.selectedRow = e.selectedRowsData[0];
       this.isRowSelected = false;

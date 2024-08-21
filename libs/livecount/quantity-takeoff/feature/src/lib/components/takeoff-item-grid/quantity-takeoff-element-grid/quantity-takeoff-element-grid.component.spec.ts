@@ -262,7 +262,7 @@ describe('TakeoffElementGridComponent', () => {
         origin: OriginType.manual,
         estimateId: '1',
       };
-      component.gridOptions.onSelectionChanged({ selectedRowsData: row } as any);
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [row] } as any);
 
       expect(spy).toHaveBeenCalledWith(row);
       expect(component.isRowSelected).toBeFalsy();
@@ -331,7 +331,7 @@ describe('TakeoffElementGridComponent', () => {
         estimateId: '1',
         parentId: null,
       };
-      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>row);
       component.ngOnInit();
 
       expect(component.elementGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(1);
@@ -348,7 +348,7 @@ describe('TakeoffElementGridComponent', () => {
         estimateId: '1',
         parentId: '2',
       };
-      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>row);
       component.ngOnInit();
 
       expect(component.elementGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(0);
@@ -373,7 +373,7 @@ describe('TakeoffElementGridComponent', () => {
         estimateId: '1',
         parentId: '22',
       };
-      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[selectedRow]);
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>selectedRow);
       component.ngOnInit();
 
       expect(component.elementGrid.dxGrid.instance.deselectRows).toHaveBeenCalledTimes(1);

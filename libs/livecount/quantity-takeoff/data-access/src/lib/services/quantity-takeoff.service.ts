@@ -86,6 +86,12 @@ export class QuantityTakeoffService {
     });
   }
 
+  getModel3DIndicesAssociatedWithTakeoffItem(estimateId: string, itemId: string): Observable<number[]> {
+    return this.httpClient.get<number[]>(
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/3DModelElements?estimateId=${estimateId}&itemId=${itemId}`
+    );
+  }
+
   private onBeforeSend(method: any, options: any, requestOptions: RequestOptions) {
     this.store.dispatch(loadTakeoffManager());
     options.headers = this.getHeaders();
