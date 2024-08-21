@@ -10,7 +10,6 @@ import {
   CheckInvalidShortcuts,
   InitializeHangerSpecifications,
   InitializeRootPath,
-  InitializeSystemInfo,
   InitializeToolbeltAccordionGroups,
   ShowSysquePopupAction,
   sendPopupRoutingAction,
@@ -19,13 +18,11 @@ import {
 import { Observable, forkJoin, from, of } from 'rxjs';
 import { showAddFittingResultPanelAction } from '../curate-search/curate-search-actions';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
-import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { ToolGroup } from '../../models/tool-item-group';
 import {
   selectAddFittingMode,
   selectInvalidShortcut,
   selectSysquePopup,
-  selectSystemInfo,
   selectToolBeltItems,
 } from '../tool-belt.selector';
 import { selectShowAddFittingResultPanel } from '../curate-search/curate-search-selector';

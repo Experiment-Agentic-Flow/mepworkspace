@@ -35,4 +35,19 @@ describe('ImportItemsService', () => {
       expect(request.request.method).toEqual('GET');
     });
   });
+
+  describe('confirmImport', () => {
+    it('should call httpClient get with correct URL', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ImportItemsService);
+      const importItemsBaseURI = TestBed.inject(IMPORT_ITEMS_BASE_URI);
+
+      subject.confirmImport('requestId').subscribe();
+
+      const expectedUrl = importItemsBaseURI + '/confirmImport';
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toEqual({ requestId: 'requestId' });
+    });
+  });
 });

@@ -39,6 +39,7 @@ apps/livecount/                                     @@PinkPanther
 apps/spdui/                                         @@Atom
 apps/sxui/                                          @@Blaze
 apps/sxmobile/                                      @@SoftServe
+apps/vendorweb3d/                                   @@SoftServe
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
 
@@ -56,6 +57,7 @@ libs/data-models/                                   @@EstimationMepGroup
 libs/ecui/                                          @@Twine
 libs/sxui/                                          @@Blaze
 libs/sxmobile/                                      @@SoftServe
+libs/vendorweb3d/                                   @@SoftServe
 libs/sysque/                                        @@SysQue
 
 libs/electricaldomain/                              @@Rocket

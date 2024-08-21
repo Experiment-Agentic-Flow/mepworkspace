@@ -901,6 +901,30 @@
     "TotalLabor": "228.800",
     "TotalPrice": "137,265.88",
     "WorkBreakdown": "WBS"
+  },
+  // UK Assembly after search and full screen take off
+  {
+    "AssemblyDescription": "Extra Over For Key Switch - MK",
+    "CatalogNumber": "",
+    "Count": "10.00",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "Extra Over For Key Switch - MK",
+    "Labor": "0.017",
+    "MeasureType": "Count Based",
+    "NetPrice": "9.55",
+    "NoData": "Your Audit Trail is Currently Empty",
+    "Origin": "Manual",
+    "Price": "9.55",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "Quantity": "10.00",
+    "SearchString": "Extra Over For Key Switch - MK",
+    "Size": "",
+    "Source": "Trimble Assemblies",
+    "TotalLabor": "0.170",
+    "TotalPrice": "95.50",
+    "Area": "Area 1"
   }
 
 ]
