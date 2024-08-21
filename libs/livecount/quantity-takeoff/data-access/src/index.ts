@@ -8,3 +8,4 @@ export * from './lib/application-services/state.service';
 export * from './lib/services/quantity-takeoff.service';
 export * from './lib/models/request-options';
 export * from './lib/models/filter-options';
+export * from './lib/models/highlight-3D-objects-Identifier';

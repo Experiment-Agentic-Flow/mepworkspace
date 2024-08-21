@@ -5,6 +5,7 @@ import { ConnectViewerConfig } from '../../config/connect-viewer.config';
 import { Subject, combineLatest } from 'rxjs';
 import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { highlight3DObjectsIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 export const workspaceAPI = {
   connect: connect,
   getConnectEmbedUrl: getConnectEmbedUrl,
@@ -21,14 +22,14 @@ export class ConnectViewerComponent implements OnInit {
   public wsApi: any;
 
   private readonly unsubscribe = new Subject<void>();
-  selectedRowItem: QuantityTakeoffItem;
+  Objects3DToHighlight: highlight3DObjectsIdentifier;
   constructor(
     private stateService: ConnectViewerStateService,
     @Inject(ConnectViewerConfig) private connectViewerConfig: ConnectViewerConfig
   ) {}
 
   ngOnInit(): void {
-    combineLatest([this.stateService.selectedConnectFileId$, this.stateService.selectedRowItem$])
+    combineLatest([this.stateService.selectedConnectFileId$, this.stateService.Objects3DToHighlight$])
       .pipe(
         withLatestFrom(
           this.stateService.accessToken$,
@@ -38,7 +39,7 @@ export class ConnectViewerComponent implements OnInit {
         ),
         takeUntil(this.unsubscribe)
       )
-      .subscribe(([[modelConnectFileId, selectedRowItem], token, projectId, allModels, selectedEstimateId]) => {
+      .subscribe(([[modelConnectFileId, objects3DToBeHighlighted], token, projectId, allModels, selectedEstimateId]) => {
         this.projectId = projectId;
         this.connectToken = token;
         //to prevent loading incorrect model when opening quantity takeoff page without loading models list;
@@ -47,7 +48,7 @@ export class ConnectViewerComponent implements OnInit {
         );
         this.modelId = selectedModelIndex === -1 ? undefined : modelConnectFileId;
         if (this.wsApi) {
-          this.selectedRowItem = selectedRowItem ? selectedRowItem[0] : undefined;
+          this.Objects3DToHighlight=objects3DToBeHighlighted;
           this.highlight3DElement();
         } else this.connectViewer();
       });
@@ -71,12 +72,13 @@ export class ConnectViewerComponent implements OnInit {
     }
   }
   async highlight3DElement() {
+    if(this.Objects3DToHighlight?.referenceId === null) return;
     await this.wsApi.viewer.setSelection(
       {
         modelObjectIds: [
           {
-            modelId: this.selectedRowItem ? this.selectedRowItem.referenceId : this.modelId,
-            objectRuntimeIds: this.selectedRowItem ? [this.selectedRowItem.model3DItemIdIndex?.idx] : null,
+            modelId: this.Objects3DToHighlight?.referenceId || this.modelId,
+            objectRuntimeIds: this.Objects3DToHighlight?.modelIndices || [],
           },
         ],
       },
