@@ -6,6 +6,7 @@ import * as ImportItemsSelectors from './import-items.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class ImportItemsFacade {
+  
   private readonly store = inject(Store);
 
   selectedFile$ = this.store.select(ImportItemsSelectors.getSelectedFile);
@@ -25,5 +26,9 @@ export class ImportItemsFacade {
 
   startImport(file: File) {
     this.store.dispatch(ImportItemsActions.startImport({ file }));
+  }
+
+  confirmImport() {
+    this.store.dispatch(ImportItemsActions.confirmImport());
   }
 }
