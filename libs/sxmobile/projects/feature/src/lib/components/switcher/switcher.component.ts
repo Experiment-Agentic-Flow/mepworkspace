@@ -20,6 +20,26 @@ export class SwitcherComponent implements OnInit {
   innerWidth: number;
   fullButtonSize = false;
 
+  get firstBtnImgSrc() {
+    return (
+      '/assets/images/' +
+      (this.prefix ? this.prefix + '-' : '') +
+      this.activeBtn.toLowerCase() +
+      '-' +
+      (this.dropdownOpen ? 'white' : 'black') +
+      '.svg'
+    );
+  }
+
+  get secondBtnImgSrc() {
+    return (
+      '/assets/images/' +
+      (this.prefix ? this.prefix + '-' : '') +
+      (this.activeBtn !== this.firstBtn ? this.firstBtn : this.secondBtn).toLowerCase() +
+      '-black.svg'
+    );
+  }
+
   ngOnInit() {
     this.innerWidth = window.innerWidth;
     this.fullButtonSize = this.isFullButtonSize();
