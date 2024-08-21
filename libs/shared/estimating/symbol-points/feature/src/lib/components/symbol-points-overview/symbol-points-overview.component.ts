@@ -1,7 +1,13 @@
-import { Component } from '@angular/core';
+import { Component, effect, viewChild } from '@angular/core';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointLevel } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { MEPGridOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPColumnOptions,
+  MEPGridComponent,
+  MEPGridOptions,
+  createColumnOptions,
+  createGridOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
@@ -23,6 +29,8 @@ export type SymbolPointData = {
   styleUrls: ['./symbol-points-overview.component.scss'],
 })
 export class SymbolPointsOverviewComponent {
+  mepGrid = viewChild(MEPGridComponent);
+
   readonly tabs$ = this.stateService.region$.pipe(
     map((region) => {
       const tabs = [
@@ -55,6 +63,8 @@ export class SymbolPointsOverviewComponent {
 
   readonly anySymbolPoints$ = this.symbolPoints$.pipe(map((symbolPoints) => symbolPoints.length > 0));
 
+  disableDeleteButton$ = new BehaviorSubject<boolean>(true);
+
   private readonly gridDataSource$ = combineLatest([
     this.symbolPoints$,
     this.symbolPointsFacade.allSelectedSymbolPointIds$,
@@ -76,7 +86,18 @@ export class SymbolPointsOverviewComponent {
     })
   );
 
+  //TODO: Try writing this column with "createColumnOptions" method inside gridColumns
+  get selection(): MEPColumnOptions {
+    return <Partial<MEPColumnOptions>>{
+      type: 'selection',
+      width: '7%',
+      headerCellTemplate: 'multiSelection',
+      cssClass: 'large-checkbox',
+    };
+  }
+
   private readonly gridColumns = [
+    this.selection,
     createColumnOptions({
       dataField: 'name',
       caption: this.translocoService.translate(`${featureScopeName}.symbolName`),
@@ -112,8 +133,17 @@ export class SymbolPointsOverviewComponent {
       const gridOptions = createGridOptions({
         columns: this.gridColumns,
       });
+
       gridOptions.editing.mode = 'cell';
+
       gridOptions.sorting.mode = 'multiple';
+
+      gridOptions.selection.mode = 'multiple';
+      gridOptions.selection.selectAll = false;
+      gridOptions.selection.showCheckBoxesMode = 'always';
+      gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
+
+      gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
 
       // gridOptions.stateStoring.enabled = false; // to be able to preview changes to default column options (sorting, order, size, etc.) you can uncomment this to disable stateStoring when developing locally
       gridOptions.stateStoring.storageKey = 'mep-symbol-points-overview_grid';
@@ -129,6 +159,25 @@ export class SymbolPointsOverviewComponent {
     private readonly symbolPointsFacade: SymbolPointsFacade,
     private readonly translocoService: TranslocoService
   ) {}
+
+  private onRowSelectionChanged({ selectedRowKeys }: any) {
+    this.disableDeleteButton$.next(selectedRowKeys.length === 0);
+  }
+
+  deleteSymbolPoints() {
+    console.warn('DELETE SYMBOL POINTS');
+  }
+
+  // Emits when the header checkbox's value is changed.
+  onHeaderCheckboxSelectionValueChanged({ value: selectAllChecked }: any) {
+    const grid = this.mepGrid().dxGrid?.instance;
+
+    if (selectAllChecked === true) {
+      grid.selectAll();
+    } else if (selectAllChecked === false) {
+      grid.deselectAll();
+    }
+  }
 
   onTabChange(tabId: SymbolPointLevel) {
     this.activeTabId$.next(tabId);

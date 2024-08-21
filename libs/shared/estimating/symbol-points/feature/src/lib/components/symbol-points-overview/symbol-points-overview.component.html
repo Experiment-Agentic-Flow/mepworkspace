@@ -32,6 +32,15 @@
       <i class="modus-icons">help_outlined</i>
     </span>
 
+    <button
+      *ngIf="(this.activeTabId$ | async) === 'Company'"
+      [ngClass]="{ 'btn-disabled': disableDeleteButton$ | async }"
+      (click)="deleteSymbolPoints()"
+      [disabled]="disableDeleteButton$ | async"
+    >
+      <i class="modus-icons">delete</i>
+    </button>
+
     <mep-grid [gridOptions]="gridOptions$ | async" [isLoadPanelDisabled]="true"></mep-grid>
   } @else {
     <div class="centeredMessageCardContainer">
