@@ -1,4 +1,4 @@
 export const Urls = {
   projects: '/projects',
-  purchaseList: '/purchase-list',
+  purchaseList: '/purchaselist',
 };

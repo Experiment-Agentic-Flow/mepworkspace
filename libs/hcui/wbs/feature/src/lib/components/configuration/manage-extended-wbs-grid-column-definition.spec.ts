@@ -22,10 +22,10 @@ describe('ManageExtendedWbsGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       providers: [
         ManageExtendedWbsGridColumnDefinition,
@@ -58,14 +58,15 @@ describe('ManageExtendedWbsGridColumnDefinition', () => {
       };
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('workBreakdownStructure.tagName')
-        .and.returnValue('Tag Name')
-        .withArgs('workBreakdownStructure.treeNames.' + testCase.name)
-        .and.returnValue(testCase.translateValue);
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((arg) => 'workBreakdownStructure.tagName')
+        .mockReturnValue('Tag Name')
+        .mockImplementation((arg) => 'workBreakdownStructure.treeNames.' + testCase.name)
+        .mockReturnValue(testCase.translateValue);
 
       const stateServiceStub = TestBed.inject(WbsStateService);
-      spyOnProperty(stateServiceStub, 'estimateWbsTreeList$').and.returnValue(of(wbsTreeList));
+      jest.spyOn(stateServiceStub, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTreeList));
       const definitions = TestBed.inject(ManageExtendedWbsGridColumnDefinition);
 
       const result = definitions.getTreeName(wbsNode);
@@ -98,7 +99,7 @@ describe('ManageExtendedWbsGridColumnDefinition', () => {
     };
 
     const stateServiceStub = TestBed.inject(WbsStateService);
-    spyOnProperty(stateServiceStub, 'estimateWbsTreeList$').and.returnValue(of(wbsTreeList));
+    jest.spyOn(stateServiceStub, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTreeList));
     const definitions = TestBed.inject(ManageExtendedWbsGridColumnDefinition);
 
     const result = definitions.getTreeName(wbsNode);

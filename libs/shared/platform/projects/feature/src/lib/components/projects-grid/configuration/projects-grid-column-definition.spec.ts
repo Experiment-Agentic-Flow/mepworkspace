@@ -5,13 +5,14 @@ import { ProjectsGridColumnDefinition } from './projects-grid-column-definition'
 describe('ProjectsGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule.forRoot({
+      imports: [
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       providers: [ProjectsGridColumnDefinition],
     });

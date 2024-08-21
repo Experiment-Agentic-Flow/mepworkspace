@@ -1,16 +1,28 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromProjects from './projects.reducer';
-import { Actions } from '@ngrx/effects';
+import { Actions, ofType } from '@ngrx/effects';
 import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
+import { ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 @Injectable()
 export class SxmobileProjectsFacade {
   projectBreadcrumbs$ = this.store.select(projectsQuery.getProjectBreadcrumbs);
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
   allUserProjectsItems$ = this.store.select(projectsQuery.getAllProjectsItems);
+  allPurchaseLists$ = this.store.select(projectsQuery.getPurchaseLists);
+  allPurchaseListItems$ = this.store.select(projectsQuery.getPurchaseListItems);
+  allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
+  allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
+  selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
+  selectedPurchaseList$ = this.store.select(projectsQuery.getSelectedPurchaseList);
+  presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
+  selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
+
+  isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
+  isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -35,5 +47,33 @@ export class SxmobileProjectsFacade {
 
   refreshProjects() {
     this.store.dispatch(ProjectsActions.refreshProjects());
+  }
+
+  refreshPresetLists() {
+    this.store.dispatch(ProjectsActions.refreshPresetLists());
+  }
+
+  refreshPurchaseLists() {
+    this.store.dispatch(ProjectsActions.refreshPurchaseLists());
+  }
+
+  loadPresetLists(pageNumber: number, pageSize: number): void {
+    this.store.dispatch(ProjectsActions.loadPresetLists({ pageNumber, pageSize }));
+  }
+
+  loadPurchaseLists(pageNumber: number, pageSize: number): void {
+    this.store.dispatch(ProjectsActions.loadPurchaseLists({ pageNumber, pageSize }));
+  }
+
+  setSelectedProject(project: ProcurementProject): void {
+    this.store.dispatch(ProjectsActions.setSelectedProject({ project }));
+  }
+
+  setSelectedPurchaseList(purchaseList: PurchaseList): void {
+    this.store.dispatch(ProjectsActions.setSelectedPurchaseList({ purchaseList }));
+  }
+
+  changeSelectedIndustry(selectedPresetListsIndustry: string) {
+    this.store.dispatch(ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry }));
   }
 }

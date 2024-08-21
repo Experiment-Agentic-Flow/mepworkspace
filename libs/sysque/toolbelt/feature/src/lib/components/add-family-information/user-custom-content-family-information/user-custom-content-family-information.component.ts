@@ -312,7 +312,7 @@ export class UserCustomContentFamilyInformation implements OnInit {
   }
 
   public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
-    this.isProjectDataBtnDisabled = button.enabled;
+    this.isProjectDataBtnDisabled = !button.enabled;
   }
 
   public validateInput(): boolean {

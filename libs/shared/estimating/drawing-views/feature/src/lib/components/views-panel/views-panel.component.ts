@@ -9,6 +9,10 @@ import { ViewsService } from '@hcworkspace/shared/estimating/drawing-views/data-
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExtendedView } from '../../models/extended-view';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
+
+
 
 @Component({
   selector: 'mep-views-panel',
@@ -35,7 +39,9 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     private viewsFacade: ViewsFacade,
     private canvasManager: CanvasManager,
     private viewsService: ViewsService,
-    private drawingsApi: DrawingsApi
+    private drawingsApi: DrawingsApi,
+    private toastService: MepToastService,
+    private translocoService: TranslocoService,
   ) {}
 
   ngOnInit(): void {
@@ -164,7 +170,13 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   deletePinnedView(view: View) {
     this.viewsFacade.deletePinnedView(view);
+
+    const message = this.translocoService.translate('sharedViews.deleteDialog.viewDeleted', {
+      viewName: view.name,
+    });
+    this.toastService.success(message);
   }
+
 
   selectPinnedView(view: View) {
     this.selectedPinnedView = view;

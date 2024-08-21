@@ -1037,7 +1037,16 @@ describe('LengthTakeoffAnnotationTool', () => {
       expect(tool.endRun).not.toHaveBeenCalled();
     });
 
-    it('should set the line in progress as disconected if DisconnectUtils.isDisconnectActive = true', () => {
+    it('should not set line as disconnected if no line in progress', () => {
+      const event = new MouseEvent('test');
+      spyResults.DisconnectUtils.isDisconnectActive = true;
+
+      tool.onKeyDown(event);
+
+      expect(canvas.requestRenderAll).not.toHaveBeenCalled();
+    });
+
+    it('should set the line in progress as disconnected if DisconnectUtils.isDisconnectActive = true', () => {
       const event = new MouseEvent('test');
       tool.onMouseUp({ e: event });
       spyResults.DisconnectUtils.isDisconnectActive = true;

@@ -87,19 +87,6 @@
       <mep-canvas-alert *ngIf="takeoffEditingDisabled$ | async" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
     </div>
 
-    <div
-      *transloco="let d; read: 'sharedAnnotations.drawingCompare.overlayShownAlert'"
-      class="canvas-alert-container overlay-alert-container"
-    >
-      <mep-canvas-alert
-        *ngIf="currentDrawingOverlay !== null"
-        [message]="d('message')"
-        [closeButtonText]="d('closeButton')"
-        (closeButtonClicked)="onCloseCurrentOverlay()"
-      >
-      </mep-canvas-alert>
-    </div>
-
     <div>
       <ng-template [ngTemplateOutlet]="actionBarTemplate"></ng-template>
     </div>
@@ -160,6 +147,17 @@
     </mep-hover-panel>
 
     <mep-autocount-container></mep-autocount-container>
+    <ng-container *ngIf="newVersionToast">
+      <mep-feature-snackbar
+        id="newVersionSnackbar"
+        *transloco="let t; read: 'sharedGraphicalTakeoffFeature.drawingNewVersion'"
+        [config]="newVersionConfig"
+        (snackbarCancel)="closeContext()"
+        (snackbarOk)="onNewVersionOverlayCompare()"
+      >
+        {{ t('toastContent') }}
+      </mep-feature-snackbar>
+    </ng-container>
   </mep-canvas-layout>
 </div>
 
@@ -170,36 +168,8 @@
 <ng-container>
   <mep-rename-drawing-popup [containerElement]="'#' + renameCurrentDrawingToolId"></mep-rename-drawing-popup>
 
-  <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
-    <dx-popup
-      #deleteTakeoffDialog
-      [height]="'auto'"
-      [width]="'auto'"
-      [showTitle]="true"
-      title="{{ d('title') }}"
-      [dragEnabled]="false"
-      [shading]="true"
-      [hideOnOutsideClick]="true"
-      [showCloseButton]="false"
-      [(visible)]="isDeleteTakeoffDialogVisible"
-      (onHidden)="hideDeleteTakeoffDialog()"
-      [wrapperAttr]="{ id: 'deleteTakeoffItemDialog', class: 'delete-dialog graphical-takeoff-dialog' }"
-    >
-      <div *dxTemplate="let data of 'content'">
-        <div id="deleteDialogMessage" class="dialog-message">
-          {{ d('deleteMessage') }}
-        </div>
-        <div id="deleteDialogButtons" class="dialog-buttons">
-          <button id="button-cancel" class="th-button theme-button-secondary" (click)="hideDeleteTakeoffDialog()">
-            {{ 'cancel' | transloco }}
-          </button>
-          <button id="buttonDeleteAnnotations" class="th-button theme-button-danger" (click)="deleteTakeoff()">
-            {{ d('deleteButton') }}
-          </button>
-        </div>
-      </div>
-    </dx-popup>
-  </div>
+  <mep-delete-takeoff-popup></mep-delete-takeoff-popup>
+
   <mep-create-workspace-popup></mep-create-workspace-popup>
 
   <mep-symbol-point-create> </mep-symbol-point-create>
@@ -246,7 +216,6 @@
     [isOpen]="isDrawingComparePanelOpen"
     (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
     (compareDrawingClicked)="onCompareDrawingClicked()"
-    (currentOverlayChange)="currentOverlayChanged($event)"
     (realignClicked)="realignDrawings($event)"
   >
   </mep-drawing-compare-side-panel>

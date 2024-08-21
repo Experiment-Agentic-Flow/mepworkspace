@@ -13,6 +13,23 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { IFamilyInformationItem, Param } from '../add-family-information-types';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { DxButtonModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
+import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
+import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueDropdownServiceTypeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-service-type';
+import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
+import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
+import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
+import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { LineGraphicsModule } from '../line-graphics';
+import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { CreateServiceTypeModule } from '../create-service-type';
+import { DeleteServiceTypeModule } from '../delete-service-type';
+import { SysqueSizeRangeVM } from '../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm';
 
 describe('CableTrayFamilyInformation', () => {
   let component: CableTrayFamilyInformation;
@@ -133,8 +150,27 @@ describe('CableTrayFamilyInformation', () => {
 
     TestBed.configureTestingModule({
       declarations: [CableTrayFamilyInformation],
-      providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-                  { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }],
+      imports: [
+        CommonModule,
+        MockModule(SysquePropertiesListModule),
+        MockModule(SysqueNumberBoxOptionsLineModule),
+        MockModule(SysqueDropdownServiceTypeModule),
+        MockModule(SysqueDropdownConnectorsModule),
+        MockModule(SysqueToggleButtonModule),
+        MockModule(SysqueTextBoxDescriptionModule),
+        MockModule(SysqueDatagridSizeRangeModule),
+        MockModule(SysqueAlertModule),
+        MockModule(DxButtonModule),
+        MockModule(LineGraphicsModule),
+        MockModule(CreateServiceTypeModule),
+        MockModule(DeleteServiceTypeModule),
+        MockModule(SysqueContextMenuModule),
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+          { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+           { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+      ],
     }).compileComponents();
 
     addFamilyInformationFacade = TestBed.inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN);
@@ -143,6 +179,7 @@ describe('CableTrayFamilyInformation', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CableTrayFamilyInformation);
     component = fixture.componentInstance;
+    component.dataGrid = new SysqueSizeRangeVM();
     fixture.detectChanges();
   });
 
@@ -537,7 +574,7 @@ describe('CableTrayFamilyInformation', () => {
     // Arrange
     const button: SysqueSwitchButtonVM = {
       title: 'Project Data',
-      enabled: true,
+      enabled: false,
       labelForEnabled: 'Enabled',
       labelForDisabled: 'Disabled',
       hasOptionButton: true

@@ -10,22 +10,19 @@ import {
   CheckInvalidShortcuts,
   InitializeHangerSpecifications,
   InitializeRootPath,
-  InitializeSystemInfo,
   InitializeToolbeltAccordionGroups,
   ShowSysquePopupAction,
   sendPopupRoutingAction,
   setAddFittingModeAction,
 } from '../toolbelt.actions';
-import { Observable, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, from, of } from 'rxjs';
 import { showAddFittingResultPanelAction } from '../curate-search/curate-search-actions';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
-import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { ToolGroup } from '../../models/tool-item-group';
 import {
   selectAddFittingMode,
   selectInvalidShortcut,
   selectSysquePopup,
-  selectSystemInfo,
   selectToolBeltItems,
 } from '../tool-belt.selector';
 import { selectShowAddFittingResultPanel } from '../curate-search/curate-search-selector';
@@ -37,6 +34,9 @@ import { WorksharingService } from '../../../../../utils/src/lib/sysque-workshar
 import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 import { DockableMessagesService } from '../../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Injectable({
   providedIn: 'root',
@@ -53,8 +53,13 @@ export class AppShellFacade implements IAppShellFacade {
     private acrylicSurfaceService: AcrylicSurfaceService
   ) {
     this.receiveMessageHandler.registerController(
-      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService, this.dockableMessagesService, this.acrylicSurfaceService)
+      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService, this.dockableMessagesService, this.backendService, this.acrylicSurfaceService)
     );
+  }
+
+  public getExistingFittings(): Item[] | undefined {
+   const result = this.localStorageService.getStorage(GlobalConstants.EXISTING_DOCK_STATE) as SysqueElectricalState;
+   return result?.fittingList ;
   }
 
   public dispatchShowSysquePopupAction(action: any): void {
@@ -77,15 +82,11 @@ export class AppShellFacade implements IAppShellFacade {
     return this.store.select(selectAddFittingMode);
   }
 
-  public selectSystemInfo(): Observable<SystemInfo[]> {
-    return this.store.select(selectSystemInfo);
-  }
-
   public selectToolBeltItems(): Observable<ToolGroup[]> {
     return this.store.select(selectToolBeltItems);
   }
 
-  public getStorage(key: string): string {
+  public getStorage(key: string): string | SysqueElectricalState {
     return this.localStorageService.getStorage(key);
   }
 
@@ -101,7 +102,6 @@ export class AppShellFacade implements IAppShellFacade {
   public initializeData(): void {
     const data = [
       of(this.InitializeToolbeltAccordionGroups()),
-      of(this.InitializeSystemInfo()),
       of(this.InitializeHangerSpecifications()),
       of(this.InitializeRootPath()),
     ];
@@ -110,10 +110,6 @@ export class AppShellFacade implements IAppShellFacade {
 
   public InitializeToolbeltAccordionGroups(): void {
     this.store.dispatch(InitializeToolbeltAccordionGroups());
-  }
-
-  public InitializeSystemInfo(): void {
-    this.store.dispatch(InitializeSystemInfo());
   }
 
   public InitializeHangerSpecifications(): void {
@@ -138,6 +134,6 @@ export class AppShellFacade implements IAppShellFacade {
   }
 
   public updateLocalStorage(key: string, value: any): void {
-    this.localStorageService.updateStorage(key, value);
+    this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 }
