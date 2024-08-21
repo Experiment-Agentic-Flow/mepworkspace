@@ -3,7 +3,7 @@ import { PurchaseListDetailsComponent } from './purchase-list-details.component'
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { MockService } from "ng-mocks";
-import { EMPTY } from "rxjs";
+import { EMPTY, Subject } from "rxjs";
 import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
 
 describe('PurchaseListDetailsComponent', () => {
@@ -120,4 +120,40 @@ describe('PurchaseListDetailsComponent', () => {
     component.selectedIndustry = DistributorIndustry.E;
     expect(component.industrySecondBtn()).toEqual(DistributorIndustry.P);
   });
+
+  describe('setIndustry', () => {
+    it('should update selectedIndustry from selectedPresetListsIndustry$', () => {
+      const industry = 'Electrical';
+      const selectedPresetListsIndustry$ = new Subject<string>();
+      projectsFacadeStub.selectedPresetListsIndustry$ = selectedPresetListsIndustry$.asObservable();
+
+      component.setIndustry();
+      selectedPresetListsIndustry$.next(industry);
+
+      expect(component.selectedIndustry).toBe(industry);
+    });
+
+    it('should set industrySwitcherVisible to true when more than one industry is available', () => {
+      const industries = ['Mechanical', 'Plumbing', 'Electrical'];
+      const presetListsIndustries$ = new Subject<string[]>();
+      projectsFacadeStub.presetListsIndustries$ = presetListsIndustries$.asObservable();
+
+      component.setIndustry();
+      presetListsIndustries$.next(industries);
+
+      expect(component.industrySwitcherVisible).toBe(true);
+    });
+
+    it('should not set industrySwitcherVisible to true when only one industry is available', () => {
+      const industries = ['Plumbing'];
+      const presetListsIndustries$ = new Subject<string[]>();
+      projectsFacadeStub.presetListsIndustries$ = presetListsIndustries$.asObservable();
+
+      component.setIndustry();
+      presetListsIndustries$.next(industries);
+
+      expect(component.industrySwitcherVisible).toBe(false);
+    });
+  });
+
 });
