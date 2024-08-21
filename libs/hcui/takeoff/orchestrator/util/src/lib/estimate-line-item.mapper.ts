@@ -10,10 +10,12 @@ export const mapToEstimateLineItem = (
   estimateId,
   estimateLineItem: Partial<EstimateLineItem>
 ): Partial<EstimateLineItem> => {
-  return {
+  const item = {
     catalog: estimateLineItem.catalog,
     catalogNumber: takeoff.catalogNumber,
-    children: estimateLineItem.children ? mapChildEstimateLineItems(drawing, estimateId, estimateLineItem) : null,
+    children: estimateLineItem.children
+      ? mapChildEstimateLineItems(drawing, estimateId, estimateLineItem, takeoff)
+      : null,
     discountMultiplier: estimateLineItem.discountMultiplier == null ? 1 : estimateLineItem.discountMultiplier,
     drawingId: drawing ? drawing.id : estimateId,
     estimateId: estimateId,
@@ -34,20 +36,47 @@ export const mapToEstimateLineItem = (
     priceQuantity: takeoff.pricing.priceQuantity,
     priceTotal: takeoff.pricing.priceTotal,
     quantity: takeoff.measureType === ItemMeasureType.Count ? takeoff.count : takeoff.length,
-    unitPrice: estimateLineItem.priceOrigin === PriceOrigin.CompanyDefined ? estimateLineItem.unitPrice: takeoff.pricing.price,
+    unitPrice:
+      estimateLineItem.priceOrigin === PriceOrigin.CompanyDefined ? estimateLineItem.unitPrice : takeoff.pricing.price,
     priceOrigin: estimateLineItem.priceOrigin,
   };
+  return item;
 };
 
-const mapChildEstimateLineItems = (drawing: Drawing, estimateId, estimateLineItem): EstimateLineItem[] => {
+const mapChildEstimateLineItems = (
+  drawing: Drawing,
+  estimateId,
+  estimateLineItem,
+  takeoff: ActiveTakeoff
+): EstimateLineItem[] => {
   return estimateLineItem.children.map((childItem: EstimateLineItem) => {
-    return {
+    const child = {
       ...childItem,
       id: childItem.id ?? Guid.create().toString(),
       drawingId: drawing?.id,
       estimateId: estimateId,
-      discountMultiplier: 1,
+      discountMultiplier: getEffectiveDiscountMultiplier(childItem, takeoff),
       origin: Origin.Manual,
+      priceOrigin: childItem.priceOrigin,
+      unitPrice: getEffectiveUnitPrice(childItem, takeoff),
     };
+    return child;
+   
   });
+};
+
+const getEffectiveUnitPrice = (childItem: EstimateLineItem, takeoff: ActiveTakeoff): number => {
+  return childItem.priceOrigin === undefined || childItem.priceOrigin === PriceOrigin.CompanyDefined
+    ? childItem.unitPrice
+    : takeoff.pricing.price;
+};
+
+const getEffectiveDiscountMultiplier = (childItem: EstimateLineItem, takeoff: ActiveTakeoff): number => {
+  return childItem.netPrice !== undefined &&
+    childItem.netPrice !== null &&
+    childItem.unitPrice !== undefined &&
+    childItem.unitPrice !== null &&
+    childItem.unitPrice !== 0
+    ? childItem.netPrice / getEffectiveUnitPrice(childItem, takeoff)
+    : childItem.discountMultiplier ?? 1;
 };
