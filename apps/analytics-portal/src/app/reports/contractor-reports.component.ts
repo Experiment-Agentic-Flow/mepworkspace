@@ -99,6 +99,8 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
         return environment.reportIds.contractor.fabShop;
       case('accubid'):
         return environment.reportIds.contractor.accubid;
+      case('connect2fab'):
+        return environment.reportIds.contractor.connect2fab;
       default:
         this.displayError('Unrecognized report');
         return null;
@@ -117,6 +119,8 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
         return 'Fabshop';
       case('accubid'):
         return 'Accubid';
+      case('connect2fab'):
+        return 'Connect2Fab';
       default:
         this.displayError('Unrecognized report');
         return null;
@@ -138,7 +142,7 @@ export class ContractorReportsComponent extends ReportsBaseComponent {
       case('accubid'):
         return 'Anywhere';
       case('connect2fab'):
-        return 'Connect2Fab';
+        return 'Analytics';
       default:
         this.displayError('Unrecognized report');
         return null;

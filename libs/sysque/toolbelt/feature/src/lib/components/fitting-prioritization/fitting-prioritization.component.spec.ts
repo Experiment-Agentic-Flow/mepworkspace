@@ -11,7 +11,7 @@ import {
 import { of } from 'rxjs';
 import { DxoItemDraggingModule } from 'devextreme-angular/ui/nested';
 import { ReorderEvent } from 'devextreme/ui/sortable';
-import { DxButtonModule, DxListModule, DxMenuModule } from 'devextreme-angular';
+import { DxButtonModule, DxListModule, DxMenuModule, DxSelectBoxModule } from 'devextreme-angular';
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingPrioritization } from '../../../../../../toolbelt/data-access/src/lib/domain/fitting-prioritization-types';
 import { FittingPrioritizationRowVm } from '../../models/fitting-prioritization-row-vm';
@@ -20,6 +20,14 @@ import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { DropdownItem } from '../../../../../../shared/ui/src/lib/models/dropdown-item-types';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { SysqueSelectBoxModule } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
+import { FittingPrioritizationRowTemplateModule } from './fitting-prioritization-row-template/fitting-prioritization-row-template.module';
+import { SelectSystemModule } from '../select-system';
+import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
 
 describe('FittingPrioritizationComponent', () => {
   let component: FittingPrioritizationComponent;
@@ -41,9 +49,22 @@ describe('FittingPrioritizationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DxoItemDraggingModule, DxButtonModule, DxListModule, DxMenuModule],
+      imports: [
+        CommonModule,
+        MockModule(DxButtonModule),
+        MockModule(SysqueFrameModule),
+        MockModule(DxSelectBoxModule),
+        MockModule(SelectSystemModule),
+        MockModule(SysqueSelectBoxModule),
+        MockModule(DxMenuModule),
+        MockModule(DxListModule),
+        MockModule(FittingPrioritizationRowTemplateModule),
+        MockModule(DxoItemDraggingModule),
+        MockModule(SysqueAlertModule),
+      ],
       declarations: [FittingPrioritizationComponent],
       providers: [{ provide: FITTING_PRIORITIZATION_FACADE_TOKEN, useValue: facade }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FittingPrioritizationComponent);

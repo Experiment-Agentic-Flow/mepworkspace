@@ -1,6 +1,10 @@
 {
   "applyChanges": "Wijzigingen toepassen",
   "search": "Zoeken",
+  "symbolName": "Symboolnaam",
+  "symbol": "Symbool",
+  "enabled": "Ingeschakeld",
+  "enablingASymbolPointAllowsPointStyleOnCanvas": "Als u een symbool inschakelt, kunt u het selecteren en gebruiken als puntstijl op uw tekening.",
   "symbolPointsUpdated": "Symbolen bijgewerkt",
   "symbolPointsCouldNotBeUpdated": "Symbolen konden niet worden bijgewerkt",
   "customSymbolPointCreated": "Aangepaste symbool is succesvol aangemaakt",

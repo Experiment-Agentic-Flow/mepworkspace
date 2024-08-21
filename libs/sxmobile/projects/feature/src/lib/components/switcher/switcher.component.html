@@ -1,0 +1,40 @@
+<div class="switcher-button-wrapper" [ngClass]="{'mobile-btn-size': !fullButtonSize}">
+  <dx-button
+    id="switcherFirstBtn"
+    stylingMode="outlined"
+    class="mobile-btn-outlined"
+    type="default"
+    height="48px"
+    [width]="fullButtonSize ? '184px' : '72px'"
+    (click)="toggleDropdown()"
+    [ngClass]="{'toggle-dropdown': dropdownOpen}"
+  >
+    <img [src]="firstBtnImgSrc" />
+    <span
+      *ngIf="fullButtonSize"
+      class="mobile-btn-outlined-text"
+      [ngClass]="{'toggle-dropdown-text': dropdownOpen}">
+      {{ activeBtn === firstBtn ? firstBtnTxt : secondBtnTxt }}
+    </span>
+    <img [src]="'/assets/images/chevron-down-'+ (dropdownOpen ? 'white' : 'black') +'.svg'"
+         class="chevron-icon"
+         [ngClass]="{'chevron-icon-up': dropdownOpen}" />
+  </dx-button>
+  <dx-button
+    id="switcherSecondBtn"
+    stylingMode="outlined"
+    class="mobile-btn-outlined"
+    type="default"
+    height="48px"
+    [width]="fullButtonSize ? '184px' : '72px'"
+    (click)="handleValueChanges()"
+    *ngIf="dropdownOpen"
+  >
+    <img [src]="secondBtnImgSrc" />
+    <span
+      *ngIf="fullButtonSize"
+      class="mobile-btn-outlined-text">
+      {{ activeBtn !== firstBtn ? firstBtnTxt : secondBtnTxt }}
+    </span>
+  </dx-button>
+</div>
