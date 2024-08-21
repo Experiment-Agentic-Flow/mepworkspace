@@ -5,10 +5,12 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('WbsTagsGridColumnDefinition', () => {
   const wbsFacadeStub: WbsFacade = <any>{
     wbsNodes$: EMPTY,
+    selectedCategory$: EMPTY,
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -75,6 +77,14 @@ describe('WbsTagsGridColumnDefinition', () => {
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
+      wbsFacadeStub.selectedCategory$ = of({
+        id: '3',
+        name: 'name',
+        treeName: 'treeName',
+        forestId: 'forestId',
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
       let subject = TestBed.inject(WbsTagsGridColumnDefinition);
 
       const result = subject.validateUserInputTagAlreadyExists({ value: 'newTag' });
@@ -87,6 +97,13 @@ describe('WbsTagsGridColumnDefinition', () => {
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
+      wbsFacadeStub.selectedCategory$ = of({
+        id: '1',
+        name: 'name',
+        treeName: 'treeName',
+        forestId: 'forestId',
+        industry: DiscriminatorIndustry.Electrical,
+      });
       let subject = TestBed.inject(WbsTagsGridColumnDefinition);
 
       const result = subject.validateUserInputTagAlreadyExists({ value: 'tag1' });
@@ -99,6 +116,13 @@ describe('WbsTagsGridColumnDefinition', () => {
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
+      wbsFacadeStub.selectedCategory$ = of({
+        id: '2',
+        name: 'name',
+        treeName: 'treeName',
+        forestId: 'forestId',
+        industry: DiscriminatorIndustry.Electrical,
+      });
       let subject = TestBed.inject(WbsTagsGridColumnDefinition);
 
       const result = subject.validateUserInputTagAlreadyExists({ value: '  tag2' });
@@ -111,6 +135,14 @@ describe('WbsTagsGridColumnDefinition', () => {
         { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
         { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
       ]);
+      wbsFacadeStub.selectedCategory$ = of({
+        id: '3',
+        name: 'name',
+        treeName: 'treeName',
+        forestId: 'forestId',
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
       let subject = TestBed.inject(WbsTagsGridColumnDefinition);
 
       const result = subject.validateUserInputTagAlreadyExists({ value: 'tag3  ' });
@@ -119,12 +151,33 @@ describe('WbsTagsGridColumnDefinition', () => {
   });
 
   [
-    { tagName: 'tag1', existingTags: <any>[{ nodeName: 'tag1' }, { nodeName: 'tag2' }], expected: false },
-    { tagName: 'tag3', existingTags: <any>[{ nodeName: 'tag1' }, { nodeName: 'tag2' }], expected: true },
+    {
+      tagName: 'tag1',
+      existingTags: <any>[
+        { treeId: '1', nodeName: 'tag1' },
+        { treeId: '1', nodeName: 'tag2' },
+      ],
+      expected: false,
+    },
+    {
+      tagName: 'tag3',
+      existingTags: <any>[
+        { treeId: '1', nodeName: 'tag1' },
+        { treeId: '1', nodeName: 'tag2' },
+      ],
+      expected: true,
+    },
   ].forEach((testData) => {
     it('should validate the tag name based on the existing tags on name column', () => {
       const wbsFacade = TestBed.inject(WbsFacade);
       wbsFacade.wbsNodes$ = of(testData.existingTags);
+      wbsFacadeStub.selectedCategory$ = of({
+        id: '1',
+        name: 'name',
+        treeName: 'treeName',
+        forestId: 'forestId',
+        industry: DiscriminatorIndustry.Electrical,
+      });
       const columnDefinitions = TestBed.inject(WbsTagsGridColumnDefinition);
 
       const customRule = columnDefinitions['name'].validationRules.filter((rule) => rule.type === 'custom')[0] as any;
