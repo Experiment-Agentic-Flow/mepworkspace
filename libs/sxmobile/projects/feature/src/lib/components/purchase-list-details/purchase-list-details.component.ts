@@ -8,6 +8,7 @@ import { PurchaseList } from "@hcworkspace/sxmobile/projects/model";
 import { ToggleConfigItem } from "../toggle-button/toggle-config-item";
 import { ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
 import { DeviceWidth } from "../../assets/constants/device-width.constants";
+import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -181,11 +182,11 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   }
 
   industryFirstBtn() {
-    return this.selectedIndustry === 'electrical' ? 'electrical' : 'plumbing';
+    return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
   }
 
   industrySecondBtn() {
-    return this.selectedIndustry === 'plumbing' ? 'electrical' : 'plumbing';
+    return this.selectedIndustry === DistributorIndustry.P ? DistributorIndustry.E : DistributorIndustry.P;
   }
 
   ngOnDestroy(): void {

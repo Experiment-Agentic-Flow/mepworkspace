@@ -4,6 +4,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { MockService } from "ng-mocks";
 import { EMPTY } from "rxjs";
+import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
 
 describe('PurchaseListDetailsComponent', () => {
   let component: PurchaseListDetailsComponent;
@@ -96,27 +97,27 @@ describe('PurchaseListDetailsComponent', () => {
   it('should handleIndustryChange', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const changeSelectedIndustrySpy = jest.spyOn(projectsFacade, 'changeSelectedIndustry')
-    component.handleIndustryChange('electrical');
-    expect(changeSelectedIndustrySpy).toHaveBeenCalledWith('electrical');
+    component.handleIndustryChange(DistributorIndustry.E);
+    expect(changeSelectedIndustrySpy).toHaveBeenCalledWith(DistributorIndustry.E);
   });
 
   it('should return industryFirstBtn', () => {
-    component.selectedIndustry = 'electrical';
-    expect(component.industryFirstBtn()).toEqual('electrical');
+    component.selectedIndustry = DistributorIndustry.E;
+    expect(component.industryFirstBtn()).toEqual(DistributorIndustry.E);
   });
 
   it('should return industryFirstBtn', () => {
-    component.selectedIndustry = 'plumbing';
-    expect(component.industryFirstBtn()).toEqual('plumbing');
+    component.selectedIndustry = DistributorIndustry.P;
+    expect(component.industryFirstBtn()).toEqual(DistributorIndustry.P);
   });
 
   it('should return industrySecondBtn', () => {
-    component.selectedIndustry = 'plumbing';
-    expect(component.industrySecondBtn()).toEqual('electrical');
+    component.selectedIndustry = DistributorIndustry.P;
+    expect(component.industrySecondBtn()).toEqual(DistributorIndustry.E);
   });
 
   it('should return industrySecondBtn', () => {
-    component.selectedIndustry = 'electrical';
-    expect(component.industrySecondBtn()).toEqual('plumbing');
+    component.selectedIndustry = DistributorIndustry.E;
+    expect(component.industrySecondBtn()).toEqual(DistributorIndustry.P);
   });
 });

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SwitcherComponent } from './switcher.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
 
 describe('SwitcherComponent', () => {
   let component: SwitcherComponent;
@@ -16,9 +17,9 @@ describe('SwitcherComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SwitcherComponent);
     component = fixture.componentInstance;
-    component.firstBtn = 'electrical';
-    component.secondBtn = 'plumbing';
-    component.activeBtn = 'electrical';
+    component.firstBtn = DistributorIndustry.E;
+    component.secondBtn = DistributorIndustry.P;
+    component.activeBtn = DistributorIndustry.E;
     fixture.detectChanges();
   });
 
@@ -43,9 +44,9 @@ describe('SwitcherComponent', () => {
   it('should emit the correct value when handleValueChanges is called', () => {
     jest.spyOn(component.changed, 'emit');
     component.handleValueChanges();
-    expect(component.changed.emit).toHaveBeenCalledWith('plumbing');
+    expect(component.changed.emit).toHaveBeenCalledWith(DistributorIndustry.P);
     component.handleValueChanges();
-    expect(component.changed.emit).toHaveBeenCalledWith('electrical');
+    expect(component.changed.emit).toHaveBeenCalledWith(DistributorIndustry.E);
   });
 
   it('should update fullButtonSize on window resize', () => {
@@ -74,12 +75,12 @@ describe('SwitcherComponent', () => {
 
   [
     {
-      activeBtn: 'electrical',
-      expected: 'plumbing',
+      activeBtn: DistributorIndustry.E,
+      expected: DistributorIndustry.P,
     },
     {
-      activeBtn: 'plumbing',
-      expected: 'electrical',
+      activeBtn: DistributorIndustry.P,
+      expected: DistributorIndustry.E,
     },
   ].forEach(next => {
     it('should set activeBtn correctly and toggle dropdown on handleValueChanges', () => {
