@@ -8,7 +8,7 @@ import {
   SYSTEM_PANEL_FRAME_FACADE_TOKEN,
 } from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 import { SystemPanelFrameComponent } from './system-panel-frame.component';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
@@ -642,6 +642,7 @@ describe('SystemPanelFrameComponent', () => {
         updateLocalStorage: jest.fn(),
         sendPopupRoutingAction: jest.fn(),
         getFittings: jest.fn().mockReturnValue(of([])),
+        getSystems: jest.fn()
       } as unknown as ISystemPanelFrameFacade;
 
       processingService = {
@@ -650,7 +651,7 @@ describe('SystemPanelFrameComponent', () => {
 
       component = new SystemPanelFrameComponent(facade, copyPasteService, processingService, ngZone, cd, acrylicSurfaceService);
     });
-
+    
     it('should have the manage-mode class when in manage mode', () => {
       fixture.componentInstance.manageMode = true;
       fixture.detectChanges();
