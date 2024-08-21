@@ -11,7 +11,12 @@
         <span>{{ t('addToExistingTypical') }}</span>
       </div>
       <div id="dropDownContent">
-        <dx-list #list id="existingTypicalList" [dataSource]="existingTypicalItems" pageLoadMode="scrollBottom" (onItemClick)="itemClick()">
+        <dx-list #list id="existingTypicalList" 
+        [dataSource]="existingTypicalItems"
+        paginate="true"
+        pageLoadMode="scrollBottom" 
+        (onItemClick)="itemClick()"
+        >
           <div *dxTemplate="let item of 'item'" class="cls{{ item.id }}">
             <div>
               <div id="typicalItem">{{ item.itemDescription }}</div>
