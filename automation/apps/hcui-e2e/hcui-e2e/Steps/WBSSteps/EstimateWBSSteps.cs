@@ -94,6 +94,7 @@ namespace hcui_e2e.Steps.WBSSteps
       _estimateWbsHelper.AssertTagNotDisplayedInCategory(_countBasedCustomItem.Area);
       _projectHelper.DeleteAllProjects();
     }
+
     [When(@"the estimator takeoff an item with estimate level wbs")]
     public void WhenTheEstimatorTakeoffAnItemWithEstimateLevelWbs()
     {
@@ -110,27 +111,28 @@ namespace hcui_e2e.Steps.WBSSteps
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _waitHelper.PowerNap("large");
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, 0, true, takeoffItemWithWbsTag);
-      //_navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
-      //_wbsPage.ClickAreaCategory();
-      //_estimateWbsHelper.DeleteWBSTag(takeoffItemWithWbsTag);
       _projectHelper.DeleteAllProjects();
     }
+
     [When(@"the estimator has created a project,estimate and navigates to estimate wbs")]
     public void WhenTheEstimatorHasCreatedAProjectEstimateAndNavigatesToEstimateWbs()
     {
       _commonHelper.CommonStepsToNavigateToEstimateWBS();
     }
+
     [When(@"the estimate clicks on area category")]
     public void WhenTheEstimateClicksOnAreaCategory()
     {
       _wbsPage.ClickAreaCategory();
     }
+
     [Given(@"the estimator created project,estimate and adds new tag in area category")]
     public void GivenTheEstimatorCreatedProjectEstimateAndAddsNewTagInAreaCategory()
     {
       WhenTheEstimatorHasCreatedAProjectEstimateAndNavigatesToEstimateWbs();
       _estimateWbsHelper.AddWBSTag(estimateWbsAreaTag1,0);
     }
+
     [Then(@"estimate wbs tag is not available in company wbs")]
     public void ThenEstimateWbsTagIsNotAvailableInCompanyWbs()
     {
@@ -153,9 +155,6 @@ namespace hcui_e2e.Steps.WBSSteps
       _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
       _estimateWbsHelper.NavigateToCategory(2);
       _estimateWbsHelper.AssertTagNotDisplayedInCategory(estimateWbsAreaTag1);
-      //_navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
-      //_wbsPage.ClickAreaCategory();
-      //_estimateWbsHelper.DeleteWBSTag(estimateWbsAreaTag1);
       _projectHelper.DeleteAllProjects();
     }
 
