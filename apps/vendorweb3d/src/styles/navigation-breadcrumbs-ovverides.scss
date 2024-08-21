@@ -1,0 +1,43 @@
+.navigation-breadcrumbs {
+  line-height: 1;
+
+  .breadcrumb {
+    align-items: center;
+    line-height: normal;
+  }
+
+  .breadcrumb-separator {
+    font-size: $font-size-20 !important;
+    font-weight: normal !important;
+    margin-top: 0;
+    color: $col_neutral_gray_6 !important;
+  }
+
+  .breadcrumb-active,
+  .breadcrumb-inactive {
+    font-weight: 400 !important;
+    font-size: $font-size-regular !important;
+    align-items: center;
+    display: inline-flex;
+  }
+
+  .breadcrumb-inactive {
+    color: $col_blue_light;
+  }
+
+  .breadcrumb-active {
+    color: $col_trimble_brand_neutral_gray !important;
+    height: initial !important;
+
+    span {
+      max-width: 57vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .ticons {
+    display: flex;
+    height: 19px;
+  }
+}
