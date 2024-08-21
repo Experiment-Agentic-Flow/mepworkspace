@@ -8,7 +8,7 @@ import { StateService } from '../../../../../../libs/shared/legacy/utils-common/
 @Injectable({
   providedIn: 'root',
 })
-export class QuantityTakeoffGuard {
+export class GraphicalTakeoffGuard {
   constructor(
     private stateService: StateService,
     private router: Router
@@ -32,11 +32,11 @@ export class QuantityTakeoffGuard {
   activateRoute(next: ActivatedRouteSnapshot) {
     return this.stateService.featureFlagData$.pipe(
       switchMap((featureFlagData) => {
-        if (featureFlagData[next.data?.quantityTakeoffGuard?.name]) {
+        if (featureFlagData[next.data?.graphicalTakeoffGuard?.name]) {
           // redirect to quantity takeoff path
           let redirect = '';
-          const redirectTo = next.data?.quantityTakeoffGuard?.redirectTo;
-          const useDefaultRedirect = next.data?.quantityTakeoffGuard?.useDefaultRedirect;
+          const redirectTo = next.data?.graphicalTakeoffGuard?.redirectTo;
+          const useDefaultRedirect = next.data?.graphicalTakeoffGuard?.useDefaultRedirect;
           if (useDefaultRedirect === false && redirectTo !== '') {
             redirect = redirectTo;
           }
