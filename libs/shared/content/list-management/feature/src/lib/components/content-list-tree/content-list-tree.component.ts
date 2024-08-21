@@ -202,36 +202,37 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
   onAdd(e) {
     const visibleRows = e.component.getVisibleRows();
-    const sourceList = e.component.getNodeByKey(e.itemData.id).data as ContentList;
     const destinationList = visibleRows[e.toIndex]?.data as ContentList;
+    if (e.component.getNodeByKey(e.itemData.id)) {
+      const sourceList = e.component.getNodeByKey(e.itemData.id).data as ContentList;
+      let destinationListId: string;
+      if (e.dropInsideItem) {
+        destinationListId = destinationList?.id;
+      } else {
+        destinationListId = e.toIndex >= visibleRows.length ? null : destinationList?.parentId;
+      }
 
-    let destinationListId: string;
+      //cancel drop when destination folder is itself or its parent
+      if (destinationListId === sourceList.id || destinationListId === sourceList.parentId) {
+        e.cancel = true;
+        return;
+      }
 
-    if (e.dropInsideItem) {
-      destinationListId = destinationList?.id;
+      if (sourceList.isSeeded || destinationList?.isSeeded) {
+        this.toastService.error(
+          this.translocoService.translate(
+            `${featureScopeName}.contentListsTree.${sourceList.isSeeded ? 'seededListMoveError' : 'listToSeededListMoveError'
+            }`
+          )
+        );
+        e.cancel = true;
+        return;
+      }
+
+      this.moveList(sourceList.id, destinationListId);
     } else {
-      destinationListId = e.toIndex >= visibleRows.length ? null : destinationList?.parentId;
+      this.dropElementToList.emit({ event: e, destinationList: destinationList });
     }
-
-    //cancel drop when destination folder is itself or its parent
-    if (destinationListId === sourceList.id || destinationListId === sourceList.parentId) {
-      e.cancel = true;
-      return;
-    }
-
-    if (sourceList.isSeeded || destinationList?.isSeeded) {
-      this.toastService.error(
-        this.translocoService.translate(
-          `${featureScopeName}.contentListsTree.${
-            sourceList.isSeeded ? 'seededListMoveError' : 'listToSeededListMoveError'
-          }`
-        )
-      );
-      e.cancel = true;
-      return;
-    }
-
-    this.moveList(sourceList.id, destinationListId);
   }
 
   setCellDescription(cell: { data: ContentList; text: string }) {
