@@ -19,10 +19,11 @@ export class SwitcherComponent implements OnInit {
   dropdownOpen = false;
   innerWidth: number;
   fullButtonSize = false;
+  private imagesPath = '/assets/images/';
 
   get firstBtnImgSrc() {
     return (
-      '/assets/images/' +
+      this.imagesPath +
       (this.prefix ? this.prefix + '-' : '') +
       this.activeBtn.toLowerCase() +
       '-' +
@@ -33,7 +34,7 @@ export class SwitcherComponent implements OnInit {
 
   get secondBtnImgSrc() {
     return (
-      '/assets/images/' +
+      this.imagesPath +
       (this.prefix ? this.prefix + '-' : '') +
       (this.activeBtn !== this.firstBtn ? this.firstBtn : this.secondBtn).toLowerCase() +
       '-black.svg'
