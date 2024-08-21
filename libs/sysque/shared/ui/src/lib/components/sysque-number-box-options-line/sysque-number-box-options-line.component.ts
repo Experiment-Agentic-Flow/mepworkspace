@@ -37,7 +37,7 @@ export class SysqueNumberBoxOptionsLineComponent implements OnInit {
           label: value.label,
           value: value.value,
           isMetric: value.isMetric,
-          unit: value.isMetric ? '0#.#mm' : '0#.#"',
+          unit: value.isMetric ? '0#.###mm' : '0#.###"',
           height: value.height,
           width: value.width
         });

@@ -371,7 +371,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   }
 
   public onAngleValueChanged($event: { value: string; label: string }): void {
-    this.item.angle = $event.value;
+    this.isAddDefaultItem === true ? this.item.angle = $event.value : this.item.totalBendRun = $event.value;
   }
 
   public onPanelCircuitClicked(button: SysqueSwitchButtonVM): void {
