@@ -1,6 +1,7 @@
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
 import { getProjectsState, projectsQuery } from './projects.selectors';
 import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
 
 describe('Projects Selectors', () => {
   let storeState: {
@@ -60,6 +61,8 @@ describe('Projects Selectors', () => {
         projectBreadcrumbs: [],
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
         purchaseLists: { items: mockPurchaseLists } as Paginated<PurchaseList>,
+        presetListsIndustries: [DistributorIndustry.E, DistributorIndustry.P],
+        selectedPresetListsIndustry: DistributorIndustry.E,
         presetLists: { items: mockPresetLists } as Paginated<PresetList>,
         selectedProject: mockProjects[0],
         selectedPurchaseList: mockPurchaseLists[0],
@@ -73,6 +76,8 @@ describe('Projects Selectors', () => {
         projectBreadcrumbs: [],
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
         purchaseLists: { items: mockPurchaseLists } as Paginated<PurchaseList>,
+        presetListsIndustries: [DistributorIndustry.E, DistributorIndustry.P],
+        selectedPresetListsIndustry: DistributorIndustry.E,
         presetLists: { items: mockPresetLists } as Paginated<PresetList>,
         selectedProject: undefined,
         selectedPurchaseList: undefined,
