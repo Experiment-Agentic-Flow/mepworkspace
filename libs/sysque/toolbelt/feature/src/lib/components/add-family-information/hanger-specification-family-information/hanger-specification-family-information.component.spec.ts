@@ -24,6 +24,7 @@ import { DxButtonModule } from 'devextreme-angular';
 import { DxTabPanelModule } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { Parameters } from '../add-family-information-types';
 
 describe('HangerSpecificationFamilyInformation', () => {
   let component: HangerSpecificationFamilyInformation;
@@ -123,7 +124,11 @@ describe('HangerSpecificationFamilyInformation', () => {
       saveFamilyInformationInXml: jest.fn(),
       updateItem: jest.fn(),
       windowResize: jest.fn(),
-      sendClosePopupAction: jest.fn()
+      sendClosePopupAction: jest.fn(),
+      updateLocalStorage: jest.fn(),
+      getUpdatedProjectParameters: jest.fn(),
+      onClickedToOpenProjectData: jest.fn(),
+      getEditFamilyInformationItem: jest.fn()
     };
 
     acrylicSurfaceService = {
@@ -278,87 +283,155 @@ describe('HangerSpecificationFamilyInformation', () => {
   });
 
   it('should update item.width when onMaxDiameterChanged is called', () => {
+    // Arrange
     const event = { value: '100', label: 'diameter' };
+
+    // Act
     component.onMaxDiameterChanged(event);
+
+    // Assert
     expect(component.item.diameter).toBe('100');
   });
 
   it('should update item.width when onMaxWidthChanged is called', () => {
+    // Arrange
     const event = { value: '100', label: 'width' };
+
+    // Act
     component.onMaxWidthChanged(event);
+
+    // Assert
     expect(component.item.width).toBe('100');
   });
 
   it('should update item.width when onMaxDepthChanged is called', () => {
+    // Arrange
     const event = { value: '100', label: 'depth' };
+
+    // Act
     component.onMaxDepthChanged(event);
+
+    // Assert
     expect(component.item.depth).toBe('100');
   });
 
   
   it('should update item.width when onRodDiameterChanged is called', () => {
+    // Arrange
     const event = { value: '100', label: 'rodDiameter' };
+
+    // Act
     component.onRodDiameterChanged(event);
+
+    // Assert
     expect(component.item.rodDiameter).toBe('100');
   });
 
   it('should update item.descriptionInstance when onDescriptionInstanceChanged is called', () => {
+    // Arrange
     const event = 'value1';
+
+    // Act
     component.onInstanceDescriptionValueChanged(event);
+
+    // Assert
     expect(component.item.descriptionInstance).toBe('value1');
   });
 
   it('should update item.descriptionType when onDescriptionTypeChanged is called', () => {
+    // Arrange
     const event = 'value1';
+
+    // Act
     component.onTypeDescriptionValueChanged(event);
+
+    // Assert
     expect(component.item.descriptionType).toBe('value1');
   });
 
   it('should update item.spacing when onHangerSpacingChanged is called', () => {
+    // Arrange
     const event = ({ value: 'value1', label: 'spacing' });
+
+    // Act
     component.onHangerSpacingChanged(event);
+
+    // Assert
     expect(component.item.spacing).toBe('value1');
   });
 
   it('should update item.distFromFittings when onDistFromFittingsChanged is called', () => {
+    // Arrange
     const event = ({ value: 'value1', label: 'distFromFittings' });
+
+    // Act
     component.onDistanceFromFittingsChanged(event);
+
+    // Assert
     expect(component.item.distFromFittings).toBe('value1');
   });
 
   it('should update item.distFromCoupling when onDistFromCouplingChanged is called', () => {
+    // Arrange
     const event = ({ value: 'value1', label: 'distFromCoupling' });
+
+    // Act
     component.onDistanceFromCouplingsChanged(event);
+
+    // Assert
     expect(component.item.distFromCoupling).toBe('value1');
   });
 
   it('should update item.distFromBeam when onDistFromBeamChanged is called', () => {
+    // Arrange
     const event = ({ value: 'value1', label: 'distFromBeam' });
+
+    // Act
     component.onDistanceFromEdgeOfBeamChanged(event);
+
+    // Assert
     expect(component.item.distFromBeam).toBe('value1');
   });
 
   it('should update item.errorHangerRodLength when onLeadLengthChanged is called', () => {
+    // Arrange
     const event = ({ value: 'value1', label: 'leadLength' });
+
+    // Act
     component.onRodLengthChanged(event);
+
+    // Assert
     expect(component.item.errorHangerRodLength).toBe('value1');
   });
 
   it('should update item.errorHangerColor when onHangerColorChanged is called', () => {
+    // Arrange
     const event = '#000000';
-    component.onColorChange(event);
     jest.spyOn(addFamilyInformationFacade, 'convertRGBAStringToIntARGB').mockReturnValue("0");
+
+    // Act
+    component.onColorChange(event);
+    
+    // Assert
     expect(component.item.errorHangerColor).toBe("0");
   });
 
   it('should update item.noOverride when onNoOverrideButtonClicked is called', () => {
+    // Arrange
     const button = { enabled: true } as SysqueSwitchButtonVM;
+
+    // Act
     component.onNoOverrideButtonClicked(button);
+
+    // Assert
     expect(component.item.noOverride).toBe(true);
   });
 
   it('should call getItemLabelWithUnit', () => {
+    // Act
     const result = component.getItemLabelWithUnit('100');
+
+    // Assert
     expect(result).toBe('100"');
   });
 
@@ -452,6 +525,24 @@ describe('HangerSpecificationFamilyInformation', () => {
 
   it('should handle success response from saveFamilyInformationInXml', () => {
     // Arrange
+    const paramList: Parameters = {
+      parameters: [
+        {
+          name: 'name',
+          value: 'value',
+          type: 'type',
+          category: 'category',
+          group: 'group',
+          groupParameterUnder: 'groupParameterUnder',
+          isInstance: 'isInstance',
+          isShared: 'isShared',
+          lstSizes: [],
+          isPushOption: true,
+          index: 0,
+        },
+      ],
+    };
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
 
     // Act
@@ -460,6 +551,50 @@ describe('HangerSpecificationFamilyInformation', () => {
     // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();
+  });
+
+  
+  it('should handle error response from saveFamilyInformationInXml', () => {
+    // Arrange
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
+     
+    const item = {
+      pushParameters: 'param1,param2,param3',
+    };
+  
+    const paramList: Parameters = {
+      parameters: [
+        {
+          name: 'name',
+          value: 'value',
+          type: 'type',
+          category: 'category',
+          group: 'group',
+          groupParameterUnder: 'groupParameterUnder',
+          isInstance: 'isInstance',
+          isShared: 'isShared',
+          lstSizes: [],
+          isPushOption: true,
+          index: 0,
+        },
+      ],
+    };
+  
+    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue(item);
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
+  
+    // Act
+    component.doneClick();
+  
+    // Assert
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();
+    expect(mockSpyFamilyItem).toHaveBeenCalled();
+    expect(item.pushParameters).toEqual('param1,param2,param3');
+    expect(component.item.parameters[0]).toEqual(paramList);
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
@@ -477,8 +612,39 @@ describe('HangerSpecificationFamilyInformation', () => {
     expect(addFamilyInformationFacade.updateItem).toHaveBeenCalled();
   });
 
+  it('should open the project data dialog when onProjectDataButtonClicked is called', () => {
+    // Arrange
+    const onClickedToOpenProjectDataSpy = jest.spyOn(addFamilyInformationFacade, 'onClickedToOpenProjectData');
+  
+    // Act
+    component.onProjectDataButtonClicked();
+  
+    // Assert
+    expect(onClickedToOpenProjectDataSpy).toHaveBeenCalled();
+  });
+  
+  it('should disable project data button', () => {
+    // Arrange
+    const button: SysqueSwitchButtonVM = {
+      title: 'Project Data',
+      enabled: false,
+      labelForEnabled: 'Enabled',
+      labelForDisabled: 'Disabled',
+      hasOptionButton: true,
+    };
+  
+    // Act
+    component.onProjectDataSwitchClicked(button);
+  
+    // Assert
+    expect(component.isProjectDataBtnDisabled).toBe(true);
+  });
+
   it('should call onAlertCloseButtonClick', () => {
+    // Act
     component.onAlertCloseButtonClick();
+
+    // Assert
     expect(component.warningMessage).toBe('');
   });
 });

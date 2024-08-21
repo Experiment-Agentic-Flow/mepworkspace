@@ -28,8 +28,8 @@ describe('SysqueNumberBoxOptionsLineComponent', () => {
     ] as SysqueNumberBoxVM[];
     component.ngOnInit();
     expect(component.items.length).toBe(2);
-    expect(component.items[0]).toEqual({label: 'title1', value: 100, isMetric: false, unit:'0#.#"'});
-    expect(component.items[1]).toEqual({label: 'title2', value: 200, isMetric: true, unit:'0#.#mm'});
+    expect(component.items[0]).toEqual({label: 'title1', value: 100, isMetric: false, unit:'0#.###"'});
+    expect(component.items[1]).toEqual({label: 'title2', value: 200, isMetric: true, unit:'0#.###mm'});
   });
 
   it('should create items for numberBoxItems in ngOnInit', () => {

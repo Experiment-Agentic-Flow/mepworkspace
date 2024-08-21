@@ -73,7 +73,9 @@
                               'project-data-container-cable-tray': isCableTray,
                             }">
                               <sysque-switch-button 
-                                [buttonInfo]="projectDataButtonInfo">
+                                [buttonInfo]="projectDataButtonInfo"
+                                (switchClicked)="onProjectDataSwitchClicked($event)"
+                                (optionButtonClicked)="onProjectDataButtonClicked()">
                               </sysque-switch-button>
                             </div>
                           </div>

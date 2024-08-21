@@ -19,6 +19,7 @@ import { IFamilyInformationItem } from '../add-family-information-types';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { PropertiesListItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-properties-list-vm';
+import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 
 @Component({
   selector: 'sysque-hanger-specification-family-information',
@@ -56,6 +57,7 @@ export class HangerSpecificationFamilyInformation {
   public typeDescriptionWidth = '295px';
 
   public projectDataButtonInfo: SysqueSwitchButtonVM;
+  public isProjectDataBtnDisabled = false;
 
   public hangerSpacingItems: SysqueNumberBoxVM[] = [];
   public hangerSpacingSpinButtons = true;
@@ -88,12 +90,12 @@ export class HangerSpecificationFamilyInformation {
   }
 
   public get isConduit(): boolean {
-    const conduitTypes = ['Conduit', 'FieldFabConduit']
+    const conduitTypes = ['Conduit', 'FieldFabConduit'];
     return conduitTypes.includes(this.systemShape);
   }
 
   public get isCableTray(): boolean {
-    const cableTrayTypes = ['Ladder Cable Tray', 'Channel Cable Tray', 'Wire Mesh Cable Tray', 'BusWay', 'WireWay']
+    const cableTrayTypes = ['Ladder Cable Tray', 'Channel Cable Tray', 'Wire Mesh Cable Tray', 'BusWay', 'WireWay'];
     return cableTrayTypes.includes(this.systemShape);
   }
 
@@ -106,6 +108,7 @@ export class HangerSpecificationFamilyInformation {
     this.addFamilyInformationFacade.registerControllers();
     this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
@@ -216,7 +219,7 @@ export class HangerSpecificationFamilyInformation {
   private projectDataInit(): void {
     this.projectDataButtonInfo = {
       title: GlobalConstants.PROJECT_DATA_LABEL,
-      enabled: true,
+      enabled: Array.isArray(this.item.parameters) && this.item.parameters.length > 0,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
       hasOptionButton: true,
@@ -381,6 +384,10 @@ export class HangerSpecificationFamilyInformation {
     if (!this.validateInput()) {
       return;
     }
+    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(
+      this.item,
+      this.isProjectDataBtnDisabled
+    );
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
     this.acrylicSurfaceService.hide();
   }
@@ -394,8 +401,23 @@ export class HangerSpecificationFamilyInformation {
       if (response == AddFamilyInformationReturnCodes.Success) {
         this.addFamilyInformationFacade.updateItem(this.item);
         this.addFamilyInformationFacade.sendClosePopupAction();
-      } 
+      }
     }
+  }
+
+  /**
+   * Handles the click event of the project data button.
+   */
+  public onProjectDataButtonClicked(): void {
+    this.addFamilyInformationFacade.onClickedToOpenProjectData();
+  }
+
+  /**
+   * Handles the click event of the project data switch button.
+   * @param button - The SysqueSwitchButtonVM representing the clicked button.
+   */
+  public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
+    this.isProjectDataBtnDisabled = !button.enabled;
   }
 
   //#endregion
@@ -408,15 +430,17 @@ export class HangerSpecificationFamilyInformation {
       this.hideAlert();
     } else if (response.ReturnCode == AddFamilyInformationReturnCodes.HangerDiameterAlreadyExists) {
       this.showAlert(GlobalConstants.DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertType.Warning);
-    }
-    else if (response.ReturnCode == AddFamilyInformationReturnCodes.HangerWidthAndDepthAlreadyExists) {
+    } else if (response.ReturnCode == AddFamilyInformationReturnCodes.HangerWidthAndDepthAlreadyExists) {
       this.showAlert(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertType.Warning);
     }
   }
 
   private validateInput(): boolean {
     if (this.isConduit && Number(this.item.diameter) <= 0) {
-      this.showAlert(GlobalConstants.MAX_DIAMETER_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
+      this.showAlert(
+        GlobalConstants.MAX_DIAMETER_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO,
+        AlertType.Warning
+      );
       return false;
     }
     if (this.isCableTray && Number(this.item.width) <= 0) {
@@ -428,15 +452,24 @@ export class HangerSpecificationFamilyInformation {
       return false;
     }
     if (Number(this.item.spacing) <= 0) {
-      this.showAlert(GlobalConstants.HANGER_SPACING_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
+      this.showAlert(
+        GlobalConstants.HANGER_SPACING_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO,
+        AlertType.Warning
+      );
       return false;
     }
     if (Number(this.item.distFromFittings) < 0) {
-      this.showAlert(GlobalConstants.DISTANCE_FROM_FITTINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO_OR_NA, AlertType.Warning);
+      this.showAlert(
+        GlobalConstants.DISTANCE_FROM_FITTINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO_OR_NA,
+        AlertType.Warning
+      );
       return false;
     }
     if (Number(this.item.distFromCoupling) < 0) {
-      this.showAlert(GlobalConstants.DISTANCE_FROM_COUPLINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO_OR_NA, AlertType.Warning);
+      this.showAlert(
+        GlobalConstants.DISTANCE_FROM_COUPLINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO_OR_NA,
+        AlertType.Warning
+      );
       return false;
     }
     if (Number(this.item.errorHangerRodLength) <= 0) {
