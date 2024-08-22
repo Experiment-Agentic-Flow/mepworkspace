@@ -64,7 +64,7 @@ export class AssemblyTakeoffService {
       assemblyCount: assemblyCount,
       assemblyLength: assemblyLength,
       assemblyContents: assemblyItems.map((child) => ({
-        discountMultiplier: child.discountMultiplier ?? 1,
+        discountMultiplier:  1,
         quantity: child.totalQuantity ?? 0,
         unitPrice: child.netPrice !== undefined ? child.netPrice : child.unitPrice ?? 0,
         labor: child.laborHours ?? 0,

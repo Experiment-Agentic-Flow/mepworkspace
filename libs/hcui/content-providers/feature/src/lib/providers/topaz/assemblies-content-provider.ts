@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { filter, switchMap, take } from 'rxjs/operators';
+import { filter, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import {
   Assembly,
   AssemblyType,
@@ -21,6 +21,7 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesContentProvider implements ContentProvider<Assembly> {
@@ -30,7 +31,8 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
 
   constructor(
     private assemblySearchService: AssemblySearchService,
-    private stateService: StateService
+    private stateService: StateService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.stateService.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
   }
@@ -38,7 +40,8 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
   getContentDetails(assemblyId: string): Observable<ContentItem> {
     const itemDetails$ = this.assemblySearchService.getAssemblyDetails(assemblyId);
     return itemDetails$.pipe(
-      switchMap((assembly: LengthCountAssemblyDetail) => {
+      withLatestFrom(this.featureFlagsApi.featureTopazUserPricing$),
+      switchMap(([assembly, featureTopazUserPricing]:[LengthCountAssemblyDetail, boolean]) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType as AssemblyType,
           itemId: assembly.assemblyId,
@@ -84,13 +87,12 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
             break;
           }
         }
-
-        return this.setChildrenCustomProperties(item.children).then((updatedChildren) => {
+        return featureTopazUserPricing? this.setChildrenCustomProperties(item.children).then((updatedChildren) => {
           return {
             ...item,
             children: updatedChildren,
           };
-        });
+        }) : Promise.resolve(item);
       })
     );
   }
