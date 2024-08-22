@@ -1,0 +1,19 @@
+<dx-button
+  [id]="config.id"
+  stylingMode="outlined"
+  class="mobile-btn-outlined quick-list-btn"
+  height="48px"
+  type="default"
+  (click)="dropdownOpen = !dropdownOpen"
+>
+  {{ config.text }}
+</dx-button>
+
+<div class="checkbox-dropdown-items-wrapper" *ngIf="dropdownOpen">
+  <div class="checkbox-dropdown-item" *ngFor="let item of config.items">
+    <dx-check-box
+      [(value)]="item.active"
+      (onOptionChanged)="item.active = !item.active"></dx-check-box>
+    <span class="checkbox-dropdown-item-text">{{ item.text }}</span>
+  </div>
+</div>
