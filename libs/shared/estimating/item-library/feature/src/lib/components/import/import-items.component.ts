@@ -1,11 +1,11 @@
-import { Component, computed, EventEmitter, Input, Output, Signal } from '@angular/core';
+import { Component, computed, EventEmitter, Input, Output, signal, Signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   ImportItemsFacade,
   UploadFile,
   ImportItemsStatus,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { map } from 'rxjs';
+import { filter, map, take } from 'rxjs';
 
 @Component({
   selector: 'mep-import-items',
@@ -14,7 +14,8 @@ import { map } from 'rxjs';
 })
 export class ImportItemsComponent {
   @Input() isPopupVisible: boolean;
-  @Output() popupClosed: EventEmitter<boolean> = new EventEmitter();
+  @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
+  @Output() importClicked: EventEmitter<void> = new EventEmitter();
 
   selectedFile: UploadFile;
   invalidFileFormat = false;
@@ -22,10 +23,11 @@ export class ImportItemsComponent {
   importStatusMessageKey: Signal<string>;
   errorMessageKey: Signal<string>;
   isImportEnabled: Signal<boolean>;
+  ImportStatus = ImportItemsStatus
 
   constructor(private importItemFacade: ImportItemsFacade) {
     this.isFileProcessing = toSignal(
-      this.importItemFacade.importStatus$.pipe(map((status) => status > ImportItemsStatus.fileUploadCompleted))
+      this.importItemFacade.importStatus$.pipe(takeUntilDestroyed(), map((status) => status > ImportItemsStatus.fileUploadCompleted))
     );
 
     this.importItemFacade.selectedFile$.pipe(takeUntilDestroyed()).subscribe((file) => {
@@ -48,7 +50,7 @@ export class ImportItemsComponent {
     );
 
     this.isImportEnabled = toSignal(
-      this.importItemFacade.importStatus$.pipe(map((status) => status === ImportItemsStatus.awaitingConfirmation))
+      this.importItemFacade.importStatus$.pipe(takeUntilDestroyed(), map((status) => status >= ImportItemsStatus.awaitingConfirmation))
     );
   }
 
@@ -63,7 +65,8 @@ export class ImportItemsComponent {
 
   cancelImport() {
     this.invalidFileFormat = false;
-    this.popupClosed.emit();
+    this.importItemFacade.fileImportCancelled();
+    this.cancelClicked.emit();
   }
 
   cancelFileUpload() {
@@ -72,5 +75,10 @@ export class ImportItemsComponent {
 
   retryImport() {
     this.importItemFacade.retryImport();
+  }
+
+  onImportButtonClicked() {
+    this.importItemFacade.confirmImport();
+    this.importClicked.emit();
   }
 }

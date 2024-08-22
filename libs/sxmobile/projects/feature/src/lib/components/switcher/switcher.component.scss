@@ -5,9 +5,18 @@
   justify-content: left;
 }
 
-.sort-button-wrapper {
+:host ::ng-deep .mobile-btn-size .dx-button .dx-button-content {
+  padding: 0 !important;
+  justify-content: space-between;
+}
+
+.switcher-button-wrapper {
   position: relative;
   background-color: $col_neutral_white;
+
+  span::first-letter {
+    text-transform: capitalize;
+  }
 
   .mobile-btn-outlined {
     padding: 0 9px 0 10px;
@@ -29,7 +38,7 @@
     display: none;
   }
 
-  #sortBtnDesc {
+  .mobile-btn-outlined:nth-child(2) {
     position: absolute;
     left: 0;
     top: 49px;

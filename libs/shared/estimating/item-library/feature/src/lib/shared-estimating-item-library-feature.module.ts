@@ -8,14 +8,15 @@ import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxFileUploaderModule, DxPopupModule, DxProgressBarModule, DxTooltipModule } from 'devextreme-angular';
-import { ImportItemsComponent } from './components/import-items.component';
+import { ImportItemsComponent } from './components/import/import-items.component';
 import { ItemLibraryToolbarComponent } from './components/item-library-toolbar/item-library-toolbar.component';
-import { ItemLibraryContainerComponent } from './containers/item-library-container.component';
+import { ItemLibraryContainerComponent } from './containers/item-library/item-library-container.component';
 import { TrimbleContentExplorerContainerComponent } from './containers/trimble-content-explorer-container/trimble-content-explorer-container.component';
 import { ItemLibraryListItemResolver } from './services/item-library-list-item.resolver';
 import { featureScopeFactory } from './transloco.scope';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const itemLibraryRoutes: Route[] = [
   {
@@ -40,7 +41,8 @@ export const itemLibraryRoutes: Route[] = [
     DxTooltipModule,
     ItemLibraryToolbarComponent,
     SharedEstimatingItemLibraryDataAccessModule,
-    TrimbleContentExplorerContainerComponent
+    TrimbleContentExplorerContainerComponent,
+    SharedUserInterfaceMepSpinnerModule
   ],
   declarations: [ItemLibraryContainerComponent, ImportItemsComponent],
   exports: [ItemLibraryContainerComponent, ImportItemsComponent],
