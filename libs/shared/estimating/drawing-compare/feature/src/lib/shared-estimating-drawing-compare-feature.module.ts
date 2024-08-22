@@ -30,6 +30,7 @@ import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/pla
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { CompareDrawingsComponent } from './containers/compare-drawings/compare-drawings.component';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 
 @NgModule({
   imports: [
@@ -62,7 +63,8 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
     SharedUserInterfaceMepSpinnerModule,
     SharedPlatformProjectFilesFeatureModule,
     SharedLegacyUiModule,
-    SharedEstimatingGraphicalTakeoffFeatureModule
+    SharedEstimatingGraphicalTakeoffFeatureModule,
+    SharedEstimatingDrawingCompareDataAccessModule
   ],
   declarations: [
     ExportOverlayPopupComponent,

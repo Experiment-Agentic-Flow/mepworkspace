@@ -10,8 +10,7 @@ describe('SelectSystemComponent', () => {
   let component: SelectSystemComponent;
   let facade = {} as ISelectSystemFacade;
   let cd: ChangeDetectorRef;
-  let processingService: ProcessingService;
-  facade.getSystemState = jest.fn().mockReturnValue({ selectedSystem: 'test' });
+  facade.getSystemState = jest.fn().mockReturnValue({ selectedSystem: 'test', systemList: [{ name: 'System 1' }, { name: 'System 2' }] });
   facade.selectManageMode = jest.fn().mockReturnValue(of(true));
   facade.selectSystemInfo = jest.fn().mockReturnValue(of([{ name: 'System 1' }, { name: 'System 2' }]));
   facade.updateSystemInfo = jest.fn();
@@ -25,10 +24,7 @@ describe('SelectSystemComponent', () => {
     }).compileComponents();
 
     cd = TestBed.inject(ChangeDetectorRef);
-    processingService = {
-      systemsInfo$: of([{ id: '1', name: 'System1' }])
-    } as unknown as ProcessingService;
-    component = new SelectSystemComponent(facade, cd, processingService);
+    component = new SelectSystemComponent(facade, cd);
     component.placeholder = "System";
     component.showClearButton = true;
     component.disabled = false;
@@ -48,9 +44,8 @@ describe('SelectSystemComponent', () => {
   });
 
   it('should initialize and set properties correctly', () => {
+    const systems = [{ name: 'System 1' }, { name: 'System 2' }];
     const eventSpy = jest.spyOn(window, 'addEventListener');
-    const serviceSpy = jest.spyOn(processingService.systemsInfo$, 'pipe');
-    const detectChangesSpy = jest.spyOn(cd, 'detectChanges');
 
     component.ngOnInit();
 
@@ -61,10 +56,8 @@ describe('SelectSystemComponent', () => {
     expect(eventSpy).toHaveBeenCalledWith('storage', expect.any(Function));
     expect(facade.getSystemState).toHaveBeenCalled();
     expect(component.selectedSystem).toBe('test');
-    expect(component.systemState).toEqual({ selectedSystem: 'test' });
-    expect(serviceSpy).toHaveBeenCalled();
-    expect(component.systemList).toEqual([{ id: '1', name: 'System1' }]);
-    expect(detectChangesSpy).toHaveBeenCalled();
+    expect(component.systemState).toEqual({ selectedSystem: 'test', systemList: systems });
+    expect(component.systemList).toEqual(systems);
   });
 
   it('should emit a value when onValueChanged is called', () => {

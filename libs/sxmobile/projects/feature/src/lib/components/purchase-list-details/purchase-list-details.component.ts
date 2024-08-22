@@ -8,6 +8,7 @@ import { PurchaseList } from "@hcworkspace/sxmobile/projects/model";
 import { ToggleConfigItem } from "../toggle-button/toggle-config-item";
 import { ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
 import { DeviceWidth } from "../../assets/constants/device-width.constants";
+import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -90,6 +91,8 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   selectedProject: ProcurementProject;
   showSpinner: boolean;
   selectedPurchaseList: PurchaseList;
+  industrySwitcherVisible = false;
+  selectedIndustry: string;
 
   constructor(private projectsFacade: SxmobileProjectsFacade,
               private router: Router) {}
@@ -101,6 +104,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       this.selectedPurchaseList = selectedPurchaseList;
     });
     this.setBreadcrumbs();
+    this.setIndustry();
   }
 
   setBreadcrumbs() {
@@ -131,11 +135,22 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     });
   }
 
+  setIndustry() {
+    this.projectsFacade.selectedPresetListsIndustry$.pipe(takeUntil(this.unsubscribe$)).subscribe((industry: string) => {
+      this.selectedIndustry = industry;
+    });
+    this.projectsFacade.presetListsIndustries$.pipe(takeUntil(this.unsubscribe$)).subscribe((industries: string[]) => {
+      if (industries?.length > 1) {
+        this.industrySwitcherVisible = true;
+      }
+    });
+  }
+
   onItemSelected($event: number) {
     this.projectsFacade.projectBreadcrumbsChanged($event);
   }
 
-  sortDirectionChanged($event: boolean) {
+  sortDirectionChanged($event: string) {
   }
 
   handleToggleChange($event: string) {
@@ -160,6 +175,18 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   removeFromQuickList(item, i) {
     this.purchaseListItems[i].addedToQuickList = false;
     this.purchaseListItems[i].amount = 0;
+  }
+
+  handleIndustryChange($event: string) {
+    this.projectsFacade.changeSelectedIndustry($event);
+  }
+
+  industryFirstBtn() {
+    return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
+  }
+
+  industrySecondBtn() {
+    return this.selectedIndustry === DistributorIndustry.P ? DistributorIndustry.E : DistributorIndustry.P;
   }
 
   ngOnDestroy(): void {
