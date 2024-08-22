@@ -3,6 +3,7 @@
  */
 
 import { CheckBoxConfig } from "libs/sysque/shared/ui/src/lib/models/check-box-config";
+import { SystemInfo } from "libs/sysque/toolbelt/data-access/src/lib/domain/system-info";
 
 export class SystemState{
     systemType: SystemType
@@ -25,6 +26,7 @@ export class SystemState{
     processFitting:boolean;
     processingEnabled:boolean;
     showNonStandard:boolean;
+    systemList: SystemInfo[];
 }
 
 export enum SystemType{

@@ -23,10 +23,10 @@ import { ProjectDetailsComponent } from './components/project-details/project-de
 import { PurchaseListItemComponent } from './components/purchase-list-item/purchase-list-item.component';
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { ProjectListsResolverService } from './services/project-lists-resolver.service';
-import { PurchaseListDetailsComponent } from './components/purchase-list-details/purchase-list-details.component';
-import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
-import { SortButtonComponent } from './components/sort-button/sort-button.component';
-import { CounterButtonComponent } from './components/counter-button/counter-button.component';
+import { PurchaseListDetailsComponent } from "./components/purchase-list-details/purchase-list-details.component";
+import { ToggleButtonComponent } from "./components/toggle-button/toggle-button.component";
+import { CounterButtonComponent } from "./components/counter-button/counter-button.component";
+import { SwitcherComponent } from "./components/switcher/switcher.component";
 
 export const projectRoutes: Route[] = [
   {
@@ -75,15 +75,15 @@ export const projectRoutes: Route[] = [
     PurchaseListItemComponent,
     PurchaseListDetailsComponent,
     ToggleButtonComponent,
-    SortButtonComponent,
     CounterButtonComponent,
+    SwitcherComponent,
   ],
   exports: [
     ProjectsComponent,
     PurchaseListsComponent,
     ToggleButtonComponent,
-    SortButtonComponent,
     CounterButtonComponent,
+    SwitcherComponent,
   ],
   providers: [
     {

@@ -33,7 +33,7 @@ export class SysqueGaugeComponent implements OnInit {
   public height: number;
   public familyPartTypeList = sysqueFamilyPartTypeList;
 
-  constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade) {}
+  constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade) { }
 
   /**
    * Initializes the component after Angular initializes the data-bound input properties.
@@ -133,13 +133,12 @@ export class SysqueGaugeComponent implements OnInit {
     if (
       this.sysqueGaugeFacade.getExistingDockableState() !== null &&
       this.sysqueGaugeFacade.getExistingDockableState().selectedSystem === this.state.selectedSystem
-    ) 
-      {
-        this.state.fittingList = this.sysqueGaugeFacade.getExistingDockableState().fittingList;
-      }
+    ) {
+      this.state.fittingList = this.sysqueGaugeFacade.getExistingDockableState().fittingList;
+    }
 
-      this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.EXISTING_DOCK_STATE, this.state);
-    
+    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.EXISTING_DOCK_STATE, this.state);
+
   }
 
   /**
