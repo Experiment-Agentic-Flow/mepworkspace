@@ -84,5 +84,18 @@ namespace hcui_e2e.Helpers.Closeout
       Assert.Equal(calculatedTotalValues.ProjectTotal, _closeoutPage.ReturnProjectTotal());
       _projectHelper.DeleteAllProjects();
     }
+
+    public void VerifyCalculatedDirectLaborDetails(CloseoutLineItemData calculatedTotalValues)
+    {
+      _waitHelper.PowerNap("large");
+      Assert.Equal(calculatedTotalValues.Cost, _directLaborPage.ReturnCost());
+      Assert.Equal(calculatedTotalValues.Burden, _directLaborPage.ReturnBurden());
+      Assert.Equal(calculatedTotalValues.Fringe, _directLaborPage.ReturnFringe());
+      Assert.Equal(calculatedTotalValues.Quantity, _directLaborPage.ReturnQuantity());
+      Assert.Equal(calculatedTotalValues.Description, _directLaborPage.ReturnDescription());
+      Assert.Equal(calculatedTotalValues.Total, _directLaborPage.ReturnTotal());
+      Assert.Equal(calculatedTotalValues.AvgRatePerManHour, _directLaborPage.ReturnAverageRatePerManHour());
+      _projectHelper.DeleteAllProjects();
+    }
   }
 }
