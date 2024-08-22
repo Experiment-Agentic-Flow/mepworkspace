@@ -157,18 +157,20 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.selectedSystem = '';
 
-    this.proccessingService.systemsInfo$.pipe(
-      takeUntil(this.closed$),
-      switchMap((value) => {
-        if (value.length === 0) {
-          return this.facade.getSystems().pipe(take(1));
-        } else {
-          return of(value);
-        }
-      })
-    ).subscribe((systems) => {
-      this.setProperties(systems);
-    });
+    this.proccessingService.systemsInfo$
+      .pipe(
+        takeUntil(this.closed$),
+        switchMap((value) => {
+          if (value.length === 0) {
+            return this.facade.getSystems().pipe(take(1));
+          } else {
+            return of(value);
+          }
+        })
+      )
+      .subscribe((systems) => {
+        this.setProperties(systems);
+      });
   }
 
   private setProperties(value: SystemInfo[]) {
@@ -201,6 +203,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public onValueChanged(e: any): void {
+    if (e.value === undefined || e.value === '') {
+      return;
+    }
     this.system = e.value;
     this.showApplyBtn = true;
     this.checkedCircuit = [];
@@ -215,15 +220,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
         fittings.push(item);
       });
-      // this.fittingList = fittings;
       this.dockedState.fittingList = fittings;
 
-      // this.dockedState.fittingList = this.filterDuplicates(this.fittingList);
       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     });
-    if (e.value === undefined) {
-      return;
-    }
+    
     this.clearFittingsAndCategories();
     this.categoryList$ = of([]);
     if (e.value) {
@@ -576,9 +577,10 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         this.dockedState = event.newValue && JSON.parse(event.newValue);
         break;
       case GlobalConstants.CONFIGURATION_LOCATION:
-        this.clearFittingsAndCategories();
-        this.categoryList$ = of([]);
-        this.showAddFittingBtn = null;
+        this.showApplyBtn = false;
+        this.showAddFittingBtn = false;
+        this.cd.detectChanges();
+        localStorage.removeItem(GlobalConstants.CONFIGURATION_LOCATION);
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
