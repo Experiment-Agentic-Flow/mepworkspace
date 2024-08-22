@@ -21,6 +21,9 @@ export class SxmobileProjectsFacade {
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
   isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
+  isLoadProjectsCalled$ = this.actions$.pipe(ofType(ProjectsActions.loadProjects));
+  isLoadProjectsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsSuccess));
+  isLoadProjectsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsFailure));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -43,8 +46,8 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.loadProjects({ pageNumber, pageSize }));
   }
 
-  refreshProjects() {
-    this.store.dispatch(ProjectsActions.refreshProjects());
+  resetProjects() {
+    this.store.dispatch(ProjectsActions.resetProjects());
   }
 
   refreshPresetLists() {

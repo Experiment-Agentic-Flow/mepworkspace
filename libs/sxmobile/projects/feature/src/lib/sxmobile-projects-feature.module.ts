@@ -11,7 +11,7 @@ import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxScrollViewModule, DxSelectBoxModule, DxTooltipModule, DxButtonModule } from 'devextreme-angular';
+import { DxButtonModule, DxScrollViewModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -23,10 +23,10 @@ import { ProjectDetailsComponent } from './components/project-details/project-de
 import { PurchaseListItemComponent } from './components/purchase-list-item/purchase-list-item.component';
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { ProjectListsResolverService } from './services/project-lists-resolver.service';
-import { PurchaseListDetailsComponent } from "./components/purchase-list-details/purchase-list-details.component";
-import { ToggleButtonComponent } from "./components/toggle-button/toggle-button.component";
-import { SortButtonComponent } from "./components/sort-button/sort-button.component";
-import { CounterButtonComponent } from "./components/counter-button/counter-button.component";
+import { PurchaseListDetailsComponent } from './components/purchase-list-details/purchase-list-details.component';
+import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
+import { SortButtonComponent } from './components/sort-button/sort-button.component';
+import { CounterButtonComponent } from './components/counter-button/counter-button.component';
 
 export const projectRoutes: Route[] = [
   {
