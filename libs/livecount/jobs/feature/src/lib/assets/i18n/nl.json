@@ -93,6 +93,12 @@
     "create": "Aanmaken",
     "industry": "Branch"
   },
+  "status": {
+    "none": "Geen",
+    "in-progress": "In uitvoering",
+    "ready-for-estimating": "Klaar voor kostencalculatie",
+    "completed": "Gereed"
+  },
   "industry": {
     "mechanical": "Werktuigbouwkunde",
     "electrical": "Elektrotechniek",
