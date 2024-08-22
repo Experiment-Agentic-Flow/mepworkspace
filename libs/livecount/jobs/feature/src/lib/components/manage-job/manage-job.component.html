@@ -61,37 +61,64 @@
           </ng-select>
         </div>
 
-        @if (canSelectMeasurementUnits()) {
-        <div class="form-group">
-          <label class="theme-input-label theme-input-required-asterisk">{{
-            t('mepEstimates.estimates.measurementUnits')
-          }}</label>
+        <div>
+          <label class="theme-input-label">{{ 'Status' }}</label>
+          <dx-select-box
+            [dataSource]="statusOptions"
+            displayExpr="name"
+            valueExpr="id"
+            [(value)]="selectedStatus"
+            fieldTemplate="statusTemplate"
+            itemTemplate="itemTemplate"
+          >
+            <div *dxTemplate="let data of 'statusTemplate'">
+              <div>
+                <dx-text-box class="status {{ data.className }}-status" [value]="data.name">
+                </dx-text-box>
+              </div>
+            </div>
 
-          <div class="theme-radio-input">
-            <input
-              id="UsScale"
-              type="radio"
-              [value]="MeasurementSystem.UsScale"
-              formControlName="measurementSystem"
-              [class.invalid]="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
-            />
-            <label class="theme-radio-label" for="UsScale">{{
-              t('mepEstimates.estimates.measurementUnitTypes.UsScale')
-            }}</label>
-          </div>
-          <div class="theme-radio-input">
-            <input
-              id="MetricScale"
-              type="radio"
-              [value]="MeasurementSystem.MetricScale"
-              formControlName="measurementSystem"
-              [class.invalid]="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
-            />
-            <label class="theme-radio-label" for="MetricScale">{{
-              t('mepEstimates.estimates.measurementUnitTypes.MetricScale')
-            }}</label>
-          </div>
+            <div *dxTemplate="let data of 'itemTemplate'">
+              <div class="item-container">
+                <dx-text-box class="status {{ data.className }}-status" [value]="data.name">
+                </dx-text-box>
+                <img *ngIf="data.id === selectedStatus" src="assets/images/tick-image.svg" />
+              </div>
+            </div>
+          </dx-select-box>
         </div>
+
+        @if (canSelectMeasurementUnits()) {
+          <div class="form-group">
+            <label class="theme-input-label theme-input-required-asterisk">{{
+              t('mepEstimates.estimates.measurementUnits')
+            }}</label>
+
+            <div class="theme-radio-input">
+              <input
+                id="UsScale"
+                type="radio"
+                [value]="MeasurementSystem.UsScale"
+                formControlName="measurementSystem"
+                [class.invalid]="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
+              />
+              <label class="theme-radio-label" for="UsScale">{{
+                t('mepEstimates.estimates.measurementUnitTypes.UsScale')
+              }}</label>
+            </div>
+            <div class="theme-radio-input">
+              <input
+                id="MetricScale"
+                type="radio"
+                [value]="MeasurementSystem.MetricScale"
+                formControlName="measurementSystem"
+                [class.invalid]="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
+              />
+              <label class="theme-radio-label" for="MetricScale">{{
+                t('mepEstimates.estimates.measurementUnitTypes.MetricScale')
+              }}</label>
+            </div>
+          </div>
         }
 
         <div class="form-group" *ngIf="isNoProjectSelected">

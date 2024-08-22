@@ -1,5 +1,5 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { EstimateStatus } from './estimate-status';
+import { EstimateStatus, QuantityTakeoffEstimateStatus } from './estimate-status';
 
 export interface EstimateInfo {
   createdDate: Date;
@@ -13,5 +13,5 @@ export interface EstimateInfo {
   name: string;
   projectId: string;
   projectName: string;
-  status: EstimateStatus;
+  status: EstimateStatus | QuantityTakeoffEstimateStatus;
 }
