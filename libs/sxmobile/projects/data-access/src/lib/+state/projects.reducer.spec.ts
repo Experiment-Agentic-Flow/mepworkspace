@@ -141,6 +141,8 @@ describe('Projects Reducer', () => {
         },
         selectedProject: null,
         selectedPurchaseList: null,
+        presetListsIndustries: [],
+        selectedPresetListsIndustry: null,
       },
       action
     );

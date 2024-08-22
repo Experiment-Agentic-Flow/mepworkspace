@@ -19,26 +19,59 @@ namespace hcui_e2e.Pages.Closeout
     private By _byFringe2 = By.CssSelector("[aria-label=\"Column Fringe\"]");
     private By _byTotal = By.CssSelector("[data-test-field=\"total\"]");
     private By _byTextbox = By.CssSelector(".dx-texteditor-input-container .dx-texteditor-input");
-    private By _byCostTxtBox = By.CssSelector("[aria-colindex = '1'] [class='dx-texteditor-input']");
-    private By _byBurdenTxtBox = By.CssSelector("[aria-colindex = '2'] [class='dx-texteditor-input']");
+    private By _byCostTxtBox = By.CssSelector("[aria-colindex = '3'] [class='dx-texteditor-input']");
+    private By _byBurdenTxtBox = By.CssSelector("[aria-colindex = '4'] [class='dx-texteditor-input']");
     private By _byFringeTxtBox = By.CssSelector("[aria-colindex = '3'] [class='dx-texteditor-input']");
+    private By _byQuantityTxtBox = By.CssSelector("[aria-colindex = '2'] [class='dx-texteditor-input']");
+    private By _byFringe1TxtBox = By.CssSelector("[aria-colindex = '5'] [class='dx-texteditor-input']");
     private By _byDirectLaborContent = By.ClassName("direct-labor-content");
     private By _byAverageRatePerManHour = By.CssSelector(".closeout-footer-value");
     private By _byTotalHours = By.CssSelector(".closeout-footer-value");
     private By _byTotalLaborCost = By.CssSelector(".closeout-footer-value");
     private By _byBackToLaborLink = By.CssSelector("#estimateCloseout #btnBackToLabor");
-
+    private By _byratetype = By.CssSelector("[role='combobox']");
+    private By _byratetype2 = By.CssSelector("[role='option']");
+    private By _byQuantity = By.CssSelector("[data-test-field=\"quantity\"]");
+    private By _byDescription = By.CssSelector("[data-test-field=\"description\"]");
+    private By _bydeleteicon = By.Id("deleteDirectLaborImage0"); 
+    private By _byaddicon = By.Id("btnAddLabor");
     #endregion By locators
 
     #region methods
-
+    public void EnterCost(string cost, int index)
+    {
+      ActionsHelper.IsElementVisible(_byCostTxtBox, index);
+      ActionsHelper.SendKeys(_byCostTxtBox, cost + Keys.Tab);
+      WaitHelper.PowerNap("large");
+    }
     public void EnterCost(string cost)
     {
       WaitHelper.PowerNap("large");
       ActionsHelper.Click(_byCost);
       ActionsHelper.SendKeys(_byTextbox, cost + Keys.Tab);
     }
+    public void EnterQuantity(string quantity, int index)
+    {
+      ActionsHelper.IsElementVisible(_byQuantityTxtBox, index);
+      ActionsHelper.SendKeys(_byQuantityTxtBox, quantity + Keys.Tab);
+      WaitHelper.PowerNap("large");
+    }
 
+    public void EnterDescription(string description)
+    {
+      WaitHelper.PowerNap("large");
+      ActionsHelper.IsElementEnabled(_byDescription);
+      ActionsHelper.Click(_byDescription);
+      ActionsHelper.SendKeys(_byTextbox, description + Keys.Tab);
+      WaitHelper.PowerNap("large");
+    }
+
+    public void EnterBurden(string burden, int index)
+    {
+      ActionsHelper.IsElementVisible(_byBurdenTxtBox, index);
+      ActionsHelper.SendKeys(_byBurdenTxtBox, burden + Keys.Tab);
+      WaitHelper.PowerNap("large");
+    }
     public void EnterBurden(string burden)
     {
       ActionsHelper.IsElementEnabled(_byBurden);
@@ -46,7 +79,6 @@ namespace hcui_e2e.Pages.Closeout
       ActionsHelper.Click(_byBurden);
       ActionsHelper.SendKeys(_byTextbox, burden);
     }
-
     public void EnterFringe(string fringe)
     {
       WaitHelper.PowerNap("large");
@@ -62,6 +94,14 @@ namespace hcui_e2e.Pages.Closeout
         ActionsHelper.Click(_byFringe);
       }
       ActionsHelper.SendKeys(_byFringeTxtBox, fringe + Keys.Tab);
+      WaitHelper.PowerNap("large");
+    }
+
+    public void EnterFringe(string fringe, int index)
+    {
+      WaitHelper.PowerNap("large");
+      ActionsHelper.IsElementVisible(_byFringe1TxtBox, index);
+      ActionsHelper.SendKeys(_byFringe1TxtBox, fringe + Keys.Tab);
       WaitHelper.PowerNap("large");
     }
 
@@ -86,6 +126,15 @@ namespace hcui_e2e.Pages.Closeout
     }
 
     public void ClickBackToLaborLink() => ActionsHelper.Click(_byBackToLaborLink);
+
+    public void ClickRateTypeDropdown() => ActionsHelper.Click(_byratetype);
+
+    public void ClickCalculatedCrewRate() => ActionsHelper.Click(_byratetype2);
+
+    public void ClickDeleteIcon() => ActionsHelper.Click(_bydeleteicon);
+
+    public void ClickAddDirectLabor() => ActionsHelper.Click(_byaddicon);
+
     public string ReturnCost()
     {
       string cost = ActionsHelper.ReturnText(_byCost);
@@ -107,6 +156,16 @@ namespace hcui_e2e.Pages.Closeout
       return total;
     }
 
+    public string ReturnQuantity()
+    {
+      string qty = ActionsHelper.ReturnText(_byQuantity);
+      return qty;
+    }
+    public string ReturnDescription()
+    {
+      string desc = ActionsHelper.ReturnText(_byDescription);
+      return desc;
+    }
     #endregion methods
   }
 }

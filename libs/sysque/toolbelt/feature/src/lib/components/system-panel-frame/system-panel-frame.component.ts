@@ -156,16 +156,30 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.isPanelSystem = false;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.selectedSystem = '';
-    this.proccessingService.systemsInfo$.pipe(takeUntil(this.closed$)).subscribe((value) => {
-      this.systemInfo$ = of(value);
-      this.stateSystemInfo$ = of(value);
-      this.dockedState.systemList = value;
 
-      this.cd.detectChanges();
-      this.selectedItems = [];
-      this.updateCopyPasteValues();
-      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    this.proccessingService.systemsInfo$.pipe(
+      takeUntil(this.closed$),
+      switchMap((value) => {
+        if (value.length === 0) {
+          return this.facade.getSystems().pipe(take(1));
+        } else {
+          return of(value);
+        }
+      })
+    ).subscribe((systems) => {
+      this.setProperties(systems);
     });
+  }
+
+  private setProperties(value: SystemInfo[]) {
+    this.systemInfo$ = of(value);
+    this.stateSystemInfo$ = of(value);
+    this.dockedState.systemList = value;
+
+    this.cd.detectChanges();
+    this.selectedItems = [];
+    this.updateCopyPasteValues();
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   public ngOnDestroy(): void {
@@ -218,7 +232,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
-   
+
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
@@ -248,7 +262,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.ClearValueOnProjectChange();
     this.dockedState.projectName = event;
-    this.wireSpecList = (await this.facade.getWireFillList(event, this.dockedState.selectedCategory)) as string[];
+    this.wireSpecList = await this.facade.getWireFillList(event, this.dockedState.selectedCategory);
   }
 
   private ClearValueOnProjectChange(): void {
@@ -408,7 +422,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public async initializeSystemType(): Promise<void> {
-    this.isPanelSystem = (await this.facade.getPanelType(this.dockedState.selectedSystem)) as boolean;
+    this.isPanelSystem = await this.facade.getPanelType(this.dockedState.selectedSystem);
     if (this.isPanelSystem) {
       this.facade.notifyGetDockablePanelListAction();
       this.panelList$ = this.facade.selectDockablePanelList();
@@ -441,8 +455,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.stateCategoryList$ = this.facade.selectCategories();
 
     this.categoryList$
-    .pipe(
-      filter((categories) => Object.keys(categories).length > 0),
+      .pipe(
+        filter((categories) => Object.keys(categories).length > 0),
         takeUntil(this.closed$)
       )
       .subscribe((categories) => {
@@ -465,7 +479,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         this.toggleDirectTakeoffLocalStorage();
         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
       });
-    } 
+  }
 
   public getUpdatedCircuit(event: any): void {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
@@ -490,7 +504,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.checkedCircuit = [];
     this.circuitList$ = of([]);
     this.disableApplyBtn = true;
-    this.circuitList = (await this.facade.getCircuitList(event.PanelName, event.ProjectName)) as string[];
+    this.circuitList = await this.facade.getCircuitList(event.PanelName, event.ProjectName);
 
     this.circuitList.forEach((element) => {
       this.checkBoxConfigs.push(CheckBoxConfig.create(element, false));
@@ -631,9 +645,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   private toggleDirectTakeoffLocalStorage(): void {
     if (this.selectedCategory == GlobalConstants.FieldFabConduit) {
       this.facade.updateLocalStorage(GlobalConstants.IS_DIRECT_TAKEOFF_ENABLED, false);
-    }
-
-    else {
+    } else {
       this.facade.updateLocalStorage(GlobalConstants.IS_DIRECT_TAKEOFF_ENABLED, true);
     }
   }
@@ -825,10 +837,14 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
    */
   private storageEventForFittings(system: string): void {
     // If the system where the fittings were reordered is not the selected system, then do nothing
-    if (system !== this.dockedState.selectedSystem) { return; }
+    if (system !== this.dockedState.selectedSystem) {
+      return;
+    }
 
     // If the selected category is not the one where the fittings were reordered, then do nothing
-    if (this.dockedState.selectedCategory !== this.dockedState.categoryList[0].tabName) { return; }
+    if (this.dockedState.selectedCategory !== this.dockedState.categoryList[0].tabName) {
+      return;
+    }
 
     // If the selected system and category are the ones where the fittings were reordered, then update the fittings list
     this.onCategoryChanged({ value: this.dockedState.selectedCategory });
