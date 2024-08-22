@@ -35,6 +35,7 @@ namespace liveCount_e2e.Helper
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
     private DrawingsHelper _drawingsHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private HeaderPage _headerPage;
     private JobsHelper _jobsHelper;
     private JobsPage _jobsPage;
@@ -42,7 +43,6 @@ namespace liveCount_e2e.Helper
     private SettingsStyleHelper _settingsStyleHelper;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
-    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
 
     #endregion Private Variables
 
@@ -157,7 +157,6 @@ namespace liveCount_e2e.Helper
         (multiPageDrawings.multiPageDrawing4, FileExtension.Png)
       });
       _drawingsHelper.SetSingleScaleMultipleDrawings(scale);
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
     }
 
     public void CreateJobWithTrimbleConnect()
