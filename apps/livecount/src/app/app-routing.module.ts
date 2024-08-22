@@ -24,7 +24,7 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
-import { GraphicalTakeoffGuard } from './services/guards/graphicaltakeoff.guard';
+import { RedirectFeatureFlagGuard } from './services/guards/redirectfeatureflag.guard';
 import { CustomerSelectionGuard } from './services/guards/customer-selection.guard';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { ProjectGuard } from './services/guards/project.guard';
@@ -142,12 +142,12 @@ const routes: Routes = [
     path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
     loadChildren: () =>
       import('@hcworkspace/livecount/graphical-takeoff/feature').then((m) => m.LivecountGraphicalTakeoffFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, GraphicalTakeoffGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, RedirectFeatureFlagGuard],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuGraphicalTakeoff'],
-      graphicalTakeoffGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.QUANTITY_TAKEOFF, useDefaultRedirect: false },
+      redirectFeatureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.QUANTITY_TAKEOFF, useDefaultRedirect: false },
     },
   },
   {

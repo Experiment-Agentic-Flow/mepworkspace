@@ -2,10 +2,10 @@ import { TestBed, inject } from '@angular/core/testing';
 import { UrlTree } from '@angular/router';
 import { EMPTY, of } from 'rxjs';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { GraphicalTakeoffGuard } from './graphicaltakeoff.guard';
+import { RedirectFeatureFlagGuard } from './redirectfeatureflag.guard';
 
-describe('GraphicalTakeoffGuard', () => {
-  let guard: GraphicalTakeoffGuard;
+describe('RedirectFeatureFlagGuard', () => {
+  let guard: RedirectFeatureFlagGuard;
   let featureFlagApi: FeatureFlagsApi;
 
   beforeEach(() => {
@@ -15,15 +15,15 @@ describe('GraphicalTakeoffGuard', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        GraphicalTakeoffGuard,
+        RedirectFeatureFlagGuard,
         { provide: FeatureFlagsApi, useFactory: () => featureFlagApi },
       ],
     });
-    guard = TestBed.inject(GraphicalTakeoffGuard);
+    guard = TestBed.inject(RedirectFeatureFlagGuard);
   });
 
-  it('should inject the guard', inject([GraphicalTakeoffGuard], (GraphicalTakeoffGuard: GraphicalTakeoffGuard) => {
-    expect(GraphicalTakeoffGuard).toBeTruthy();
+  it('should inject the guard', inject([RedirectFeatureFlagGuard], (redirectFeatureFlagGuard: RedirectFeatureFlagGuard) => {
+    expect(redirectFeatureFlagGuard).toBeTruthy();
   }));
 
   it('should build a tree', async () => {
@@ -37,7 +37,7 @@ describe('GraphicalTakeoffGuard', () => {
 
       const nextData = <any>{
         data: {
-          graphicalTakeoffGuard: {
+          redirectFeatureFlagGuard: {
             name: 'LC_3dQuantityTakeoff',
             redirectTo: 'my-route',
             useDefaultRedirect: false,
@@ -58,7 +58,7 @@ describe('GraphicalTakeoffGuard', () => {
 
       const nextData = <any>{
         data: {
-          graphicalTakeoffGuard: {
+          redirectFeatureFlagGuard: {
             name: 'LC_3dQuantityTakeoff',
             redirectTo: 'my-route',
             useDefaultRedirect: false,
@@ -78,7 +78,7 @@ describe('GraphicalTakeoffGuard', () => {
 
       const nextData = <any>{
         data: {
-          graphicalTakeoffGuard: {
+          redirectFeatureFlagGuard: {
             name: 'LC_3dQuantityTakeoff',
             redirectTo: '',
             useDefaultRedirect: true,
@@ -98,7 +98,7 @@ describe('GraphicalTakeoffGuard', () => {
   describe('activateRoute', () => {
     const nextData = <any>{
       data: {
-        graphicalTakeoffGuard: {
+        redirectFeatureFlagGuard: {
           name: 'LC_3dQuantityTakeoff',
           redirectTo: 'my-route',
           useDefaultRedirect: false,
@@ -132,7 +132,7 @@ describe('GraphicalTakeoffGuard', () => {
   describe('canActivateChild', () => {
     const nextData = <any>{
       data: {
-        graphicalTakeoffGuard: {
+        redirectFeatureFlagGuard: {
           name: 'LC_3dQuantityTakeoff',
           redirectTo: 'my-route',
           useDefaultRedirect: false,
