@@ -40,6 +40,16 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _finalPricingPage = finalPricingPage;
     }
 
+    [When(@"the estimator adds calculated crew rate for direct labor")]
+    public void WhenTheEstimatorAddsCalculatedCrewRateForDirectLabor()
+    {
+      _navigationMenuPage.ClickLabourLink();
+      _laborPage.ClickDirectLabor();
+      _directLaborHelper.StepsToSelectCalculatedCrewRateFromDropdown();
+      _directLaborPage.ClickAddDirectLabor();
+      _directLaborHelper.AddCalculatedCrewRate(closeoutDataList[4]);
+    }
+
     [When(@"the estimator adds average crew rate for direct labor")]
     public void WhenTheEstimatorAddsAverageCrewRateForDirectLabor()
     {
@@ -54,16 +64,35 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _directLaborHelper.VerifyCalculatedTotalValues(closeoutDataList[0]);
     }
 
+    [Then(@"all Calculated Crew Rate totals should be calculated correctly")]
+    public void ThenAllCalculatedCrewRateTotalsShouldBeCalculatedCorrectly()
+    {
+      _directLaborHelper.VerifyCalculatedValuesForCalculatedCrewRate(closeoutDataList[4]);
+    }
+
     [Given(@"the estimator adds average crew rate for direct labor")]
     public void GivenTheEstimatorAddsAverageCrewRateForDirectLabor()
     {
       WhenTheEstimatorAddsAverageCrewRateForDirectLabor();
     }
 
+    [Given(@"the estimator adds calculated crew rate for direct labor")]
+    public void GivenTheEstimatorAddsCalculatedCrewRateForDirectLabor()
+    {
+      WhenTheEstimatorAddsCalculatedCrewRateForDirectLabor();
+    }
+
+
     [When(@"the estimator edits average crew rate for direct labor")]
     public void WhenTheEstimatorEditsAverageCrewRateForDirectLabor()
     {
       _directLaborHelper.AddAverageCrewRate(closeoutDataList[1]);
+    }
+
+    [When(@"the estimator edits calculated crew rate for direct labor")]
+    public void WhenTheEstimatorEditsCalculatedCrewRateForDirectLabor()
+    {
+      _directLaborHelper.AddCalculatedCrewRate(closeoutDataList[5]);
     }
 
     [Then(@"all totals should be calculated correctly based on edited values")]
@@ -72,16 +101,34 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _directLaborHelper.VerifyCalculatedTotalValues(closeoutDataList[1]);
     }
 
+    [Then(@"all Calculated Crew Rate edited totals should be calculated correctly")]
+    public void ThenAllCalculatedCrewRateEditedTotalsShouldBeCalculatedCorrectly()
+    {
+      _directLaborHelper.VerifyCalculatedValuesForCalculatedCrewRate(closeoutDataList[5]);
+    }
+
     [When(@"the estimator deletes average crew rate for direct labor")]
     public void WhenTheEstimatorDeletesAverageCrewRateForDirectLabor()
     {
       _directLaborHelper.AddAverageCrewRate(closeoutDataList[2]);
     }
 
+    [When(@"the estimator deletes calculated crew rate for direct labor")]
+    public void WhenTheEstimatorDeletesCalculatedCrewRateForDirectLabor()
+    {
+      _directLaborPage.ClickDeleteIcon();
+    }
+
     [Then(@"all totals should be calculated correctly")]
     public void ThenAllTotalsShouldBeCalculatedCorrectly()
     {
       _directLaborHelper.VerifyCalculatedTotalValues(closeoutDataList[2]);
+    }
+
+    [Then(@"all Deleted Calculated Crew Rate totals should be calculated correctly")]
+    public void ThenAllDeletedCalculatedCrewRateTotalsShouldBeCalculatedCorrectly()
+    {
+      _directLaborHelper.VerifyCalculatedValuesForCalculatedCrewRate(closeoutDataList[6]);
     }
 
     [Given(@"the estimator creates a project,estimate and navigates to closeout page")]
