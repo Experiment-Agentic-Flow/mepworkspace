@@ -23,14 +23,14 @@ namespace liveCount_e2e.Steps.Models
   {
     private JobsPage _jobsPage;
     private ModelFiles _modelFiles = JsonConvert.DeserializeObject<ModelFiles>(File.ReadAllText(@"TestData/Models/ModelFiles.json"));
+    private ModelProperties _modelProperties = JsonConvert.DeserializeObject<ModelProperties>(File.ReadAllText(@"TestData/Models/ModelProperties.json"));
     private ModelsPage _modelsPage;
     private ModelsSetupHelper _modelsSetupHelper;
+    private TakeoffQuantities _takeoffQuantities = JsonConvert.DeserializeObject<TakeoffQuantities>(File.ReadAllText(@"TestData/Models/TakeoffQuantities.json"));
     private ToastMessage _toastMessages = JsonConvert.DeserializeObject<ToastMessage>(File.ReadAllText(@"TestData/Toast/ToastMessages.json"));
     private ToastsPage _toastsPage;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
-    private ModelProperties _modelProperties = JsonConvert.DeserializeObject<ModelProperties>(File.ReadAllText(@"TestData/Models/ModelProperties.json"));
-    private TakeoffQuantities _takeoffQuantities = JsonConvert.DeserializeObject<TakeoffQuantities>(File.ReadAllText(@"TestData\Models\TakeoffQuantities.json"));
 
     public AddModelFromDocumentManagerStepDefinitions(
       JobsPage jobsPage,
