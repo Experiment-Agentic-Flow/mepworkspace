@@ -8,11 +8,13 @@ import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme
 import { Subject, of } from 'rxjs';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { SavedOverlaysComponent } from './saved-overlays.component';
-import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
+import { Drawing, DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 import { MockService } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { validateDevExtremeLicense } from 'devextreme-validator'; 
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { validateDevExtremeLicense } from 'devextreme-validator';
 
 validateDevExtremeLicense();
 
@@ -21,11 +23,40 @@ describe('SavedOverlaysComponent', () => {
   let component: SavedOverlaysComponent;
   let fixture: ComponentFixture<SavedOverlaysComponent>;
   let savedOverlaysService;
+  let drawingCompareApi: DrawingCompareApi;
+  let drawingsApi: DrawingsApi;
+
+  const mockOverlay = {
+    id: 'mockOverlayId1',
+    name: 'mockOverlayName1',
+    estimateId: 'mockEstimateId1',
+    initialDrawingId: 'mockInitialDrawingId1',
+    initialDrawingPath: 'mockInitialDrawingPath1',
+    initialDrawingMatrix: {},
+    initialDrawingColor: 'red',
+    initialDrawingTransparency: 50,
+    revisedDrawingId: 'mockRevisedDrawingId1',
+    revisedDrawingPath: 'mockRevisedDrawingPath1',
+    revisedDrawingMatrix: {},
+    revisedDrawingColor: 'blue',
+    revisedDrawingTransparency: 50,
+
+  } as DrawingOverlay;
 
   beforeEach(async () => {
     savedOverlaysService = {
       notifyOverlayClosed$: new Subject<any>(),
     };
+
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      showNewVersionOverlay$: new Subject<boolean>(),
+      toggleNewVersionOverlay: () => {},
+    });
+
+    drawingsApi = MockService(DrawingsApi, {
+      selectedDrawing$: new Subject<any>(),
+      allActiveDrawings$: new Subject<any>(),
+    });
 
     const featureFlagsApi = MockService(FeatureFlagsApi, {
       getFeatureFlagStatus: () => of(false),
@@ -54,6 +85,8 @@ describe('SavedOverlaysComponent', () => {
       providers: [
         { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        { provide: DrawingCompareApi, useFactory: () => drawingCompareApi },
+        { provide: DrawingsApi, useFactory: () => drawingsApi },
       ],
     }).compileComponents();
   });
@@ -111,7 +144,6 @@ describe('SavedOverlaysComponent', () => {
       change1.previousValue = [{id: "2"}];
       component.ngOnChanges(changes);
       expect(component.resetActiveOverlay).toHaveBeenCalled();
-
     });
   });
 
@@ -253,6 +285,31 @@ describe('SavedOverlaysComponent', () => {
       expect(component.showOverlayClicked.emit).toHaveBeenCalledWith({ show: true, overlayId: '5678' });
     });
 
+    it(`should call setCurrentOverlayToggleState when showNewVersionOverlay is true`, () => {
+      component.userToggleInProgress = true;
+      component.lastItemClicked = '5678';
+      component.showNewVersionOverlay = true;
+      component.currentOverlayToggleComponent = null;
+
+      const event = {
+        component: { name: 'last item clicked', option: () => true },
+        value: true,
+      };
+
+      jest.spyOn(component.showOverlayClicked, 'emit');
+      jest.spyOn(component, 'setCurrentOverlayToggleState');
+
+      component.onToggleValueChanged(event, '5678');
+
+      expect(component.userToggleInProgress).toBe(false);
+      expect(component.setCurrentOverlayToggleState).toHaveBeenCalledWith(false);
+      expect(component.showOverlayClicked.emit).toHaveBeenCalledTimes(2);
+      expect(component.showOverlayClicked.emit).toHaveBeenNthCalledWith(1, { show: false, overlayId: undefined });
+      expect(component.showOverlayClicked.emit).toHaveBeenNthCalledWith(2, { show: true, overlayId: '5678' });
+      expect(component.currentOverlayToggleComponent).toBe(event.component);
+      expect(component.currentToggledOnId).toBe('5678');
+    });
+
     it('should not emit showOverlayClicked twice if the itemId is not the actual item that was clicked', () => {
       component.userToggleInProgress = true;
       component.lastItemClicked = '1234';
@@ -392,6 +449,78 @@ describe('SavedOverlaysComponent', () => {
       expect(toggleValue).toBe(false);
       expect(toggleProperty).toEqual('value');
       expect(component.currentOverlayToggleComponent).toBeNull();
+    });
+  });
+
+  describe('getCurrentOverlayToggleState', () => {
+    it('should call toggleNewVersionOverlay', () => {
+      jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
+
+      component.getCurrentOverlayToggleState();
+
+      expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('New version overlay', () => {
+    it('should emit showOverlayClicked with correct overlayId when toggleState is true and newOverlay exists', () => {
+      const showNewVersionOverlay$ = drawingCompareApi.showNewVersionOverlay$ as Subject<boolean>;
+      const selectedDrawing$ = drawingsApi.selectedDrawing$ as Subject<Drawing>;
+      const activeDrawings$ = drawingsApi.allActiveDrawings$ as Subject<Drawing[]>;
+      jest.spyOn(component.showOverlayClicked, 'emit');
+
+      component.overlaysForDrawing = [mockOverlay];
+
+      activeDrawings$.next([{id: 'mockInitialDrawingId2'}] as Drawing[]);
+      showNewVersionOverlay$.next(true);
+      selectedDrawing$.next({ id: 'mockRevisedDrawingId1' } as Drawing);
+
+      expect(component.currentToggledOnId).toBe('mockOverlayId1');
+      expect(component.showOverlayClicked.emit).toHaveBeenCalledWith({ show: true, overlayId: 'mockOverlayId1' });
+    });
+
+    it('should NOT emit showOverlayClicked when overlay is from another active drawing', () => {
+      const showNewVersionOverlay$ = drawingCompareApi.showNewVersionOverlay$ as Subject<boolean>;
+      const selectedDrawing$ = drawingsApi.selectedDrawing$ as Subject<Drawing>;
+      const activeDrawings$ = drawingsApi.allActiveDrawings$ as Subject<Drawing[]>;
+      jest.spyOn(component.showOverlayClicked, 'emit');
+
+      component.overlaysForDrawing = [mockOverlay];
+
+      activeDrawings$.next([{id: 'mockInitialDrawingId1'}, {id: 'mockInitialDrawingId2'}] as Drawing[]);
+      showNewVersionOverlay$.next(true);
+      selectedDrawing$.next({ id: 'mockRevisedDrawingId1' } as Drawing);
+
+      expect(component.currentToggledOnId).toBeUndefined();
+      expect(component.showOverlayClicked.emit).not.toHaveBeenCalled();
+    });
+
+    it('should NOT emit showOverlayClicked when toggleState is false', () => {
+      const showNewVersionOverlay$ = drawingCompareApi.showNewVersionOverlay$ as Subject<boolean>;
+      const selectedDrawing$ = drawingsApi.selectedDrawing$ as Subject<Drawing>;
+      jest.spyOn(component.showOverlayClicked, 'emit');
+
+      component.overlaysForDrawing = [mockOverlay];
+
+      showNewVersionOverlay$.next(false);
+      selectedDrawing$.next({ id: 'mockRevisedDrawingId1' } as Drawing);
+
+      expect(component.currentToggledOnId).toBeUndefined();
+      expect(component.showOverlayClicked.emit).not.toHaveBeenCalled();
+    });
+
+    it('should NOT emit showOverlayClicked when newOverlay does not exist', () => {
+      const showNewVersionOverlay$ = drawingCompareApi.showNewVersionOverlay$ as Subject<boolean>;
+      const selectedDrawing$ = drawingsApi.selectedDrawing$ as Subject<Drawing>;
+      jest.spyOn(component.showOverlayClicked, 'emit');
+
+      component.overlaysForDrawing = [];
+
+      showNewVersionOverlay$.next(true);
+      selectedDrawing$.next({ id: 'mockRevisedDrawingId1' } as Drawing);
+
+      expect(component.currentToggledOnId).toBeUndefined();
+      expect(component.showOverlayClicked.emit).not.toHaveBeenCalled();
     });
   });
 });

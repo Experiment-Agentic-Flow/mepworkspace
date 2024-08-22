@@ -1,0 +1,32 @@
+{
+  "name": "shared-estimating-content-provider-trimble-library-data-access",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/content-provider/trimble-library/data-access/src",
+  "projectType": "library",
+  "prefix": "mep",
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/content-provider/trimble-library/data-access/**/*.ts",
+          "libs/shared/estimating/content-provider/trimble-library/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/estimating/content-provider/trimble-library/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/content-provider/trimble-library/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-provider-trimble-library-data-access"]
+    }
+  },
+  "tags": ["scope:estimating", "type:data-access"]
+}

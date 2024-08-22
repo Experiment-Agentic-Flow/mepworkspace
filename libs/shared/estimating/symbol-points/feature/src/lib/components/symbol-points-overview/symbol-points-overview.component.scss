@@ -80,15 +80,7 @@
 }
 
 span.help {
-  display: flex;
-  align-items: center;
-  gap: $spacing-03;
-
   padding-top: $spacing-02;
-
-  .modus-icons {
-    font-size: 18px;
-  }
 }
 
 mep-grid {

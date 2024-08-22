@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { EventEmitter, signal } from '@angular/core';
 import { ListItemOptions } from './list-item-options';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -20,6 +20,8 @@ export interface ContentListOptions {
 
   /** Options for list item functionality */
   listItemOptions: ListItemOptions;
+
+  refresh: EventEmitter<void>;
 }
 
 // Create nested partial types for the overrides
@@ -33,6 +35,7 @@ export const defaultContentListOptions: ContentListOptions = {
   scope: '',
   categories: [],
   isImportEnabled: false,
+  refresh: new EventEmitter<void>(),
   listItemOptions: {
     isCreateItemEnabled: signal(true),
     isAddItemEnabled: signal(false),
