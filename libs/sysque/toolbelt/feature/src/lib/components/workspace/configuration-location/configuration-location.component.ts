@@ -166,8 +166,9 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   private updateDockState(systemInfo: SystemInfo[]): void {
-    this.dockedState.selectedSystem = '';
+    this.dockedState = new SysqueElectricalState();
     this.dockedState.systemList = systemInfo;
     this.configurationLocationFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    this.configurationLocationFacade.updateLocalStorage(GlobalConstants.CONFIGURATION_LOCATION, 'Configuration location changed');
   }
 }

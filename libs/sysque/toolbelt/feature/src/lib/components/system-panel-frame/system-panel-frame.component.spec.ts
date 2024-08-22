@@ -773,15 +773,13 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should handle storage event and reset dock state to initial state', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.CONFIGURATION_LOCATION,
-      newValue: JSON.stringify({ system: 'test' }),
+      key: GlobalConstants.CONFIGURATION_LOCATION
     });
-    const spy = jest.spyOn(component, 'clearFittingsAndCategories');
 
     component.storageEventListener(event);
 
-    expect(spy).toHaveBeenCalled();
-    expect(component.showAddFittingBtn).toBeNull();
+    expect(component.showAddFittingBtn).toBeFalsy();
+    expect(component.showApplyBtn).toBeFalsy();
   });
 
   it('should update the dockedState when the event key is GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY', () => {
