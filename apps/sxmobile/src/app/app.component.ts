@@ -5,6 +5,7 @@ import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import DevExpress from 'devextreme';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 
 @Component({
@@ -17,17 +18,25 @@ export class AppComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   selectedProjectId: string;
   allUserProjectsItems: ProcurementProject[];
+  showSpinner: boolean;
 
   constructor(
     private router: Router,
     private navigationStateService: NavigationStateService,
-    private projectsFacade: SxmobileProjectsFacade
+    private projectsFacade: SxmobileProjectsFacade,
+    private projectsService: ProjectsService,
   ) {}
 
   ngOnInit() {
     this.tabletView = this.navigationStateService.tabletView;
     this.navigationStateService.projectId$.subscribe((projectId) => {
       if (projectId) {
+        this.showSpinner = true;
+
+        this.projectsService.loadAllProjects().finally(() => {
+          this.showSpinner = false;
+        });
+
         const selectedProject = this.getProjectById(projectId);
 
         this.selectedProjectId = projectId;
@@ -40,6 +49,10 @@ export class AppComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((projects: ProcurementProject[]) => {
         this.allUserProjectsItems = [...projects];
+
+        const selectedProject = this.getProjectById(this.selectedProjectId);
+        this.projectsFacade.setSelectedProject(selectedProject);
+        this.showSpinner = false;
       });
   }
 
@@ -49,10 +62,11 @@ export class AppComponent implements OnInit, OnDestroy {
 
   changeProject(e: ValueChangedEvent) {
     this.router.navigate([`/projects/${e.value}`]);
+    this.showSpinner = true;
   }
 
   getProjectById(projectId: string): ProcurementProject {
-    return this.allUserProjectsItems.find((project) => project.id === projectId);
+    return this.allUserProjectsItems?.find((project) => project.id === projectId);
   }
 
   onContentReady(e: any) {
