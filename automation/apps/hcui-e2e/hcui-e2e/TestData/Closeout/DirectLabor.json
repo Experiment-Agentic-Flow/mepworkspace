@@ -39,5 +39,44 @@
     "Fringe": "2.30",
     "Total": "$8.42",
     "AvgRatePerManHour": "$8.42"
+  },
+  //Add Calculated Crew Rate
+  {
+    "Cost": "6.00",
+    "Burden": "2.000",
+    "Fringe": "2.30",
+    "Quantity": "2",
+    "Description": "CCR",
+    "AvgRatePerManHour": "$8.42",
+    "TotalHours": "999.900",
+    "TotalLaborCost": "$8,419.16",
+    "TotalLaborHours": "999.900",
+    "ProjectTotal": "$8,863.16"
+  },
+  //Edit Calculated Crew Rate
+  {
+    "Cost": "3.00",
+    "Burden": "3.000",
+    "Fringe": "1.00",
+    "Quantity": "3",
+    "Description": "EditCCR",
+    "AvgRatePerManHour": "$4.09",
+    "TotalHours": "999.900",
+    "TotalLaborCost": "$4,089.59",
+    "TotalLaborHours": "999.900",
+    "ProjectTotal": "$4,533.59"
+  },
+  //Delete Calculated Crew Rate
+  {
+    "Cost": "0.00",
+    "Burden": "0.000",
+    "Fringe": "0.00",
+    "Quantity": "0",
+    "Description": "Foreman",
+    "AvgRatePerManHour": "$0.00",
+    "TotalHours": "999.900",
+    "TotalLaborCost": "$0.00",
+    "TotalLaborHours": "999.900",
+    "ProjectTotal": "$444.00"
   }
 ]
