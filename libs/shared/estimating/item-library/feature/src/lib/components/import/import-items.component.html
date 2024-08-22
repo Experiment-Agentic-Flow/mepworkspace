@@ -2,7 +2,7 @@
   <div class="description-area" *ngIf="!selectedFile">
     {{ t('description') }}
   </div>
-  <div class="upload-area" *ngIf="!selectedFile">
+  <div class="upload-area" *ngIf="!selectedFile || selectedFile.importStatus == ImportStatus.importSuccess">
     <div id="dropZoneContainer" #dropZoneContainer>
       <div class="dropZone-upload-area" *ngIf="!invalidFileFormat">
         <img class="uploadIcon" src="/assets/estimation/images/cloud-upload.svg" />
@@ -33,7 +33,7 @@
     ></dx-file-uploader>
   </div>
 
-  <div class="uploading-file-area" *ngIf="!!selectedFile">
+  <div class="uploading-file-area" *ngIf="!!selectedFile && selectedFile.importStatus != ImportStatus.importSuccess">
     <div class="message">
       {{ t(importStatusMessageKey()) }}
     </div>
@@ -119,6 +119,7 @@
       data-test-button="import"
       class="theme-button-primary btn-primary"
       [disabled]="!isImportEnabled()"
+      (click)="onImportButtonClicked()"
     >
       {{ t('import') }}
     </button>

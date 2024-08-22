@@ -14,6 +14,21 @@
 
     .purchase-list-name {
       font-size: 24px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 0;
+      line-height: 1.7;
+      padding-right: 8px;
+    }
+
+    .header-buttons {
+      .switcher-btn-wrapper {
+        &:first-child {
+          margin-right: 8px;
+        }
+
+      }
     }
 
     .toggle-btn-wrapper {
