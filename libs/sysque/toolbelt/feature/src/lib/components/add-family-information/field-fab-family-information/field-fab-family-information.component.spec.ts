@@ -326,7 +326,7 @@ describe('FieldFabFamilyInformation', () => {
     component.onAngleValueChanged({ value: 'value', label: 'value' });
 
     // Assert
-    expect(component.item.angle).toEqual('value');
+    expect(component.item.totalBendRun).toEqual('value');
   });
 
   it('should call onConnectorValueChanged when onConnectorCountValueChanged is called', () => {
