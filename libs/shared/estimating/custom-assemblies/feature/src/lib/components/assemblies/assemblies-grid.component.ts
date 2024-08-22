@@ -12,7 +12,7 @@ import {
   SharedUserInterfaceMepToolbarModule,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Observable, of, Subject } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { map, mergeMap, takeUntil } from 'rxjs/operators';
 
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
@@ -20,6 +20,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { CommonModule } from '@angular/common';
 import { featureScopeName } from '../../transloco.scope';
 import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ListApi } from '@hcworkspace/shared/content/list-management/api';
+import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -32,7 +34,8 @@ import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepGridModule
-  ]
+  ],
+  providers: [{ provide: ListApi, useExisting: ListApiService }]
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
@@ -61,6 +64,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
     private assembliesFacade: AssembliesFacade,
+    private listApi: ListApi,
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
@@ -72,7 +76,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       this.setToolbarItems();
       return of(this.setupGridOptions());
     })).subscribe(() => {
-      this.assembliesFacade.lists$
+      this.listApi.lists$
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe((lists) => {
           this.hasNoLists = !lists || lists.length === 0;

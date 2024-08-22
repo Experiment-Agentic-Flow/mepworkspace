@@ -27,22 +27,6 @@ export const loadListsSuccess = createAction(
 );
 export const loadListsFailure = createAction('[Assemblies] Load Lists Failure', props<{ error: any }>());
 
-// Will check for duplicates and then call createList
-export const tryCreateList = createAction(
-  '[Assemblies] Try Create List',
-  props<{ categories: ListCategories, contentList : ContentList }>()
-);
-
-export const createList = createAction(
-  '[Assemblies] Create List',
-  props<{ categories: ListCategories, contentList : ContentList }>()
-);
-export const createListSuccess = createAction(
-  '[Assemblies] Create List Success',
-  props<{ categories: ListCategories, newList: ContentList }>()
-);
-export const createListFailure = createAction('[Assemblies] Create List Failure', props<{ error: any }>());
-
 export const deleteAssemblyItem = createAction(
   '[Assemblies] Delete Assembly Item',
   props<{ id: string }>()
@@ -61,10 +45,6 @@ export const loadAssemblyItemsFailure = createAction(
   '[Assemblies] Load Assembly Items Failure',
   props<{ error: any }>()
 );
-
-export const deleteList = createAction('[Assemblies] Delete List', props<{ listId: string }>());
-export const deleteListSuccess = createAction('[Assemblies] Delete List Success', props<{ listId: string }>());
-export const deleteListFailure = createAction('[Assemblies] Delete List Failure', props<{ error: any }>());
 
 export const selectList = createAction(
   '[Assemblies] Select List',
@@ -111,36 +91,6 @@ export const moveAssembly = createAction(
 
 export const moveAssemblySuccess = createAction('[Assemblies] Move Assembly Success', props<{ assemblyId: string }>());
 export const moveAssemblyFailure = createAction('[Assemblies] Move Assembly Failure');
-
-export const renameList = createAction(
-  '[Assemblies] Rename List',
-  props<{ selectedList: ContentList; newListDescription: string }>()
-);
-export const renameListSuccess = createAction(
-  '[Assemblies] Rename List Success',
-  props<{ editedListId: string, newListDescription: string }>()
-);
-export const renameListFailure = createAction('[Assemblies] Rename List Failure', props<{ error: any }>());
-
-export const moveList = createAction(
-  '[Assemblies] Move List',
-  props<{ categories: ListCategories, listId: string; destinationListId: string }>()
-);
-export const moveListSuccess = createAction(
-  '[Assemblies] Move List Success',
-  props<{ categories: ListCategories, listId: string, newParentId: string }>()
-);
-export const moveListFailure = createAction('[Assemblies] Move List Failure');
-
-export const addExpandedListKey = createAction(
-  '[Assemblies] Add Expanded List Key',
-  props<{ categories: ListCategories, listKey: string }>()
-);
-
-export const removeExpandedListKey = createAction(
-  '[Assemblies] Remove Expanded List Key',
-  props<{ listKey: string }>()
-);
 
 export const loadAssemblies = createAction('[Assemblies] Load Assemblies', props<{ listId: string }>());
 export const loadAssembliesSuccess = createAction(
