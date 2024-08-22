@@ -6,8 +6,25 @@
   <div class="purchase-list-details-header d-flex flex-row justify-content-between">
     <h5 class="purchase-list-name">{{ selectedPurchaseList?.name }}</h5>
     <div class="header-buttons d-flex">
-      <div class="sort-btn-wrapper">
-        <mep-sort-button (isAscending)="sortDirectionChanged($event)"></mep-sort-button>
+      <div class="switcher-btn-wrapper">
+        <mep-switcher
+          *ngIf="industrySwitcherVisible"
+          [firstBtn]="industryFirstBtn()"
+          [secondBtn]="industrySecondBtn()"
+          [activeBtn]="selectedIndustry"
+          [firstBtnTxt]="industryFirstBtn()"
+          [secondBtnTxt]="industrySecondBtn()"
+          (changed)="handleIndustryChange($event)"></mep-switcher>
+      </div>
+      <div class="switcher-btn-wrapper">
+        <mep-switcher
+          firstBtn="asc"
+          secondBtn="desc"
+          activeBtn="asc"
+          firstBtnTxt="Sort by: A to Z"
+          secondBtnTxt="Sort by: Z to A"
+          prefix="sort"
+          (changed)="sortDirectionChanged($event)"></mep-switcher>
       </div>
       <div class="toggle-btn-wrapper" *ngIf="toggleVisible">
         <mep-toggle-button

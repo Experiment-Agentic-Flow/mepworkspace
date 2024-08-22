@@ -5,4 +5,5 @@ export interface PresetList {
   itemCount: number;
   ownerName?: string;
   description?: string;
+  industryType?: string;
 }
