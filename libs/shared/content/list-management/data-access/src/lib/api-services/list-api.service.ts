@@ -15,9 +15,11 @@ import { ContentListFacade } from '../+state/list/content-list.facade';
 export class ListApiService implements ListApi {
 
   selectedList$: Observable<ContentList>;
+  lists$: Observable<ContentList[]>;
 
   constructor(private contentListFacade: ContentListFacade) {
     this.selectedList$ = this.contentListFacade.selectedList$;
+    this.lists$ = this.contentListFacade.lists$;
   }
 
   selectList(selectedList: ContentList): void {
