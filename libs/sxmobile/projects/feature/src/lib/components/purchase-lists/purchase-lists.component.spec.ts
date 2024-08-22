@@ -11,7 +11,7 @@ import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-i
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { Router } from "@angular/router";
+import { Router } from '@angular/router';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -158,6 +158,7 @@ describe('PurchaseListsComponent', () => {
       ]);
 
       fixture = TestBed.createComponent(PurchaseListsComponent);
+      fixture.componentInstance.showSpinner = false;
 
       fixture.detectChanges();
 
