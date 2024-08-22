@@ -1,16 +1,17 @@
 @import 'trimbleThemes/theme.scss';
 
 .breadcrumbs-container {
-  padding: 24px 24px 0;
+  padding: 16px 24px 0 24px;
   background-color: $col_neutral_white;
 }
 
 .purchase-list-details-header-container {
   background-color: $col_neutral_white;
   height: 228px;
+  border-bottom: 1px solid $col_neutral_gray_1;
 
   .purchase-list-details-header {
-    padding: 24px;
+    padding: 16px 24px 8px 24px;
 
     .purchase-list-name {
       font-size: 24px;
@@ -34,6 +35,29 @@
     .toggle-btn-wrapper {
       margin-left: 8px;
       width: 96px;
+    }
+  }
+
+  .filter-buttons {
+    display: flex;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+    padding: 0 24px;
+
+    &:last-child {
+      padding-top: 8px;
+    }
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-button {
+      flex-shrink: 0;
+      &:not(:last-child) {
+        margin-right: 8px;
+      }
     }
   }
 }

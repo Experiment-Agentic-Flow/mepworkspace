@@ -3,7 +3,6 @@ import { Urls } from "@hcworkspace/sxmobile/projects/feature";
 import { Observable, Subject, takeUntil } from "rxjs";
 import { Breadcrumb } from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
-import { Router } from "@angular/router";
 import { PurchaseList } from "@hcworkspace/sxmobile/projects/model";
 import { ToggleConfigItem } from "../toggle-button/toggle-config-item";
 import { ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
@@ -93,9 +92,57 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   selectedPurchaseList: PurchaseList;
   industrySwitcherVisible = false;
   selectedIndustry: string;
+  filterButtons = [
+    {
+      text: 'Wire, Cord & Cable',
+      id: '0',
+    },
+    {
+      text: 'Conduit & Raceways',
+      id: '1',
+    },
+    {
+      text: 'Conduit Accessories',
+      id: '2',
+    },
+    {
+      text: 'Distribution Equipment',
+      id: '3',
+    },
+    {
+      text: 'Plumbing',
+      id: '4',
+    },
+    {
+      text: 'HVACR',
+      id: '5',
+    },
+    {
+      text: 'Pipe, Tubing & Fittings',
+      id: '6',
+    },
+    {
+      text: 'Motors & Controls',
+      id: '7',
+    },
+    {
+      text: 'Pipe hangers & Strut/Channel',
+      id: '8',
+    },
+  ];
 
-  constructor(private projectsFacade: SxmobileProjectsFacade,
-              private router: Router) {}
+  dropdownButtons = [
+    {
+      text: 'Material:All',
+      id: '0',
+    },
+    {
+      text: 'Size:All',
+      id: '0',
+    },
+  ];
+
+  constructor(private projectsFacade: SxmobileProjectsFacade) {}
 
   ngOnInit() {
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
