@@ -117,57 +117,26 @@ describe('Estimate Line Item Mapper', () => {
     );
   });
 
-  it('should map child lines', () => {
-    const activeTakeoff = <ActiveTakeoff>{
-      id: '123456',
-      pricing: <TakeoffPricing>{},
-      labor: <TakeoffLabor>{},
-    };
-
-    const drawing = <any>{
-      id: 'draw_123',
-      name: 'Test Drawing',
-    };
-
-    const partialLineItem = <any>{
-      children: [
-        {
-          assemblyItemFrequency: 1,
-          assemblyItemQuantity: 1.1,
-          catalog: 'Assemblies',
-          catalogNumber: 'AC-STL-14/2-SOL-90D',
-          isAssembly: false,
-          itemDescription: 'Child1',
-          itemId: '1234',
-          itemType: 'Cable',
-          labor: 16.2,
-          laborQuantity: 1000,
-          laborTotal: 0.178,
-          manufacturer: 'Trimble Generic',
-          material: 'copper',
-          measureType: 'length',
-          netPrice: 995.32,
-          origin: Origin.Manual,
-          priceQuantity: 1000,
-          priceTotal: 10.94,
-          quantity: 11,
-          unitPrice: 995.32,
-        },
-      ],
-    };
-
-    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
-      expect.objectContaining({
+  describe('mapChildEstimateLineItems', () => {
+    it('should map child lines', () => {
+      const activeTakeoff = <ActiveTakeoff>{
         id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const partialLineItem = <any>{
         children: [
-          expect.objectContaining({
+          {
             assemblyItemFrequency: 1,
             assemblyItemQuantity: 1.1,
             catalog: 'Assemblies',
             catalogNumber: 'AC-STL-14/2-SOL-90D',
-            discountMultiplier: 1,
-            drawingId: 'draw_123',
-            estimateId: 'EST_1234',
             isAssembly: false,
             itemDescription: 'Child1',
             itemId: '1234',
@@ -184,65 +153,64 @@ describe('Estimate Line Item Mapper', () => {
             priceTotal: 10.94,
             quantity: 11,
             unitPrice: 995.32,
-          }),
+          },
         ],
-      })
-    );
-  });
+      };
 
-  it('should set the child id to the id if it has been set', () => {
-    const activeTakeoff = <ActiveTakeoff>{
-      id: '123456',
-      pricing: <TakeoffPricing>{},
-      labor: <TakeoffLabor>{},
-    };
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              assemblyItemFrequency: 1,
+              assemblyItemQuantity: 1.1,
+              catalog: 'Assemblies',
+              catalogNumber: 'AC-STL-14/2-SOL-90D',
+              discountMultiplier: 1,
+              drawingId: 'draw_123',
+              estimateId: 'EST_1234',
+              isAssembly: false,
+              itemDescription: 'Child1',
+              itemId: '1234',
+              itemType: 'Cable',
+              labor: 16.2,
+              laborQuantity: 1000,
+              laborTotal: 0.178,
+              manufacturer: 'Trimble Generic',
+              material: 'copper',
+              measureType: 'length',
+              netPrice: 995.32,
+              origin: Origin.Manual,
+              priceQuantity: 1000,
+              priceTotal: 10.94,
+              quantity: 11,
+              unitPrice: 995.32,
+            }),
+          ],
+        })
+      );
+    });
 
-    const drawing = <any>{
-      id: 'draw_123',
-      name: 'Test Drawing',
-    };
-
-    const partialLineItem = <any>{
-      children: [
-        {
-          id: 'Child_1234',
-          assemblyItemFrequency: 1,
-          assemblyItemQuantity: 1.1,
-          catalog: 'Assemblies',
-          catalogNumber: 'AC-STL-14/2-SOL-90D',
-          isAssembly: false,
-          itemDescription: 'Child1',
-          itemId: '1234',
-          itemType: 'Cable',
-          labor: 16.2,
-          laborQuantity: 1000,
-          laborTotal: 0.178,
-          manufacturer: 'Trimble Generic',
-          material: 'copper',
-          measureType: 'length',
-          netPrice: 995.32,
-          origin: Origin.Manual,
-          priceQuantity: 1000,
-          priceTotal: 10.94,
-          quantity: 11,
-          unitPrice: 995.32,
-        },
-      ],
-    };
-
-    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
-      expect.objectContaining({
+    it('should set the child id to the id if it has been set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
         id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const partialLineItem = <any>{
         children: [
-          expect.objectContaining({
+          {
             id: 'Child_1234',
             assemblyItemFrequency: 1,
             assemblyItemQuantity: 1.1,
             catalog: 'Assemblies',
             catalogNumber: 'AC-STL-14/2-SOL-90D',
-            discountMultiplier: 1,
-            drawingId: 'draw_123',
-            estimateId: 'EST_1234',
             isAssembly: false,
             itemDescription: 'Child1',
             itemId: '1234',
@@ -259,10 +227,206 @@ describe('Estimate Line Item Mapper', () => {
             priceTotal: 10.94,
             quantity: 11,
             unitPrice: 995.32,
-          }),
+          },
         ],
-      })
-    );
+      };
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              assemblyItemFrequency: 1,
+              assemblyItemQuantity: 1.1,
+              catalog: 'Assemblies',
+              catalogNumber: 'AC-STL-14/2-SOL-90D',
+              discountMultiplier: 1,
+              drawingId: 'draw_123',
+              estimateId: 'EST_1234',
+              isAssembly: false,
+              itemDescription: 'Child1',
+              itemId: '1234',
+              itemType: 'Cable',
+              labor: 16.2,
+              laborQuantity: 1000,
+              laborTotal: 0.178,
+              manufacturer: 'Trimble Generic',
+              material: 'copper',
+              measureType: 'length',
+              netPrice: 995.32,
+              origin: Origin.Manual,
+              priceQuantity: 1000,
+              priceTotal: 10.94,
+              quantity: 11,
+              unitPrice: 995.32,
+            }),
+          ],
+        })
+      );
+    });
+
+    it('should set the child unitPrice to the unitPrice if it has been set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const partialLineItem = <any>{
+        children: [
+          {
+            id: 'Child_1234',
+            unitPrice: 100,
+          },
+        ],
+      };
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              unitPrice: 100,
+            }),
+          ],
+        })
+      );
+    });
+
+    it('should set the child priceOrigin to the priceOrigin if it has been set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const partialLineItem = <any>{
+        children: [
+          {
+            id: 'Child_1234',
+            unitPrice: 100,
+            priceOrigin: PriceOrigin.CompanyDefined,
+          },
+        ],
+      };
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              unitPrice: 100,
+              priceOrigin: PriceOrigin.CompanyDefined,
+            }),
+          ],
+        })
+      );
+    });
+
+    [
+      { netPrice: null, unitPrice: null },
+      { netPrice: undefined, unitPrice: undefined },
+      { netPrice: null, unitPrice: undefined },
+      { netPrice: undefined, unitPrice: null },
+      { netPrice: 4, unitPrice: null },
+      { netPrice: 4, unitPrice: undefined },
+      { netPrice: null, unitPrice: 4 },
+      { netPrice: undefined, unitPrice: 4 },
+      { netPrice: null, unitPrice: 0 },
+      { netPrice: undefined, unitPrice: 0 },
+      { netPrice: 4, unitPrice: 0 },
+      
+    ].forEach((testCase) => {
+      it(`should set the child discountMultiplier to 1 when net price is ${JSON.stringify(
+        testCase.netPrice
+      )} and unit price is  ${JSON.stringify(testCase.unitPrice)}`, () => {
+        const activeTakeoff = <ActiveTakeoff>{
+          id: '123456',
+          pricing: <TakeoffPricing>{},
+          labor: <TakeoffLabor>{},
+        };
+  
+        const drawing = <any>{
+          id: 'draw_123',
+          name: 'Test Drawing',
+        };
+  
+        const partialLineItem = <any>{
+          children: [
+            {
+              id: 'Child_1234',
+              unitPrice: 100,
+              priceOrigin: PriceOrigin.CompanyDefined,
+            },
+          ],
+        };
+  
+        expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+          expect.objectContaining({
+            id: '123456',
+            children: [
+              expect.objectContaining({
+                id: 'Child_1234',
+                unitPrice: 100,
+                priceOrigin: PriceOrigin.CompanyDefined,
+                discountMultiplier:1
+              }),
+            ],
+          })
+        );
+      });
+    });
+
+    it(`should set the child discountMultiplier when valid values for netPrice and UnitPrice`, () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const partialLineItem = <any>{
+        children: [
+          {
+            id: 'Child_1234',
+            priceOrigin: PriceOrigin.CompanyDefined,
+            unitPrice:2,
+            netPrice:6
+          },
+        ],
+      };
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              unitPrice: 2,
+              priceOrigin: PriceOrigin.CompanyDefined,
+              discountMultiplier:3
+            }),
+          ],
+        })
+      );
+    });
   });
 
   it('should set the id to estimateLineItem id if takeoff id is null', () => {
