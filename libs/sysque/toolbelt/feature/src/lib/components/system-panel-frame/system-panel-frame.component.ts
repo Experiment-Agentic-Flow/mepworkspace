@@ -157,17 +157,17 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.selectedSystem = '';
 
-    this.proccessingService.systemsInfo$.pipe(takeUntil(this.closed$)).subscribe((value) => {
-      if (value.length === 0) {
-        this.facade
-          .getSystems()
-          .pipe(take(1))
-          .subscribe((systems) => {
-            this.setProperties(systems);
-          });
-      } else {
-        this.setProperties(value);
-      }
+    this.proccessingService.systemsInfo$.pipe(
+      takeUntil(this.closed$),
+      switchMap((value) => {
+        if (value.length === 0) {
+          return this.facade.getSystems().pipe(take(1));
+        } else {
+          return of(value);
+        }
+      })
+    ).subscribe((systems) => {
+      this.setProperties(systems);
     });
   }
 
