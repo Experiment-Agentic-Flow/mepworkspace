@@ -23,6 +23,75 @@
     right: 25px;
     top: 109px !important;
   }
+
+  .dx-texteditor-container {
+    align-items: center;
+  }
+
+  .dx-dropdowneditor-field-template-wrapper {
+    align-items: center;
+    padding: 8px;
+  }
+
+  .dx-button-normal {
+    background-color: transparent !important;
+    &.dx-state-hover {
+      background-color: transparent !important;
+    }
+  }
+
+  .dx-item.dx-list-item {
+    &.dx-state-hover {
+      background-color: transparent !important;
+    }
+    &.dx-state-focused {
+      background-color: transparent !important;
+    }
+    &.dx-state-active{
+      background-color: transparent !important;
+    }
+  }
+
+  .status {
+    border-radius: 4px;
+    width: fit-content;
+    height: 24px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .none-status {
+    background-color: #cbcdd6 !important;
+    color: #252a2e !important;
+  }
+
+ .in-progress-status {
+    background-color: #fbad26 !important;
+    font-display: #252a2e !important;
+  }
+
+   .ready-for-estimating-status {
+    background-color: #0063a3 !important;
+    color: #ffffff !important;
+  }
+
+ .completed-status {
+    background-color: #006638 !important;
+    color: #ffffff !important;
+  }
+
+  .item-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .dx-widget input,
+  .dx-widget textarea {
+    color: none;
+  }
+ 
 }
 
 footer {
