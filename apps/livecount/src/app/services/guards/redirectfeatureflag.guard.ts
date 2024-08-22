@@ -8,7 +8,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 @Injectable({
   providedIn: 'root',
 })
-export class GraphicalTakeoffGuard {
+export class RedirectFeatureFlagGuard {
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
     private router: Router
@@ -30,11 +30,10 @@ export class GraphicalTakeoffGuard {
   activateRoute(next: ActivatedRouteSnapshot) {
     return this.featureFlagsApi.featureFlagData$.pipe(
       switchMap((featureFlagData) => {
-        if (featureFlagData[next.data?.graphicalTakeoffGuard?.name]) {
-          // redirect to quantity takeoff path
+        if (featureFlagData[next.data?.redirectFeatureFlagGuard?.name]) {
           let redirect = '';
-          const redirectTo = next.data?.graphicalTakeoffGuard?.redirectTo;
-          const useDefaultRedirect = next.data?.graphicalTakeoffGuard?.useDefaultRedirect;
+          const redirectTo = next.data?.redirectFeatureFlagGuard?.redirectTo;
+          const useDefaultRedirect = next.data?.redirectFeatureFlagGuard?.useDefaultRedirect;
           if (useDefaultRedirect === false && redirectTo !== '') {
             redirect = redirectTo;
           }
