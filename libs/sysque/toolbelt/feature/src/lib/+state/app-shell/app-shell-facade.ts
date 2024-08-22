@@ -15,7 +15,7 @@ import {
   sendPopupRoutingAction,
   setAddFittingModeAction,
 } from '../toolbelt.actions';
-import { Observable, forkJoin, from, of } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import { showAddFittingResultPanelAction } from '../curate-search/curate-search-actions';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { ToolGroup } from '../../models/tool-item-group';
@@ -53,7 +53,7 @@ export class AppShellFacade implements IAppShellFacade {
     private acrylicSurfaceService: AcrylicSurfaceService
   ) {
     this.receiveMessageHandler.registerController(
-      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService, this.dockableMessagesService, this.backendService, this.acrylicSurfaceService)
+      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService, this.dockableMessagesService, this.acrylicSurfaceService)
     );
   }
 
