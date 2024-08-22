@@ -434,7 +434,7 @@ describe('ContentListItemsGridComponent', () => {
       it('should disable the create button when a new row is being edited', () => {
         initializeComponent();
         const isNewRowActive = signal(false);
-        component.onGridApiReady({ isNewRowActive });
+        component.onGridApiReady({ isNewRowActive, isRowDirty: signal(false) });
 
         const createButton = queryCreateToolbarItem();
 
@@ -447,7 +447,7 @@ describe('ContentListItemsGridComponent', () => {
       it('should re-enable the create button when a new row is no longer being edited', () => {
         initializeComponent();
         const isNewRowActive = signal(true);
-        component.onGridApiReady({ isNewRowActive });
+        component.onGridApiReady({ isNewRowActive, isRowDirty: signal(false) });
 
         const createButton = queryCreateToolbarItem();
 
@@ -624,7 +624,7 @@ describe('ContentListItemsGridComponent', () => {
           contentListFacade.selectedList$ = listSubject.asObservable();
           initializeComponent();
           const isNewRowActive = signal(false);
-          component.onGridApiReady({ isNewRowActive });
+          component.onGridApiReady({ isNewRowActive, isRowDirty: signal(false) });
 
           const deleteToolbarItem = queryDeleteToolbarItem();
 
@@ -956,7 +956,6 @@ describe('ContentListItemsGridComponent', () => {
   describe('Component can deactivate', () => {
     it('should allow deactivation when list items grid is not ready', () => {
       initializeComponent();
-      component.onGridApiReady(null);
 
       const canDeactivate = component.listItemOptions.canComponentDeactivate() as boolean;
 
@@ -966,7 +965,7 @@ describe('ContentListItemsGridComponent', () => {
     it('should allow deactivation when list not selected', () => {
       initializeComponent();
       component.mepGrid = { dxGrid: null } as any;
-      component.onGridApiReady({ isNewRowActive: signal(false) });
+      component.onGridApiReady({ isNewRowActive: signal(false), isRowDirty: signal(false) });
 
       const canDeactivate = component.listItemOptions.canComponentDeactivate() as boolean;
 
@@ -976,7 +975,7 @@ describe('ContentListItemsGridComponent', () => {
     it('should allow deactivation when list items grid row is not new', () => {
       initializeComponent();
       component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
-      component.onGridApiReady({ isNewRowActive: signal(false) });
+      component.onGridApiReady({ isNewRowActive: signal(false), isRowDirty: signal(false) });
 
       const canDeactivate = component.listItemOptions.canComponentDeactivate() as boolean;
 

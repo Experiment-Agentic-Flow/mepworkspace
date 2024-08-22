@@ -18,6 +18,8 @@ export class SxmobileProjectsFacade {
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
   selectedPurchaseList$ = this.store.select(projectsQuery.getSelectedPurchaseList);
+  presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
+  selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
   isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
@@ -69,5 +71,9 @@ export class SxmobileProjectsFacade {
 
   setSelectedPurchaseList(purchaseList: PurchaseList): void {
     this.store.dispatch(ProjectsActions.setSelectedPurchaseList({ purchaseList }));
+  }
+
+  changeSelectedIndustry(selectedPresetListsIndustry: string) {
+    this.store.dispatch(ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry }));
   }
 }
