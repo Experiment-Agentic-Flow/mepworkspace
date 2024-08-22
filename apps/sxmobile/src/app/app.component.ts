@@ -24,7 +24,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private router: Router,
     private navigationStateService: NavigationStateService,
     private projectsFacade: SxmobileProjectsFacade,
-    private projectsService: ProjectsService,
+    private projectsService: ProjectsService
   ) {}
 
   ngOnInit() {
@@ -37,11 +37,7 @@ export class AppComponent implements OnInit, OnDestroy {
           this.showSpinner = false;
         });
 
-        const selectedProject = this.getProjectById(projectId);
-
         this.selectedProjectId = projectId;
-
-        this.projectsFacade.setSelectedProject(selectedProject);
       }
     });
 
