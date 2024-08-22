@@ -55,28 +55,14 @@ const mapChildEstimateLineItems = (
       id: childItem.id ?? Guid.create().toString(),
       drawingId: drawing?.id,
       estimateId: estimateId,
-      discountMultiplier: getEffectiveDiscountMultiplier(childItem, takeoff),
+      discountMultiplier:
+        !!childItem.netPrice && !!childItem.unitPrice && childItem.unitPrice !== 0
+          ? childItem.netPrice / childItem.unitPrice
+          : 1,
       origin: Origin.Manual,
       priceOrigin: childItem.priceOrigin,
-      unitPrice: getEffectiveUnitPrice(childItem, takeoff),
+      unitPrice: childItem.unitPrice,
     };
     return child;
-   
   });
-};
-
-const getEffectiveUnitPrice = (childItem: EstimateLineItem, takeoff: ActiveTakeoff): number => {
-  return childItem.priceOrigin === undefined || childItem.priceOrigin === PriceOrigin.CompanyDefined
-    ? childItem.unitPrice
-    : takeoff.pricing.price;
-};
-
-const getEffectiveDiscountMultiplier = (childItem: EstimateLineItem, takeoff: ActiveTakeoff): number => {
-  return childItem.netPrice !== undefined &&
-    childItem.netPrice !== null &&
-    childItem.unitPrice !== undefined &&
-    childItem.unitPrice !== null &&
-    childItem.unitPrice !== 0
-    ? childItem.netPrice / getEffectiveUnitPrice(childItem, takeoff)
-    : childItem.discountMultiplier ?? 1;
 };
