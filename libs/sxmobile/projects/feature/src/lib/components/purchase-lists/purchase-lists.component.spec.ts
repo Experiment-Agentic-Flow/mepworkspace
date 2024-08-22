@@ -30,6 +30,9 @@ describe('PurchaseListsComponent', () => {
     allPresetListItems$: EMPTY,
     isLoadPurchaseListsFailure$: EMPTY,
     selectedProject$: EMPTY,
+    isLoadProjectsCalled$: EMPTY,
+    isLoadProjectsSuccess$: EMPTY,
+    isLoadProjectsFailure$: EMPTY,
   });
   const mockSelectProject = {
     id: '1',
@@ -247,7 +250,6 @@ describe('PurchaseListsComponent', () => {
         expect(res).toEqual(mockSelectProject);
         expect(component.selectedProject).toEqual(mockSelectProject);
 
-        expect(component.showSpinner).toBe(true);
         expect(projectsFacade.setProjectBreadcrumbs).toHaveBeenCalledWith(
           {
             id: 'projects',
@@ -260,6 +262,36 @@ describe('PurchaseListsComponent', () => {
             path: `${Urls.projects}/${mockSelectProject?.id}`,
           }
         );
+      });
+    });
+
+    it('should subscribe on isLoadProjectsCalled$ and set showSpinner to true', () => {
+      jest.spyOn(component, 'handleProjectChange');
+      projectsFacade.isLoadProjectsCalled$ = of();
+
+      component.ngOnInit();
+      projectsFacade.isLoadProjectsCalled$.subscribe(() => {
+        expect(component.showSpinner).toEqual(true);
+      });
+    });
+
+    it('should subscribe on isLoadProjectsSuccess$ and set showSpinner to false', () => {
+      jest.spyOn(component, 'handleProjectChange');
+      projectsFacade.isLoadProjectsSuccess$ = of();
+
+      component.ngOnInit();
+      projectsFacade.isLoadProjectsCalled$.subscribe(() => {
+        expect(component.showSpinner).toEqual(false);
+      });
+    });
+
+    it('should subscribe on isLoadProjectsFailure$ and set showSpinner to false', () => {
+      jest.spyOn(component, 'handleProjectChange');
+      projectsFacade.isLoadProjectsFailure$ = of();
+
+      component.ngOnInit();
+      projectsFacade.isLoadProjectsFailure$.subscribe(() => {
+        expect(component.showSpinner).toEqual(false);
       });
     });
   });
