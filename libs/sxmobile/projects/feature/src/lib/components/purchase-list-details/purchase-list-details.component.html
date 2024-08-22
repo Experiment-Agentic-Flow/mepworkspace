@@ -34,6 +34,30 @@
       </div>
     </div>
   </div>
+  <div class="filter-buttons d-flex">
+    <div class="filter-button" *ngFor="let btn of filterButtons">
+      <dx-button
+        [id]="btn.id"
+        stylingMode="outlined"
+        class="mobile-btn-outlined quick-list-btn"
+        height="48px"
+        type="default">
+        {{ btn.text }}
+      </dx-button>
+    </div>
+  </div>
+  <div class="filter-buttons d-flex">
+    <div class="filter-button" *ngFor="let btn of dropdownButtons">
+      <dx-button
+        [id]="btn.id"
+        stylingMode="outlined"
+        class="mobile-btn-outlined quick-list-btn"
+        height="48px"
+        type="default">
+        {{ btn.text }}
+      </dx-button>
+    </div>
+  </div>
 </div>
 <div class="purchase-list-details-body-container">
   <div class="results-text">5 results matched criteria</div>
