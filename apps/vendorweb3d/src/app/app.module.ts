@@ -20,6 +20,10 @@ import { StoreModule } from "@ngrx/store";
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { TERMS_CONFIG_COMMON_TAG } from "@hcworkspace/shared/platform/terms-of-service/tokens";
 import { metaReducers, reducers } from './+state/app.reducer';
+import { Vendorweb3dHomePageDataAccessModule } from "@hcworkspace/vendorweb3d/homepage/data-access";
+import { Vendorweb3dHomePageFeatureModule } from "@hcworkspace/vendorweb3d/homepage/feature";
+import { Vendorweb3dSearchDataAccessModule } from "@hcworkspace/vendorweb3d/search/data-access";
+import { Vendorweb3dSearchFeatureModule } from "@hcworkspace/vendorweb3d/search/feature";
 
 @NgModule({
   declarations: [AppComponent],
@@ -43,6 +47,10 @@ import { metaReducers, reducers } from './+state/app.reducer';
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     TranslocoModule,
     TranslocoLocaleModule,
+    Vendorweb3dHomePageDataAccessModule, 
+    Vendorweb3dHomePageFeatureModule,
+    Vendorweb3dSearchDataAccessModule,
+    Vendorweb3dSearchFeatureModule
   ],
   providers: [
     {
