@@ -1,10 +1,10 @@
 <div class="project-details-container" [mepSpinner]="showSpinner"
      mepSpinnerSize="large">
-  <div class="breadcrumbs-container">
-    <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
-                    maxItemsShown="2"></mep-breadcrumb>
-  </div>
-  <mep-project-details [project]="selectedProject"></mep-project-details>
+    <div class="breadcrumbs-container">
+      <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
+                      maxItemsShown="2"></mep-breadcrumb>
+    </div>
+    <mep-project-details [project]="selectedProject"></mep-project-details>
 </div>
 
 <div class="purchase-list-container">
