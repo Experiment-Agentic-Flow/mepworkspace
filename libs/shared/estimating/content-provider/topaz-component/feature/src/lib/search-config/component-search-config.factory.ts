@@ -1,10 +1,12 @@
 import { Inject, Injectable } from '@angular/core';
 import { DiscoverySearchAdapterFactory } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import {
-  TopazComponentProvider,
   TOPAZ_COMPONENT_PROVIDER_KEY,
+  TopazComponentProvider,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { forkJoin, of } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';
@@ -12,8 +14,6 @@ import { ColumnFactory } from './columns/column.factory';
 import { ResultFilterFactory } from './result-filters/results-filter.factory';
 import { SourceFilterFactory } from './source-filters/source-filter.factory';
 import { TopazComponentSearchConfig } from './topaz-component-search.config';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { RegionService } from '@hcworkspace/shared/utilities/region';
 
 @Injectable({ providedIn: 'root' })
 export class ComponentSearchConfigFactory {
@@ -23,7 +23,7 @@ export class ComponentSearchConfigFactory {
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     private translocoService: TranslocoService,
     private adapterFactory: DiscoverySearchAdapterFactory,
-    private columnFactory: ColumnFactory,
+    public columnFactory: ColumnFactory,
     private resultFilterFactory: ResultFilterFactory,
     private sourceFilterFactory: SourceFilterFactory,
     private regionService: RegionService
@@ -31,7 +31,7 @@ export class ComponentSearchConfigFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getSearchConfig(provider: TopazComponentProvider, laborUnits: LaborUnits, region:string = '') {
+  getSearchConfig(provider: TopazComponentProvider, laborUnits: LaborUnits, region: string = '') {
     const config$ = forkJoin([
       this.columnFactory.getColumns(),
       this.getProviderName(provider),

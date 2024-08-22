@@ -1,0 +1,44 @@
+import { initialDrawingCompareState } from './drawing-compare.reducer';
+import * as DrawingCompareSelectors from './drawing-compare.selectors';
+
+describe('DrawingCompare Selectors', () => {
+  let state;
+
+  beforeEach(() => {
+    state = {
+      drawingCompare: {
+        ...initialDrawingCompareState,
+      },
+    };
+  });
+
+  describe('getDrawingCompareState()', () => {
+    it('should return the full state', () => {
+      const result = DrawingCompareSelectors.getDrawingCompareState(state);
+
+      const expected = {
+        ...initialDrawingCompareState,
+      };
+
+      expect(result).toEqual(expected);
+    });
+  });
+
+  describe('getShowNewVersionOverlay()', () => {
+    it('should return the current showNewVersionOverlay state', () => {
+      state.drawingCompare.showNewVersionOverlay = false;
+      const result = DrawingCompareSelectors.getShowNewVersionOverlay(state);
+      expect(result).toEqual(false);
+
+      const state2 = {
+        drawingCompare: {
+          ...initialDrawingCompareState,
+          showNewVersionOverlay: true,
+        },
+      };
+
+      const result2 = DrawingCompareSelectors.getShowNewVersionOverlay(state2);
+      expect(result2).toEqual(true);
+    });
+  });
+});
