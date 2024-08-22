@@ -127,23 +127,23 @@ describe('TrimbleContentExplorerService', () => {
   });
 
   describe('updateItem', () => {
-    it('should update the item', () => {
+    it('should replace the updatedProps of the item when only updatedItemProps are present', () => {
       const response: TrimbleContentListItem = {
         id: '21757',
         description: 'Trimble Library',
         itemProps: {
-          customLabor: 1,
+          netPrice: 5,
         },
         listId: '12345',
       };
       const emits = [];
       const listId = '12345';
       const itemId = '67890';
-      const updates = {
-        customLabor: 5,
+      const updatedItemProps = {
+        netPrice: 5,
       };
 
-      service.updateItem(listId, itemId, updates).subscribe((response) => emits.push(response));
+      service.updateItem(listId, itemId, updatedItemProps, null).subscribe((response) => emits.push(response));
 
       const testRequest = httpTestingController.expectOne(
         `${listManagementURI}/contentlist/lists/${listId}/items/${itemId}`
@@ -151,7 +151,75 @@ describe('TrimbleContentExplorerService', () => {
       testRequest.flush(response);
 
       expect(testRequest.request.method).toBe('PATCH');
-      expect(testRequest.request.body).toEqual([{ op: 'replace', path: '/itemProps/customLabor', value: 5 }]);
+      expect(testRequest.request.body).toEqual([{ op: 'replace', path: '/itemProps/netPrice', value: 5 }]);
+      expect(emits[0]).toEqual(response);
+    });
+
+    it('should replace the updatedProps of the item and remove the deletedProps when both updatedItemProps and deletedProps are present', () => {
+      const response: TrimbleContentListItem = {
+        id: '21757',
+        description: 'Trimble Library',
+        itemProps: {
+          netPrice: 5,
+        },
+        listId: '12345',
+      };
+      const emits = [];
+      const listId = '12345';
+      const itemId = '67890';
+      const updatedItemProps = {
+        netPrice: 5,
+      };
+      const deletedItemProps = {
+        discountMultiplier: 2,
+      };
+
+      service
+        .updateItem(listId, itemId, updatedItemProps, deletedItemProps)
+        .subscribe((response) => emits.push(response));
+
+      const testRequest = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/lists/${listId}/items/${itemId}`
+      );
+      testRequest.flush(response);
+
+      expect(testRequest.request.method).toBe('PATCH');
+      expect(testRequest.request.body).toEqual([
+        { op: 'replace', path: '/itemProps/netPrice', value: 5 },
+        { op: 'remove', path: '/itemProps/discountMultiplier', value: 2 },
+      ]);
+
+      expect(emits[0]).toEqual(response);
+    });
+
+    it('should remove the deletedProps of the item when only deletedProps are present', () => {
+      const response: TrimbleContentListItem = {
+        id: '21757',
+        description: 'Trimble Library',
+        itemProps: {
+          customLabor: 5,
+        },
+        listId: '12345',
+      };
+      const emits = [];
+      const listId = '12345';
+      const itemId = '67890';
+     
+      const deletedItemProps = {
+        discountMultiplier: 5,
+      };
+
+      service
+        .updateItem(listId, itemId, null, deletedItemProps)
+        .subscribe((response) => emits.push(response));
+
+      const testRequest = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/lists/${listId}/items/${itemId}`
+      );
+      testRequest.flush(response);
+
+      expect(testRequest.request.method).toBe('PATCH');
+      expect(testRequest.request.body).toEqual([{ op: 'remove', path: '/itemProps/discountMultiplier', value: 5 }]);
       expect(emits[0]).toEqual(response);
     });
   });
