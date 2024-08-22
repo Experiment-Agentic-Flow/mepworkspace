@@ -135,10 +135,38 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     {
       text: 'Material:All',
       id: '0',
+      items: [
+        {
+          text: 'Aluminium',
+          active: false
+        },
+        {
+          text: 'Copper',
+          active: false
+        },
+        {
+          text: 'Steel',
+          active: false
+        }
+      ]
     },
     {
       text: 'Size:All',
       id: '0',
+      items: [
+        {
+          text: 100,
+          active: false
+        },
+        {
+          text: 500,
+          active: false
+        },
+        {
+          text: 1000,
+          active: false
+        }
+      ]
     },
   ];
 

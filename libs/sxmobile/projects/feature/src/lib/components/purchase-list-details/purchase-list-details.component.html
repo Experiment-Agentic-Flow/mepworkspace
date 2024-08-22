@@ -48,14 +48,7 @@
   </div>
   <div class="filter-buttons d-flex">
     <div class="filter-button" *ngFor="let btn of dropdownButtons">
-      <dx-button
-        [id]="btn.id"
-        stylingMode="outlined"
-        class="mobile-btn-outlined quick-list-btn"
-        height="48px"
-        type="default">
-        {{ btn.text }}
-      </dx-button>
+      <mep-checkbox-dropdown [config]="btn"></mep-checkbox-dropdown>
     </div>
   </div>
 </div>

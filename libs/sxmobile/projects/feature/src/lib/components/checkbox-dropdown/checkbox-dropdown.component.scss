@@ -1,0 +1,26 @@
+@import 'trimbleThemes/theme.scss';
+
+.checkbox-dropdown-items-wrapper {
+  background-color: $col_neutral_white;
+  margin-top: 8px;
+  width: 294px;
+
+  .checkbox-dropdown-item {
+    height: 48px;
+    padding: 12px;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 24px;
+    letter-spacing: 0.15px;
+    color: $col_trimble_brand_blue;
+
+    &:hover {
+      background-color: $col_blue_pale;
+    }
+
+    &-text {
+      margin-left: 8px;
+    }
+  }
+}
