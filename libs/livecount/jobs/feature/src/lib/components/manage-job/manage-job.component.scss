@@ -33,10 +33,10 @@
     padding: 8px;
   }
 
-  .dx-button-normal {
-    background-color: transparent !important;
+  .dx-dropdowneditor-button {
+    background-color: transparent;
     &.dx-state-hover {
-      background-color: transparent !important;
+      background-color: transparent;
     }
   }
 
@@ -47,9 +47,24 @@
     &.dx-state-focused {
       background-color: transparent !important;
     }
-    &.dx-state-active{
+    &.dx-state-active {
       background-color: transparent !important;
     }
+  }
+
+  .dx-texteditor-input {
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .status-container {
+    margin-bottom: 16px;
+  }
+
+  .item-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .status {
@@ -62,14 +77,13 @@
 
   .none-status {
     background-color: #cbcdd6 !important;
-    color: #252a2e !important;
     width: 53px;
     .dx-texteditor-input {
       color: #252a2e !important;
     }
   }
 
- .in-progress-status {
+  .inProgress-status {
     background-color: #fbad26 !important;
     width: 89px;
     .dx-texteditor-input {
@@ -77,7 +91,7 @@
     }
   }
 
-   .ready-for-estimating-status {
+  .readyForEstimating-status {
     background-color: #0063a3 !important;
     width: 147px;
     .dx-texteditor-input {
@@ -85,25 +99,13 @@
     }
   }
 
- .completed-status {
+  .completed-status {
     background-color: #006638 !important;
     width: 87px;
     .dx-texteditor-input {
       color: #ffffff !important;
     }
   }
-
-  .item-container {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .dx-texteditor-input {
-    font-weight: 700;
-    cursor: pointer;
-  }
- 
 }
 
 footer {

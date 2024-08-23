@@ -94,6 +94,7 @@ describe('ManageJobComponent', () => {
   function createComponent() {
     fixture = TestBed.createComponent(ManageJobComponent);
     component = fixture.componentInstance;
+    component.statusOptions = [{ id: 'none', name: 'None' },{id: 'inProgress', name: 'In progress'}];
     fixture.detectChanges();
 
     component.createNewProjectOption = <any>{
@@ -155,6 +156,11 @@ describe('ManageJobComponent', () => {
       component.ngOnInit();
       expect(component.currentIndustry).toEqual({ name: 'test', type: DiscriminatorIndustry.Mechanical });
     });
+    it('should set default status value', () => {
+      const component = createComponent();
+      component.ngOnInit();
+      expect(component.selectedStatusId).toEqual('none');
+    });
   });
 
   describe('closePopUp', () => {
@@ -165,6 +171,11 @@ describe('ManageJobComponent', () => {
       component.closePopUp();
 
       expect(component.close.emit).toHaveBeenCalledWith(true);
+    });
+    it('should set default status value', () => {
+      const component = createComponent();
+      component.closePopUp();
+      expect(component.selectedStatusId).toEqual('none');
     });
   });
 
@@ -290,9 +301,23 @@ describe('ManageJobComponent', () => {
         projectId: undefined,
         industry: DiscriminatorIndustry.Mechanical,
         version: 2,
+        status: 'None',
       } as Estimate;
 
       expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledOnceWith(estimate);
+    });
+    it('should set selected status ', () => {
+      const component = createComponent();
+      spyOn(component.close, 'emit');
+      component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
+
+      component.jobForm.controls.name.setValue('test');
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.selectedStatusId = 'inProgress';
+      component.onSubmit();
+      let createdJob = component.jobForm.value as Estimate;
+      expect(component.close.emit).toHaveBeenCalledWith(true);
+      expect(createdJob.status).toEqual('In progress');
     });
   });
 
@@ -510,4 +535,5 @@ describe('ManageJobComponent', () => {
       expect(component.showErrorForInvalidCharactersInJobName).toBeFalsy();
     });
   });
+  //fix for the issue at ManageJobComponent.setDefaultStatus (libs/livecount/jobs/feature/src/lib/components/manage-job/manage-job.component.ts:204:9)     at ManageJobComponent.call [as ngOnInit] (libs/livecount/jobs/feature/src/lib/components/manage-job/manage-job.component.ts:108:10)
 });
