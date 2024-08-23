@@ -5,7 +5,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -439,8 +439,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
           //in this case no need to make un-necessory call to update
           this.updateAnnotations(selectedScale, previousScale, e.value[0].key);
         }
-        //Allow for none status which is number 0
-      } else if (e.value?.length === 1 && e.value[0].data?.status > -1) {
+        //Allow for only for valid status types
+      } else if (e.value?.length === 1 && Object.values(StatusType).includes(e.value[0].data?.status as StatusType)) {
         this.drawingsFacade.editDrawingStatus(e.value[0].key, e.value[0].data.status, e.previousValue[0]?.data.status);
       }
     }
