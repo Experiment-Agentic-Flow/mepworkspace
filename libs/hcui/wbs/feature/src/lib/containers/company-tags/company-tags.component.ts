@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { CompanyTagsGridConfig } from './configuration/company-tags-grid-config';
 import { WbsTagsGridColumnDefinition, WbsTagsGridComponent } from '@hcworkspace/shared/estimating/wbs/feature';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import * as cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
@@ -45,7 +45,7 @@ export class CompanyTagsComponent {
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
     private toastService: MepToastService,
-    private wbsTagsService: WbsTagsService,
+    private wbsTagsService: WbsTagsService
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
 
@@ -81,12 +81,11 @@ export class CompanyTagsComponent {
             take(1),
             map((customerWbsNodes) => {
               const tags = customerWbsNodes.map((tag) => ({
-                  id: tag.id,
-                  name: tag.nodeName,
-                  forestId: tag.forestId,
-                  treeId: tag.treeId,
-                })
-              );
+                id: tag.id,
+                name: tag.nodeName,
+                forestId: tag.forestId,
+                treeId: tag.treeId,
+              }));
 
               this.wbsTagsService.sortTagsByName(tags);
 

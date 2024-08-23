@@ -20,6 +20,13 @@ import { AddFittingPanelFrameComponent } from '../add-fitting-panel-frame/add-fi
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { CommonModule } from '@angular/common';
+import { AddFittingTabModule } from '../add-fitting-tab/add-fitting-tab.module';
+import { ResultContainerModule } from '../result-container';
+import { AddFittingPanelFrameModule } from '../add-fitting-panel-frame';
+import { DxButtonModule } from 'devextreme-angular';
+import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { MockModule } from 'ng-mocks';
 
 describe('AddFittingPopupComponent', () => {
   let component: AddFittingModeComponent;
@@ -117,6 +124,14 @@ describe('AddFittingPopupComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [AddFittingModeComponent],
+      imports: [
+        CommonModule,
+        MockModule(AddFittingTabModule),
+        MockModule(ResultContainerModule),
+        MockModule(AddFittingPanelFrameModule),
+        MockModule(SysqueAlertModule),
+        MockModule(DxButtonModule)
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({

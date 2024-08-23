@@ -20,7 +20,7 @@ describe('CompanyTagsComponent', () => {
     selector: 'mep-wbs-tags-grid',
     standalone: true,
   })
-  class CompanyTagsGridComponentStub { }
+  class CompanyTagsGridComponentStub {}
 
   beforeEach(() => {
     const gridConfigStub = MockService(CompanyTagsGridConfig, {
@@ -41,11 +41,11 @@ describe('CompanyTagsComponent', () => {
       tagCreatedFailure$: of(false),
       tagDeletedSuccess$: of(false),
       tagDeletedFailure$: of(false),
-      bulkUpdateNodes() { },
+      bulkUpdateNodes() {},
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() { },
+      translate() {},
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -55,12 +55,12 @@ describe('CompanyTagsComponent', () => {
     };
 
     const toastService: MepToastService = <any>{
-      success() { },
+      success() {},
     };
 
     const wbsTagsServiceStub: WbsTagsService = <any>{
-      onSaveTag() { },
-      onDeleteTag() { },
+      onSaveTag() {},
+      onDeleteTag() {},
       convertToPromise() {},
       convertToPromiseForRemove() {},
       getTagDeletedSuccess() {},
@@ -104,7 +104,7 @@ describe('CompanyTagsComponent', () => {
           multi: true,
         },
         { provide: MepToastService, useFactory: () => toastService },
-        { provide: WbsTagsService, useFactory: () => wbsTagsServiceStub }
+        { provide: WbsTagsService, useFactory: () => wbsTagsServiceStub },
       ],
     })
       .overrideComponent(CompanyTagsComponent, {
@@ -143,15 +143,15 @@ describe('CompanyTagsComponent', () => {
       ];
       const paging = {
         enabled: true,
-        pageSize: 100
+        pageSize: 100,
       };
       const scrolling = <any>{
         mode: 'virtual',
         showScrollbar: 'onHover',
-        rowRenderingMode: 'virtual'
+        rowRenderingMode: 'virtual',
       };
       const companyTagsGridConfig: CompanyTagsGridConfig = TestBed.inject(CompanyTagsGridConfig);
-      companyTagsGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
+      companyTagsGridConfig.getGridOptions = jest.fn().mockReturnValue(<any>{
         columns: columns,
         editing: {
           mode: 'cell',
@@ -162,7 +162,7 @@ describe('CompanyTagsComponent', () => {
         },
         dataSource: <any>{},
         scrolling: scrolling,
-        paging: paging
+        paging: paging,
       });
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
@@ -192,7 +192,7 @@ describe('CompanyTagsComponent', () => {
         },
       ];
       const companyTagsGridConfig: CompanyTagsGridConfig = TestBed.inject(CompanyTagsGridConfig);
-      companyTagsGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
+      companyTagsGridConfig.getGridOptions = jest.fn().mockReturnValue(<MEPGridOptions>{
         columns: columns,
         editing: {
           mode: 'cell',
@@ -201,7 +201,7 @@ describe('CompanyTagsComponent', () => {
           visible: true,
           items: [],
         },
-        dataSource: <any>{},
+        dataSource: <CustomStore>{},
       });
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
@@ -218,6 +218,7 @@ describe('CompanyTagsComponent', () => {
       ];
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
+
       fixture.detectChanges();
 
       const result = (component.gridOptions.dataSource as CustomStore).load({});
@@ -242,17 +243,18 @@ describe('CompanyTagsComponent', () => {
       });
 
       const wbsTagsService = TestBed.inject(WbsTagsService);
-      const spyOnSaveTag = spyOn(wbsTagsService, 'onSaveTag');
-      const spyOnConvertToPromise = spyOn(wbsTagsService, 'convertToPromise');
+      const spyOnSaveTag = jest.spyOn(wbsTagsService, 'onSaveTag');
+      const spyOnConvertToPromise = jest.spyOn(wbsTagsService, 'convertToPromise');
 
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       const newTag = { id: undefined, name: 't1' };
       (component.gridOptions.dataSource as CustomStore).insert(newTag);
 
-      expect(spyOnSaveTag).toHaveBeenCalledOnceWith(newTag);
+      expect(spyOnSaveTag).toHaveBeenCalledTimes(1);
+      expect(spyOnSaveTag).toHaveBeenCalledWith(newTag);
       expect(spyOnConvertToPromise).toHaveBeenCalled();
     });
 
@@ -278,10 +280,10 @@ describe('CompanyTagsComponent', () => {
       });
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'success');
 
       const wbsTagsService = TestBed.inject(WbsTagsService);
-      spyOn(wbsTagsService, 'convertToPromise').and.callThrough();
+      jest.spyOn(wbsTagsService, 'convertToPromise');
 
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
@@ -326,14 +328,14 @@ describe('CompanyTagsComponent', () => {
       fixture.detectChanges();
 
       const wbsTagsService = TestBed.inject(WbsTagsService);
-      spyOn(wbsTagsService, 'convertToPromise').and.returnValue(Promise.reject(new Error('Failure')));
+      jest.spyOn(wbsTagsService, 'convertToPromise').mockReturnValue(Promise.reject(new Error('Failure')));
 
       const result = (component.gridOptions.dataSource as CustomStore).insert({
         id: undefined,
         name: expectedNewTag.nodeName,
       });
       tick(100);
-    
+
       tagCreatedFailureSubject.next(expectedNewTag);
       tick();
 
@@ -362,13 +364,14 @@ describe('CompanyTagsComponent', () => {
 
       fixture.detectChanges();
 
-      const spyOnDeleteTag = spyOn(wbsTagsService, 'onDeleteTag');
-      const spyOnConvertToPromiseForRemove = spyOn(wbsTagsService, 'convertToPromiseForRemove');
+      const spyOnDeleteTag = jest.spyOn(wbsTagsService, 'onDeleteTag');
+      const spyOnConvertToPromiseForRemove = jest.spyOn(wbsTagsService, 'convertToPromiseForRemove');
 
       const tagId = 'id';
       (component.gridOptions.dataSource as CustomStore).remove(tagId);
 
-      expect(spyOnDeleteTag).toHaveBeenCalledOnceWith(tagId);
+      expect(spyOnDeleteTag).toHaveBeenCalledTimes(1);
+      expect(spyOnDeleteTag).toHaveBeenCalledWith(tagId);
       expect(spyOnConvertToPromiseForRemove).toHaveBeenCalled();
     });
 
@@ -397,7 +400,8 @@ describe('CompanyTagsComponent', () => {
           treeId: 'tr2',
           forestId: 'fr1',
           deleted: false,
-        }]);
+        },
+      ]);
 
       const tagDeletedSuccessSubject = new BehaviorSubject(null);
       wbsFacade.tagDeletedSuccess$ = tagDeletedSuccessSubject.asObservable();
@@ -412,7 +416,7 @@ describe('CompanyTagsComponent', () => {
       });
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'success');
 
       const fixture = TestBed.createComponent(CompanyTagsComponent);
       const component = fixture.componentInstance;
@@ -453,7 +457,8 @@ describe('CompanyTagsComponent', () => {
           treeId: 'tr2',
           forestId: 'fr2',
           deleted: false,
-        }]);
+        },
+      ]);
 
       const tagDeletedSuccessSubject = new BehaviorSubject(null);
       wbsFacade.tagDeletedSuccess$ = tagDeletedSuccessSubject.asObservable();
@@ -474,7 +479,7 @@ describe('CompanyTagsComponent', () => {
 
       fixture.detectChanges();
 
-      spyOn(wbsTagsService, 'convertToPromiseForRemove').and.returnValue(Promise.reject(new Error('Failure')));
+      jest.spyOn(wbsTagsService, 'convertToPromiseForRemove').mockReturnValue(Promise.reject(new Error('Failure')));
 
       const result = (component.gridOptions.dataSource as CustomStore).remove(deletedTag.id);
 

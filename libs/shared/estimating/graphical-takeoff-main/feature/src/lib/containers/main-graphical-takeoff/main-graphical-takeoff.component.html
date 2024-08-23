@@ -147,6 +147,17 @@
     </mep-hover-panel>
 
     <mep-autocount-container></mep-autocount-container>
+    <ng-container *ngIf="newVersionToast">
+      <mep-feature-snackbar
+        id="newVersionSnackbar"
+        *transloco="let t; read: 'sharedGraphicalTakeoffFeature.drawingNewVersion'"
+        [config]="newVersionConfig"
+        (snackbarCancel)="closeContext()"
+        (snackbarOk)="onNewVersionOverlayCompare()"
+      >
+        {{ t('toastContent') }}
+      </mep-feature-snackbar>
+    </ng-container>
   </mep-canvas-layout>
 </div>
 

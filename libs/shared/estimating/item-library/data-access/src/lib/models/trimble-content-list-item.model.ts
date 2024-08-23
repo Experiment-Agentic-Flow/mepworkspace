@@ -19,4 +19,4 @@ export type TrimbleContentListItemCreation = Pick<
   'sourceIdentifier' | 'description' | 'itemProps'
 >;
 
-export type ExtendedDiscoveryItem = DiscoveryItem & TrimbleContentProps & { extendedDataId: string };
+export type ExtendedDiscoveryItem = DiscoveryItem & TrimbleContentProps & { extendedDataId: string, isCompanyDefined: boolean };
