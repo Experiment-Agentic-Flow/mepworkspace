@@ -1,6 +1,7 @@
-import { Component, effect, viewChild } from '@angular/core';
+import { Component, viewChild } from '@angular/core';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointLevel } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   MEPColumnOptions,
   MEPGridComponent,
@@ -11,7 +12,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, Observable, combineLatest, map } from 'rxjs';
+import { BehaviorSubject, Observable, combineLatest, map, take } from 'rxjs';
 import { StateService } from '../../application-services/state.services';
 import { featureScopeName } from '../../transloco.scope';
 import { SymbolCellTemplateComponent } from './templates/symbol-cell-template/symbol-cell-template.component';
@@ -86,18 +87,12 @@ export class SymbolPointsOverviewComponent {
     })
   );
 
-  //TODO: Try writing this column with "createColumnOptions" method inside gridColumns
-  get selection(): MEPColumnOptions {
-    return <Partial<MEPColumnOptions>>{
-      type: 'selection',
-      width: '7%',
-      headerCellTemplate: 'multiSelection',
-      cssClass: 'large-checkbox',
-    };
-  }
-
   private readonly gridColumns = [
-    this.selection,
+    {
+      type: 'selection',
+      width: 60,
+      cssClass: 'large-checkbox',
+    } as Partial<MEPColumnOptions>,
     createColumnOptions({
       dataField: 'name',
       caption: this.translocoService.translate(`${featureScopeName}.symbolName`),
@@ -154,21 +149,51 @@ export class SymbolPointsOverviewComponent {
     })
   );
 
+  private onRowSelectionChanged({ selectedRowKeys }: any) {
+    this.disableDeleteButton$.next(selectedRowKeys.length === 0);
+  }
+
+  get SymbolPointLevel() {
+    return SymbolPointLevel;
+  }
+
   constructor(
+    private dialogService: MepDialogService,
     private readonly stateService: StateService,
     private readonly symbolPointsFacade: SymbolPointsFacade,
     private readonly translocoService: TranslocoService
   ) {}
 
-  private onRowSelectionChanged({ selectedRowKeys }: any) {
-    this.disableDeleteButton$.next(selectedRowKeys.length === 0);
-  }
-
   deleteSymbolPoints() {
-    console.warn('DELETE SYMBOL POINTS');
+    const selectedSymbolPointIds = this.mepGrid()
+      .dxGrid?.instance.getSelectedRowKeys()
+      .map((row) => row.id);
+
+    if (selectedSymbolPointIds.length) {
+      const dialogOptions = createDialogOptions({
+        title: this.translocoService.translate(`${featureScopeName}.deleteSymbols`),
+        message: this.translocoService.translate(`${featureScopeName}.deleteSymbolPointsConfirmationMessage`),
+        primaryButtonText: this.translocoService.translate(`${featureScopeName}.deleteSymbols`),
+        secondaryButtonText: this.translocoService.translate(`${featureScopeName}.cancelButton`),
+        dialogWidth: '480px',
+        useInnerHTML: true,
+        wrapperClass: 'delete-symbol-points-dialog',
+      });
+
+      const deleteDialog = this.dialogService.customDialog(dialogOptions);
+
+      deleteDialog.afterClosed$.pipe(take(1)).subscribe((deleteConfirmed) => {
+        if (deleteConfirmed) {
+          //TODO: Implement delete logic
+          this.mepGrid().dxGrid?.instance?.deselectAll();
+        }
+      });
+    }
   }
 
-  // Emits when the header checkbox's value is changed.
+  /**
+   * Emits when the header checkbox's value is changed.
+   */
   onHeaderCheckboxSelectionValueChanged({ value: selectAllChecked }: any) {
     const grid = this.mepGrid().dxGrid?.instance;
 
