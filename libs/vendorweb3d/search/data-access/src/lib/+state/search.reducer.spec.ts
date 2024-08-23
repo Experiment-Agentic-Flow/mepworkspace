@@ -1,4 +1,4 @@
-import { initialState, reducer } from "@hcworkspace/vendorweb3d/homepage/data-access";
+import { initialState, reducer } from "@hcworkspace/vendorweb3d/search/data-access";
 import { Action } from "@ngrx/store";
 
 describe('Search Reducer', () => {
