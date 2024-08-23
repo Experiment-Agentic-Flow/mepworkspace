@@ -12,7 +12,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { HomePageComponent } from './containers/homepage/homepage.component';
+import { HomePageComponent } from './containers/homepage/home-page.component';
 
 export const homePageRoutes: Route[] = [
   {
