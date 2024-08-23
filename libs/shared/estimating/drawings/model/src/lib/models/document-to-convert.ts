@@ -3,4 +3,5 @@ export interface DocumentToConvert {
   estimateId: string;
   scaleId: string;
   connectFileId: string;
+  runScaleDetection: boolean;
 }
