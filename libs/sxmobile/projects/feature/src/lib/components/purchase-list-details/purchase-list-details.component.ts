@@ -140,7 +140,6 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       active: false
     },
   ];
-
   dropdownButtons = [
     {
       text: 'Material',
@@ -162,7 +161,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     },
     {
       text: 'Size',
-      id: '0',
+      id: '1',
       items: [
         {
           text: 100,
@@ -285,5 +284,4 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
-
 }
