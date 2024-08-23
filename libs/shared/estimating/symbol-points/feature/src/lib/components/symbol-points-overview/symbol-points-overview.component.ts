@@ -99,6 +99,7 @@ export class SymbolPointsOverviewComponent {
       width: 300,
       allowSorting: true,
       sortOrder: 'asc',
+      sortIndex: 1,
     }),
     createColumnOptions({
       dataField: 'id',
@@ -115,6 +116,8 @@ export class SymbolPointsOverviewComponent {
       caption: this.translocoService.translate(`${featureScopeName}.enabled`),
       width: 128,
       allowSorting: true,
+      sortOrder: 'asc',
+      sortIndex: 0, // sort index lower than the "name" column so we can have default sort first by "enabled" and then by "name"
       sortingMethod: (a, b) => b - a, // inverse sorting so true is first when sort order is ascending
       customCellTemplate: {
         templateName: 'symbolPointToggleTemplate',

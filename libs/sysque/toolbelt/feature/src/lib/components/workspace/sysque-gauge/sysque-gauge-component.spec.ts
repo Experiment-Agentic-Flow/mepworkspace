@@ -95,11 +95,11 @@ describe('SysqueGaugeComponent', () => {
         MockModule(DxCircularGaugeModule),
         MockModule(DxNumberBoxModule),
       ],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
-        providers: [
-            { provide: SYSQUE_GAUGE_FACADE_TOKEN, useValue: mockFacade },
-            { provide: ActivatedRoute, useValue: mockActivatedRoute },
-        ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
+      providers: [
+        { provide: SYSQUE_GAUGE_FACADE_TOKEN, useValue: mockFacade },
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
+      ],
     }).compileComponents();
   });
 

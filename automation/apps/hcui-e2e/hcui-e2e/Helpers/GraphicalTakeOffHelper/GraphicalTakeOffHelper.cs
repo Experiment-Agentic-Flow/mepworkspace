@@ -62,6 +62,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(pointCoords);
       _graphicalTakeOffPage.WaitForDeleteAnnotationDialogToBeVisible();
       _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
+      _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
       _graphicalTakeOffPage.ClickDeleteAnnotation();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
