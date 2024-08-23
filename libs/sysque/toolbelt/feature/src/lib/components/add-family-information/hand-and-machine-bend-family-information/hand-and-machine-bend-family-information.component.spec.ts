@@ -5,11 +5,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
+import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { HandAndMachineBendFamilyInformation } from './hand-and-machine-bend-family-information.component';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { of } from 'rxjs';
+import { CommonModule } from '@angular/common';
+import { DxButtonModule, DxTabPanelModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
+import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
+import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
+import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
+import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { Parameters } from '../add-family-information-types';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
@@ -78,7 +88,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     linePattern: '',
     length: '',
     serviceTypes: [],
-    supportDiscipline: ''
+    supportDiscipline: '',
   };
 
   const response = {
@@ -95,10 +105,10 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
       ServiceTypeColor: '',
       LineWeight: '',
       LinePattern: '',
-      Length: ''
+      Length: '',
     },
     ReturnCode: 0,
-    DialogType: 4
+    DialogType: 4,
   };
 
   beforeEach(() => {
@@ -127,10 +137,22 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [HandAndMachineBendFamilyInformation],
-      providers: [
-        { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+      imports: [
+        CommonModule,
+        MockModule(SysquePropertiesListModule),
+        MockModule(SysqueDropdownConnectorsModule),
+        MockModule(SysqueToggleButtonModule),
+        MockModule(SysqueTextBoxDescriptionModule),
+        MockModule(SysqueDatagridSizeRangeModule),
+        MockModule(DxButtonModule),
+        MockModule(DxTabPanelModule),
+        MockModule(SysqueAlertModule),
       ],
+      providers: [
+          { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+          { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
 
     addFamilyInformationFacade = TestBed.inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN);
@@ -142,6 +164,10 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    fixture.destroy();
+  });
+  
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -167,10 +193,10 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
         ServiceTypeColor: '',
         LineWeight: '',
         LinePattern: '',
-        Length: ''
+        Length: '',
       },
       ReturnCode: 1,
-      DialogType: 0
+      DialogType: 0,
     });
 
     // Act
@@ -204,7 +230,6 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     expect(component.item.manufacturer).toEqual('value3');
   });
 
-
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
     // Act
     component.onPropertiesValueChanged({ value: 'value4', label: GlobalConstants.ID_LABEL });
@@ -215,7 +240,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
 
   it('should call onConnectorValueChanged when onConnectorCountValueChanged is called', () => {
     // Act
-    component.item.connectors = 'test x test'
+    component.item.connectors = 'test x test';
     component.onConnectorValueChanged({ value: 'value', label: 'C2' });
 
     // Assert
@@ -248,16 +273,24 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
 
   it('should update sizeRange on onSizeRangeSelectedItems', () => {
     // Arrange
-    const sizeRangeItems = [{ id: 1, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 }, { id: 2, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 }];
+    const sizeRangeItems = [
+      { id: 1, isChecked: 0, Diameter: 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 },
+      { id: 2, isChecked: 0, Diameter: 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 },
+    ];
     component.dataGrid.sizeRangeItems = sizeRangeItems;
 
-    jest.spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeVMToHandAndMachineBendString').mockReturnValue({ sizeRange: '1,1', bendRadius: '2,2', leadLength: '3,3', leadOutLength: '4,4', takeUp: '4,4' });
-    
+    jest
+      .spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeVMToHandAndMachineBendString')
+      .mockReturnValue({ sizeRange: '1,1', bendRadius: '2,2', leadLength: '3,3', leadOutLength: '4,4', takeUp: '4,4' });
+
     // Act
     component.onSizeRangeSelectedItems([{ id: 1 }]);
 
     // Assert
-    expect(component.dataGrid.sizeRangeItems).toEqual([{ id: 1, isChecked: 1, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 }, { id: 2, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 }]);
+    expect(component.dataGrid.sizeRangeItems).toEqual([
+      { id: 1, isChecked: 1, Diameter: 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 },
+      { id: 2, isChecked: 0, Diameter: 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 },
+    ]);
   });
 
   it('should call handleDataGridCellChanges when onCellValueChanged is called', () => {

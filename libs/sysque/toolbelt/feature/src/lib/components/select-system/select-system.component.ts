@@ -13,7 +13,7 @@ import {
   OnInit,
   Output,
 } from '@angular/core';
-import { Observable, Subject, Subscription, of, takeUntil } from 'rxjs';
+import { Observable, Subject, Subscription, of } from 'rxjs';
 import { SystemState } from '../../models/system-state';
 import { GlobalConstants } from '../../constants/global-constants';
 import {
@@ -21,7 +21,6 @@ import {
   SELECT_SYSTEM_FACADE_TOKEN,
 } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
-import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 
 @Component({
   selector: 'sysque-select-system',
@@ -46,11 +45,10 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
   className = 'select-system-box';
   isManageModeSubscription: Subscription;
   systemState: SystemState;
-  private readonly closed$ = new Subject<void>();
 
   constructor(
     @Inject(SELECT_SYSTEM_FACADE_TOKEN) private selectSystemFacade: ISelectSystemFacade,
-    private cd: ChangeDetectorRef, private proccessingService: ProcessingService,
+    private cd: ChangeDetectorRef
   ) {}
 
   public ngOnInit(): void {
@@ -62,11 +60,8 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
     this.systemState = this.selectSystemFacade.getSystemState();
     this.selectedSystem = this.systemState?.selectedSystem ?? '';
+    this.systemList = this.systemState.systemList;
     this.setWidth();
-    this.proccessingService.systemsInfo$.pipe(takeUntil(this.closed$)).subscribe((value) => {
-      this.systemList = value;
-      this.cd.detectChanges();
-    });
   }
 
   public ngOnDestroy(): void {
@@ -100,7 +95,6 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
   public handleStorageEvent(event: StorageEvent): void {
     if (event.key === GlobalConstants.SYSTEM_STATE) {
       const data = JSON.parse(event.newValue);
-      console.log(`new system was selected: ${data.selectedSystem}`);
       if (this.selectedSystem !== data.selectedSystem) {
         this.selectedSystem = data.selectedSystem;
       }

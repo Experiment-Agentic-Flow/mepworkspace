@@ -104,6 +104,9 @@ describe('AddFittingPanelFrameFacade', () => {
             getReplaceItemsUpdate: jest.fn(),
             getLocalStorageUpdateForCopiedItems: jest.fn(),
             checkForDuplicateItems: jest.fn(),
+            resetFittingMode: jest.fn(),
+            resetManageMode: jest.fn(),
+            getDockedModeState: jest.fn()
           },
         },
         { provide: BackendService, useValue: { messageHandler: { sendRequestAsync: jest.fn() } } },
@@ -128,6 +131,13 @@ describe('AddFittingPanelFrameFacade', () => {
     });
   });
 
+  it('should not send request to get category list when system name is empty', () => {
+    const systemName = '';
+    backendService.messageHandler.sendRequestAsync = jest.fn();
+    facade.notifyGetCategoryListAction(systemName);
+    expect(backendService.messageHandler.sendRequestAsync).not.toHaveBeenCalled();
+  });
+
   it('should select categories when selectCategories is called', (done) => {
     const categories = [
       {
@@ -150,6 +160,21 @@ describe('AddFittingPanelFrameFacade', () => {
     facade.updateLocalStorage(key, value);
 
     expect(localStorageService.updateStorage).toHaveBeenCalledWith(key, value);
+  });
+
+  it('should call resetFittingMode on stateManager when resetFittingModeState is called', () => {
+    facade.resetFittingModeState();
+    expect(stateManager.resetFittingMode).toHaveBeenCalled();
+  });
+
+  it('should call resetManageMode on stateManager when resetManageState is called', () => {
+    facade.resetManageState();
+    expect(stateManager.resetManageMode).toHaveBeenCalled();
+  });
+
+  it('should call getDockedModeState on stateManager when resetDockedState is called', () => {
+    facade.resetDockedState();
+    expect(stateManager.getDockedModeState).toHaveBeenCalled();
   });
 
   it('should dispatch sendPopupRoutingAction when sendPopupRoutingAction is called', () => {
@@ -325,7 +350,7 @@ describe('AddFittingPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -380,7 +405,7 @@ describe('AddFittingPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -389,7 +414,7 @@ describe('AddFittingPanelFrameFacade', () => {
     const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockResolvedValue(mockResult);
     const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName);
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
-    expectedResult.subscribe(result => {
+    expectedResult.subscribe((result) => {
       expect(result).toEqual(mockResult);
     });
   });
@@ -422,8 +447,8 @@ describe('AddFittingPanelFrameFacade', () => {
       },
     ];
     const fittingStatus: PastedItemsInfo[] = [];
-    backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(fittingStatus);  
-    facade.checkForDuplicateItems(pastedItemInfo).subscribe(result => {
+    backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(fittingStatus);
+    facade.checkForDuplicateItems(pastedItemInfo).subscribe((result) => {
       expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
         GlobalConstants.CheckForDuplicateItems,
         [pastedItemInfo]

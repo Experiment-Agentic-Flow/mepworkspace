@@ -279,7 +279,6 @@ describe('ToolbeltEffects', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-
       providers: [
         ToolbeltEffects,
         provideMockActions(() => actions$),

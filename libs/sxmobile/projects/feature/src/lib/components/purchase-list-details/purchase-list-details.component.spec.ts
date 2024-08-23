@@ -3,9 +3,8 @@ import { PurchaseListDetailsComponent } from './purchase-list-details.component'
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { MockService } from "ng-mocks";
-import { EMPTY } from "rxjs";
-import { Urls } from "@hcworkspace/sxmobile/projects/feature";
-import { PurchaseList } from "@hcworkspace/sxmobile/projects/model";
+import { EMPTY, Subject } from "rxjs";
+import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
 
 describe('PurchaseListDetailsComponent', () => {
   let component: PurchaseListDetailsComponent;
@@ -14,27 +13,11 @@ describe('PurchaseListDetailsComponent', () => {
     selectedPurchaseList$: EMPTY,
     selectedProject$: EMPTY,
     projectBreadcrumbs$: EMPTY,
+    selectedPresetListsIndustry$: EMPTY,
+    presetListsIndustries$: EMPTY,
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
   });
-
-  const mockPurchaseList: PurchaseList = {
-    id: '1',
-    name: 'Office Supplies',
-    updatedAt: '2024-07-25T10:00:00Z',
-    ownerName: 'Alice Johnson',
-    itemCount: 15,
-    description: 'A collection of office supplies including pens, notepads, and staplers.',
-  };
-
-  const mockProject = {
-    id: '1',
-    projectName: 'Westminster Building',
-    managerName: 'Tom Green',
-    formattedAddress: '123 A St. Beverly Hills, CA 90210',
-    createdAt: new Date('01 July 2001').toDateString(),
-    startDate: new Date('17 July 2001').toDateString(),
-  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -110,4 +93,67 @@ describe('PurchaseListDetailsComponent', () => {
       expect(projectsFacade.projectBreadcrumbsChanged).toHaveBeenCalled();
     });
   });
+
+  it('should handleIndustryChange', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const changeSelectedIndustrySpy = jest.spyOn(projectsFacade, 'changeSelectedIndustry')
+    component.handleIndustryChange(DistributorIndustry.E);
+    expect(changeSelectedIndustrySpy).toHaveBeenCalledWith(DistributorIndustry.E);
+  });
+
+  it('should return industryFirstBtn', () => {
+    component.selectedIndustry = DistributorIndustry.E;
+    expect(component.industryFirstBtn()).toEqual(DistributorIndustry.E);
+  });
+
+  it('should return industryFirstBtn', () => {
+    component.selectedIndustry = DistributorIndustry.P;
+    expect(component.industryFirstBtn()).toEqual(DistributorIndustry.P);
+  });
+
+  it('should return industrySecondBtn', () => {
+    component.selectedIndustry = DistributorIndustry.P;
+    expect(component.industrySecondBtn()).toEqual(DistributorIndustry.E);
+  });
+
+  it('should return industrySecondBtn', () => {
+    component.selectedIndustry = DistributorIndustry.E;
+    expect(component.industrySecondBtn()).toEqual(DistributorIndustry.P);
+  });
+
+  describe('setIndustry', () => {
+    it('should update selectedIndustry from selectedPresetListsIndustry$', () => {
+      const industry = 'Electrical';
+      const selectedPresetListsIndustry$ = new Subject<string>();
+      projectsFacadeStub.selectedPresetListsIndustry$ = selectedPresetListsIndustry$.asObservable();
+
+      component.setIndustry();
+      selectedPresetListsIndustry$.next(industry);
+
+      expect(component.selectedIndustry).toBe(industry);
+    });
+
+    it('should set industrySwitcherVisible to true when more than one industry is available', () => {
+      const industries = ['Mechanical', 'Plumbing', 'Electrical'];
+      const presetListsIndustries$ = new Subject<string[]>();
+      projectsFacadeStub.presetListsIndustries$ = presetListsIndustries$.asObservable();
+
+      component.setIndustry();
+      presetListsIndustries$.next(industries);
+
+      expect(component.industrySwitcherVisible).toBe(true);
+    });
+
+    it('should not set industrySwitcherVisible to true when only one industry is available', () => {
+      const industries = ['Plumbing'];
+      const presetListsIndustries$ = new Subject<string[]>();
+      projectsFacadeStub.presetListsIndustries$ = presetListsIndustries$.asObservable();
+
+      component.setIndustry();
+      presetListsIndustries$.next(industries);
+
+      expect(component.industrySwitcherVisible).toBe(false);
+    });
+  });
+
 });

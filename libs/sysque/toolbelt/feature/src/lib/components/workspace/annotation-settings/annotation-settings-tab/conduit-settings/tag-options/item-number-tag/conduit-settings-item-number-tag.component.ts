@@ -49,7 +49,6 @@ export class ConduitSettingsItemNumberTagComponent implements OnInit, OnDestroy 
   public ngOnInit(): void {
     //retrieve data from xml file
     this.itemNumberDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME);
-    console.log('Item Number Tag Data', this.itemNumberDataFromXml);
 
     //retrieve selection data from local storage
     this.conduitSettingsItemNumberDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_ITEM_NUMBER_DATA_SELECTION_NAME);
