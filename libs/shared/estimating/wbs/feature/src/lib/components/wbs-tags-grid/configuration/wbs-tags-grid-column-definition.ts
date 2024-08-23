@@ -4,6 +4,7 @@ import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transl
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { featureScopeName } from '../../../transloco.scope';
+import { combineLatest } from 'rxjs';
 
 @Injectable()
 export class WbsTagsGridColumnDefinition {
@@ -16,9 +17,13 @@ export class WbsTagsGridColumnDefinition {
     private wbsFacade: WbsFacade,
     @Inject(TRANSLOCO_SCOPE) translationScopes: ProviderScope[]
   ) {
-    this.wbsFacade.wbsNodes$.pipe(takeUntilDestroyed()).subscribe((tags) => {
-      this.wbsTagsNames = tags.map((tag) => tag.nodeName);
-    });
+    combineLatest([this.wbsFacade.wbsNodes$, this.wbsFacade.selectedCategory$])
+      .pipe(takeUntilDestroyed())
+      .subscribe(([tags, category]) => {
+        this.wbsTagsNames = tags
+        .filter((tag) => tag.treeId === category.id)
+        .map((tag) => tag.nodeName);
+      });
 
     this.translationScopes = translationScopes;
     this.createColumns();

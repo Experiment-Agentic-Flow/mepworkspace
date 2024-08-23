@@ -236,6 +236,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       PointCoords[] selectDimensionCoords = { new(100, 85) };
 
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _dimensionHelper.DrawDimensionOnLayerStyle("custom");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionCoords);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
