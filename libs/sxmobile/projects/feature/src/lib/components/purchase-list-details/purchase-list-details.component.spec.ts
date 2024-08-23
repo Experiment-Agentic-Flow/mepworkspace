@@ -156,4 +156,39 @@ describe('PurchaseListDetailsComponent', () => {
     });
   });
 
+  describe('handleFilterButtonClick', () => {
+
+    it('should toggle button active state and update productsVisible to false when some buttons are active', () => {
+      const button = { text: 'Wire, Cord & Cable', id: '0', active: false };
+      component.filterButtons = [button];
+
+      component.handleFilterButtonClick(button);
+
+      expect(button.active).toBe(true);
+      expect(component.productsVisible).toBe(false);
+    });
+
+    it('should toggle button active state and update productsVisible to true when no buttons are active', () => {
+      const button = { text: 'Wire, Cord & Cable', id: '0', active: true };
+      component.filterButtons = [button];
+
+      component.handleFilterButtonClick(button);
+
+      expect(button.active).toBe(false);
+      expect(component.productsVisible).toBe(true);
+    });
+
+    it('should handle multiple active buttons correctly', () => {
+      const button1 = { text: 'Wire, Cord & Cable', id: '0', active: true };
+      const button2 = { text: 'Conduit & Raceways', id: '1', active: false };
+      component.filterButtons = [button1, button2];
+
+      component.handleFilterButtonClick(button2);
+
+      expect(button1.active).toBe(true);
+      expect(button2.active).toBe(true);
+      expect(component.productsVisible).toBe(false);
+    });
+  });
+
 });
