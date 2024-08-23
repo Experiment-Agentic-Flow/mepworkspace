@@ -133,38 +133,38 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
 
   dropdownButtons = [
     {
-      text: 'Material:All',
+      text: 'Material',
       id: '0',
       items: [
         {
           text: 'Aluminium',
-          active: false
+          active: true
         },
         {
           text: 'Copper',
-          active: false
+          active: true
         },
         {
           text: 'Steel',
-          active: false
+          active: true
         }
       ]
     },
     {
-      text: 'Size:All',
+      text: 'Size',
       id: '0',
       items: [
         {
           text: 100,
-          active: false
+          active: true
         },
         {
           text: 500,
-          active: false
+          active: true
         },
         {
           text: 1000,
-          active: false
+          active: true
         }
       ]
     },
