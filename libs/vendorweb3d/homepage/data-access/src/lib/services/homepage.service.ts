@@ -2,11 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 
 @Injectable({
-    providedIn: 'root',
+  providedIn: 'root',
 })
 export class HomePageService {
-    constructor(
-        private httpClient: HttpClient
-    ) {
-    }
+  constructor(private httpClient: HttpClient) {}
 }

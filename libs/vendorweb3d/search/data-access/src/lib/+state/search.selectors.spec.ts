@@ -6,7 +6,7 @@ describe('Search Selectors', () => {
     it('should select the feature state', () => {
       const mockSearchState: SearchState = {};
       const state = {
-        [SEARCH_FEATURE_KEY]: mockSearchState
+        [SEARCH_FEATURE_KEY]: mockSearchState,
       };
 
       const result = getSearchState(state);

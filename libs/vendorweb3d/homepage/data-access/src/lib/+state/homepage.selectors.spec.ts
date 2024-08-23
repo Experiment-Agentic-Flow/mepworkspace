@@ -6,7 +6,7 @@ describe('HomePage Selectors', () => {
     it('should select the feature state', () => {
       const mockHomePageState: HomePageState = {};
       const state = {
-        [HOMEPAGE_FEATURE_KEY]: mockHomePageState
+        [HOMEPAGE_FEATURE_KEY]: mockHomePageState,
       };
 
       const result = getHomePageState(state);

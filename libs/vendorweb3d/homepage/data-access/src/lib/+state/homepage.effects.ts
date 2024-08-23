@@ -4,10 +4,8 @@ import { Vendorweb3dHomePageFacade } from './homepage.facade';
 
 @Injectable()
 export class Vendorweb3dHomePageEffects {
-
-    constructor(
-        protected actions$: Actions,
-        protected homePageFacade: Vendorweb3dHomePageFacade,
-    ) {
-    }
+  constructor(
+    protected actions$: Actions,
+    protected homePageFacade: Vendorweb3dHomePageFacade
+  ) {}
 }

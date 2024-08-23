@@ -9,11 +9,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import {
-  DxTooltipModule,
-  DxSelectBoxModule,
-  DxScrollViewModule,
-} from 'devextreme-angular';
+import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SearchComponent } from './containers/search/search.component';
@@ -38,14 +34,10 @@ export const searchRoutes: Route[] = [
     ReactiveFormsModule,
     TranslocoModule,
     TranslocoLocaleModule,
-    TranslocoDirective
+    TranslocoDirective,
   ],
-  declarations: [
-   
-  ],
-  exports: [
-  
-  ],
+  declarations: [],
+  exports: [],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

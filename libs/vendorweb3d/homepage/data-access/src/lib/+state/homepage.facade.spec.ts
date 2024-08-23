@@ -11,15 +11,10 @@ describe('HomepageFacade', () => {
   let store: MockStore<HomePagePartialState>;
 
   beforeEach(() => {
-
     actions$ = new ReplaySubject(1);
 
     TestBed.configureTestingModule({
-      providers: [
-        Vendorweb3dHomePageFacade,
-        provideMockStore(),
-        provideMockActions(() => actions$)
-      ],
+      providers: [Vendorweb3dHomePageFacade, provideMockStore(), provideMockActions(() => actions$)],
     });
 
     store = TestBed.inject(Store) as MockStore<HomePagePartialState>;
