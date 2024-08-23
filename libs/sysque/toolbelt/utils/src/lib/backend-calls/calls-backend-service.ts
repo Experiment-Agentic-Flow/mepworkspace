@@ -10,7 +10,7 @@ import { Observable, from } from 'rxjs';
   providedIn: 'root',
 })
 export class CallsService {
-  constructor(private messageHandler: DotNetRequestMessageService) {}
+  constructor(public messageHandler: DotNetRequestMessageService) {}
 
   public onCloseWindow(nameOfWindowMethod: string): Observable<boolean> {
     const result = from<Promise<boolean>>(this.messageHandler.sendRequestAsync(nameOfWindowMethod));

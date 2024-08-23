@@ -6,10 +6,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableTrayItemNumberTagComponent } from './cable-tray-item-number-tag.component';
 import { Annotation } from '../../../../../../../models/annotation-settings';
 import { GlobalConstants } from "../../../../../../../constants/global-constants";
-import { FormsModule } from '@angular/forms';
-import { DxButtonModule } from 'devextreme-angular';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { of } from 'rxjs';
+import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SysqueDropdownOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-dropdown-options-line';
+import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-check-box-options-line';
+import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
+import { MockModule } from 'ng-mocks';
 
 describe('CableTrayItemNumberTagComponent', () => {
   let component: CableTrayItemNumberTagComponent;
@@ -37,10 +41,9 @@ describe('CableTrayItemNumberTagComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CableTrayItemNumberTagComponent],
-      imports: [FormsModule, DxButtonModule],
-      providers: [
-        { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }
-      ]
+      imports: [CommonModule, MockModule(SysqueDropdownOptionsLineModule), MockModule(SysqueCheckBoxOptionsLineModule), MockModule(SysqueLocationOptionsLineModule)],
+      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableTrayItemNumberTagComponent);

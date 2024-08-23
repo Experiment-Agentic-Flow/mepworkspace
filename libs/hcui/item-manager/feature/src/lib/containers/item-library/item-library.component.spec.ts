@@ -578,6 +578,9 @@ describe('ItemLibraryComponent', () => {
     const component = fixture.componentInstance;
     const translateService = TestBed.inject(TranslocoService);
     const translateSpy = spyOn(translateService, 'translate');
+    component.dialogFns = <any>{
+      custom() {},
+    }
 
     component.showDeleteConfirmationDialog('itemList', 'listName');
 

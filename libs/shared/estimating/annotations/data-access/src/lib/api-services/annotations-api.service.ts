@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
+import { Actions, ofType } from '@ngrx/effects';
+import { map } from 'rxjs';
+import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
-
 /**
  * `AnnotationsApiService`
  * Implements the AnnotationsApi interface that provides access to annotations related state and operations
@@ -16,12 +18,28 @@ import { AnnotationsFacade } from '../+state/annotations.facade';
 export class AnnotationsApiService implements AnnotationsApi {
   readonly annotationQtyOrLinkChanged$ = this.annotationsFacade.annotationQtyOrLinkChanged$;
   readonly annotationGroups$ = this.annotationsFacade.annotationGroups$;
+  readonly filteredAnnotationGroups$ = this.annotationsFacade.filteredAnnotationGroups$;
   readonly currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
+  readonly deleteLinkedGroupConfirmed$ = this.actions$.pipe(
+    ofType(AnnotationActions.deleteLinkedGroupConfirmed),
+    map((action) => action.annotationGroup)
+  );
 
-  constructor(private annotationsFacade: AnnotationsFacade) {}
+  constructor(
+    private annotationsFacade: AnnotationsFacade,
+    private actions$: Actions
+  ) {}
+
+  promptDeleteLinkedGroup(annotationGroupId: string): void {
+    this.annotationsFacade.promptDeleteLinkedGroup(annotationGroupId);
+  }
 
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
+  }
+
+  updateFilterTakeoffIds(takeoffIds: string[]) {
+    this.annotationsFacade.updateFilterTakeoffIds(takeoffIds);
   }
 
   setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void {

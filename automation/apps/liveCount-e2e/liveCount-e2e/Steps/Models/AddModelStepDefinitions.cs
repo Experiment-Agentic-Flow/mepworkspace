@@ -23,14 +23,14 @@ namespace liveCount_e2e.Steps.Models
   {
     private JobsPage _jobsPage;
     private ModelFiles _modelFiles = JsonConvert.DeserializeObject<ModelFiles>(File.ReadAllText(@"TestData/Models/ModelFiles.json"));
+    private ModelProperties _modelProperties = JsonConvert.DeserializeObject<ModelProperties>(File.ReadAllText(@"TestData/Models/ModelProperties.json"));
     private ModelsPage _modelsPage;
     private ModelsSetupHelper _modelsSetupHelper;
+    private TakeoffQuantities _takeoffQuantities = JsonConvert.DeserializeObject<TakeoffQuantities>(File.ReadAllText(@"TestData/Models/TakeoffQuantities.json"));
     private ToastMessage _toastMessages = JsonConvert.DeserializeObject<ToastMessage>(File.ReadAllText(@"TestData/Toast/ToastMessages.json"));
     private ToastsPage _toastsPage;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
-    private ModelProperties _modelProperties = JsonConvert.DeserializeObject<ModelProperties>(File.ReadAllText(@"TestData/Models/ModelProperties.json"));
-    private TakeoffQuantities _takeoffQuantities = JsonConvert.DeserializeObject<TakeoffQuantities>(File.ReadAllText(@"TestData\Models\TakeoffQuantities.json"));
 
     public AddModelFromDocumentManagerStepDefinitions(
       JobsPage jobsPage,
@@ -93,20 +93,28 @@ namespace liveCount_e2e.Steps.Models
       _modelsPage.ClickAddModelContinueButton();
       _waitHelper.PowerNap("xlarge");
 
+      //Map Quantities
       _modelsPage.SelectOrDeselectTakeoffQuantityByTheirValues(_takeoffQuantities.takeoffQuantities);
 
-      // Access the value from the JSON file
       string volume = _modelProperties.modelProperties[0]; // Assuming "Volume" is the first element in the JSON array
 
       _modelsPage.MapPropertiesToTakeoffQuantities(new string[] { volume });
 
       _modelsPage.ClickAddModelContinueButton();
 
+      //Select the TOI Builder
+
+      string material = _modelProperties.modelProperties[1];
+      _modelsPage.SelectOrDeselectAPropertyStructureDropdownItemsByValue(new string[] { material });
+
+      _modelsPage.ClickAddModelContinueButton();
+
       //  _modelsPage.ClickApplyFieldsButton();
-      //_toastsPage.WaitForVisibilityOfToastMessage();
+      _toastsPage.WaitForVisibilityOfToastMessage();
     }
 
     [When(@"the estimator opens the recently created Job, and clicks the Add Model button in the Models page")]
+    [Given(@"the estimator opens the recently created Job, and clicks the Add Model button in the Models page")]
     public void WhenTheEstimatorOpensTheRecentlyCreatedJobAndClicksTheAddModelButtonInTheModelsPage()
     {
       // Open the first job

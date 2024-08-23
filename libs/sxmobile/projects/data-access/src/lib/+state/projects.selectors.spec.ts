@@ -1,6 +1,7 @@
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
 import { getProjectsState, projectsQuery } from './projects.selectors';
 import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
 
 describe('Projects Selectors', () => {
   let storeState: {
@@ -60,7 +61,11 @@ describe('Projects Selectors', () => {
         projectBreadcrumbs: [],
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
         purchaseLists: { items: mockPurchaseLists } as Paginated<PurchaseList>,
+        presetListsIndustries: [DistributorIndustry.E, DistributorIndustry.P],
+        selectedPresetListsIndustry: DistributorIndustry.E,
         presetLists: { items: mockPresetLists } as Paginated<PresetList>,
+        selectedProject: mockProjects[0],
+        selectedPurchaseList: mockPurchaseLists[0],
       },
     };
   });
@@ -71,7 +76,11 @@ describe('Projects Selectors', () => {
         projectBreadcrumbs: [],
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
         purchaseLists: { items: mockPurchaseLists } as Paginated<PurchaseList>,
+        presetListsIndustries: [DistributorIndustry.E, DistributorIndustry.P],
+        selectedPresetListsIndustry: DistributorIndustry.E,
         presetLists: { items: mockPresetLists } as Paginated<PresetList>,
+        selectedProject: undefined,
+        selectedPurchaseList: undefined,
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
@@ -124,5 +133,15 @@ describe('Projects Selectors', () => {
   it('getPurchaseListItems should return the current purchase list items', () => {
     const result = projectsQuery.getPurchaseListItems(storeState);
     expect(result).toEqual(mockPurchaseLists);
+  });
+
+  it('getSelectedProject should return the selected project', () => {
+    const result = projectsQuery.getSelectedProject(storeState);
+    expect(result).toEqual(mockProjects[0]);
+  });
+
+  it('getSelectedPurchaseList should return the selected Purchase List', () => {
+    const result = projectsQuery.getSelectedPurchaseList(storeState);
+    expect(result).toEqual(mockPurchaseLists[0]);
   });
 });

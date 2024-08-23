@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 import { CircuitProtectionDeviceType, DefaultRegulation, DeviceUseCase, ProtectiveDevice, Regulation } from '../../../../../data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigationService';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { loader } from '../transloco.scope';
 
 @Component({
@@ -35,6 +35,7 @@ export class DeviceComponent implements OnInit {
   @Input({ required: false }) regulation: Regulation | undefined;
 
   @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
+  @Output() removeDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
 
   isDeviceAdded: boolean;
 
@@ -67,8 +68,11 @@ export class DeviceComponent implements OnInit {
   switchClickOnOff(onOff: boolean): void {
     this.isDeviceAdded = onOff;
 
-    if (this.device === null && onOff) {
+    if (onOff) {
       this.addDevice.emit(this.deviceType);
+    }
+    else {
+      this.removeDevice.emit(this.deviceType);
     }
   }
 

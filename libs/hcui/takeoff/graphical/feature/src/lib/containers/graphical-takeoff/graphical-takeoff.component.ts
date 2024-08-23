@@ -6,6 +6,7 @@ import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
@@ -90,6 +91,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
 
   constructor(
+    private annotationsApi: AnnotationsApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsFacade: AnnotationsFacade,
     private autocountFacade: AutocountFacade,
@@ -127,6 +129,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
           this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
         }
+      });
+
+    this.annotationsApi.deleteLinkedGroupConfirmed$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((annotationGroupToDelete) => annotationGroupToDelete != null)
+      )
+      .subscribe((annotationGroupToDelete) => {
+        this.deleteLinkedAnnotationGroup(annotationGroupToDelete);
       });
   }
 
@@ -382,7 +393,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.takeoffPanelFacade.takeoffPanelCancelled();
         }
 
-        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && linkingProgress === LinkedViewStep.notStarted) {
+        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && 
+        (linkingProgress === LinkedViewStep.notStarted || linkingProgress === LinkedViewStep.secondLinkAdded)) {
           this.openAndEnableBottomPanel();
         } else {
           this.closeAndDisableBottomPanel();
@@ -495,25 +507,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private deleteLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
-    this.onCanvasAnnotationsDeleted({
-      annotationGroupIdToDelete: annotationGroup.id,
-      itemDescription: annotationGroup.description,
-      itemId: annotationGroup.estimateLineItemId,
-      takeoffIdsToDelete: [],
+    this.stateService.startDeleteTakeoff({
+      estimateLineItemId: annotationGroup.estimateLineItemId,
+      annotationGroupId: annotationGroup.id,
+      estimateId: annotationGroup.estimateId,
     });
+    this.onToggleSpinner(true);
   }
 
   get isNoDrawing() {
     return !this.activeDrawing?.isDigitalDrawing;
-  }
-
-  onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete, annotationGroupIdToDelete }) {
-    this.stateService.startDeleteTakeoff({
-      estimateLineItemId: itemId,
-      annotationGroupId: annotationGroupIdToDelete,
-      estimateId: this.selectedEstimateId,
-    });
-    this.onToggleSpinner(true);
   }
 
   onScaleChanged = (scaleData) =>
@@ -680,10 +683,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private closeAndOpenBottomPanelDuringLinkedView() {
     this.linkedViewService.linkingProgress$?.pipe(takeUntil(this.unsubscribe$)).subscribe((linkingProgress) => {
-      if (linkingProgress !== LinkedViewStep.notStarted) {
-        this.closeAndDisableBottomPanel();
-      } else {
-        this.openAndEnableBottomPanel();
+      switch (linkingProgress) {
+        case LinkedViewStep.notStarted:
+        case LinkedViewStep.secondLinkAdded:    
+          this.openAndEnableBottomPanel();
+          break;
+        case LinkedViewStep.started:
+        case LinkedViewStep.firstLinkAdded:
+          this.closeAndDisableBottomPanel();
+          break;
       }
     });
   }

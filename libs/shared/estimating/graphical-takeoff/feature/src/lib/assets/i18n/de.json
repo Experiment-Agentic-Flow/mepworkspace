@@ -5,6 +5,10 @@
     "linkButton": "Verknüpfen",
     "cancelButton": "Abbrechen"
   },
+  "drawingNewVersion": {
+    "toastContent": "[This drawing was recently versioned. Would you like to compare it to the previous version and adjust your takeoff?]",
+    "compareButton": "[Compare]"
+  },
   "drawings": {
     "manualRenameDrawing": "Manuelles Umbenennen",
     "autoRenameDrawing": "Automatisches Umbenennen",
@@ -23,7 +27,7 @@
     "firstStepInstructions": {
       "content": "Platzieren Sie den ersten Knoten auf der Zeichnung.",
       "cancelButton": "Abbrechen"
-    }    
+    }
   },
   "projectsWithoutConnect": {
     "title": "[Add Image]",

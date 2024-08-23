@@ -67,7 +67,6 @@ export class CableTraySpoolTagComponent implements OnInit, OnDestroy {
   public ngOnInit(): void {
     //retrieve data from xml file
     this.spoolDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME);
-    console.log('Elevation Tag Data', this.spoolDataFromXml);
 
     //retrieve selection data from local storage
     this.cableTraySpoolDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME);

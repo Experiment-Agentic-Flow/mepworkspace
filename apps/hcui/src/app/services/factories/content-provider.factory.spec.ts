@@ -20,6 +20,7 @@ import {
   RecommendedItemsContentProvider,
   AssembliesContentProvider,
   WorkbenchAssembliesContentProvider,
+  TrimbleLibraryContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -32,14 +33,16 @@ import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MockService } from 'ng-mocks';
 
 describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;
   let discoveryAssembliesContentProvider;
+  let trimbleLibraryContentProvider: TrimbleLibraryContentProvider;
 
   beforeEach(() => {
     const licenseFacadeStub = {
-      license$: of({features: []} as TrimbleLicense),
+      license$: of({ features: [] } as TrimbleLicense),
     };
 
     const featureFlagsApiStub = {
@@ -68,6 +71,8 @@ describe('ContentProviderFactory ', () => {
     const assemblyFavoritesContentProvider = {};
     const recommendedItemsContentProvider = {};
 
+    trimbleLibraryContentProvider = MockService(TrimbleLibraryContentProvider);
+
     TestBed.configureTestingModule({
       providers: [
         ContentProviderFactory,
@@ -87,6 +92,7 @@ describe('ContentProviderFactory ', () => {
         { provide: AssembliesUKElectricalContentProvider, useFactory: () => assembliesUkElectricalContentProvider },
         { provide: AssembliesUKMechanicalContentProvider, useFactory: () => assembliesUkMechanicalContentProvider },
         { provide: WorkbenchAssembliesContentProvider, useFactory: () => workbenchAssembliesContentProvider },
+        { provide: TrimbleLibraryContentProvider, useValue: trimbleLibraryContentProvider },
         { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
         { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
@@ -223,6 +229,7 @@ describe('ContentProviderFactory ', () => {
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.isUkLicenseFlag$ = of(false);
+      featureFlagsApi.featureTopazUserPricing$ = of(false);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -239,6 +246,7 @@ describe('ContentProviderFactory ', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
       featureFlagsApi.isUkLicenseFlag$ = of(true);
+      featureFlagsApi.featureTopazUserPricing$ = of(false);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -246,6 +254,22 @@ describe('ContentProviderFactory ', () => {
       subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
 
       expect(providers).toEqual([discoveryProvider, itemLibraryContentProvider]);
+    });
+
+    it('should return TrimbleLibraryContentProvider and Item Library Provider when have FF featureTopazUserPricing', (done) => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
+      featureFlagsApi.featureTopazUserPricing$ = of(true);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+     
+      subject.libraryTakeoffProviders$.subscribe((configs) => {        
+        expect(configs).toEqual([trimbleLibraryContentProvider, mockItemLibraryContentProvider]);
+        done();
+      });
+
     });
   });
 

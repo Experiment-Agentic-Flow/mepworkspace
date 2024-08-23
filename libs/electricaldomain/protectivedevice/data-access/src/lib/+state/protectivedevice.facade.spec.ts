@@ -5,7 +5,8 @@ import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
 import { ProtectivedeviceDataAccessConfig } from '../config/protectivedevice.config';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { ProtectivedeviceEffects } from './protectivedevice.effects';
@@ -47,6 +48,7 @@ describe('ProtectivedeviceFacade', () => {
       store = TestBed.inject(Store);
       facade = TestBed.inject(ProtectivedeviceFacade);
       navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
+      TestBed.inject(WebViewService);
     });
 
     it('loaded == true when facade is initialized', async () => {
@@ -76,6 +78,19 @@ describe('ProtectivedeviceFacade', () => {
       facade.getCombinationOptions(projectId, ownerId, locationId);
 
       expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.getCombinationOptions(
+        { projectId, ownerId, locationId }));
+    });
+
+    it('should applyCombinationChanges', () => {
+      const projectId = 'projectId';
+      const ownerId = 'ownerId';
+      const locationId = 'locationId';
+
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.applyCombinationChanges(projectId, ownerId, locationId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.applyCombinationChanges(
         { projectId, ownerId, locationId }));
     });
 
@@ -111,6 +126,17 @@ describe('ProtectivedeviceFacade', () => {
       expect(navigationService.action).toBe(NavigationServiceAction.Add);
     });
 
+    it('should removeDevice', () => {
+      const deviceType = CircuitProtectionDeviceType.Ocpd;
+
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.removeDevice(deviceType);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.removeDevice({ deviceType }));
+      expect(navigationService.action).toBe(NavigationServiceAction.Remove);
+    });
+
     it('should handleNavigationAction: case NavigationServiceAction.Cancel', () => {
       navigationService.action = NavigationServiceAction.Cancel;
 
@@ -137,6 +163,20 @@ describe('ProtectivedeviceFacade', () => {
       expect(getCombinationOptionsSpy).not.toHaveBeenCalled();
 
       expect(navigationService.action).toBe(NavigationServiceAction.Add);
+    });
+
+    it('should handleNavigationAction: case NavigationServiceAction.Remove', () => {
+      navigationService.action = NavigationServiceAction.Remove;
+
+      const changeDeviceSpy = jest.spyOn(facade, 'changeDevice');
+      const getCombinationOptionsSpy = jest.spyOn(facade, 'getCombinationOptions');
+
+      facade.handleNavigationAction('projectId', 'ownerId', 'locationId');
+
+      expect(changeDeviceSpy).not.toHaveBeenCalled();
+      expect(getCombinationOptionsSpy).not.toHaveBeenCalled();
+
+      expect(navigationService.action).toBe(NavigationServiceAction.Remove);
     });
 
     it('should handleNavigationAction: case NavigationServiceAction.Select', () => {

@@ -416,7 +416,7 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
-    this.isProjectDataBtnDisabled = button.enabled;
+    this.isProjectDataBtnDisabled = !button.enabled;
   }
 
   /**

@@ -142,15 +142,15 @@ describe('EstimateTagsComponent', () => {
       ];
       const paging = {
         enabled: true,
-        pageSize: 100
+        pageSize: 100,
       };
       const scrolling = <any>{
         mode: 'virtual',
         showScrollbar: 'onHover',
-        rowRenderingMode: 'virtual'
+        rowRenderingMode: 'virtual',
       };
       const estimateTagsGridConfig: EstimateTagsGridConfig = TestBed.inject(EstimateTagsGridConfig);
-      estimateTagsGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
+      estimateTagsGridConfig.getGridOptions = jest.fn().mockReturnValue(<any>{
         columns: columns,
         editing: {
           mode: 'cell',
@@ -161,7 +161,7 @@ describe('EstimateTagsComponent', () => {
         },
         dataSource: <any>{},
         scrolling: scrolling,
-        paging: paging
+        paging: paging,
       });
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
@@ -215,7 +215,7 @@ describe('EstimateTagsComponent', () => {
         },
       ];
       const estimateTagsGridConfig: EstimateTagsGridConfig = TestBed.inject(EstimateTagsGridConfig);
-      estimateTagsGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
+      estimateTagsGridConfig.getGridOptions = jest.fn().mockReturnValue(<any>{
         columns: columns,
         editing: {
           mode: 'cell',
@@ -274,8 +274,8 @@ describe('EstimateTagsComponent', () => {
       });
 
       const wbsTagsService = TestBed.inject(WbsTagsService);
-      const spyOnSaveTag = spyOn(wbsTagsService, 'onSaveTag');
-      const spyOnConvertToPromise = spyOn(wbsTagsService, 'convertToPromise');
+      const spyOnSaveTag = jest.spyOn(wbsTagsService, 'onSaveTag');
+      const spyOnConvertToPromise = jest.spyOn(wbsTagsService, 'convertToPromise');
 
       const fixture = TestBed.createComponent(EstimateTagsComponent);
       const component = fixture.componentInstance;
@@ -284,7 +284,8 @@ describe('EstimateTagsComponent', () => {
       const newTag = { id: undefined, name: 't1' };
       (component.gridOptions.dataSource as CustomStore).insert(newTag);
 
-      expect(spyOnSaveTag).toHaveBeenCalledOnceWith(newTag);
+      expect(spyOnSaveTag).toHaveBeenCalledTimes(1);
+      expect(spyOnSaveTag).toHaveBeenCalledWith(newTag);
       expect(spyOnConvertToPromise).toHaveBeenCalled();
     });
 
@@ -310,10 +311,10 @@ describe('EstimateTagsComponent', () => {
       });
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'success');
 
       const wbsTagsService = TestBed.inject(WbsTagsService);
-      spyOn(wbsTagsService, 'convertToPromise').and.callThrough();
+      jest.spyOn(wbsTagsService, 'convertToPromise');
 
       const fixture = TestBed.createComponent(EstimateTagsComponent);
       const component = fixture.componentInstance;
@@ -358,7 +359,7 @@ describe('EstimateTagsComponent', () => {
       fixture.detectChanges();
 
       const wbsTagsService = TestBed.inject(WbsTagsService);
-      spyOn(wbsTagsService, 'convertToPromise').and.returnValue(Promise.reject(new Error('Failure')));
+      jest.spyOn(wbsTagsService, 'convertToPromise').mockReturnValue(Promise.reject(new Error('Failure')));
 
       const result = (component.gridOptions.dataSource as CustomStore).insert({
         id: undefined,
@@ -394,13 +395,14 @@ describe('EstimateTagsComponent', () => {
 
       fixture.detectChanges();
 
-      const spyOnDeleteTag = spyOn(wbsTagsService, 'onDeleteTag');
-      const spyOnConvertToPromiseForRemove = spyOn(wbsTagsService, 'convertToPromiseForRemove');
+      const spyOnDeleteTag = jest.spyOn(wbsTagsService, 'onDeleteTag');
+      const spyOnConvertToPromiseForRemove = jest.spyOn(wbsTagsService, 'convertToPromiseForRemove');
 
       const tagId = 'id';
       (component.gridOptions.dataSource as CustomStore).remove(tagId);
 
-      expect(spyOnDeleteTag).toHaveBeenCalledOnceWith(tagId);
+      expect(spyOnDeleteTag).toHaveBeenCalledTimes(1);
+      expect(spyOnDeleteTag).toHaveBeenCalledWith(tagId);
       expect(spyOnConvertToPromiseForRemove).toHaveBeenCalled();
     });
 
@@ -445,7 +447,7 @@ describe('EstimateTagsComponent', () => {
       });
 
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'success');
 
       const fixture = TestBed.createComponent(EstimateTagsComponent);
       const component = fixture.componentInstance;
@@ -508,7 +510,7 @@ describe('EstimateTagsComponent', () => {
 
       fixture.detectChanges();
 
-      spyOn(wbsTagsService, 'convertToPromiseForRemove').and.returnValue(Promise.reject(new Error('Failure')));
+      jest.spyOn(wbsTagsService, 'convertToPromiseForRemove').mockReturnValue(Promise.reject(new Error('Failure')));
 
       const result = (component.gridOptions.dataSource as CustomStore).remove(deletedTag.id);
 

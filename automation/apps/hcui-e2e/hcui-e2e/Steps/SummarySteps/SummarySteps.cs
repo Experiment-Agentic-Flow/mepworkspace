@@ -6,10 +6,8 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
-using liveCount_e2e.Helper;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -29,9 +27,7 @@ namespace hcui_e2e.Steps.SummarySteps
     private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
     private CommonHelper _commonHelper;
-    private CanvasSetupHelper _canvasSetupHelper;
     private WaitHelper _waitHelper;
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private Spinners _spinner;
 
     private List<EstimateLineItemData> summaryDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"));
@@ -39,7 +35,6 @@ namespace hcui_e2e.Steps.SummarySteps
     private EstimateLineItemData EditNetPrice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[21];
     private EstimateLineItemData EditDiscountMultiplier = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[22];
     private EstimateLineItemData EditLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[23];
-    private ToastMessage greenToastMessage_quoteRequestSent = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[2];
     private List<ToastMessage> toastMessages = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
     private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
     private List<EstimateLineItemData> tradeserviceItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
@@ -48,9 +43,9 @@ namespace hcui_e2e.Steps.SummarySteps
     private int index = 1;
     private TradeServiceHelper _tradeServiceHelper;
 
-    public SummarySteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, CanvasSetupHelper canvasSetupHelper, CommonHelper commonHelper,
+    public SummarySteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, CommonHelper commonHelper,
       NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryHelper summaryHelper,
-      SummaryPage summaryPage, WaitHelper waitHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      SummaryPage summaryPage, WaitHelper waitHelper,
       TradeServiceHelper tradeServiceHelper, Spinners spinner)
     {
       _navigationMenuPage = navigationMenuPage;
@@ -62,8 +57,6 @@ namespace hcui_e2e.Steps.SummarySteps
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
       _waitHelper = waitHelper;
-      _canvasSetupHelper = canvasSetupHelper;
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _spinner = spinner;
       _tradeServiceHelper = tradeServiceHelper;
     }
@@ -249,13 +242,13 @@ namespace hcui_e2e.Steps.SummarySteps
     [Then(@"the summary grid will be updated with the values provided by the supplier pricing")]
     public void ThenTheSummaryGridWillBeUpdatedWithTheValuesProvidedByTheSupplierPricing()
     {
-      _summaryHelper.VerifySummaryAfterSupplierPriced(summaryDataList[56], toastMessages[13], summaryDataList[56], false, true);
+      _summaryHelper.VerifySummaryAfterSupplierPriced(summaryDataList[56], summaryDataList[58], toastMessages[13], summaryDataList[56], false, true);
     }
 
     [Then(@"the summary grid will be updated with the alternate item and prices")]
     public void ThenTheSummaryGridWillBeUpdatedWithTheAlternateItemAndPrices()
     {
-      _summaryHelper.VerifySummaryAfterSupplierPriced(summaryDataList[57], toastMessages[13], summaryDataList[57], true, true);
+      _summaryHelper.VerifySummaryAfterSupplierPriced(summaryDataList[57], summaryDataList[59], toastMessages[13], summaryDataList[57], true, true);
     }
 
     [Given(@"the estimator apply the notification of empty price item")]

@@ -4,67 +4,48 @@
     "Logins": [
       {
         "RegionIndustryId": "CAElec",
-        "CompanyName": "CAElec",
         "UserName": "CAElectrical@trimbleautomation.com",
-        "Password": "oGG6DbLjVQXyAfSpwCvUDJfwEXWu3vjx",
-        "UserAccountType": "automation",
-        "IsDefault": false
+        "Password": "oGG6DbLjVQXyAfSpwCvUDJfwEXWu3vjx"
       },
       {
         "RegionIndustryId": "CAMech",
-        "CompanyName": "CAMech",
         "UserName": "CAMechanical@trimbleautomation.com",
-        "Password": "dnXK7IvoSZQc5CTveVihW01bFbkey31O",
-        "UserAccountType": "automation",
-        "IsDefault": false
+        "Password": "dnXK7IvoSZQc5CTveVihW01bFbkey31O"
       },
       {
         "RegionIndustryId": "CHElec",
-        "CompanyName": "CHElec",
         "UserName": "CHElectrical@trimbleautomation.com",
-        "Password": "3zSYhy8cMA6vg1BeHgga1MOxI3hvtO2T",
-        "UserAccountType": "automation",
-        "IsDefault": false
+        "Password": "3zSYhy8cMA6vg1BeHgga1MOxI3hvtO2T"
       },
       {
         "RegionIndustryId": "CHMech",
-        "CompanyName": "CHMech",
         "UserName": "CHMechanical@trimbleautomation.com",
-        "Password": "3UEocuGibF791VIDHwYtQMMBQsNnZk24",
-        "UserAccountType": "automation",
-        "IsDefault": false
+        "Password": "3UEocuGibF791VIDHwYtQMMBQsNnZk24"
       },
       {
         "RegionIndustryId": "UKElec",
-        "CompanyName": "UKElec",
-        "UserName": "UKElectrical@trimbleautomation.com",
-        "Password": "3yqN5QevLZdX5X3F26AmGple8m7WjcMo",
-        "UserAccountType": "automation",
-        "IsDefault": false
+        "UserName": "UKElect@trimbleautomation.com",
+        "Password": "XjmAb02ZeAOM6S2mTyEPWlKIihuX6pNu"
       },
       {
         "RegionIndustryId": "UKMech",
-        "CompanyName": "UKMech",
         "UserName": "UKMechanical@trimbleautomation.com",
-        "Password": "CGp4pmDGkykELlmuSSIyu8UvnrdYKrpT",
-        "UserAccountType": "automation",
-        "IsDefault": false
+        "Password": "CGp4pmDGkykELlmuSSIyu8UvnrdYKrpT"
       },
       {
         "RegionIndustryId": "USElec",
-        "CompanyName": "USElec",
         "UserName": "USElectrical@trimbleautomation.com",
-        "Password": "a9p35Wu8ybwZEVxgvTnQV8xfafZNRXPE",
-        "UserAccountType": "automation",
-        "IsDefault": false
+        "Password": "a9p35Wu8ybwZEVxgvTnQV8xfafZNRXPE"
       },
       {
         "RegionIndustryId": "USMech",
-        "CompanyName": "USMech",
         "UserName": "USMech@trimbleautomation.com",
-        "Password": "UX9vQJ3MhvfgVIlByU23FCgJpYLVT5aW",
-        "UserAccountType": "automation",
-        "IsDefault": true
+        "Password": "UX9vQJ3MhvfgVIlByU23FCgJpYLVT5aW"
+      },
+      {
+        "RegionIndustryId": "SXUSElec",
+        "UserName": "nasupplierpricing@trimbleautomation.com",
+        "Password": "SjWbPqBRHNX9z8JY4bwHswPW4JL0nrLN"
       }
     ]
   }

@@ -84,6 +84,13 @@ describe('ProcessingService', () => {
     expect(result).toEqual(3);
   });
 
+  it('should set and get ProcessingFabConduitsConnectivity', () => {
+    expect(service).toBeTruthy();
+    service.setProcessingFabConduitsConnectivity(3);
+    let result = service.getProcessingFabConduitsConnectivity();
+    expect(result).toEqual(3);
+  });
+
   it('should set and get ProcessingExtendTrimError', () => {
     expect(service).toBeTruthy();
     service.setProcessingExtendTrimError(true);

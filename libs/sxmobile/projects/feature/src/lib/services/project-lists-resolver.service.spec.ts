@@ -20,6 +20,9 @@ describe('ProjectListsResolverService', () => {
     loadAllPresetLists: (pageNumber = 1, pageSize = 100) => {
       return of(pageNumber, pageSize);
     },
+    loadAllPurchaseLists: (pageNumber = 1, pageSize = 100) => {
+      return of(pageNumber, pageSize);
+    },
   };
 
   beforeEach(() => {

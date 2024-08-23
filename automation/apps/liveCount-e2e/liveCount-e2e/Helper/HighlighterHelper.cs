@@ -98,6 +98,7 @@ namespace liveCount_e2e.Helper
     public void UpdateHighlighterStyleProperties()
     {
       _graphicalTakeoffAnnotationSidePanelHelper.SetHighlighterColorBlue();
+      _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelHelper.SetHighlighterWidth("30");
       _graphicalTakeoffAnnotationSidePanelPage.MoveHighlighterTransparencySlider(35);
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();

@@ -170,12 +170,12 @@ describe('FavoriteListsComponent', () => {
 
   describe('Constructor', () => {
     it('should set the companyIndustry', () => {
-      fixture.detectChanges();
+      component.ngOnInit();
       expect(component.companyIndustry).toBe('Electrical');
     });
 
     it('should set the companyRegion', () => {
-      fixture.detectChanges();
+      component.ngOnInit();
       expect(component.companyRegion).toBe('CA');
     });
 
@@ -490,7 +490,7 @@ describe('FavoriteListsComponent', () => {
       fixture = TestBed.createComponent(FavoriteListsComponent);
       component = fixture.componentInstance;
       window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('Mechanical');
-      fixture.detectChanges();
+      
       component.industryList = [
         { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'mepEstimates.industry.electrical' },
         { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'mepEstimates.industry.mechanical' },

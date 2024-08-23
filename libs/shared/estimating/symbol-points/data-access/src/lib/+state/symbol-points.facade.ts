@@ -6,7 +6,7 @@ import * as fromSymbolPoints from './symbol-points.reducer';
 import { symbolPointsQuery } from './symbol-points.selectors';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SymbolPointsFacade {
   allSymbolPoints$ = this.store.select(symbolPointsQuery.getAllSymbolPoints);
@@ -20,16 +20,11 @@ export class SymbolPointsFacade {
 
   constructor(private store: Store<fromSymbolPoints.SymbolPointsPartialState>) {}
 
-  public saveCompanySelectedSymbolPointIds(selectedSymbolPointIds: string[], areDefaultSymbolPointIds: boolean) {
-    this.store.dispatch(
-      symbolPointsActions.saveCompanySelectedSymbolPointIds({
-        chosenSymbolPointIds: selectedSymbolPointIds,
-        areDefaultSymbolPointIds: areDefaultSymbolPointIds,
-      })
-    );
+  toggleCompanySelectedSymbolPoint(symbolPointId: string, selected: boolean) {
+    this.store.dispatch(symbolPointsActions.toggleCompanySelectedSymbolPoint({ symbolPointId, selected }));
   }
 
-  public createCompanySymbolPoint(name: string, svgSymbolContent: string) {
+  createCompanySymbolPoint(name: string, svgSymbolContent: string) {
     this.store.dispatch(symbolPointsActions.createCustomCompanySymbolPoint({ name, svgSymbolContent }));
   }
 }

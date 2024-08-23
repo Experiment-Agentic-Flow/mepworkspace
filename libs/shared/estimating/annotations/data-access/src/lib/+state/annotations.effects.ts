@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import {
   ActionType,
@@ -6,8 +6,8 @@ import {
   AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
   CrudOperation,
-  TakeoffAnnotation,
   TakeOffIdsByDrawingIdAndMultiPageId,
+  TakeoffAnnotation,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
@@ -15,20 +15,24 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { format } from 'date-fns';
 import cloneDeep from 'lodash/cloneDeep';
-import { combineLatest, EMPTY, of } from 'rxjs';
-import { catchError, concatMap, filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { EMPTY, Subject, combineLatest, of } from 'rxjs';
+import { catchError, concatMap, filter, map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
+import { AnnotationsPartialState } from './annotations.reducer';
 
 @Injectable()
-export class AnnotationsEffects {
+export class AnnotationsEffects implements OnInitEffects, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
+
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private annotationsService: AnnotationsService,
@@ -39,6 +43,7 @@ export class AnnotationsEffects {
     private drawingCompareService: DrawingCompareService,
     private measurementReportService: MeasurementReportService,
     private drawingsFacade: DrawingsFacade,
+    private store: Store<AnnotationsPartialState>,
     private toastService: MepToastService
   ) {}
 
@@ -778,6 +783,20 @@ export class AnnotationsEffects {
     )
   );
 
+  ngrxOnInitEffects() {
+    this.updateAnnotationFilterCategories();
+
+    return AnnotationActions.initAnnotations();
+  }
+
+  private updateAnnotationFilterCategories() {
+    this.annotationsFacade.annotationGroupsBySubJob$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((annotationGroups) => {
+        this.store.dispatch(AnnotationActions.updateAnnotationFilterCategories(annotationGroups));
+      });
+  }
+
   private buildExcelFileName(estimateName: string) {
     var currentDate = format(new Date(), 'yyyyMMdd');
     var fileName = estimateName + '_' + currentDate + '.xlsx';
@@ -790,5 +809,9 @@ export class AnnotationsEffects {
     link.href = window.URL.createObjectURL(response);
     link.download = fileName;
     link.click();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

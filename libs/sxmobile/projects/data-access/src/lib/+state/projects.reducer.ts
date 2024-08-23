@@ -1,10 +1,9 @@
 import { createReducer, on } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
-import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
-import { PresetList } from '../../../../model/src/lib/models/preset-list';
-import { PurchaseList } from '../../../../model/src/lib/models/purchase-list';
+import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -13,6 +12,10 @@ export interface SxmobileProjectsState {
   projects: Paginated<ProcurementProject>;
   presetLists: Paginated<PresetList>;
   purchaseLists: Paginated<PurchaseList>;
+  presetListsIndustries: string[];
+  selectedPresetListsIndustry: string;
+  selectedProject: ProcurementProject;
+  selectedPurchaseList: PurchaseList;
 }
 
 export interface ProjectsPartialState {
@@ -45,6 +48,10 @@ export const initialState: SxmobileProjectsState = {
     pageNumber: null,
     pageSize: null,
   },
+  presetListsIndustries: [],
+  selectedPresetListsIndustry: null,
+  selectedProject: null,
+  selectedPurchaseList: null,
 };
 
 export const projectsReducer = createReducer(
@@ -84,12 +91,36 @@ export const projectsReducer = createReducer(
     purchaseLists: initialState.purchaseLists,
   })),
   on(projectsActions.loadPresetListsSuccess, (state, action) => {
+    const presetListsIndustries: string[] = [
+      ...new Set([
+        ...state?.presetLists?.items.map(item => item.industryType),
+        ...(action?.presetLists?.items?.map(item => item.industryType) ?? [])
+      ])
+    ];
+    // By default, when user first open the Purchase list switcher is set to "Electrical" (in case user has two industries available)
+    let selectedPresetListsIndustry = presetListsIndustries.length > 1 ? DistributorIndustry.E : presetListsIndustries[0];
+
+    // todo: temp solution, plumbing industry name should be corrected in DB or API
+    if (
+      selectedPresetListsIndustry === DistributorIndustry.P + DistributorIndustry.M ||
+      selectedPresetListsIndustry === DistributorIndustry.P
+    ) {
+      selectedPresetListsIndustry = DistributorIndustry.P;
+    }
+
+    // When user make selection inside Purchase list for industry Electrical/Plumbing, it should be saved across Purchase lists
+    // So we shouldn't replace selectedPresetListsIndustry when user navigates to project details page second time (the selectedPresetListsIndustry should remain the same)
+    if (JSON.stringify(presetListsIndustries) === JSON.stringify(state.presetListsIndustries)) {
+      selectedPresetListsIndustry = state.selectedPresetListsIndustry;
+    }
     return {
       ...state,
       presetLists: {
         ...action.presetLists,
         items: [...state?.presetLists?.items, ...(action?.presetLists?.items ?? [])],
       },
+      presetListsIndustries,
+      selectedPresetListsIndustry
     };
   }),
   on(projectsActions.loadPurchaseListsSuccess, (state, action) => {
@@ -100,5 +131,17 @@ export const projectsReducer = createReducer(
         items: [...state?.purchaseLists?.items, ...(action?.purchaseLists?.items ?? [])],
       },
     };
-  })
+  }),
+  on(projectsActions.setSelectedProject, (state, { project }) => ({
+    ...state,
+    selectedProject: project,
+  })),
+  on(projectsActions.setSelectedPurchaseList, (state, { purchaseList }) => ({
+    ...state,
+    selectedPurchaseList: purchaseList,
+  })),
+  on(projectsActions.changeSelectedIndustry, (state, { selectedPresetListsIndustry }) => ({
+    ...state,
+    selectedPresetListsIndustry,
+  })),
 );

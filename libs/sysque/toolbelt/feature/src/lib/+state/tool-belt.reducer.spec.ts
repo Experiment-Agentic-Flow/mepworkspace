@@ -15,11 +15,8 @@ import {
   UpdateRootPathSuccess,
   InitializeRootPathSuccess,
   initializeProjectListSuccess,
-  initializeWireFillListSuccess,
   getProcessFittingStatusSuccess,
-  checkPanelSystemSuccess,
   InitializePanelListSuccess,
-  getDockableCircuitListSuccess,
   updateIsHangerNeededSuccess,
   updateIsClearanceSuccess,
   CheckInvalidShortcutsSuccess,
@@ -256,25 +253,11 @@ describe('ToolBelt Reducer', () => {
     expect(result.projectList).toEqual(projectList);
   });
 
-  it('should handle initializeWireFillListSuccess', () => {
-    const wireFillList = [];
-    const action = initializeWireFillListSuccess({ wireFillList });
-    const result = toolbeltReducer(initialState, action);
-    expect(result.wireFillList).toEqual(wireFillList);
-  });
-
   it('should handle getProcessFittingStatusSuccess', () => {
     const status: BooleanObject = { value: false };
     const action = getProcessFittingStatusSuccess({ status });
     const result = toolbeltReducer(initialState, action);
     expect(result.processStatus).toEqual(status);
-  });
-
-  it('should handle checkPanelSystemSuccess', () => {
-    const isPanelType: BooleanObject = { value: false };
-    const action = checkPanelSystemSuccess({ isPanelType });
-    const result = toolbeltReducer(initialState, action);
-    expect(result.isCableTaryType).toEqual(isPanelType);
   });
 
   it('should handle InitializePanelListSuccess', () => {
@@ -283,14 +266,7 @@ describe('ToolBelt Reducer', () => {
     const result = toolbeltReducer(initialState, action);
     expect(result.dockablePanelList).toEqual(dockPanelList);
   });
-
-  it('should handle getDockableCircuitListSuccess', () => {
-    const circuitList = [];
-    const action = getDockableCircuitListSuccess({ circuitList });
-    const result = toolbeltReducer(initialState, action);
-    expect(result.circuitList).toEqual(circuitList);
-  });
-
+  
   it('should handle updateIsHangerNeededSuccess', () => {
     const isHangerUpdated: BooleanObject = { value: false };
     const action = updateIsHangerNeededSuccess({ isHangerUpdated });

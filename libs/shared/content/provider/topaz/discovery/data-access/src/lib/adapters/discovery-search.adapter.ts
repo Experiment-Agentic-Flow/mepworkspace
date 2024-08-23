@@ -32,7 +32,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     private toastService: MepToastService,
     private providerFilters: Array<DiscoveryPropertyFilter>,
     public resultFilters: Array<{ filterProperty: string; filterHeading: string }>,
-    private laborUnits: LaborUnits
+    public laborUnits: LaborUnits
   ) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
@@ -50,7 +50,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
       .search(pagedSearchParams.pageNumber, pagedSearchParams.pageSize, searchOptions)
       .pipe(
         /* While applying result filters sending No Content Status Code
-        instead of sending empty results for no results found from discovery API 
+        instead of sending empty results for no results found from discovery API
         Because of that grid showing previous results to avoid that added below map line*/
         map((response) => response ?? { totalItems: 0, items: [] }),
         map((response) => {

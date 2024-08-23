@@ -1,26 +1,36 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AnnotationBaseFilter, AnnotationFilterState } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { AnnotationFiltersService } from '../../services/annotation-filters.service';
+import { EMPTY, of } from 'rxjs';
 
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import {
+  AnnotationFilterState,
+  AnnotationGroup,
+  AnnotationGroupUser,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationFiltersPanelComponent } from './annotation-filters-panel.component';
 
 describe('AnnotationFiltersPanelComponent', () => {
   let component: AnnotationFiltersPanelComponent;
   let fixture: ComponentFixture<AnnotationFiltersPanelComponent>;
-  let annotationFiltersService: AnnotationFiltersService;
   let annotationsFacade: AnnotationsFacade;
+  let annotationLayersApi: AnnotationLayersApi;
 
   beforeEach(async () => {
-    annotationFiltersService = MockService(AnnotationFiltersService);
-    annotationFiltersService.baseFilters$ = of(new AnnotationFilterState());
+    annotationsFacade = MockService(AnnotationsFacade, {
+      anyFilterTakeoffIds$: EMPTY,
+      isEstimatingFilteringEnabled$: EMPTY,
+      baseFilters$: EMPTY,
+      annotationGroups$: EMPTY,
+    });
 
-    annotationsFacade = MockService(AnnotationsFacade);
-    annotationsFacade.isEstimatingFilteringEnabled$ = of(true);
+    annotationLayersApi = MockService(AnnotationLayersApi, {
+      layers$: EMPTY,
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -28,76 +38,214 @@ describe('AnnotationFiltersPanelComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [AnnotationFiltersPanelComponent],
       providers: [
-        { provide: AnnotationFiltersService, useFactory: () => annotationFiltersService },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AnnotationLayersApi, useValue: annotationLayersApi },
       ],
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  function createComponent() {
     fixture = TestBed.createComponent(AnnotationFiltersPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    return component;
+  }
+
+  beforeEach(() => {
+    fixture = undefined;
+    component = undefined;
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  describe('anyFilterTakeoffIds$', () => {
+    [true, false].forEach((value) => {
+      it('should have the value of anyFilterTakeoffIds$ from annotationsFacade', (done) => {
+        const userId = 'userId';
+        const layerId = 'layerId';
+        const baseFilters = {
+          usersChecked: { userId: true },
+          layersChecked: { layerId: true },
+          isNonTakeoffChecked: true,
+          isUnlinkedChecked: true,
+          isLinkedChecked: true,
+        } as AnnotationFilterState;
+        annotationsFacade.baseFilters$ = of(baseFilters);
+        annotationsFacade.annotationGroups$ = of([
+          {
+            user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
+          } as AnnotationGroup,
+        ] as AnnotationGroup[]);
+        const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+        annotationLayersApi.layers$ = of([layer]);
+        annotationsFacade.anyFilterTakeoffIds$ = of(value);
 
-  describe('onCheckboxChange', () => {
-    it('should call updateAnnotationBaseFilters', () => {
-      const user: AnnotationBaseFilter = { id: 'id01', name: 'user', isChecked: true };
-      const layer: AnnotationBaseFilter = { id: 'id02', name: 'layer', isChecked: false };
-      const annotationType: AnnotationBaseFilter = { id: 'showNonTakeoff', name: 'showNonTakeoff', isChecked: true };
+        createComponent();
 
-      component.filterState = { users: [user], layers: [layer], annotationTypes: [annotationType], isDisabled: true };
-      jest.spyOn(annotationFiltersService, "updateAnnotationBaseFilters");
-
-      component.onCheckboxChange();
-
-      expect(annotationFiltersService.updateAnnotationBaseFilters).toHaveBeenCalledWith({
-        users: [user],
-        layers: [layer],
-        annotationTypes: [annotationType],
-        isDisabled: true,
+        component.anyFilterTakeoffIds$.subscribe((anyFilterTakeoffIds) => {
+          expect(anyFilterTakeoffIds).toEqual(value);
+          done();
+        });
       });
     });
   });
 
-  describe('enableEstimatingFiltersToggled', () => {
+  describe('isEstimatingFilteringEnabled$', () => {
+    [true, false].forEach((value) => {
+      it('should have the value of isEstimatingFilteringEnabled$ from annotationsFacade', (done) => {
+        const userId = 'userId';
+        const layerId = 'layerId';
+        const baseFilters = {
+          usersChecked: { userId: true },
+          layersChecked: { layerId: true },
+          isNonTakeoffChecked: true,
+          isUnlinkedChecked: true,
+          isLinkedChecked: true,
+        } as AnnotationFilterState;
+        annotationsFacade.baseFilters$ = of(baseFilters);
+        annotationsFacade.annotationGroups$ = of([
+          {
+            user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
+          } as AnnotationGroup,
+        ] as AnnotationGroup[]);
+        const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+        annotationLayersApi.layers$ = of([layer]);
+        annotationsFacade.isEstimatingFilteringEnabled$ = of(value);
+
+        createComponent();
+
+        component.isEstimatingFilteringEnabled$.subscribe((isEstimatingFilteringEnabled) => {
+          expect(isEstimatingFilteringEnabled).toEqual(value);
+          done();
+        });
+      });
+    });
+  });
+
+  describe('areBaseFiltersDisabled$', () => {
+    [
+      { anyFilterTakeoffIds: true, isEstimatingFilteringEnabled: true, value: true },
+      { anyFilterTakeoffIds: false, isEstimatingFilteringEnabled: true, value: false },
+      { anyFilterTakeoffIds: true, isEstimatingFilteringEnabled: false, value: false },
+      { anyFilterTakeoffIds: false, isEstimatingFilteringEnabled: false, value: false },
+    ].forEach(({ anyFilterTakeoffIds, isEstimatingFilteringEnabled, value }) => {
+      it('should disable base filters when filters from desktop application are enabled', (done) => {
+        const userId = 'userId';
+        const layerId = 'layerId';
+        const baseFilters = {
+          usersChecked: { userId: true },
+          layersChecked: { layerId: true },
+          isNonTakeoffChecked: true,
+          isUnlinkedChecked: true,
+          isLinkedChecked: true,
+        } as AnnotationFilterState;
+        annotationsFacade.baseFilters$ = of(baseFilters);
+        annotationsFacade.annotationGroups$ = of([
+          {
+            user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
+          } as AnnotationGroup,
+        ] as AnnotationGroup[]);
+        const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+        annotationLayersApi.layers$ = of([layer]);
+        annotationsFacade.anyFilterTakeoffIds$ = of(anyFilterTakeoffIds);
+        annotationsFacade.isEstimatingFilteringEnabled$ = of(isEstimatingFilteringEnabled);
+
+        createComponent();
+
+        component.areBaseFiltersDisabled$.subscribe((areBaseFiltersDisabled) => {
+          expect(areBaseFiltersDisabled).toEqual(value);
+          done();
+        });
+      });
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should set baseFilters from component', () => {
+      const userId = 'userId';
+      const layerId = 'layerId';
+      const baseFilters = {
+        usersChecked: { userId: true },
+        layersChecked: { layerId: true },
+        isNonTakeoffChecked: true,
+        isUnlinkedChecked: true,
+        isLinkedChecked: true,
+      } as AnnotationFilterState;
+      annotationsFacade.baseFilters$ = of(baseFilters);
+      annotationsFacade.annotationGroups$ = of([
+        {
+          user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+      ] as AnnotationGroup[]);
+      const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+      annotationLayersApi.layers$ = of([layer]);
+
+      createComponent();
+
+      expect(component.baseFilters).toEqual(baseFilters);
+      expect(component.layerNames[layerId]).toEqual('layer-name');
+      expect(component.userNames[userId]).toEqual('user-name');
+    });
+  });
+
+  describe('onCheckboxChange', () => {
+    it('should call updateAnnotationBaseFilters', () => {
+      const userId = 'userId';
+      const layerId = 'layerId';
+      const baseFilters = {
+        usersChecked: { userId: true },
+        layersChecked: { layerId: true },
+        isNonTakeoffChecked: true,
+        isUnlinkedChecked: true,
+        isLinkedChecked: true,
+      } as AnnotationFilterState;
+      annotationsFacade.baseFilters$ = of(baseFilters);
+      annotationsFacade.annotationGroups$ = of([
+        {
+          user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+      ] as AnnotationGroup[]);
+      const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+      annotationLayersApi.layers$ = of([layer]);
+      jest.spyOn(annotationsFacade, 'updateAnnotationBaseFilters');
+
+      createComponent().onCheckboxChange();
+
+      expect(annotationsFacade.updateAnnotationBaseFilters).toHaveBeenCalledWith(baseFilters);
+    });
+  });
+
+  describe('toggleEstimationFilters', () => {
     [true, false].forEach((toggleValue) =>
-      it('should call updateAnnotationBaseFilters', () => {
-        const user: AnnotationBaseFilter = { id: 'id01', name: 'user', isChecked: true };
-        const layer: AnnotationBaseFilter = { id: 'id02', name: 'layer', isChecked: false };
-        const annotationType: AnnotationBaseFilter = { id: 'showNonTakeoff', name: 'showNonTakeoff', isChecked: true };
+      it('should call toggleEstimatingFilters', () => {
+        const userId = 'userId';
+        const layerId = 'layerId';
+        const baseFilters = {
+          usersChecked: { userId: true },
+          layersChecked: { layerId: true },
+          isNonTakeoffChecked: true,
+          isUnlinkedChecked: true,
+          isLinkedChecked: true,
+        } as AnnotationFilterState;
+        annotationsFacade.baseFilters$ = of(baseFilters);
+        annotationsFacade.annotationGroups$ = of([
+          {
+            user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
+          } as AnnotationGroup,
+        ] as AnnotationGroup[]);
+        const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+        annotationLayersApi.layers$ = of([layer]);
+        jest.spyOn(annotationsFacade, 'toggleEstimatingFilters');
 
-        component.filterState = {
-          users: [user],
-          layers: [layer],
-          annotationTypes: [annotationType],
-          isDisabled: true,
-        };
-
-        jest.spyOn(annotationsFacade, "toggleEstimatingFilters");
-        jest.spyOn(annotationFiltersService, "updateAnnotationBaseFilters");
-
-        component.toggleEstimationFilters({ value: toggleValue });
+        createComponent().toggleEstimationFilters({ value: toggleValue });
 
         expect(annotationsFacade.toggleEstimatingFilters).toHaveBeenCalledTimes(1);
         expect(annotationsFacade.toggleEstimatingFilters).toHaveBeenCalledWith(toggleValue);
-        expect(annotationFiltersService.updateAnnotationBaseFilters).toHaveBeenCalledWith({
-          users: [user],
-          layers: [layer],
-          annotationTypes: [annotationType],
-          isDisabled: true,
-        });
       })
     );
   });

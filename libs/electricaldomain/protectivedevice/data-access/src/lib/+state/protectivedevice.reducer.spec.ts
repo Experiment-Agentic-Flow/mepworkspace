@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
-import { CircuitProtectionDeviceType } from '../../../../../common/data-access/src/lib/common.models';
-import { getCombinationOptionsSuccess, getCurrentlySelectedDeviceSuccess, getFilteredSuccess, updateCombinationOptionsSuccess } from './protectivedevice.actions'; // Import the necessary module or file
+import { ApplyResponse, CircuitProtectionDeviceType } from '../../../../../common/data-access/src/lib/common.models';
+import { applyCombinationChangesSuccess, getCombinationOptionsSuccess, getCurrentlySelectedDeviceSuccess, getFilteredSuccess, removeDevice, updateCombinationOptionsSuccess } from './protectivedevice.actions'; // Import the necessary module or file
 import {
   initialProtectivedeviceState,
   protectivedeviceReducer
@@ -217,6 +217,262 @@ describe('Protectivedevice Reducer', () => {
       let expectedResult = {
         loaded: true,
         deviceCombinationEntity: deviceCombinationEntity
+      };
+
+      expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('applyCombinationChangesSuccess action', () => {
+    it('should applyCombinationChangesSuccess action', () => {
+      initialProtectivedeviceState.deviceCombinationEntity = undefined;
+      const applyResponse = {
+        success: true,
+        errors: ["Warning1", "Warning2"]
+      } as ApplyResponse;
+
+      const action = applyCombinationChangesSuccess({ applyResponse: applyResponse });
+      const result = protectivedeviceReducer(initialProtectivedeviceState, action);
+      let expectedResult = {
+        loaded: true,
+        applySuccess: applyResponse.success,
+        applyErrors: applyResponse.errors
+      };
+
+      expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('removeDevice action', () => {
+    it('should removeDevice action -> deviceType: OCPD ', () => {
+      initialProtectivedeviceState.deviceCombinationEntity = {
+        currentState: {
+          ocpd: {
+            id: "ocpd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m1",
+                family: "f1",
+                type: "t1",
+                protection: "p1"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m1_display",
+            family: "f1_display",
+            type: "t1_display",
+            protection: "p1_display",
+          },
+          rcd: {
+            id: "rcd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m11",
+                family: "f11",
+                type: "t11",
+                protection: "p11"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m11_display",
+            family: "f11_display",
+            type: "t11_display",
+            protection: "p11_display",
+          },
+          afdd: {
+            id: "afdd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m111",
+                family: "f111",
+                type: "t111",
+                protection: "p111"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m111_display",
+            family: "f111_display",
+            type: "t111_display",
+            protection: "p111_display",
+          }
+        }
+      };
+
+      const deviceType = CircuitProtectionDeviceType.Ocpd;
+      const action = removeDevice({ deviceType: deviceType });
+      const result = protectivedeviceReducer(initialProtectivedeviceState, action);
+      const expectedDeviceCombinationEntity = {
+        ...initialProtectivedeviceState.deviceCombinationEntity,
+        currentState: {
+          ...initialProtectivedeviceState.deviceCombinationEntity?.currentState,
+          ocpd: null
+        }
+      };
+      const expectedResult = {
+        loaded: true,
+        deviceCombinationEntity: expectedDeviceCombinationEntity
+      };
+
+      expect(result).toEqual(expectedResult);
+    });
+
+    it('should removeDevice action -> deviceType: RCD ', () => {
+      initialProtectivedeviceState.deviceCombinationEntity = {
+        currentState: {
+          ocpd: {
+            id: "ocpd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m1",
+                family: "f1",
+                type: "t1",
+                protection: "p1"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m1_display",
+            family: "f1_display",
+            type: "t1_display",
+            protection: "p1_display",
+          },
+          rcd: {
+            id: "rcd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m11",
+                family: "f11",
+                type: "t11",
+                protection: "p11"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m11_display",
+            family: "f11_display",
+            type: "t11_display",
+            protection: "p11_display",
+          },
+          afdd: {
+            id: "afdd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m111",
+                family: "f111",
+                type: "t111",
+                protection: "p111"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m111_display",
+            family: "f111_display",
+            type: "t111_display",
+            protection: "p111_display",
+          }
+        }
+      };
+
+      const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+      const action = removeDevice({ deviceType: deviceType });
+      const result = protectivedeviceReducer(initialProtectivedeviceState, action);
+      const expectedDeviceCombinationEntity = {
+        ...initialProtectivedeviceState.deviceCombinationEntity,
+        currentState: {
+          ...initialProtectivedeviceState.deviceCombinationEntity?.currentState,
+          rcd: null
+        }
+      };
+      const expectedResult = {
+        loaded: true,
+        deviceCombinationEntity: expectedDeviceCombinationEntity
+      };
+
+      expect(result).toEqual(expectedResult);
+    });
+
+    it('should removeDevice action -> deviceType: AFDD ', () => {
+      initialProtectivedeviceState.deviceCombinationEntity = {
+        currentState: {
+          ocpd: {
+            id: "ocpd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m1",
+                family: "f1",
+                type: "t1",
+                protection: "p1"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m1_display",
+            family: "f1_display",
+            type: "t1_display",
+            protection: "p1_display",
+          },
+          rcd: {
+            id: "rcd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m11",
+                family: "f11",
+                type: "t11",
+                protection: "p11"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m11_display",
+            family: "f11_display",
+            type: "t11_display",
+            protection: "p11_display",
+          },
+          afdd: {
+            id: "afdd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m111",
+                family: "f111",
+                type: "t111",
+                protection: "p111"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m111_display",
+            family: "f111_display",
+            type: "t111_display",
+            protection: "p111_display",
+          }
+        }
+      };
+
+      const deviceType = CircuitProtectionDeviceType.AddOnAfdd;
+      const action = removeDevice({ deviceType: deviceType });
+      const result = protectivedeviceReducer(initialProtectivedeviceState, action);
+      const expectedDeviceCombinationEntity = {
+        ...initialProtectivedeviceState.deviceCombinationEntity,
+        currentState: {
+          ...initialProtectivedeviceState.deviceCombinationEntity?.currentState,
+          afdd: null
+        }
+      };
+      const expectedResult = {
+        loaded: true,
+        deviceCombinationEntity: expectedDeviceCombinationEntity
       };
 
       expect(result).toEqual(expectedResult);
