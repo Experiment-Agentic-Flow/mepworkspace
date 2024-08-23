@@ -97,7 +97,6 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_SearchItemForBoms: boolean;
   SX_MyBomsGrid: boolean;
   SX_NewQuoteOrderUI: boolean;
-  LC_TrimbleConnectProjects_OptOut: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
   LC_3dQuantityTakeoff: boolean;
@@ -164,7 +163,6 @@ export const initialFeatureData: FeatureToggleData = {
   SX_SearchItemForBoms: false,
   SX_MyBomsGrid: false,
   SX_NewQuoteOrderUI: false,
-  LC_TrimbleConnectProjects_OptOut: false,
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_LC_OrganizeDrawings: false,
   LC_3dQuantityTakeoff: false,
