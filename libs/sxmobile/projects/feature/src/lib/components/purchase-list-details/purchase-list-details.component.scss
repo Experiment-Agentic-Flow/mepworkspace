@@ -55,11 +55,25 @@
 
     .filter-button {
       flex-shrink: 0;
+
       &:not(:last-child) {
         margin-right: 8px;
       }
+
+      &-active {
+        background-color: $col_trimble_blue;
+
+        &-text {
+          color: $col_neutral_white;
+        }
+      }
     }
   }
+}
+
+:host ::ng-deep .dx-state-active {
+  background-color: $col_trimble_blue !important;
+  color: $col_white !important;
 }
 
 .purchase-list-details-body-container {

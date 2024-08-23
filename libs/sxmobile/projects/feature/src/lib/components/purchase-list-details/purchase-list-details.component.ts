@@ -92,42 +92,52 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   selectedPurchaseList: PurchaseList;
   industrySwitcherVisible = false;
   selectedIndustry: string;
+  productsVisible = true;
   filterButtons = [
     {
       text: 'Wire, Cord & Cable',
       id: '0',
+      active: false
     },
     {
       text: 'Conduit & Raceways',
       id: '1',
+      active: false
     },
     {
       text: 'Conduit Accessories',
       id: '2',
+      active: false
     },
     {
       text: 'Distribution Equipment',
       id: '3',
+      active: false
     },
     {
       text: 'Plumbing',
       id: '4',
+      active: false
     },
     {
       text: 'HVACR',
       id: '5',
+      active: false
     },
     {
       text: 'Pipe, Tubing & Fittings',
       id: '6',
+      active: false
     },
     {
       text: 'Motors & Controls',
       id: '7',
+      active: false
     },
     {
       text: 'Pipe hangers & Strut/Channel',
       id: '8',
+      active: false
     },
   ];
 
@@ -262,6 +272,14 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
 
   industrySecondBtn() {
     return this.selectedIndustry === DistributorIndustry.P ? DistributorIndustry.E : DistributorIndustry.P;
+  }
+
+  handleFilterButtonClick(button) {
+    button.active = !button.active;
+    // todo: temp functionality, will be replaced once api ready for products filtering
+    // In case there are no matched products for users selected criteria, user should see empty screen
+    const someItemsActive = this.filterButtons?.some((item) => item.active);
+    this.productsVisible = !someItemsActive;
   }
 
   ngOnDestroy(): void {
