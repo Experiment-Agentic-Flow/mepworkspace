@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { MepAuthenticateFacade } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'mep-root',
@@ -9,10 +9,9 @@ import { MepAuthenticateFacade } from "@hcworkspace/shared-platform-mep-authenti
 export class AppComponent {
   title = 'vendorweb3d';
 
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {
-  }
+  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}
 
-  logout(){
+  logout() {
     this.mepAuthenticateFacade.logout();
   }
 }

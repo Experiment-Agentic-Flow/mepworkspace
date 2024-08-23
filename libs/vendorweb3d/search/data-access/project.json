@@ -1,0 +1,32 @@
+{
+  "name": "vendorweb3d-search-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/vendorweb3d/search/data-access/src",
+  "prefix": "mep",
+  "tags": ["scope:vendorweb3d", "type:data-access"],
+  "projectType": "library",
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/vendorweb3d/search/data-access/**/*.ts",
+          "libs/vendorweb3d/search/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/vendorweb3d/search/data-access/jest.config.ts",
+        "tsConfig": "libs/vendorweb3d/search/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/vendorweb3d-search-data-access"]
+    }
+  }
+}
