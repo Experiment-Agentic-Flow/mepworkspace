@@ -68,10 +68,10 @@
             displayExpr="name"
             valueExpr="id"
             [(value)]="selectedStatusId"
-            fieldTemplate="statusTemplate"
+            fieldTemplate="fieldTemplate"
             itemTemplate="itemTemplate"
           >
-            <div *dxTemplate="let data of 'statusTemplate'">
+            <div *dxTemplate="let data of 'fieldTemplate'">
               <div>
                 <dx-text-box class="status {{ data.id }}-status" [value]="data.name">
                 </dx-text-box>
