@@ -28,5 +28,6 @@
   },
   "noCompanySymbolsAddedMessage": "Er zijn geen bedrijfssymbolen toegevoegd",
   "createCustomSymbolsFromTakeoffPageMessage": "U kunt aangepaste symbolen aanmaken vanaf de Kwantificeren-pagina.",
-  "noDataFound": "Geen symbolen gevonden"
+  "deleteSymbolPointsConfirmationMessage": "Bedrijfssymbolen zijn globaal. Met deze actie worden de geselecteerde symbolen voor alle gebruikers verwijderd en vervangen door generieke cirkelpunten op de tekeningen waarop ze zijn gebruikt.<br/><br/>Weet u zeker dat u deze wilt verwijderen? Dit kan niet ongedaan gemaakt worden.",
+  "deleteSymbols": "Symbolen verwijderen"
 }

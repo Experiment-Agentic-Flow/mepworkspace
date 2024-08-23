@@ -28,5 +28,6 @@
   },
   "noCompanySymbolsAddedMessage": "Aucun symbole d'entreprise n'a été ajouté",
   "createCustomSymbolsFromTakeoffPageMessage": "Vous pouvez créer des symboles personnalisés à partir de la page Relevé.",
-  "noDataFound": "Aucun symbole trouvé"
+  "deleteSymbolPointsConfirmationMessage": "Les symboles de l’entreprise sont mondiaux. Cette action supprimera les points de symbole sélectionnés pour tous les utilisateurs et les remplacera par des points de cercle génériques sur les dessins sur lesquels ils sont utilisés.<br/><br/>Êtes-vous sûr de vouloir supprimer ? Ça ne peut pas être annulé.",
+  "deleteSymbols": "Supprimer les symboles"
 }
