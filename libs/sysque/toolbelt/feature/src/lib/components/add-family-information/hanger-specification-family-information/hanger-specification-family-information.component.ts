@@ -460,14 +460,14 @@ export class HangerSpecificationFamilyInformation {
     }
     if (Number(this.item.distFromFittings) < 0) {
       this.showAlert(
-        GlobalConstants.DISTANCE_FROM_FITTINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO_OR_NA,
+        GlobalConstants.DISTANCE_FROM_FITTINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_OR_EQUAL_TO_ZERO,
         AlertType.Warning
       );
       return false;
     }
     if (Number(this.item.distFromCoupling) < 0) {
       this.showAlert(
-        GlobalConstants.DISTANCE_FROM_COUPLINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO_OR_NA,
+        GlobalConstants.DISTANCE_FROM_COUPLINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_OR_EQUAL_TO_ZERO,
         AlertType.Warning
       );
       return false;
