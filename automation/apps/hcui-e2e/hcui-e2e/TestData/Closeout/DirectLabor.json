@@ -78,5 +78,15 @@
     "TotalLaborCost": "$0.00",
     "TotalLaborHours": "999.900",
     "ProjectTotal": "$444.00"
+  },
+  //Calculated Crew Rate Data
+  {
+    "Cost": "6.00",
+    "Burden": "2.000",
+    "Fringe": "2.30",
+    "Quantity": "2",
+    "Description": "CCR",
+    "Total": "8.42",
+    "AvgRatePerManHour": "$8.42"
   }
 ]
