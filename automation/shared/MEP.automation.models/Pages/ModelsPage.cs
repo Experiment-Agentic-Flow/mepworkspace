@@ -34,6 +34,7 @@ namespace liveCount_e2e.Pages.Models
     private By _byDeleteIcon = By.Id("delete-models-button");
     private By _byModelSubmit = By.Id("modalSubmit");
     private By _byNoModelMessage = By.ClassName("infographic-container");
+    private By _byCancelDelete = By.Id("modalCancel");
 
     #endregion // By Locators
 
@@ -162,7 +163,15 @@ namespace liveCount_e2e.Pages.Models
       ClickDeleteIcon();
       ClickDeleteModelSubmit();
     }
-    public void NoModelMessageToBeVisible() => ActionsHelper.IsElementVisible(_byNoModelMessage);
+
+    public bool IsNoModelMessageDisplayed() => ActionsHelper.IsElementDisplayed(_byNoModelMessage);
+
+    public void ClickCancelDelete()
+    {
+      SelectModelCheckbox();
+      ClickDeleteIcon();
+      ActionsHelper.Click(_byCancelDelete);
+    }
 
     #endregion // Methods
   }
