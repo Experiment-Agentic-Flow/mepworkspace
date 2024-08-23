@@ -57,7 +57,7 @@
     </div>
   </div>
 </div>
-<div class="purchase-list-details-body-container" *ngIf="productsVisible">
+<div class="purchase-list-details-body-container" *ngIf="productsVisible; else noData">
   <div class="results-text">5 results matched criteria</div>
   <mep-card
     [id]="'id'"
@@ -144,3 +144,9 @@
     </ng-template>
   </mep-card>
 </div>
+<ng-template #noData>
+  <div class="no-data-text text-center d-flex align-items-center flex-column">
+    <i class="icon icon-large icon-folder-outline d-flex"></i>
+    No results matched your criteria
+  </div>
+</ng-template>
