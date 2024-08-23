@@ -23,14 +23,14 @@ namespace liveCount_e2e.Steps.Models
   {
     private JobsPage _jobsPage;
     private ModelFiles _modelFiles = JsonConvert.DeserializeObject<ModelFiles>(File.ReadAllText(@"TestData/Models/ModelFiles.json"));
+    private ModelProperties _modelProperties = JsonConvert.DeserializeObject<ModelProperties>(File.ReadAllText(@"TestData/Models/ModelProperties.json"));
     private ModelsPage _modelsPage;
     private ModelsSetupHelper _modelsSetupHelper;
+    private TakeoffQuantities _takeoffQuantities = JsonConvert.DeserializeObject<TakeoffQuantities>(File.ReadAllText(@"TestData/Models/TakeoffQuantities.json"));
     private ToastMessage _toastMessages = JsonConvert.DeserializeObject<ToastMessage>(File.ReadAllText(@"TestData/Toast/ToastMessages.json"));
     private ToastsPage _toastsPage;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
-    private ModelProperties _modelProperties = JsonConvert.DeserializeObject<ModelProperties>(File.ReadAllText(@"TestData/Models/ModelProperties.json"));
-    private TakeoffQuantities _takeoffQuantities = JsonConvert.DeserializeObject<TakeoffQuantities>(File.ReadAllText(@"TestData\Models\TakeoffQuantities.json"));
 
     public AddModelFromDocumentManagerStepDefinitions(
       JobsPage jobsPage,
@@ -69,48 +69,7 @@ namespace liveCount_e2e.Steps.Models
     [When(@"selects a model file, chooses the Item Types, Properties, Map Quantities, TOI Builder and clicks the Continue button in the Add Model dialog")]
     public void WhenSelectsAModelFileSelectsTheItemTypesPropertiesMapQuantitiesToiBuilderAndClicksTheContinueButtonInTheAddModelDialog()
     {
-      // Selects the model file from the Document Manager
-      _waitHelper.PowerNap("medium");
-      _modelsPage.SelectRootFolderAddModelDialog();
-      _modelsPage.SelectAModelFileFromAddModelDialog(0);
-
-      // Clicks the Continue button after selecting the model file
-      _waitHelper.PowerNap("medium");
-      _modelsPage.ClickAddModelContinueButton();
-
-      // Deselect all the selected item types
-      _modelsPage.SelectOrDeselectAllItemTypeCheckBoxes();
-
-      // Selects the Stair and Window item types
-      ItemType[] itemTypesToSelect = { ItemType.Stair, ItemType.Window };
-      _modelsPage.SelectOrDeselectItemTypesByTheirValues(itemTypesToSelect);
-
-      // Clicks the Continue button after selecting the item types
-      _modelsPage.ClickAddModelContinueButton();
-
-      // Selects the properties
-      _modelsPage.SelectOrDeselectPropertiesByTheirValues(_modelProperties.modelProperties);
-      _modelsPage.ClickAddModelContinueButton();
-      _waitHelper.PowerNap("xlarge");
-
-      //Map Quantities
-      _modelsPage.SelectOrDeselectTakeoffQuantityByTheirValues(_takeoffQuantities.takeoffQuantities);
-
-      string volume = _modelProperties.modelProperties[0]; // Assuming "Volume" is the first element in the JSON array
-
-      _modelsPage.MapPropertiesToTakeoffQuantities(new string[] { volume });
-
-      _modelsPage.ClickAddModelContinueButton();
-
-      //Select the TOI Builder
-
-      string material = _modelProperties.modelProperties[1];
-      _modelsPage.SelectOrDeselectAPropertyStructureDropdownItemsByValue(new string[] { material });
-
-      _modelsPage.ClickAddModelContinueButton();
-
-      //  _modelsPage.ClickApplyFieldsButton();
-      _toastsPage.WaitForVisibilityOfToastMessage();
+      _modelsSetupHelper.AddAModelToJob();
     }
 
     [When(@"the estimator opens the recently created Job, and clicks the Add Model button in the Models page")]
