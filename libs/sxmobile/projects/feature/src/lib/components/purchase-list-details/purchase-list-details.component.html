@@ -41,8 +41,13 @@
         stylingMode="outlined"
         class="mobile-btn-outlined quick-list-btn"
         height="48px"
-        type="default">
-        {{ btn.text }}
+        type="default"
+        (click)="handleFilterButtonClick(btn)"
+        [ngClass]="{'filter-button-active':btn.active}"
+      >
+        <span [ngClass]="{'filter-button-active-text':btn.active}">
+          {{ btn.text }}
+        </span>
       </dx-button>
     </div>
   </div>
@@ -52,7 +57,7 @@
     </div>
   </div>
 </div>
-<div class="purchase-list-details-body-container">
+<div class="purchase-list-details-body-container" *ngIf="productsVisible">
   <div class="results-text">5 results matched criteria</div>
   <mep-card
     [id]="'id'"
