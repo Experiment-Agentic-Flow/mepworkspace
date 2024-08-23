@@ -2,19 +2,13 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { HomePageService } from '../services/homepage.service';
 import { MockModule } from 'ng-mocks';
-import { Vendorweb3dHomePageDataAccessModule } from "@hcworkspace/vendorweb3d/homepage/data-access";
+import { Vendorweb3dHomePageDataAccessModule } from '@hcworkspace/vendorweb3d/homepage/data-access';
 
 describe('HomePageService', () => {
   beforeEach(() => {
-
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        MockModule(Vendorweb3dHomePageDataAccessModule),
-      ],
-      providers: [
-        HomePageService,
-      ],
+      imports: [HttpClientTestingModule, MockModule(Vendorweb3dHomePageDataAccessModule)],
+      providers: [HomePageService],
     });
   });
 

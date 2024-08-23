@@ -2,19 +2,13 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { SearchService } from '../services/search.service';
 import { MockModule } from 'ng-mocks';
-import { Vendorweb3dSearchDataAccessModule } from "@hcworkspace/vendorweb3d/search/data-access";
+import { Vendorweb3dSearchDataAccessModule } from '@hcworkspace/vendorweb3d/search/data-access';
 
 describe('SearchService', () => {
   beforeEach(() => {
-
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        MockModule(Vendorweb3dSearchDataAccessModule),
-      ],
-      providers: [
-        SearchService,
-      ],
+      imports: [HttpClientTestingModule, MockModule(Vendorweb3dSearchDataAccessModule)],
+      providers: [SearchService],
     });
   });
 

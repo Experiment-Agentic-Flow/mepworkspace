@@ -11,15 +11,10 @@ describe('SearchFacade', () => {
   let store: MockStore<SearchPartialState>;
 
   beforeEach(() => {
-
     actions$ = new ReplaySubject(1);
 
     TestBed.configureTestingModule({
-      providers: [
-        Vendorweb3dSearchFacade,
-        provideMockStore(),
-        provideMockActions(() => actions$)
-      ],
+      providers: [Vendorweb3dSearchFacade, provideMockStore(), provideMockActions(() => actions$)],
     });
 
     store = TestBed.inject(Store) as MockStore<SearchPartialState>;

@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MepAuthenticateFacade } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
-import { MockService } from "ng-mocks";
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MockService } from 'ng-mocks';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
@@ -38,7 +38,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
+    const logoutSpy = jest.spyOn(mepAuthenticateFacade, 'logout');
     app.logout();
     expect(logoutSpy).toHaveBeenCalled();
   });

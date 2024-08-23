@@ -2,28 +2,29 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { AppComponent } from './app.component';
-import { AppRoutingModule } from "./app-routing.module";
-import { CommonModule } from "@angular/common";
-import { HTTP_INTERCEPTORS, HttpClientModule } from "@angular/common/http";
-import { provideTransloco, TranslocoModule } from "@ngneat/transloco";
-import { provideTranslocoLocale, TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
-import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from "@hcworkspace/shared/platform/tokens";
+import { AppRoutingModule } from './app-routing.module';
+import { CommonModule } from '@angular/common';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { provideTransloco, TranslocoModule } from '@ngneat/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import * as env from '../environments/environment';
 import {
   HttpInterceptService,
-  MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule
-} from "@hcworkspace/shared-platform-mep-authenticate-data-access";
+  MepAuthenticateEffects,
+  SharedMepAuthenticateDataAccessModule,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
-import { EffectsModule } from "@ngrx/effects";
-import { StoreModule } from "@ngrx/store";
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule } from '@ngrx/store';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
-import { TERMS_CONFIG_COMMON_TAG } from "@hcworkspace/shared/platform/terms-of-service/tokens";
+import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { metaReducers, reducers } from './+state/app.reducer';
-import { Vendorweb3dHomePageDataAccessModule } from "@hcworkspace/vendorweb3d/homepage/data-access";
-import { Vendorweb3dHomePageFeatureModule } from "@hcworkspace/vendorweb3d/homepage/feature";
-import { Vendorweb3dSearchDataAccessModule } from "@hcworkspace/vendorweb3d/search/data-access";
-import { Vendorweb3dSearchFeatureModule } from "@hcworkspace/vendorweb3d/search/feature";
+import { Vendorweb3dHomePageDataAccessModule } from '@hcworkspace/vendorweb3d/homepage/data-access';
+import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
+import { Vendorweb3dSearchDataAccessModule } from '@hcworkspace/vendorweb3d/search/data-access';
+import { Vendorweb3dSearchFeatureModule } from '@hcworkspace/vendorweb3d/search/feature';
 
 @NgModule({
   declarations: [AppComponent],
@@ -47,10 +48,10 @@ import { Vendorweb3dSearchFeatureModule } from "@hcworkspace/vendorweb3d/search/
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     TranslocoModule,
     TranslocoLocaleModule,
-    Vendorweb3dHomePageDataAccessModule, 
+    Vendorweb3dHomePageDataAccessModule,
     Vendorweb3dHomePageFeatureModule,
     Vendorweb3dSearchDataAccessModule,
-    Vendorweb3dSearchFeatureModule
+    Vendorweb3dSearchFeatureModule,
   ],
   providers: [
     {
@@ -72,7 +73,7 @@ import { Vendorweb3dSearchFeatureModule } from "@hcworkspace/vendorweb3d/search/
     },
     provideTransloco({
       config: getTranslocoConfig(),
-      loader: TranslocoHttpLoader
+      loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
   ],
