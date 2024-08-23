@@ -5,9 +5,10 @@ import { EMPTY, Subject } from 'rxjs';
 import { ManageContentListComponent } from './manage-content-list.component';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
 
 describe('ManageContentListComponent', () => {
   let component: ManageContentListComponent;
@@ -31,7 +32,7 @@ describe('ManageContentListComponent', () => {
         }),
       ],
       providers: [{ provide: ContentListFacade, useFactory: () => contentListFacade }],
-      declarations: [ManageContentListComponent],
+      declarations: [ManageContentListComponent, MockComponent(DxiToolbarItemComponent)],
     }).compileComponents();
   }));
 
