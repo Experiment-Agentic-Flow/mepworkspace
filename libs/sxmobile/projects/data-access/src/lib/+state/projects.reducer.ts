@@ -78,7 +78,7 @@ export const projectsReducer = createReducer(
       items: [...state.projects.items, ...(action.projects?.items ?? [])],
     },
   })),
-  on(projectsActions.refreshProjects, (state) => ({
+  on(projectsActions.resetProjects, (state) => ({
     ...state,
     projects: initialState.projects,
   })),

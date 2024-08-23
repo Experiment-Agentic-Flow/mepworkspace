@@ -76,9 +76,9 @@ describe('ProjectsFacade', () => {
     const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
     const subject = TestBed.inject(SxmobileProjectsFacade);
-    subject.refreshProjects();
+    subject.resetProjects();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(ProjectsActions.refreshProjects());
+    expect(dispatchSpy).toHaveBeenCalledWith(ProjectsActions.resetProjects());
   });
 
   describe('setProjectBreadcrumbs', () => {

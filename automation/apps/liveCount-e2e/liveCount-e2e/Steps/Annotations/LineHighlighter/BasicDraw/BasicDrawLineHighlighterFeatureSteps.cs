@@ -38,6 +38,7 @@ namespace liveCount_e2e.Steps.Annotations.LineHighlighter.BasicDraw
     private CanvasSetupHelper _canvasSetupHelper;
     private CanvasToasterPage _canvasToasterPage;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private HighlighterHelper _highlighterHelper;
     private WaitHelper _waitHelper;
 
@@ -57,6 +58,7 @@ namespace liveCount_e2e.Steps.Annotations.LineHighlighter.BasicDraw
      CanvasToasterPage canvasToasterPage,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      HighlighterHelper highlighterHelper,
      LC_AssertHelper assertHelper,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
@@ -72,6 +74,7 @@ namespace liveCount_e2e.Steps.Annotations.LineHighlighter.BasicDraw
       _canvasSetupHelper = canvasSetupHelper;
       _canvasToasterPage = canvasToasterPage;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _highlighterHelper = highlighterHelper;
       _assertHelper = assertHelper;
       _waitHelper = waitHelper;
@@ -165,6 +168,7 @@ namespace liveCount_e2e.Steps.Annotations.LineHighlighter.BasicDraw
       PointCoords[] selectHighlighterCoords = { new(85, 85) };
 
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _highlighterHelper.DrawLineHighlighterOnLayerStyle("custom");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectHighlighterCoords);
       _assertHelper.HighlighterAssertHelper(_customStyleLayer, _type, "5", "60%");
