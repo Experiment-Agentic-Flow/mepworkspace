@@ -4,7 +4,7 @@ import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discov
 import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
 import { filter, switchMap, take } from 'rxjs/operators';
 import { TrimbleContentExplorerHelperService } from '../../../../../../../shared/estimating/item-library/feature/src/lib/services/trimble-content-explorer-helper.service';
@@ -47,13 +47,17 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
 
           const netPrice = extendedDiscoveryItem.netPrice;
           const discountMultiplier = extendedDiscoveryItem.discountMultiplier;
-          const priceOrigin = extendedDiscoveryItem.isCompanyDefined ? PriceOrigin.CompanyDefined : null;
+          const priceOrigin = extendedDiscoveryItem.isPriceCompanyDefined ? PriceOrigin.CompanyDefined : null;
+          const customLabor = extendedDiscoveryItem.customLabor;
+          const laborOrigin = extendedDiscoveryItem.isLaborCompanyDefined ? LaborOrigin.CompanyDefined : null;
 
           const item: ContentItem = {
             ...contentItem,
             netPrice,
             priceOrigin,
             discountMultiplier,
+            customLabor,
+            laborOrigin
           };
 
           resolve(item);

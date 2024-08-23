@@ -16,26 +16,28 @@ export class TrimbleContentExplorerHelperService {
       customLaborManuallyChanged: false,
       netPriceManuallyChanged: false,
       discountMultiplierManuallyChanged: false,
-      isCompanyDefined: false
+      isPriceCompanyDefined: false,
+      isLaborCompanyDefined: false
     };
 
     if(foundExtendedAttributesItem?.itemProps.customLabor != null){
       resultItem.customLabor = foundExtendedAttributesItem.itemProps.customLabor;
       resultItem.customLaborManuallyChanged = true;
+      resultItem.isLaborCompanyDefined = true;
     }
 
     if(foundExtendedAttributesItem?.itemProps.discountMultiplier != null){
       resultItem.discountMultiplier = foundExtendedAttributesItem.itemProps.discountMultiplier;
       resultItem.discountMultiplierManuallyChanged = true;
       resultItem.netPrice = resultItem.unitPrice * resultItem.discountMultiplier;
-      resultItem.isCompanyDefined = true;
+      resultItem.isPriceCompanyDefined = true;
     }
 
     if(foundExtendedAttributesItem?.itemProps.netPrice != null){
       resultItem.netPrice = foundExtendedAttributesItem.itemProps.netPrice;
       resultItem.netPriceManuallyChanged = true;
       resultItem.discountMultiplier = resultItem.netPrice / resultItem.unitPrice;
-      resultItem.isCompanyDefined = true;
+      resultItem.isPriceCompanyDefined = true;
     }
 
     return resultItem;

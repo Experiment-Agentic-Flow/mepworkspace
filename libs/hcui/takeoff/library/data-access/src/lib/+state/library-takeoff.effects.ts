@@ -105,13 +105,14 @@ export class LibraryTakeoffEffects {
   laborDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
-      map((action) =>
-        CoreTakeoffAction.laborLoaded({
-          labor: action.content.laborHours,
+      map((action) => {
+        const hasCustomLabor = action.content.customLabor != null;
+        return CoreTakeoffAction.laborLoaded({
+          labor: hasCustomLabor ? action.content.customLabor : action.content.laborHours,
           laborQuantity: action.content.laborQuantity,
           laborValues: action.content.laborValues,
         })
-      )
+      })
     )
   );
 
@@ -133,6 +134,8 @@ export class LibraryTakeoffEffects {
           priceOrigin: state.priceOrigin,
           discountMultiplier: state.discountMultiplier,
           unitPrice: state.unitPrice,
+          laborOrigin: state.laborOrigin,
+          customLabor: state.customLabor,
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })
