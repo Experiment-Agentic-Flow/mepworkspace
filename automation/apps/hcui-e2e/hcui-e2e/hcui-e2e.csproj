@@ -180,6 +180,9 @@
     <None Update="TestData\ToastMessage.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\Typicals.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\WBSData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -255,6 +258,10 @@
     <Compile Update="TestData\Summary\SummaryGridColumns.cs">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Features\Typicals\" />
   </ItemGroup>
 
   <ProjectExtensions><VisualStudio><UserProperties appexecutionenv_1json__JsonSchema="https://alec016.github.io/Custom-Machinery/Json%20Schema/src/main/resources/schemas/custom_machinery_recipe.json" /></VisualStudio></ProjectExtensions>
