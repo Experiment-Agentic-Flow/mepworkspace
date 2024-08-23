@@ -1,8 +1,9 @@
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyType } from './assembly-type.enum';
 import { CalculationBaseType } from './calculation-base-type.enum';
 import { ContentItemSize } from './content-item-size.model';
 import { ItemMeasureType } from './item-measure-type.enum';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 export interface ContentItem<T = any> {
   assemblyType?: AssemblyType;
@@ -30,6 +31,8 @@ export interface ContentItem<T = any> {
   quantity?: number;
   totalQuantity?: number;
   laborValues?: {};
+  laborOrigin?: LaborOrigin;
+  customLabor?: number;
 
   // Added nested properties with the aim to deprecate the flat structure above
   itemId: string;

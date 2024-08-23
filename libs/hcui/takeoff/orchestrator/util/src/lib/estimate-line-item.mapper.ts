@@ -1,4 +1,4 @@
-import { EstimateLineItem, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -36,6 +36,8 @@ export const mapToEstimateLineItem = (
     quantity: takeoff.measureType === ItemMeasureType.Count ? takeoff.count : takeoff.length,
     unitPrice: estimateLineItem.priceOrigin === PriceOrigin.CompanyDefined ? estimateLineItem.unitPrice: takeoff.pricing.price,
     priceOrigin: estimateLineItem.priceOrigin,
+    customLabor: estimateLineItem.laborOrigin === LaborOrigin.CompanyDefined ? estimateLineItem.customLabor: takeoff.labor.labor,
+    laborOrigin: estimateLineItem.laborOrigin,
   };
 };
 
