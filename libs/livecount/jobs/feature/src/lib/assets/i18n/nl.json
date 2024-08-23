@@ -95,8 +95,8 @@
   },
   "status": {
     "none": "Geen",
-    "in-progress": "In uitvoering",
-    "ready-for-estimating": "Klaar voor kostencalculatie",
+    "inProgress": "In uitvoering",
+    "readyForEstimating": "Klaar voor kostencalculatie",
     "completed": "Gereed"
   },
   "industry": {

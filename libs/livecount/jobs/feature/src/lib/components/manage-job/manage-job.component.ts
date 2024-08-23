@@ -75,6 +75,13 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       name: this.translocoService.translateObject('mepEstimates.createNewProject'),
       isCreateNewProjectOption: true,
     };
+
+    this.statusOptions = Object.entries(this.translocoService.translateObject('mepEstimates.status')).map(
+      ([key, value]) => ({
+        id: key,
+        name: value,
+      })
+    );
   }
 
   ngOnInit(): void {
@@ -99,15 +106,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       .subscribe((isTrimbleConnectProjectsFeatureEnabled) => {
         this.isNoProjectSelected = isTrimbleConnectProjectsFeatureEnabled && this.projectId === NO_PROJECT;
       });
-    this.statusOptions = Object.entries(this.translocoService.translateObject('mepEstimates.status')).map(
-      ([key, value]) => ({
-        id: key,
-        name: value,
-      })
-    );
-    this.selectedStatusId = this.statusOptions.filter(
-      (status) => status.id.localeCompare(NONE, undefined, { sensitivity: 'accent' }) === 0
-    )[0].id;
+
+    this.setDefaultStatus();
   }
 
   ngOnDestroy(): void {
@@ -119,9 +119,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.close.emit(true);
     this.jobForm.reset();
     this.currentIndustry = null;
-    this.selectedStatusId = this.statusOptions.filter(
-      (status) => status.id.localeCompare(NONE, undefined, { sensitivity: 'accent' }) === 0
-    )[0].id;
+    this.setDefaultStatus();
   }
 
   onShowing() {
@@ -200,6 +198,13 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       const selectedProject = this.projects.find((item) => item.id === this.selectedProjectId);
       this.selectedProject = selectedProject;
     }
+    this.setDefaultStatus();
+  }
+
+  private setDefaultStatus() {
+    this.selectedStatusId = this.statusOptions.filter(
+      (status) => status.id.localeCompare(NONE, undefined, { sensitivity: 'accent' }) === 0
+    )[0].id;
   }
 
   onSelectionChanged(event) {
