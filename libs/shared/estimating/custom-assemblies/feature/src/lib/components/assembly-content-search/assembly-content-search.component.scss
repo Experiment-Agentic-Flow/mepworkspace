@@ -4,10 +4,6 @@
   min-height: 200px;
 }
 
-::ng-deep .dx-treelist-container>.dx-treelist-rowsview {
-  background-color: transparent;
-}
-
 :host ::ng-deep #assemblyContentSearch {
   #header-container {
     border-left: 1px solid $col_gray_2;
