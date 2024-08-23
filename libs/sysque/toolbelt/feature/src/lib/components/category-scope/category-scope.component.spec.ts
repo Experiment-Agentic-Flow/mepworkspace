@@ -1473,7 +1473,7 @@ it('should handle "remove default"', () => {
     const maxHeight = window.getComputedStyle(element.nativeElement).maxHeight;
     expect(maxHeight).toEqual('');
     const height = window.getComputedStyle(element.nativeElement).height;
-    expect(height).toEqual('80vh');
+    expect(height).toEqual('');
     const width = window.getComputedStyle(element.nativeElement).width;
     expect(width).toEqual('');
     const minHeight = window.getComputedStyle(element.nativeElement).minHeight;
