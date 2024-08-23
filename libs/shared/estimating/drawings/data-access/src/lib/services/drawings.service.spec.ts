@@ -250,7 +250,7 @@ describe('DrawingService', () => {
         expect(req.request.body).toEqual({
           originalDrawingId: 'drawing1',
           revisedDrawingId: 'drawing2',
-          transformMatrix: '1,2,3,4,5,6',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
           estimateId: 'estimate-id',
           correlationId: jasmine.any(String),
         });

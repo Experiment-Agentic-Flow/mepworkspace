@@ -66,13 +66,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "10.00",
-    "Price": "1,252.90",
+    "Price": "750.17",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "1,252.90",
+    "NetPrice": "750.17",
     "Labor": "11.200",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "12.53",
+    "TotalPrice": "7.50",
     "TotalLabor": "0.112"
   },
   // *********************** Count based Item Library Item ************************
@@ -142,13 +142,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "10.00",
-    "Price": "1,252.90",
+    "Price": "750.17",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "1,252.90",
+    "NetPrice": "750.17",
     "Labor": "11.200",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "12.53",
+    "TotalPrice": "7.50",
     "TotalLabor": "0.112"
   },
   // *********************** Count Only Assembly ****************************
@@ -179,13 +179,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "30.00",
-    "Price": "33.02",
+    "Price": "33.67",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "33.02",
+    "NetPrice": "33.67",
     "Labor": "0.040",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "990.60",
+    "TotalPrice": "1,010.10",
     "TotalLabor": "1.200"
   },
   {
@@ -271,13 +271,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "66.00",
-    "Price": "1,341.28",
+    "Price": "1,525.96",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "1,341.28",
+    "NetPrice": "1,525.96",
     "Labor": "5.150",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "88.52",
+    "TotalPrice": "100.71",
     "TotalLabor": "0.340"
   },
   {
@@ -289,13 +289,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "11.00",
-    "Price": "907.70",
+    "Price": "1,032.60",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "907.70",
+    "NetPrice": "1,032.60",
     "Labor": "4.300",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "9.98",
+    "TotalPrice": "11.36",
     "TotalLabor": "0.047"
   },
   {
@@ -460,9 +460,9 @@
   // Summary Group by Drawing - Count only assembly item under No drawing grouping
   {
     "DrawingName": "No drawing",
-    "TotalPrice": "7,768.64",
+    "TotalPrice": "7,788.14",
     "TotalLabor": "15.400",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   // Summary Group by Drawing - Count only assembly item under Multi page drawing grouping
@@ -509,13 +509,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "48.00",
-    "Price": "33.02",
+    "Price": "33.67",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "33.02",
+    "NetPrice": "33.67",
     "Labor": "0.040",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "1,584.96",
+    "TotalPrice": "1,616.16",
     "TotalLabor": "1.920"
   },
   {
@@ -564,13 +564,13 @@
     "Supplier": "",
     "QuoteRequest": "QuoteName",
     "Quantity": "30.00",
-    "Price": "33.02",
+    "Price": "33.67",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "33.02",
+    "NetPrice": "33.67",
     "Labor": "0.040",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "990.60",
+    "TotalPrice": "1,010.10",
     "TotalLabor": "1.200"
   },
   {
@@ -704,45 +704,45 @@
   // Summary Group by Manufacturer - Count only assembly Fullscreen Takeoff
   {
     "Manufacturer": "Bussmann",
-    "TotalPrice": "990.60",
+    "TotalPrice": "1,010.10",
     "TotalLabor": "1.200",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   {
     "Manufacturer": "GE",
     "TotalPrice": "6,762.70",
     "TotalLabor": "11.000",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   {
     "Manufacturer": "Powers Fasteners",
     "TotalPrice": "15.34",
     "TotalLabor": "3.200",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
-  // Summarry Group by Item Type - Count only assembly Fullscreen Takeoff
+  // Summary Group by Item Type - Count only assembly Fullscreen Takeoff
   {
     "ItemType": "  Anchors",
     "TotalPrice": "15.34",
     "TotalLabor": "3.200",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   {
     "ItemType": "  Fuses",
-    "TotalPrice": "990.60",
+    "TotalPrice": "1,010.10",
     "TotalLabor": "1.200",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   {
     "ItemType": "  Safety Switches",
     "TotalPrice": "6,762.70",
     "TotalLabor": "11.000",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   // Summary Group by Item Type - Count only assembly Graphical Takeoff
@@ -750,21 +750,21 @@
     "ItemType": "  Anchors",
     "TotalPrice": "24.55",
     "TotalLabor": "5.120",
-    "TotalPriceInFooter": "$12,429.83",
+    "TotalPriceInFooter": "$12,461.03",
     "TotalLaborInFooter": "24.640"
   },
   {
     "ItemType": "  Fuses",
-    "TotalPrice": "1,584.96",
+    "TotalPrice": "1,616.16",
     "TotalLabor": "1.920",
-    "TotalPriceInFooter": "$12,429.83",
+    "TotalPriceInFooter": "$12,461.03",
     "TotalLaborInFooter": "24.640"
   },
   {
     "ItemType": "  Safety Switches",
     "TotalPrice": "10,820.32",
     "TotalLabor": "17.600",
-    "TotalPriceInFooter": "$12,429.83",
+    "TotalPriceInFooter": "$12,461.03",
     "TotalLaborInFooter": "24.640"
   },
   // *********************** Count based Trade Service Item after Supplier Priced in the DEV Environment ***********************
