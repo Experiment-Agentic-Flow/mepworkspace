@@ -139,54 +139,46 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
 
       if (this.activeDrawing.id === this.currentOverlay.initialDrawingId) {
         if (!event.isOverlayImage) {
-          if (event.color !== undefined)
-            {
-              this.currentOverlay.initialDrawingColor = event.color;
-            }
-    
-            if (event.transparency !== undefined)
-            {
-              this.currentOverlay.initialDrawingTransparency = event.transparency;
-            }
+          this.configureOverlaySettings(event.color, event.transparency, null, null);
         }
         else{
-          if (event.color !== undefined)
-            {
-              this.currentOverlay.revisedDrawingColor = event.color;
-            }
-    
-            if (event.transparency !== undefined)
-            {
-              this.currentOverlay.revisedDrawingTransparency = event.transparency;
-            }
+          this.configureOverlaySettings(null, null, event.color, event.transparency);
         }
       }
       else {
         if (!event.isOverlayImage) {
-          if (event.color !== undefined)
-          {
-            this.currentOverlay.revisedDrawingColor = event.color;
-          }
-  
-          if (event.transparency !== undefined)
-          {
-            this.currentOverlay.revisedDrawingTransparency = event.transparency;
-          }
+          this.configureOverlaySettings(null, null, event.color, event.transparency);
         }else{
-          if (event.color !== undefined)
-            {
-              this.currentOverlay.initialDrawingColor = event.color;
-            }
-    
-            if (event.transparency !== undefined)
-            {
-              this.currentOverlay.initialDrawingTransparency = event.transparency;
-            }
+          this.configureOverlaySettings(event.color, event.transparency, null, null);
         }
         
       }
       this.drawingsApi.updateDrawingOverlay(this.currentOverlay);
     }
+  }
+
+  configureOverlaySettings(initialDrawingColor?: string, initialDrawingTransparency?: number, revisedDrawingColor?: string, revisedDrawingTransparency?: number) {
+   
+    if (!!initialDrawingColor)
+    {
+      this.currentOverlay.initialDrawingColor = initialDrawingColor;
+    }
+
+    if (!!initialDrawingTransparency)
+    {
+      this.currentOverlay.initialDrawingTransparency = initialDrawingTransparency;
+    }
+
+    if (!!revisedDrawingColor)
+    {
+      this.currentOverlay.revisedDrawingColor = revisedDrawingColor;
+    }
+  
+    if (!!revisedDrawingTransparency)
+    {
+      this.currentOverlay.revisedDrawingTransparency = revisedDrawingTransparency;
+    }
+    
   }
 
   cloneAndReplaceOverlay(overlayList: DrawingOverlay[], overlayInList: DrawingOverlay): DrawingOverlay {
