@@ -18,7 +18,10 @@ import { featureScopeName } from '../transloco.scope';
   providedIn: 'root',
 })
 export class MepDialogService {
-  constructor(private translocoService: TranslocoService, private dialog: DialogService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private dialog: DialogService
+  ) {}
 
   customDialog(options: MEPDialogOptions) {
     return this.showDialog(options);
@@ -66,6 +69,7 @@ export class MepDialogService {
         secondaryButtonText: dialogOptions.secondaryButtonText,
         isCloseButtonDisabled: dialogOptions.isCloseDisabled,
         useInnerHTML: dialogOptions.useInnerHTML,
+        wrapperClass: dialogOptions.wrapperClass,
       },
     });
 
