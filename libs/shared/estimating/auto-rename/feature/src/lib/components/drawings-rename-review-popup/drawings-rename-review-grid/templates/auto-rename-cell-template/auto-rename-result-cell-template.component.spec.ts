@@ -4,6 +4,9 @@ import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { AutoRenameResultCellTemplateComponent } from './auto-rename-result-cell-template.component';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
