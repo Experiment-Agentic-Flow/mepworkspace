@@ -4,7 +4,6 @@ import { takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ConnectViewerConfig } from '../../config/connect-viewer.config';
 import { Subject, combineLatest } from 'rxjs';
 import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { highlight3DObjectsIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 export const workspaceAPI = {
   connect: connect,
@@ -29,17 +28,16 @@ export class ConnectViewerComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    combineLatest([this.stateService.selectedConnectFileId$, this.stateService.Objects3DToHighlight$])
+    combineLatest([this.stateService.selectedConnectFileId$, this.stateService.allModels$])
       .pipe(
         withLatestFrom(
           this.stateService.accessToken$,
-          this.stateService.selectedProjectId$,
-          this.stateService.allModels$,
-          this.stateService.selectedEstimateId$
+          this.stateService.selectedProjectId$,          
+          this.stateService.selectedEstimateId$,
         ),
         takeUntil(this.unsubscribe)
       )
-      .subscribe(([[modelConnectFileId, objects3DToBeHighlighted], token, projectId, allModels, selectedEstimateId]) => {
+      .subscribe(([[modelConnectFileId, allModels], token, projectId,  selectedEstimateId]) => {
         this.projectId = projectId;
         this.connectToken = token;
         //to prevent loading incorrect model when opening quantity takeoff page without loading models list;
@@ -47,17 +45,27 @@ export class ConnectViewerComponent implements OnInit {
           (model) => model.estimateId === selectedEstimateId && model.connectFileId === modelConnectFileId
         );
         this.modelId = selectedModelIndex === -1 ? undefined : modelConnectFileId;
+        if (!this.wsApi) {
+          this.connectViewer();
+        } 
+      });
+
+    this.stateService.Objects3DToHighlight$
+      .pipe(
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((objects3DToBeHighlighted) => {
+        this.Objects3DToHighlight=objects3DToBeHighlighted;
         if (this.wsApi) {
-          this.Objects3DToHighlight=objects3DToBeHighlighted;
           this.highlight3DElement();
-        } else this.connectViewer();
+        }
       });
   }
 
-  async connectViewer() {
+  async connectViewer() {    
     const connectEnvironment = this.connectViewerConfig.trimbleConnectEnvironment as ConnectEnvironment;
     const currentIframe = document.getElementById('connect-viewer') as HTMLIFrameElement;
-    if (currentIframe) {
+    if (currentIframe) {      
       currentIframe.src = workspaceAPI.getConnectEmbedUrl(connectEnvironment);
       currentIframe.hidden = false;
       await workspaceAPI
@@ -65,6 +73,7 @@ export class ConnectViewerComponent implements OnInit {
         .then(async (API) => {
           this.wsApi = API;
           await API.embed.setTokens({ accessToken: this.connectToken });
+          //print projectId and modelId to console
           await API.embed.init3DViewer({ projectId: this.projectId, modelId: this.modelId });
           await API.ui.setUI({ name: 'DetailsPanel.ToDos', state: 'hidden' });
           await API.ui.setUI({ name: 'DetailsPanel.Clashes', state: 'hidden' });

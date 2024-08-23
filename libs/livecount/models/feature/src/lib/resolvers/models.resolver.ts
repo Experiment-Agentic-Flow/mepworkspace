@@ -3,9 +3,9 @@ import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/ro
 import { Actions, ofType } from '@ngrx/effects';
 import { StateService } from '../application-services/state.service';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { switchMapTo, take, mapTo, filter, switchMap, withLatestFrom } from 'rxjs/operators';
+import { take, mapTo, filter, switchMapTo,  } from 'rxjs/operators';
 import * as ModelsActions from '@hcworkspace/livecount/models/data-access';
-import { merge, of, throwError } from 'rxjs';
+import { combineLatest, merge, of, throwError, switchMap } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -19,9 +19,14 @@ export class ModelsResolver {
   ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((estimate) => {
-      this.modelsFacade.loadModels(estimate.id);
+
+    combineLatest([this.modelsFacade.modelsLoaded$, this.stateService.selectedEstimate$])
+    .pipe(take(1)).subscribe(([loaded, estimate]) => {
+      if (!loaded) {        
+        this.modelsFacade.loadModels(estimate.id);
+      }
     });
+
     const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } =
       this.router.getCurrentNavigation();
     if (!waitForResolver) return of(true);

@@ -24,6 +24,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import * as OrchestrationActions from './orchestration.actions';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import * as ModelsActionTypes  from '@hcworkspace/livecount/models/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -71,6 +72,13 @@ export class OrchestrationEffects {
       ])
     )
   );
+  
+  lodeModels$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.selectEstimateSuccess),
+      map((action) => ModelsActionTypes.loadModels({ estimateId: action.estimate.id }))
+    )
+  );
 
   updateCompanySettingsLoading$ = createEffect(() =>
     this.actions$.pipe(
@@ -109,6 +117,7 @@ export class OrchestrationEffects {
       })
     )
   );
+
 
   updateCustomerForDrawingsOfEstimateSuccess$ = createEffect(() =>
     this.actions$.pipe(
