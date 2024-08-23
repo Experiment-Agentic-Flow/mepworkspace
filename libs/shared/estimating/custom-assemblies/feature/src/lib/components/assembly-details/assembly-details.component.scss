@@ -4,13 +4,6 @@
   position: relative;
   height: 100%;
 
-  ::ng-deep .dx-datagrid-headers .dx-datagrid-content {
-    margin-bottom: 0;
-  }
-
-  ::ng-deep .dx-datagrid-rowsview .dx-datagrid-content {
-    margin-top: -1px;
-  }
 
   .assembly-title-container {
     padding: 0 16px;
@@ -25,8 +18,5 @@
     height: 100%;
     overflow-y: auto;
     padding-bottom: 8px;
-    ::ng-deep .dx-button-normal {
-      background-color: transparent;
-    }
   }
 }
