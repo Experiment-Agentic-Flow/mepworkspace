@@ -158,6 +158,12 @@ describe('createDialog', () => {
     expect(popupDialog).not.toBeNull();
   });
 
+  it('should create an instance of HangerSpecificationFamilyInformationDialog', () => {
+    const dialogName = GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
   it('should return null for an unknown dialog name', () => {
     const dialogName = 'Unknown Dialog Name';
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
