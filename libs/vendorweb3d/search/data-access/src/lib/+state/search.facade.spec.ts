@@ -6,7 +6,7 @@ import { Vendorweb3dSearchFacade } from './search.facade';
 import { SearchPartialState } from './search.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-describe('HomepageFacade', () => {
+describe('SearchFacade', () => {
   let actions$: ReplaySubject<any>;
   let store: MockStore<SearchPartialState>;
 
