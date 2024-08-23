@@ -7,5 +7,5 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 export abstract class ListApi {
   abstract selectedList$: Observable<ContentList>;
   abstract lists$: Observable<ContentList[]>;
-  abstract selectList(selectedList: ContentList): void;
+  //abstract selectList(selectedList: ContentList): void;
 }

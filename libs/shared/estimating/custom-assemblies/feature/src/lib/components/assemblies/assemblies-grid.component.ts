@@ -86,6 +86,10 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
       this.listApi.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
         this.clearDataSource();
+        // If there is only one list and the selected list becomes undefined, it means there are no remaining lists
+        if(this.lists.length === 1 && list === undefined) {
+          this.hasNoLists = true;
+        }
         this.selectedListId = list?.id;
         if (list) {
           this.assembliesFacade.loadAssemblies(this.selectedListId);

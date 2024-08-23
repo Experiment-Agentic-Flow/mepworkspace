@@ -22,7 +22,7 @@ export class ListApiService implements ListApi {
     this.lists$ = this.contentListFacade.lists$;
   }
 
-  selectList(selectedList: ContentList): void {
-    this.contentListFacade.listSelected(selectedList);
-  }
+  // selectList(selectedList: ContentList): void {
+  //   this.contentListFacade.listSelected(selectedList);
+  // }
 }
