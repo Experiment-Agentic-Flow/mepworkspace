@@ -139,17 +139,17 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
 
       if (this.activeDrawing.id === this.currentOverlay.initialDrawingId) {
         if (!event.isOverlayImage) {
-          this.configureOverlaySettings(event.color, event.transparency, null, null);
+          this.updateOverlayProperties('initialDrawingColor', 'initialDrawingTransparency', event.color, event.transparency);
         }
         else{
-          this.configureOverlaySettings(null, null, event.color, event.transparency);
+          this.updateOverlayProperties('revisedDrawingColor', 'revisedDrawingTransparency', event.color, event.transparency);
         }
       }
       else {
         if (!event.isOverlayImage) {
-          this.configureOverlaySettings(null, null, event.color, event.transparency);
+          this.updateOverlayProperties('revisedDrawingColor', 'revisedDrawingTransparency', event.color, event.transparency);
         }else{
-          this.configureOverlaySettings(event.color, event.transparency, null, null);
+          this.updateOverlayProperties('initialDrawingColor', 'initialDrawingTransparency', event.color, event.transparency);
         }
         
       }
@@ -157,28 +157,13 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     }
   }
 
-  configureOverlaySettings(initialDrawingColor?: string, initialDrawingTransparency?: number, revisedDrawingColor?: string, revisedDrawingTransparency?: number) {
-   
-    if (!!initialDrawingColor)
-    {
-      this.currentOverlay.initialDrawingColor = initialDrawingColor;
+  private updateOverlayProperties(drawingColor: string, drawingTransparency: string, color?: string, transparency?: number) {
+    if (color !== undefined) {
+      this.currentOverlay[drawingColor] = color;
     }
-
-    if (!!initialDrawingTransparency)
-    {
-      this.currentOverlay.initialDrawingTransparency = initialDrawingTransparency;
+    if (transparency !== undefined) {
+      this.currentOverlay[drawingTransparency] = transparency;
     }
-
-    if (!!revisedDrawingColor)
-    {
-      this.currentOverlay.revisedDrawingColor = revisedDrawingColor;
-    }
-  
-    if (!!revisedDrawingTransparency)
-    {
-      this.currentOverlay.revisedDrawingTransparency = revisedDrawingTransparency;
-    }
-    
   }
 
   cloneAndReplaceOverlay(overlayList: DrawingOverlay[], overlayInList: DrawingOverlay): DrawingOverlay {
