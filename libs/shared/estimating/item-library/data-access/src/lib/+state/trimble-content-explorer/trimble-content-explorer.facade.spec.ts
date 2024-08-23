@@ -182,11 +182,12 @@ describe('TrimbleContentExplorerFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
       const itemId = '1234';
-      const itemProps = { customLabor: 1 };
-      facade.updateExtendedDataItem(itemId, itemProps);
+      const updatedItemProps = { netPrice: 123 };
+      const deletedItemProps = { discountMultiplier: 2 };
+      facade.updateExtendedDataItem(itemId, updatedItemProps, deletedItemProps);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        TrimbleContentExplorerActions.updateExtendedDataItem({ itemId, itemProps })
+        TrimbleContentExplorerActions.updateExtendedDataItem({ itemId,  updatedItemProps, deletedItemProps })
       );
     });
   });

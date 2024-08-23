@@ -53,6 +53,26 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _waitHelper = waitHelper;
     }
 
+    public void CommonStepsToCancelLinkAnnotation(bool navigateToPrimaryDrawingWindow = false)
+    {
+      _auditTrailPage.ClickOnLineItem(0);
+
+      _linkAndUnlinkAnnotationPage.IsUnlinkAnnotationEnabled();
+      _linkAndUnlinkAnnotationPage.IsLinkItemFromAnnotationIconEnabled();
+      _linkAndUnlinkAnnotationPage.ClickLinkAnnotation();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      if (navigateToPrimaryDrawingWindow) _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
+
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
+      _waitHelper.PowerNap("large");
+
+      _linkAndUnlinkAnnotationPage.IsCancelLinkAnnotationButtonEnabled();
+      _linkAndUnlinkAnnotationPage.ClickCancelLinkAnnotationButton();
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+    }
     public void CommonStepsToLinkAnnotation(bool navigateToPrimaryDrawingWindow = false)
     {
       _auditTrailPage.ClickOnLineItem(0);
@@ -146,7 +166,29 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       }
       _projectHelper.DeleteAllProjects();
     }
+    public void CommonStepsToVerifyCancelLinking(bool navigateToPrimaryDrawingWindow = false, bool doneSplit = false)
+    {
+      _linkAndUnlinkAnnotationPage.VerifyLinkAnnotationIsNotPresent();
 
+      if (navigateToPrimaryDrawingWindow)
+      {
+        _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
+        _waitHelper.PowerNap("large");
+      }
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
+      _waitHelper.PowerNap("large");
+
+      _linkAndUnlinkAnnotationPage.VerifyRedUnlinkedBadgIsPresent();
+
+      if (doneSplit)
+      {
+        _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+        _graphicalTakeOffPage.ClickCombineWindowsButton();
+      }
+      _projectHelper.DeleteAllProjects();
+    }
     public void VerifyCountDataInAnnotationDetailsPanel(bool checkInSplit)
     {
       string[] annotationCountList = _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(1).Split(" of ");
