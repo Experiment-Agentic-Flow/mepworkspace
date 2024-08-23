@@ -4,16 +4,28 @@
   class="mobile-btn-outlined quick-list-btn"
   height="48px"
   type="default"
+  [ngClass]="{'toggle-dropdown': dropdownOpen}"
   (click)="dropdownOpen = !dropdownOpen"
 >
-  {{ config.text }}
+  <span
+    class="mobile-btn-outlined-text"
+    [ngClass]="{'toggle-dropdown-text': dropdownOpen}">
+    {{ config.text }}:
+    {{ selectedItemsText }}
+  </span>
+  <img [src]="'/assets/images/chevron-down-'+ (dropdownOpen ? 'white' : 'black') +'.svg'"
+       class="chevron-icon"
+       [ngClass]="{'chevron-icon-up': dropdownOpen}"/>
 </dx-button>
 
 <div class="checkbox-dropdown-items-wrapper" *ngIf="dropdownOpen">
-  <div class="checkbox-dropdown-item" *ngFor="let item of config.items">
+  <div class="checkbox-dropdown-item"
+       *ngFor="let item of config.items"
+       [ngClass]="{'checkbox-dropdown-item-active':item.active}"
+       (click)="handleItemClick(item)">
     <dx-check-box
       [(value)]="item.active"
-      (onOptionChanged)="item.active = !item.active"></dx-check-box>
+      (onOptionChanged)="handleItemClick(item)"></dx-check-box>
     <span class="checkbox-dropdown-item-text">{{ item.text }}</span>
   </div>
 </div>

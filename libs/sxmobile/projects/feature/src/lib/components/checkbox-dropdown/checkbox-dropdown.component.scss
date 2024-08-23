@@ -1,9 +1,30 @@
 @import 'trimbleThemes/theme.scss';
 
+:host ::ng-deep .dx-state-active {
+  background-color: $col_trimble_blue !important;
+  color: $col_white !important;
+}
+
+.toggle-dropdown {
+  background-color: $col_trimble_blue;
+
+  &-text {
+    color: $col_neutral_white;
+  }
+
+  .chevron-icon-up {
+    transform: rotate(180deg);
+  }
+}
+
 .checkbox-dropdown-items-wrapper {
   background-color: $col_neutral_white;
   margin-top: 8px;
   width: 294px;
+  border-radius: 4px;
+  border: 1px solid $col_neutral_gray_6;
+  position: absolute;
+  overflow: hidden;
 
   .checkbox-dropdown-item {
     height: 48px;
@@ -15,7 +36,7 @@
     letter-spacing: 0.15px;
     color: $col_trimble_brand_blue;
 
-    &:hover {
+    &-active {
       background-color: $col_blue_pale;
     }
 
