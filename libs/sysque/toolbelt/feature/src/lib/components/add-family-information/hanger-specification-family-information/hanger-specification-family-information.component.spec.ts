@@ -496,7 +496,7 @@ describe('HangerSpecificationFamilyInformation', () => {
 
     // Assert
     expect(component.alertType).toBe(AlertType.Warning);
-    expect(component.warningMessage).toBe(GlobalConstants.DISTANCE_FROM_FITTINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO_OR_NA);
+    expect(component.warningMessage).toBe(GlobalConstants.DISTANCE_FROM_FITTINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_OR_EQUAL_TO_ZERO);
   });
 
   it('should validate the input before doneclick', () => {
@@ -508,7 +508,7 @@ describe('HangerSpecificationFamilyInformation', () => {
 
     // Assert
     expect(component.alertType).toBe(AlertType.Warning);
-    expect(component.warningMessage).toBe(GlobalConstants.DISTANCE_FROM_COUPLINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO_OR_NA);
+    expect(component.warningMessage).toBe(GlobalConstants.DISTANCE_FROM_COUPLINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_OR_EQUAL_TO_ZERO);
   });
 
   it('should validate the input before doneclick', () => {

@@ -338,7 +338,7 @@ export class GlobalConstants {
   public static EXPORTED_SUCCESSFULLY = 'Successfully exported ';
   public static ASSIGN_PROJECT_PARAMETER_ERROR = 'Something went wrong. Please contact administrator.';
   public static MODIFY_PROJECT_PARAMS_ERROR = 'Please enter the values for the selected parameter';
-  public static SHOULD_BE_GREATER_THAN_ZERO_OR_NA = ' should be greater than 0 or 0 which means NA value.';
+  public static SHOULD_BE_GREATER_OR_EQUAL_TO_ZERO = ' should be greater or equal to 0.';
   public static SHOULD_BE_GREATER_THAN_ZERO = ' should be greater than 0.';
   public static IMPORTED_SUCCESSFULLY = 'Data added successfully';
   public static DUPLICATE_PARAMETER_ERRORS = 'Please select unique project parameter.';
