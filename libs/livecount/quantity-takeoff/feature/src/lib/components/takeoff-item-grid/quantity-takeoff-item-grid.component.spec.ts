@@ -303,7 +303,6 @@ describe('TakeoffItemGridComponent', () => {
         jasmine.objectContaining({
           hoverStateEnabled: true,
           disabled: false,
-          trimValues: true,
           columnResizingMode: 'widget',
           columnAutoWidth: true,
           wordWrapEnabled: true,
@@ -311,6 +310,7 @@ describe('TakeoffItemGridComponent', () => {
           columnMinWidth: 16,
           editing: jasmine.objectContaining({
             mode: 'cell',
+            trimValues: true
           }),
           stateStoring: jasmine.objectContaining({
             type: 'custom',

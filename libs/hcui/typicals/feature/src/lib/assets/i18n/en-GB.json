@@ -86,5 +86,7 @@
     },
     "deleteButtonTooltip": "Delete",
     "disabledDeleteButtonTooltip": "To delete item(s), select one or more rows"
-  }
+  },
+  "createTypical":"Create New Typical",
+  "addToExistingTypical":"Add to Existing Typical"
 }

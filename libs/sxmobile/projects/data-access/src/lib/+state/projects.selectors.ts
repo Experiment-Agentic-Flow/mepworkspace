@@ -14,7 +14,12 @@ const getPresetListItems = createSelector(getPresetLists, (state) => state?.item
 const getPurchaseLists = createSelector(getProjectsState, (state) => state.purchaseLists);
 const getPurchaseListItems = createSelector(getPurchaseLists, (state) => state?.items);
 
+const getPresetListsIndustries = createSelector(getProjectsState, (state) => state?.presetListsIndustries);
+const getSelectedPresetListsIndustry = createSelector(getProjectsState, (state) => state?.selectedPresetListsIndustry);
+
 const getAllProjectsItems = createSelector(getAllProjects, (state) => state?.items);
+const getSelectedProject = createSelector(getProjectsState, (state) => state?.selectedProject);
+const getSelectedPurchaseList = createSelector(getProjectsState, (state) => state?.selectedPurchaseList);
 
 export const projectsQuery = {
   getAllProjects,
@@ -24,4 +29,8 @@ export const projectsQuery = {
   getPurchaseLists,
   getPresetListItems,
   getPurchaseListItems,
+  getSelectedProject,
+  getSelectedPurchaseList,
+  getPresetListsIndustries,
+  getSelectedPresetListsIndustry,
 };

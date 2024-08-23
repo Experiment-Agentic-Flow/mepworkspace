@@ -12,6 +12,11 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
 import { ProjectParameterInfo } from '../../models/add-project-parameter-info';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { DxButtonModule, DxListModule, DxRadioGroupModule, DxSelectBoxModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
+import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 
 describe('AddProjectParameterComponent', () => {
   let component: AddProjectParameterComponent;
@@ -96,6 +101,15 @@ describe('AddProjectParameterComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AddProjectParameterComponent],
+      imports: [
+        CommonModule,
+        MockModule(DxRadioGroupModule),
+        MockModule(DxSelectBoxModule),
+        MockModule(DxListModule),
+        MockModule(DxButtonModule),
+        SysqueAlertModule,
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade }],
     }).compileComponents();
   });

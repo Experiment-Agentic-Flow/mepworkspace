@@ -9,6 +9,10 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using liveCount_e2e.TestData.Models;
 using Newtonsoft.Json;
 using System.IO;
+using liveCount_e2e.Pages.Models;
+using liveCount_e2e.Pages.Toasts;
+using MEP.automation.quantityTakeoff.Configs;
+using MEP.automation.core.Helpers;
 
 namespace liveCount_e2e.Helper
 {
@@ -26,6 +30,11 @@ namespace liveCount_e2e.Helper
     private ProjectHelper _projectHelper;
     private Spinners _spinner;
     private ProjectsPage _projectsPage;
+    private WaitHelper _waitHelper;
+    private ModelsPage _modelsPage;
+    private ToastsPage _toastsPage;
+    private ModelProperties _modelProperties = JsonConvert.DeserializeObject<ModelProperties>(File.ReadAllText(@"TestData/Models/ModelProperties.json"));
+    private TakeoffQuantities _takeoffQuantities = JsonConvert.DeserializeObject<TakeoffQuantities>(File.ReadAllText(@"TestData\Models\TakeoffQuantities.json"));
 
     #endregion Private Variables
 
@@ -36,7 +45,10 @@ namespace liveCount_e2e.Helper
       DocumentManagerHelper documentManagerHelper,
       JobsHelper jobsHelper,
       Spinners spinner,
-      ProjectsPage projectsPage
+      ProjectsPage projectsPage,
+      WaitHelper waitHelper,
+      ModelsPage modelsPage,
+      ToastsPage toastsPage
       )
     {
       _projectHelper = projectHelper;
@@ -46,6 +58,9 @@ namespace liveCount_e2e.Helper
       _jobsHelper = jobsHelper;
       _spinner = spinner;
       _projectsPage = projectsPage;
+      _waitHelper = waitHelper;
+      _modelsPage = modelsPage;
+      _toastsPage = toastsPage;
     }
 
     #region // Methods
@@ -82,6 +97,52 @@ namespace liveCount_e2e.Helper
       }
     }
 
-    #endregion // Methods
-  }
+
+    public void AddAModelToJob()
+    {
+      // Selects the model file from the Document Manager
+      _waitHelper.PowerNap("medium");
+      _modelsPage.SelectRootFolderAddModelDialog();
+      _modelsPage.SelectAModelFileFromAddModelDialog(0);
+
+      // Clicks the Continue button after selecting the model file
+      _waitHelper.PowerNap("medium");
+      _modelsPage.ClickAddModelContinueButton();
+
+      // Deselect all the selected item types
+      _modelsPage.SelectOrDeselectAllItemTypeCheckBoxes();
+
+      // Selects the Stair and Window item types
+      ItemType[] itemTypesToSelect = { ItemType.Stair, ItemType.Window };
+      _modelsPage.SelectOrDeselectItemTypesByTheirValues(itemTypesToSelect);
+
+      // Clicks the Continue button after selecting the item types
+      _modelsPage.ClickAddModelContinueButton();
+
+      // Selects the properties
+      _modelsPage.SelectOrDeselectPropertiesByTheirValues(_modelProperties.modelProperties);
+      _modelsPage.ClickAddModelContinueButton();
+      _waitHelper.PowerNap("xlarge");
+
+      //Map Quantities
+      _modelsPage.SelectOrDeselectTakeoffQuantityByTheirValues(_takeoffQuantities.takeoffQuantities);
+
+      string volume = _modelProperties.modelProperties[0]; // Assuming "Volume" is the first element in the JSON array
+
+      _modelsPage.MapPropertiesToTakeoffQuantities(new string[] { volume });
+
+      _modelsPage.ClickAddModelContinueButton();
+
+      //Select the TOI Builder
+
+      string material = _modelProperties.modelProperties[1];
+      _modelsPage.SelectOrDeselectAPropertyStructureDropdownItemsByValue(new string[] { material });
+
+      _modelsPage.ClickAddModelContinueButton();
+
+      //  _modelsPage.ClickApplyFieldsButton();
+      _toastsPage.WaitForVisibilityOfToastMessage();
+    }
+      #endregion // Methods
+    }
 }

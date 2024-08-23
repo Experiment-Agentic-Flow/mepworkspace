@@ -10,7 +10,7 @@ export const GetFolderPath = createAction(
     ConfigurationLocationActionNames.GetFolder()
 );
 
-export const GetFolderPathSuccess = createAction(
+export const GetFolderSuccess = createAction(
     ConfigurationLocationActionNames.GetFolderSuccess(),
     props<{ folderPath: string, statusCode: ConfigurationLocationReturnCodes }>()
 );

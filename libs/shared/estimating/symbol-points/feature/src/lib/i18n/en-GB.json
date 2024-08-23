@@ -1,6 +1,10 @@
 {
   "applyChanges": "Apply Changes",
   "search": "Search",
+  "symbolName": "Symbol Name",
+  "symbol": "Symbol",
+  "enabled": "Enabled",
+  "enablingASymbolPointAllowsPointStyleOnCanvas": "Enabling a symbol allows you to select and use it as a point style on your drawing.",
   "symbolPointsUpdated": "Symbol points updated",
   "symbolPointsCouldNotBeUpdated": "Symbol points could not be updated",
   "customSymbolPointCreated": "Custom symbol successfully created",

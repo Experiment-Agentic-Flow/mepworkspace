@@ -8,7 +8,6 @@ import {
   AnnotationSettings,
   AnnotationSettingsTabType,
   CurrentSelectionResult,
-  DisplayUnit,
   RevitInformation,
   TagsState,
 } from 'libs/sysque/toolbelt/feature/src/lib/models/annotation-settings';

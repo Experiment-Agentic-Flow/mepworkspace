@@ -1,6 +1,7 @@
 import { Action, createReducer, on } from '@ngrx/store';
-import { DeviceCombinationEntity } from '../../../../../common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity } from '../../../../../common/data-access/src/lib/common.models';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
+import { updateCurrentStateProtectiveDevice } from './protectivedevice.helper';
 import { DeviceData, GetFilteredResponse } from './protectivedevice.models';
 
 export const PROTECTIVEDEVICE_FEATURE_KEY = 'protectivedevice';
@@ -8,10 +9,14 @@ export const PROTECTIVEDEVICE_FEATURE_KEY = 'protectivedevice';
 export interface ProtectivedeviceState {
   loaded: boolean;
   error?: string | null;
+  applySuccess?: boolean;
+  applyErrors?: Array<string>
+
+  deviceCombinationEntity?: DeviceCombinationEntity;
+
   getFilteredResponse?: GetFilteredResponse;
   getDeviceResponse?: DeviceData;
   currentlySelectedDeviceData?: DeviceData;
-  deviceCombinationEntity?: DeviceCombinationEntity;
 }
 
 export interface ProtectivedevicePartialState {
@@ -49,6 +54,31 @@ const reducer = createReducer(
     deviceCombinationEntity: deviceCombinationEntity
   })),
   on(ProtectivedeviceActions.updateCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(ProtectivedeviceActions.applyCombinationChanges, (state) => ({ ...state, loaded: false, error: null })),
+  on(ProtectivedeviceActions.applyCombinationChangesSuccess, (state, { applyResponse }) => ({
+    ...state,
+    loaded: true,
+    applySuccess: applyResponse.success,
+    applyErrors: applyResponse.errors
+  })),
+  on(ProtectivedeviceActions.applyCombinationChangesFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
+
+  on(ProtectivedeviceActions.removeDevice, (state, { deviceType }) => {
+    switch (deviceType) {
+      case CircuitProtectionDeviceType.Ocpd:
+        return updateCurrentStateProtectiveDevice(state, 'ocpd', null);
+      case CircuitProtectionDeviceType.AddOnRcd:
+        return updateCurrentStateProtectiveDevice(state, 'rcd', null);
+      case CircuitProtectionDeviceType.AddOnAfdd:
+        return updateCurrentStateProtectiveDevice(state, 'afdd', null);
+      default:
+        return {
+          ...state,
+          loaded: true
+        };
+    }
+  }),
 
   on(ProtectivedeviceActions.getCurrentlySelectedDevice, (state) => ({ ...state, loaded: false, error: null })),
   on(ProtectivedeviceActions.getCurrentlySelectedDeviceSuccess, (state, { getDeviceResponse }) => ({

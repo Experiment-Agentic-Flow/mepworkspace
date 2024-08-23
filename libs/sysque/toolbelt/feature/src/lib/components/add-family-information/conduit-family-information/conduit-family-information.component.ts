@@ -366,7 +366,7 @@ export class ConduitFamilyInformation implements OnInit {
   }
 
   public onHangerSwitchClicked(button: SysqueSwitchButtonVM): void {
-    this.item.isHanger = button.enabled ? GlobalConstants.FALSE : GlobalConstants.TRUE;
+    this.item.isHanger = button.enabled ? GlobalConstants.TRUE : GlobalConstants.FALSE;
     if (button.enabled) {
       this.isSupportDisciplineVisible = true;
     } else {
@@ -496,7 +496,7 @@ export class ConduitFamilyInformation implements OnInit {
   }
 
   public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
-    this.isProjectDataBtnDisabled = button.enabled;
+    this.isProjectDataBtnDisabled = !button.enabled;
   }
 
   private setFamilyInformationData(data: AddFamilyInformationData, item: IFamilyInformationItem): void {

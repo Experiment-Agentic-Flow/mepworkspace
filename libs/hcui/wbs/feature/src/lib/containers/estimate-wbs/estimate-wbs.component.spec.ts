@@ -19,8 +19,7 @@ describe('EstimateWbsComponent', () => {
     selector: 'mep-estimate-category-grid',
     standalone: true,
   })
-
-  class WbsCategoryGridComponentStub { }
+  class WbsCategoryGridComponentStub {}
 
   beforeEach(() => {
     const gridConfigStub = MockService(EstimateCategoryGridConfig, {
@@ -39,9 +38,9 @@ describe('EstimateWbsComponent', () => {
     };
 
     const wbsStateService: WbsStateService = <any>{
-      companySettings$: of({ }),
+      companySettings$: of({}),
       estimateWbsTreeList$: of([]),
-      estimateIndustry$: of({ })
+      estimateIndustry$: of({}),
     };
 
     const routerStub: Router = <any>{
@@ -85,7 +84,7 @@ describe('EstimateWbsComponent', () => {
             scope: 'wbs',
           },
           multi: true,
-        }
+        },
       ],
     })
       .overrideComponent(EstimateWbsComponent, {
@@ -130,7 +129,7 @@ describe('EstimateWbsComponent', () => {
       },
     ];
     const estimateCategoryGridConfig: EstimateCategoryGridConfig = TestBed.inject(EstimateCategoryGridConfig);
-    estimateCategoryGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
+    estimateCategoryGridConfig.getGridOptions = jest.fn().mockReturnValue(<any>{
       columns: columns,
       editing: {
         mode: 'cell',
@@ -140,9 +139,7 @@ describe('EstimateWbsComponent', () => {
 
     const stateServiceStub: WbsStateService = TestBed.inject(WbsStateService);
     stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: IndustryType.Electrical });
-    stateServiceStub.estimateWbsTreeList$ = of(<any>[
-      { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1' },
-    ]);
+    stateServiceStub.estimateWbsTreeList$ = of(<any>[{ id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1' }]);
     const fixture = TestBed.createComponent(EstimateWbsComponent);
     const component = fixture.componentInstance;
 
@@ -156,13 +153,19 @@ describe('EstimateWbsComponent', () => {
   describe('openSelectedCategory ', () => {
     it('should call setSelectedCategory', () => {
       const wbsFacade = TestBed.inject(WbsFacade);
-      const setSelectedCategorySpy = spyOn(wbsFacade, 'setSelectedCategory');
+      const setSelectedCategorySpy = jest.spyOn(wbsFacade, 'setSelectedCategory');
 
       const fixture = TestBed.createComponent(EstimateWbsComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const selectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1', industry: DiscriminatorIndustry.Electrical };
+      const selectedCategory = {
+        id: '1',
+        name: 'Area',
+        treeName: 'wbs3',
+        forestId: 'f1',
+        industry: DiscriminatorIndustry.Electrical,
+      };
       component.openSelectedCategory(selectedCategory);
 
       expect(setSelectedCategorySpy).toHaveBeenCalledWith(selectedCategory);
@@ -170,13 +173,19 @@ describe('EstimateWbsComponent', () => {
 
     it('should navigate to the tags page when a category is selected', () => {
       const routerStub = TestBed.inject(Router);
-      const routeSpy = spyOn(routerStub, 'navigate');
+      const routeSpy = jest.spyOn(routerStub, 'navigate');
 
       const fixture = TestBed.createComponent(EstimateWbsComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const selectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1', industry: DiscriminatorIndustry.Electrical };
+      const selectedCategory = {
+        id: '1',
+        name: 'Area',
+        treeName: 'wbs3',
+        forestId: 'f1',
+        industry: DiscriminatorIndustry.Electrical,
+      };
       component.openSelectedCategory(selectedCategory);
 
       expect(routeSpy).toHaveBeenCalledWith(['/estimatewbs/', selectedCategory.name]);

@@ -24,6 +24,15 @@ import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SysQueStateService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
+import { CommonModule } from '@angular/common';
+import { SelectSystemModule } from '../select-system';
+import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { SelectCategoryModule } from '../select-category';
+import { CategoryScopeModule } from '../category-scope';
+import { DxContextMenuModule } from 'devextreme-angular';
+import { ManageBtnModule } from '../manage-btn';
+import { RootPathSelectorModule } from '../root-path-selector';
+import { MockModule } from 'ng-mocks';
 
 describe('AddFittingPanelFrameComponent', () => {
   let component: AddFittingPanelFrameComponent;
@@ -124,7 +133,7 @@ describe('AddFittingPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   const item2: Item = {
@@ -174,12 +183,22 @@ describe('AddFittingPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AddFittingPanelFrameComponent, SelectSystemComponent, CategoryScopeComponent],
+      imports: [
+        CommonModule,
+        MockModule(SelectSystemModule),
+        MockModule(SysqueContextMenuModule),
+        MockModule(SelectCategoryModule),
+        MockModule(CategoryScopeModule),
+        MockModule(DxContextMenuModule),
+        MockModule(ManageBtnModule),
+        MockModule(RootPathSelectorModule)
+      ],
       providers: [
         { provide: ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, useValue: mockFacade },
         { provide: SELECT_SYSTEM_FACADE_TOKEN, useValue: mockSelectSystemFacade },

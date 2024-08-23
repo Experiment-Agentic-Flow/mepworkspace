@@ -97,6 +97,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickColorGreen() => ActionsHelper.Click(_byPresetColorPalette, index: 74);
 
+    public void ClickColorOrange() => ActionsHelper.Click(_byPresetColorPalette, index: 12);
+
     public void ClickColorPicker(int index) => ActionsHelper.Click(_byColorPicker, index: index);
 
     public void ClickColorPink() => ActionsHelper.Click(_byPresetColorPalette, index: 19);
@@ -104,6 +106,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickColorPurple() => ActionsHelper.Click(_byPresetColorPalette, index: 38);
 
     public void ClickColorYellow() => ActionsHelper.Click(_byPresetColorPalette, index: 53);
+
+    public void ClickDimensionLineColorPicker() => ActionsHelper.Click(_byAnnotationPropertiesColorPicker, index: 0);
 
     public void ClickFillColorPicker() => ActionsHelper.Click(_byAnnotationPropertiesColorPicker, index: 0);
 

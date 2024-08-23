@@ -5,6 +5,9 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { QuotesAndOrdersDetailsCustomCellTemplateComponent } from './quotes-and-orders-details-custom-cell-template.component';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">

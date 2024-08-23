@@ -15,8 +15,4 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
     super();
   }
 
-  showAnnotation(cellData) {
-    const { showAnnotationIcon } = this.extensionMethods.takeoffQuantityCellLookupData(cellData);
-    return showAnnotationIcon;
-  }
 }

@@ -1,17 +1,18 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
-import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply } from '@hcworkspace/electricaldomain/supply/data-access';
-import { Observable, of } from 'rxjs';
-import { Store } from '@ngrx/store';
-import { NumberOptions, SelectionOptions, SystemEarthing, PhaseConductorSizingMode, VoltageDropSettingsOptions, FaultLevelOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { isConnectionType3Phase, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { ActivatedRoute, RouterModule } from '@angular/router';
-import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply } from '@hcworkspace/electricaldomain/supply/data-access';
+import { Store } from '@ngrx/store';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { isConnectionType3Phase, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { FaultLevelOptions, NumberOptions, PhaseConductorSizingMode, SelectionOptions, SystemEarthing, VoltageDropSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
+import { Observable, of } from 'rxjs';
 
 defineCustomElements();
 
@@ -34,7 +35,7 @@ defineCustomElements();
 export class SupplyComponent implements OnInit {
 
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute, private saveService: ProtectivedeviceSaveService) {
     this.supplies = [];
     this.supply = {};
     this.supplyEntity = {};
@@ -130,6 +131,7 @@ export class SupplyComponent implements OnInit {
     console.log(supply);
     this.store.dispatch(updateSupply({ projectId: projectId, supplyId: supplyId, viewSupply: supply }));
 
+    this.saveService.emitSaveProtectionEvent();
   }
 
   isFormValid(): boolean {

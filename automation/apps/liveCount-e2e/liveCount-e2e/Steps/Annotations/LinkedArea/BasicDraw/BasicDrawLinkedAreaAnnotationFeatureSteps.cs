@@ -62,11 +62,11 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       #region Private Variables
 
       private LC_AssertHelper _assertHelper;
+      private CanvasAnnotationHelper _canvasAnnotationHelper;
       private CanvasContextMenuHelper _canvasContextMenuHelper;
+      private CanvasContextMenuPage _canvasContextMenuPage;
       private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
       private CanvasSetupHelper _canvasSetupHelper;
-      private CanvasAnnotationHelper _canvasAnnotationHelper;
-      private CanvasContextMenuPage _canvasContextMenuPage;
       private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
       private DrawingsHelper _drawingsHelper;
       private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
@@ -117,6 +117,34 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
 
       #endregion Constructor
 
+      [Given(@"the estimator uploads the drawing and set (.*) scale")]
+      public void GivenIUploadTheDrawingAndSetScale(string unitOfMeasure)
+      {
+        _drawingsHelper.UploadAnyDrawing(drawings.singlePageDrawing, FileExtension.Png);
+        _drawingsHelper.WaitForDrawingToBeUploaded(drawings.singlePageDrawing);
+
+        switch (unitOfMeasure)
+        {
+          case "Imperial (feet, inches)":
+            _drawingsHelper.ClickScaleDropdownSelectScale(0, imperialScales.oneEighthToOne);
+            break;
+
+          case "Metric (centimeters, meters)":
+            _drawingsHelper.ClickScaleDropdownSelectScale(0, metricScales.oneTo500);
+            break;
+
+          default:
+            break;
+        }
+      }
+
+      [Then(@"the estimator validates the annotation is locked via the context menu")]
+      public void ThenTheEstimatorValidatesTheAnnotationIsLockedViaTheContextMenu()
+      {
+        _canvasContextMenuHelper.LaunchContextMenu(85, 85);
+        Assert.Equal(contextMenuOption.unlock, _canvasContextMenuPage.ReturnTextLockedAnnotation());
+      }
+
       [Then(@"the estimator validates the linked area annotation drawn")]
       public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawn()
       {
@@ -133,6 +161,14 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
         _assertHelper.CanvasAnnotationLinkStateHelper(_expectedUnlinkState);
         _assertHelper.AreaAssertHelper(_expectedAreaData);
+      }
+
+      [When(@"the estimator selects the annotation")]
+      [Then(@"the estimator selects the annotation")]
+      public void WhenISelectTheAnnotation()
+      {
+        PointCoords[] xyPointCoords = { new(85, 87) };
+        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       }
 
       [When(@"the estimator draws a linked area annotation on custom layer with custom style")]
@@ -173,6 +209,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       public void WhenTheEstimatorUploadsAMultiPageDrawingAndDrawsALinkedAreaAnnotationOnCustomLayerWithCustomStyle()
       {
         _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
         DrawCustomLinkedArea();
       }
 
@@ -180,6 +217,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       public void WhenTheEstimatorUploadsAMultiPageDrawingAndDrawsALinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
       {
         _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
         DrawDefaultLinkedArea();
       }
 
@@ -227,42 +265,6 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
         _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Area", xyPointCoords);
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      }
-
-      [Given(@"the estimator uploads the drawing and set (.*) scale")]
-      public void GivenIUploadTheDrawingAndSetScale(string unitOfMeasure)
-      {
-        _drawingsHelper.UploadAnyDrawing(drawings.singlePageDrawing, FileExtension.Png);
-        _drawingsHelper.WaitForDrawingToBeUploaded(drawings.singlePageDrawing);
-
-        switch (unitOfMeasure)
-        {
-          case "Imperial (feet, inches)":
-            _drawingsHelper.ClickScaleDropdownSelectScale(0, imperialScales.oneEighthToOne);
-            break;
-
-          case "Metric (centimeters, meters)":
-            _drawingsHelper.ClickScaleDropdownSelectScale(0, metricScales.oneTo500);
-            break;
-
-          default:
-            break;
-        }
-      }
-
-      [When(@"the estimator selects the annotation")]
-      [Then(@"the estimator selects the annotation")]
-      public void WhenISelectTheAnnotation()
-      {
-        PointCoords[] xyPointCoords = { new(85, 87) };
-        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
-      }
-
-      [Then(@"the estimator validates the annotation is locked via the context menu")]
-      public void ThenTheEstimatorValidatesTheAnnotationIsLockedViaTheContextMenu()
-      {
-        _canvasContextMenuHelper.LaunchContextMenu(85, 85);
-        Assert.Equal(contextMenuOption.unlock, _canvasContextMenuPage.ReturnTextLockedAnnotation());
       }
     }
   }

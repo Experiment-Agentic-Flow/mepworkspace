@@ -208,36 +208,6 @@ export class TakeoffItemGridConfig {
     }
   };
 
-  takeoffQuantityCellLookupData = (cell) => {
-    let fieldName = cell.column.name;
-    let isReadOnlyCell = false;
-    let showAnnotation = false;
-
-    if (fieldName !== 'itemDescription' && fieldName !== 'itemType') {
-      [isReadOnlyCell, showAnnotation] = this.getTakeoffQuantityInfo(cell);
-    }
-
-    return {
-      isReadOnly: isReadOnlyCell,
-      showAnnotationIcon: showAnnotation,
-    };
-  };
-
-  getTakeoffQuantityInfo(cell) {
-    let isReadOnlyCell = false;
-    let showAnnotation = false;
-    let itemType = cell.row.data.itemType;
-    const columnName = cell.column.name;
-
-    const takeoffQuantity: QuantityValue = cell.data[columnName];
-    showAnnotation = takeoffQuantity && !!takeoffQuantity.annotationId;
-
-    let isExists = this.itemTypesQuantitiesMapping[itemType]?.includes(columnName);
-    isReadOnlyCell = !isExists || (isExists && showAnnotation);
-
-    return [isReadOnlyCell, showAnnotation];
-  }
-
   getPropertiesColumnConfiguration(columnName: string) {
     return this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(columnName);
   }

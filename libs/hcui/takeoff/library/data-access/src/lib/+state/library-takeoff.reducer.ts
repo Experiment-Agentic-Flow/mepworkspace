@@ -2,6 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import * as cloneDeep from 'lodash/cloneDeep';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 export const LIBRARY_TAKEOFF_FEATURE_KEY = 'libraryTakeoff';
 
@@ -13,6 +14,9 @@ export interface LibraryTakeoffState {
   color: string | undefined;
   finish: string | undefined;
   availableSizes: ContentItemSize[];
+  priceOrigin: PriceOrigin;
+  discountMultiplier: number;
+  unitPrice: number;
 }
 
 export const initialState: LibraryTakeoffState = {
@@ -23,6 +27,9 @@ export const initialState: LibraryTakeoffState = {
   color: undefined,
   finish: undefined,
   availableSizes: [],
+  priceOrigin: null,
+  discountMultiplier: 1,
+  unitPrice: 0,
 };
 
 export interface LibraryTakeoffPartialState {
@@ -32,13 +39,14 @@ export interface LibraryTakeoffPartialState {
 export const libraryTakeoffReducer = createReducer(
   initialState,
   on(
-    LibraryTakeoffAction.contentSelected, 
+    LibraryTakeoffAction.contentSelected,
     LibraryTakeoffAction.takeoffLibraryContent,
-    LibraryTakeoffAction.takeoffRecommendedLibraryContent, (state, action) => ({
+    LibraryTakeoffAction.takeoffRecommendedLibraryContent,
+    (state, action) => ({
       ...state,
       contentCatalog: action.catalog,
-    }
-  )),
+    })
+  ),
 
   on(LibraryTakeoffAction.contentDetailsLoaded, (state, action) => {
     let availableSizes = [];
@@ -58,6 +66,9 @@ export const libraryTakeoffReducer = createReducer(
       material: action.content.material,
       color: action.content.color,
       finish: action.content.finish,
+      discountMultiplier: action.content.discountMultiplier == null ? 1 : action.content.discountMultiplier,
+      priceOrigin: action.content.priceOrigin,
+      unitPrice: action.content.unitPrice,
     };
   }),
   on(LibraryTakeoffAction.sizeSelected, (state, action) => ({

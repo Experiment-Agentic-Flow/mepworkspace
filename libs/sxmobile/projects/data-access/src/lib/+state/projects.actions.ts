@@ -59,3 +59,18 @@ export const loadPurchaseListsFailure = createAction(
   '[Projects] Load Purchase Lists Failure',
   props<{ errorMessage: any }>()
 );
+
+export const setSelectedProject = createAction(
+  '[Projects] Set Selected Project',
+  props<{ project: ProcurementProject }>()
+);
+
+export const setSelectedPurchaseList = createAction(
+  '[Projects] Set Selected Purchase List',
+  props<{ purchaseList: PurchaseList }>()
+);
+
+export const changeSelectedIndustry = createAction(
+  '[Projects] Change Selected Industry',
+  props<{ selectedPresetListsIndustry: string }>()
+);

@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
-import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
@@ -16,12 +17,10 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  DrawingCanvasSnackbarService,
-  ToolsProvider,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CANVAS_CALLBACK_NAME,
   COMMAND,
@@ -36,7 +35,6 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
-import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 
 describe('SplitWindowDrawingComponent', () => {
   let component: SplitWindowDrawingComponent;
@@ -50,6 +48,7 @@ describe('SplitWindowDrawingComponent', () => {
   let canvasManagerService: CanvasManager;
   let toolsProvider: ToolsProvider;
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
+  let annotationsApi: AnnotationsApi;
 
   beforeEach(() => {
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
@@ -148,6 +147,10 @@ describe('SplitWindowDrawingComponent', () => {
     takeoffAutomaticFittingService = MockService(TakeoffAutomaticFittingService);
     spyOnAllFunctions(takeoffAutomaticFittingService);
 
+    annotationsApi = MockService(AnnotationsApi, {
+      deleteLinkedGroupConfirmed$: new BehaviorSubject(null as AnnotationGroup),
+    });
+
     TestBed.configureTestingModule({
       declarations: [
         SplitWindowDrawingComponent,
@@ -163,6 +166,7 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: CanvasManager, useValue: canvasManagerService },
         { provide: ToolsProvider, useValue: toolsProvider },
+        { provide: AnnotationsApi, useValue: annotationsApi },
       ],
     })
       .overrideComponent(SplitWindowDrawingComponent, {
@@ -875,8 +879,8 @@ describe('SplitWindowDrawingComponent', () => {
       const drawingConfig = {
         originalDrawing: { id: 'abc123' },
         revisedDrawing: { id: 'def456' },
-        realignMode: false
-      } as DrawingCompareConfig
+        realignMode: false,
+      } as DrawingCompareConfig;
 
       component.onActivateDrawingCompareMode(drawingConfig);
 
@@ -892,8 +896,8 @@ describe('SplitWindowDrawingComponent', () => {
       const drawingConfig = {
         originalDrawing: { id: 'test1' },
         revisedDrawing: { id: 'test2' },
-        realignMode: true
-      } as DrawingCompareConfig
+        realignMode: true,
+      } as DrawingCompareConfig;
 
       component.onActivateDrawingCompareMode(drawingConfig);
 
@@ -1044,26 +1048,25 @@ describe('SplitWindowDrawingComponent', () => {
     });
   });
 
-  describe('onCanvasAnnotationsDeleted', () => {
+  describe('deleteLinkedGroupConfirmed', () => {
     it('should call windowDrawingFacade.startDeleteTakeoff', () => {
       initComponent();
-      const estimateId = '3';
-      const expectedItemId = 'eli_id1';
-      const expectedAnnotationGroupIdToDelete = 'aG_id1';
-      (primaryDrawingStateService.selectedEstimateId$ as BehaviorSubject<string>).next(estimateId);
+      const annotationGroupToDelete = {
+        id: 'eli_id1',
+        estimateId: '3',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
 
-      component.onCanvasAnnotationsDeleted({
-        itemId: expectedItemId,
-        itemDescription: null,
-        takeoffIdsToDelete: [expectedItemId],
-        annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete,
-      });
+      const deleteLinkedGroupConfirmed$ =
+        annotationsApi.deleteLinkedGroupConfirmed$ as BehaviorSubject<AnnotationGroup>;
+
+      deleteLinkedGroupConfirmed$.next(annotationGroupToDelete);
 
       expect(splitWindowDrawingFacade.startDeleteTakeoff).toHaveBeenCalledTimes(1);
       expect(splitWindowDrawingFacade.startDeleteTakeoff).toHaveBeenCalledWith(
-        expectedItemId,
-        expectedAnnotationGroupIdToDelete,
-        estimateId
+        annotationGroupToDelete.estimateLineItemId,
+        annotationGroupToDelete.id,
+        annotationGroupToDelete.estimateId
       );
       expect(component.isSpinnerVisible).toEqual(true);
     });

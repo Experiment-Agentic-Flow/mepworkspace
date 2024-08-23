@@ -24,7 +24,7 @@ import { Guid } from 'guid-typescript';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SummaryComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const stateServiceStub = MockService(StateService, {
       selectedEstimate$: EMPTY,
     });
@@ -64,7 +64,7 @@ describe('SummaryComponent', () => {
       },
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [SummaryComponent, MockComponent(SummaryGridComponent), MockComponent(MepToolbarComponent)],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -80,7 +80,7 @@ describe('SummaryComponent', () => {
       ],
       imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule, MockModule(DxFileUploaderModule)],
     }).compileComponents();
-  }));
+  });
 
   it('should display the summary grid component', () => {
     const fixture = TestBed.createComponent(SummaryComponent);

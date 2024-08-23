@@ -1318,15 +1318,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('typicals audit trail item button', () => {
-    it('should be enabled when some rows is selected', () => {
+    it('should handle disableTypicalButton$ based on rows selection', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
       fixture.detectChanges();
 
       const disabledStates = [];
-      const typicalsButton = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
-      typicalsButton.disableItem$.subscribe((disabled) => disabledStates.push(disabled));
+      component.disableTypicalButton$.subscribe((disabled) => disabledStates.push(disabled));
 
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }, { id: '2' }] });
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
@@ -1380,10 +1379,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
-      const isVisible = item.visible;
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
+      let hideItem: boolean;
 
-      expect(isVisible).toBeTruthy();
+      item.hideItem$.subscribe((res) => hideItem = res);
+
+      expect(hideItem).toEqual(false);
     });
 
     it('should NOT be visible while isTypicalsEnabled is false', () => {
@@ -1394,43 +1394,28 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
-      const isVisible = item.visible;
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
+      let hideItem: boolean;
 
-      expect(isVisible).toBeFalsy();
+      item.hideItem$.subscribe((res) => hideItem = res);
+
+      expect(hideItem).toEqual(true);
     });
 
-    it('should call openTypicalsMenu() on the audit trail typicals button click', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
-        },
-      });
-      component.isAlive = true;
-      fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
-        },
-      };
+    it('should assign typicalDropDownComponent as html template ref', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(true);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const typicalsSpy = spyOn(component, 'openTypicalsMenu');
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
-      item.itemClicked(undefined);
-      fixture.detectChanges();
 
-      expect(typicalsSpy).toHaveBeenCalled();
+      expect(item.htmlTemplateRef).toEqual(fixture.componentInstance.typicalDropDownComponent);
     });
+  });
 
-    it('should call router.navigate when "openTypicalsMenu()" is called', () => {
+  describe("openTypicalsMenu", () => {
+    it('should call router.navigate', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -1444,7 +1429,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(routerSpy).toHaveBeenCalledOnceWith([{ outlets: { aux: 'takeoff-typicals' } }]);
     });
 
-    it('should set selected items from the grid when "openTypicalsMenu()" is called', () => {
+    it('should set selected items from the grid', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
@@ -1468,11 +1453,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       };
       fixture.detectChanges();
-
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
-      item.itemClicked(undefined);
-      fixture.detectChanges();
+
+      component.openTypicalsMenu();
 
       expect(estimateTakeoffFacade.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
     });

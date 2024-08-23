@@ -9,6 +9,14 @@ import { of } from 'rxjs';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { IFamilyInformationItem, Param, ParamSize, Parameters } from '../add-family-information-types';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { DxButtonModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
+import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { SysqueTextButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-button';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 
 describe('ProjectDataComponent', () => {
   let component: ProjectDataComponent;
@@ -124,6 +132,17 @@ describe('ProjectDataComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ProjectDataComponent],
+      imports: [
+        CommonModule,
+        FormsModule,
+        MockModule(DxSelectBoxModule),
+        MockModule(DxButtonModule),
+        MockModule(SysqueFrameModule),
+        MockModule(SysqueTextButtonModule),
+        MockModule(SysqueAlertModule),
+        MockModule(DxTooltipModule)
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade }],
     }).compileComponents();
   });

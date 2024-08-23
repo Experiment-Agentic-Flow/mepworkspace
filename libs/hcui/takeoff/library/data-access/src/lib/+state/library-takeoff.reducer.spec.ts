@@ -2,6 +2,9 @@ import { Action } from '@ngrx/store';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { initialState, libraryTakeoffReducer, LibraryTakeoffState } from './library-takeoff.reducer';
 import cloneDeep from 'lodash/cloneDeep';
+import { ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('LibraryTakeoffReducer', () => {
   let state: LibraryTakeoffState;
@@ -22,13 +25,16 @@ describe('LibraryTakeoffReducer', () => {
 
   describe('contentSelected', () => {
     [
-      LibraryTakeoffAction.contentSelected, 
-      LibraryTakeoffAction.takeoffLibraryContent, 
-      LibraryTakeoffAction.takeoffRecommendedLibraryContent
+      LibraryTakeoffAction.contentSelected,
+      LibraryTakeoffAction.takeoffLibraryContent,
+      LibraryTakeoffAction.takeoffRecommendedLibraryContent,
     ].forEach((testCaseAction) => {
       it('should set the catalog the content originates from', () => {
         const contentCatalog = 'catalog';
-        const result = libraryTakeoffReducer(state, testCaseAction({ catalog: contentCatalog, itemId: '', annotationGroup: {} as any}));
+        const result = libraryTakeoffReducer(
+          state,
+          testCaseAction({ catalog: contentCatalog, itemId: '', annotationGroup: {} as AnnotationGroup })
+        );
 
         expect(result.contentCatalog).toEqual(contentCatalog);
       });
@@ -119,6 +125,42 @@ describe('LibraryTakeoffReducer', () => {
       );
 
       expect(result.finish).toEqual(finish);
+    });
+
+    [0, 1, 0.5].forEach((discountMultiplier) => {
+      it('should set discount multiplier', () => {
+        const content = { discountMultiplier } as ContentItem;
+  
+        const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
+  
+        expect(result.discountMultiplier).toEqual(discountMultiplier);
+      });  
+    });
+
+    [null, undefined].forEach((discountMultiplier) => {
+      it('should set discount multiplier to 1 when discount multiplier was not set', () => {
+        const content = { discountMultiplier } as ContentItem;
+
+        const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
+
+        expect(result.discountMultiplier).toEqual(1);
+      });
+    });
+
+    it('should set priceOrigin', () => {
+      const content = { priceOrigin: PriceOrigin.CompanyDefined } as ContentItem;
+
+      const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
+
+      expect(result.priceOrigin).toEqual(PriceOrigin.CompanyDefined);
+    });
+
+    it('should set unitPrice', () => {
+      const content = { unitPrice: 20 } as ContentItem;
+
+      const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
+
+      expect(result.unitPrice).toEqual(20);
     });
   });
 

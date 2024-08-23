@@ -9,13 +9,10 @@ import {
   selectCategories,
   selectFittings,
   selectSystemInfo,
-  selectDockableCircuitList,
   selectDockablePanelList,
   selectDockableProjectList,
   selectHangerNeeded,
   selectIsClearance,
-  selectSystemType,
-  selectDockableWireSpecList,
 } from '../tool-belt.selector';
 import { Observable, from } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -23,11 +20,8 @@ import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/
 import {
   InitializePanelList,
   getCategoryListAction,
-  getDockableCircuitList,
   getFittingsListAction,
-  checkPanelSystem,
   initializeProjectList,
-  initializeWireFillList,
   sendPopupRoutingAction,
   updateIsClearance,
   updateIsHangerNeeded,
@@ -43,6 +37,7 @@ import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tool
 import { PanelDetails } from '../../models/panel-detail';
 import { BooleanObject } from '../../models/boolean-object';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
+import { DataInitializerService } from '../../../../../utils/src/lib/sysque-backend/data-initializer.service';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
@@ -54,19 +49,16 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private store: Store,
     private localStorageService: LocalStorageService,
     private stateManager: SystemStateManager,
-    private backendService: BackendService
+    private backendService: BackendService,
+    private dataInitializerService: DataInitializerService,
   ) {}
 
-  public getWireFillList(projectName: string, categoryName: string): void {
-    this.store.dispatch(initializeWireFillList({ projectName, categoryName }));
+  public getWireFillList(projectName: string, categoryName: string): Promise<string[]> {
+    return this.dataInitializerService.initializeWireList(projectName, categoryName);
   }
 
   public getConfigurationLocation(): void {
     this.store.dispatch(GetConfigurationLocation());
-  }
-
-  public selectWireFillList(): Observable<string[]> {
-    return this.store.select(selectDockableWireSpecList);
   }
 
   public selectProjectList(): Observable<string[]> {
@@ -75,6 +67,10 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
 
   public getLocalStorage(key: string): any {
     return this.localStorageService.getStorage(key);
+  }
+
+  public getSystems(): Observable<SystemInfo[]> {
+    return from<Promise<SystemInfo[]>>(this.backendService.messageHandler.sendRequestAsync('GetSystems'));
   }
 
   public getProjectList(): void {
@@ -89,17 +85,12 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     this.store.dispatch(InitializePanelList());
   }
 
-  public selectPanelType(systemName: string): Observable<BooleanObject> {
-    this.store.dispatch(checkPanelSystem({ systemName: systemName }));
-    return this.store.select(selectSystemType);
+  public getPanelType(systemName: string): Promise<boolean> {
+    return this.dataInitializerService.checkPanelSystem(systemName);
   }
 
-  public getCircuitList(projectName: string, panelName: string): void {
-    this.store.dispatch(getDockableCircuitList({ projectName, panelName }));
-  }
-
-  public selectCircuitList(): Observable<string[]> {
-    return this.store.select(selectDockableCircuitList);
+  public getCircuitList(projectName: string, panelName: string): Promise<string[]> {
+    return this.dataInitializerService.getCircuitList(projectName, panelName);
   }
 
   public updateHangerNeeded(systemName: string, isChecked: boolean): void {

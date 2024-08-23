@@ -40,7 +40,7 @@ namespace hcui_e2e.Pages.SupplierPricing
 
     public void IsCancelButtonEnabled() => ActionsHelper.IsElementEnabled(_byCancelButton);
 
-    public void IsGetPricesButtonEnabled() => ActionsHelper.IsElementEnabled(_byGetPricesButton, Times.THREE_SECONDS);
+    public void IsGetPricesButtonEnabled() => ActionsHelper.IsElementEnabled(_byGetPricesButton);
 
     public void IsProgressMessageVisible() => ActionsHelper.IsElementVisible(_byProgressMessage);
 

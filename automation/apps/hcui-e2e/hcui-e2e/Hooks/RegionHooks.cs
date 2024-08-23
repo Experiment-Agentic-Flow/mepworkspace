@@ -43,7 +43,8 @@ namespace hcui_e2e.Hooks
       UKElec,
       UKMech,
       USElec,
-      USMech
+      USMech,
+      SXUSElec
     }
 
     [BeforeScenario()]
@@ -119,7 +120,7 @@ namespace hcui_e2e.Hooks
           _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[i]).Close();
         }
         _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[0]);
-      }       
+      }
     }
 
     //[AfterTestRun]
