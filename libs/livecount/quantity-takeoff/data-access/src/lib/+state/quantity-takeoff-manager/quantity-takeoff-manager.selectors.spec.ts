@@ -105,4 +105,22 @@ describe('Takeoff Labor Selectors', () => {
       expect(result).toEqual(quantityTakeoffManagerState.isGridEdited);
     });
   });
+
+  describe('getObjects3DToHighlight', () => {
+    it('should return 3D objects to highlight from state', () => {
+      quantityTakeoffManagerState.selectedRowTakeoffItem = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+      } as QuantityTakeoffItem;
+      quantityTakeoffManagerState.updatedItemType = QuantityTakeoffItemType.other;
+
+      const result = quantityTakeoffManagerQuery.getObjects3DToHighlight(storeState);
+
+      expect(result).toEqual({
+        referenceId: quantityTakeoffManagerState.selectedRowTakeoffItem?.referenceId || null,
+        modelIndices: quantityTakeoffManagerState.objects3DToBeHighlighted,
+      });
+    });
+  })
 });

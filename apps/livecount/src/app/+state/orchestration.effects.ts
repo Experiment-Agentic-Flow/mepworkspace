@@ -73,7 +73,7 @@ export class OrchestrationEffects {
     )
   );
   
-  lodeModels$ = createEffect(() =>
+  loadModels$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.selectEstimateSuccess),
       map((action) => ModelsActionTypes.loadModels({ estimateId: action.estimate.id }))

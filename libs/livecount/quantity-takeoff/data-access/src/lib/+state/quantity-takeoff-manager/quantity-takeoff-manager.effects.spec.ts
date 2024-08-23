@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -109,6 +109,69 @@ describe('QuantityTakeoffManagerEffects', () => {
       );
     });
   });
+
+  describe('highlight3DObjects$', () => {
+    it('should make a service call to fetch the 3D model indices and to highlight the corresponding 3D objects', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
+      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, origin: '3D Model', parentId: null } as QuantityTakeoffItem;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === quantityTakeoffQuery.getSelectedRowItem) {
+          return of({ id: '1', itemDescription: 'item', itemType: 'other' });
+        }
+      });
+
+      let service = TestBed.inject(QuantityTakeoffService);
+      spyOn(service, 'getModel3DIndicesAssociatedWithTakeoffItem').and.returnValue(of([1, 2, 3]));
+
+      effect.highlight3DObjects$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.set3DObjectsToHighlight({ value: [1, 2, 3] }));
+    });
+
+    it('should emit error on failure', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
+      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, origin: '3D Model', parentId: null } as QuantityTakeoffItem;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === quantityTakeoffQuery.getSelectedRowItem) {
+          return of({ id: '1', itemDescription: 'item', itemType: 'other' });
+        }
+      });
+
+      let service = TestBed.inject(QuantityTakeoffService);
+      spyOn(service, 'getModel3DIndicesAssociatedWithTakeoffItem').and.returnValue(throwError('error'));
+
+      effect.highlight3DObjects$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
+
+      expect(effect.highlight3DObjects$).toBeObservable(
+        hot('a', {
+          a: QuantityTakeoffAction.clear3DObjectsToHighlight(),
+        })
+      );
+    })
+
+    it('should highlight the 3D object if the row is not a parent and the origin is 3D Model', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
+      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, origin: 'Manual', parentId: 'id', model3DItemIdIndex: {idx: 1} } as QuantityTakeoffItem;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === quantityTakeoffQuery.getSelectedRowItem) {
+          return of({ id: '1', itemDescription: 'item', itemType: 'other' });
+        }
+      });
+
+      effect.highlight3DObjects$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.set3DObjectsToHighlight({ value: [1] }));
+    });
+  })
 
   afterAll(() => {
     TestBed.resetTestingModule();
