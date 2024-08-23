@@ -94,25 +94,6 @@ function getDefaultConfigAssemblyBuilder(): SplitterConfig {
   return defaultAssemblyBuilderConfig;
 }
 
-function getChildren(listId: string, lists: ContentList[]): ContentList[] {
-  const children = lists.filter((obj) => {
-    return obj.parentId === listId;
-  });
-  return children;
-}
-
-function updateExpandedListsKeys(listId: string, lists: ContentList[], oldExpandedListsKeys: string[]) {
-  const childrenLists = getChildren(listId, lists);
-
-  childrenLists.forEach((childList) => {
-    let index = oldExpandedListsKeys.findIndex((item) => item === childList.id);
-    if (index > -1) {
-      oldExpandedListsKeys.splice(index, 1);
-    }
-    return updateExpandedListsKeys(childList.id, lists, oldExpandedListsKeys);
-  });
-}
-
 function removeAssemblyById(assemblies: Assembly[], id: string) {
   const index = assemblies.findIndex((assembly) => assembly.id === id);
 
@@ -128,35 +109,6 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       selectedCategories: action.categories
-    }
-  }),
-  on(AssembliesActions.loadLists, (state) => ({
-    ...state,
-    isSpinnerVisible: true,
-  })),
-  on(AssembliesActions.loadListsFailure, (state) => ({
-    ...state,
-    isSpinnerVisible: false,
-  })),
-  on(AssembliesActions.loadListsSuccess, (state, action) => {
-    //Take latest lists information from the service
-    //Concat new data (if any) to existing state data
-    //If no new data, return the current state data
-    //Map based on id to exclude duplicate lists
-    //Set unique lists into state
-    if (action.lists.length === 0) {
-      return {
-        ...state,
-        isSpinnerVisible: false,
-      };
-    } else {
-      const allLists = action.lists.concat(state.lists);
-      const uniqueLists = [...new Map(allLists.map((list) => [list.id, list])).values()];
-      return {
-        ...state,
-        isSpinnerVisible: false,
-        lists: [...uniqueLists],
-      };
     }
   }),
   on(AssembliesActions.resetError, (state) => ({

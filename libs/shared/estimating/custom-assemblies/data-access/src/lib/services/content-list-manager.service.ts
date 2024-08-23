@@ -9,64 +9,64 @@ import { ContentListItem } from 'libs/shared/content/list-management/model/src/l
 export class ContentListManagerService {
   constructor(@Inject(LIST_MANAGER_BASE_URI) private listManagementBaseURI, private httpClient: HttpClient) { }
 
-  checkListExists(description: string, categories: string[], parentId: string = undefined): Observable<boolean> {
-    let queryParams = new HttpParams().set('description', description);
-    categories.forEach((category) => (queryParams = queryParams.append('categories', category)));
+  // checkListExists(description: string, categories: string[], parentId: string = undefined): Observable<boolean> {
+  //   let queryParams = new HttpParams().set('description', description);
+  //   categories.forEach((category) => (queryParams = queryParams.append('categories', category)));
 
-    if (parentId) {
-      queryParams = queryParams.append('parentId', parentId);
-    }
+  //   if (parentId) {
+  //     queryParams = queryParams.append('parentId', parentId);
+  //   }
 
-    return this.httpClient.get<boolean>(`${this.listManagementBaseURI}/contentlist/lists/listexists`, {
-      params: queryParams,
-    });
-  }
+  //   return this.httpClient.get<boolean>(`${this.listManagementBaseURI}/contentlist/lists/listexists`, {
+  //     params: queryParams,
+  //   });
+  // }
 
-  addContentList(categories: string[], contentList: ContentList) {
-    const body = {
-      categories: categories,
-      ...contentList,
-    };
-    return this.httpClient.post<ContentList>(`${this.listManagementBaseURI}/contentlist/lists`, body);
-  }
+  // addContentList(categories: string[], contentList: ContentList) {
+  //   const body = {
+  //     categories: categories,
+  //     ...contentList,
+  //   };
+  //   return this.httpClient.post<ContentList>(`${this.listManagementBaseURI}/contentlist/lists`, body);
+  // }
 
-  getItem(itemId: string): Observable<ContentListItem> {
-    return this.httpClient.get<ContentListItem>(`${this.listManagementBaseURI}/contentlist/items/${itemId}`);
-  }
+  // getItem(itemId: string): Observable<ContentListItem> {
+  //   return this.httpClient.get<ContentListItem>(`${this.listManagementBaseURI}/contentlist/items/${itemId}`);
+  // }
 
   getItemsByIds(itemIds: string[]): Observable<ContentListItemsByIdsResponse> {
     return this.httpClient.post<ContentListItemsByIdsResponse>(`${this.listManagementBaseURI}/contentlist/items`, itemIds);
   }
 
-  loadLists(categories: string[], parentId: string = undefined): Observable<ContentList[]> {
-    const queryParams = new URLSearchParams();
-    categories.forEach((category) => queryParams.append('categories', category));
-    if (parentId) {
-      queryParams.append('parentId', parentId);
-    }
+  // loadLists(categories: string[], parentId: string = undefined): Observable<ContentList[]> {
+  //   const queryParams = new URLSearchParams();
+  //   categories.forEach((category) => queryParams.append('categories', category));
+  //   if (parentId) {
+  //     queryParams.append('parentId', parentId);
+  //   }
 
-    return this.httpClient.get<ContentList[]>(
-      `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`
-    );
-  }
+  //   return this.httpClient.get<ContentList[]>(
+  //     `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`
+  //   );
+  // }
 
-  deleteList(listId: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`);
-  }
+  // deleteList(listId: string): Observable<boolean> {
+  //   return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`);
+  // }
 
-  moveList(listId: string, newParentId: string): Observable<void> {
-    const body = [{ op: 'replace', path: '/parentId', value: newParentId }];
+  // moveList(listId: string, newParentId: string): Observable<void> {
+  //   const body = [{ op: 'replace', path: '/parentId', value: newParentId }];
 
-    return this.httpClient.patch<void>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
-  }
+  //   return this.httpClient.patch<void>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
+  // }
 
-  renameList(listId: string, newDescription: string): Observable<boolean> {
-    const body = [{ op: 'replace', path: '/description', value: newDescription }];
+  // renameList(listId: string, newDescription: string): Observable<boolean> {
+  //   const body = [{ op: 'replace', path: '/description', value: newDescription }];
 
-    return this.httpClient.patch<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
-  }
+  //   return this.httpClient.patch<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
+  // }
 
-  deleteItem(listId: string, itemId: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items/${itemId}`);
-  }
+  // deleteItem(listId: string, itemId: string): Observable<boolean> {
+  //   return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items/${itemId}`);
+  // }
 }
