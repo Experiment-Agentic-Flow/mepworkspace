@@ -19,7 +19,7 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { CommonModule } from '@angular/common';
 import { featureScopeName } from '../../transloco.scope';
-import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Assembly, ContentList, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ListApi } from '@hcworkspace/shared/content/list-management/api';
 import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
 
@@ -49,6 +49,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   isSpinnerVisible = false;
   sortedAssemblies: Assembly[] = [];
   gridOptions: MEPGridOptions;
+  lists: ContentList[];
   selectedListId: string;
   private selectedAssembly: Assembly;
   toolbarItems = [];
@@ -79,10 +80,11 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       this.listApi.lists$
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe((lists) => {
+          this.lists = lists;
           this.hasNoLists = !lists || lists.length === 0;
         });
 
-      this.assembliesFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
+      this.listApi.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
         this.clearDataSource();
         this.selectedListId = list?.id;
         if (list) {

@@ -11,6 +11,7 @@ import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/co
 import { ListApi } from '@hcworkspace/shared/content/list-management/api';
 import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Subject } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-assemblies',
@@ -36,7 +37,7 @@ import { Subject } from 'rxjs';
 export class AssembliesComponent {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
   config: SplitterConfig;
-
+ 
   selectedCategories: string[];
   selectedList: ContentList;
   unsubscribe$ = new Subject<void>();
@@ -47,30 +48,19 @@ export class AssembliesComponent {
     private assembliesFacade: AssembliesFacade,
     private listApi: ListApi
   ) {
-
-    this.setSelectedCategories({
-      rootIdentifier: this.categories[0]
-    });
-
     this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
-      
-      this.assembliesFacade.selectedList$.pipe(take(1))
-      .subscribe((list) => {
-        this.selectedList = list;
-        this.listApi.selectList(list);
+
+      this.assembliesFacade.selectedAssembly$
+        .pipe(
+          takeUntil(this.unsubscribe$),
+          filter((selectedAssembly) => Boolean(selectedAssembly))
+        )
+        .subscribe((selectedAssembly) => (this.selectedAssemblyId = selectedAssembly.id));
+
+      this.listApi.selectedList$.subscribe((list) => {
+        this.assembliesFacade.selectedListChanged(list);
       });
-
-    this.assembliesFacade.selectedAssembly$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((selectedAssembly) => Boolean(selectedAssembly))
-      )
-      .subscribe((selectedAssembly) => (this.selectedAssemblyId = selectedAssembly.id));
-
-    this.listApi.selectedList$.subscribe((list) => {
-      this.assembliesFacade.selectedListChanged(list);
-    });
     });
   }
 
@@ -91,10 +81,5 @@ export class AssembliesComponent {
       };
       this.assembliesFacade.moveAssembly(e.event.itemData.id, moveRequest);
     }
-  }
-
-  private setSelectedCategories(categories: ListCategories) {
-    this.assembliesFacade.setSelectedCategories(categories);
-    this.assembliesFacade.loadLists(categories, null);
   }
 }

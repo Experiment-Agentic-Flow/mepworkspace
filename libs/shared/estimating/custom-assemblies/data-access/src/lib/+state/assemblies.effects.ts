@@ -29,29 +29,10 @@ export class AssembliesEffects {
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     private assembliesService: AssembliesService,
-    private contentListManagerService: ContentListManagerService,
     private assembliesFacade: AssembliesFacade,
     private router: Router,
     private customAssembliesService: CustomAssembliesApi,
   ) { }
-
-  loadLists$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AssembliesActions.loadLists),
-      switchMap((action) => {
-        const categories = [action.categories.rootIdentifier];
-        return this.contentListManagerService.loadLists(categories, action.parentListId).pipe(
-          map((lists) => {
-            return AssembliesActions.loadListsSuccess({ lists: lists });
-          }),
-          catchError((error) => {
-            this.toastService.error(error.message);
-            return of(AssembliesActions.loadListsFailure({ error }));
-          })
-        )
-      })
-    )
-  );
 
   loadAssemblyItems$ = createEffect(() =>
     this.actions$.pipe(

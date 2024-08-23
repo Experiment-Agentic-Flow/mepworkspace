@@ -16,17 +16,6 @@ export const setSelectedCategories = createAction(
   props<{ categories: ListCategories }>()
 );
 
-export const loadLists = createAction(
-  '[Assemblies] Load Lists',
-  props<{ categories: ListCategories, parentListId: string }>()
-);
-
-export const loadListsSuccess = createAction(
-  '[Assemblies] Load Lists Success',
-  props<{ lists: ContentList[] }>()
-);
-export const loadListsFailure = createAction('[Assemblies] Load Lists Failure', props<{ error: any }>());
-
 export const deleteAssemblyItem = createAction(
   '[Assemblies] Delete Assembly Item',
   props<{ id: string }>()

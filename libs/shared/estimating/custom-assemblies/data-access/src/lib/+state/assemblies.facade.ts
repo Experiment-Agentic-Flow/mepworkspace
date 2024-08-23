@@ -43,10 +43,6 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.setSelectedCategories({ categories }));
   }
 
-  loadLists(categories: ListCategories, parentListId: string) {
-    this.store.dispatch(AssembliesActions.loadLists({ categories, parentListId }));
-  }
-
   deleteAssemblyItem(id: string) {
     this.store.dispatch(AssembliesActions.deleteAssemblyItem({ id }));
   }
