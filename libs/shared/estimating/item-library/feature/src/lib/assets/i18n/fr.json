@@ -19,7 +19,7 @@
     "errorUploading": "Erreur de téléchargement. Veuillez réessayer",
     "errorProcessing": "Erreur de traitement du fichier",
     "importSuccess": "Les données ont été importées avec succès",
-    "multiUserError": "Le processus d'importation d'articles a déjà été lancé par un autre utilisateur"
+    "multiUserError": "La même base de données ne peut pas être importée deux fois"
   },
   "columns": {
     "description": {
