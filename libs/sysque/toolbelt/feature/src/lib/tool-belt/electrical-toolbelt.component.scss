@@ -82,3 +82,11 @@
   white-space: normal;
   line-height: 1.2;
 }
+
+@media (min-height: 800px) {
+  .toolbelt-container {
+    .list-container {
+      height: calc(100% - 330px);
+    }
+  }
+}
