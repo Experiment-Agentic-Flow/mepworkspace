@@ -126,10 +126,7 @@ export class LegendItemProcessor {
         legendItem.svgShapes.push(this.buildSvgShape(styleMap, this.annotationTypes.circle));
         break;
       }
-      default:
-        break;
     }
-    return;
   }
 
   /**
