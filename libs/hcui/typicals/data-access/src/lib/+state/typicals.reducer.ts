@@ -14,7 +14,7 @@ export interface TypicalsPartialState {
 
 export const initialState: TypicalsState = {
   isTypicalSuccessfullyCreated: false,
-  typicalItemExists: false
+  typicalItemExists: undefined
 };
 
 export const reducer = createReducer(
@@ -27,9 +27,13 @@ export const reducer = createReducer(
     ...state,
     isTypicalSuccessfullyCreated: false,
   })),
+  on(TypicalsActions.checkTypicalsItemExists, (state) => ({
+    ...state,
+    typicalItemExists: undefined
+  })),
   on(TypicalsActions.typicalsExists, (state, action) => ({
     ...state,
-    typicalItemExists: action.response,
+    typicalItemExists: action.typicalItemExists,
   }))
 );
 
