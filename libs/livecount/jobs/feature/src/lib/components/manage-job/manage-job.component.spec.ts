@@ -4,7 +4,7 @@ import { AbstractControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } 
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateStatus, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -292,7 +292,6 @@ describe('ManageJobComponent', () => {
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
       component.selectedProject = component.createNewProjectOption;
-
       component.onSubmit();
 
       const estimate = {
@@ -301,7 +300,7 @@ describe('ManageJobComponent', () => {
         projectId: undefined,
         industry: DiscriminatorIndustry.Mechanical,
         version: 2,
-        status: 'None',
+        status: 'none' as EstimateStatus,
       } as Estimate;
 
       expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledOnceWith(estimate);
@@ -313,11 +312,11 @@ describe('ManageJobComponent', () => {
 
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
-      component.selectedStatusId = 'inProgress';
+      component.selectedStatusId = 'inProgress'; 
       component.onSubmit();
       let createdJob = component.jobForm.value as Estimate;
       expect(component.close.emit).toHaveBeenCalledWith(true);
-      expect(createdJob.status).toEqual('In progress');
+      expect(createdJob.status).toEqual('inProgress');
     });
   });
 
