@@ -56,7 +56,7 @@ describe('TypicalsService', () => {
     expect(req.request.method).toEqual('POST');
   }));
 
-  it('should append token on header before making request', () => {
+  it('should append token on header before making request', async() => {
     const getStore = (options) => new CustomStore(options);
     const options = {
       key: 'id',
@@ -71,7 +71,7 @@ describe('TypicalsService', () => {
   
     typicalsService.getDataSourceConfiguration(null);
     const beforeSendOptions = { headers: <any>{} };
-    (AspNetData.createStore as jest.Mock).mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
+    await (AspNetData.createStore as jest.Mock).mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
   
     expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
   });
