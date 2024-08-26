@@ -24,6 +24,9 @@ import {
   applyDeleteServiceTypeChanges,
   convertKickHandAndMachineBendStringToSysqueSizeRangeVM,
   convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString,
+  convertIntARGBToRGBHex,
+  convertRGBHexToIntARGB,
+  convertRGBAStringToIntARGB
 } from './family-information.utils';
 import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
 import {
@@ -550,5 +553,32 @@ describe('Family Information Utils', () => {
     // Assert
     expect(item.serviceTypes.filter(x => x.ServiceName)).not.toContain('ServiceType');
     expect(wasDeleted).toBe(true);
+  });
+
+  it('should convert int ARGB to RGB hex', () => {
+    // Arrange
+    const input = 255;
+    const expectedOutput = '#0000FF';
+
+    // Act & Assert
+    expect(convertIntARGBToRGBHex(input)).toEqual(expectedOutput);
+  });
+
+  it('should convert RGB hex to int ARGB', () => {
+    // Arrange
+    const input = '#0000FF';
+    const expectedOutput = -16776961;
+
+    // Act & Assert
+    expect(convertRGBHexToIntARGB(input)).toEqual(expectedOutput);
+  });
+
+  it('should convert RGBA string to int ARGB', () => {
+    // Arrange
+    const input = 'rgba(0, 0, 255, 1)';
+    const expectedOutput = -16776961;
+
+    // Act & Assert
+    expect(convertRGBAStringToIntARGB(input)).toEqual(expectedOutput);
   });
 });

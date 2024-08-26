@@ -116,7 +116,7 @@ describe('ProjectsService', () => {
 
     sxmobileProjectsFacade.allUserProjects$ = of(mockProjects);
     jest.spyOn(sxmobileProjectsFacade, 'loadProjects');
-    jest.spyOn(sxmobileProjectsFacade, 'refreshProjects');
+    jest.spyOn(sxmobileProjectsFacade, 'resetProjects');
 
     let result = undefined;
     service.loadAllProjects().then((projects) => (result = projects));
@@ -124,7 +124,7 @@ describe('ProjectsService', () => {
     tick(100);
 
     expect(sxmobileProjectsFacade.loadProjects).toHaveBeenCalled();
-    expect(sxmobileProjectsFacade.refreshProjects).toHaveBeenCalled();
+    expect(sxmobileProjectsFacade.resetProjects).toHaveBeenCalled();
   }));
 
   it('should get projects from server, multiple pages', fakeAsync(() => {
@@ -132,7 +132,7 @@ describe('ProjectsService', () => {
     const sxmobileProjectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
     jest.spyOn(sxmobileProjectsFacade, 'loadProjects');
-    jest.spyOn(sxmobileProjectsFacade, 'refreshProjects');
+    jest.spyOn(sxmobileProjectsFacade, 'resetProjects');
 
     mockProjects.totalPages = 2;
     sxmobileProjectsFacade.allUserProjects$ = of(mockProjects);
@@ -143,7 +143,7 @@ describe('ProjectsService', () => {
     tick(100);
 
     expect(sxmobileProjectsFacade.loadProjects).toHaveBeenCalled();
-    expect(sxmobileProjectsFacade.refreshProjects).toHaveBeenCalled();
+    expect(sxmobileProjectsFacade.resetProjects).toHaveBeenCalled();
   }));
 
   it('should get preset lists from server, only one page', fakeAsync(() => {
