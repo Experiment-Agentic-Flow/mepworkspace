@@ -23,40 +23,7 @@
     right: 25px;
     top: 109px !important;
   }
-
-  .dx-texteditor-container {
-    align-items: center;
-  }
-
-  .dx-dropdowneditor-field-template-wrapper {
-    align-items: center;
-    padding: 8px;
-  }
-
-  .dx-dropdowneditor-button {
-    background-color: transparent;
-    &.dx-state-hover {
-      background-color: transparent;
-    }
-  }
-
-  .dx-item.dx-list-item {
-    &.dx-state-hover {
-      background-color: transparent !important;
-    }
-    &.dx-state-focused {
-      background-color: transparent !important;
-    }
-    &.dx-state-active {
-      background-color: transparent !important;
-    }
-  }
-
-  .dx-texteditor-input {
-    font-weight: 700;
-    cursor: pointer;
-  }
-
+  
   .status-container {
     margin-bottom: 16px;
   }
@@ -105,6 +72,42 @@
     .dx-texteditor-input {
       color: #ffffff !important;
     }
+  }
+}
+
+::ng-deep #statusSelection {
+  .dx-texteditor-container {
+    align-items: center;
+  }
+
+  .dx-dropdowneditor-field-template-wrapper {
+    align-items: center;
+    padding: 8px;
+  }
+
+  .dx-dropdowneditor-button {
+    background-color: transparent;
+    &.dx-state-hover {
+      background-color: transparent;
+    }
+  }
+
+  .dx-item.dx-list-item {
+    &.dx-state-hover {
+      background-color: transparent !important;
+    }
+    &.dx-state-focused {
+      background-color: transparent !important;
+    }
+    &.dx-state-active {
+      background-color: transparent !important;
+    }
+  }
+
+  .dx-texteditor-input {
+    font-weight: 700;
+    cursor: pointer;
+    align-items: center;
   }
 }
 
