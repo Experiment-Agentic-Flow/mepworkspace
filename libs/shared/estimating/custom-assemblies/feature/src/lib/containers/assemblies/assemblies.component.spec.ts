@@ -6,16 +6,24 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AssembliesComponent } from './assemblies.component';
+import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ListApi } from '@hcworkspace/shared/content/list-management/api';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
   let fixture: ComponentFixture<AssembliesComponent>;
   let stateService: StateService;
+  let listApiMock: ListApi;
   let assembliesFacade: AssembliesFacade;
 
   beforeEach(() => {
     stateService = MockService(StateService, {
       applicationSettings$: EMPTY,
+    });
+
+    listApiMock = MockService(ListApiService, {
+      selectedList$: of({ id: '1', parentId: '2', description: 'description', hasChildren: false, isSeeded: true } as ContentList),
     });
 
     const defaultAssembliesConfig: SplitterConfig = {
@@ -42,6 +50,10 @@ describe('AssembliesComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [AssembliesComponent],
       providers: [
+        {
+          provide: ListApiService, // Add this line to provide a mock implementation for ListApiService
+          useValue: listApiMock
+        },
         {
           provide: StateService,
           useValue: stateService,
@@ -78,7 +90,6 @@ describe('AssembliesComponent', () => {
 
     expect(component.assembliesDragAndDropGroup).toEqual('AssembliesDragAndDropGroup');
   });
-
 
   describe('onDragEnd', () => {
     it('should call save splitter configuration from assemblies facade', () => {

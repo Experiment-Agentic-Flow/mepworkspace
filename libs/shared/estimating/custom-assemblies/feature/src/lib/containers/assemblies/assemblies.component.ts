@@ -4,14 +4,13 @@ import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { ContentList, ListCategories, ReplaceAssemblyRequest, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ContentList, ReplaceAssemblyRequest, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
 import { ListApi } from '@hcworkspace/shared/content/list-management/api';
 import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Subject } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-assemblies',

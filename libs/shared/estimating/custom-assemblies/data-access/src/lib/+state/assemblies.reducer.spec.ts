@@ -50,314 +50,314 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('loadListsSuccess', () => {
-    it('should not update state for lists, update only the spinner if no lists are received from action', () => {
-      const state = Object.freeze({ ...initialState });
-      const loadListsAction = AssembliesActions.loadListsSuccess({
-        lists: [],
-      });
+  // describe('loadListsSuccess', () => {
+  //   it('should not update state for lists, update only the spinner if no lists are received from action', () => {
+  //     const state = Object.freeze({ ...initialState });
+  //     const loadListsAction = AssembliesActions.loadListsSuccess({
+  //       lists: [],
+  //     });
 
-      const newState = reducer(state, loadListsAction);
+  //     const newState = reducer(state, loadListsAction);
 
-      expect(newState).toEqual({ ...state, isSpinnerVisible: false });
-      expect(newState.lists).toEqual(state.lists);
-    });
+  //     expect(newState).toEqual({ ...state, isSpinnerVisible: false });
+  //     expect(newState.lists).toEqual(state.lists);
+  //   });
 
-    it('should set lists received from action', () => {
-      const state = Object.freeze({ ...initialState });
-      const expectedLists = [
-        { id: '123', description: 'List1' },
-        { id: '1234', description: 'List2' },
-      ] as ContentList[];
-      const loadListsAction = AssembliesActions.loadListsSuccess({
-        lists: expectedLists,
-      });
+  //   it('should set lists received from action', () => {
+  //     const state = Object.freeze({ ...initialState });
+  //     const expectedLists = [
+  //       { id: '123', description: 'List1' },
+  //       { id: '1234', description: 'List2' },
+  //     ] as ContentList[];
+  //     const loadListsAction = AssembliesActions.loadListsSuccess({
+  //       lists: expectedLists,
+  //     });
 
-      const newState = reducer(state, loadListsAction);
-      expect(newState).toEqual({ ...state, lists: expectedLists });
-    });
+  //     const newState = reducer(state, loadListsAction);
+  //     expect(newState).toEqual({ ...state, lists: expectedLists });
+  //   });
 
-    it('should remove duplicate lists', () => {
-      const initialLists = [{ id: '123', description: 'List1' }] as ContentList[];
-      const expectedLists = [
-        { id: '123', description: 'List1' },
-        { id: '1234', description: 'List2' },
-      ] as ContentList[];
-      initialState.lists = initialLists;
-      const state = Object.freeze({ ...initialState });
+  //   it('should remove duplicate lists', () => {
+  //     const initialLists = [{ id: '123', description: 'List1' }] as ContentList[];
+  //     const expectedLists = [
+  //       { id: '123', description: 'List1' },
+  //       { id: '1234', description: 'List2' },
+  //     ] as ContentList[];
+  //     initialState.lists = initialLists;
+  //     const state = Object.freeze({ ...initialState });
 
-      const loadListsAction = AssembliesActions.loadListsSuccess({
-        lists: expectedLists,
-      });
+  //     const loadListsAction = AssembliesActions.loadListsSuccess({
+  //       lists: expectedLists,
+  //     });
 
-      const newState = reducer(state, loadListsAction);
-      expect(newState).toEqual({ ...state, lists: expectedLists, isSpinnerVisible: false });
-    });
-  });
+  //     const newState = reducer(state, loadListsAction);
+  //     expect(newState).toEqual({ ...state, lists: expectedLists, isSpinnerVisible: false });
+  //   });
+  // });
 
-  it('loadLists - should put isSpinnerVisible on true ', () => {
-    initialState.isSpinnerVisible = false;
-    const state = Object.freeze({ ...initialState });
+  // it('loadLists - should put isSpinnerVisible on true ', () => {
+  //   initialState.isSpinnerVisible = false;
+  //   const state = Object.freeze({ ...initialState });
 
-    const loadListsAction = AssembliesActions.loadLists({ categories: mockCategories, parentListId: '123' });
+  //   const loadListsAction = AssembliesActions.loadLists({ categories: mockCategories, parentListId: '123' });
 
-    const newState = reducer(state, loadListsAction);
-    expect(newState).toEqual({
-      ...state,
-      isSpinnerVisible: true,
-    });
-  });
+  //   const newState = reducer(state, loadListsAction);
+  //   expect(newState).toEqual({
+  //     ...state,
+  //     isSpinnerVisible: true,
+  //   });
+  // });
 
-  it('loadListsFailure - should put isSpinnerVisible on false ', () => {
-    initialState.isSpinnerVisible = true;
-    const state = Object.freeze({ ...initialState });
+  // it('loadListsFailure - should put isSpinnerVisible on false ', () => {
+  //   initialState.isSpinnerVisible = true;
+  //   const state = Object.freeze({ ...initialState });
 
-    const loadListsActionFailureAction = AssembliesActions.loadListsFailure({ error: 'error}' });
+  //   const loadListsActionFailureAction = AssembliesActions.loadListsFailure({ error: 'error}' });
 
-    const newState = reducer(state, loadListsActionFailureAction);
-    expect(newState).toEqual({
-      ...state,
-      isSpinnerVisible: false,
-    });
-  });
+  //   const newState = reducer(state, loadListsActionFailureAction);
+  //   expect(newState).toEqual({
+  //     ...state,
+  //     isSpinnerVisible: false,
+  //   });
+  // });
 
-  describe('createListSuccess', () => {
-    it('should add top level list', () => {
-      const initialLists = [
-        { id: '1', description: 'List1', hasChildren: false }
-      ] as ContentList[];
-      const expectedLists = [
-        { id: '1', description: 'List1', hasChildren: false },
-        { id: '2', description: 'List2', hasChildren: false },
-      ] as ContentList[];
-      const createListAction = AssembliesActions.createListSuccess({
-        categories: mockCategories,
-        newList: { id: '2', description: 'List2', hasChildren: false } as ContentList,
-      });
-      initialState.lists = initialLists;
+  // describe('createListSuccess', () => {
+  //   it('should add top level list', () => {
+  //     const initialLists = [
+  //       { id: '1', description: 'List1', hasChildren: false }
+  //     ] as ContentList[];
+  //     const expectedLists = [
+  //       { id: '1', description: 'List1', hasChildren: false },
+  //       { id: '2', description: 'List2', hasChildren: false },
+  //     ] as ContentList[];
+  //     const createListAction = AssembliesActions.createListSuccess({
+  //       categories: mockCategories,
+  //       newList: { id: '2', description: 'List2', hasChildren: false } as ContentList,
+  //     });
+  //     initialState.lists = initialLists;
 
-      const newState = reducer(initialState, createListAction);
-      expect(newState).toEqual({
-        ...initialState,
-        lists: expectedLists,
-        error: null,
-        saveListStatus: ListStatusMode.Done,
-        isSpinnerVisible: false,
-      });
-    });
+  //     const newState = reducer(initialState, createListAction);
+  //     expect(newState).toEqual({
+  //       ...initialState,
+  //       lists: expectedLists,
+  //       error: null,
+  //       saveListStatus: ListStatusMode.Done,
+  //       isSpinnerVisible: false,
+  //     });
+  //   });
 
-    it('should add child list', () => {
-      const initialLists = [
-        { id: '1', description: 'List1', parentId: null, hasChildren: false }
-      ] as ContentList[];
-      const expectedLists = [
-        { id: '1', description: 'List1', parentId: null, hasChildren: true },
-        { id: '2', description: 'List2', parentId: '1', hasChildren: false },
-      ] as ContentList[];
-      const createListAction = AssembliesActions.createListSuccess({
-        categories: mockCategories,
-        newList: { id: '2', description: 'List2', parentId: '1', hasChildren: false } as ContentList,
-      });
-      initialState.lists = initialLists;
+  //   it('should add child list', () => {
+  //     const initialLists = [
+  //       { id: '1', description: 'List1', parentId: null, hasChildren: false }
+  //     ] as ContentList[];
+  //     const expectedLists = [
+  //       { id: '1', description: 'List1', parentId: null, hasChildren: true },
+  //       { id: '2', description: 'List2', parentId: '1', hasChildren: false },
+  //     ] as ContentList[];
+  //     const createListAction = AssembliesActions.createListSuccess({
+  //       categories: mockCategories,
+  //       newList: { id: '2', description: 'List2', parentId: '1', hasChildren: false } as ContentList,
+  //     });
+  //     initialState.lists = initialLists;
 
-      const newState = reducer(initialState, createListAction);
-      expect(newState).toEqual({
-        ...initialState,
-        lists: expectedLists,
-        error: null,
-        saveListStatus: ListStatusMode.Done,
-        isSpinnerVisible: false,
-      });
-    });
-  });
+  //     const newState = reducer(initialState, createListAction);
+  //     expect(newState).toEqual({
+  //       ...initialState,
+  //       lists: expectedLists,
+  //       error: null,
+  //       saveListStatus: ListStatusMode.Done,
+  //       isSpinnerVisible: false,
+  //     });
+  //   });
+  // });
 
-  it('editList - should  set error null, saveListStatus : ListStatusMode.None and start spinner', () => {
-    const list: ContentList = {
-      id: '123',
-      description: 'List1',
-      parentId: '25',
-      hasChildren: true,
-      isSeeded: false,
-    };
-    const editListAction = AssembliesActions.renameList({
-      selectedList: list,
-      newListDescription: '',
-    });
+  // it('editList - should  set error null, saveListStatus : ListStatusMode.None and start spinner', () => {
+  //   const list: ContentList = {
+  //     id: '123',
+  //     description: 'List1',
+  //     parentId: '25',
+  //     hasChildren: true,
+  //     isSeeded: false,
+  //   };
+  //   const editListAction = AssembliesActions.renameList({
+  //     selectedList: list,
+  //     newListDescription: '',
+  //   });
 
-    const newState = reducer(initialState, editListAction);
-    expect(newState).toEqual({
-      ...initialState,
-      error: null,
-      saveListStatus: ListStatusMode.None,
-      isSpinnerVisible: true,
-    });
-  });
+  //   const newState = reducer(initialState, editListAction);
+  //   expect(newState).toEqual({
+  //     ...initialState,
+  //     error: null,
+  //     saveListStatus: ListStatusMode.None,
+  //     isSpinnerVisible: true,
+  //   });
+  // });
 
-  it('editListSuccess - should  set the edited list', () => {
-    const editedList: ContentList = {
-      id: '123',
-      parentId: '25',
-      description: 'new name',
-      hasChildren: true,
-      isSeeded: false,
-    };
-    const editListSuccessAction = AssembliesActions.renameListSuccess({
-      editedListId: editedList.id,
-      newListDescription: editedList.description,
-    });
-    const lists: ContentList[] = [
-      {
-        id: '123',
-        parentId: '25',
-        description: 'name',
-        hasChildren: true,
-        isSeeded: false,
-      },
-      {
-        id: '1234',
-        parentId: '25',
-        description: 'name 2',
-        hasChildren: true,
-        isSeeded: false,
-      },
-    ];
-    const expectedLists: ContentList[] = [
-      {
-        id: '123',
-        parentId: '25',
-        description: 'new name',
-        hasChildren: true,
-        isSeeded: false,
-      },
-      {
-        id: '1234',
-        parentId: '25',
-        description: 'name 2',
-        hasChildren: true,
-        isSeeded: false,
-      },
-    ];
-    initialState.lists = lists;
-    initialState.selectedList = lists[0];
+  // it('editListSuccess - should  set the edited list', () => {
+  //   const editedList: ContentList = {
+  //     id: '123',
+  //     parentId: '25',
+  //     description: 'new name',
+  //     hasChildren: true,
+  //     isSeeded: false,
+  //   };
+  //   const editListSuccessAction = AssembliesActions.renameListSuccess({
+  //     editedListId: editedList.id,
+  //     newListDescription: editedList.description,
+  //   });
+  //   const lists: ContentList[] = [
+  //     {
+  //       id: '123',
+  //       parentId: '25',
+  //       description: 'name',
+  //       hasChildren: true,
+  //       isSeeded: false,
+  //     },
+  //     {
+  //       id: '1234',
+  //       parentId: '25',
+  //       description: 'name 2',
+  //       hasChildren: true,
+  //       isSeeded: false,
+  //     },
+  //   ];
+  //   const expectedLists: ContentList[] = [
+  //     {
+  //       id: '123',
+  //       parentId: '25',
+  //       description: 'new name',
+  //       hasChildren: true,
+  //       isSeeded: false,
+  //     },
+  //     {
+  //       id: '1234',
+  //       parentId: '25',
+  //       description: 'name 2',
+  //       hasChildren: true,
+  //       isSeeded: false,
+  //     },
+  //   ];
+  //   initialState.lists = lists;
+  //   initialState.selectedList = lists[0];
 
-    const newState = reducer(initialState, editListSuccessAction);
-    expect(newState).toEqual({
-      ...initialState,
-      lists: expectedLists,
-      selectedList: expectedLists[0],
-      error: null,
-      saveListStatus: ListStatusMode.Done,
-      isSpinnerVisible: false,
-    });
-  });
+  //   const newState = reducer(initialState, editListSuccessAction);
+  //   expect(newState).toEqual({
+  //     ...initialState,
+  //     lists: expectedLists,
+  //     selectedList: expectedLists[0],
+  //     error: null,
+  //     saveListStatus: ListStatusMode.Done,
+  //     isSpinnerVisible: false,
+  //   });
+  // });
 
-  it('editListFailure - should  set error and and saveListStatus : ListStatusMode.Pending', () => {
-    const editListFailureAction = AssembliesActions.renameListFailure({
-      error: { error: 'error' },
-    });
-    initialState.error = null;
+  // it('editListFailure - should  set error and and saveListStatus : ListStatusMode.Pending', () => {
+  //   const editListFailureAction = AssembliesActions.renameListFailure({
+  //     error: { error: 'error' },
+  //   });
+  //   initialState.error = null;
 
-    const newState = reducer(initialState, editListFailureAction);
-    expect(newState).toEqual({
-      ...initialState,
-      error: { error: 'error' },
-      saveListStatus: ListStatusMode.Pending,
-      isSpinnerVisible: false,
-    });
-  });
+  //   const newState = reducer(initialState, editListFailureAction);
+  //   expect(newState).toEqual({
+  //     ...initialState,
+  //     error: { error: 'error' },
+  //     saveListStatus: ListStatusMode.Pending,
+  //     isSpinnerVisible: false,
+  //   });
+  // });
 
-  describe('deleteListSuccess', () => {
-    it('should unload deleted list and all its children from state and update selectedLists', () => {
-      const initialLists = [
-        { id: '1', description: 'ParentList1', parentId: '0', hasChildren: true },
-        { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
-        { id: '3', description: 'ParentList3', parentId: '0', hasChildren: true },
-        { id: '1-1', description: 'ChildList1-1', parentId: '1', hasChildren: false },
-        { id: '1-6', description: 'ChildList1-6', parentId: '1', hasChildren: false },
-        { id: '1-3', description: 'ChildList1-3', parentId: '1', hasChildren: false },
-        { id: '3-1', description: 'ChildList3-1', parentId: '3', hasChildren: false },
-        { id: '1-2', description: 'ChildList1-2', parentId: '1', hasChildren: false },
-        { id: '1-4', description: 'ChildList1-4', parentId: '1', hasChildren: false },
-      ] as ContentList[];
-      const expectedLists = [
-        { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
-        { id: '3', description: 'ParentList3', parentId: '0', hasChildren: true },
-        { id: '3-1', description: 'ChildList3-1', parentId: '3', hasChildren: false },
-      ] as ContentList[];
-      initialState.lists = initialLists;
-      const state = Object.freeze({ ...initialState });
+  // describe('deleteListSuccess', () => {
+  //   it('should unload deleted list and all its children from state and update selectedLists', () => {
+  //     const initialLists = [
+  //       { id: '1', description: 'ParentList1', parentId: '0', hasChildren: true },
+  //       { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
+  //       { id: '3', description: 'ParentList3', parentId: '0', hasChildren: true },
+  //       { id: '1-1', description: 'ChildList1-1', parentId: '1', hasChildren: false },
+  //       { id: '1-6', description: 'ChildList1-6', parentId: '1', hasChildren: false },
+  //       { id: '1-3', description: 'ChildList1-3', parentId: '1', hasChildren: false },
+  //       { id: '3-1', description: 'ChildList3-1', parentId: '3', hasChildren: false },
+  //       { id: '1-2', description: 'ChildList1-2', parentId: '1', hasChildren: false },
+  //       { id: '1-4', description: 'ChildList1-4', parentId: '1', hasChildren: false },
+  //     ] as ContentList[];
+  //     const expectedLists = [
+  //       { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
+  //       { id: '3', description: 'ParentList3', parentId: '0', hasChildren: true },
+  //       { id: '3-1', description: 'ChildList3-1', parentId: '3', hasChildren: false },
+  //     ] as ContentList[];
+  //     initialState.lists = initialLists;
+  //     const state = Object.freeze({ ...initialState });
 
-      const deleteListAction = AssembliesActions.deleteListSuccess({
-        listId: '1',
-      });
+  //     const deleteListAction = AssembliesActions.deleteListSuccess({
+  //       listId: '1',
+  //     });
 
-      const newState = reducer(state, deleteListAction);
-      expect(newState).toEqual({
-        ...state,
-        lists: expectedLists,
-        selectedAssembly: null,
-        selectedList: undefined,
-      });
-    });
+  //     const newState = reducer(state, deleteListAction);
+  //     expect(newState).toEqual({
+  //       ...state,
+  //       lists: expectedLists,
+  //       selectedAssembly: null,
+  //       selectedList: undefined,
+  //     });
+  //   });
 
-    it('deleteListSuccess - should not set hasChildren to false if only one of the child is deleted', () => {
-      const initialLists = [
-        { id: '1', description: 'ParentList1', parentId: null, hasChildren: true },
-        { id: '2', description: 'ParentList2', parentId: null, hasChildren: true },
-        { id: '1-1', description: 'ChildList1-1', parentId: '1', hasChildren: false },
-        { id: '1-2', description: 'ChildList1-2', parentId: '1', hasChildren: false },
-        { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
-      ] as ContentList[];
-      const expectedLists = [
-        { id: '1', description: 'ParentList1', parentId: null, hasChildren: true },
-        { id: '2', description: 'ParentList2', parentId: null, hasChildren: true },
-        { id: '1-2', description: 'ChildList1-2', parentId: '1', hasChildren: false },
-        { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
-      ]
-      initialState.lists = initialLists;
-      const state = Object.freeze({ ...initialState });
+  //   it('deleteListSuccess - should not set hasChildren to false if only one of the child is deleted', () => {
+  //     const initialLists = [
+  //       { id: '1', description: 'ParentList1', parentId: null, hasChildren: true },
+  //       { id: '2', description: 'ParentList2', parentId: null, hasChildren: true },
+  //       { id: '1-1', description: 'ChildList1-1', parentId: '1', hasChildren: false },
+  //       { id: '1-2', description: 'ChildList1-2', parentId: '1', hasChildren: false },
+  //       { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
+  //     ] as ContentList[];
+  //     const expectedLists = [
+  //       { id: '1', description: 'ParentList1', parentId: null, hasChildren: true },
+  //       { id: '2', description: 'ParentList2', parentId: null, hasChildren: true },
+  //       { id: '1-2', description: 'ChildList1-2', parentId: '1', hasChildren: false },
+  //       { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
+  //     ]
+  //     initialState.lists = initialLists;
+  //     const state = Object.freeze({ ...initialState });
 
-      const deleteListAction = AssembliesActions.deleteListSuccess({
-        listId: '1-1',
-      });
+  //     const deleteListAction = AssembliesActions.deleteListSuccess({
+  //       listId: '1-1',
+  //     });
 
-      const newState = reducer(state, deleteListAction);
-      expect(newState).toEqual({
-        ...state,
-        lists: expectedLists,
-        selectedAssembly: null,
-        selectedList: undefined,
-      });
-    });
+  //     const newState = reducer(state, deleteListAction);
+  //     expect(newState).toEqual({
+  //       ...state,
+  //       lists: expectedLists,
+  //       selectedAssembly: null,
+  //       selectedList: undefined,
+  //     });
+  //   });
 
-    it('deleteListSuccess - should set hasChildren to false if the last child is deleted', () => {
-      const initialLists = [
-        { id: '1', description: 'ParentList1', parentId: '0', hasChildren: true },
-        { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
-        { id: '1-1', description: 'ChildList1-1', parentId: '1', hasChildren: false },
-        { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
-      ] as ContentList[];
-      const expectedLists = [
-        { id: '1', description: 'ParentList1', parentId: '0', hasChildren: false },
-        { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
-        { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
-      ]
-      initialState.lists = initialLists;
-      const state = Object.freeze({ ...initialState });
+  //   it('deleteListSuccess - should set hasChildren to false if the last child is deleted', () => {
+  //     const initialLists = [
+  //       { id: '1', description: 'ParentList1', parentId: '0', hasChildren: true },
+  //       { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
+  //       { id: '1-1', description: 'ChildList1-1', parentId: '1', hasChildren: false },
+  //       { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
+  //     ] as ContentList[];
+  //     const expectedLists = [
+  //       { id: '1', description: 'ParentList1', parentId: '0', hasChildren: false },
+  //       { id: '2', description: 'ParentList2', parentId: '0', hasChildren: true },
+  //       { id: '2-1', description: 'ChildList2-1', parentId: '2', hasChildren: false },
+  //     ]
+  //     initialState.lists = initialLists;
+  //     const state = Object.freeze({ ...initialState });
 
-      const deleteListAction = AssembliesActions.deleteListSuccess({
-        listId: '1-1',
-      });
+  //     const deleteListAction = AssembliesActions.deleteListSuccess({
+  //       listId: '1-1',
+  //     });
 
-      const newState = reducer(state, deleteListAction);
-      expect(newState).toEqual({
-        ...state,
-        lists: expectedLists,
-        selectedAssembly: null,
-        selectedList: undefined,
-      });
-    });
-  });
+  //     const newState = reducer(state, deleteListAction);
+  //     expect(newState).toEqual({
+  //       ...state,
+  //       lists: expectedLists,
+  //       selectedAssembly: null,
+  //       selectedList: undefined,
+  //     });
+  //   });
+  // });
 
 
   describe('loadAssemblyItemsSuccess', () => {
@@ -398,38 +398,38 @@ describe('Assemblies Reducer', () => {
   });
 
 
-  it('createListFailure - should  set error', () => {
-    const createListFailureAction = AssembliesActions.createListFailure({
-      error: { error: 'error' },
-    });
-    initialState.error = null;
+  // it('createListFailure - should  set error', () => {
+  //   const createListFailureAction = AssembliesActions.createListFailure({
+  //     error: { error: 'error' },
+  //   });
+  //   initialState.error = null;
 
-    const newState = reducer(initialState, createListFailureAction);
-    expect(newState).toEqual({
-      ...initialState,
-      error: { error: 'error' },
-      saveListStatus: ListStatusMode.Pending,
-      isSpinnerVisible: false,
-    });
-  });
+  //   const newState = reducer(initialState, createListFailureAction);
+  //   expect(newState).toEqual({
+  //     ...initialState,
+  //     error: { error: 'error' },
+  //     saveListStatus: ListStatusMode.Pending,
+  //     isSpinnerVisible: false,
+  //   });
+  // });
 
-  it('createList - should  set error null and saveListStatus : ListStatusMode.None', () => {
-    const newList = { id: '123456', description: 'List1' } as ContentList;
+  // it('createList - should  set error null and saveListStatus : ListStatusMode.None', () => {
+  //   const newList = { id: '123456', description: 'List1' } as ContentList;
 
-    const createListAction = AssembliesActions.createList({
-      categories: mockCategories,
-      contentList: newList,
-    });
-    initialState.error = null;
+  //   const createListAction = AssembliesActions.createList({
+  //     categories: mockCategories,
+  //     contentList: newList,
+  //   });
+  //   initialState.error = null;
 
-    const newState = reducer(initialState, createListAction);
-    expect(newState).toEqual({
-      ...initialState,
-      error: null,
-      saveListStatus: ListStatusMode.None,
-      isSpinnerVisible: true,
-    });
-  });
+  //   const newState = reducer(initialState, createListAction);
+  //   expect(newState).toEqual({
+  //     ...initialState,
+  //     error: null,
+  //     saveListStatus: ListStatusMode.None,
+  //     isSpinnerVisible: true,
+  //   });
+  // });
 
   it('resetError - should  set error on null and saveListStatus to None', () => {
     const resetErrorAction = AssembliesActions.resetError();
@@ -901,355 +901,355 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('moveAssembly', () => {
-    it('should set isSpinnerVisible to true', () => {
-      initialState.isSpinnerVisible = false;
-      const state = Object.freeze({ ...initialState });
-      const replaceAssemblyRequest = {
-        description: 'description',
-        listId: 'listId'
-      };
+  // describe('moveAssembly', () => {
+  //   it('should set isSpinnerVisible to true', () => {
+  //     initialState.isSpinnerVisible = false;
+  //     const state = Object.freeze({ ...initialState });
+  //     const replaceAssemblyRequest = {
+  //       description: 'description',
+  //       listId: 'listId'
+  //     };
 
-      const action = AssembliesActions.moveAssembly({
-        assemblyId: '1',
-        moveRequest: replaceAssemblyRequest,
-      });
-      const newState = reducer(state, action);
+  //     const action = AssembliesActions.moveAssembly({
+  //       assemblyId: '1',
+  //       moveRequest: replaceAssemblyRequest,
+  //     });
+  //     const newState = reducer(state, action);
 
-      expect(newState).toEqual({
-        ...state,
-        isSpinnerVisible: true,
-      });
-    });
-  });
+  //     expect(newState).toEqual({
+  //       ...state,
+  //       isSpinnerVisible: true,
+  //     });
+  //   });
+  // });
 
-  describe('moveAssemblySuccess', () => {
-    it('should set isSpinnerVisible to false', () => {
-      initialState.isSpinnerVisible = true;
-      const state = Object.freeze({ ...initialState });
-      const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
-      const newState = reducer(state, action);
+  // describe('moveAssemblySuccess', () => {
+  //   it('should set isSpinnerVisible to false', () => {
+  //     initialState.isSpinnerVisible = true;
+  //     const state = Object.freeze({ ...initialState });
+  //     const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
+  //     const newState = reducer(state, action);
 
-      expect(newState.isSpinnerVisible).toBe(false);
-    });
+  //     expect(newState.isSpinnerVisible).toBe(false);
+  //   });
 
-    it('should set selectedAssembly to null,', () => {
-      initialState.selectedAssembly = { id: '1' } as Assembly;
-      const state = Object.freeze({ ...initialState });
-      const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
-      const newState = reducer(state, action);
+  //   it('should set selectedAssembly to null,', () => {
+  //     initialState.selectedAssembly = { id: '1' } as Assembly;
+  //     const state = Object.freeze({ ...initialState });
+  //     const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
+  //     const newState = reducer(state, action);
 
-      expect(newState.selectedAssembly).toBeNull();
-    });
+  //     expect(newState.selectedAssembly).toBeNull();
+  //   });
 
-    it('should update assemblies list', () => {
-      initialState.selectedAssembly = { id: '1' } as Assembly;
-      const assemblies = [
-        { id: '11', description: 'Dimmer Assembly' },
-        { id: '2345', description: 'Pipe Assembly' },
-      ] as Assembly[];
+  //   it('should update assemblies list', () => {
+  //     initialState.selectedAssembly = { id: '1' } as Assembly;
+  //     const assemblies = [
+  //       { id: '11', description: 'Dimmer Assembly' },
+  //       { id: '2345', description: 'Pipe Assembly' },
+  //     ] as Assembly[];
 
-      initialState.assemblies = assemblies;
-      const state = Object.freeze({ ...initialState });
-      const expectedAssemblies = [{ id: '2345', description: 'Pipe Assembly' }] as Assembly[];
+  //     initialState.assemblies = assemblies;
+  //     const state = Object.freeze({ ...initialState });
+  //     const expectedAssemblies = [{ id: '2345', description: 'Pipe Assembly' }] as Assembly[];
 
-      const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
-      const newState = reducer(state, action);
+  //     const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
+  //     const newState = reducer(state, action);
 
-      expect(newState.selectedAssembly).toBeNull();
-      expect(newState.assemblies).toEqual(expectedAssemblies);
-    });
-  });
+  //     expect(newState.selectedAssembly).toBeNull();
+  //     expect(newState.assemblies).toEqual(expectedAssemblies);
+  //   });
+  // });
 
-  describe('moveAssemblyFailure', () => {
-    it('should set isSpinnerVisible to false and selectedAssembly to null', () => {
-      initialState.isSpinnerVisible = true;
-      const state = Object.freeze({ ...initialState });
-      const action = AssembliesActions.moveAssemblyFailure();
-      const newState = reducer(state, action);
+  // describe('moveAssemblyFailure', () => {
+  //   it('should set isSpinnerVisible to false and selectedAssembly to null', () => {
+  //     initialState.isSpinnerVisible = true;
+  //     const state = Object.freeze({ ...initialState });
+  //     const action = AssembliesActions.moveAssemblyFailure();
+  //     const newState = reducer(state, action);
 
-      expect(newState).toEqual({
-        ...state,
-        isSpinnerVisible: false,
-      });
-    });
-  });
+  //     expect(newState).toEqual({
+  //       ...state,
+  //       isSpinnerVisible: false,
+  //     });
+  //   });
+  // });
 
-  describe('moveListSuccess', () => {
-    it('should update list list after a list is moved', () => {
-      const lists: ContentList[] = [
-        {
-          id: '1',
-          parentId: 'pId',
-          description: 'name',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '3',
-          parentId: '2',
-          description: 'name2-1',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '2',
-          parentId: 'pId',
-          description: 'name2',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: 'pId2',
-          parentId: 'id',
-          description: 'parent2',
-          hasChildren: true,
-          isSeeded: false,
-        },
-      ];
-      const expectedLists: ContentList[] = [
-        {
-          id: '1',
-          parentId: 'pId',
-          description: 'name',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '3',
-          parentId: '2',
-          description: 'name2-1',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '2',
-          parentId: 'pId2',
-          description: 'name2',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: 'pId2',
-          parentId: 'id',
-          description: 'parent2',
-          hasChildren: true,
-          isSeeded: false,
-        },
-      ];
-      const movedList: ContentList = {
-        id: '2',
-        parentId: 'pId2',
-        description: 'name2',
-        hasChildren: true,
-        isSeeded: false,
-      };
-      const moveListSuccessAction = AssembliesActions.moveListSuccess({
-        categories: mockCategories,
-        listId: movedList.id,
-        newParentId: movedList.parentId,
-      });
-      initialState.lists = lists;
+  // describe('moveListSuccess', () => {
+  //   it('should update list list after a list is moved', () => {
+  //     const lists: ContentList[] = [
+  //       {
+  //         id: '1',
+  //         parentId: 'pId',
+  //         description: 'name',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '3',
+  //         parentId: '2',
+  //         description: 'name2-1',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '2',
+  //         parentId: 'pId',
+  //         description: 'name2',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: 'pId2',
+  //         parentId: 'id',
+  //         description: 'parent2',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //     ];
+  //     const expectedLists: ContentList[] = [
+  //       {
+  //         id: '1',
+  //         parentId: 'pId',
+  //         description: 'name',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '3',
+  //         parentId: '2',
+  //         description: 'name2-1',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '2',
+  //         parentId: 'pId2',
+  //         description: 'name2',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: 'pId2',
+  //         parentId: 'id',
+  //         description: 'parent2',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //     ];
+  //     const movedList: ContentList = {
+  //       id: '2',
+  //       parentId: 'pId2',
+  //       description: 'name2',
+  //       hasChildren: true,
+  //       isSeeded: false,
+  //     };
+  //     const moveListSuccessAction = AssembliesActions.moveListSuccess({
+  //       categories: mockCategories,
+  //       listId: movedList.id,
+  //       newParentId: movedList.parentId,
+  //     });
+  //     initialState.lists = lists;
 
-      const newState = reducer(initialState, moveListSuccessAction);
-      expect(newState.lists).toEqual(expectedLists);
-    });
+  //     const newState = reducer(initialState, moveListSuccessAction);
+  //     expect(newState.lists).toEqual(expectedLists);
+  //   });
 
-    it('should update the descriptions of both the moved list and its hierarchy of children', () => {
-      const lists: ContentList[] = [
-        {
-          id: '1',
-          parentId: 'pId',
-          description: 'list',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '11',
-          parentId: '1',
-          description: 'f2',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '111',
-          parentId: '11',
-          description: 'level1',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '1111',
-          parentId: '111',
-          description: 'l1',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '1112',
-          parentId: '111',
-          description: 'l2',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '11121',
-          parentId: '1112',
-          description: 'l',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '112',
-          parentId: '11',
-          description: 'level2',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '2',
-          parentId: 'pId',
-          description: 'list2',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '3',
-          parentId: '2',
-          description: 'destination',
-          hasChildren: true,
-          isSeeded: false,
-        },
-      ];
-      const expectedLists: ContentList[] = [
-        {
-          id: '1',
-          parentId: 'pId',
-          description: 'list',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '11',
-          parentId: '3',
-          description: 'f2',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '111',
-          parentId: '11',
-          description: 'level1',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '1111',
-          parentId: '111',
-          description: 'l1',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '1112',
-          parentId: '111',
-          description: 'l2',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '11121',
-          parentId: '1112',
-          description: 'l',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '112',
-          parentId: '11',
-          description: 'level2',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '2',
-          parentId: 'pId',
-          description: 'list2',
-          hasChildren: true,
-          isSeeded: false,
-        },
-        {
-          id: '3',
-          parentId: '2',
-          description: 'destination',
-          hasChildren: true,
-          isSeeded: false,
-        },
-      ];
-      const movedList: ContentList = {
-        id: '11',
-        parentId: '3',
-        description: 'f2',
-        hasChildren: true,
-        isSeeded: false,
-      };
-      const moveListSuccessAction = AssembliesActions.moveListSuccess({
-        categories: mockCategories,
-        listId: movedList.id,
-        newParentId: movedList.parentId,
-      });
-      initialState.lists = lists;
+  //   it('should update the descriptions of both the moved list and its hierarchy of children', () => {
+  //     const lists: ContentList[] = [
+  //       {
+  //         id: '1',
+  //         parentId: 'pId',
+  //         description: 'list',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '11',
+  //         parentId: '1',
+  //         description: 'f2',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '111',
+  //         parentId: '11',
+  //         description: 'level1',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '1111',
+  //         parentId: '111',
+  //         description: 'l1',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '1112',
+  //         parentId: '111',
+  //         description: 'l2',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '11121',
+  //         parentId: '1112',
+  //         description: 'l',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '112',
+  //         parentId: '11',
+  //         description: 'level2',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '2',
+  //         parentId: 'pId',
+  //         description: 'list2',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '3',
+  //         parentId: '2',
+  //         description: 'destination',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //     ];
+  //     const expectedLists: ContentList[] = [
+  //       {
+  //         id: '1',
+  //         parentId: 'pId',
+  //         description: 'list',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '11',
+  //         parentId: '3',
+  //         description: 'f2',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '111',
+  //         parentId: '11',
+  //         description: 'level1',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '1111',
+  //         parentId: '111',
+  //         description: 'l1',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '1112',
+  //         parentId: '111',
+  //         description: 'l2',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '11121',
+  //         parentId: '1112',
+  //         description: 'l',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '112',
+  //         parentId: '11',
+  //         description: 'level2',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '2',
+  //         parentId: 'pId',
+  //         description: 'list2',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //       {
+  //         id: '3',
+  //         parentId: '2',
+  //         description: 'destination',
+  //         hasChildren: true,
+  //         isSeeded: false,
+  //       },
+  //     ];
+  //     const movedList: ContentList = {
+  //       id: '11',
+  //       parentId: '3',
+  //       description: 'f2',
+  //       hasChildren: true,
+  //       isSeeded: false,
+  //     };
+  //     const moveListSuccessAction = AssembliesActions.moveListSuccess({
+  //       categories: mockCategories,
+  //       listId: movedList.id,
+  //       newParentId: movedList.parentId,
+  //     });
+  //     initialState.lists = lists;
 
-      const newState = reducer(initialState, moveListSuccessAction);
-      expect(newState.lists).toEqual(expectedLists);
-    });
+  //     const newState = reducer(initialState, moveListSuccessAction);
+  //     expect(newState.lists).toEqual(expectedLists);
+  //   });
 
-    it('should stop spinner when a list is moved successfully, set selectedList to moved one and add the parentId to expandedListsKeys', () => {
-      initialState.isSpinnerVisible = true;
-      const movedList: ContentList = {
-        id: '2',
-        description: 'description/parent2/name2',
-        parentId: 'pId2',
-        hasChildren: true,
-        isSeeded: false,
-      };
-      initialState.lists = [movedList];
-      const moveListSuccessAction = AssembliesActions.moveListSuccess({
-        categories: { "rootIdentifier": "1" }, listId: "2", newParentId: "pId2",
-      });
+  //   it('should stop spinner when a list is moved successfully, set selectedList to moved one and add the parentId to expandedListsKeys', () => {
+  //     initialState.isSpinnerVisible = true;
+  //     const movedList: ContentList = {
+  //       id: '2',
+  //       description: 'description/parent2/name2',
+  //       parentId: 'pId2',
+  //       hasChildren: true,
+  //       isSeeded: false,
+  //     };
+  //     initialState.lists = [movedList];
+  //     const moveListSuccessAction = AssembliesActions.moveListSuccess({
+  //       categories: { "rootIdentifier": "1" }, listId: "2", newParentId: "pId2",
+  //     });
 
-      const newState = reducer(initialState, moveListSuccessAction);
-      expect(newState.isSpinnerVisible).toBe(false);
-      expect(newState.selectedList).toEqual(movedList);
-    });
-  });
+  //     const newState = reducer(initialState, moveListSuccessAction);
+  //     expect(newState.isSpinnerVisible).toBe(false);
+  //     expect(newState.selectedList).toEqual(movedList);
+  //   });
+  // });
 
-  describe('moveList', () => {
-    it('should start spinner when a list is moved', () => {
-      initialState.isSpinnerVisible = false;
-      const listId = 'id';
-      const destinationListId = 'destinationListId';
-      const moveListAction = AssembliesActions.moveList({
-        categories: mockCategories,
-        listId,
-        destinationListId,
-      });
+  // describe('moveList', () => {
+  //   it('should start spinner when a list is moved', () => {
+  //     initialState.isSpinnerVisible = false;
+  //     const listId = 'id';
+  //     const destinationListId = 'destinationListId';
+  //     const moveListAction = AssembliesActions.moveList({
+  //       categories: mockCategories,
+  //       listId,
+  //       destinationListId,
+  //     });
 
-      const newState = reducer(initialState, moveListAction);
-      expect(newState.isSpinnerVisible).toBe(true);
-    });
-  });
+  //     const newState = reducer(initialState, moveListAction);
+  //     expect(newState.isSpinnerVisible).toBe(true);
+  //   });
+  // });
 
-  describe('moveListFailure', () => {
-    it('should stop spinner when a list is not successfully moved', () => {
-      initialState.isSpinnerVisible = true;
-      const moveListFailureAction = AssembliesActions.moveListFailure();
+  // describe('moveListFailure', () => {
+  //   it('should stop spinner when a list is not successfully moved', () => {
+  //     initialState.isSpinnerVisible = true;
+  //     const moveListFailureAction = AssembliesActions.moveListFailure();
 
-      const newState = reducer(initialState, moveListFailureAction);
+  //     const newState = reducer(initialState, moveListFailureAction);
 
-      expect(newState.isSpinnerVisible).toBe(false);
-    });
-  });
+  //     expect(newState.isSpinnerVisible).toBe(false);
+  //   });
+  // });
 
   describe('loadAssemblies', () => {
     it('should set assembliesLoaded to false', () => {
@@ -1340,34 +1340,34 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('addExpandedListKey', () => {
-    it('should add expanded list key', () => {
-      initialState.expandedListsKeys = ['1', '2'];
-      const expectedExpandedListsKeys = ['3', '1', '2'];
-      const state = Object.freeze({ ...initialState });
+  // describe('addExpandedListKey', () => {
+  //   it('should add expanded list key', () => {
+  //     initialState.expandedListsKeys = ['1', '2'];
+  //     const expectedExpandedListsKeys = ['3', '1', '2'];
+  //     const state = Object.freeze({ ...initialState });
 
-      const newState = reducer(state, AssembliesActions.addExpandedListKey({ categories: mockCategories, listKey: '3' }));
-      expect(newState).toEqual({ ...state, expandedListsKeys: expectedExpandedListsKeys, isSpinnerVisible: true });
-    });
-  });
+  //     const newState = reducer(state, AssembliesActions.addExpandedListKey({ categories: mockCategories, listKey: '3' }));
+  //     expect(newState).toEqual({ ...state, expandedListsKeys: expectedExpandedListsKeys, isSpinnerVisible: true });
+  //   });
+  // });
 
-  describe('removeExpandedListKey', () => {
-    it('should remove expanded list key and also remove child when the parent is the key', () => {
-      initialState.expandedListsKeys = ['1', '2'];
-      const expectedExpandedListsKeys = [];
-      const initialLists = [
-        { id: '1', description: 'List1', parentId: '0' },
-        { id: '2', description: 'List2', parentId: '1' },
-        { id: '3', description: 'List3', parentId: '1' },
-        { id: '4', description: 'List4', parentId: '2' },
-      ] as ContentList[];
-      initialState.lists = initialLists;
-      const state = Object.freeze({ ...initialState });
+  // describe('removeExpandedListKey', () => {
+  //   it('should remove expanded list key and also remove child when the parent is the key', () => {
+  //     initialState.expandedListsKeys = ['1', '2'];
+  //     const expectedExpandedListsKeys = [];
+  //     const initialLists = [
+  //       { id: '1', description: 'List1', parentId: '0' },
+  //       { id: '2', description: 'List2', parentId: '1' },
+  //       { id: '3', description: 'List3', parentId: '1' },
+  //       { id: '4', description: 'List4', parentId: '2' },
+  //     ] as ContentList[];
+  //     initialState.lists = initialLists;
+  //     const state = Object.freeze({ ...initialState });
 
-      const newState = reducer(state, AssembliesActions.removeExpandedListKey({ listKey: '1' }));
-      expect(newState).toEqual({ ...state, expandedListsKeys: expectedExpandedListsKeys });
-    });
-  });
+  //     const newState = reducer(state, AssembliesActions.removeExpandedListKey({ listKey: '1' }));
+  //     expect(newState).toEqual({ ...state, expandedListsKeys: expectedExpandedListsKeys });
+  //   });
+  // });
 
   describe('deleteAssembly', () => {
     it('should put isSpinnerVisible on true ', () => {

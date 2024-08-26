@@ -21,8 +21,4 @@ export class ListApiService implements ListApi {
     this.selectedList$ = this.contentListFacade.selectedList$;
     this.lists$ = this.contentListFacade.lists$;
   }
-
-  // selectList(selectedList: ContentList): void {
-  //   this.contentListFacade.listSelected(selectedList);
-  // }
 }
