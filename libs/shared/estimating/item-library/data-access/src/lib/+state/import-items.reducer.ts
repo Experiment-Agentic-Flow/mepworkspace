@@ -194,11 +194,11 @@ const reducer = createReducer(
       importStatus: ImportItemsStatus.importSuccess,
     }
   })),
-  on(ImportItemsActions.multiUserImportFailed, (state) => ({
+  on(ImportItemsActions.dataAlreadyExtracted, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      importStatus: ImportItemsStatus.multiUserImportFailed,
+      importStatus: ImportItemsStatus.dataAlreadyExtracted,
       hasError: true,
     },
   }))
