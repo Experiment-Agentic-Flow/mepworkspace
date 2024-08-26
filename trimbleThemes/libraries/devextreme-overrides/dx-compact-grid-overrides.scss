@@ -201,7 +201,11 @@
 
   .dx-datagrid-header-panel {
     margin-top: -1px;
-    margin-bottom: -1px;
+    margin-bottom: 0;
     border: 1px solid $col_gray_2;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
+    margin-top: -1px;
   }
 }

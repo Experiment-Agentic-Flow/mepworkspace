@@ -12,8 +12,6 @@
 
 ::ng-deep .mep-tree-container .dx-item  {
 
-  padding-left: 12px;
-
   & .dx-item-content {
     font-size: 12px;
     line-height: 18px;
@@ -23,9 +21,7 @@
 }
 
 ::ng-deep .tree-view {
-  & .dx-treeview-toggle-item-visibility {
-    padding-left: 36px;
-  }
+
 
   & .dx-treeview-node-container {
 
@@ -37,15 +33,14 @@
     }
   
     & .dx-treeview-node > .dx-treeview-item {
+      padding-left: 0;
       background-color: transparent!important;
     }
   
-    & .dx-treeview-node .dx-treeview-item {
-      padding-left: 28px;
-    }
+
 
     & .dx-treeview-node-container-opened {
-      margin-left: 2px;
+     
         list-style-image: url('/assets/shared/images/node.svg');
 
       & li:last-child {
@@ -57,9 +52,6 @@
          }
       }
 
-      & .dx-treeview-item .flat-template.dx-template-wrapper.dx-item-content.dx-treeview-item-content {
-        padding-left: 12px;
-      }
     }
 
     & .dx-treeview-node-container .dx-treeview-node-is-leaf {
