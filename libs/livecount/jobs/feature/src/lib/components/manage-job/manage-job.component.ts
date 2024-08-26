@@ -56,8 +56,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     const region = this.applicationSettingsApi.region();
     return region === 'US' || region === 'CA';
   });
-  statusOptions: { id: string; name: any }[];
-  selectedStatusId: string;
+  statusOptions: { id: EstimateStatus; name: string }[];
+  selectedStatusId: EstimateStatus;
 
   constructor(
     private applicationSettingsApi: ApplicationSettingsApi,
@@ -75,13 +75,12 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       name: this.translocoService.translateObject('mepEstimates.createNewProject'),
       isCreateNewProjectOption: true,
     };
-
-    this.statusOptions = Object.entries(this.translocoService.translateObject('mepEstimates.status')).map(
-      ([key, value]) => ({
-        id: key,
-        name: value,
-      })
-    );
+    this.statusOptions = [
+      { id: 'None', name: this.translocoService.translate('mepEstimates.status.none') },
+      { id: 'InProgress', name: this.translocoService.translate('mepEstimates.status.inProgress') },
+      { id: 'ReadyForEstimating', name: this.translocoService.translate('mepEstimates.status.readyForEstimating') },
+      { id: 'Completed', name: this.translocoService.translate('mepEstimates.status.completed') },
+    ];
   }
 
   ngOnInit(): void {
@@ -140,7 +139,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       job.projectId = this.selectedProjectId;
       job.industry = this.currentIndustry.type;
       job.version = 2;
-      job.status = this.selectedStatusId as EstimateStatus;
+      job.status = this.selectedStatusId;
 
       if (this.isNoProjectSelected) {
         this.storeSelectedIndustry();
