@@ -94,7 +94,10 @@ describe('ManageJobComponent', () => {
   function createComponent() {
     fixture = TestBed.createComponent(ManageJobComponent);
     component = fixture.componentInstance;
-    component.statusOptions = [{ id: 'none', name: 'None' },{id: 'inProgress', name: 'In progress'}];
+    component.statusOptions = [
+      { id: 'none', name: 'None' },
+      { id: 'inProgress', name: 'In progress' },
+    ];
     fixture.detectChanges();
 
     component.createNewProjectOption = <any>{
@@ -312,7 +315,7 @@ describe('ManageJobComponent', () => {
 
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
-      component.selectedStatusId = 'inProgress'; 
+      component.selectedStatusId = 'inProgress';
       component.onSubmit();
       let createdJob = component.jobForm.value as Estimate;
       expect(component.close.emit).toHaveBeenCalledWith(true);
@@ -534,5 +537,4 @@ describe('ManageJobComponent', () => {
       expect(component.showErrorForInvalidCharactersInJobName).toBeFalsy();
     });
   });
-  //fix for the issue at ManageJobComponent.setDefaultStatus (libs/livecount/jobs/feature/src/lib/components/manage-job/manage-job.component.ts:204:9)     at ManageJobComponent.call [as ngOnInit] (libs/livecount/jobs/feature/src/lib/components/manage-job/manage-job.component.ts:108:10)
 });
