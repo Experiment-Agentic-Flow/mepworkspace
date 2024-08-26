@@ -195,7 +195,6 @@ describe('TakeoffElementGridComponent', () => {
         jasmine.objectContaining({
           hoverStateEnabled: true,
           disabled: false,
-          trimValues: true,
           columnResizingMode: 'widget',
           columnAutoWidth: true,
           wordWrapEnabled: true,
@@ -203,6 +202,7 @@ describe('TakeoffElementGridComponent', () => {
           columnMinWidth: 16,
           editing: jasmine.objectContaining({
             mode: 'cell',
+            trimValues: true
           }),
           stateStoring: jasmine.objectContaining({
             type: 'custom',
@@ -430,7 +430,7 @@ describe('TakeoffElementGridComponent', () => {
       component.scrollLeft = 10;
 
       component.elementGrid.gridOptions.onContentReady(contentReadyEventArgs);
-      
+
       expect(component.elementGrid.dxGrid.instance.getScrollable().scrollTo).toHaveBeenCalledWith({ left: 10 });
       expect(component.elementGrid.dxGrid.instance.getScrollable().scrollTo).toHaveBeenCalledWith({ left: component.parentGridScrollValue });
     });

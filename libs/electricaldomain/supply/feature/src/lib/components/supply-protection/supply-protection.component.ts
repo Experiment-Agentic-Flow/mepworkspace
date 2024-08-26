@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ProtectionComponent } from 'libs/electricaldomain/common/components/protection/src/lib/protection/protection.component';
-import { DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigationService';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 
 @Component({
   selector: 'mep-supply-protection',
@@ -15,29 +16,51 @@ import { Observable } from 'rxjs';
   standalone: true,
   imports: [CommonModule, FormsModule, ProtectionComponent]
 })
-export class SupplyProtectionComponent implements OnInit {
+export class SupplyProtectionComponent implements OnInit, OnDestroy {
   projectId: string;
   supplyId: string;
   locationId: string;
 
   deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
-  
+  subscriptions: Subscription[] = []
+
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute,
-    private navigationService: ProtectivedeviceSelectorNavigationService) {
+    private navigationService: ProtectivedeviceSelectorNavigationService, private saveService: ProtectivedeviceSaveService) {
     this.projectId = route.parent?.snapshot.paramMap.get('projectId') ?? '';
     this.supplyId = route.parent?.snapshot.paramMap.get('supplyId') ?? '';
     this.locationId = 'output';
 
     navigationService.deviceCallerPath = `/supply/${this.projectId}/${this.supplyId}/protection`;
 
-    this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$
+    this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
   }
 
   ngOnInit(): void {
     this.protectivedeviceFacade.handleNavigationAction(this.projectId, this.supplyId, this.locationId);
+
+    let subscription0$ = this.saveService.saveProtectionEvent.subscribe(() => {
+      this.saveSupplyProtection();
+    });
+    this.subscriptions.push(subscription0$);
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
   }
 
   showPdc(deviceCombinationEntity: DeviceCombinationEntity | undefined): boolean {
     return this.navigationService.showPdc(deviceCombinationEntity);
+  }
+
+  onAddDevice(deviceType: CircuitProtectionDeviceType): void {
+    this.protectivedeviceFacade.addDevice(this.projectId, this.supplyId, this.locationId, deviceType);
+  }
+  
+  onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
+    this.protectivedeviceFacade.removeDevice(deviceType);
+  }
+
+  saveSupplyProtection(): void {
+    this.protectivedeviceFacade.applyCombinationChanges(this.projectId, this.supplyId, this.locationId);
   }
 }

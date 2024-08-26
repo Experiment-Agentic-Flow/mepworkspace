@@ -6,6 +6,9 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import { UnlinkDrawingsCellTemplateComponent } from './unlink-drawings-cell-template.component';
 import { VersionDrawingsLinkedGridExtensionMethods } from '../../configuration/version-drawings-linked-grid-extension-methods';
+import { validateDevExtremeLicense } from 'devextreme-license-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">

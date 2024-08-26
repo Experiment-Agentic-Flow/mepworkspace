@@ -28,6 +28,7 @@ import { LineGraphicsDialogConfig } from '../line-graphics';
 import { CreateServiceTypeDialogConfig } from '../create-service-type';
 import { DeleteServiceTypeDialogConfig } from '../delete-service-type';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 
 @Component({
   selector: 'field-fab-family-information',
@@ -87,6 +88,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   public deleteServiceTypeDialogConfig: DeleteServiceTypeDialogConfig;
   public isDeleteServiceTypeDialogOpen = false;
+  public isProjectDataBtnDisabled = false;
 
   //#endregion
 
@@ -107,6 +109,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     this.addFamilyInformationFacade.registerControllers();
     this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);  
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
@@ -120,6 +123,22 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     if (this.openPdfSubscription) {
       this.openPdfSubscription.unsubscribe();
     }
+    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
+  }
+
+  /**
+   * Handles the click event of the project data button.
+   */
+  public onProjectDataButtonClicked(): void {
+    this.addFamilyInformationFacade.onClickedToOpenProjectData();
+  }
+
+  /**
+   * Handles the click event of the project data switch button.
+   * @param button - The SysqueSwitchButtonVM representing the clicked button.
+   */
+  public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
+    this.isProjectDataBtnDisabled = !button.enabled;
   }
 
   //#region data initialization
@@ -269,7 +288,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   private fieldFabConduitInit(): void {
     this.fieldFabConduitButtonInfo = {
       title: GlobalConstants.FIELD_FAB_CONDUIT_LABEL,
-      enabled: this.item.isUpgradeFieldFabBend === 'false',
+      enabled: this.item.isUpgradeFieldFabBend === 'true',
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
       hasOptionButton: false
@@ -279,7 +298,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   private projectDataInit(): void {
     this.projectDataButtonInfo = {
       title: GlobalConstants.PROJECT_DATA_LABEL,
-      enabled: true,
+      enabled: Array.isArray(this.item.parameters) && this.item.parameters.length > 0,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
       hasOptionButton: true
@@ -416,6 +435,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     if (!this.validateInput()) {
       return;
     }
+    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
     this.acrylicSurfaceService.hide();
   }
@@ -525,6 +545,8 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     item.width = data.Width;
     item.material = data.Material ?? item.material;
     item.panelCircuitChecked = data.PanelCircuitChecked;
+    item.familyCategoryName = data.FamilyCategoryName;
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }
 
   // #region Create Service Type

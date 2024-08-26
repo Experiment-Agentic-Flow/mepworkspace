@@ -108,18 +108,20 @@ describe('SymbolPointsFacade', () => {
     });
   });
 
-  describe('saveCompanySelectedSymbolPointIds', () => {
+  describe('toggleCompanySelectedSymbolPoint', () => {
     it('should dispatch the action saveCompanySelectedSymbolPointIds', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'dispatch');
-      const selectedSymbolIDs = ['1', '2'];
-      const action = SymbolPointsActions.saveCompanySelectedSymbolPointIds({
-        chosenSymbolPointIds: selectedSymbolIDs,
-        areDefaultSymbolPointIds: false,
-      });
+
       const subject = TestBed.inject(SymbolPointsFacade);
-      subject.saveCompanySelectedSymbolPointIds(selectedSymbolIDs, false);
-      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+      subject.toggleCompanySelectedSymbolPoint('test-symbol-point-id', true);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        SymbolPointsActions.toggleCompanySelectedSymbolPoint({
+          symbolPointId: 'test-symbol-point-id',
+          selected: true,
+        })
+      );
     });
   });
 

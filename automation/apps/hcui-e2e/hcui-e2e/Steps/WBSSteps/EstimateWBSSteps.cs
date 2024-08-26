@@ -37,6 +37,7 @@ namespace hcui_e2e.Steps.WBSSteps
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private EstimateLineItemData _estimateItemWithCompanyWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"))[1];
     string takeoffItemWithWbsTag;
+    string estimateWbsAreaTag1;
     public EstimateWBSSteps(CommonHelper commonHelper, EstimateWBSHelper estimateWbsHelper, WBSPage wbsPage, AuditTrailPage auditTrailPage, EstimateItemsHelper estimateItemsHelper, ScenarioContext scenarioContext, NavigationMenuPage navigationMenuPage, ContentSearchPage contentSearchPage, ProjectHelper projectHelper, AssertHelper assertHelper, WaitHelper waitHelper)
     {
       _commonHelper = commonHelper;
@@ -53,6 +54,7 @@ namespace hcui_e2e.Steps.WBSSteps
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _countBasedCustomItem.Area = _commonHelper.GenerateRandomValue();
       takeoffItemWithWbsTag = _commonHelper.GenerateRandomValue();
+      estimateWbsAreaTag1 = _commonHelper.GenerateRandomValue();
     }
     [When(@"the estimator navigates to estimate level wbs")]
     public void WhenTheEstimatorNavigatesToEstimateLevelWbs()
@@ -108,8 +110,31 @@ namespace hcui_e2e.Steps.WBSSteps
       _waitHelper.PowerNap("large");
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, 0, true, takeoffItemWithWbsTag);
       _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
-      _wbsPage.ClickCategory();
+      _wbsPage.ClickAreaCategory();
       _estimateWbsHelper.DeleteWBSTag(takeoffItemWithWbsTag);
+      _projectHelper.DeleteAllProjects();
+    }
+    [When(@"the estimator has created a project,estimate and navigates to estimate wbs")]
+    public void WhenTheEstimatorHasCreatedAProjectEstimateAndNavigatesToEstimateWbs()
+    {
+      _commonHelper.CommonStepsToNavigateToEstimateWBS();
+    }
+    [When(@"the estimate clicks on area category")]
+    public void WhenTheEstimateClicksOnAreaCategory()
+    {
+      _wbsPage.ClickAreaCategory();
+    }
+    [Given(@"the estimator created project,estimate and adds new tag in area category")]
+    public void GivenTheEstimatorCreatedProjectEstimateAndAddsNewTagInAreaCategory()
+    {
+      WhenTheEstimatorHasCreatedAProjectEstimateAndNavigatesToEstimateWbs();
+      _estimateWbsHelper.AddWBSTag(estimateWbsAreaTag1);
+    }
+    [Then(@"estimate wbs tag is not available in company wbs")]
+    public void ThenEstimateWbsTagIsNotAvailableInCompanyWbs()
+    {
+      bool value = _wbsPage.IsTagDisplayedInGrid(estimateWbsAreaTag1);
+      Assert.False(value);
       _projectHelper.DeleteAllProjects();
     }
   }

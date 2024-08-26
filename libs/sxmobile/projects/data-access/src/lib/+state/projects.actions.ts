@@ -1,6 +1,6 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { createAction, props } from '@ngrx/store';
-import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 export const setProjectsBreadcrumbs = createAction(
   '[Projects] Set Projects BreadCrumbs',
@@ -27,3 +27,50 @@ export const loadProjectsSuccess = createAction(
 export const loadProjectsFailure = createAction('[Projects] Load Projects Failure', props<{ errorMessage: any }>());
 
 export const refreshProjects = createAction('[Projects] Refresh Projects');
+export const refreshPresetLists = createAction('[Projects] Refresh Preset Lists');
+export const refreshPurchaseLists = createAction('[Projects] Refresh Purchase Lists');
+
+export const loadPresetLists = createAction(
+  '[Projects] Load Preset Lists',
+  props<{ pageNumber: number; pageSize: number }>()
+);
+
+export const loadPresetListsSuccess = createAction(
+  '[Projects] Load Preset Lists Success',
+  props<{ presetLists: Paginated<PresetList> }>()
+);
+
+export const loadPresetListsFailure = createAction(
+  '[Projects] Load Preset Lists Failure',
+  props<{ errorMessage: any }>()
+);
+
+export const loadPurchaseLists = createAction(
+  '[Projects] Load Purchase Lists',
+  props<{ pageNumber: number; pageSize: number }>()
+);
+
+export const loadPurchaseListsSuccess = createAction(
+  '[Projects] Load Purchase Lists Success',
+  props<{ purchaseLists: Paginated<PurchaseList> }>()
+);
+
+export const loadPurchaseListsFailure = createAction(
+  '[Projects] Load Purchase Lists Failure',
+  props<{ errorMessage: any }>()
+);
+
+export const setSelectedProject = createAction(
+  '[Projects] Set Selected Project',
+  props<{ project: ProcurementProject }>()
+);
+
+export const setSelectedPurchaseList = createAction(
+  '[Projects] Set Selected Purchase List',
+  props<{ purchaseList: PurchaseList }>()
+);
+
+export const changeSelectedIndustry = createAction(
+  '[Projects] Change Selected Industry',
+  props<{ selectedPresetListsIndustry: string }>()
+);

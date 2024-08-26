@@ -76,7 +76,8 @@
     "linkedDrawingsEmptyText": "Gelinkte tekeningen worden hier weergegeven.",
     "link": "Linken",
     "linkButtonTooltip": "Link de geselecteerde huidige tekeningversie aan de geselecteerde nieuwe tekeningversie",
-    "unlinkButtonTooltip": "Link verwijderen"
+    "unlinkButtonTooltip": "Link verwijderen",
+    "drawingVersioning": "Versiebeheer van tekeningen"
   },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",
@@ -191,6 +192,7 @@
     "runAIProcesses": "AI-processen uitvoeren",
     "chooseWhichAIProcesses": "Kies welke AI-processen u wilt uitvoeren op de geselecteerde tekening(en).",
     "receptacleRecognition": "Wandcontactdozen herkenning",
+    "switchRecognition": "Schakelaars herkenning",
     "automateTakeoffInProgress": "Automatisch hoeveelheden bepalen in uitvoering",
     "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid",
     "beta": "Bèta"

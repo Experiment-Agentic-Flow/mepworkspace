@@ -87,10 +87,32 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
     }
 
+    public void SetDimensionLineColorOrange()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickDimensionLineColorPicker();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickColorOrange();
+      _waitHelper.PowerNap("large");
+    }
+
     public void SetFillColorPink()
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickFillColorPicker();
       _graphicalTakeoffAnnotationSidePanelPage.ClickColorPink();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetHighlighterColorBlue()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickHighlighterColorPicker();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickColorBlue();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetHighlighterWidth(string highlighterWidth)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(highlighterWidth);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _waitHelper.PowerNap("large");
     }
 
@@ -155,9 +177,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void SetStrokeWidth(string strokeWidth)
     {
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(strokeWidth);
-      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("xlarge");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("xlarge");
     }
 
     public void UpdateCanvasStyleProperties(string pointSize, string linePattern, string strokeWidth)

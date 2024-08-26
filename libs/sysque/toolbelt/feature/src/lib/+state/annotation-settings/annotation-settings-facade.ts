@@ -2,30 +2,30 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Store } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
 import {
   ApplyData,
   GetAnnotationSettingsFromXMLFile,
-  GetDisplayUnits,
+  GetRevitInformation,
   GetTagLocationPath,
   IsCurrentSelectionValid,
   SaveAnnotationSettingsToXmlFile,
 } from './annotation-settings-actions';
 import {
   selectAnnotationSettings,
-  selectDisplayUnits,
+  selectRevitInformation,
   selectCurrentSelectionResult,
   selectTagLocationPath,
 } from './annotation-settings-selector';
 import { Injectable } from '@angular/core';
 import { AnnotationSettingsService } from '../../../../../utils/src/lib/sysque-backend/annotation-settings.service';
-import { Observable } from 'rxjs';
+import { filter, Observable, Subject, switchMap, take } from 'rxjs';
 import {
   Annotation,
   AnnotationSettings,
   AnnotationSettingsTabType,
   CurrentSelectionResult,
-  DisplayUnit,
+  RevitInformation,
   TagsState,
 } from '../../models/annotation-settings';
 import { IAnnotationSettingsFacade } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
@@ -33,11 +33,15 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { AnnotationSettingsReceiveController } from '../../receive-controllers/annotation-settings-receive-controller';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { AnnotationSettingsLabelsManager } from '../../../../../utils/src/lib/common-helper/annotation-settings-labels-manager/annotation-settings-labels-manager';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
+
+  private annotationSettingsLoaded$ = new Subject<void>();
+  
   constructor(
     private store: Store,
     private localStorageService: LocalStorageService,
@@ -48,62 +52,76 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
     this.receiveMessageService.registerController(new AnnotationSettingsReceiveController(localStorageService));
   }
 
-  getAnnotationSettings(): Observable<AnnotationSettings> {
-    this.store.dispatch(GetAnnotationSettingsFromXMLFile());
-    return this.store.select(selectAnnotationSettings);
+  public getAnnotationSettings(): Observable<AnnotationSettings> {
+      this.store.dispatch(GetAnnotationSettingsFromXMLFile());
+      this.store.pipe(
+        select(selectAnnotationSettings),
+        filter(data => !!data), // Ensure that data is not empty or initial state
+        take(1)
+      ).subscribe(() => {
+        this.annotationSettingsLoaded$.next();
+      });
+  
+      return this.annotationSettingsLoaded$.pipe(
+        switchMap(() => this.store.select(selectAnnotationSettings))
+      );
   }
 
-  saveAnnotationSettings(annotationSettings: AnnotationSettings) {
+  public saveAnnotationSettings(annotationSettings: AnnotationSettings): void {
     this.store.dispatch(SaveAnnotationSettingsToXmlFile({ annotationSettings }));
   }
 
-  getDisplayUnits(): void {
-    this.store.dispatch(GetDisplayUnits());
+  public getRevitInformation(): void {
+    this.store.dispatch(GetRevitInformation());
   }
 
-  getDisplayUnitsFromStore(): Observable<DisplayUnit> {
-    return this.store.select(selectDisplayUnits);
+  public getRevitInformationFromStore(): Observable<RevitInformation> {
+    return this.store.select(selectRevitInformation);
   }
 
-  getTagLocationPath(): Observable<string> {
+  getRevitVersionFromLocalStorage(): string {
+    return this.localStorageService.getStorage(GlobalConstants.REVIT_VERSION);
+  }
+
+  public getTagLocationPath(): Observable<string> {
     this.store.dispatch(GetTagLocationPath());
     return this.store.select(selectTagLocationPath);
   }
 
-  isCurrentSelectionValid(): Observable<CurrentSelectionResult> {
+  public isCurrentSelectionValid(): Observable<CurrentSelectionResult> {
     this.store.dispatch(IsCurrentSelectionValid());
     return this.store.select(selectCurrentSelectionResult);
   }
 
-  getCurrentSelectionResult(): Observable<CurrentSelectionResult> {
+  public getCurrentSelectionResult(): Observable<CurrentSelectionResult> {
     return this.store.select(selectCurrentSelectionResult);
   }
 
-  applyData(selectedTab: AnnotationSettingsTabType) {
+  public applyData(selectedTab: AnnotationSettingsTabType): void {
     this.store.dispatch(ApplyData({ selectedTab }));
   }
 
-  updateStorage(key: string, value: any): void {
+  public updateStorage(key: string, value: any): void {
     this.localStorageService.updateStorage(key, value);
   }
 
-  getCableTrayDataFromXml(): Annotation[] {
+  public getCableTrayDataFromXml(): Annotation[] {
     return this.annotationSettingsService.getCableTrayDataFromXml();
   }
 
-  getConduitSettingsDataFromXml(): Annotation[] {
+  public getConduitSettingsDataFromXml(): Annotation[] {
     return this.annotationSettingsService.getConduitSettingsDataFromXml();
   }
 
-  getActivePropertyByTagName(name: string, items: Annotation[]): boolean {
+  public getActivePropertyByTagName(name: string, items: Annotation[]): boolean {
     return this.annotationSettingsService.getActivePropertyByTagName(name, items);
   }
 
-  getTagsStateFromStorageByTabName(tabName: string): TagsState {
+  public getTagsStateFromStorageByTabName(tabName: string): TagsState {
     return this.annotationSettingsService.getTagsStateFromStorageByTabName(tabName);
   }
 
-  setDefaultSelectionToStorageByTabNameAndAnnotationName(
+  public setDefaultSelectionToStorageByTabNameAndAnnotationName(
     currentXmlAnnotation: Annotation,
     tabName: string,
     annotationName: string,
@@ -117,23 +135,23 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
     );
   }
 
-  getTagDataFromXmlByTabNameAndAnnotationName(tabName: string, tagName: string): Annotation {
+  public getTagDataFromXmlByTabNameAndAnnotationName(tabName: string, tagName: string): Annotation {
     return this.annotationSettingsService.getTagDataFromXmlByTabNameAndAnnotationName(tabName, tagName);
   }
 
-  getOccurrencePropertyByName(name: string, data: Annotation): boolean {
+  public getOccurrencePropertyByName(name: string, data: Annotation): boolean {
     return this.annotationSettingsService.getOccurrencePropertyByName(name, data);
   }
 
-  getPropertiesPropertyByName(name: string, data: Annotation): boolean {
+  public getPropertiesPropertyByName(name: string, data: Annotation): boolean {
     return this.annotationSettingsService.getPropertiesPropertyByName(name, data);
   }
 
-  getTagDataFromLocalStorageByTagName(tagName: string): Annotation {
+  public getTagDataFromLocalStorageByTagName(tagName: string): Annotation {
     return this.annotationSettingsService.getTagDataFromLocalStorageByTagName(tagName);
   }
 
-  getDataToLoadByTabAndAnnonationName(tabName: string, annotationName: string, dataSelectionName: string): Annotation {
+  public getDataToLoadByTabAndAnnonationName(tabName: string, annotationName: string, dataSelectionName: string): Annotation {
     return this.annotationSettingsService.getDataToLoadByTabAndAnnonationName(
       tabName,
       annotationName,
@@ -141,39 +159,39 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
     );
   }
 
-  setActiveValueToLocalStorageByTabNameAndTagName(tabName: string, tagName: string, value: string): void {
+  public setActiveValueToLocalStorageByTabNameAndTagName(tabName: string, tagName: string, value: string): void {
     this.annotationSettingsService.setActiveValueToLocalStorageByTabNameAndTagName(tabName, tagName, value);
   }
 
-  setPlacementValueToStorage(dataObjName: string, value: string): void {
+  public setPlacementValueToStorage(dataObjName: string, value: string): void {
     this.annotationSettingsService.setPlacementValueToStorage(dataObjName, value);
   }
 
-  setOffsetValueToStorage(dataObjName: string, label: string, value: number): void {
+  public setOffsetValueToStorage(dataObjName: string, label: string, value: number): void {
     this.annotationSettingsService.setOffsetValueToStorage(dataObjName, label, value);
   }
 
-  setOccurrenceValueToStorage(dataObjName: string, value: string): void {
+  public setOccurrenceValueToStorage(dataObjName: string, value: string): void {
     this.annotationSettingsService.setOccurrenceValueToStorage(dataObjName, value);
   }
 
-  setPropertiesValueToStorage(dataObjName: string, label: string, value: boolean): void {
+  public setPropertiesValueToStorage(dataObjName: string, label: string, value: boolean): void {
     this.annotationSettingsService.setPropertiesValueToStorage(dataObjName, label, value);
   }
 
-  setIgnoreStraightsValueToStorage(dataObjName: string, value: number): void {
+  public setIgnoreStraightsValueToStorage(dataObjName: string, value: number): void {
     this.annotationSettingsService.setIgnoreStraightsValueToStorage(dataObjName, value);
   }
 
-  setTagPathValueToStorage(dataObjName: string, value: string): void {
+  public setTagPathValueToStorage(dataObjName: string, value: string): void {
     this.annotationSettingsService.setTagPathValueToStorage(dataObjName, value);
   }
 
-  setFittingTagPathValueToStorage(dataObjName: string, value: string): void {
+  public setFittingTagPathValueToStorage(dataObjName: string, value: string): void {
     this.annotationSettingsService.setFittingTagPathValueToStorage(dataObjName, value);
   }
 
-  loadImageByTabAndState(tabName: string, tagState: TagsState, data: Annotation[]): void {
+  public loadImageByTabAndState(tabName: string, tagState: TagsState, data: Annotation[]): void {
     this.annotationSettingsLabelsManager.loadImageByTabAndState(tabName, tagState, data);
   }
 }

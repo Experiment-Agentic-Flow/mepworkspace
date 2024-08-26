@@ -5,6 +5,9 @@ import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import { LinkedDrawingsCellTemplateComponent } from './linked-drawings-cell-template.component';
+import { validateDevExtremeLicense } from 'devextreme-license-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">

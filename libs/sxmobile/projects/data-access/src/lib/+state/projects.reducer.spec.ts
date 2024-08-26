@@ -2,7 +2,7 @@ import { initialState, projectsReducer, SxmobileProjectsState } from '@hcworkspa
 import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
-import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [
@@ -37,21 +37,77 @@ describe('Projects Reducer', () => {
     },
   ];
 
+  const mockPresetLists: PresetList[] = [
+    {
+      id: '1',
+      name: 'Office Supplies',
+      updatedAt: '2024-07-25T10:00:00Z',
+      ownerName: 'Alice Johnson',
+      itemCount: 15,
+    },
+    {
+      id: '2',
+      name: 'Kitchen Appliances',
+      updatedAt: '2024-07-25T11:00:00Z',
+      ownerName: 'Bob Smith',
+      itemCount: 8,
+    },
+  ];
+
+  const mockPurchaseLists: PurchaseList[] = [
+    {
+      id: '1',
+      name: 'Office Supplies',
+      updatedAt: '2024-07-25T10:00:00Z',
+      ownerName: 'Alice Johnson',
+      itemCount: 15,
+      description: 'A collection of office supplies including pens, notepads, and staplers.',
+    },
+  ];
+
   const mockProjectsResponse = {
     items: mockProjects,
     itemCount: 2,
     totalPages: 1,
     totalItems: 2,
     pageNumber: 1,
-    pageSize: 10
+    pageSize: 10,
   };
+
+  const mockPresetListsResponse = {
+    items: mockPresetLists,
+    itemCount: 2,
+    totalPages: 1,
+    totalItems: 2,
+    pageNumber: 1,
+    pageSize: 10,
+  };
+
+  const mockPurchaseListsResponse = {
+    items: mockPurchaseLists,
+    itemCount: 1,
+    totalPages: 1,
+    totalItems: 1,
+    pageNumber: 1,
+    pageSize: 10,
+  };
+
   const mockEmptyProjectsResponse = {
     items: null,
     itemCount: 2,
     totalPages: 1,
     totalItems: 2,
     pageNumber: 1,
-    pageSize: 10
+    pageSize: 10,
+  };
+
+  const mockEmptyListsResponse = {
+    items: null,
+    itemCount: 1,
+    totalPages: 1,
+    totalItems: 1,
+    pageNumber: 1,
+    pageSize: 10,
   };
 
   it('should return the initial state', () => {
@@ -67,6 +123,26 @@ describe('Projects Reducer', () => {
           pageNumber: null,
           pageSize: null,
         },
+        presetLists: {
+          items: [],
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          pageNumber: null,
+          pageSize: null,
+        },
+        purchaseLists: {
+          items: [],
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          pageNumber: null,
+          pageSize: null,
+        },
+        selectedProject: null,
+        selectedPurchaseList: null,
+        presetListsIndustries: [],
+        selectedPresetListsIndustry: null,
       },
       action
     );
@@ -131,10 +207,10 @@ describe('Projects Reducer', () => {
         value: mockEmptyProjectsResponse,
         expected: {
           ...mockEmptyProjectsResponse,
-          items: []
+          items: [],
         },
-      }
-    ].forEach(next => {
+      },
+    ].forEach((next) => {
       it('should set projects with projects result', () => {
         const action = ProjectsActions.loadProjectsSuccess({
           projects: next.value,
@@ -143,7 +219,57 @@ describe('Projects Reducer', () => {
         const newState = projectsReducer(initialState, action);
         expect(newState.projects).toEqual(next.expected);
       });
-    })
+    });
+  });
+
+  describe('loadPresetListsSuccess', () => {
+    [
+      {
+        value: mockPresetListsResponse,
+        expected: mockPresetListsResponse,
+      },
+      {
+        value: mockEmptyListsResponse,
+        expected: {
+          ...mockEmptyListsResponse,
+          items: [],
+        },
+      },
+    ].forEach((next) => {
+      it('should set preset lists ', () => {
+        const action = ProjectsActions.loadPresetListsSuccess({
+          presetLists: next.value,
+        });
+
+        const newState = projectsReducer(initialState, action);
+        expect(newState.presetLists).toEqual(next.expected);
+      });
+    });
+  });
+
+  describe('loadPurchaseListsSuccess', () => {
+    [
+      {
+        value: mockPurchaseListsResponse,
+        expected: mockPurchaseListsResponse,
+      },
+      {
+        value: mockEmptyListsResponse,
+        expected: {
+          ...mockEmptyListsResponse,
+          items: [],
+        },
+      },
+    ].forEach((next) => {
+      it('should set purchase lists ', () => {
+        const action = ProjectsActions.loadPurchaseListsSuccess({
+          purchaseLists: next.value,
+        });
+
+        const newState = projectsReducer(initialState, action);
+        expect(newState.purchaseLists).toEqual(next.expected);
+      });
+    });
   });
 
   describe('Refresh Projects', () => {
@@ -158,6 +284,66 @@ describe('Projects Reducer', () => {
       );
 
       expect(result.projects).toEqual(initialState.projects);
+    });
+  });
+
+  describe('Refresh Preset Lists', () => {
+    it('should clear list of preset lists when refresh action was called', () => {
+      const action = ProjectsActions.refreshPresetLists();
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          presetLists: { items: mockPresetLists },
+        },
+        action
+      );
+
+      expect(result.presetLists).toEqual(initialState.presetLists);
+    });
+  });
+
+  describe('Refresh Purchase Lists', () => {
+    it('should clear list of purchase lists when refresh action was called', () => {
+      const action = ProjectsActions.refreshPurchaseLists();
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          purchaseLists: { items: mockPurchaseLists },
+        },
+        action
+      );
+
+      expect(result.purchaseLists).toEqual(initialState.purchaseLists);
+    });
+  });
+
+  describe('setSelectedProject', () => {
+    it('should set Selected Project', () => {
+      const action = ProjectsActions.setSelectedProject({ project: mockProjects[0] });
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          selectedProject: mockProjects[0],
+        },
+        action
+      );
+
+      expect(result.selectedProject).toEqual(mockProjects[0]);
+    });
+  });
+
+  describe('setSelectedPurchaseList', () => {
+    it('should set Purchase List', () => {
+      const action = ProjectsActions.setSelectedPurchaseList({ purchaseList: mockPurchaseLists[0] });
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          selectedPurchaseList: mockPurchaseLists[0],
+        },
+        action
+      );
+
+      expect(result.selectedPurchaseList).toEqual(mockPurchaseLists[0]);
     });
   });
 });

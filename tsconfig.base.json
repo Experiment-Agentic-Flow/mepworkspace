@@ -408,6 +408,12 @@
       "@hcworkspace/shared/estimating/content-provider/topaz-component/model": [
         "libs/shared/estimating/content-provider/topaz-component/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/content-provider/trimble-library/feature": [
+        "libs/shared/estimating/content-provider/trimble-library/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/content-provider/trimble-library/data-access": [
+        "libs/shared/estimating/content-provider/trimble-library/data-access/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature": [
         "libs/shared/estimating/content-provider/workbench-assemblies/feature/src/index.ts"
       ],
@@ -521,8 +527,8 @@
         "libs/shared/estimating/utilities/regions-industries/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/wbs/feature": ["libs/shared/estimating/wbs/feature/src/index.ts"],
-      "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
       "@hcworkspace/shared/feature-flags/api": ["libs/shared/feature-flags/api/src/index.ts"],
+      "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
       "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
       "@hcworkspace/shared/hvac/hvac-settings/feature": ["libs/shared/hvac/hvac-settings/feature/src/index.ts"],
       "@hcworkspace/shared/hvac/standards/data-access": ["libs/shared/hvac/standards/data-access/src/index.ts"],
@@ -619,15 +625,19 @@
       "@hcworkspace/shared/utilities/download": ["libs/shared/utilities/download/src/index.ts"],
       "@hcworkspace/shared/utilities/image": ["libs/shared/utilities/image/src/index.ts"],
       "@hcworkspace/shared/utilities/pdf": ["libs/shared/utilities/pdf/src/index.ts"],
+      "@hcworkspace/shared/utilities/region": ["libs/shared/utilities/region/src/index.ts"],
       "@hcworkspace/shared/utilities/retry-strategy": ["libs/shared/utilities/retry-strategy/src/index.ts"],
       "@hcworkspace/shared/utilities/routing": ["libs/shared/utilities/routing/src/index.ts"],
       "@hcworkspace/shared/utilities/svg-loader": ["libs/shared/utilities/svg-loader/src/index.ts"],
       "@hcworkspace/shared/utilities/transloco": ["libs/shared/utilities/transloco/src/index.ts"],
       "@hcworkspace/shared/utilities/web-storage": ["libs/shared/utilities/web-storage/src/index.ts"],
-      "@hcworkspace/shared/utilities/region": ["libs/shared/utilities/region/src/index.ts"],
       "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
       "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
       "@hcworkspace/spdui/projects/model": ["libs/spdui/projects/model/src/index.ts"],
+      "@hcworkspace/sxmobile/projects/data-access": ["libs/sxmobile/projects/data-access/src/index.ts"],
+      "@hcworkspace/sxmobile/projects/feature": ["libs/sxmobile/projects/feature/src/index.ts"],
+      "@hcworkspace/sxmobile/projects/model": ["libs/sxmobile/projects/model/src/index.ts"],
+      "@hcworkspace/sxmobile/projects/tokens": ["libs/sxmobile/projects/tokens.ts"],
       "@hcworkspace/sxui/job-analysis/data-access": ["libs/sxui/job-analysis/data-access/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/feature": ["libs/sxui/job-analysis/feature/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/model": ["libs/sxui/job-analysis/model/src/index.ts"],
@@ -655,10 +665,6 @@
       "@hcworkspace/sxui/settings/feature": ["libs/sxui/settings/feature/src/index.ts"],
       "@hcworkspace/sxui/settings/model": ["libs/sxui/settings/model/src/index.ts"],
       "@hcworkspace/sxui/utils-common": ["libs/sxui/utils-common/src/index.ts"],
-      "@hcworkspace/sxmobile/projects/data-access": ["libs/sxmobile/projects/data-access/src/index.ts"],
-      "@hcworkspace/sxmobile/projects/feature": ["libs/sxmobile/projects/feature/src/index.ts"],
-      "@hcworkspace/sxmobile/projects/model": ["libs/sxmobile/projects/model/src/index.ts"],
-      "@hcworkspace/sxmobile/projects/tokens": ["libs/sxmobile/projects/tokens.ts"],
       "@hcworkspace/sysque/shared/ui": ["libs/sysque/shared/ui/src/index.ts"],
       "@hcworkspace/sysque/toolbelt/data-access": ["libs/sysque/toolbelt/data-access/src/index.ts"],
       "@hcworkspace/sysque/toolbelt/feature": ["libs/sysque/toolbelt/feature/src/index.ts"],
@@ -676,6 +682,7 @@
       "@hcworkspace/takeoff/shared/ui": ["libs/hcui/takeoff/shared/ui/src/index.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
+      "devextreme-validator": ["devextreme-license-validator.ts"],
       "electricaldomain/common/components/device": ["libs/electricaldomain/common/components/device/src/index.ts"],
       "electricaldomain/common/components/page-not-found": [
         "libs/electricaldomain/common/components/page-not-found/src/index.ts"
@@ -683,7 +690,6 @@
       "electricaldomain/common/components/protection": [
         "libs/electricaldomain/common/components/protection/src/index.ts"
       ],
-      "devextreme-validator": ["devextreme-license-validator.ts"],
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],

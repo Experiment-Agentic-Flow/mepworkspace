@@ -4,16 +4,24 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationSettingsComponent } from './annotation-settings.component';
-import { Annotation, AnnotationSettingsInfo, AnnotationSettingsTabType} from '../../../models/annotation-settings';
+import { Annotation, AnnotationSettingsInfo, AnnotationSettingsTabType } from '../../../models/annotation-settings';
 import { FormsModule } from '@angular/forms';
-import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
-import { ANNOTATION_SETTINGS_TOKEN, IAnnotationSettingsInterface } from "../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-interface";
-import { GlobalConstants } from "../../../constants/global-constants";
+import { ANNOTATION_SETTINGS_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
+import {
+  ANNOTATION_SETTINGS_TOKEN,
+  IAnnotationSettingsInterface,
+} from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-interface';
+import { GlobalConstants } from '../../../constants/global-constants';
 import { of } from 'rxjs';
-import { Guid } from 'guid-typescript';
-import { QueryList } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { AnnotationSettingsTabComponent } from './annotation-settings-tab/annotation-settings-tab.component';
 import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settings-codes';
+import { CommonModule } from '@angular/common';
+import { DxButtonModule } from 'devextreme-angular';
+import { MockComponent, MockModule } from 'ng-mocks';
+import { SysqueFrameModule, SysQuePopupComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { SysqueAlertComponent, SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { AnnotationSettingsTabModule } from './annotation-settings-tab';
 
 describe('AnnotationSettingsComponent', () => {
   let component: AnnotationSettingsComponent;
@@ -21,75 +29,16 @@ describe('AnnotationSettingsComponent', () => {
   let child: AnnotationSettingsTabComponent;
 
   const itemsFromXml : Annotation[] = [
-    {
-      id: Guid.create().toString(),
-      annotationName: GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME,
-      annotationID: '1',
-      active: 'true',
-      option: 'test',
-      location: 'test',
-      xOffset: '1',
-      yOffset: '1',
-      tagPath: 'test',
-      showLeader: 'true',
-      horizontal: 'true',
-      showBorder: 'true',
-      fittingTagPath: 'test',
-      ignoreLength: '10'
-    },
-    {
-      id: Guid.create().toString(),
-      annotationName: GlobalConstants.SPOOL_ANNOTATION_NAME,
-      annotationID: '1',
-      active: 'true',
-      option: 'test',
-      location: 'test',
-      xOffset: '1',
-      yOffset: '1',
-      tagPath: 'test',
-      showLeader: 'true',
-      horizontal: 'true',
-      showBorder: 'true',
-      fittingTagPath: 'test',
-      ignoreLength: '10'
-    },
-    {
-      id: Guid.create().toString(),
-      annotationName: GlobalConstants.SIZE_ANNOTATION_NAME,
-      annotationID: '1',
-      active: 'true',
-      option: 'test',
-      location: 'test',
-      xOffset: '1',
-      yOffset: '1',
-      tagPath: 'test',
-      showLeader: 'true',
-      horizontal: 'true',
-      showBorder: 'true',
-      fittingTagPath: 'test',
-      ignoreLength: '10'
-    },
-    {
-      id: Guid.create().toString(),
-      annotationName: GlobalConstants.ELEVATION_ANNOTATION_NAME,
-      annotationID: '1',
-      active: 'true',
-      option: 'test',
-      location: 'test',
-      xOffset: '1',
-      yOffset: '1',
-      tagPath: 'test',
-      showLeader: 'true',
-      horizontal: 'true',
-      showBorder: 'true',
-      fittingTagPath: 'test',
-      ignoreLength: '10'
-    }
+    new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, '2022'),
+    new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
+    new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, '2022'),
+    new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, '2022')
   ];
 
   const mockAnnotationSettingsFacade = {
     getAnnotationSettings: jest.fn().mockReturnValue(of(new AnnotationSettingsInfo())),
-    getDisplayUnits: jest.fn(),
+    getRevitInformation: jest.fn(),
+    getRevitVersionFromLocalStorage: jest.fn(),
     updateStorage: jest.fn(),
     getTagDataFromLocalStorageByTagName: jest.fn(),
     saveAnnotationSettings: jest.fn(),
@@ -98,7 +47,7 @@ describe('AnnotationSettingsComponent', () => {
     getCableTrayDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
     getDuctDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
     getPipeDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
-    getDisplayUnitsFromStore: jest.fn().mockReturnValue(of('')),
+    getRevitInformationFromStore: jest.fn().mockReturnValue(of('')),
     getOccurrencePropertyByName: jest.fn(),
     getPropertiesPropertyByName: jest.fn(),
     setDefaultSelectionToStorageByTabNameAndAnnotationName: jest.fn(),
@@ -118,7 +67,7 @@ describe('AnnotationSettingsComponent', () => {
     getTagsStateFromStorageByTabName: jest.fn().mockReturnValue({}),
     loadImageByTabAndState: jest.fn(),
     getDataToLoadByTabAndAnnonationName: jest.fn().mockReturnValue(itemsFromXml),
-  }
+  };
 
   const mockAnnotationSettings = {
     reload: jest.fn(),
@@ -127,22 +76,40 @@ describe('AnnotationSettingsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AnnotationSettingsComponent],
-      imports: [FormsModule],
+      declarations: [
+        AnnotationSettingsComponent,
+        MockComponent(SysQuePopupComponent),
+        MockComponent(SysqueAlertComponent),
+        MockComponent(AnnotationSettingsTabComponent)
+      ],
+      imports: [
+        CommonModule,
+        FormsModule,
+        MockModule(DxButtonModule),
+        MockModule(SysqueFrameModule),
+        MockModule(SysqueAlertModule),
+        MockModule(AnnotationSettingsTabModule),
+      ],
       providers: [
         { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
-        { provide: ANNOTATION_SETTINGS_TOKEN, useValue: mockAnnotationSettings }]
+        { provide: ANNOTATION_SETTINGS_TOKEN, useValue: mockAnnotationSettings },
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AnnotationSettingsComponent);
     component = fixture.componentInstance;
     component.data = {
-      discardButtonName: "Discard",
-      saveButtonName: "Save",
-      applyToSelectionButtonName: "Apply to Selection",
-      textId: ''
+      discardButtonName: 'Discard',
+      saveButtonName: 'Save',
+      applyToSelectionButtonName: 'Apply to Selection',
+      textId: '',
     };
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
   });
 
   it('should create', () => {
@@ -150,108 +117,173 @@ describe('AnnotationSettingsComponent', () => {
   });
 
   it('should buttonName be apply to selection', () => {
-    component.ngOnInit();
+    // Act
+    component.loadData();
+
+    // Assert
     expect(component.buttonName).toBe(component.data.applyToSelectionButtonName);
   });
 
   it('should buttonName be save', () => {
+    // Arrange
     mockAnnotationSettingsFacade.isCurrentSelectionValid.mockReturnValue(of({ validForCableTray: false, validForConduit: false }));
-    component.ngOnInit();
+    
+    // Act
+    component.loadData();
+
+    // Assert
     expect(component.buttonName).toBe(component.data.saveButtonName);
   });
 
   it('should get data from xml', () => {
+    // Act
     component.ngOnInit();
+
+    // Assert
     expect(mockAnnotationSettingsFacade.getAnnotationSettings).toHaveBeenCalled();
   });
 
   it('should update storage', () => {
+    // Act
     component.ngOnInit();
+
+    // Assert
     expect(mockAnnotationSettingsFacade.updateStorage).toHaveBeenCalled();
   });
 
   it('should handleValidationResult corectly for apply to selection', () => {
+    // Act
     component.handleValidationResult(true);
+
+    // Assert
     expect(component.buttonName).toBe(component.data.applyToSelectionButtonName);
   });
 
   it('should handleValidationResult corectly for save', () => {
+    // Act
     component.handleValidationResult(false);
+
+    // Assert
     expect(component.buttonName).toBe(component.data.saveButtonName);
   });
 
   it('should show alert', () => {
+    // Act
     (component as any).showAlert('This is a warning message', 'warning');
+
+    // Assert
     expect((component as any).warningMessage).toBe('This is a warning message');
     expect((component as any).alertType).toBe('warning');
   });
 
-
   it('should hide alert', () => {
+    // Act
     (component as any).hideAlert();
+
+    // Assert
     expect(component.warningMessage).toBe('');
   });
 
   it('should apply', () => {
+    // Arrange
     component.currentSelectionResult = { validForCableTray: true, validForConduit: false };
     child = new AnnotationSettingsTabComponent(mockAnnotationSettingsFacade);
     child.selectedTab = AnnotationSettingsTabType.CableTray;
     component.childComponents = new QueryList<IAnnotationSettingsInterface>();
     component.childComponents.reset([child]);
+
+    // Act
     component.apply();
+
+    // Assert
     expect(mockAnnotationSettingsFacade.saveAnnotationSettings).toHaveBeenCalled();
     expect(mockAnnotationSettingsFacade.applyData).toHaveBeenCalled();
   });
 
   it('should apply', () => {
+    // Arrange
     component.currentSelectionResult = { validForCableTray: false, validForConduit: true };
     child = new AnnotationSettingsTabComponent(mockAnnotationSettingsFacade);
     child.selectedTab = AnnotationSettingsTabType.Conduit;
     component.childComponents = new QueryList<IAnnotationSettingsInterface>();
     component.childComponents.reset([child]);
+
+    // Act
     component.apply();
+
+    // Assert
     expect(mockAnnotationSettingsFacade.saveAnnotationSettings).toHaveBeenCalled();
     expect(mockAnnotationSettingsFacade.applyData).toHaveBeenCalled();
   });
 
   it('should handleStorageEvent correctly for emplty value', () => {
+    // Arrange
     const event = new StorageEvent('storage', { key: 'applyDataResponse', newValue: '' });
+
+    // Act
     component.handleStorageEvent(event);
+
+    // Assert
     expect(component.warningMessage).toEqual('');
   });
 
   it('should handleStorageEvent correctly for Success result', () => {
+    // Arrange
     const event = new StorageEvent('storage', { key: 'applyDataResponse', newValue: JSON.stringify(AnnotationSettingsReturnCodes.Success) });
+    
+    // Act
     component.handleStorageEvent(event);
+
+    // Assert
     expect(component.warningMessage).toEqual(GlobalConstants.APPLY_DATA_SUCCESS);
   });
 
   it('should handleStorageEvent correctly for NoSelection result', () => {
+    // Arrange
     const event = new StorageEvent('storage', { key: 'applyDataResponse', newValue: JSON.stringify(AnnotationSettingsReturnCodes.NoSelection) });
+    
+    // Act
     component.handleStorageEvent(event);
+
+    // Assert
     expect(component.warningMessage).toEqual(GlobalConstants.PLEASE_SELECT_ONE_ELEMENT);
   });
 
   it('should handleStorageEvent correctly for UnlockedView result', () => {
+    // Arrange
     const event = new StorageEvent('storage', { key: 'applyDataResponse', newValue: JSON.stringify(AnnotationSettingsReturnCodes.UnlockedView) });
+    
+    // Act
     component.handleStorageEvent(event);
+
+    // Assert
     expect(component.warningMessage).toEqual(GlobalConstants.VIEW_3D_UNLOCKED);
   });
 
   it('should handleStorageEvent correctly for IncorrectFamilyTag result', () => {
+    // Arrange
     const event = new StorageEvent('storage', { key: 'applyDataResponse', newValue: JSON.stringify(AnnotationSettingsReturnCodes.IncorrectFamilyTag) });
+    
+    // Act
     component.handleStorageEvent(event);
+    
+    // Assert
     expect(component.warningMessage).toEqual(GlobalConstants.SELECTED_TAG_WRONG_CATEGORY);
   });
 
   it('should discard', () => {
+    // Arrange
     child = new AnnotationSettingsTabComponent(mockAnnotationSettingsFacade);
     child.selectedTab = AnnotationSettingsTabType.CableTray;
     const childrenComponents = new QueryList<IAnnotationSettingsInterface>();
     childrenComponents.reset([child]);
     const reloadSpy = jest.spyOn(child, 'reload');
     component.childComponents = childrenComponents;
+
+    // Act
     component.discard();
+
+    // Assert
     expect(reloadSpy).toBeCalledTimes(1);
   });
 });

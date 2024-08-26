@@ -368,7 +368,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         fixture.detectChanges();
 
         component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.closeContextMenuCallBack,
+          name: CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds,
           data: 'drawingId',
         } as CanvasCallback);
 

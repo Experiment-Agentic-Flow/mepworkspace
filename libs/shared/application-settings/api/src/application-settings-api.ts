@@ -1,5 +1,5 @@
 import { Signal } from '@angular/core';
-import { Region } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
 
 /**
  * `ApplicationSettingsApi` - Defines state and operations that are exposed as part of the libraries public interface

@@ -18,7 +18,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { StoreModule } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of, ReplaySubject, throwError } from 'rxjs';
@@ -27,11 +27,14 @@ import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationsActions from './annotations.actions';
+import { updateAnnotationFilterCategories } from './annotations.actions';
 import { AnnotationsEffects } from './annotations.effects';
 import { AnnotationsFacade } from './annotations.facade';
+import { AnnotationsPartialState } from './annotations.reducer';
 
-describe('AnnotationEffects', () => {
+describe('AnnotationsEffects', () => {
   let actions$: Observable<any>;
+  let annotationEffects: AnnotationsEffects;
 
   let annotationsService: AnnotationsService;
   let stateService: StateService;
@@ -2780,6 +2783,25 @@ describe('AnnotationEffects', () => {
       expect(annotationsEffects.setOrderAndSaveAnnotationGroups$).toBeObservable(
         hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) })
       );
+    });
+  });
+
+  describe('ngrxOnInitEffects', () => {
+    let store: Store<AnnotationsPartialState>;
+
+    beforeEach(() => {
+      store = TestBed.inject(Store);
+      spyOn(store, 'dispatch');
+    });
+
+    it('should update the annotation filter categories', () => {
+      const annotationGroups = [] as AnnotationGroup[];
+      annotationsFacade.annotationGroupsBySubJob$ = of(annotationGroups);
+
+      annotationEffects = TestBed.inject(AnnotationsEffects);
+      annotationEffects.ngrxOnInitEffects();
+
+      expect(store.dispatch).toHaveBeenCalledWith(updateAnnotationFilterCategories(annotationGroups));
     });
   });
 });

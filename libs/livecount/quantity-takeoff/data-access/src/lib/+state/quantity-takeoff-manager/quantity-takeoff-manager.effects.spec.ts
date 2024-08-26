@@ -30,11 +30,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     });
     actions$ = new ReplaySubject(1);
 
-    const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
-      deleteTakeoffItems() {
-        return of(['item1', 'item2']);
-      },
-    });
+    const quantityTakeoffServiceStub = MockService(QuantityTakeoffService);
 
     mepToastService = MockService(MepToastService);
 
@@ -76,7 +72,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits = [];
           let service = TestBed.inject(QuantityTakeoffService);
-          spyOn(service, 'deleteTakeoffItems').and.returnValue(of(['item1', 'item2']));
+          spyOn(service, 'deleteTakeoffItem').and.returnValue(of(['item1', 'item2']));
 
       const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
       spyOn(store, 'select').and.callFake((selector) => {
@@ -101,7 +97,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         }
       });
       let service = TestBed.inject(QuantityTakeoffService);
-      let spy = spyOn(service, 'deleteTakeoffItems').and.returnValue(throwError('error'));
+      let spy = spyOn(service, 'deleteTakeoffItem').and.returnValue(throwError('error'));
       effect.deleteTakeoffItem$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.itemDelete);
 

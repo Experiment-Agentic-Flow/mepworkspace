@@ -3,11 +3,11 @@ import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { SavedOverlaysComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
-import { OverlaySettingsComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
+import { OverlaySettingsComponent } from '../overlay-settings/overlay-settings.component';
 
 @Component({
   selector: 'mep-drawing-compare-side-panel',

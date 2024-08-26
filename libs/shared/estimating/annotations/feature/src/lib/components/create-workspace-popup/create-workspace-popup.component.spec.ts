@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { StateService } from '../../application-services/state.service';
-import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { of } from 'rxjs';
-import { CreateWorkspacePopupComponent } from './create-workspace-popup.component';
-import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { ScalesService } from '../../services/scales.service';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
-import { DxPopupComponent } from 'devextreme-angular';
-import { DxSelectBoxModule } from 'devextreme-angular';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DxPopupComponent, DxSelectBoxModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { ScalesService } from '../../services/scales.service';
+import { CreateWorkspacePopupComponent } from './create-workspace-popup.component';
 
 describe('CreateWorkspacePopupComponent', () => {
   let component: CreateWorkspacePopupComponent;
@@ -23,10 +23,12 @@ describe('CreateWorkspacePopupComponent', () => {
   let stateServiceStub;
   beforeEach(async () => {
     sessionStorageService = {
-      get: (key: string) => { return "" as any;},
-      set: (key: string, value: string) => { },
+      get: (key: string) => {
+        return '' as any;
+      },
+      set: (key: string, value: string) => {},
     };
-    jest.spyOn(sessionStorageService, "set");
+    jest.spyOn(sessionStorageService, 'set');
 
     scalesServiceStub = {
       scales$: of(<Scale[]>[{ id: 'test' }]),
@@ -41,10 +43,12 @@ describe('CreateWorkspacePopupComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxSelectBoxModule, FormsModule, ReactiveFormsModule
+        MockModule(DxSelectBoxModule),
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [DxPopupTestDoubleComponent, CreateWorkspacePopupComponent],
       providers: [
@@ -155,7 +159,7 @@ describe('CreateWorkspacePopupComponent', () => {
 
     describe('if skipping', () => {
       beforeEach(() => {
-        jest.spyOn(sessionStorageService, "get").mockReturnValue(true);
+        jest.spyOn(sessionStorageService, 'get').mockReturnValue(true);
       });
 
       it('should save', () => {
@@ -177,7 +181,7 @@ describe('CreateWorkspacePopupComponent', () => {
 
     describe('if NOT skipping', () => {
       beforeEach(() => {
-        jest.spyOn(sessionStorageService, "get").mockReturnValue(false);
+        jest.spyOn(sessionStorageService, 'get').mockReturnValue(false);
       });
 
       it('should NOT save', () => {

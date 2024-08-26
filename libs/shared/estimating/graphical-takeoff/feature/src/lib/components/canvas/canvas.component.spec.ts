@@ -554,7 +554,7 @@ describe('CanvasComponent', () => {
   it('should emit notify callbacks from the canvas with a notificationEvent', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
-      name: CANVAS_CALLBACK_NAME.notifyActionPreventedCallBack,
+      name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
       data: '',
     };
     component.callbackDelegate(callback);

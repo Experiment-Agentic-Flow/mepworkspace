@@ -23,6 +23,7 @@ import {
   defaultCustomButtonToolbarItem,
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
+  defaultCustomHtmlToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -79,6 +80,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
   isTypicalsEnabled: boolean;
+  disableTypicalButton$ = this.selectedRows.asObservable().pipe(map((rows) => rows?.length <= 0));
 
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
@@ -92,6 +94,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('noDataTextTemplate') noDataTextTemplate: TemplateRef<any>;
+  @ViewChild('typicalDropDownTemplate', { static: true }) typicalDropDownComponent: TemplateRef<any>;
 
   constructor(
     private stateService: StateService,
@@ -130,6 +133,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.allowColumnReordering = true;
+    this.gridOptions.onKeyDown = () => this.onCtrlAShortcut();
 
     this.gridOptions.filterRow.showOperationChooser = true;
     this.gridOptions.stateStoring.type = 'localStorage';
@@ -216,9 +220,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         visible: true,
       },
       {
-        ...defaultCustomButtonToolbarItem,
+        ...defaultCustomHtmlToolbarItem,
         id: 'typicals',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows?.length <= 0)),
+        htmlTemplateRef: this.typicalDropDownComponent,
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
@@ -228,11 +232,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoffFeature.disabledTypicalsButtonTooltip')
             )
           ),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.openTypicalsMenu();
-        },
-        visible: this.isTypicalsEnabled,
-        imageSrc: 'assets/estimation/images/typical.svg',
+        hideItem$: this.stateService.isTypicalsEnabled$.pipe(map((isTypicalsEnabled) => !isTypicalsEnabled)),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -596,7 +596,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const selectedItems = cloneDeep(selectedRowsData);
     this.estimateTakeoffFacade.setSelectedItems(selectedItems);
 
-     // Navigating to the named outlet
+    // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
   }
 
@@ -718,6 +718,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   onToggleSpinner(value: boolean) {
     this.isSpinnerVisible.next(value);
+  }
+
+  onCtrlAShortcut() {
+    var event = window.event as KeyboardEvent;
+
+    const key = event.which || event.keyCode;
+    const ctrl = event.ctrlKey ? event.ctrlKey : key === 17 ? true : false;
+
+    if (key === 65 && ctrl) {
+      // key === 65 => the "A" key
+      event.preventDefault();
+    }
   }
 
   ngOnDestroy() {

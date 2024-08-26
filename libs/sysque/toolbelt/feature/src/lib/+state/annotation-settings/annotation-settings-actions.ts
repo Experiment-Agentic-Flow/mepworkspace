@@ -4,7 +4,7 @@
 
 import { createAction, props } from "@ngrx/store";
 import { AnnotationSettingsActionsNames } from "./annotation-settings-action-names";
-import { AnnotationSettings, AnnotationSettingsTabType, CurrentSelectionResult, DisplayUnit } from "../../models/annotation-settings";
+import { AnnotationSettings, AnnotationSettingsTabType, CurrentSelectionResult, RevitInformation } from "../../models/annotation-settings";
 
 export const GetAnnotationSettingsFromXMLFile = createAction(
     AnnotationSettingsActionsNames.GetAnnotationSettingsFromXMLFile()
@@ -25,13 +25,13 @@ export const SaveAnnotationSettingsToXmlFileSuccess = createAction(
     props<{ response: any }>()
 );
 
-export const GetDisplayUnits = createAction(
-    AnnotationSettingsActionsNames.GetDisplayUnits()
+export const GetRevitInformation = createAction(
+    AnnotationSettingsActionsNames.GetRevitInformation()
 );
 
-export const GetDisplayUnitsSuccess = createAction(
-    AnnotationSettingsActionsNames.GetDisplayUnitsSuccess(),
-    props<{ response: DisplayUnit }>()
+export const GetRevitInformationSuccess = createAction(
+    AnnotationSettingsActionsNames.GetRevitInformationSuccess(),
+    props<{ response: RevitInformation }>()
 );
 
 export const GetTagLocationPath = createAction(

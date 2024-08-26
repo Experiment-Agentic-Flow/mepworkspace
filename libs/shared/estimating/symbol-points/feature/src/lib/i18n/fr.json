@@ -1,6 +1,10 @@
 {
   "applyChanges": "Appliquer les modifications",
   "search": "Rechercher",
+  "symbolName": "Nom du symbole",
+  "symbol": "Symbole",
+  "enabled": "Activé",
+  "enablingASymbolPointAllowsPointStyleOnCanvas": "L'activation d'un symbole vous permet de le sélectionner et de l'utiliser comme style de point sur votre dessin.",
   "symbolPointsUpdated": "Symboles mis à jour",
   "symbolPointsCouldNotBeUpdated": "Les Symboles n'ont pas pu être mis à jour",
   "customSymbolPointCreated": "Symbole personnalisé créé avec succès",

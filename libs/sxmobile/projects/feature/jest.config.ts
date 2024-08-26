@@ -1,3 +1,15 @@
 import jestConfigBuilder from '../../../../jest.config-builder';
 
-export default jestConfigBuilder('sxmobile/projects/feature');
+const config = {
+  ...jestConfigBuilder('sxmobile/projects/feature'),
+  coverageThreshold: {
+    global: {
+      branches: 85,
+      functions: 85,
+      lines: 85,
+      statements: 85,
+    },
+  },
+};
+
+export default config;

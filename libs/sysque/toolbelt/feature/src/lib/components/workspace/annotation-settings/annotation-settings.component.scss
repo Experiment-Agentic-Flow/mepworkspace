@@ -11,11 +11,12 @@
   .bottom-container {
     background-color: $col_background_bottom_gray;
     display: flex;
-    height: 80px;
-    padding: 24px;
+    height: 120px;
+    padding-top: 24px;
+    padding-right: 24px;
+    padding-left: 24px;
     justify-content: flex-end;
-    flex-shrink: 0;
-
+    
     .alert-container {
       width: 820px;
       padding-right: 28px;

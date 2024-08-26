@@ -1212,5 +1212,12 @@ namespace hcui_e2e.Helpers.Common
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateEstimate();
     }
+    public void CommonStepsToNavigateToEstimateWBS()
+    {
+      _projectHelper.CreateProject("ProjectTest", null, true);
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateEstimate();
+      _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
+    }
   }
 }

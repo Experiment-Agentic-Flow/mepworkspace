@@ -8,12 +8,12 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { of } from 'rxjs';
-import { ExportOverlayPopupComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
-import { OverlaySettingsComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
-import { SavedOverlaysComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { DrawingCompareSidePanelComponent } from './compare-drawing-side-panel.component';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
+import { ExportOverlayPopupComponent } from '../export-overlay-popup/export-overlay-popup.component';
+import { OverlaySettingsComponent } from '../overlay-settings/overlay-settings.component';
 
 describe('DrawingCompareSidePanelComponent', () => {
   let drawingsApiStub: DrawingsApi;

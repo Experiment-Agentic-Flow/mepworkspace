@@ -54,6 +54,7 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byPriceUnit = By.CssSelector("div[data-test-field='priceQuantity']");
     private By _byQuantityTextbox = By.CssSelector("dx-number-box[data-test-field='quantity'] > div > div.dx-texteditor-input-container > input");
     private By _bySearchButton = By.Id("btnSearch");
+    private By _bySelectLevel3Row5Drilldown = By.CssSelector("[aria-level='3'][aria-rowindex='5']");
     private By _bySelectRow1Drilldown = By.CssSelector("[aria-rowindex='1']");
     private By _bySelectRow2Drilldown = By.CssSelector("[aria-rowindex='2']");
     private By _bySelectRow3Drilldown = By.CssSelector("[aria-level='3'][aria-rowindex='3']");
@@ -118,6 +119,8 @@ namespace hcui_e2e.Pages.ContentSearch
     public void ClickFirstDataRowForGraphicalMyContent() => ActionsHelper.Click(_byFirstDataTestRowGraphicalMyContent);
 
     public void ClickFirstItemListName() => ActionsHelper.Click(_byFirstItemListName);
+
+    public void ClickLevel3Row5Drilldown() => ActionsHelper.Click(_bySelectLevel3Row5Drilldown);
 
     public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
 

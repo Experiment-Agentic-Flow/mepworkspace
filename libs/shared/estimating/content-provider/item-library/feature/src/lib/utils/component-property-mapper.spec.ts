@@ -39,7 +39,7 @@ describe('ComponentPropertyMapper', () => {
           itemType: 'item-type',
         },
       };
-      const result = subject.mapLibraryItemToComponent(item);
+      const result = subject.mapLibraryItemToComponent(item, item.itemProps.laborHours);
 
       expect(result).toEqual({
         catalogNumber: item.itemProps.catalogNumber,
@@ -64,7 +64,7 @@ describe('ComponentPropertyMapper', () => {
     [null, undefined].forEach((testValue) => {
       it(`should not map any properties when the item specified is ${testValue}`, () => {
         const subject = TestBed.inject(ComponentPropertyMapper);
-        const result = subject.mapLibraryItemToComponent(testValue);
+        const result = subject.mapLibraryItemToComponent(testValue, undefined);
 
         expect(result).toEqual(null);
       });

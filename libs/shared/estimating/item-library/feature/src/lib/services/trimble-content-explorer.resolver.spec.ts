@@ -5,6 +5,7 @@ import {
   TrimbleContentExplorerActions,
   TrimbleContentExplorerFacade,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
+
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -84,14 +85,16 @@ describe('trimbleContentExplorerResolverServiceResolver', () => {
     it(`should emit an error if there is an error when ${testCase.action} content list`, () => {
       featureFlagsApi.getFeatureFlagStatus = () => of(true);
       const spy = jest.spyOn(trimbleContentExplorerFacade, 'loadList');
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       actions$ = hot('a', { a: testCase.trimbleContentExplorerAction });
 
-      const expected$ = cold('#', null, testCase.trimbleContentExplorerAction);
+      const expected$ = cold('(b|)', { b: false });
 
       expect(executeResolver({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)).toBeObservable(expected$);
 
       expect(expected$).toSatisfyOnFlush(() => {
         expect(spy).toHaveBeenCalledTimes(1);
+        expect(consoleErrorSpy).toHaveBeenCalledWith('Error:', testCase.trimbleContentExplorerAction);
       });
     });
   });

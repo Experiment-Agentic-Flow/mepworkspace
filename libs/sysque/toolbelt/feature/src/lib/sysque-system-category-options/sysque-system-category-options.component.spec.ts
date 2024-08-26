@@ -9,7 +9,7 @@ import {
   SystemOptionsReturnCodes,
 } from './sysque-system-category-options.component';
 import { SystemOptions } from '../models/system-options';
-import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { DxButtonModule, DxSelectBoxModule } from 'devextreme-angular';
 import {
   ISystemCategoryOptionsFacade,
   SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN,
@@ -20,6 +20,11 @@ import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../constants/global-constants';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
 import { ActivatedRoute } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+import { SysqueFrameModule } from '../../../../../shared/ui/src/lib/components/sysque-frame';
+import { SysqueAlertModule } from '../../../../../shared/ui/src/lib/components/sysque-alert';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SysqueSystemCategoryOptionsComponent', () => {
   let component: SysqueSystemCategoryOptionsComponent;
@@ -43,8 +48,15 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     };
     await TestBed.configureTestingModule({
       declarations: [SysqueSystemCategoryOptionsComponent],
-      imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule],
-      providers: [
+      imports: [
+        CommonModule,
+        SysqueFrameModule,
+        FormsModule,
+        SysqueAlertModule,
+        MockModule(DxButtonModule),
+        MockModule(DxSelectBoxModule),
+      ],     
+       providers: [
         {
           provide: LocalStorageService,
           useValue: localStorage,
@@ -52,6 +64,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
         { provide: SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN, useValue: systemFacade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueSystemCategoryOptionsComponent);

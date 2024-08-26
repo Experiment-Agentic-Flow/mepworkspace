@@ -61,15 +61,16 @@ describe('ManageTypicalsComponent', () => {
   describe('on closePopUp', () => {
     it('should remove outlet route', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       component.closePopUp();
 
-      expect(routerSpy).toHaveBeenCalledOnceWith([{ outlets: { aux: null } }]);
+      expect(routerSpy).toHaveBeenCalledTimes(1);
+      expect(routerSpy).toHaveBeenCalledWith([{ outlets: { aux: null } }]);
     });
 
     it('should reset the values in the form and call resetTypicalCreated from facade', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
-      const resetTypicalCreatedSpy = spyOn(typicalsFacade, 'resetTypicalCreated');
+      const resetTypicalCreatedSpy = jest.spyOn(typicalsFacade, 'resetTypicalCreated');
 
       component.closePopUp();
 
@@ -79,7 +80,7 @@ describe('ManageTypicalsComponent', () => {
   });
 
   it('onPopupHiding should reset error and close popup', () => {
-    spyOn(component.closeManageTypicalsPopUp, 'emit');
+    jest.spyOn(component.closeManageTypicalsPopUp, 'emit');
 
     component.onPopupHiding();
 
@@ -108,11 +109,12 @@ describe('ManageTypicalsComponent', () => {
   describe('createTypicals', () => {
     it('should call createTypical from typicals facade', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
-      const createTypicalSpy = spyOn(typicalsFacade, 'createTypical');
+      const createTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
 
       component.createTypicals();
 
-      expect(createTypicalSpy).toHaveBeenCalledOnceWith({
+      expect(createTypicalSpy).toHaveBeenCalledTimes(1);
+      expect(createTypicalSpy).toHaveBeenCalledWith({
         estimateId: component.estimateId,
         name: component.manageTypicalsForm.get('typicalsName').value,
       });
@@ -132,7 +134,7 @@ describe('ManageTypicalsComponent', () => {
   it('should close PopUp when typical is created successfully', () => {
     const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
     typicalsFacade.isTypicalSuccessfullyCreated$ = of(true);
-    const spy = spyOn(component, 'closePopUp');
+    const spy = jest.spyOn(component, 'closePopUp');
 
     component.ngOnInit();
 

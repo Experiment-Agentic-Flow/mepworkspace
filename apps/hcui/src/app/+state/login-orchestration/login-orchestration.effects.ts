@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  saveApplicationWbsForest,
-  saveApplicationWbsForestSuccess,
+  updateApplicationForWbs,
+  updateApplicationForWbsSuccess,
 } from '@hcworkspace/hcui/application-settings/data-access';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
@@ -73,7 +73,7 @@ export class LoginOrchestrationEffects {
     private aptrinsicService: AptrinsicService,
     private orchestrationFacade: OrchestrationFacade,
     private tokenParserService: TokenParserService,
-    private featureFlagsApi: FeatureFlagsApi 
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
 
   userAccessError$ = createEffect(
@@ -293,7 +293,7 @@ export class LoginOrchestrationEffects {
         applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.wbsTreeResponse.forestId,
         };
-        return saveApplicationWbsForest({ applicationSettings: applicationSettingsToUpdate });
+        return updateApplicationForWbs({ applicationSettings: applicationSettingsToUpdate });
       })
     )
   );
@@ -307,14 +307,14 @@ export class LoginOrchestrationEffects {
         applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.forestId,
         };
-        return saveApplicationWbsForest({ applicationSettings: applicationSettingsToUpdate });
+        return updateApplicationForWbs({ applicationSettings: applicationSettingsToUpdate });
       })
     )
   );
 
   saveCompanyWbsForestSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(saveApplicationWbsForestSuccess),
+      ofType(updateApplicationForWbsSuccess),
       map(() => WbsActions.checkAdditionalTreesForForest())
     )
   );

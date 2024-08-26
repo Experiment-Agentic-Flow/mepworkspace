@@ -1,4 +1,3 @@
-export * from './lib/client/annotation-base-filter.model';
 export * from './lib/client/annotation-filter-state.model';
 export * from './lib/client/calibration-known-length.model';
 export * from './lib/client/detached-message.model';

@@ -10,6 +10,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { CountLengthCellTemplateComponent, SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { Column } from 'devextreme/ui/data_grid';
 
 describe('TypicalItemsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -135,6 +136,17 @@ describe('TypicalItemsGridColumnDefinition', () => {
         },
       },
       {
+        propertyName: 'quantityCountLength',
+        expected: {
+          alignment: 'center',
+          dataField: undefined,
+          name: 'countlength',
+          isBand: true,
+          allowEditing: true,
+          allowSorting: false,
+        },
+      },
+      {
         propertyName: 'price',
         expected: {
           dataField: 'unitPrice',
@@ -149,7 +161,6 @@ describe('TypicalItemsGridColumnDefinition', () => {
         expected: {
           dataField: 'discountMultiplier',
           alignment: 'right',
-          headerCellTemplate: 'defaultHeaderCell',
           customCellTemplate: {
             templateName: 'discountMultiplierTemplate',
             component: DiscountMultiplierCellTemplateComponent,
@@ -172,7 +183,6 @@ describe('TypicalItemsGridColumnDefinition', () => {
         expected: {
           dataField: 'labor',
           alignment: 'right',
-          headerCellTemplate: 'defaultHeaderCell',
           cellTemplate: 'precisionThreeCell',
           allowSorting: false,
         },
@@ -193,7 +203,6 @@ describe('TypicalItemsGridColumnDefinition', () => {
           dataField: 'laborTotal',
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
-          headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
         },
       },
@@ -215,9 +224,6 @@ describe('TypicalItemsGridColumnDefinition', () => {
         propertyName: 'source',
         expected: {
           dataField: 'catalog',
-          alignment: 'left',
-          cellTemplate: 'defaultCell',
-          headerCellTemplate: 'defaultHeaderCell',
           customCellTemplate: {
             templateName: 'sourceTemplate',
             component: SourceCellTemplateComponent,
@@ -258,10 +264,13 @@ describe('TypicalItemsGridColumnDefinition', () => {
   });
 
   describe('quantity', () => {
-    it('should show the quantityCountLength columns ', () => {
+    it('should add count and length columns on the quantityCountLength column', () => {
       const definitions = TestBed.inject(TypicalItemsGridColumnDefinition);
 
-      expect(definitions.quantityCountLength.visible).toBeTruthy();
+      expect(definitions.quantityCountLength.columns.length).toEqual(2);
+      const columns = definitions.quantityCountLength.columns as Column[];
+      expect(columns[0].dataField).toEqual('length');
+      expect(columns[1].dataField).toEqual('count');
     });
   });
 
@@ -389,7 +398,7 @@ describe('TypicalItemsGridColumnDefinition', () => {
       drawingApi.allActiveDrawings$ = of(drawings);
       hcuiEstimatesApi.selectedEstimatePhysicalDrawings$ = of(<any>{});
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue('No drawing');
+      jest.spyOn(translocoService, 'translate').mockReturnValue('No drawing');
 
       const definitions = TestBed.inject(TypicalItemsGridColumnDefinition);
       const result = definitions.drawingCalculateDisplayValue(lineItem);

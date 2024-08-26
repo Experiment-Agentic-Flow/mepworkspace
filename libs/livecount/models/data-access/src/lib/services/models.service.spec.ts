@@ -60,7 +60,8 @@ describe('ModelsService', () => {
         itemTypes: ['other', 'beam', 'column'],
         modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
         groupProperties: ['Class,Tekla Common'],
-        quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
+        quantityMappings: [{ quantityName: MappingQuantities.width, mappingFields: ['Frame Width,Construction'] }],
+        isMetricJob: true,
       };
       subject.addModelAndTakeoffItems(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -75,13 +76,14 @@ describe('ModelsService', () => {
           name: '3DModel1',
           groupProperties: ['Class,Tekla Common'],
           itemTypes: ['other', 'beam', 'column'],
-          modelProperties:  ['Class,Tekla Common', 'Frame Width,Construction'],
+          modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
           thumbnailPath: 'mode1.png',
           createdDate: '21/06/23',
           id: 'id1',
           status: '1',
           connectFileId: 'connectFileId',
-          quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
+          quantityMappings: [{ quantityName: MappingQuantities.width, mappingFields: ['Frame Width,Construction'] }],
+          isMetricJob: true,
         })
       );
     });
@@ -165,7 +167,8 @@ describe('ModelsService', () => {
         itemTypes: ['other', 'beam', 'column'],
         modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
         groupProperties: ['Class,Tekla Common'],
-        quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
+        quantityMappings: [{ quantityName: MappingQuantities.width, mappingFields: ['Frame Width,Construction'] }],
+        isMetricJob: true,
       };
       subject.addModelAndTakeoffItems(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

@@ -24,14 +24,14 @@ describe('AboutDialog', () => {
   it('should set the correct data for AboutInfo', () => {
     aboutDialog.create(sysquePopupConfig);
     const aboutInfo = sysquePopupConfig.data as AboutInfo;
-    expect(aboutInfo.companyName).toEqual('Trimble Inc');
+    expect(aboutInfo.companyName).toEqual('Trimble Inc.');
     expect(aboutInfo.productName).toEqual('SysQue Electrical');
     expect(aboutInfo.copyrights).toEqual('© Copyright 2024, Trimble Inc.');
   });
 
   it('should set the correct properties for SysquePopupConfig', () => {
     aboutDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.width).toEqual(700);
+    expect(sysquePopupConfig.width).toEqual(650);
     expect(sysquePopupConfig.height).toEqual(515);
     expect(sysquePopupConfig.componentTitle).toEqual('');
   });

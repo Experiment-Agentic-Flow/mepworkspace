@@ -107,6 +107,28 @@ describe('VersionDrawingsLinkComponent', () => {
     });
   });
 
+  describe('copyAnnotationsToNewVersions', () => {
+    it('should set the inProgressModelVisible to true ', () => {
+      createComponent();
+      component.inProgressModelVisible = false;
+
+      component.copyAnnotationsToNewVersions();
+
+      expect(component.inProgressModelVisible).toEqual(true);
+    });
+  });
+
+  describe('onCancelDrawingVersioning', () => {
+    it('should set the inProgressModelVisible to false ', () => {
+      createComponent();
+      component.inProgressModelVisible = true;
+
+      component.onCancelDrawingVersioning();
+
+      expect(component.inProgressModelVisible).toEqual(false);
+    });
+  });
+
   describe('onCurrentDrawingSelected', () => {
     it('should set the current selected Drawing', () => {
       createComponent();

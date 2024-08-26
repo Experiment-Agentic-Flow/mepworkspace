@@ -32,7 +32,6 @@ Defines the list of context menu commands. These will be displayed when you righ
 Emits when the scale of the drawing is changed. It allows you to determine if you need to perform additional action(s)
 such as **_updating quantities_**. Returns **{ previousScale: Scale, newScale: Scale }**
 
-
 ###runEnded
 
 Emits when a Run as ended to indicate that you finished drawing an annotation
@@ -43,11 +42,6 @@ E.g. When you plot multiple dots/lines and press Enter.
 Emits when the existing annotations are updated by either moving the position of the count base items (dots) or making the lines longer or shorter.
 NOTE: This is fired after every change, i.e if you annotation has 5 lines, then each move will trigger this event.
 Returns Object **{annotationGroup: AnnotationGroup, quantity: number}**
-
-###canvasAnnotationsDeleted
-
-Emits when the user selects an annotation, hits the DEL key on the keyboard and clicks confirm on the delete annotation dialog.
-Returns **Object{itemId: string, itemDescription: string }**
 
 # shared-estimating-annotations-feature
 
