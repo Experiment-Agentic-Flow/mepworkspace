@@ -273,8 +273,8 @@ describe('Projects Reducer', () => {
   });
 
   describe('Refresh Projects', () => {
-    it('should clear list of projects when refresh action was called', () => {
-      const action = ProjectsActions.refreshProjects();
+    it('should clear list of projects when reset action was called', () => {
+      const action = ProjectsActions.resetProjects();
 
       const result = projectsReducer(
         <SxmobileProjectsState>{
