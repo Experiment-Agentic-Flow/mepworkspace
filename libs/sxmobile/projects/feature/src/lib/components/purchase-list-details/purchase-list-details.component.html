@@ -34,8 +34,30 @@
       </div>
     </div>
   </div>
+  <div class="filter-buttons d-flex">
+    <div class="filter-button" *ngFor="let btn of filterButtons">
+      <dx-button
+        [id]="btn.id"
+        stylingMode="outlined"
+        class="mobile-btn-outlined quick-list-btn"
+        height="48px"
+        type="default"
+        (click)="handleFilterButtonClick(btn)"
+        [ngClass]="{'filter-button-active':btn.active}"
+      >
+        <span [ngClass]="{'filter-button-active-text':btn.active}">
+          {{ btn.text }}
+        </span>
+      </dx-button>
+    </div>
+  </div>
+  <div class="filter-buttons d-flex">
+    <div class="filter-button" *ngFor="let btn of dropdownButtons">
+      <mep-checkbox-dropdown [config]="btn"></mep-checkbox-dropdown>
+    </div>
+  </div>
 </div>
-<div class="purchase-list-details-body-container">
+<div class="purchase-list-details-body-container" *ngIf="productsVisible; else noData">
   <div class="results-text">5 results matched criteria</div>
   <mep-card
     [id]="'id'"
@@ -122,3 +144,9 @@
     </ng-template>
   </mep-card>
 </div>
+<ng-template #noData>
+  <div class="no-data-text text-center d-flex align-items-center flex-column">
+    <i class="icon icon-large icon-folder-outline d-flex"></i>
+    No results matched your criteria
+  </div>
+</ng-template>

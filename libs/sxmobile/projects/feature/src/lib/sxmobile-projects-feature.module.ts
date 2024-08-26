@@ -10,7 +10,7 @@ import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxButtonModule, DxScrollViewModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
+import { DxButtonModule, DxScrollViewModule, DxSelectBoxModule, DxTooltipModule, DxCheckBoxModule } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -26,6 +26,7 @@ import { PurchaseListDetailsComponent } from './components/purchase-list-details
 import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
 import { CounterButtonComponent } from './components/counter-button/counter-button.component';
 import { SwitcherComponent } from './components/switcher/switcher.component';
+import { CheckboxDropdownComponent } from "./components/checkbox-dropdown/checkbox-dropdown.component";
 
 export const projectRoutes: Route[] = [
   {
@@ -64,6 +65,7 @@ export const projectRoutes: Route[] = [
     TranslocoDirective,
     SharedUserInterfaceMepCardModule,
     DxButtonModule,
+    DxCheckBoxModule,
   ],
   declarations: [
     ProjectsComponent,
@@ -75,6 +77,7 @@ export const projectRoutes: Route[] = [
     ToggleButtonComponent,
     CounterButtonComponent,
     SwitcherComponent,
+    CheckboxDropdownComponent,
   ],
   exports: [
     ProjectsComponent,
@@ -82,6 +85,7 @@ export const projectRoutes: Route[] = [
     ToggleButtonComponent,
     CounterButtonComponent,
     SwitcherComponent,
+    CheckboxDropdownComponent,
   ],
   providers: [
     {
