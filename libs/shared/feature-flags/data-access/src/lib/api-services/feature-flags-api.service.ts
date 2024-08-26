@@ -45,7 +45,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
 
   featureDevTypicals$ = this.featureFlagsFacade.featureDevTypicals$;
   featureDevCreateEstimateIssue$ = this.featureFlagsFacade.featureDevCreateEstimateIssue$;
-  featureDevTSIUPCCodePricing$ = this.featureFlagsFacade.featureDevTSIUPCCodePricing$;
 
   constructor(private featureFlagsFacade: FeatureFlagsFacade) {}
 

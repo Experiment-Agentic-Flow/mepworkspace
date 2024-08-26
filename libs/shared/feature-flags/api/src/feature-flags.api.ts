@@ -33,7 +33,6 @@ export abstract class FeatureFlagsApi {
 
   featureDevTypicals$: Observable<boolean>;
   featureDevCreateEstimateIssue$: Observable<boolean>;
-  featureDevTSIUPCCodePricing$: Observable<boolean>;
 
   /**
    * Return the feature flag data for the given feature flag keys
