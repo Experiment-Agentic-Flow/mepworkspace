@@ -1,15 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { ReplaySubject } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
+import { TrimbleContentListItem } from '../../models/trimble-content-list-item.model';
 import { TrimbleContentExplorerService } from '../../service/trimble-content-explorer-service/trimble-content-explorer.service';
 import * as TrimbleContentExplorerActions from './trimble-content-explorer.actions';
 import { TrimbleContentExplorerEffects } from './trimble-content-explorer.effects';
-import { getListId } from './trimble-content-explorer.selectors';
-import { TrimbleContentListItem } from '../../models/trimble-content-list-item.model';
+import { TrimbleContentExplorerFacade } from './trimble-content-explorer.facade';
 
 describe('TrimbleContentExplorerEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -18,16 +17,14 @@ describe('TrimbleContentExplorerEffects', () => {
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
+    const trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade, { listId$: of('123') });
 
     TestBed.configureTestingModule({
       providers: [
         TrimbleContentExplorerEffects,
         provideMockActions(() => actions$),
-        provideMockStore({
-          initialState: { listId: '21757' },
-          selectors: [{ selector: getListId, value: '21757' }],
-        }),
         { provide: TrimbleContentExplorerService, useFactory: () => MockService(TrimbleContentExplorerService) },
+        { provide: TrimbleContentExplorerFacade, useValue: trimbleContentExplorerFacade },
       ],
     });
 
@@ -181,8 +178,6 @@ describe('TrimbleContentExplorerEffects', () => {
 
   describe('updateExtendedDataItem$', () => {
     it('should dispatch updateExtendedDataItemSuccess action when the extended data item was successfully updated', () => {
-      const store = TestBed.inject(MockStore);
-      hot('-a', { a: store.select(getListId) });
       const trimbleContentExplorerServiceResponse = cold('a', { a: {} });
       const serviceSpy = jest.spyOn(service, 'updateItem').mockReturnValue(trimbleContentExplorerServiceResponse);
       actions$ = hot('-a', {
@@ -206,8 +201,6 @@ describe('TrimbleContentExplorerEffects', () => {
         status: 404,
         statusText: 'Not Found',
       });
-      const store = TestBed.inject(MockStore);
-      hot('-a', { a: store.select(getListId) });
 
       const listResponse = cold('#', {}, errorResponse);
       jest.spyOn(service, 'updateItem').mockReturnValue(listResponse);
@@ -223,8 +216,6 @@ describe('TrimbleContentExplorerEffects', () => {
 
   describe('createExtendedDataItem$', () => {
     it('should dispatch createExtendedDataItemSuccess action when the extended data item was successfully created', () => {
-      const store = TestBed.inject(MockStore);
-      hot('-a', { a: store.select(getListId) });
       const trimbleContentListItem = {
         description: 'test',
         itemProps: { customLabor: 1 },
@@ -252,8 +243,6 @@ describe('TrimbleContentExplorerEffects', () => {
         status: 404,
         statusText: 'Not Found',
       });
-      const store = TestBed.inject(MockStore);
-      hot('-a', { a: store.select(getListId) });
 
       const listResponse = cold('#', {}, errorResponse);
       jest.spyOn(service, 'createItem').mockReturnValue(listResponse);
@@ -271,8 +260,6 @@ describe('TrimbleContentExplorerEffects', () => {
 
   describe('deleteExtendedDataItem$', () => {
     it('should dispatch deleteExtendedDataItemSuccess action when the extended data item was successfully deleted', () => {
-      const store = TestBed.inject(MockStore);
-      hot('-a', { a: store.select(getListId) });
       const trimbleContentExplorerServiceResponse = cold('a', { a: {} });
       const serviceSpy = jest.spyOn(service, 'deleteItem').mockReturnValue(trimbleContentExplorerServiceResponse);
       actions$ = hot('-a', {
@@ -293,8 +280,6 @@ describe('TrimbleContentExplorerEffects', () => {
         status: 404,
         statusText: 'Not Found',
       });
-      const store = TestBed.inject(MockStore);
-      hot('-a', { a: store.select(getListId) });
 
       const listResponse = cold('#', {}, errorResponse);
       jest.spyOn(service, 'deleteItem').mockReturnValue(listResponse);

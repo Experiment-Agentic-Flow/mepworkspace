@@ -1,48 +1,59 @@
 <div id="versionDrawingsContainer" *transloco="let t; read: 'drawingsFeature'">
-    <div id="linkInstructions">
-      {{t('batchDrawingVersioning.linkInstructions')}}
+  <div id="linkInstructions">
+    {{ t('batchDrawingVersioning.linkInstructions') }}
+  </div>
+  <div id="drawings-list-container">
+    <div id="currentVersionsContainer">
+      <mep-version-drawings-selection-grid
+        [drawings]="availableCurrentDrawings"
+        [initiallySelected]="selectedCurrentDrawing"
+        (drawingSelected)="onCurrentDrawingSelected($event)"
+      ></mep-version-drawings-selection-grid>
     </div>
-    <div id="drawings-list-container">
 
-      <div id="currentVersionsContainer">
-        <mep-version-drawings-selection-grid
-          [drawings]="availableCurrentDrawings"
-          [initiallySelected]="selectedCurrentDrawing"
-          (drawingSelected)="onCurrentDrawingSelected($event)"
-        ></mep-version-drawings-selection-grid>
-      </div>
-
-      <div id="newVersionsContainer">
-        <mep-new-version-drawings-grid
-          [drawings]="availableNewDrawings"
-          [allowLinking]="!!selectedCurrentDrawing"
-          (drawingLinkClicked)="onNewDrawingLinkClicked($event)"
-        ></mep-new-version-drawings-grid>
-      </div>
-      
-      <div id="linkedDrawingsContainer">
-        <mep-version-drawings-linked-grid
-          [linkedDrawings]="selectedLinkedDrawings"
-          (unlinkDrawingsClicked)="onUnlinkDrawingsClicked($event)"
-        ></mep-version-drawings-linked-grid>        
-      </div>
-      
-
+    <div id="newVersionsContainer">
+      <mep-new-version-drawings-grid
+        [drawings]="availableNewDrawings"
+        [allowLinking]="!!selectedCurrentDrawing"
+        (drawingLinkClicked)="onNewDrawingLinkClicked($event)"
+      ></mep-new-version-drawings-grid>
     </div>
-    <div class="version-drawings-modal-buttons">
-      <span id="selected-drawings-counter" [innerHTML]="t('batchDrawingVersioning.drawingsOfLinked', { count: drawingsSelectedQuantity, of: drawingsSelectedOfQuantity})"></span>
-      <button
-        id="version-drawings-cancel"
-        class="theme-button-outline"
-        (click)="cancelClicked()"
-      >
-        {{ t('batchDrawingVersioning.cancel') }}
-      </button>
-      <button 
-        id="version-drawings-copy-annotations"
-        class="theme-button-primary btn-primary"
-      >
-        {{ t('batchDrawingVersioning.copyAnnotationsButton') }}
-      </button>
+
+    <div id="linkedDrawingsContainer">
+      <mep-version-drawings-linked-grid
+        [linkedDrawings]="selectedLinkedDrawings"
+        (unlinkDrawingsClicked)="onUnlinkDrawingsClicked($event)"
+      ></mep-version-drawings-linked-grid>
     </div>
+  </div>
+  <div class="version-drawings-modal-buttons">
+    <span
+      id="selected-drawings-counter"
+      [innerHTML]="
+        t('batchDrawingVersioning.drawingsOfLinked', {
+          count: drawingsSelectedQuantity,
+          of: drawingsSelectedOfQuantity,
+        })
+      "
+    ></span>
+    <button id="version-drawings-cancel" class="theme-button-outline" (click)="cancelClicked()">
+      {{ t('batchDrawingVersioning.cancel') }}
+    </button>
+    <button
+      id="version-drawings-copy-annotations"
+      class="theme-button-primary btn-primary"
+      (click)="copyAnnotationsToNewVersions()"
+    >
+      {{ t('batchDrawingVersioning.copyAnnotationsButton') }}
+    </button>
+  </div>
+
+
+  <mep-version-drawings-progress-dialog 
+    [isVisible]="inProgressModelVisible"
+    (cancelClicked)="onCancelDrawingVersioning()"
+    >
+  </mep-version-drawings-progress-dialog>
 </div>
+
+

@@ -6,10 +6,6 @@ import { concatAll, concatMap, map, mergeMap } from 'rxjs/operators';
 import {
   ChangeApplyPanelDialogSize,
   ChangeApplyPanelDialogSizeSuccess,
-  InitializeCircuitData,
-  InitializeCircuitDataSuccess,
-  InitializePanelData,
-  InitializePanelDataSuccess,
   InitializeProjectData,
   InitializeProjectDataSuccess,
   ValidatePanelCircuitData,
@@ -26,24 +22,6 @@ export class ApplyPanelDataEffects {
       ofType(InitializeProjectData),
       mergeMap(() =>
         this.panelService.getProjectData().pipe(map((data) => InitializeProjectDataSuccess({ projectList: data })))
-      )
-    );
-  });
-
-  initializePanel$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(InitializePanelData),
-      concatMap((action) =>
-        this.panelService.getPanelData(action.projectName,action.initialize).pipe(map((data) => InitializePanelDataSuccess({ panelList: data })))
-      )
-    );
-  });
-
-  initializeCircuit$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(InitializeCircuitData),
-      concatMap((action) =>
-        this.panelService.getCircuitData(action.projectName,action.panelName).pipe(map((data) => InitializeCircuitDataSuccess({ circuitList: data })))
       )
     );
   });
@@ -65,13 +43,4 @@ export class ApplyPanelDataEffects {
       )
     );
   });
-
-  applyPanelData$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(this.applyPanelData$),
-      concatMap((action) =>
-        this.panelService.ApplyPanelData(action.item).pipe(map((data) => ApplyPanelDataSuccess({response:data})))
-      )
-    );
-   });
 }

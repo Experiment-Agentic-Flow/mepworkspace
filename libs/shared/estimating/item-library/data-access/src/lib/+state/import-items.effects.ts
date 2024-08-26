@@ -102,8 +102,20 @@ export class ImportItemsEffects {
                 return ImportItemsActions.fileExtractionCompleted();
               case ImportItemsStatus.fileExtractionFailed:
                 return ImportItemsActions.fileExtractionFailed();
-              case ImportItemsStatus.dataMigrationInProgress:
-                return ImportItemsActions.dataMigrationInProgress();
+              case ImportItemsStatus.dataStagingInProgress:
+                return ImportItemsActions.dataStagingInProgress();
+              case ImportItemsStatus.dataStagingFailed:
+                  return ImportItemsActions.dataStagingFailed();
+              case ImportItemsStatus.awaitingConfirmation:
+                return ImportItemsActions.awaitingConfirmation();
+              case ImportItemsStatus.confirmingImport:
+                return ImportItemsActions.confirmingImport();
+                case ImportItemsStatus.confirmingImportFailed:
+                  return ImportItemsActions.confirmingImportFailed();
+              case ImportItemsStatus.importSuccess:
+                return ImportItemsActions.importSuccess();
+              case ImportItemsStatus.multiUserImportFailed:
+                return ImportItemsActions.multiUserImportFailed();
               default:
                 return { type: 'NO_ACTION' };
             }
@@ -139,6 +151,25 @@ export class ImportItemsEffects {
           }),
           catchError(() => {
             return of(ImportItemsActions.startImportFailed());
+          })
+        );
+      })
+    )
+  );
+
+  confirmImport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ImportItemsActions.confirmImport),
+      withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+      switchMap(([_, selectedFile]) => {
+        const timeoutInMillis = 60000;
+        return this.importItemsService.confirmImport(selectedFile.id).pipe(
+          timeout(timeoutInMillis),
+          map(() => {
+            return ImportItemsActions.confirmImportSuccess();
+          }),
+          catchError(() => {
+            return of(ImportItemsActions.confirmImportFailed());
           })
         );
       })
@@ -221,9 +252,9 @@ export class ImportItemsEffects {
         });
     });
 
-    // Azure client will notify a progress change before the actual failure
-    // This progress change misleadingly shows loaded bytes to be equal to total bytes
-    // Added debouce as we're only interested in the failure i.e. the most recent emission of the two
+    // Azure client will notify a progress change when a failure occurs
+    // This progress change event misleadingly shows the loaded bytes to be equal to total bytes
+    // Added a debouce as we're only interested in the failure itself i.e. the most recent emission of the two
     return upload$.pipe(debounceTime(100));
   }
 }

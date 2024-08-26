@@ -22,6 +22,8 @@ import { BackendService } from '../../../../../utils/src/lib/sysque-backend/back
 import { jest } from '@jest/globals';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { ImageDescriptionType }  from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('AppShellFacade', () => {
   let store: MockStore;
@@ -29,7 +31,8 @@ describe('AppShellFacade', () => {
   let localStorageService = <LocalStorageService>(<unknown>{
     localStorageUpdate$: of('test'),
     getStorage: jest.fn().mockReturnValue('testValue'),
-    updateStorage: jest.fn().mockReturnValue('testValue'),
+    updateDispatchLocalStorage: jest.fn().mockReturnValue('testValue'),
+    updateStorage: jest.fn().mockReturnValue('testValue')
   });
   let backendServiceMock = <BackendService>(<unknown>{
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
@@ -156,14 +159,6 @@ describe('AppShellFacade', () => {
     expect(selectSpy).toHaveBeenCalledWith(selectAddFittingMode);
   });
 
-  it('should select systemInfo on selectSystemInfo call', () => {
-    const selectSpy = jest.spyOn(facade.store, 'select');
-
-    facade.selectSystemInfo();
-
-    expect(selectSpy).toHaveBeenCalledWith(selectSystemInfo);
-  });
-
   it('should select toolBeltItems on selectToolBeltItems call', () => {
     const selectSpy = jest.spyOn(facade.store, 'select');
 
@@ -178,14 +173,6 @@ describe('AppShellFacade', () => {
     facade.InitializeToolbeltAccordionGroups();
 
     expect(dispatchSpy).toHaveBeenCalledWith(InitializeToolbeltAccordionGroups());
-  });
-
-  it('should dispatch InitializeSystemInfo on InitializeSystemInfo call', () => {
-    const dispatchSpy = jest.spyOn(facade.store, 'dispatch');
-
-    facade.InitializeSystemInfo();
-
-    expect(dispatchSpy).toHaveBeenCalledWith(InitializeSystemInfo());
   });
 
   it('should dispatch InitializeHangerSpecifications on InitializeHangerSpecifications call', () => {
@@ -226,11 +213,68 @@ describe('AppShellFacade', () => {
   it('should update storage on updateStorage call', () => {
     const key = 'testKey';
     const value = 'testValue';
-    const updateStorageSpy = jest.spyOn(facade.localStorageService, 'updateStorage');
+    const updateStorageSpy = jest.spyOn(facade.localStorageService, 'updateDispatchLocalStorage');
 
     facade.updateLocalStorage(key, value);
 
     expect(updateStorageSpy).toHaveBeenCalledWith('testKey', value);
-    expect(updateStorageSpy).toHaveBeenCalledWith('testKey', value);
+  });
+
+  it('should return the existing fittings from local storage', () => {
+    const fittings: Item[] = [{
+      name: 'test',
+      itemType: 'type',
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceTypeColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offsetType: '',
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+      centerRadius: '',
+      height: ''
+    }];
+    const getStorageSpy = jest.spyOn(facade, 'getExistingFittings').mockReturnValue(fittings);
+    
+  
+    const result = facade.getExistingFittings();
+  
+    expect(getStorageSpy).toHaveBeenCalled();
+    expect(result).toEqual(fittings);
   });
 });

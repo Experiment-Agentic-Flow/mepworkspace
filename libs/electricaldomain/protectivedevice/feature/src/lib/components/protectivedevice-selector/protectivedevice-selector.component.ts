@@ -8,7 +8,7 @@ import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ng
 import { Subscription } from 'rxjs';
 import { SelectorFilterComponent } from '../../../../../../common/components/selector-filter/src/lib/selector-filter/selector-filter.component';
 import { DefaultRegulation, DeviceDataId, DeviceUseCase, FilterOption, FilterOptions, NavigationServiceAction, Regulation, qpRegulation } from '../../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
 import { DeviceData, FilterResponseOption, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
 import { loader } from '../../transloco.scope';
@@ -112,9 +112,6 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       } as GetDeviceRequest;
       this.protectivedeviceFacade.getCurrentlySelectedDevice(getDeviceRequest);
     }
-
-    this.navigationService.deviceRegulation = this.regulation;
-    
   }
 
   ngOnDestroy(): void {

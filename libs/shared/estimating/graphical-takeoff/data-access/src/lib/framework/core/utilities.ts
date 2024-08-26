@@ -315,11 +315,6 @@ export default class Utilities implements OnDestroy {
     }
 
     this.enableAll();
-
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toolChangedCallBack, {
-      tool: ActiveTool.tool,
-      activeToolId: null,
-    });
   }
 
   enableAll() {

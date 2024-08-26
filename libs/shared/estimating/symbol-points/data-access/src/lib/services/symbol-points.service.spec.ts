@@ -1,9 +1,9 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { JSend, SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SYMBOL_POINTS_BASE_URI } from '@hcworkspace/shared/estimating/symbol-points/tokens';
 import { StoreModule } from '@ngrx/store';
 import { SymbolPointsService } from './symbol-points.service';
-import { SymbolPointResponse } from '@hcworkspace/shared/estimating/symbol-points/model';
 
 describe('SymbolPointsService', () => {
   let service: SymbolPointsService;
@@ -101,8 +101,8 @@ describe('SymbolPointsService', () => {
     });
   });
 
-  describe('getCompanySelectedSymbolPointsIds', () => {
-    it('should call getCompanySelectedSymbolPointsIds and httpClient GET with correct url', () => {
+  describe('getCompanySettings', () => {
+    it('should call getCompanySettings and httpClient GET with correct url', () => {
       const service: SymbolPointsService = TestBed.inject(SymbolPointsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -110,11 +110,11 @@ describe('SymbolPointsService', () => {
       const symbolPointIds = <any>{
         value: 'mock user data',
       };
-      service.getCompanySelectedSymbolPointsIds().subscribe((result) => {
+      service.getCompanySettings().subscribe((result) => {
         results.push(result);
       });
 
-      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/CompanySetting`);
+      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/companySetting`);
       testRequest.flush(symbolPointIds);
       expect(results).toBeDefined();
       expect(testRequest.request.method).toEqual('GET');
@@ -127,13 +127,13 @@ describe('SymbolPointsService', () => {
 
       let errors = [];
 
-      service.getCompanySelectedSymbolPointsIds().subscribe({
+      service.getCompanySettings().subscribe({
         error: (result) => {
           errors.push(result);
         },
       });
 
-      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/CompanySetting`);
+      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/companySetting`);
       const message = 'Server Error';
       const code: number = 500;
       testRequest.flush(null, { status: code, statusText: `${message}` });
@@ -142,22 +142,23 @@ describe('SymbolPointsService', () => {
     });
   });
 
-  describe('saveCompanySelectedSymbolPointIds', () => {
-    it('should call saveCompanySelectedSymbolPointIds and httpClient POST with correct url', () => {
+  describe('saveCompanySettings', () => {
+    it('should call saveCompanySettings and httpClient POST with correct url', () => {
       const service: SymbolPointsService = TestBed.inject(SymbolPointsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
       const results = [];
-      const symbolPointIds = <any>{
-        value: 'mock user data',
-      };
-      service.getCompanySelectedSymbolPointsIds().subscribe((result) => {
+      const chosenDefaultSymbolPointIds = ['1', '2'];
+      service.saveCompanySettings({ chosenDefaultSymbolPointIds }).subscribe((result) => {
         results.push(result);
       });
-      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/CompanySetting`);
-      testRequest.flush(symbolPointIds);
+
+      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/companySetting`);
+
+      testRequest.flush({ chosenDefaultSymbolPointIds });
       expect(results).toBeDefined();
-      expect(testRequest.request.method).toEqual('GET');
-      expect(results[0]).toEqual(symbolPointIds);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(results[0]).toEqual({ chosenDefaultSymbolPointIds });
     });
 
     it('should catchError when the httpClient POST throws an error', () => {
@@ -165,14 +166,14 @@ describe('SymbolPointsService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let errors = [];
-      const symbolPointIDs: string[] = ['1', '2'];
-      service.saveCompanySelectedSymbolPointIds(symbolPointIDs, true).subscribe({
+      const chosenDefaultSymbolPointIds = ['1', '2'];
+      service.saveCompanySettings({ chosenDefaultSymbolPointIds }).subscribe({
         error: (result) => {
           errors.push(result);
         },
       });
 
-      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/CompanySetting`);
+      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/companySetting`);
 
       const message = 'Server Error';
       const code: number = 500;
@@ -188,7 +189,7 @@ describe('SymbolPointsService', () => {
       const service: SymbolPointsService = TestBed.inject(SymbolPointsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const results = [];
-      const customSymbolPoint: SymbolPointResponse = {
+      const customSymbolPoint: JSend<SymbolPoint> = {
         status: 'success',
         message: null,
         data: {

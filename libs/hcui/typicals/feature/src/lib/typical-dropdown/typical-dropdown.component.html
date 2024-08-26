@@ -1,0 +1,33 @@
+<dx-drop-down-button id="dropDownIconButton" class="image-dropdownbutton"
+  [icon]="'assets/estimation/images/typical.svg'" [showArrowIcon]="false"
+  dropDownContentTemplate="typicalDropDownMenuTemplate"
+  [dropDownOptions]="{ height: 'auto', width: 'auto', wrapperAttr:{ id: 'toolbarDropDownMenu'} }"
+  [disabled]="disableButton$ | async">
+
+  <div *dxTemplate="let data of 'typicalDropDownMenuTemplate'">
+    <div *transloco="let t; read: 'typicals'" id="typicalDropDownMenu" class="typical-dropdown-content">
+      <div id="dropDownHeader">
+        <span>{{ t('addToExistingTypical') }}</span>
+      </div>
+      <div id="dropDownContent">
+        <dx-list #list id="existingTypicalList" [dataSource]="existingTypicalItems" (onItemClick)="itemClick()">
+          <div *dxTemplate="let item of 'item'" class="cls{{ item.id }}">
+            <div>
+              <div id="typicalItem">{{ item.text }}</div>
+              <dx-tooltip target=".cls{{ item.id }}" showEvent="mouseenter" hideEvent="mouseleave" position="top">
+                <div *dxTemplate="let data = data of 'content'">
+                  {{ item.text }}
+                </div>
+              </dx-tooltip>
+            </div>
+          </div>
+        </dx-list>
+      </div>
+      <div id="dropDownFooter">
+        <button id="createTypicalButton" class="theme-button-ghost" type="button" (click)="openTypicalsMenu()">
+          <span>{{ t('createTypical') }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</dx-drop-down-button>

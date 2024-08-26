@@ -35,6 +35,7 @@ namespace hcui_e2e.Steps.WBSSteps
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private EstimateLineItemData _estimateItemWithCompanyWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"))[1];
     string takeoffItemWithWbsTag;
+    string companyWbsAreaTag1;
     public CompanyWBSSteps(CommonHelper commonHelper, EstimateWBSHelper estimateWbsHelper, WBSPage wbsPage, AuditTrailPage auditTrailPage, EstimateItemsHelper estimateItemsHelper, ScenarioContext scenarioContext,ContentSearchPage contentSearchPage,ProjectHelper projectHelper,AssertHelper assertHelper, WaitHelper waitHelper)
     {
       _commonHelper = commonHelper;
@@ -50,6 +51,7 @@ namespace hcui_e2e.Steps.WBSSteps
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _countBasedCustomItem.Area = _commonHelper.GenerateRandomValue();
       takeoffItemWithWbsTag = _commonHelper.GenerateRandomValue();
+      companyWbsAreaTag1 = _commonHelper.GenerateRandomValue();
     }
     [Given(@"the estimator navigates to My Content - Work Breakdown")]
     public void GivenTheEstimatorNavigatesToMyContent_WorkBreakdown()
@@ -106,7 +108,7 @@ namespace hcui_e2e.Steps.WBSSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, 0,true, takeoffItemWithWbsTag);
       _projectHelper.DeleteAllProjects();
       _commonHelper.SelectMenuFromMyContent("Work Breakdown");
-      _wbsPage.ClickCategory();
+      _wbsPage.ClickAreaCategory();
       _estimateWbsHelper.DeleteWBSTag(takeoffItemWithWbsTag);
     }
     [Given(@"the estimator has created a company wbs,project and estimate")]
@@ -115,5 +117,27 @@ namespace hcui_e2e.Steps.WBSSteps
       _commonHelper.CommonStepsToCreateCompanyWBSProjectAndEstimate();
     }
 
+    [Given(@"the estimator navigates to company wbs and adds new tag in area category")]
+    public void GivenTheEstimatorNavigatesToCompanyWbsAndAddsNewTagInAreaCategory()
+    {
+      _commonHelper.SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag(companyWbsAreaTag1);
+    }
+
+    [Then(@"company wbs is copied to estimate wbs")]
+    public void ThenCompanyWbsIsCopiedToEstimateWbs()
+    {
+      bool value = _wbsPage.IsTagDisplayedInGrid(companyWbsAreaTag1);
+      Assert.True(value);
+      _projectHelper.DeleteAllProjects();
+      _commonHelper.SelectMenuFromMyContent("Work Breakdown");
+      _wbsPage.ClickAreaCategory();
+      _estimateWbsHelper.DeleteWBSTag(companyWbsAreaTag1);
+    }
+    [When(@"the estimator navigates to company wbs")]
+    public void WhenTheEstimatorNavigatesToCompanyWbs()
+    {
+      GivenTheEstimatorNavigatesToMyContent_WorkBreakdown();
+    }
   }
 }

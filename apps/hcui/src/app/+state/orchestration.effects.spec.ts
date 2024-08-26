@@ -17,7 +17,7 @@ import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
-import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
@@ -27,6 +27,7 @@ import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -50,6 +51,14 @@ describe('Orchestration effects', () => {
       getRegionalWbsReferenceDataByTierAndIndustry() {},
     };
 
+    const estimateFacadeStub: EstimatesFacade = <any>{
+      selectedEstimate$: EMPTY
+    };
+
+    const featureFlagApi: FeatureFlagsApi = <any>{
+      featureDevCreateEstimateIssue$: EMPTY
+    }
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -66,6 +75,8 @@ describe('Orchestration effects', () => {
         { provide: MepAuthenticateFacade, useValue: <any>{} },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagApi },
         provideMockActions(() => actions$),
       ],
     });
@@ -340,6 +351,8 @@ describe('Orchestration effects', () => {
         ${ItemManagerActions.clearSelectedFavorite}
         and ${ProjectsActions.selectProject}
         actions on ${HcuiEstimateActions.createEstimateJobSuccess}`, () => {
+    const featureFlagApi = TestBed.inject(FeatureFlagsApi);
+    featureFlagApi.featureDevCreateEstimateIssue$ = of(false);
     const projectId = 'proj1';
     actions$ = hot('a', {
       a: HcuiEstimateActions.createEstimateJobSuccess({
@@ -359,6 +372,9 @@ describe('Orchestration effects', () => {
   });
 
   it('should redirect to takeoff-options when the createEstimateJobSuccess action is dispatched', () => {
+    const featureFlagApi = TestBed.inject(FeatureFlagsApi);
+    featureFlagApi.featureDevCreateEstimateIssue$ = of(false);
+
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
 
@@ -370,6 +386,58 @@ describe('Orchestration effects', () => {
 
     const subject = TestBed.inject(OrchestrationEffects);
     subject.createEstimateJobSuccess$.subscribe();
+    getTestScheduler().flush();
+
+    expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
+  });
+
+  it(`should dispatch ${LayersActions.initializeEstimateTree},
+    ${AnnotationsActions.updateCurrentAdderOrElevationValue},
+    ${ItemManagerActions.clearSelectedFavorite}
+    and ${ProjectsActions.selectProject}
+    actions on ${HcuiEstimateActions.openEstimateOnCreateSuccess}`, () => {
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    const projectId = 'proj1';
+    estimateFacade.selectedEstimate$ = of(<any>{
+      projectId: projectId
+    })
+
+    const featureFlagApi = TestBed.inject(FeatureFlagsApi);
+    featureFlagApi.featureDevCreateEstimateIssue$ = of(true);
+
+    actions$ = hot('a', {
+      a: HcuiEstimateActions.openEstimateOnCreateSuccess(),
+    });
+    const subject = TestBed.inject(OrchestrationEffects);
+
+    expect(subject.openEstimateOnCreateSuccess$).toBeObservable(
+      cold('(abcd)', {
+        a: LayersActions.initializeEstimateTree(),
+        b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+        c: ItemManagerActions.clearSelectedFavorite(),
+        d: ProjectsActions.selectProject(projectId),
+      })
+    );
+  });
+
+  it('should redirect to takeoff-options when the openEstimateOnCreateSuccess action is dispatched', () => {
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedEstimate$ = of(<any>{
+      projectId: 'projectId'
+    })
+
+    const featureFlagApi = TestBed.inject(FeatureFlagsApi);
+    featureFlagApi.featureDevCreateEstimateIssue$ = of(true);
+
+    const router = TestBed.inject(Router);
+    spyOn(router, 'navigate');
+
+    actions$ = hot('--a', {
+      a: HcuiEstimateActions.openEstimateOnCreateSuccess(),
+    });
+
+    const subject = TestBed.inject(OrchestrationEffects);
+    subject.openEstimateOnCreateSuccess$.subscribe();
     getTestScheduler().flush();
 
     expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });

@@ -13,7 +13,7 @@ Scenario: Draw a Polygon Annotation on default layer and style, update style, co
     | unitOfMeasure                | 
     | Imperial (feet, inches)      | 
 
- @basicDrawNoteAnnotation @copyPaste @resizeAnnotation 
+ @basicDrawPolygonAnnotation @copyPaste @resizeAnnotation 
 Scenario: Draw a Polygon Annotation with on custom layer and style, resize and copy paste
   Given the estimator for LcSelenium has logged in
   When the estimator draws a polygon annotation on custom layer with custom style 

@@ -59,8 +59,15 @@
           class="img-borderless"
           alt="logo"
         />
-        <sysque-tooltip class="position-absolute" *ngIf="showTooltip" [tooltipData]="getTooltipInputData(item, key)">
-        </sysque-tooltip>
+        <ng-container *ngIf="hoveredItemIndex === i">
+          <sysque-tooltip
+            class="position-absolute"
+            [tooltipData]="getTooltipInputData(item, key)"
+            (mouseenter)="tooltipContainerMouseEnter()"
+            (mouseleave)="tooltipContainerMouseLeave()"
+          ></sysque-tooltip>
+        </ng-container>
+      
       </div>
 
       <div *ngIf="imageLabel.hasDescription" class="image-label">{{ imageLabel.label }}</div>

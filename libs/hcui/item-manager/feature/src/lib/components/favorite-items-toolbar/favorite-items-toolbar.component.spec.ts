@@ -6,6 +6,9 @@ import { DxToolbarModule } from 'devextreme-angular';
 import { FavoriteToolbarOptions } from '../../models/FavoriteToolbarOptions';
 import { FavoriteItemsToolbarComponent } from './favorite-items-toolbar.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { validateDevExtremeLicense } from 'devextreme-validator'; 
+
+validateDevExtremeLicense();
 
 describe('FavoriteItemsToolbarComponent', () => {
   let component: FavoriteItemsToolbarComponent;

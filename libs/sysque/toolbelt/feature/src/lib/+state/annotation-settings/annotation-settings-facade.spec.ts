@@ -20,6 +20,7 @@ import { AnnotationSettingsFacade } from './annotation-settings-facade';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { AnnotationSettingsLabelsManager } from '../../../../../utils/src/lib/common-helper/annotation-settings-labels-manager/annotation-settings-labels-manager';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('AnnotationSettingsEffects', () => {
   let actions$: Observable<any>;
@@ -43,7 +44,7 @@ describe('AnnotationSettingsEffects', () => {
           useValue: {
             getAnnotationSettings: jest.fn(() => {}),
             saveAnnotationSettings: jest.fn(() => {}),
-            getDisplayUnits: jest.fn(() => {}),
+            getRevitInformation: jest.fn(() => {}),
             getCableTrayDataFromXml: jest.fn(() => {}),
             getConduitSettingsDataFromXml: jest.fn(() => {}),
             getActivePropertyByTagName: jest.fn(() => {}),
@@ -89,148 +90,180 @@ describe('AnnotationSettingsEffects', () => {
   });
 
   it('should dispatch GetAnnotationSettingsFromXMLFile action on getAnnotationSettings', () => {
+    // Arrange
     const dispatch = jest.spyOn(store, 'dispatch');
+
+    // Act
     facade.getAnnotationSettings();
+
+    // Assert
     expect(dispatch).toHaveBeenCalledWith({ type: '[AnnotationSettings] GetAnnotationSettingsFromXMLFile' });
   });
 
   it('should dispatch SaveAnnotationSettingsToXmlFile action on saveAnnotationSettings', () => {
+    // Arrange
     const dispatch = jest.spyOn(store, 'dispatch');
     const annotationSettings = new AnnotationSettings();
+
+    // Act
     facade.saveAnnotationSettings(annotationSettings);
+
+    // Assert
     expect(dispatch).toHaveBeenCalledWith({
       type: '[Annotationsettings] SaveAnnotationSettingsToXmlFile',
       annotationSettings,
     });
   });
 
-  it('should dispatch GetDisplayUnits action on getDisplayUnits', () => {
+  it('should dispatch GetRevitInformation action on getRevitInformation', () => {
+    // Arrange
     const dispatch = jest.spyOn(store, 'dispatch');
-    facade.getDisplayUnits();
-    expect(dispatch).toHaveBeenCalledWith({ type: '[AnnotationSettings] GetDisplayUnits' });
+
+    // Act
+    facade.getRevitInformation();
+
+    // Assert
+    expect(dispatch).toHaveBeenCalledWith({ type: '[AnnotationSettings] GetRevitInformation' });
   });
 
   it('should get display units from store', () => {
-    const select = jest.spyOn(store, 'select').mockReturnValue(of(DisplayUnit.Metric));
-    facade.getDisplayUnitsFromStore();
+    // Arrange
+    const select = jest.spyOn(store, 'select').mockReturnValue(of({revitVersion: '2022', displayUnits: DisplayUnit.Metric}));
+    
+    // Act
+    facade.getRevitInformationFromStore();
+
+    // Assert
     expect(select).toHaveBeenCalled();
   });
 
+  it('should get revit version from local storage', () => {
+    // Arrange
+    const revitVersion = '2022';
+    localStorageService.getStorage = jest.fn(() => revitVersion);
+
+    // Act
+    const result = facade.getRevitVersionFromLocalStorage();
+
+    // Assert
+    expect(result).toEqual(revitVersion);
+  });
+
   it('should dispatch GetTagLocationPath action on getTagLocationPath', () => {
+    // Arrange
     const dispatch = jest.spyOn(store, 'dispatch');
     const select = jest.spyOn(store, 'select').mockReturnValue(of('C:\\ProgramData\\Building Data\\Support'));
-    const result = facade.getTagLocationPath();
+
+    // Act
+    facade.getTagLocationPath();
+
+    // Assert
     expect(dispatch).toHaveBeenCalledWith({ type: '[AnnotationSettings] GetTagLocationPath' });
     expect(select).toHaveBeenCalled();
   });
 
   it('should dispatch IsCurrentSelectionValid action on isCurrentSelectionValid', () => {
+    // Arrange
     const dispatch = jest.spyOn(store, 'dispatch');
+
+    // Act
     facade.isCurrentSelectionValid();
+
+    // Assert
     expect(dispatch).toHaveBeenCalledWith({ type: '[AnnotationSettings] IsCurrentSelectionValid' });
   });
 
   it('should get current selection result from store', () => {
+    // Arrange
     const select = jest.spyOn(store, 'select').mockReturnValue(of(new CurrentSelectionResult()));
+
+    // Act
     facade.getCurrentSelectionResult();
+
+    // Assert
     expect(select).toHaveBeenCalled();
   });
 
   it('should dispatch ApplyData action on applyData', () => {
+    // Arrange
     const dispatch = jest.spyOn(store, 'dispatch');
     const selectedTab = AnnotationSettingsTabType.CableTray;
+
+    // Act
     facade.applyData(selectedTab);
+
+    // Assert
     expect(dispatch).toHaveBeenCalledWith({ type: '[AnnotationSettings] ApplyData', selectedTab });
   });
 
   it('should update storage', () => {
+    // Arrange
     const key = 'key';
     const value = 'value';
+
+    // Act
     facade.updateStorage(key, value);
+
+    // Assert
     expect(localStorageService.updateStorage).toHaveBeenCalledWith(key, value);
   });
 
   it('should get annotation settings', () => {
+    // Arrange
     const annotationSettings = new AnnotationSettings();
     store.setState({ annotationSettings });
+
+    // Act
     facade.getAnnotationSettings().subscribe((res) => {
+      // Assert
       expect(res).toEqual(annotationSettings);
     });
   });
 
   it('should get cable tray data from xml', () => {
+    // Arrange
     const annotations: Annotation[] = [
-      {
-        id: '1',
-        annotationName: 'Cable Tray',
-        annotationID: '1',
-        active: 'true',
-        option: 'test',
-        location: 'test',
-        xOffset: '1',
-        yOffset: '1',
-        tagPath: 'test',
-        showLeader: 'true',
-        horizontal: 'true',
-        showBorder: 'true',
-        fittingTagPath: 'test',
-        ignoreLength: 'true',
-      },
+     new Annotation (GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
     ];
     annotationSettingsService.getCableTrayDataFromXml = jest.fn(() => annotations);
+
+    // Act
     const result = facade.getCableTrayDataFromXml();
+
+    // Assert
     expect(result).toEqual(annotations);
   });
 
   it('should get conduit settings data from xml', () => {
+    // Arrange
     const annotations: Annotation[] = [
-      {
-        id: '1',
-        annotationName: 'Conduit',
-        annotationID: '1',
-        active: 'true',
-        option: 'test',
-        location: 'test',
-        xOffset: '1',
-        yOffset: '1',
-        tagPath: 'test',
-        showLeader: 'true',
-        horizontal: 'true',
-        showBorder: 'true',
-        fittingTagPath: 'test',
-        ignoreLength: 'true',
-      },
+     new Annotation (GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022')
     ];
     annotationSettingsService.getConduitSettingsDataFromXml = jest.fn(() => annotations);
+
+    // Act
     const result = facade.getConduitSettingsDataFromXml();
+
+    // Assert
     expect(result).toEqual(annotations);
   });
 
   it('should get active property by tag name', () => {
+    // Arrange
     const annotations: Annotation[] = [
-      {
-        id: '1',
-        annotationName: 'Conduit',
-        annotationID: '1',
-        active: 'true',
-        option: 'test',
-        location: 'test',
-        xOffset: '1',
-        yOffset: '1',
-        tagPath: 'test',
-        showLeader: 'true',
-        horizontal: 'true',
-        showBorder: 'true',
-        fittingTagPath: 'test',
-        ignoreLength: 'true',
-      },
+     new Annotation (GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022')
     ];
     annotationSettingsService.getActivePropertyByTagName = jest.fn(() => true);
+
+    // Act
     const result = facade.getActivePropertyByTagName('Conduit', annotations);
+
+    // Assert
     expect(result).toEqual(true);
   });
 
   it('should get tags state from storage by tab name', () => {
+    // Arrange
     const tabName = 'test';
     const tagsState = {
       sizeTag: true,
@@ -239,15 +272,24 @@ describe('AnnotationSettingsEffects', () => {
       spoolTag: true,
     };
     annotationSettingsService.getTagsStateFromStorageByTabName = jest.fn(() => tagsState);
+
+    // Act
     const result = facade.getTagsStateFromStorageByTabName(tabName);
+
+    // Assert
     expect(result).toEqual(tagsState);
   });
 
   it('should set default selection to storage by tab name and annotation name', () => {
+    // Arrange
     const tabName = 'test';
     const annotationName = 'test';
     const selectionName = 'test';
+
+    // Act
     facade.setDefaultSelectionToStorageByTabNameAndAnnotationName(null, tabName, annotationName, selectionName);
+
+    // Assert
     expect(annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName).toHaveBeenCalledWith(
       null,
       tabName,
@@ -257,131 +299,86 @@ describe('AnnotationSettingsEffects', () => {
   });
 
   it('should get tag data from xml by tab name and annotation name', () => {
+    // Arrange
     const tabName = 'test';
     const tagName = 'test';
     const annotations: Annotation[] = [
-      {
-        id: '1',
-        annotationName: 'Conduit',
-        annotationID: '1',
-        active: 'true',
-        option: 'test',
-        location: 'test',
-        xOffset: '1',
-        yOffset: '1',
-        tagPath: 'test',
-        showLeader: 'true',
-        horizontal: 'true',
-        showBorder: 'true',
-        fittingTagPath: 'test',
-        ignoreLength: 'true',
-      },
+      new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
     ];
     annotationSettingsService.getTagDataFromXmlByTabNameAndAnnotationName = jest.fn(() => annotations[0]);
+
+    // Act
     const result = facade.getTagDataFromXmlByTabNameAndAnnotationName(tabName, tagName);
+
+    // Assert
     expect(result).toEqual(annotations[0]);
   });
 
   it('should get occurrence property by name', () => {
-    const data: Annotation = {
-      id: '1',
-      annotationName: 'Conduit',
-      annotationID: '1',
-      active: 'true',
-      option: 'test',
-      location: 'test',
-      xOffset: '1',
-      yOffset: '1',
-      tagPath: 'test',
-      showLeader: 'true',
-      horizontal: 'true',
-      showBorder: 'true',
-      fittingTagPath: 'test',
-      ignoreLength: 'true',
-    };
+    // Arrange
+    const data = new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022');
     annotationSettingsService.getOccurrencePropertyByName = jest.fn(() => true);
+
+    // Act
     const result = facade.getOccurrencePropertyByName('test', data);
+
+    // Assert
     expect(result).toEqual(true);
   });
 
   it('should get properties property by name', () => {
-    const data: Annotation = {
-      id: '1',
-      annotationName: 'Conduit',
-      annotationID: '1',
-      active: 'true',
-      option: 'test',
-      location: 'test',
-      xOffset: '1',
-      yOffset: '1',
-      tagPath: 'test',
-      showLeader: 'true',
-      horizontal: 'true',
-      showBorder: 'true',
-      fittingTagPath: 'test',
-      ignoreLength: 'true',
-    };
+    // Arrange
+    const data = new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022');
     annotationSettingsService.getPropertiesPropertyByName = jest.fn(() => true);
+
+    // Act
     const result = facade.getPropertiesPropertyByName('test', data);
+    
+    // Assert
     expect(result).toEqual(true);
   });
 
   it('should get tag data from local storage by tag name', () => {
+    // Arrange
     const annotations: Annotation[] = [
-      {
-        id: '1',
-        annotationName: 'Conduit',
-        annotationID: '1',
-        active: 'true',
-        option: 'test',
-        location: 'test',
-        xOffset: '1',
-        yOffset: '1',
-        tagPath: 'test',
-        showLeader: 'true',
-        horizontal: 'true',
-        showBorder: 'true',
-        fittingTagPath: 'test',
-        ignoreLength: 'true',
-      },
+      new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
     ];
     annotationSettingsService.getTagDataFromLocalStorageByTagName = jest.fn(() => annotations[0]);
+
+    // Act
     const result = facade.getTagDataFromLocalStorageByTagName('test');
+
+    // Assert
     expect(result).toEqual(annotations[0]);
   });
 
   it('should get data to load by tab and annotation name', () => {
+    // Arrange
     const tabName = 'test';
     const annotationName = 'test';
     const dataSelectionName = 'test';
     const annotations: Annotation[] = [
-      {
-        id: '1',
-        annotationName: 'Conduit',
-        annotationID: '1',
-        active: 'true',
-        option: 'test',
-        location: 'test',
-        xOffset: '1',
-        yOffset: '1',
-        tagPath: 'test',
-        showLeader: 'true',
-        horizontal: 'true',
-        showBorder: 'true',
-        fittingTagPath: 'test',
-        ignoreLength: 'true',
-      },
+      new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
     ];
     annotationSettingsService.getDataToLoadByTabAndAnnonationName = jest.fn(() => annotations[0]);
+
+    // Act
     const result = facade.getDataToLoadByTabAndAnnonationName(tabName, annotationName, dataSelectionName);
+
+    // Assert
     expect(result).toEqual(annotations[0]);
   });
 
   it('should set active value to local storage by tab name and tag name', () => {
+    // Arrange
     const tabName = 'test';
     const tagName = 'test';
     const value = 'test';
+
+    // Act
     facade.setActiveValueToLocalStorageByTabNameAndTagName(tabName, tagName, value);
+
+    // Assert
     expect(annotationSettingsService.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalledWith(
       tabName,
       tagName,
@@ -390,78 +387,103 @@ describe('AnnotationSettingsEffects', () => {
   });
 
   it('should set placement value to storage', () => {
+    // Arrange
     const dataObjName = 'test';
     const value = 'test';
+
+    // Act
     facade.setPlacementValueToStorage(dataObjName, value);
+
+    // Assert
     expect(annotationSettingsService.setPlacementValueToStorage).toHaveBeenCalledWith(dataObjName, value);
   });
 
   it('should set offset value to storage', () => {
+    // Arrange
     const dataObjName = 'test';
     const label = 'test';
     const value = 1;
+
+    // Act
     facade.setOffsetValueToStorage(dataObjName, label, value);
+
+    // Assert
     expect(annotationSettingsService.setOffsetValueToStorage).toHaveBeenCalledWith(dataObjName, label, value);
   });
 
   it('should set occurrence value to storage', () => {
+    // Arrange
     const dataObjName = 'test';
     const value = 'test';
+
+    // Act
     facade.setOccurrenceValueToStorage(dataObjName, value);
+
+    // Assert
     expect(annotationSettingsService.setOccurrenceValueToStorage).toHaveBeenCalledWith(dataObjName, value);
   });
 
   it('should set properties value to storage', () => {
+    // Arrange
     const dataObjName = 'test';
     const label = 'test';
     const value = true;
+
+    // Act
     facade.setPropertiesValueToStorage(dataObjName, label, value);
+
+    // Assert
     expect(annotationSettingsService.setPropertiesValueToStorage).toHaveBeenCalledWith(dataObjName, label, value);
   });
 
   it('should set ignore straights value to storage', () => {
+    // Arrange
     const dataObjName = 'test';
     const value = 1;
+
+    // Act
     facade.setIgnoreStraightsValueToStorage(dataObjName, value);
+
+    // Assert
     expect(annotationSettingsService.setIgnoreStraightsValueToStorage).toHaveBeenCalledWith(dataObjName, value);
   });
 
   it('should set tag path value to storage', () => {
+    // Arrange
     const dataObjName = 'test';
     const value = 'test';
+
+    // Act
     facade.setTagPathValueToStorage(dataObjName, value);
+
+    // Assert
     expect(annotationSettingsService.setTagPathValueToStorage).toHaveBeenCalledWith(dataObjName, value);
   });
 
   it('should set fittind tag path value to storage', () => {
+    // Arrange
     const dataObjName = 'test';
     const value = 'test';
+
+    // Act
     facade.setFittingTagPathValueToStorage(dataObjName, value);
+
+    // Assert
     expect(annotationSettingsService.setFittingTagPathValueToStorage).toHaveBeenCalledWith(dataObjName, value);
   });
 
   it('should load image by tab and state', () => {
+    // Arrange
     const tab = 'test';
     const state = new TagsState();
     const data: Annotation[] = [
-      {
-        id: '1',
-        annotationName: 'Cable Tray',
-        annotationID: '1',
-        active: 'true',
-        option: 'test',
-        location: 'test',
-        xOffset: '1',
-        yOffset: '1',
-        tagPath: 'test',
-        showLeader: 'true',
-        horizontal: 'true',
-        showBorder: 'true',
-        fittingTagPath: 'test',
-        ignoreLength: 'true',
-      },
+      new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
     ];
+
+    // Act
     facade.loadImageByTabAndState(tab, state, data);
+
+    // Assert
     expect(annotationSettingsLabelsManager.loadImageByTabAndState).toHaveBeenCalledWith(tab, state, data);
   });
 });

@@ -9,18 +9,25 @@ import { CallsService } from '../../../../../utils/src/lib/backend-calls/calls-b
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Observable, of } from 'rxjs';
 import { ConfigurationLocationState } from './configuration-location-reducer';
-import { ConfigurationLocationReturnCodes } from '../../models/configuration-location-return-codes';
+import { ConfigurationLocationPath, ConfigurationLocationReturnCodes } from '../../models/configuration-location-return-codes';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { selectFolderPath } from './configuration-location-selector';
+import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../constants/global-constants';
 
 describe('ConfigurationLocationFacade', () => {
   let actions$: Observable<any>;
-  const backendCallsService = <CallsService>{};
+  let backendCallsService = <CallsService>(<unknown>{
+    messageHandler: {
+      sendRequestAsync: jest.fn(),
+    }
+  });
   const localStorage = <LocalStorageService>{};
   let facade: ConfigurationLocationFacade;
   let store: MockStore<ConfigurationLocationState>;
   let state: ConfigurationLocationState;
+  let stateManager: SystemStateManager;
   const initialState = {
     folderPath: 'test',
     statusCode: ConfigurationLocationReturnCodes.Success,
@@ -30,25 +37,23 @@ describe('ConfigurationLocationFacade', () => {
     backendCallsService.onCloseWindow = jest.fn(() => of(true));
     backendCallsService.onWindowResize = jest.fn(() => of(true));
     localStorage.getStorage = jest.fn().mockReturnValue('test');
-    localStorage.updateStorage = jest.fn();
+    localStorage.updateDispatchLocalStorage = jest.fn();
 
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         ConfigurationLocationFacade,
         provideMockActions(() => actions$),
-        {
-          provide: CallsService,
-          LocalStorageService,
-          useValue: backendCallsService,
-          localStorage,
-        },
+        { provide: CallsService, useValue: backendCallsService },
+        { provide: LocalStorageService, useValue: localStorage},
+        { provide: SystemStateManager, useValue: {getDockedModeState : jest.fn()}},
         provideMockStore({ initialState }),
       ],
     });
     store = TestBed.inject(MockStore);
+    stateManager = TestBed.inject(SystemStateManager);
 
-    facade = new ConfigurationLocationFacade(store, backendCallsService, localStorage);
+    facade = new ConfigurationLocationFacade(store, backendCallsService, localStorage, stateManager);
 
     state = {
       folderPath: 'test',
@@ -62,55 +67,104 @@ describe('ConfigurationLocationFacade', () => {
     facade.closeWindow().subscribe((result) => {
       expect(result).toBe(true);
     });
-    expect(backendCallsService.onCloseWindow).toHaveBeenCalledWith('OnCloseWindow');
+    expect(backendCallsService.onCloseWindow).toHaveBeenCalledWith(GlobalConstants.OnCloseWindow);
   });
 
   it('should resize window', () => {
     facade.windowResize(500);
-    expect(backendCallsService.onWindowResize).toHaveBeenCalledWith('ChangeDimensions', 500);
+    expect(backendCallsService.onWindowResize).toHaveBeenCalledWith(GlobalConstants.ChangeHeight, 500);
   });
 
-  it('should select folder path', () => {
+  it('should dispatch an action for selecting the folder path', () => {
     const dispatchSpy = jest.spyOn(store, 'dispatch');
+    facade.folderSelection();
+    expect(dispatchSpy).toHaveBeenCalled();
+  });
+
+  it('should select the folder path', () => {
     const selectSpy = jest.spyOn(store, 'select');
     selectFolderPath.projector(state);
-    facade.folderSelection().subscribe((result) => {
+    facade.getNewFolderPath().subscribe((result) => {
       expect(result).toBe('test');
     });
-    expect(dispatchSpy).toHaveBeenCalled();
     expect(selectSpy).toHaveBeenCalled();
-  });
-
-  it('should change the folder path', () => {
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-    facade.updateSystemInfo();
-    expect(dispatchSpy).toHaveBeenCalled();
-  });
-
-  it('should get local storage', () => {
-    const key = 'test';
-    const spy = jest.spyOn(localStorage, 'getStorage');
-    facade.getLocalStorage(key);
-    expect(spy).toHaveBeenCalledWith(key);
   });
 
   it('should update local storage', () => {
     const key = 'test';
     const value = 'test-1';
-    const spy = jest.spyOn(localStorage, 'updateStorage');
+    const spy = jest.spyOn(localStorage, 'updateDispatchLocalStorage');
     facade.updateLocalStorage(key, value);
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should get the folder path', () => {
-    jest.spyOn(localStorage, 'getStorage').mockReturnValue('testPath');
-    const result = facade.getFolderPath();
-    expect(result).toBe('testPath');
-    expect(localStorage.getStorage).toHaveBeenCalledWith(GlobalConstants.CONFIGURATION_LOCATION);
+  it('getFolderPath should return a ConfigurationLocationPath', done => {
+    const mockConfigurationLocationPath: ConfigurationLocationPath = {
+      path: 'test/path',
+      isLinkedProject: true
+    };
+
+    jest.spyOn(backendCallsService.messageHandler, 'sendRequestAsync').mockResolvedValue(mockConfigurationLocationPath);
+
+    facade.getFolderPath().subscribe({
+      next: path => {
+        expect(path).toEqual(mockConfigurationLocationPath);
+        done();
+      },
+      error: done.fail
+    });
   });
 
-  it('should set the folder path', () => {
-    facade.setFolderPath('testPath');
-    expect(localStorage.updateStorage).toHaveBeenCalledWith(GlobalConstants.CONFIGURATION_LOCATION, 'testPath');
+  it('should call sendRequestAsync with "GetLastSavedConfigurationLocation" and return the result', done => {
+    const expectedResponse = 'test/path';
+    const spy = jest.spyOn(backendCallsService.messageHandler, 'sendRequestAsync').mockResolvedValue(expectedResponse);
+
+    facade.revertConfigurationLocation().subscribe({
+      next: (response) => {
+        expect(response).toEqual(expectedResponse);
+        expect(spy).toHaveBeenCalledWith(GlobalConstants.RevertConfigurationLocation);
+        done();
+      },
+      error: done.fail
+    });
+  });
+
+  it('should call sendRequestAsync with "OnApplyConfigurationLocation" and the correct parameters', done => {
+    const newFolderPath = 'new/test/path';
+    const isTetherConfiguration = true;
+    const expectedResponse = { success: true };
+    const spy = jest.spyOn(backendCallsService.messageHandler, 'sendRequestAsync').mockResolvedValue(expectedResponse);
+
+    facade.applyNewConfigurationLocation(newFolderPath, isTetherConfiguration).subscribe({
+      next: (response) => {
+        expect(response).toEqual(expectedResponse);
+        expect(spy).toHaveBeenCalledWith(GlobalConstants.ApplyConfigurationLocationPath, [newFolderPath, isTetherConfiguration]);
+        done();
+      },
+      error: done.fail
+    });
+  });
+
+  it('should call sendRequestAsync with "SetTetheredConfigurationLocation" and the correct path', done => {
+    const path = 'test/config/path';
+    const spy = jest.spyOn(backendCallsService.messageHandler, 'sendRequestAsync').mockResolvedValue(undefined);
+
+    facade.setTetheredConfiguration(path).subscribe({
+      next: () => {
+        expect(spy).toHaveBeenCalledWith(GlobalConstants.SetTetherConfigurationLocationPath, [path]);
+        done();
+      },
+      error: done.fail
+    });
+  });
+
+  it('should return the docked state from stateManager', () => {
+    const expectedState = new SysqueElectricalState();
+    const spy = jest.spyOn(stateManager, 'getDockedModeState').mockReturnValue(expectedState);
+
+    const dockedState = facade.getDockedState();
+
+    expect(dockedState).toBe(expectedState);
+    expect(spy).toHaveBeenCalled();
   });
 });

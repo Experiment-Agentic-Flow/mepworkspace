@@ -15,20 +15,19 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
   [Binding]
   public class BasicDrawArrowAnnotationFeatureSteps
   {
-    #region Canvas Coordinates Data
 
-    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+    #region Toaster Message Data
 
-    #endregion Canvas Coordinates Data
+    private CanvasToasterMessages deleteAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[3];
+
+    #endregion Toaster Message Data
 
     #region Common Annotation Data
 
     private static CommonAnnotationData _customStyleData;
     private static CommonAnnotationData _defaultStyleData;
     private static CommonAnnotationData _expectedAnnotationType;
-    private static CommonAnnotationData _expectedStyleData;
+    private static CommonAnnotationData _updatedStyleData;
     private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
     private ContextMenu contextMenuOption = JsonConvert.DeserializeObject<List<ContextMenu>>(File.ReadAllText(@"TestData/ContextMenu.json"))[0];
 
@@ -36,15 +35,19 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
 
     #region Private Variables
 
-    private LC_AssertHelper _assertHelper;
+    private ArrowHelper _arrowHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasContextMenuPage _canvasContextMenuPage;
+    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+    private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
-    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private CanvasToasterPage _canvasToasterPage;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private LC_AssertHelper _assertHelper;
     private WaitHelper _waitHelper;
+    private bool _isMetric;
 
     #endregion Private Variables
 
@@ -52,93 +55,222 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
 
     public BasicDrawArrowAnnotationFeatureSteps
      (
+     ArrowHelper arrowHelper,
      CanvasAnnotationHelper canvasAnnotationHelper,
      CanvasContextMenuHelper canvasContextMenuHelper,
      CanvasContextMenuPage canvasContextMenuPage,
+     CanvasDrawingDropdownPage canvasDrawingDropdownPage,
+     CanvasLayerHelper canvasLayerHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
-     GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+     CanvasToasterPage canvasToasterPage,
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
      LC_AssertHelper assertHelper,
-     LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+     ScenarioContext scenarioContext,
      WaitHelper waitHelper
      )
     {
+      _arrowHelper = arrowHelper;
       _assertHelper = assertHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasContextMenuPage = canvasContextMenuPage;
+      _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
+      _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
-      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _canvasToasterPage = canvasToasterPage;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _waitHelper = waitHelper;
+      _isMetric = scenarioContext.IsMetric();
+      InitializeData();
+      
+    }
+
+    private void InitializeData()
+    {
       _defaultStyleData = common[15];
       _customStyleData = common[16];
       _expectedAnnotationType = common[2];
+      _updatedStyleData = common[21];
     }
 
     #endregion Constructor
 
-    [Then(@"the estimator validates the annotation is locked via the context menu")]
-    public void ThenTheEstimatorValidatesTheAnnotationIsLockedViaTheContextMenu()
+    #region Scenario: Draw an Arrow Annotation on default layer and style, update style, copy paste and lock annotation
+
+    /// <summary>
+    /// This scenario test the following functionality:
+    /// 1. Draw a arrow annotation on default layer and style > validate the annotation properties side panel
+    /// 2. Update style arrow properties > validate the annotation properties side panel
+    /// 3. Copy and paste the arrow annotation on same drawing > validate the arrow annotation
+    /// 4. Lock the arrow annotation via the context menu > validate the context menu
+    /// </summary>
+
+    [When(@"the estimator draws an arrow annotation on default layer with default style")]
+    public void WhenTheEstimatorDrawsAnArrowAnnotationOnDefaultLayerWithDefaultStyle()
     {
+      PointCoords[] selectArrowCoords = { new(85, 200) };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _arrowHelper.DrawArrowAnnotationOnLayerStyle("default");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
+      _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+    }
+
+    [When(@"the estimator updates the arrow style properties")]
+    public void WhenTheEstimatorUpdatesTheArrowStyleProperties()
+    {
+      _arrowHelper.UpdateArrowAnnotationStyleProperties();
+      _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+    }
+
+    [Then(@"the estimator copy and pastes the arrow on the same drawing")]
+    public void ThenTheEstimatorCopyAndPastesTheArrowOnTheSameDrawing()
+    {
+      PointCoords[] deSelectArrowCoords = { new(150, 150) };
+      RectangleCoords selectRecArrowCoords = new(230, 180, 330, 370);
+
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectArrowCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(250, 250, "paste");
+      _waitHelper.PowerNap("medium");
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(selectRecArrowCoords);
+      _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+    }
+
+    [Then(@"the estimator locks the arrow annotation via the context menu")]
+    public void ThenTheEstimatorLocksTheArrowAnnotationViaTheContextMenu()
+    {
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
       _canvasContextMenuHelper.LaunchContextMenu(85, 85);
       Assert.Equal(contextMenuOption.unlock, _canvasContextMenuPage.ReturnTextLockedAnnotation());
     }
 
-    [Then(@"the estimator validates the arrow annotation drawn")]
-    public void ThenTheEstimatorValidatesTheArrowAnnotationDrawn()
+    #endregion Scenario: Draw an Arrow Annotation on default layer and style, update style, copy paste and lock annotation
+
+    #region Scenario: Draw an Arrow Annotation with on custom layer and style, resize and copy paste
+
+    /// <summary>
+    /// This scenario test the following functionality:
+    /// 1. Draw a arrow annotation on custom layer and style > validate the annotation properties side panel
+    /// 2. Resize the arrow annotation > validate the annotation properties side panel
+    /// 3. Copy and Paste the arrow annotation on a different drawing > validate the annotation properties side panel
+    /// </summary>
+
+    [When(@"the estimator draws an arrow annotation on custom layer with custom style")]
+    public void WhenTheEstimatorDrawsAnArrowAnnotationOnCustomLayerWithCustomStyle()
     {
-      _waitHelper.PowerNap("large");
-      _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
+      PointCoords[] selectArrowCoords = { new(85, 85) };
+
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _arrowHelper.DrawArrowAnnotationOnLayerStyle("custom");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
+      _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
     }
 
-    [When(@"the estimator draws a arrow annotation on custom layer with custom style")]
-    public void WhenTheEstimatorDrawsAArrowAnnotationOnCustomLayerWithCustomStyle()
+    [When(@"the estimator resizes the arrow annotation")]
+    public void WhenTheEstimatorResizesTheArrowAnnotation()
     {
-      _expectedStyleData = _customStyleData;
+      RectangleCoords moveStartEndCoords = new(85, 200, 85, 300);
+      PointCoords[] deSelectArrowCoords = { new(100, 100) };
+      PointCoords[] selectArrowCoords = { new(85, 300) };
 
-      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectArrowCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectArrowCoords);
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      DrawArrowAnnotation();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
     }
 
-    [When(@"the estimator draws a arrow annotation on default layer with default style")]
-    public void WhenTheEstimatorDrawsAArrowAnnotationOnDefaultLayerWithDefaultStyle()
+    [Then(@"the estimator copy and pastes the arrow on a different drawing")]
+    public void ThenTheEstimatorCopyAndPastesTheArrowOnADifferentDrawing()
     {
-      _expectedStyleData = _defaultStyleData;
+      PointCoords[] selectArrowCoords = { new(130, 227) };
+
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 300, "copy");
+      _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _waitHelper.PowerNap("large");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
+      _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+    }
+
+    #endregion Scenario: Draw an Arrow Annotation with on custom layer and style, resize and copy paste
+
+    #region Scenario: Draw an Arrow Annotation with polar mode and update Layer, Move and Delete Annotation
+
+    /// <summary>
+    /// This scenario test the following functionality:
+    /// 1. Draw a arrow annotation on custom layer and style with polar mode > validate the annotation properties side panel
+    /// 2. Update Layer > validate the annotation properties side panel
+    /// 3. Move the arrow annotation to a new location > validate the annotation properties side panel
+    /// 4. Delete the arrow annotaiton > validate toaster message
+    /// </summary>
+    ///
+
+    [When(@"the estimator draws an arrow annotation on custom layer with custom style using polar mode")]
+    public void WhenTheEstimatorDrawsAnArrowAnnotationOnCustomLayerWithCustomStyleUsingPolarMode()
+    {
+      PointCoords[] selectArrowCoords = { new(85, 200) };
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      DrawArrowAnnotation();
+      _arrowHelper.DrawArrowAnnotationWithPolarMode();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
+      _waitHelper.PowerNap("medium");
+      _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
     }
 
-    [When(@"the estimator locks the arrow annotation via the context menu")]
-    public void WhenTheEstimatorLocksTheArrowAnnotationViaTheContextMenu()
+    [When(@"the estimator updates the arrow layer")]
+    public void WhenTheEstimatorUpdatesTheArrowLayer()
     {
-      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      DrawArrowAnnotation();
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+      PointCoords[] selectArrowCoords = { new(85, 200) };
+      PointCoords[] deselectArrowCoords = { new(100, 100) };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
+      _waitHelper.PowerNap("large");
+      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectArrowCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
+      Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
     }
 
-    [When(@"the estimator selects the arrow annotation")]
-    public void WhenTheEstimatorSelectsTheArrowAnnotation()
+    [Then(@"the estimator moves the arrow to a new location")]
+    public void ThenTheEstimatorMovesTheArrowToANewLocation()
     {
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      RectangleCoords moveStartEndCoords = new(85, 200, 250, 250);
+      PointCoords[] deSelectArrowCoords = { new(100, 100) };
+      PointCoords[] selectArrowCoords = { new(250, 250) };
+
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectArrowCoords);
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
     }
 
-    private void DrawArrowAnnotation()
+    [Then(@"the estimator deletes the arrow annotation")]
+    public void ThenTheEstimatorDeletesTheArrowAnnotation()
     {
-      int[] xyCoords =
-      {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
-      };
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Arrow", "Click", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      PointCoords deleteArrowCoords = new(250, 250);
+
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(deleteArrowCoords);
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
+
+    #endregion Scenario: Draw an Arrow Annotation with polar mode and update Layer, Move and Delete Annotation
   }
 }

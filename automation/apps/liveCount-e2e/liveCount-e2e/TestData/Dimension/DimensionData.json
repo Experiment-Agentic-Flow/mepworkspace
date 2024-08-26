@@ -1,37 +1,59 @@
 [
-  // Imperial values
-  {
-    "defaultTotalLength": "6.13 ft",
-    "polarModeTotalLength": "8.67 ft",
-    "moveTotalLength": "6.92 ft"
-  },
 
-  // Metric values
   {
-    "defaultTotalLength": "9.74 m",
-    "polarModeTotalLength": "13.77 m",
-    "moveTotalLength": "10.98 m"
-  },
-
-  // Default values
-  {
-    "annotationType": "Dimension",
-    "layer": "Default",
-    "style": "Default",
-    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
+    //  0 Imperial Dimension Default Layer Style
+    "totalLength": "6.13 ft",
     "lineColor": "#084a91",
     "lineStyle": "Solid",
     "strokeWidth": "3"
   },
-
-  // Custom values
   {
-    "annotationType": "Dimension",
-    "layer": "LCN Auto Layer",
-    "style": "_LCN AUTO STYLE",
-    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
+    //  1 Imperial Dimension Updated Style Properties
+    "totalLength": "6.13 ft",
+    "lineColor": "#ff9900",
+    "lineStyle": "Dashed",
+    "strokeWidth": "15"
+  },
+  {
+    //  2 Metric Dimension Custom Layer Style
+    "totalLength": "9.74 m",
     "lineColor": "#ff0000",
     "lineStyle": "Dashed",
     "strokeWidth": "10"
+  },
+  {
+    //  3 Metric Dimension Custom Layer Style Resized
+    "totalLength": "25.74 m",
+    "lineColor": "#ff0000",
+    "lineStyle": "Dashed",
+    "strokeWidth": "10"
+  },
+  {
+    //  4 Dimension drawn on polar
+    "totalLength": "6.19 ft",
+    "lineColor": "#084a91",
+    "lineStyle": "Solid",
+    "strokeWidth": "3"
+  },
+  {
+    // 5 Canvas Scale Updated
+    "totalLength": "12.38 ft",
+    "lineColor": "#084a91",
+    "lineStyle": "Solid",
+    "strokeWidth": "3"
+  },
+  {
+    //  6 Calibrated Canvas Scale
+    "totalLength": "58.03 ft",
+    "lineColor": "#084a91",
+    "lineStyle": "Solid",
+    "strokeWidth": "3"
+  },
+  {
+    // 7 Drawings Page Scale Update
+    "totalLength": "4.13 ft",
+    "lineColor": "#084a91",
+    "lineStyle": "Solid",
+    "strokeWidth": "3"
   }
 ]

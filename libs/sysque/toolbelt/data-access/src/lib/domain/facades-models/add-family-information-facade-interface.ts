@@ -9,6 +9,7 @@ import { AddFamilyInformationReturnCodes, FamilyInformationItem, ServiceType, co
 import { Observable } from "rxjs";
 import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/components/add-family-information/line-graphics';
 import { CreateServiceTypeDialogConfig } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type/types";
+import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData } from "libs/sysque/toolbelt/feature/src/lib/models/device-equipment-details-return-codes";
 
 export interface IAddFamilyInformationFacade {
   registerControllers(): void;
@@ -31,6 +32,7 @@ export interface IAddFamilyInformationFacade {
   getConduitConnectors(): connectorDescription[];
   getJunctionBoxConnectors(): connectorDescription[];
   getUserCustomContentConnectors(): connectorDescription[];
+  getDeviceEquipmentConnectors(): connectorDescription[];
   saveFamilyInformationInXml(item: IFamilyInformationItem): void;
   windowResize(height: number): void;
   sendClosePopupAction(): void;
@@ -47,6 +49,8 @@ export interface IAddFamilyInformationFacade {
   deleteServiceType(serviceType: ServiceType): void;
   applyDeleteServiceTypeChanges(item: IFamilyInformationItem): boolean;
   getUserCustomImage(systemName: string, name: string): Observable<string>;
+  validateAndGetData(): Observable<DeviceEquipmentDetailsInputData>;
+  applyDeviceEquipmentDetails(item: DeviceEquipmentDetailsDataToApply): void;
 }
 
 export const ADD_FAMILY_INFORMATION_FACADE_TOKEN = new InjectionToken<IAddFamilyInformationFacade>(

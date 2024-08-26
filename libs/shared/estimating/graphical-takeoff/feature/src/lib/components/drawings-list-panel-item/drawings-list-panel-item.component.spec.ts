@@ -1,7 +1,7 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -16,6 +16,27 @@ describe('DrawingsListPanelItemComponent', () => {
 
   let stateService: StateService;
   let currentActiveDrawings: Drawing[];
+
+  const statusItemsDefault = [
+    {
+      id: StatusType.None,
+      text: 'drawingsFeature.newDrawingList.drawingStatus.none',
+      background: '#CBCDD6',
+      textColor: '#252A2E',
+    },
+    {
+      id: StatusType.InProgress,
+      text: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
+      background: '#FBAD26',
+      textColor: '#252A2E',
+    },
+    {
+      id: StatusType.Complete,
+      text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
+      background: '#006638',
+      textColor: '#FFFFFF',
+    },
+  ]
 
   beforeEach(async () => {
 
@@ -34,7 +55,7 @@ describe('DrawingsListPanelItemComponent', () => {
       ],
       declarations: [DrawingsListPanelItemComponent],
       providers: [
-       
+
       ],
     }).compileComponents();
   });
@@ -50,13 +71,13 @@ describe('DrawingsListPanelItemComponent', () => {
     component.drawing = {
       id: 'drawing1',
       status: 0,
-      name: 'test_name',     
+      name: 'test_name',
     } as Drawing;
 
     component.activeDrawing = {
       id: 'drawing2',
       status: 0,
-      name: 'test_name',     
+      name: 'test_name',
     } as Drawing;
 
     fixture.detectChanges();
@@ -70,33 +91,8 @@ describe('DrawingsListPanelItemComponent', () => {
   describe('initial values', () => {
     it('default values', () => {
       createComponent();
-      
-      expect(component.statusItems).toEqual([
-        {
-          id: 0,
-          text: 'drawingsFeature.newDrawingList.drawingStatus.none',
-          background: '#CBCDD6',
-          textColor: '#252A2E',
-        },
-        {
-          id: 3,
-          text: 'drawingsFeature.newDrawingList.drawingStatus.newVersion',
-          background: '#0063A3',
-          textColor: '#FFFFFF',
-        },
-        {
-          id: 1,
-          text: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
-          background: '#FBAD26',
-          textColor: '#252A2E',
-        },
-        {
-          id: 2,
-          text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
-          background: '#006638',
-          textColor: '#FFFFFF',
-        },
-      ]);
+
+      expect(component.statusItems).toEqual(statusItemsDefault);
     });
   });
 
@@ -104,18 +100,18 @@ describe('DrawingsListPanelItemComponent', () => {
     it('should emit an openInDetachedWindow event', () => {
       createComponent();
       spyOn(component.openInDetachedWindow, 'emit');
-      
+
       component.onOpenInDetachedWindow('test');
 
       expect(component.openInDetachedWindow.emit).toHaveBeenCalledWith('test');
     });
   });
- 
+
   describe('onSetActiveDrawing', () => {
     it('should emit a setActiveDrawing event', () => {
       createComponent();
       spyOn(component.setActiveDrawing, 'emit');
-      
+
       component.onSetActiveDrawing('test_id');
 
       expect(component.setActiveDrawing.emit).toHaveBeenCalledWith('test_id');
@@ -133,10 +129,10 @@ describe('DrawingsListPanelItemComponent', () => {
       component.drawing = drawing;
 
       spyOn(component.drawingStatusChanged, 'emit');
-      
+
       component.onChange( {
         id: 3,
-        text: 'new Version',        
+        text: 'new Version',
         textColor: '#FFFFFF',
       });
 
@@ -161,6 +157,64 @@ describe('DrawingsListPanelItemComponent', () => {
         background: '#CBCDD6',
         textColor: '#252A2E',
       });
+    });
+
+    it('should filter New Version out of statusItems when New Version is not the current status', () => {
+      createComponent();
+
+      component.drawing = {
+        id: 'drawing1',
+        status: StatusType.None,
+      } as Drawing;
+
+      fixture.detectChanges();
+
+      expect(component.statusItems).toEqual(statusItemsDefault);
+    });
+
+    it('should include New Version in statusItems when it is the current drawing status', () => {
+      fixture = TestBed.createComponent(DrawingsListPanelItemComponent);
+      component = fixture.componentInstance;
+      component.drawing = {
+        id: 'drawing1',
+        status: StatusType.NewVersion,
+        name: 'test_name',
+      } as Drawing;
+
+      component.activeDrawing = {
+        id: 'drawing2',
+        status: StatusType.NewVersion,
+        name: 'test_name',
+      } as Drawing;
+
+      fixture.detectChanges();
+
+      expect(component.statusItems).toEqual([
+        {
+          id: StatusType.None,
+          text: 'drawingsFeature.newDrawingList.drawingStatus.none',
+          background: '#CBCDD6',
+          textColor: '#252A2E',
+        },
+        {
+          id: StatusType.NewVersion,
+          text: 'drawingsFeature.newDrawingList.drawingStatus.newVersion',
+          background: '#0063A3',
+          textColor: '#FFFFFF',
+        },
+        {
+          id: StatusType.InProgress,
+          text: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
+          background: '#FBAD26',
+          textColor: '#252A2E',
+        },
+        {
+          id: StatusType.Complete,
+          text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
+          background: '#006638',
+          textColor: '#FFFFFF',
+        }
+      ]);
     });
   });
 });

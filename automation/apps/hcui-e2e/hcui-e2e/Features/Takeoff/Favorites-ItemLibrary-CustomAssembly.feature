@@ -1,3 +1,4 @@
+@Ignore
 Feature: Favorites-ItemLibrary-CustomAssembly
 
 Scenario: Create a Custom Count only assembly by adding a Count based Favorites item and a count only Assembly

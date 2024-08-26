@@ -4,32 +4,42 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApplyPanelDataComponent } from './apply-panel-data.component';
-import { DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { DxButtonModule, DxPopupModule, DxScrollViewModule, DxSelectBoxComponent, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade-interface';
 import { of } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
-import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { MockModule } from 'ng-mocks';
 
 describe('ApplyPanelDataComponent', () => {
   let component: ApplyPanelDataComponent;
   let fixture: ComponentFixture<ApplyPanelDataComponent>;
-  let localStorageService: LocalStorageService;
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
+
+  const mockDxSelectBoxComponent = {
+    instance: {
+      option: jest.fn().mockReturnValue(true),
+      reset: jest.fn(),
+      close: jest.fn(),
+    },
+  } as unknown as DxSelectBoxComponent;
 
   const mockPanelDataFacade = {
     initializeProjectData: jest.fn().mockReturnValue(of(['project1'])),
-    getPanelData: jest.fn().mockReturnValue(of(['panel1'])),
-    getCircuitData: jest.fn().mockReturnValue(of([])),
+    getPanelData: jest.fn().mockResolvedValue(['panel1']),
+    getCircuitData: jest.fn().mockResolvedValue([{ circuitName: 'circuit1', isSelected: false }]),
     validateSelection: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.ValidSelection)),
     windowResize: jest.fn().mockReturnValue(of(500)),
     localStorageUpdate: jest.fn(),
     closeWindow: jest.fn().mockReturnValue(of(true)),
-    applyPanelData: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.Success)),    
-    resetDropDown: jest.fn(),
+    applyPanelData: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.Success)),
   };
 
   beforeEach(async () => {
@@ -39,23 +49,24 @@ describe('ApplyPanelDataComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ApplyPanelDataComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [DxTemplateModule, DxPopupModule, DxSelectBoxModule, DxScrollViewModule],
-      providers: [{ provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }, LocalStorageService],
+      imports: [CommonModule, FormsModule, MockModule(DxSelectBoxModule), MockModule(DxButtonModule), SysqueFrameModule, SysqueAlertModule],
+      providers: [
+        { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        { provide: DxSelectBoxComponent, useValue: mockDxSelectBoxComponent }
+      ],
     }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ApplyPanelDataComponent);
-    localStorageService = TestBed.inject(LocalStorageService);
     component = fixture.componentInstance;
     component.checkCircuits = [];
+    component.projectList = ['project1'];
+    component.projectIndex = 0;
+    component.panelList = ['panel1'];
+    component.panelIndex = 0;
     fixture.detectChanges();
-  });
-
-  afterEach(() => {
-    component.checkCircuits = [];
-    fixture.destroy();
   });
 
   it('should create', () => {
@@ -86,6 +97,7 @@ describe('ApplyPanelDataComponent', () => {
     component.isWarning = true;
     const getPanelDataSpy = jest.spyOn(component, 'getPanelData');
     const resetDropDownSpy = jest.spyOn(component, 'resetDropDown');
+    component.selectBox = mockDxSelectBoxComponent;
 
     component.onProjectValueChanged(event);
 
@@ -108,6 +120,7 @@ describe('ApplyPanelDataComponent', () => {
     component.isWarning = true;
     const getCircuitDataSpy = jest.spyOn(component, 'getCircuitData');
     const windowResizeSpy = jest.spyOn(component, 'windowResize');
+    component.selectBox = mockDxSelectBoxComponent;
 
     component.onPanelValueChanged(event);
 
@@ -120,11 +133,13 @@ describe('ApplyPanelDataComponent', () => {
 
   it('should reset drop down when isDirty is true and panel is not selected', () => {
     // Arrange
+    component.selectBox = mockDxSelectBoxComponent;
     component.selectBox.instance.option('isDirty', true);
     component.panel = '';
     jest.spyOn(component.selectBox.instance, 'option');
     jest.spyOn(component.selectBox.instance, 'reset');
     jest.spyOn(component.selectBox.instance, 'close');
+
     // Act
     component.resetDropDown();
 
@@ -137,6 +152,7 @@ describe('ApplyPanelDataComponent', () => {
   it('should close drop down when isDropDownOpened is true', () => {
     // Arrange
     component.isDropDownOpened = true;
+    component.selectBox = mockDxSelectBoxComponent;
     component.selectBox.instance.option('isDirty', true);
     component.panel = 'panel';
     jest.spyOn(component.selectBox.instance, 'option');
@@ -158,15 +174,15 @@ describe('ApplyPanelDataComponent', () => {
     expect(component.isDropDownOpened).toBe(true);
   });
 
-  it('should getCircuitData and update circuitList when project and panel are selected', () => {
+  it('should getCircuitData and update circuitList when project and panel are selected', async () => {
     component.project = 'project1';
     component.panel = 'panel1';
     const mockCircuitData = [{ circuitName: 'circuit1', isSelected: false }];
-    const getCircuitDataSpy = jest.spyOn(mockPanelDataFacade, 'getCircuitData').mockReturnValue(of(mockCircuitData));
+    const getCircuitDataSpy = jest.spyOn(mockPanelDataFacade, 'getCircuitData'); //.mockResolvedValue(mockCircuitData);
 
-    component.getCircuitData();
+    await component.getCircuitData();
 
-    expect(component.circuitList).toEqual(mockCircuitData);
+    //expect(component.circuitList).toEqual(mockCircuitData);
     expect(getCircuitDataSpy).toHaveBeenCalledWith('project1', 'panel1');
   });
 

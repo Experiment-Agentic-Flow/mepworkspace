@@ -144,18 +144,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     expect(drawingsFacade.selectNextSelectedDrawing).toHaveBeenCalled();
   });
 
-  it('should call selectDrawing on the drawingsFacade when selectDrawing is called', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade);
-    drawingFacadeStub.selectDrawing = () => {};
-
-    const facadeSpy = spyOn(drawingFacadeStub, 'selectDrawing');
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    service.selectDrawing('test');
-
-    expect(facadeSpy).toHaveBeenCalledOnceWith('test');
-  });
-
   it('setActiveLayer should set active layer via layersFacade', () => {
     const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
@@ -182,28 +170,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
         expect(service.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('restoreDrawing', () => {
-    it('Should call the orchestrateCopyAnnotations method on the drawings facade', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      subject.orchestrateCopyAnnotations('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
-
-      expect(drawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('featureDrawingVersioningSagaEnabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingVersioningSaga: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.featureDrawingVersioningSagaEnabled$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
@@ -444,57 +410,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       subject.setDrawingsListFilterText(searchText);
 
       expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledOnceWith(searchText);
-    });
-  });
-
-  describe('Swap Drawings', () => {
-    it('should call drawingsFacade.createDrawingVersion', () => {
-      const drawingFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      subject.createDrawingVersion('orig_id_1234', 'rev_id_1234', {
-        a: 1,
-        b: 2,
-        c: 3,
-        d: 4,
-        tx: 5,
-        ty: 6,
-      });
-
-      expect(drawingFacade.createDrawingVersion).toHaveBeenCalledWith('orig_id_1234', 'rev_id_1234', {
-        a: 1,
-        b: 2,
-        c: 3,
-        d: 4,
-        tx: 5,
-        ty: 6,
-      });
-    });
-  });
-
-  describe('saveDrawingOverlay', () => {
-    it('should call saveDrawingOverlay from DrawingsFacade', () => {
-      const overlayMock = { name: 'Test Overlay' } as DrawingOverlay;
-
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      subject.saveDrawingOverlay(overlayMock, true);
-
-      expect(drawingsFacade.saveDrawingOverlay).toHaveBeenCalledOnceWith(overlayMock, true);
-    });
-  });
-
-  describe('replaceDrawingOverlay', () => {
-    it('should call replaceDrawingOverlay from DrawingsFacade', () => {
-      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
-
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      subject.replaceDrawingOverlay(overlayMock);
-
-      expect(drawingsFacade.replaceDrawingOverlay).toHaveBeenCalled();
     });
   });
 

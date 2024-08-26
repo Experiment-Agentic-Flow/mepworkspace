@@ -2,20 +2,20 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
-import { ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
-import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { ConfigurationLocationApplyReturnCodes, ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
+import { EMPTY, Subject } from 'rxjs';
+import { skip, switchMap, take, takeUntil } from 'rxjs/operators';
 import {
   CONFIGURATION_LOCATION_FACADE_TOKEN,
-  IConfigurationLocationFacade
+  IConfigurationLocationFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { Item } from '../../../../../../data-access/src/lib/domain/item';
 import { SystemInfo } from '../../../../../../data-access/src/lib/domain/system-info';
+import { SysQueStateService } from '../../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
@@ -24,53 +24,67 @@ import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.
   styleUrls: ['./configuration-location.component.scss'],
 })
 export class ConfigurationLocationComponent implements OnInit, OnDestroy {
-  @Input() fittingList$: Observable<Item[]>;
   @Output() close = new EventEmitter();
   public data: ConfigurationLocationInfo = {
-    pathLabel : '',
-    applyName : '',
-    revertName : ''
-  }
+    pathLabel: '',
+    applyName: '',
+    revertName: '',
+    linkProject: '',
+  };
   public componentTitle = '';
-  revertButtonClicked: boolean = false;
-  systemInfo$: Observable<SystemInfo[]>;
-  stateSystemInfo$: Observable<SystemInfo[]>;
-  dockedState = new SysqueElectricalState();
-  fittingList: Item[];
-  isDisabledButton: boolean = false;
-  isApplyDisabledButton: boolean = false;
-  isDisabledPath: boolean = true;
-  responseCode: number;
-  warningMessage: string;
-  defaultLocation: string = 'C:\\ProgramData\\BuildingData\\Support';
-  alertType: string;
-  alertName: string;
-  alertHeight = 330;
-  nonAlertHeight = 282;
-  showOrNotShow: boolean = false;
-  folderChange: string = '';
-  folderName: string = '';
-  private unsubscribe$ = new Subject<void>();
+  public linkProject = false;
+  public warningMessage: string;
+  public alertType: string;
+  public alertName: string;
+  public alertHeight = 350;
+  public nonAlertHeight = 300;
+  public showOrNotShow: boolean = false;
+  public folderName: string = '';
+  public dockedState = new SysqueElectricalState();
+  public shouldShowMessageLinkedProject = false;
+
+  private readonly closed$ = new Subject<void>();
 
   constructor(
-    @Inject(CONFIGURATION_LOCATION_FACADE_TOKEN) private configurationLocationFacade: IConfigurationLocationFacade,
-    private acrylicSurfaceService: AcrylicSurfaceService
+    @Inject(CONFIGURATION_LOCATION_FACADE_TOKEN) private configurationLocationFacade: IConfigurationLocationFacade, 
+    private sysqueStateService: SysQueStateService, private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-  }
-
-  ngOnInit(): void {
+  public ngOnInit(): void {
     this.data.pathLabel = GlobalConstants.PathLabel;
     this.data.applyName = GlobalConstants.ApplyButton;
     this.data.revertName = GlobalConstants.RevertButton;
     this.componentTitle = GlobalConstants.ConfigurationLocationDialogName;
-    this.folderChange = this.configurationLocationFacade.getFolderPath();
-    this.folderName = this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
+    this.data.linkProject = GlobalConstants.LinkProject;
+    const result = this.configurationLocationFacade.getFolderPath();
+    result.pipe(take(1)).subscribe((response) => {
+      this.folderName = response.path;
+      this.linkProject = response.isLinkedProject;
+    });
+
+    // Set initial state for sysqueStateService
+    this.sysqueStateService.setElectricalState(this.configurationLocationFacade.getDockedState());
+    this.sysqueStateService.electricalState$.pipe(takeUntil(this.closed$)).subscribe((state) => {
+      this.dockedState = state;
+    });
   }
 
-  closeWindow() {
+  public ngOnDestroy(): void {
+    this.closed$.next();
+    this.closed$.complete();
+  }
+
+  public linkConfigurationToProject(isChecked: boolean): void {
+    this.linkProject = isChecked;
+    if (this.linkProject === true) {
+      this.configurationLocationFacade.setTetheredConfiguration(this.folderName);
+    }
+  }
+
+  public closeWindow(): void {
+    if(this.shouldShowMessageLinkedProject){
+      this.configurationLocationFacade.updateLocalStorage(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE, true);
+    }
     const response = this.configurationLocationFacade.closeWindow();
     if (response) {
       this.close.emit();
@@ -78,81 +92,82 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     }
   }
 
-  onFileSelected() {
-    const response = this.configurationLocationFacade.folderSelection();
-    response.pipe(takeUntil(this.unsubscribe$)).subscribe((response) => {
-      this.responseCode = response.statusCode;
-      this.alertName = 'Failure';
-      switch (this.responseCode) {
-        case ConfigurationLocationReturnCodes.XmlFileNotFound: {
-          this.showAlert(
-            "Specified path doesn't contain configuration files. Please select another path.",
-            AlertType.Warning
-          );
-          break;
-        }
-        case ConfigurationLocationReturnCodes.DirectoryNotFound: {
-          this.showAlert('Directory does not exist.', AlertType.Warning);
-          break;
-        }
-        case ConfigurationLocationReturnCodes.DirectoryNoPermission: {
-          this.showAlert('Directory requires administrative privileges', AlertType.Warning);
-          break;
-        }
-        case ConfigurationLocationReturnCodes.Success: {
-          if (response.folderPath != '') {
-            this.folderChange = response.folderPath;
-            this.folderName = this.folderChange;
-            this.isDisabledPath = false;
-            if (this.folderChange === this.defaultLocation) {
-              this.isDisabledButton = true;
-            }
+  public onFileSelected(): void {
+    this.configurationLocationFacade
+      .getNewFolderPath()
+      .pipe(skip(1), take(1))
+      .subscribe((response) => {
+        this.alertName = 'Failure';
+        switch (response.returnCode) {
+          case ConfigurationLocationReturnCodes.DirectoryNotFound: {
+            this.showAlert('Directory does not exist.', AlertType.Warning);
+            break;
           }
-          break;
+          case ConfigurationLocationReturnCodes.DirectoryNoPermission: {
+            this.showAlert('Directory requires administrative privileges', AlertType.Warning);
+            break;
+          }
+          case ConfigurationLocationReturnCodes.Success: {
+            if (response.path != '') {
+              this.folderName = response.path;
+            }
+            break;
+          }
         }
-      }
-    });
+      });
+    this.configurationLocationFacade.folderSelection();
   }
 
-  onDismissClick() {
+  public onDismissClick(): void {
     this.configurationLocationFacade.windowResize(this.nonAlertHeight);
     this.showOrNotShow = false;
     this.warningMessage = '';
   }
 
-  onRevertClick() {
-    this.revertButtonClicked = true;
-    this.folderName = this.defaultLocation;
-    this.folderChange = this.defaultLocation;
-    this.isDisabledButton = true;
-    this.isDisabledPath = true;
+  public onRevertClick(): void {
+    this.linkProject = false;
+    this.configurationLocationFacade.revertConfigurationLocation().pipe(take(1)).subscribe(lastSavedConfigurationPath => {
+      this.folderName = lastSavedConfigurationPath;
+    })
   }
 
-  onApplyClick() {
-    if (this.revertButtonClicked) {
-      this.configurationLocationFacade.setFolderPath(this.defaultLocation);
-      this.revertButtonClicked = false;
-    } else {
-      this.configurationLocationFacade.setFolderPath(this.folderChange);
-    }
-    this.updateDockState();
-    this.folderName = this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
-    this.closeWindow();
+  public onApplyClick(): void {
+    this.configurationLocationFacade.verifyDirectory(this.folderName).pipe(
+      take(1),
+      switchMap(verifiedPath => {
+        this.alertName = 'Failure';
+        switch (verifiedPath) { 
+          case ConfigurationLocationReturnCodes.DirectoryNotFound:
+            this.showAlert('Directory does not exist.', AlertType.Warning);
+            return EMPTY; 
+          case ConfigurationLocationReturnCodes.DirectoryNoPermission:
+            this.showAlert('Directory requires administrative privileges', AlertType.Warning);
+            return EMPTY;
+          case ConfigurationLocationReturnCodes.Success:
+            return this.configurationLocationFacade.applyNewConfigurationLocation(this.folderName, this.linkProject).pipe(take(1));
+          default:
+            return EMPTY; 
+        }
+      })
+    ).subscribe(response => {
+      if (response.returnCode === ConfigurationLocationApplyReturnCodes.SuccessLinkedProject) {
+        this.shouldShowMessageLinkedProject = true;
+      }
+      this.updateDockState(response.systemsList);
+      this.closeWindow();
+    });
   }
 
-  updateDockState() {
-    this.dockedState.selectedSystem = '';
-    this.configurationLocationFacade.updateSystemInfo();
-    const newSystems = this.configurationLocationFacade.getLocalStorage(GlobalConstants.SYSTEM_INFO);
-    this.dockedState.systemList = newSystems;
-    this.configurationLocationFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-  }
-
-  showAlert(messageAlert: string, alertType: string) {
-    this.isApplyDisabledButton = false;
+  public showAlert(messageAlert: string, alertType: string): void {
     this.configurationLocationFacade.windowResize(this.alertHeight);
     this.showOrNotShow = true;
     this.warningMessage = messageAlert;
     this.alertType = alertType;
+  }
+
+  private updateDockState(systemInfo: SystemInfo[]): void {
+    this.dockedState.selectedSystem = '';
+    this.dockedState.systemList = systemInfo;
+    this.configurationLocationFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 }

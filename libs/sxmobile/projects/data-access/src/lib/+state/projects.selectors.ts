@@ -9,11 +9,28 @@ const getProjectBreadcrumbs = createSelector(
 );
 
 const getAllProjects = createSelector(getProjectsState, (state) => state.projects);
+const getPresetLists = createSelector(getProjectsState, (state) => state.presetLists);
+const getPresetListItems = createSelector(getPresetLists, (state) => state?.items);
+const getPurchaseLists = createSelector(getProjectsState, (state) => state.purchaseLists);
+const getPurchaseListItems = createSelector(getPurchaseLists, (state) => state?.items);
+
+const getPresetListsIndustries = createSelector(getProjectsState, (state) => state?.presetListsIndustries);
+const getSelectedPresetListsIndustry = createSelector(getProjectsState, (state) => state?.selectedPresetListsIndustry);
 
 const getAllProjectsItems = createSelector(getAllProjects, (state) => state?.items);
+const getSelectedProject = createSelector(getProjectsState, (state) => state?.selectedProject);
+const getSelectedPurchaseList = createSelector(getProjectsState, (state) => state?.selectedPurchaseList);
 
 export const projectsQuery = {
   getAllProjects,
   getAllProjectsItems,
   getProjectBreadcrumbs,
+  getPresetLists,
+  getPurchaseLists,
+  getPresetListItems,
+  getPurchaseListItems,
+  getSelectedProject,
+  getSelectedPurchaseList,
+  getPresetListsIndustries,
+  getSelectedPresetListsIndustry,
 };

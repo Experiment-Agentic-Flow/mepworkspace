@@ -191,8 +191,8 @@ describe('WbsService', () => {
       const categoryId = 'testCategoryId';
       const deletedTags = true;
 
-      const refreshActivationsSpy = spyOn(subject, 'refreshConnectActivations').and.returnValue(of(<any>{}));
-      const refreshCacheSpy = spyOn(subject, 'refreshClaimsCache').and.returnValue(of(<any>{}));
+      const refreshActivationsSpy = jest.spyOn(subject, 'refreshConnectActivations').mockReturnValue(of(<any>{}));
+      const refreshCacheSpy = jest.spyOn(subject, 'refreshClaimsCache').mockReturnValue(of(<any>{}));
 
       let errors = [];
       subject.loadTags(forestId, categoryId, deletedTags).subscribe({
@@ -221,8 +221,8 @@ describe('WbsService', () => {
       const categoryId = 'testCategoryId';
       const deletedTags = true;
 
-      const refreshActivationsSpy = spyOn(subject, 'refreshConnectActivations').and.returnValue(of(<any>{}));
-      const refreshCacheSpy = spyOn(subject, 'refreshClaimsCache').and.returnValue(of(<any>{}));
+      const refreshActivationsSpy = jest.spyOn(subject, 'refreshConnectActivations').mockReturnValue(of(<any>{}));
+      const refreshCacheSpy = jest.spyOn(subject, 'refreshClaimsCache').mockReturnValue(of(<any>{}));
 
       let errors = [];
       subject.loadTags(forestId, categoryId, deletedTags).subscribe({
@@ -330,8 +330,8 @@ describe('WbsService', () => {
         }
       ];
 
-      const refreshActivationsSpy = spyOn(subject, 'refreshConnectActivations').and.returnValue(of(<any>{}));
-      const refreshCacheSpy = spyOn(subject, 'refreshClaimsCache').and.returnValue(of(<any>{}));
+      const refreshActivationsSpy = jest.spyOn(subject, 'refreshConnectActivations').mockReturnValue(of(<any>{}));
+      const refreshCacheSpy = jest.spyOn(subject, 'refreshClaimsCache').mockReturnValue(of(<any>{}));
 
       let errors = [];
       subject.createCategories(categoriesToCreate).subscribe({
@@ -358,8 +358,8 @@ describe('WbsService', () => {
       const forestId = 'testForestId';
       const categoryId = 'testCategoryId';
 
-      const refreshActivationsSpy = spyOn(subject, 'refreshConnectActivations').and.returnValue(of(<any>{}));
-      const refreshCacheSpy = spyOn(subject, 'refreshClaimsCache').and.returnValue(of(<any>{}));
+      const refreshActivationsSpy = jest.spyOn(subject, 'refreshConnectActivations').mockReturnValue(of(<any>{}));
+      const refreshCacheSpy = jest.spyOn(subject, 'refreshClaimsCache').mockReturnValue(of(<any>{}));
 
       const categoriesToCreate: WbsTreeToCreate[] = [
         <WbsTreeToCreate>{
@@ -436,8 +436,8 @@ describe('WbsService', () => {
         accountPolicyClaim: 'customerId'
       };
 
-      const refreshActivationsSpy = spyOn(subject, 'refreshConnectActivations').and.returnValue(of(<any>{}));
-      const refreshCacheSpy = spyOn(subject, 'refreshClaimsCache').and.returnValue(of(<any>{}));
+      const refreshActivationsSpy = jest.spyOn(subject, 'refreshConnectActivations').mockReturnValue(of(<any>{}));
+      const refreshCacheSpy = jest.spyOn(subject, 'refreshClaimsCache').mockReturnValue(of(<any>{}));
 
       let errors = [];
       subject.createForest(categoryToCreate).subscribe({
@@ -464,8 +464,8 @@ describe('WbsService', () => {
       const forestId = 'testForestId';
       const categoryId = 'testCategoryId';
 
-      const refreshActivationsSpy = spyOn(subject, 'refreshConnectActivations').and.returnValue(of(<any>{}));
-      const refreshCacheSpy = spyOn(subject, 'refreshClaimsCache').and.returnValue(of(<any>{}));
+      const refreshActivationsSpy = jest.spyOn(subject, 'refreshConnectActivations').mockReturnValue(of(<any>{}));
+      const refreshCacheSpy = jest.spyOn(subject, 'refreshClaimsCache').mockReturnValue(of(<any>{}));
 
       const categoryToCreate: WbsTreeToCreate = {
         forestId: forestId,

@@ -19,18 +19,13 @@ export class SysqueOptionsLineComponent {
   @Output() switchClicked = new EventEmitter<SysqueOptionLineVM>();
   items: SysqueOptionLineVM[] = [];
 
-  ngOnInit(): void {
-    for(let value of this.sysqueOption){
-      this.items.push({title: value.title, content: value.content, expanded: value.expanded, enabled: value.enabled});
+  public ngOnInit(): void {
+    for (let value of this.sysqueOption) {
+      this.items.push({ title: value.title, content: value.content, expanded: value.expanded, enabled: value.enabled });
     }
   }
 
-  toggleItem(item: SysqueOptionLineVM): void {
-    if (!item.enabled) {
-        this.expandedItem.expanded = false;
-        return;
-    }
-
+  public toggleItem(item: SysqueOptionLineVM): void {
     for (let i = 0; i < this.items.length; i++) {
       if (this.items[i] === item) {
         continue;
@@ -53,7 +48,7 @@ export class SysqueOptionsLineComponent {
     this.itemToggled.emit(item);
   }
 
-  onSwitchClick(item: SysqueOptionLineVM): void {
+  public onSwitchClick(item: SysqueOptionLineVM): void {
     this.switchClicked.emit(item);
   }
 }

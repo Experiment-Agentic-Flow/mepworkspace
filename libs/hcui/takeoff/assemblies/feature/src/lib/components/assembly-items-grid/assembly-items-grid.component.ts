@@ -19,7 +19,6 @@ import { AssemblyItemsGridDefinition, CalculationBaseTypeCombination } from './c
 import { AssemblyType, CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TakeoffAssembliesFeatureStateServiceInterface as StateService} from '../../application-services/state.service';
 import { cloneDeep } from 'lodash';
 
 enum AssemblyItemDeleteDisableReason {
