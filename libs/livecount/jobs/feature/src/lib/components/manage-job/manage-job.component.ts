@@ -140,7 +140,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       job.projectId = this.selectedProjectId;
       job.industry = this.currentIndustry.type;
       job.version = 2;
-      job.status = this.statusOptions.find((x) => x.id === this.selectedStatusId).name as EstimateStatus;
+      job.status =this.selectedStatusId as EstimateStatus;
 
       if (this.isNoProjectSelected) {
         this.storeSelectedIndustry();

@@ -73,16 +73,14 @@
           >
             <div *dxTemplate="let data of 'fieldTemplate'">
               <div>
-                <dx-text-box class="status {{ data.id }}-status" [value]="data.name">
-                </dx-text-box>
+                <dx-text-box class="status {{ data.id }}-status" [value]="data.name"> </dx-text-box>
               </div>
             </div>
 
             <div *dxTemplate="let data of 'itemTemplate'">
               <div class="item-container">
-                <dx-text-box class="status {{ data.id }}-status" [value]="data.name">
-                </dx-text-box>
-                <img *ngIf="data.id === selectedStatusId" src="assets/images/tick-image.svg" />
+                <dx-text-box class="status {{ data.id }}-status" [value]="data.name"> </dx-text-box>
+                <i *ngIf="data.id === selectedStatusId" class="modus-icons">check_bold</i>
               </div>
             </div>
           </dx-select-box>
