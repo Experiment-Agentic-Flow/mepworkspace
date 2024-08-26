@@ -6,7 +6,7 @@ import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/con
 import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { MEPGridComponent, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, NEVER, Observable } from 'rxjs';
@@ -15,9 +15,13 @@ import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-
 import { signal } from '@angular/core';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
-import { TrimbleContentListItem, TrimbleContentProps } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
+import {
+  TrimbleContentListItem,
+  TrimbleContentProps,
+} from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { TypedAction } from '@ngrx/store/src/models';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import $ from 'jquery';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
@@ -717,6 +721,59 @@ describe('TrimbleContentExplorerGridComponent', () => {
       expect(resultData).toEqual(expectedResult);
     }));
 
+    it('should call displayUnableLoadDataWarning when error occured on extendedData$ and the content is null', fakeAsync(() => {
+      (window as any).$ = $;
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
+        switch(arg) {
+          case 'itemLibrary.trimbleContentExplorer.errors.unableLoadData':
+            return '<b>Unable to Load Data</b>';
+          case 'itemLibrary.trimbleContentExplorer.errors.connectToServer':
+            return 'We can\'t seem to connect to the server. Please try again.';
+        }
+      });
+
+      trimbleContentExplorerFacade.extendedData$ = of(null as TrimbleContentListItem[]);
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+        }),
+      };
+      fixture.detectChanges();
+
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            element: () => {
+              const grid = document.createElement('div');
+              const noDataSpan = document.createElement('span');
+              noDataSpan.className = 'dx-datagrid-nodata';
+              grid.appendChild(noDataSpan);
+              document.body.appendChild(grid);
+              return grid;
+            }
+          },
+        },
+      } as any;
+      component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
+      
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+
+      gridDataSource.load().then((data) => {});
+      tick(100);
+      fixture.detectChanges();
+
+      const headerContent = fixture.debugElement.query(By.css('.dx-datagrid-nodata h1')).nativeElement;
+      expect(headerContent.textContent).toEqual('Unable to Load Data');
+      
+      const paragraphContent = fixture.debugElement.query(By.css('.dx-datagrid-nodata p')).nativeElement;
+      expect(paragraphContent.textContent).toEqual('We can\'t seem to connect to the server. Please try again.');
+    }));
+
     it('should create the extendedDataItem when the extendedItemId is not found on the element', fakeAsync(() => {
       const createSpy = jest.spyOn(trimbleContentExplorerFacade, 'createExtendedDataItem');
       const deleteSpy = jest.spyOn(trimbleContentExplorerFacade, 'deleteExtendedDataItem');
@@ -1034,15 +1091,19 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
     [
       {
-        customLabor: 3, expected: {
-          customLabor: 3, customLaborManuallyChanged: true
-        }
+        customLabor: 3,
+        expected: {
+          customLabor: 3,
+          customLaborManuallyChanged: true,
+        },
       },
       {
-        customLabor: 2, expected: {
-          customLabor: 2, customLaborManuallyChanged: false
-        }
-      }
+        customLabor: 2,
+        expected: {
+          customLabor: 2,
+          customLaborManuallyChanged: false,
+        },
+      },
     ].forEach((testCase) => {
       it(`should update the customLabor to ${testCase.expected.customLabor} and customLaborManuallyChanged to  ${testCase.expected.customLaborManuallyChanged} when customLabor is changed`, fakeAsync(() => {
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
@@ -1071,31 +1132,50 @@ describe('TrimbleContentExplorerGridComponent', () => {
         tick(100);
         expect(values.customLaborManuallyChanged).toEqual(testCase.expected.customLaborManuallyChanged);
         expect(values.customLabor).toEqual(testCase.expected.customLabor);
-      }))
+      }));
     });
-
 
     [
       {
-        netPrice: 8, unitPrice: 10, discountMultiplier: 1, expected: {
-          netPrice: 8, netPriceManuallyChanged: true, discountMultiplier: 0.8
-        }
+        netPrice: 8,
+        unitPrice: 10,
+        discountMultiplier: 1,
+        expected: {
+          netPrice: 8,
+          netPriceManuallyChanged: true,
+          discountMultiplier: 0.8,
+        },
       },
       {
-        netPrice: 10, unitPrice: 10, discountMultiplier: 1, expected: {
-          netPrice: 10, netPriceManuallyChanged: false, discountMultiplier: 1
-        }
+        netPrice: 10,
+        unitPrice: 10,
+        discountMultiplier: 1,
+        expected: {
+          netPrice: 10,
+          netPriceManuallyChanged: false,
+          discountMultiplier: 1,
+        },
       },
       {
-        netPrice: 0, unitPrice: 10, discountMultiplier: 1, expected: {
-          netPrice: 0, netPriceManuallyChanged: true, discountMultiplier: 0
-        }
+        netPrice: 0,
+        unitPrice: 10,
+        discountMultiplier: 1,
+        expected: {
+          netPrice: 0,
+          netPriceManuallyChanged: true,
+          discountMultiplier: 0,
+        },
       },
 
       {
-        netPrice: 20, unitPrice: undefined, discountMultiplier: 2, expected: {
-          netPrice: 20, netPriceManuallyChanged: true, discountMultiplier: 2
-        }
+        netPrice: 20,
+        unitPrice: undefined,
+        discountMultiplier: 2,
+        expected: {
+          netPrice: 20,
+          netPriceManuallyChanged: true,
+          discountMultiplier: 2,
+        },
       },
     ].forEach((testCase) => {
       it(`should update the netPrice to ${testCase.expected.netPrice} netPriceManuallyChanged to ${testCase.expected.netPriceManuallyChanged} and discountMultiplier when netPrice is changed`, fakeAsync(() => {
@@ -1116,10 +1196,15 @@ describe('TrimbleContentExplorerGridComponent', () => {
         } as any;
         const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
         const gridDataSource = grid.gridOptions.dataSource as DataSource;
-        let item = { id: '1', extendedDataId: '12', laborHours: 2, customLabor: 4, discountMultiplier: testCase.discountMultiplier, unitPrice: testCase.unitPrice };
-        gridDataSource
-          .items()
-          .push(item);
+        let item = {
+          id: '1',
+          extendedDataId: '12',
+          laborHours: 2,
+          customLabor: 4,
+          discountMultiplier: testCase.discountMultiplier,
+          unitPrice: testCase.unitPrice,
+        };
+        gridDataSource.items().push(item);
 
         const values = { netPrice: testCase.netPrice } as TrimbleContentProps;
         gridDataSource.store().update('1', values);
@@ -1128,24 +1213,39 @@ describe('TrimbleContentExplorerGridComponent', () => {
         expect(values.netPrice).toEqual(testCase.expected.netPrice);
         expect(values.discountMultiplierManuallyChanged).toEqual(false);
         expect(values.discountMultiplier).toEqual(testCase.expected.discountMultiplier);
-      }))
+      }));
     });
 
     [
       {
-        discountMultiplier: 0.5, netPrice: 10, unitPrice: 10, expected: {
-          discountMultiplier: 0.5, discountMultiplierManuallyChanged: true, netPrice: 5
-        }
+        discountMultiplier: 0.5,
+        netPrice: 10,
+        unitPrice: 10,
+        expected: {
+          discountMultiplier: 0.5,
+          discountMultiplierManuallyChanged: true,
+          netPrice: 5,
+        },
       },
       {
-        discountMultiplier: 1, netPrice: 20, unitPrice: 10, expected: {
-          discountMultiplier: 1, discountMultiplierManuallyChanged: false, netPrice: 10
-        }
+        discountMultiplier: 1,
+        netPrice: 20,
+        unitPrice: 10,
+        expected: {
+          discountMultiplier: 1,
+          discountMultiplierManuallyChanged: false,
+          netPrice: 10,
+        },
       },
       {
-        discountMultiplier: 5, netPrice: 20, unitPrice: undefined, expected: {
-          discountMultiplier: 5, discountMultiplierManuallyChanged: true, netPrice: 20
-        }
+        discountMultiplier: 5,
+        netPrice: 20,
+        unitPrice: undefined,
+        expected: {
+          discountMultiplier: 5,
+          discountMultiplierManuallyChanged: true,
+          netPrice: 20,
+        },
       },
     ].forEach((testCase) => {
       it(`should update the discountMultiplier to ${testCase.expected.discountMultiplier} discountMultiplierManuallyChanged to  ${testCase.expected.discountMultiplierManuallyChanged} and netPrice when discountMultiplier is changed`, fakeAsync(() => {
@@ -1166,10 +1266,16 @@ describe('TrimbleContentExplorerGridComponent', () => {
         } as any;
         const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
         const gridDataSource = grid.gridOptions.dataSource as DataSource;
-        let item = { id: '1', extendedDataId: '12', laborHours: 2, customLabor: 4, discountMultiplier: 1, unitPrice: testCase.unitPrice, netPrice: testCase.netPrice };
-        gridDataSource
-          .items()
-          .push(item);
+        let item = {
+          id: '1',
+          extendedDataId: '12',
+          laborHours: 2,
+          customLabor: 4,
+          discountMultiplier: 1,
+          unitPrice: testCase.unitPrice,
+          netPrice: testCase.netPrice,
+        };
+        gridDataSource.items().push(item);
 
         const values = { discountMultiplier: testCase.discountMultiplier } as TrimbleContentProps;
         gridDataSource.store().update('1', values);
@@ -1178,10 +1284,8 @@ describe('TrimbleContentExplorerGridComponent', () => {
         expect(values.discountMultiplier).toEqual(testCase.expected.discountMultiplier);
         expect(values.netPriceManuallyChanged).toEqual(false);
         expect(values.netPrice).toEqual(testCase.expected.netPrice);
-      }))
+      }));
     });
-
-
 
     [
       { region: 'UK', expected: '£' },
@@ -1210,22 +1314,22 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
     [
       {
-        customLabor: null
+        customLabor: null,
       } as TrimbleContentProps,
       {
-        customLabor: undefined
+        customLabor: undefined,
       } as TrimbleContentProps,
       {
-        netPrice: null
+        netPrice: null,
       } as TrimbleContentProps,
       {
-        netPrice: undefined
+        netPrice: undefined,
       } as TrimbleContentProps,
       {
-        discountMultiplier: null
+        discountMultiplier: null,
       } as TrimbleContentProps,
       {
-        discountMultiplier: undefined
+        discountMultiplier: undefined,
       } as TrimbleContentProps,
     ].forEach((testCase) => {
       it(`should not update properties when the update value is null or undefined`, fakeAsync(() => {
@@ -1249,16 +1353,14 @@ describe('TrimbleContentExplorerGridComponent', () => {
         } as any;
         const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
         const gridDataSource = grid.gridOptions.dataSource as DataSource;
-        gridDataSource
-          .items()
-          .push(gridDataItem);
+        gridDataSource.items().push(gridDataItem);
 
         gridDataSource.store().update('1', testCase);
         tick(100);
 
         expect(updateSpy).not.toHaveBeenCalled();
-        expect(gridDataSource.items()).toEqual([gridDataItem])
-      }))
+        expect(gridDataSource.items()).toEqual([gridDataItem]);
+      }));
     });
   });
 });
