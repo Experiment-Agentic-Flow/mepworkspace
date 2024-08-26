@@ -23,7 +23,6 @@ export class TypicalsFacade {
   }
 
   typicalItemExists(typicalData: { estimateId: string; name: string } ) {
-    //return this.typicalsService.typicalsItemExists(typicalData);
     this.store.dispatch(TypicalsActions.checkTypicalsItemExists({typicalData}));
   }
 }

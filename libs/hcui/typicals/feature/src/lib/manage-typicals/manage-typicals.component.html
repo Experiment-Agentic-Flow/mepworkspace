@@ -36,18 +36,17 @@
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'">
-      <form [formGroup]="manageTypicalsForm" id="manageTypicalsForm">
+      <form [formGroup]="manageTypicalsForm" id="manageTypicalsForm" (ngSubmit)="onSubmit()">
         <div class="typicals-name form-group">
           <label class="theme-input-label theme-input-required-asterisk">
             {{ t('typicals.manageTypicals.typicalsNameLabel') }}
           </label>
-          <input
+          <input                       
             id="typicalsName"
             class="theme-input input-with-clearinput-with-clear"
             name="typicalsName"
             [class.invalid]="showErrorForWhitespaceInvalidTypicalsName || showErrorForUniqueTypicalsName"
             formControlName="typicalsName"
-            [(ngModel)]="typicalsName"
             mepClearButton
             [trimOnWriteValue] = "false"
             trim ="blur"
@@ -77,7 +76,6 @@
         form="manageTypicalsForm"
         type="submit"
         [disabled]="isDisabledSaveButton"
-        (click)="createTypicals()"
       >
         {{ t('typicals.manageTypicals.create') }}
       </button>
