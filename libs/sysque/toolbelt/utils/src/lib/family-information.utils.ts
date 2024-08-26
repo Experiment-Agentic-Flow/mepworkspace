@@ -576,3 +576,79 @@ export function applyDeleteServiceTypeChanges(item: IFamilyInformationItem): boo
   item.serviceTypes = item.serviceTypes.filter(serviceType => serviceType !== selectedServiceType);
   return true;
 }
+  
+//#region Conversion for color picker
+
+  // Example:  -2004932 -> #FF0000
+  export function convertIntARGBToRGBHex(argb: number): string {
+    // Extract the RGB components from the ARGB value
+    const r = (argb >> 16) & 0xff; // Extracts the red component
+    const g = (argb >> 8) & 0xff; // Extracts the green component
+    const b = argb & 0xff; // Extracts the blue component
+
+    // Convert the RGB components to a hex string
+    const rgbToHex = (r: number, g: number, b: number): string => {
+      // Convert each component to a 2-digit hex value and concatenate them
+      return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0').toUpperCase();
+    };
+
+    // Return the hex value
+    return rgbToHex(r, g, b);
+  }
+
+  // Convert a RGB hex color string to an ARGB integer
+  export function convertRGBHexToIntARGB(hex: string): number | null {
+    // Ensure the hex string starts with '#'
+    if (hex.startsWith('#')) {
+      hex = hex.slice(1);
+    } else {
+      return null;
+    }
+
+    // Convert 3-digit hex to 6-digit hex if necessary
+    if (hex.length === 3) {
+      hex = hex
+        .split('')
+        .map((char) => char + char)
+        .join('');
+    }
+
+    // Parse the hex string into its RGB components
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+
+    // Combine the alpha (255) and the RGB values into an ARGB integer
+    const a = 255; // Fully opaque
+    return (a << 24) | (r << 16) | (g << 8) | b;
+  }
+
+  // convert a RGBA string "RGBA(200, 200, 10, 0.9)" to an ARGB integer
+  export function convertRGBAStringToIntARGB(color: string): number {
+    // Use a regular expression to extract the RGBA components from the string
+    const rgbaPattern = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*(\d+\.?\d*))?\)$/i;
+    const match = rgbaPattern.exec(color);
+
+    if (!match) {
+        throw new Error('Invalid RGBA string format');
+    }
+
+    // Extract the values from the match
+    const r = parseInt(match[1], 10);
+    const g = parseInt(match[2], 10);
+    const b = parseInt(match[3], 10);
+    const a = match[4] ? parseFloat(match[4]) : 1; // Default alpha to 1 if not provided
+
+    // Ensure the RGB values are within the range of 0-255
+    const red = Math.max(0, Math.min(255, r));
+    const green = Math.max(0, Math.min(255, g));
+    const blue = Math.max(0, Math.min(255, b));
+    
+    // Convert alpha to 0-255 range
+    const alpha = Math.round(a * 255);
+
+    // Combine the values into a single ARGB integer
+    return (alpha << 24) | (red << 16) | (green << 8) | blue;
+ }
+
+  //#endregion
