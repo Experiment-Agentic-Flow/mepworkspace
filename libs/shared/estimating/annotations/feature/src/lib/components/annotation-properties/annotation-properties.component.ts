@@ -1,12 +1,11 @@
 import { Component, Input, OnDestroy, OnInit, TemplateRef } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 @Component({
   selector: 'mep-annotation-properties',
@@ -98,17 +97,17 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
     takeUntil(this.unsubscribe$),
     map((groupType) => {
       return [
-        GROUP_TYPE.rectangleWorkspace,
-        GROUP_TYPE.polygonWorkspace,
-        GROUP_TYPE.areaAnnotation,
-        GROUP_TYPE.connectedPolygon,
-        GROUP_TYPE.rectangle,
-        GROUP_TYPE.circle,
-        GROUP_TYPE.pointGroup,
-        GROUP_TYPE.connectedLine,
-        GROUP_TYPE.arrow,
-        GROUP_TYPE.searchResults,
-        GROUP_TYPE.stickyNote,
+        AnnotationGroupType.rectangularWorkspace,
+        AnnotationGroupType.polygonWorkspace,
+        AnnotationGroupType.areaTakeoff,
+        AnnotationGroupType.polygon,
+        AnnotationGroupType.rectangle,
+        AnnotationGroupType.circle,
+        AnnotationGroupType.manualCountTakeoff,
+        AnnotationGroupType.lengthTakeoff,
+        AnnotationGroupType.arrow,
+        AnnotationGroupType.autoCountTakeoff,
+        AnnotationGroupType.note,
       ].includes(groupType);
     })
   );
@@ -117,39 +116,39 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
     takeUntil(this.unsubscribe$),
     map((groupType) => {
       return [
-        GROUP_TYPE.rectangleWorkspace,
-        GROUP_TYPE.polygonWorkspace,
-        GROUP_TYPE.areaAnnotation,
-        GROUP_TYPE.connectedPolygon,
-        GROUP_TYPE.rectangle,
-        GROUP_TYPE.circle,
-        GROUP_TYPE.pointGroup,
-        GROUP_TYPE.searchResults,
-        GROUP_TYPE.connectedLine,
-        GROUP_TYPE.arrow,
+        AnnotationGroupType.rectangularWorkspace,
+        AnnotationGroupType.polygonWorkspace,
+        AnnotationGroupType.areaTakeoff,
+        AnnotationGroupType.polygon,
+        AnnotationGroupType.rectangle,
+        AnnotationGroupType.circle,
+        AnnotationGroupType.manualCountTakeoff,
+        AnnotationGroupType.autoCountTakeoff,
+        AnnotationGroupType.lengthTakeoff,
+        AnnotationGroupType.arrow,
       ].includes(groupType);
     })
   );
 
   canApplyLineColor$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),
-    map((groupType: string) => {
+    map((groupType) => {
       return [
-        GROUP_TYPE.connectedLine,
-        GROUP_TYPE.arrow,
-        GROUP_TYPE.dimensionLine,
-        GROUP_TYPE.highlighter,
-        GROUP_TYPE.highlighterLine,
+        AnnotationGroupType.lengthTakeoff,
+        AnnotationGroupType.arrow,
+        AnnotationGroupType.dimension,
+        AnnotationGroupType.freehandHighlighter,
+        AnnotationGroupType.lineHighlighter,
       ].includes(groupType);
     })
   );
 
   getLineLabel$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),
-    map((groupType: string) => {
+    map((groupType) => {
       let label = this.translocoService.translate('sharedAnnotations.sidebar.line-label');
 
-      if ([GROUP_TYPE.highlighter, GROUP_TYPE.highlighterLine].includes(groupType)) {
+      if ([AnnotationGroupType.freehandHighlighter, AnnotationGroupType.lineHighlighter].includes(groupType)) {
         label = this.translocoService.translate('sharedAnnotations.sidebar.highlighter-label');
       }
 
