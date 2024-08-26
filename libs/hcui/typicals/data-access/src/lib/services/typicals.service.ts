@@ -29,9 +29,9 @@ export class TypicalsService {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals', typicalData);
   }
 
-  typicalsItemExists(typicalData: { estimateId: string; name: string }): Observable<any> {
-    return this.httpClient.get(
-      `${this.estimateLineItemURI}/typicals/records/exists` +
+  typicalsItemExists(typicalData: { estimateId: string; name: string }): Observable<boolean> {
+    return this.httpClient.get<boolean>(
+      `${this.estimateLineItemURI}/typicals/exists` +
         `?name=${typicalData.name}` +
         `&estimateId=${typicalData.estimateId}`
     );

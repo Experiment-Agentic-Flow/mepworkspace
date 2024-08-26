@@ -50,7 +50,7 @@ export class TypicalsEffects {
         switchMap(action => {
           return this.typicalsService.typicalsItemExists(action.typicalData).pipe(
             map((result) => {
-                return TypicalsActions.typicalsExists({ response: result });
+              return TypicalsActions.typicalsExists({ typicalItemExists: result });
             })
           );
         })
