@@ -6,6 +6,7 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AssemblyTakeoffService', () => {
   beforeEach(() => {
@@ -150,6 +151,40 @@ describe('AssemblyTakeoffService', () => {
       request.flush(expectedResult);
 
       expect(resultResponse).toBeDefined();
+
+      expect(request.request.method).toEqual('POST');
+    });
+
+    it('should set unitPrice to netPrice if netPrice exists and is company defined', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      let resultResponse: any;
+      subject
+        .calculateLengthCountAssemblyPriceLabor(1, 2, [
+          <any>{
+            netPrice:4,
+            priceOrigin: PriceOrigin.CompanyDefined,
+            laborHours: undefined,
+            measureType: null,
+            assemblyProperties: {
+              calculationBase: null,
+            },
+            priceQuantity: undefined,
+            laborQuantity: undefined,
+            totalQuantity: undefined,
+          },
+        ])
+        .subscribe((result) => (resultResponse = result));
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${estimateLineItemURI}/v2/assemblylineitem/calculate-pricelabor`
+      );
+      const expectedResult = <any>{};
+      request.flush(expectedResult);
+
+      expect(resultResponse).toBeDefined();
+      expect(request.request.body.assemblyContents[0].unitPrice).toEqual(4);
 
       expect(request.request.method).toEqual('POST');
     });

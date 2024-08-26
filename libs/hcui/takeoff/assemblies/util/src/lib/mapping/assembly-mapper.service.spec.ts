@@ -44,7 +44,10 @@ describe('AssemblyMapperService', () => {
       quantity: 10,
       size: 'item-size',
       unitPrice: 123,
-      laborValues: {}
+      laborValues: {},
+      discountMultiplier: 1,
+      netPrice: 0,
+priceOrigin: undefined
     } as ContentItem;
     
     return assemblyItemContent;
@@ -179,7 +182,10 @@ describe('AssemblyMapperService', () => {
       size: assemblyItemContent.size,
       totalQuantity: 0,
       unitPrice: assemblyItemContent.unitPrice,
-      laborValues: {}
+      laborValues: {},
+      discountMultiplier: assemblyItemContent.discountMultiplier,
+      netPrice: assemblyItemContent.netPrice,
+      priceOrigin: assemblyItemContent.priceOrigin
     });
   });
 
