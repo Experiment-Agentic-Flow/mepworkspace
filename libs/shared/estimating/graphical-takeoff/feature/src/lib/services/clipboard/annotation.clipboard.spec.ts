@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  AnnotationGroupType,
+  AnnotationType,
+  ObjectConnectionIds,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AnnotationObjectStyler,
   CanvasManager,
@@ -11,6 +15,7 @@ import {
   PasteManager,
   WorkspaceUtil,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -256,46 +261,44 @@ describe('AnnotationClipboard', () => {
     });
 
     describe('ensureObjects', () => {
-      [AnnotationsConstants.GROUP_TYPE.polygonCircle, AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle].forEach(
-        (circleType) => {
-          it(`should select polygon for circle type = ${circleType}`, () => {
-            const polygon =
-              circleType === AnnotationsConstants.GROUP_TYPE.polygonCircle
-                ? { groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon }
-                : { groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace };
+      [MiscFabricGroupType.polygonCircle, MiscFabricGroupType.polygonWorkspaceCircle].forEach((circleType) => {
+        it(`should select polygon for circle type = ${circleType}`, () => {
+          const polygon =
+            circleType === MiscFabricGroupType.polygonCircle
+              ? { groupType: AnnotationGroupType.polygon }
+              : { groupType: AnnotationGroupType.polygonWorkspace };
 
-            const circle = {
-              groupType: circleType,
-              type: circleType,
-              polygon: Object.assign(spyResult.activeObject, polygon),
-              clone: function (cloneCallback) {
-                cloneCallback(Object.assign({}, this));
-              },
-              left: 5,
-              top: 5,
-            };
-            spyResult.activeObject = circle;
-            spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
+          const circle = {
+            groupType: circleType,
+            type: circleType,
+            polygon: Object.assign(spyResult.activeObject, polygon),
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            left: 5,
+            top: 5,
+          };
+          spyResult.activeObject = circle;
+          spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
 
-            annotationClipboard.copy();
+          annotationClipboard.copy();
 
-            expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
+          expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
 
-            const clipboard = annotationClipboard.getClipboard();
-            expect(clipboard).toEqual(circle.polygon);
-          });
-        }
-      );
+          const clipboard = annotationClipboard.getClipboard();
+          expect(clipboard).toEqual(circle.polygon);
+        });
+      });
 
       [
-        AnnotationsConstants.GROUP_TYPE.circle,
-        AnnotationsConstants.GROUP_TYPE.pointGroup,
-        AnnotationsConstants.GROUP_TYPE.searchResults,
-        AnnotationsConstants.GROUP_TYPE.stickyNote,
-        AnnotationsConstants.GROUP_TYPE.rectangle,
-        AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-        AnnotationsConstants.GROUP_TYPE.connectedPolygon,
-        AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+        AnnotationGroupType.circle,
+        AnnotationGroupType.manualCountTakeoff,
+        AnnotationGroupType.autoCountTakeoff,
+        AnnotationGroupType.note,
+        AnnotationGroupType.rectangle,
+        AnnotationGroupType.rectangularWorkspace,
+        AnnotationGroupType.polygon,
+        AnnotationGroupType.polygonWorkspace,
       ].forEach((groupType) => {
         it(`active object should be the selected annotation for groupType = "${groupType}"`, () => {
           const annotation = { groupType };
@@ -319,7 +322,7 @@ describe('AnnotationClipboard', () => {
         let dimensionLine = [
           {
             type: 'amorphousVertex',
-            groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+            groupType: AnnotationGroupType.dimension,
             ordinal: 1,
             groupId,
             clone: function (cloneCallback) {
@@ -338,7 +341,7 @@ describe('AnnotationClipboard', () => {
           },
           {
             type: 'line',
-            groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+            groupType: AnnotationGroupType.dimension,
             ordinal: 2,
             groupId,
             clone: function (cloneCallback) {
@@ -357,7 +360,7 @@ describe('AnnotationClipboard', () => {
           },
           {
             type: 'amorphousVertex',
-            groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+            groupType: AnnotationGroupType.dimension,
             ordinal: 3,
             groupId,
             clone: function (cloneCallback) {
@@ -412,7 +415,7 @@ describe('AnnotationClipboard', () => {
         let arrow = [
           {
             type: 'circle',
-            groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+            groupType: AnnotationGroupType.arrow,
             ordinal: 1,
             groupId,
             clone: function (cloneCallback) {
@@ -425,7 +428,7 @@ describe('AnnotationClipboard', () => {
           },
           {
             type: 'line',
-            groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+            groupType: AnnotationGroupType.arrow,
             ordinal: 2,
             groupId,
             clone: function (cloneCallback) {
@@ -438,7 +441,7 @@ describe('AnnotationClipboard', () => {
           },
           {
             type: 'triangle',
-            groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+            groupType: AnnotationGroupType.arrow,
             ordinal: 3,
             groupId,
             clone: function (cloneCallback) {
@@ -486,8 +489,8 @@ describe('AnnotationClipboard', () => {
         if (i % 2 === 0) {
           //create circle
           annotation = {
-            type: AnnotationsConstants.TYPE.circle,
-            groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.lineHighlighter,
             ordinal: i + 1,
             groupId,
             clone: function (cloneCallback) {
@@ -507,8 +510,8 @@ describe('AnnotationClipboard', () => {
         } else {
           //create line
           annotation = {
-            type: AnnotationsConstants.TYPE.line,
-            groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+            type: AnnotationType.line,
+            groupType: AnnotationGroupType.lineHighlighter,
             ordinal: i + 1,
             groupId,
             clone: function (cloneCallback) {
@@ -554,7 +557,7 @@ describe('AnnotationClipboard', () => {
         const ordinal = i + indexSecondCircle + 1;
         expect(obj.ordinal).toEqual(ordinal);
         expect(obj.groupId).toEqual(groupId);
-        expect(obj.groupType).toEqual(AnnotationsConstants.GROUP_TYPE.highlighterLine);
+        expect(obj.groupType).toEqual(AnnotationGroupType.lineHighlighter);
         if (i % 2 === 0) {
           expect(obj.type).toEqual('circle');
         } else {
@@ -564,10 +567,10 @@ describe('AnnotationClipboard', () => {
     });
 
     it('should write in the clipboard', () => {
-      const polygon = { groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon };
+      const polygon = { groupType: AnnotationGroupType.polygon };
       const circle = {
-        groupType: AnnotationsConstants.GROUP_TYPE.polygonCircle,
-        type: AnnotationsConstants.GROUP_TYPE.polygonCircle,
+        groupType: MiscFabricGroupType.polygonCircle,
+        type: MiscFabricGroupType.polygonCircle,
         polygon: Object.assign(spyResult.activeObject, polygon),
         clone: function (cloneCallback) {
           cloneCallback(Object.assign({}, this));
@@ -785,7 +788,7 @@ describe('AnnotationClipboard', () => {
         let startAmorphousVertex = {
           id: 'old-startAmorphousVertex-id',
           type: 'amorphousVertex',
-          groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+          groupType: AnnotationGroupType.dimension,
           ordinal: 1,
           groupId,
           connectionIds: [] as ObjectConnectionIds[],
@@ -806,7 +809,7 @@ describe('AnnotationClipboard', () => {
         let line = {
           id: 'old-line-id',
           type: 'line',
-          groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+          groupType: AnnotationGroupType.dimension,
           ordinal: 2,
           groupId,
           clone: function (cloneCallback) {
@@ -826,7 +829,7 @@ describe('AnnotationClipboard', () => {
         let endAmorphousVertex = {
           id: 'old-endAmorphousVertex-id',
           type: 'amorphousVertex',
-          groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+          groupType: AnnotationGroupType.dimension,
           ordinal: 3,
           groupId,
           connectionIds: [] as ObjectConnectionIds[],
@@ -891,83 +894,79 @@ describe('AnnotationClipboard', () => {
         expect(savedObjects[2].connectionIds[0].mirrorObjId).toEqual(savedObjects[0].id);
       });
 
-      [AnnotationsConstants.GROUP_TYPE.polygonWorkspace, AnnotationsConstants.GROUP_TYPE.rectangleWorkspace].forEach(
-        (workspaceGroupType) => {
-          it(`should set label on pasted ${workspaceGroupType}`, () => {
-            const workspace = {
-              type: workspaceGroupType,
-              groupType: workspaceGroupType,
-              set: function (propertySet) {
-                Object.assign(this, propertySet);
-              },
-              setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-              clone: function (cloneCallback) {
-                cloneCallback(Object.assign({}, this));
-              },
-              left: 5,
-              top: 5,
-            } as any;
-            spyResult.ObjectUtils.getObjectsOfObject = [workspace];
+      [AnnotationGroupType.polygonWorkspace, AnnotationGroupType.rectangularWorkspace].forEach((workspaceGroupType) => {
+        it(`should set label on pasted ${workspaceGroupType}`, () => {
+          const workspace = {
+            type: workspaceGroupType,
+            groupType: workspaceGroupType,
+            set: function (propertySet) {
+              Object.assign(this, propertySet);
+            },
+            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            left: 5,
+            top: 5,
+          } as any;
+          spyResult.ObjectUtils.getObjectsOfObject = [workspace];
 
-            annotationClipboard.copy();
-            annotationClipboard.paste();
+          annotationClipboard.copy();
+          annotationClipboard.paste();
 
-            const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
-            callback();
+          const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+          callback();
 
-            expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-            expect(ObjectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
-              `canvas.${workspaceGroupType}Label`,
-              workspace.groupType,
-              workspace.id
-            );
+          expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
+          expect(ObjectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
+            `canvas.${workspaceGroupType}Label`,
+            workspace.groupType,
+            workspace.id
+          );
 
-            expect(workspace.label).toEqual(`canvas.${workspaceGroupType}Label 1`);
-          });
-        }
-      );
+          expect(workspace.label).toEqual(`canvas.${workspaceGroupType}Label 1`);
+        });
+      });
 
-      [AnnotationsConstants.GROUP_TYPE.polygonWorkspace, AnnotationsConstants.GROUP_TYPE.rectangleWorkspace].forEach(
-        (workspaceGroupType) => {
-          it(`should update scale on colliding objects with ${workspaceGroupType}`, () => {
-            const workspace = {
-              type: workspaceGroupType,
-              groupType: workspaceGroupType,
-              set: function (propertySet) {
-                Object.assign(this, propertySet);
-              },
-              setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-              detailScale: {},
-              clone: function (cloneCallback) {
-                cloneCallback(Object.assign({}, this));
-              },
-              left: 5,
-              top: 5,
-            };
-            spyResult.ObjectUtils.getObjectsOfObject = [workspace];
+      [AnnotationGroupType.polygonWorkspace, AnnotationGroupType.rectangularWorkspace].forEach((workspaceGroupType) => {
+        it(`should update scale on colliding objects with ${workspaceGroupType}`, () => {
+          const workspace = {
+            type: workspaceGroupType,
+            groupType: workspaceGroupType,
+            set: function (propertySet) {
+              Object.assign(this, propertySet);
+            },
+            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            detailScale: {},
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            left: 5,
+            top: 5,
+          };
+          spyResult.ObjectUtils.getObjectsOfObject = [workspace];
 
-            const line = {
-              type: 'line',
-              groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
-            };
+          const line = {
+            type: 'line',
+            groupType: AnnotationGroupType.lengthTakeoff,
+          };
 
-            (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue([line]);
-            (workspaceUtil.updateAnnotationsScale as jasmine.Spy).and.returnValue([line]);
+          (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue([line]);
+          (workspaceUtil.updateAnnotationsScale as jasmine.Spy).and.returnValue([line]);
 
-            annotationClipboard.copy();
-            annotationClipboard.paste();
+          annotationClipboard.copy();
+          annotationClipboard.paste();
 
-            const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
-            callback();
+          const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+          callback();
 
-            expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-            expect(workspaceUtil.getCollidingObjects).toHaveBeenCalledWith(workspace);
-            expect(workspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([line], workspace.detailScale);
+          expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
+          expect(workspaceUtil.getCollidingObjects).toHaveBeenCalledWith(workspace);
+          expect(workspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([line], workspace.detailScale);
 
-            expect(canvasManager.saveObjects).toHaveBeenCalledWith([workspace, line], { isNew: true });
-          });
-        }
-      );
+          expect(canvasManager.saveObjects).toHaveBeenCalledWith([workspace, line], { isNew: true });
+        });
+      });
     });
 
     it('should update connections for highlighterLine', () => {
@@ -975,8 +974,8 @@ describe('AnnotationClipboard', () => {
 
       const line = {
         id: 2,
-        type: AnnotationsConstants.TYPE.line,
-        groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        type: AnnotationType.line,
+        groupType: AnnotationGroupType.lineHighlighter,
         ordinal: 2,
         groupId,
         clone: function (cloneCallback) {
@@ -996,8 +995,8 @@ describe('AnnotationClipboard', () => {
 
       const circle1 = {
         id: 1,
-        type: AnnotationsConstants.TYPE.circle,
-        groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        type: AnnotationType.circle,
+        groupType: AnnotationGroupType.lineHighlighter,
         ordinal: 1,
         groupId,
         clone: function (cloneCallback) {
@@ -1023,8 +1022,8 @@ describe('AnnotationClipboard', () => {
 
       const circle2 = {
         id: 3,
-        type: AnnotationsConstants.TYPE.circle,
-        groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        type: AnnotationType.circle,
+        groupType: AnnotationGroupType.lineHighlighter,
         ordinal: 3,
         groupId,
         clone: function (cloneCallback) {
@@ -1084,8 +1083,8 @@ describe('AnnotationClipboard', () => {
 
       const line = {
         id: 2,
-        type: AnnotationsConstants.TYPE.line,
-        groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        type: AnnotationType.line,
+        groupType: AnnotationGroupType.lengthTakeoff,
         ordinal: 2,
         groupId,
         takeoffId,
@@ -1106,8 +1105,8 @@ describe('AnnotationClipboard', () => {
 
       const circle1 = {
         id: 1,
-        type: AnnotationsConstants.TYPE.circle,
-        groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        type: AnnotationType.circle,
+        groupType: AnnotationGroupType.lengthTakeoff,
         ordinal: 1,
         groupId,
         takeoffId,
@@ -1134,8 +1133,8 @@ describe('AnnotationClipboard', () => {
 
       const circle2 = {
         id: 3,
-        type: AnnotationsConstants.TYPE.circle,
-        groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        type: AnnotationType.circle,
+        groupType: AnnotationGroupType.lengthTakeoff,
         ordinal: 3,
         groupId,
         takeoffId,
@@ -1199,7 +1198,7 @@ describe('AnnotationClipboard', () => {
 
       const line = {
         id: 2,
-        groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+        groupType: AnnotationGroupType.arrow,
         ordinal: 2,
         groupId,
         clone: function (cloneCallback) {
@@ -1213,7 +1212,7 @@ describe('AnnotationClipboard', () => {
 
       const triangle = {
         id: 3,
-        groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+        groupType: AnnotationGroupType.arrow,
         ordinal: 3,
         groupId,
         clone: function (cloneCallback) {
@@ -1233,7 +1232,7 @@ describe('AnnotationClipboard', () => {
 
       const circle = {
         id: 1,
-        groupType: AnnotationsConstants.GROUP_TYPE.arrow,
+        groupType: AnnotationGroupType.arrow,
         ordinal: 1,
         groupId,
         clone: function (cloneCallback) {

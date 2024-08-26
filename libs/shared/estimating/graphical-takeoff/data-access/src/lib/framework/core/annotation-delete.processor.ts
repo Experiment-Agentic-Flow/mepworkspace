@@ -4,7 +4,6 @@ import {
   AnnotationType,
   ObjectConnectionIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   FabricObject,
   FabricObjectWith,
@@ -148,8 +147,8 @@ export class AnnotationDeleteProcessor {
     }
 
     const isWorkspace =
-      objects[0].groupType === AnnotationsConstants.GROUP_TYPE.rectangleWorkspace ||
-      objects[0].groupType === AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
+      objects[0].groupType === AnnotationGroupType.rectangularWorkspace ||
+      objects[0].groupType === AnnotationGroupType.polygonWorkspace;
     if (isWorkspace) {
       this.dataSerializer.updateAndSaveCollidingObjects(objects[0]);
     }

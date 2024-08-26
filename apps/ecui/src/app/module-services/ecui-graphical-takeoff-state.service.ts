@@ -6,14 +6,11 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationGroupType,
   AnnotationWith,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationQuantityProcessor,
-  AnnotationsConstants,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -80,8 +77,8 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
       const groupType = annotationGroup.annotations[0].groupType;
 
       if (
-        (this.annotationQuantityProcessor && groupType === AnnotationsConstants.GROUP_TYPE.dimensionLine) ||
-        groupType === AnnotationsConstants.GROUP_TYPE.connectedLine
+        (this.annotationQuantityProcessor && groupType === AnnotationGroupType.dimension) ||
+        groupType === AnnotationGroupType.lengthTakeoff
       ) {
         const qtys = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
         result = qtys.countedLength;
