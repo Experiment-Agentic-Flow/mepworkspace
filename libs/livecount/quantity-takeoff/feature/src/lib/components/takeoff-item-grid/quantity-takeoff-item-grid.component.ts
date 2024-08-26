@@ -518,6 +518,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     }
   }
 
+  selectedTakeoffIdFromElementGrid(event){
+    this.selectedTakeoffId.emit(event);
+}
+
   onCellClick = (event: CellClickEvent) => {
     if (event) {
       let data = event.data;
