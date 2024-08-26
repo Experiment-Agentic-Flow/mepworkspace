@@ -95,8 +95,8 @@ describe('ManageJobComponent', () => {
     fixture = TestBed.createComponent(ManageJobComponent);
     component = fixture.componentInstance;
     component.statusOptions = [
-      { id: 'none', name: 'None' },
-      { id: 'inProgress', name: 'In progress' },
+      { id: 'None', name: 'None' },
+      { id: 'InProgress', name: 'In progress' },
     ];
     fixture.detectChanges();
 
@@ -162,7 +162,7 @@ describe('ManageJobComponent', () => {
     it('should set default status value', () => {
       const component = createComponent();
       component.ngOnInit();
-      expect(component.selectedStatusId).toEqual('none');
+      expect(component.selectedStatusId).toEqual('None');
     });
   });
 
@@ -178,7 +178,7 @@ describe('ManageJobComponent', () => {
     it('should set default status value', () => {
       const component = createComponent();
       component.closePopUp();
-      expect(component.selectedStatusId).toEqual('none');
+      expect(component.selectedStatusId).toEqual('None');
     });
   });
 
@@ -303,7 +303,7 @@ describe('ManageJobComponent', () => {
         projectId: undefined,
         industry: DiscriminatorIndustry.Mechanical,
         version: 2,
-        status: 'none' as EstimateStatus,
+        status: 'None',
       } as Estimate;
 
       expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledOnceWith(estimate);
@@ -315,11 +315,11 @@ describe('ManageJobComponent', () => {
 
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
-      component.selectedStatusId = 'inProgress';
+      component.selectedStatusId = 'InProgress';
       component.onSubmit();
       let createdJob = component.jobForm.value as Estimate;
       expect(component.close.emit).toHaveBeenCalledWith(true);
-      expect(createdJob.status).toEqual('inProgress');
+      expect(createdJob.status).toEqual('InProgress');
     });
   });
 
