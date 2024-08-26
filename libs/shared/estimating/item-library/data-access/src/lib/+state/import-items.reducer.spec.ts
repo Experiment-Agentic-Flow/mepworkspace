@@ -489,7 +489,7 @@ describe('Import Item Reduced', () => {
     });
   });
 
-  describe('multiUserImportFailed', () => {
+  describe('dataAlreadyExtracted', () => {
     it('should update the file status', () => {
       const selectedFile = createSelectedFile();
       const result = importItemsReducer(
@@ -497,10 +497,10 @@ describe('Import Item Reduced', () => {
           ...state,
           selectedFile,
         },
-        ImportItemsActions.multiUserImportFailed()
+        ImportItemsActions.dataAlreadyExtracted()
       );
 
-      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.multiUserImportFailed);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataAlreadyExtracted);
     });
 
     it('should mark the selected file as having an error', () => {
@@ -510,7 +510,7 @@ describe('Import Item Reduced', () => {
           ...state,
           selectedFile,
         },
-        ImportItemsActions.multiUserImportFailed()
+        ImportItemsActions.dataAlreadyExtracted()
       );
 
       expect(result.selectedFile.hasError).toEqual(true);
