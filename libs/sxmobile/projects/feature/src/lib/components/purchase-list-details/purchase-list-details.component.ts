@@ -3,7 +3,6 @@ import { Urls } from "@hcworkspace/sxmobile/projects/feature";
 import { Observable, Subject, takeUntil } from "rxjs";
 import { Breadcrumb } from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
-import { Router } from "@angular/router";
 import { PurchaseList } from "@hcworkspace/sxmobile/projects/model";
 import { ToggleConfigItem } from "../toggle-button/toggle-config-item";
 import { ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
@@ -93,9 +92,94 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   selectedPurchaseList: PurchaseList;
   industrySwitcherVisible = false;
   selectedIndustry: string;
+  productsVisible = true;
+  filterButtons = [
+    {
+      text: 'Wire, Cord & Cable',
+      id: '0',
+      active: false
+    },
+    {
+      text: 'Conduit & Raceways',
+      id: '1',
+      active: false
+    },
+    {
+      text: 'Conduit Accessories',
+      id: '2',
+      active: false
+    },
+    {
+      text: 'Distribution Equipment',
+      id: '3',
+      active: false
+    },
+    {
+      text: 'Plumbing',
+      id: '4',
+      active: false
+    },
+    {
+      text: 'HVACR',
+      id: '5',
+      active: false
+    },
+    {
+      text: 'Pipe, Tubing & Fittings',
+      id: '6',
+      active: false
+    },
+    {
+      text: 'Motors & Controls',
+      id: '7',
+      active: false
+    },
+    {
+      text: 'Pipe hangers & Strut/Channel',
+      id: '8',
+      active: false
+    },
+  ];
+  dropdownButtons = [
+    {
+      text: 'Material',
+      id: '0',
+      items: [
+        {
+          text: 'Aluminium',
+          active: true
+        },
+        {
+          text: 'Copper',
+          active: true
+        },
+        {
+          text: 'Steel',
+          active: true
+        }
+      ]
+    },
+    {
+      text: 'Size',
+      id: '1',
+      items: [
+        {
+          text: 100,
+          active: true
+        },
+        {
+          text: 500,
+          active: true
+        },
+        {
+          text: 1000,
+          active: true
+        }
+      ]
+    },
+  ];
 
-  constructor(private projectsFacade: SxmobileProjectsFacade,
-              private router: Router) {}
+  constructor(private projectsFacade: SxmobileProjectsFacade) {}
 
   ngOnInit() {
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
@@ -189,8 +273,15 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     return this.selectedIndustry === DistributorIndustry.P ? DistributorIndustry.E : DistributorIndustry.P;
   }
 
+  handleFilterButtonClick(button) {
+    button.active = !button.active;
+    // todo: temp functionality, will be replaced once api ready for products filtering
+    // In case there are no matched products for users selected criteria, user should see empty screen
+    const someItemsActive = this.filterButtons?.some((item) => item.active);
+    this.productsVisible = !someItemsActive;
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
-
 }

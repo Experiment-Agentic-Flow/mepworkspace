@@ -7,7 +7,6 @@
         font-size: 5px !important;
         font-weight: 50;
         line-height: 3px;
-        margin-top: 5px !important;
     }
     display: flex;
     flex-direction: column;
@@ -16,7 +15,6 @@
 
     .label-title {
         margin-top: 5px;
-        margin-left: 35px;
         color: rgba(0, 0, 0, 0.61);
         font-size: 13px;
         font-family: $primary-font;
@@ -27,7 +25,6 @@
     .shift-container {
         width: 50%;
         display: flex;
-        margin-left: 35px;
     }
 
     ::ng-deep .dx-button-mode-contained {
