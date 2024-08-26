@@ -23,8 +23,8 @@
 
   <div
     [ngStyle]="{
-      'width.px': '-webkit-fill-available',
-      'height.vh': addFittingMode || manageMode ? 55 : unset
+      'width': '-webkit-fill-available',
+      'height': (addFittingMode || manageMode) ? '55vh' : 'unset'
     }"
     [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode }"
   >
