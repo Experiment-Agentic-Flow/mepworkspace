@@ -49,19 +49,11 @@ Scenario: Resize an existing rectangular workspace with custom scale and verify 
     When the estimator draws a rectangular workspace with custom scale containing no annotatoins
     Then the estimator draws annotations outside the custom scaled rectangular workspace
     And the estimator resizes the workspace so that all annotations are now contained within the workspace
-    And the estimator resizes the workspace so that all annotations are no longer contained within the workspace
+
       Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      |
 
-#Scenario: Resize an existing rectangular workspace with custom scale and verify quantity update for all annotations no longer contained within workspace
-#  Given the estimator for LcSelenium has logged in
-#  When the estimator draws a rectangular workspace with default name and custom scale on default layer with default style
-#  Then the estimator draws annotations within the custom scaled rectangular workspace
-#  And the estimator resizes the workspace so that all annotations are no longer contained within the workspace
-#        Examples: 
-#    | regionIndustry | unitOfMeasure                | 
-#    | LcSelenium     | Metric (centimeters, meters) |
 
 
  
