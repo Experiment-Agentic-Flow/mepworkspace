@@ -1,4 +1,4 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -10,6 +10,7 @@ import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
+import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -17,7 +18,6 @@ import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly-vertex';
 import { PolygonWorkspaceAnnotationTool } from './polygon-workspace-annotation.tool';
-import { LocalizationUtilities } from '../core/localization-utilities';
 
 describe('PolygonWorkspaceAnnotationTool', () => {
   let tool: PolygonWorkspaceAnnotationTool;
@@ -73,7 +73,7 @@ describe('PolygonWorkspaceAnnotationTool', () => {
 
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
-    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
+    ActiveTool.tool.name = AnnotationGroupType.polygonWorkspace;
     ActiveMode.isPanning = false;
 
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.ActiveCanvas.canvas.getPointer);
@@ -88,8 +88,8 @@ describe('PolygonWorkspaceAnnotationTool', () => {
     spyOn(ObjectFactory, 'buildPolygonWorkspace').and.callFake((options, points) =>
       Object.assign(
         {
-          type: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
-          groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+          type: AnnotationType.polygonWorkspace,
+          groupType: AnnotationGroupType.polygonWorkspace,
           points: points,
           setCoords: jasmine.createSpy('obj.setCoords'),
         },
@@ -116,13 +116,13 @@ describe('PolygonWorkspaceAnnotationTool', () => {
 
   describe('isActive', () => {
     it('should return true if active tool is polygonWorkspace', () => {
-      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
+      ActiveTool.tool.name = AnnotationGroupType.polygonWorkspace;
       const result = tool.isActive();
       expect(result).toBe(true);
     });
 
     it('should return false if active tool is NOT polygonWorkspace', () => {
-      ActiveTool.tool.name = 'not_' + AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
+      ActiveTool.tool.name = 'not_' + AnnotationGroupType.polygonWorkspace;
       const result = tool.isActive();
       expect(result).toBe(false);
     });
@@ -334,7 +334,7 @@ describe('PolygonWorkspaceAnnotationTool', () => {
           fontSize: 20,
           fontWeight: 'normal',
           groupId: 'newTestGuid',
-          groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+          groupType: AnnotationGroupType.polygonWorkspace,
           label: 'Polygon Workspace',
           strokeDashArray: [0, 0],
           workspaceId: undefined,
@@ -345,8 +345,8 @@ describe('PolygonWorkspaceAnnotationTool', () => {
       const polygonWorkspace = (ActiveCanvas.canvas.add as jasmine.Spy).calls.mostRecent().args[0];
       expect(polygonWorkspace).toEqual(
         jasmine.objectContaining({
-          type: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
-          groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+          type: AnnotationType.polygonWorkspace,
+          groupType: AnnotationGroupType.polygonWorkspace,
           points: points,
 
           detailScaleMultiplier: undefined,

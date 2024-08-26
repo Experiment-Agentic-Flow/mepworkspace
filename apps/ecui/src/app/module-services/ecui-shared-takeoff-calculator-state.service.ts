@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, AnnotationWith, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import {
-  AnnotationObjectInfo,
-  AnnotationQuantityProcessor,
-  AnnotationsConstants,
-} from '@hcworkspace/shared/estimating/annotations/util';
+  AnnotationGroup,
+  AnnotationGroupType,
+  AnnotationWith,
+  UnlinkTakeoffId,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -46,8 +47,8 @@ export class EcuiSharedTakeoffCalculatorStateService extends StateService {
       const groupType = annotationGroup.annotations[0].groupType;
 
       if (
-        (this.annotationQuantityProcessor && groupType === AnnotationsConstants.GROUP_TYPE.dimensionLine) ||
-        groupType === AnnotationsConstants.GROUP_TYPE.connectedLine
+        (this.annotationQuantityProcessor && groupType === AnnotationGroupType.dimension) ||
+        groupType === AnnotationGroupType.lengthTakeoff
       ) {
         const qtys = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
         result = qtys.countedLength;

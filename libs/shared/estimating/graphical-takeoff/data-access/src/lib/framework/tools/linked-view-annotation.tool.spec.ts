@@ -1,4 +1,4 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -42,7 +42,7 @@ describe('LinkedViewAnnotationTool', () => {
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
-    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.linkedView;
+    ActiveTool.tool.name = AnnotationGroupType.linkedView;
     ActiveTool.tool.paused = false;
     spyOn(CallbackInvoker, 'invoke');
     spyOn(CallbackInvoker, 'invokeNotify');
