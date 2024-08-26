@@ -6,7 +6,10 @@ import DevExpress from 'devextreme';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
+import { validateDevExtremeLicense } from 'devextreme-validator';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
+
+validateDevExtremeLicense();
 
 @Component({
   selector: 'mep-root',
