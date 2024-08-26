@@ -52,8 +52,6 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
-    private GraphicalTakeoffWorkspaceHelper _graphicalTakeoffWorkspaceHelper;
-    private GraphicalTakeoffWorkspacePage _graphicalTakeoffWorkspacePage;
     private bool _isMetric;
     private RectangularWorkspaceHelper _rectangularWorkspaceHelper;
     private WaitHelper _waitHelper;
@@ -74,8 +72,6 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
         GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
         GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
-        GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper,
-        GraphicalTakeoffWorkspacePage graphicalTakeoffWorkspacePage,
         GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
         LC_AssertHelper assertHelper,
         RectangularWorkspaceHelper rectangularWorkspaceHelper,
@@ -94,8 +90,6 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffAnnotationSidePanelHelper = graphicalTakeoffAnnotationSidePanelHelper;
-      _graphicalTakeoffWorkspaceHelper = graphicalTakeoffWorkspaceHelper;
-      _graphicalTakeoffWorkspacePage = graphicalTakeoffWorkspacePage;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _rectangularWorkspaceHelper = rectangularWorkspaceHelper;
       _waitHelper = waitHelper;
@@ -148,6 +142,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _rectangularWorkspaceHelper.DrawRectangleWorkspaceOnLayerStyle(drawWSCoords, "default");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
+      _waitHelper.PowerNap("medium");
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_type);
       _assertHelper.WorkspaceAssertHelper("Workspace 1", "1/8\" = 1'");
@@ -184,6 +179,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       _assertHelper.AnnotationTypeAssertHelper(_type);
@@ -239,39 +235,12 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
 
-      // Unlinked Length Annotation
-      PointCoords[] selectlengthCoords = { new(150, 150) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectlengthCoords);
-      Assert.Equal("8.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-
-      // Dimension Annotation
-      PointCoords[] selectDimCoords = { new(250, 250) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimCoords);
-      Assert.Equal("5.33 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
-
-      // Circle Annotation
-      PointCoords[] selectCircleCoords = { new(500, 400) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
-      Assert.Equal("22.34 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("16.76 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-      // Rectangle Annotation
-      PointCoords[] selectRectangleCoords = { new(200, 550) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectangleCoords);
-      Assert.Equal("142.22 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("64.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-      // Polygon Annotation
-      PointCoords[] selectPolygonCoords = { new(875, 225) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
-      Assert.Equal("106.67 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("44.28 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-      // Area Annotation
-      PointCoords[] selectAreaCoords = { new(1000, 500) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      Assert.Equal("199.11 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("59.93 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+      ValidateUnlinkedLengthAnnotationForRectangularWorkspace("8.00 ft");
+      ValidateDimensionAnnotationForRectangularWorkspace("5.33 ft");
+      ValidateCircleAnnotationForRectangularWorkspace("22.34 ft", "16.76 ft");
+      ValidateRectangleAnnotationForRectangularWorkspace("142.22 ft", "64.00 ft");
+      ValidatePolygonAnnotationForRectangularWorkspace("106.67 ft", "44.28 ft");
+      ValidateAreaAnnotationForRectangularWorkspace("199.11 ft", "59.93 ft");
     }
 
     [Then(@"the estimator draws annotations within the custom scaled rectangular workspace")]
@@ -279,39 +248,12 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     {
       DrawAnnotationsForRectangularWorkspace();
 
-      // Unlinked Length Annotation
-      PointCoords[] selectlengthCoords = { new(150, 150) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectlengthCoords);
-      Assert.Equal("32.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-
-      // Dimension Annotation
-      PointCoords[] selectDimCoords = { new(250, 250) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimCoords);
-      Assert.Equal("21.33 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
-
-      // Circle Annotation
-      PointCoords[] selectCircleCoords = { new(500, 400) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
-      Assert.Equal("357.44 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("67.02 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-      // Rectangle Annotation
-      PointCoords[] selectRectangleCoords = { new(200, 550) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectangleCoords);
-      Assert.Equal("2,275.56 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("256.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-      // Polygon Annotation
-      PointCoords[] selectPolygonCoords = { new(875, 225) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
-      Assert.Equal("1,706.67 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("177.13 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-      // Area Annotation
-      PointCoords[] selectAreaCoords = { new(1000, 500) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      Assert.Equal("3,185.78 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("239.70 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+      ValidateUnlinkedLengthAnnotationForRectangularWorkspace("32.00 ft");
+      ValidateDimensionAnnotationForRectangularWorkspace("21.33 ft");
+      ValidateCircleAnnotationForRectangularWorkspace("357.44 ft", "67.02 ft");
+      ValidateRectangleAnnotationForRectangularWorkspace("2,275.56 ft", "256.00 ft");
+      ValidatePolygonAnnotationForRectangularWorkspace("1,706.67 ft", "177.13 ft");
+      ValidateAreaAnnotationForRectangularWorkspace("3,185.78 ft", "239.70 ft");
     }
 
     [When(@"the estimator draws a rectangular workspace with default name and custom scale on default layer with default style")]
@@ -331,44 +273,15 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     public void ThenTheEstimatorCalibratesTheWorkspaceScaleAndChecksUpdatedQuantitiesForAllAnnotationsWithinTheWorkspace()
     {
       PointCoords[] selectWSCoords = { new(200, 375) };
-      PointCoords[] deSelectWSCoords = { new(85, 50) };
       PointCoords[] calibrationCoords = { new(450, 50), new(625, 50) };
       _rectangularWorkspaceHelper.CalibrateExistingRectangularWorkspace(selectWSCoords, calibrationCoords, "25");
 
-      // Unlinked Length
-      PointCoords[] selectlengthCoords = { new(150, 150) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectlengthCoords);
-      Assert.Equal("21.44 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-      _waitHelper.PowerNap("medium");
-
-      // Dimension Annotation
-      PointCoords[] selectDimCoords = { new(250, 250) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimCoords);
-      Assert.Equal("14.29 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
-
-      // Circle Annotation
-      PointCoords[] selectCircleCoords = { new(500, 400) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
-      Assert.Equal("160.42 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("44.90 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-      // Rectangle Annotation
-      PointCoords[] selectRectangleCoords = { new(200, 550) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectangleCoords);
-      Assert.Equal("1,021.27 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("171.50 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-      // Polygon Annotation
-      PointCoords[] selectPolygonCoords = { new(875, 225) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
-      Assert.Equal("765.95 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("118.66 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-      // Area Annotation
-      PointCoords[] selectAreaCoords = { new(1000, 500) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      Assert.Equal("1,429.78 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("160.58 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+      ValidateUnlinkedLengthAnnotationForRectangularWorkspace("21.44 m");
+      ValidateDimensionAnnotationForRectangularWorkspace("14.29 m");
+      ValidateCircleAnnotationForRectangularWorkspace("160.42 m", "44.90 m");
+      ValidateRectangleAnnotationForRectangularWorkspace("1,021.27 m", "171.50 m");
+      ValidatePolygonAnnotationForRectangularWorkspace("765.95 m", "118.66 m");
+      ValidateAreaAnnotationForRectangularWorkspace("1,429.78 m", "160.58 m");
     }
 
     [Then(@"the estimator updates the workspace scale and checks updated quantities for all annotations within the workspace")]
@@ -376,44 +289,17 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     {
       PointCoords[] selectWSCoords = { new(200, 375) };
       PointCoords[] deSelectWSCoords = { new(85, 50) };
+
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _graphicalTakeoffAnnotationSidePanelHelper.UpdateWorkspaceScaleAnnotationSidePanel("metric");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
 
-      // Unlinked Length
-      PointCoords[] selectlengthCoords = { new(150, 150) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectlengthCoords);
-      Assert.Equal("1.27 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-      _waitHelper.PowerNap("medium");
-
-      // Dimension Annotation
-      PointCoords[] selectDimCoords = { new(250, 250) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimCoords);
-      Assert.Equal("0.85 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
-
-      // Circle Annotation
-      PointCoords[] selectCircleCoords = { new(500, 400) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
-      Assert.Equal("0.56 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("2.66 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-      // Rectangle Annotation
-      PointCoords[] selectRectangleCoords = { new(200, 550) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectangleCoords);
-      Assert.Equal("3.58 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("10.16 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-      // Polygon Annotation
-      PointCoords[] selectPolygonCoords = { new(875, 225) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
-      Assert.Equal("2.69 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("7.03 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-      // Area Annotation
-      PointCoords[] selectAreaCoords = { new(1000, 500) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      Assert.Equal("5.02 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("9.51 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+      ValidateUnlinkedLengthAnnotationForRectangularWorkspace("1.27 m");
+      ValidateDimensionAnnotationForRectangularWorkspace("0.85 m");
+      ValidateCircleAnnotationForRectangularWorkspace("0.56 m", "2.66 m");
+      ValidateRectangleAnnotationForRectangularWorkspace("3.58 m", "10.16 m");
+      ValidatePolygonAnnotationForRectangularWorkspace("2.69 m", "7.03 m");
+      ValidateAreaAnnotationForRectangularWorkspace("5.02 m", "9.51 m");
     }
 
     [When(@"the estimator draws a rectangular workspace on default scale and annotations within workspace")]
@@ -443,44 +329,18 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       RectangleCoords clickAndDragCoordsVertical = new(667, 103, 667, 750);
       PointCoords[] selectWSCoords = { new(90, 90) };
       PointCoords[] deSelectWSCoords = { new(85, 50) };
+
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(clickAndDragCoordsHorizontal);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(clickAndDragCoordsVertical);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
 
-      // Unlinked Length Annotation
-      PointCoords[] selectlengthCoords = { new(150, 150) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectlengthCoords);
-      Assert.Equal("32.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-
-      // Dimension Annotation
-      PointCoords[] selectDimCoords = { new(250, 250) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimCoords);
-      Assert.Equal("21.33 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
-
-      // Circle Annotation
-      PointCoords[] selectCircleCoords = { new(500, 400) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
-      Assert.Equal("357.44 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("67.02 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-      // Rectangle Annotation
-      PointCoords[] selectRectangleCoords = { new(200, 550) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectangleCoords);
-      Assert.Equal("2,275.56 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("256.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-      // Polygon Annotation
-      PointCoords[] selectPolygonCoords = { new(875, 225) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
-      Assert.Equal("1,706.67 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("177.13 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-      // Area Annotation
-      PointCoords[] selectAreaCoords = { new(1000, 500) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
-      Assert.Equal("3,185.78 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-      Assert.Equal("239.70 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+      ValidateUnlinkedLengthAnnotationForRectangularWorkspace("32.00 ft");
+      ValidateDimensionAnnotationForRectangularWorkspace("21.33 ft");
+      ValidateCircleAnnotationForRectangularWorkspace("357.44 ft", "67.02 ft");
+      ValidateRectangleAnnotationForRectangularWorkspace("2,275.56 ft", "256.00 ft");
+      ValidatePolygonAnnotationForRectangularWorkspace("1,706.67 ft", "177.13 ft");
+      ValidateAreaAnnotationForRectangularWorkspace("3,185.78 ft", "239.70 ft");
     }
 
     [When(@"the estimator draws a rectangular workspace with custom scale containing no annotatoins")]
@@ -493,6 +353,8 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     }
 
     #endregion Scenario: Resize an existing rectangular workspace with custom scale and verify quantity update for all annotations now contained within workspace
+
+    #region Private Methods
 
     private void DrawAnnotationsForRectangularWorkspace()
     {
@@ -523,5 +385,53 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedArea", areaCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
+
+    private void ValidateAreaAnnotationForRectangularWorkspace(string expectedArea, string expectedPerimeter)
+    {
+      PointCoords[] selectAreaCoords = { new(1000, 500) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectAreaCoords);
+      Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+      Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+    }
+
+    private void ValidateCircleAnnotationForRectangularWorkspace(string expectedArea, string expectedPerimeter)
+    {
+      PointCoords[] selectCircleCoords = { new(500, 400) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCircleCoords);
+      Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+      Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+    }
+
+    private void ValidateDimensionAnnotationForRectangularWorkspace(string expectedDimLength)
+    {
+      PointCoords[] selectDimCoords = { new(250, 250) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimCoords);
+      Assert.Equal(expectedDimLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
+    }
+
+    private void ValidatePolygonAnnotationForRectangularWorkspace(string expectedArea, string expectedPerimeter)
+    {
+      PointCoords[] selectPolygonCoords = { new(875, 225) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
+      Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+      Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+    }
+
+    private void ValidateRectangleAnnotationForRectangularWorkspace(string expectedArea, string expectedPerimeter)
+    {
+      PointCoords[] selectRectangleCoords = { new(200, 550) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectangleCoords);
+      Assert.Equal(expectedArea, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
+      Assert.Equal(expectedPerimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
+    }
+
+    private void ValidateUnlinkedLengthAnnotationForRectangularWorkspace(string expectedLength)
+    {
+      PointCoords[] selectlengthCoords = { new(150, 150) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectlengthCoords);
+      Assert.Equal(expectedLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+    }
+
+    #endregion Private Methods
   }
 }
