@@ -64,13 +64,28 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   errorKey: string = null;
   isSpinnerVisible$: Observable<boolean>;
   isDisabledSaveButton = false;
-  manageTypicalsForm: FormGroup;
+  manageTypicalsForm: FormGroup = new FormGroup({});
   estimateId: string;
   trimOption: string;
   typicalExists: boolean;
 
-  constructor(private router: Router, private typicalsFacade: TypicalsFacade, private estimatesApi: EstimatesApi,
-    private typicalsItemValidationService: TypicalItemValidationService) {
+  get typicalName() {
+    return this.manageTypicalsForm.get('typicalsName') || null;
+  }
+
+  public get showErrorForWhitespaceInvalidTypicalsName() {
+    return !this.typicalName.valid && this.typicalName.errors?.required && this.isOnSubmit && this.typicalName.errors?.whitespace;
+  }
+
+  public get showErrorForUniqueTypicalsName() {
+    return this.typicalName.errors?.notUniqueName && this.isOnSubmit;
+  }
+
+  constructor(
+    private router: Router,
+    private typicalsFacade: TypicalsFacade,
+    private estimatesApi: EstimatesApi
+  ) {
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.estimateId = selectedEstimateId;
     });
@@ -79,26 +94,33 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   ngOnInit(): void {
     this.isSpinnerVisible$ = of(false);
 
-    this.typicalsFacade.typicalItemExists$.pipe(
-      takeUntil(this.unsubscribe$),
-      filter(typicalExist => typicalExist != null),
-      ).subscribe((typicalExists) => {
-      this.typicalExists = typicalExists;
-      console.log(this.typicalExists, 'typicalExists');
+    this.typicalsFacade.typicalItemExists$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((typicalExist) => typicalExist != null)
+      )
+      .subscribe((typicalExists) => {
+        this.typicalExists = typicalExists;
+        console.log(this.typicalExists, 'typicalExists');
 
-      if(!typicalExists) {
-        this.isSpinnerVisible$ = of(true);
-        const createTypicalRequest = { estimateId: this.estimateId, name: this.manageTypicalsForm.get('typicalsName')?.value };
-        this.typicalsFacade.createTypical(createTypicalRequest);
-      }
-    });
+        if (!typicalExists) {
+          this.isSpinnerVisible$ = of(true);
+          const createTypicalRequest = {
+            estimateId: this.estimateId,
+            name: this.manageTypicalsForm.get('typicalsName')?.value,
+          };
+          this.typicalsFacade.createTypical(createTypicalRequest);
+        } else {
+          this.typicalName?.setErrors({ notUniqueName: true });
+        }
+      });
 
     this.manageTypicalsForm = new FormGroup({
       typicalsName: new FormControl('', {
         validators: Validators.required,
         asyncValidators: this.typicalsNameUniqueValidator.bind(this),
-        updateOn: 'submit' }
-      ),
+        updateOn: 'submit',
+      }),
     });
 
     this.typicalsFacade.isTypicalSuccessfullyCreated$
@@ -113,25 +135,17 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
 
   typicalsNameUniqueValidator(control: AbstractControl) {
     console.log(control, 'control');
-    if(!control.value) {
+    if (!control.value) {
       return of(null);
     } else {
-      return this.typicalExists ? of({notUniqueName: true}) : of(null);
+      return this.typicalExists ? of({ notUniqueName: true }) : of(null);
     }
-    // return this.typicalsItemValidationService.typicalsItemExists({ estimateId: this.estimateId, name: trimValue }).pipe(
-    //   map(exists => exists ? { notUniqueName: true } : null)
-    // );
   }
-
   ngOnChanges(): void {
     this.isDisabledSaveButton = false;
     if (this.isEditTypicals) {
       this.isDisabledSaveButton = true;
     }
-  }
-
-  public get typicalName() {
-    return this.manageTypicalsForm.get('typicalsName') || null;
   }
 
   closePopUp() {
@@ -154,17 +168,14 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
     this.errorKey = null;
   }
 
+  onSubmit(): void {
+    this.isOnSubmit = true;
+    if (this.manageTypicalsForm.valid) {
+      this.createTypicals();
+    }
+  }
+
   createTypicals() {
     this.typicalsFacade.typicalItemExists({ estimateId: this.estimateId, name: this.typicalName?.value });
-
-    this.isOnSubmit = true;
-  }
-
-  public get showErrorForWhitespaceInvalidTypicalsName() {
-    return !this.typicalName.valid && this.typicalName.errors?.required && this.isOnSubmit && this.typicalName.errors?.whitespace;
-  }
-
-  public get showErrorForUniqueTypicalsName() {
-    return this.typicalName.errors?.notUniqueName && this.isOnSubmit;
   }
 }

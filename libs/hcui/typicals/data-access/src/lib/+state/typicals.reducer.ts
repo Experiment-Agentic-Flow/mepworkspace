@@ -22,6 +22,7 @@ export const reducer = createReducer(
   on(TypicalsActions.createTypicalSuccess, (state) => ({
     ...state,
     isTypicalSuccessfullyCreated: true,
+    typicalItemExists: undefined
   })),
   on(TypicalsActions.resetTypicalCreated, (state) => ({
     ...state,
