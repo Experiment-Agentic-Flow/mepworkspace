@@ -901,79 +901,79 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  // describe('moveAssembly', () => {
-  //   it('should set isSpinnerVisible to true', () => {
-  //     initialState.isSpinnerVisible = false;
-  //     const state = Object.freeze({ ...initialState });
-  //     const replaceAssemblyRequest = {
-  //       description: 'description',
-  //       listId: 'listId'
-  //     };
+  describe('moveAssembly', () => {
+    it('should set isSpinnerVisible to true', () => {
+      initialState.isSpinnerVisible = false;
+      const state = Object.freeze({ ...initialState });
+      const replaceAssemblyRequest = {
+        description: 'description',
+        listId: 'listId'
+      };
 
-  //     const action = AssembliesActions.moveAssembly({
-  //       assemblyId: '1',
-  //       moveRequest: replaceAssemblyRequest,
-  //     });
-  //     const newState = reducer(state, action);
+      const action = AssembliesActions.moveAssembly({
+        assemblyId: '1',
+        moveRequest: replaceAssemblyRequest,
+      });
+      const newState = reducer(state, action);
 
-  //     expect(newState).toEqual({
-  //       ...state,
-  //       isSpinnerVisible: true,
-  //     });
-  //   });
-  // });
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: true,
+      });
+    });
+  });
 
-  // describe('moveAssemblySuccess', () => {
-  //   it('should set isSpinnerVisible to false', () => {
-  //     initialState.isSpinnerVisible = true;
-  //     const state = Object.freeze({ ...initialState });
-  //     const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
-  //     const newState = reducer(state, action);
+  describe('moveAssemblySuccess', () => {
+    it('should set isSpinnerVisible to false', () => {
+      initialState.isSpinnerVisible = true;
+      const state = Object.freeze({ ...initialState });
+      const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
+      const newState = reducer(state, action);
 
-  //     expect(newState.isSpinnerVisible).toBe(false);
-  //   });
+      expect(newState.isSpinnerVisible).toBe(false);
+    });
 
-  //   it('should set selectedAssembly to null,', () => {
-  //     initialState.selectedAssembly = { id: '1' } as Assembly;
-  //     const state = Object.freeze({ ...initialState });
-  //     const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
-  //     const newState = reducer(state, action);
+    it('should set selectedAssembly to null,', () => {
+      initialState.selectedAssembly = { id: '1' } as Assembly;
+      const state = Object.freeze({ ...initialState });
+      const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
+      const newState = reducer(state, action);
 
-  //     expect(newState.selectedAssembly).toBeNull();
-  //   });
+      expect(newState.selectedAssembly).toBeNull();
+    });
 
-  //   it('should update assemblies list', () => {
-  //     initialState.selectedAssembly = { id: '1' } as Assembly;
-  //     const assemblies = [
-  //       { id: '11', description: 'Dimmer Assembly' },
-  //       { id: '2345', description: 'Pipe Assembly' },
-  //     ] as Assembly[];
+    it('should update assemblies list', () => {
+      initialState.selectedAssembly = { id: '1' } as Assembly;
+      const assemblies = [
+        { id: '11', description: 'Dimmer Assembly' },
+        { id: '2345', description: 'Pipe Assembly' },
+      ] as Assembly[];
 
-  //     initialState.assemblies = assemblies;
-  //     const state = Object.freeze({ ...initialState });
-  //     const expectedAssemblies = [{ id: '2345', description: 'Pipe Assembly' }] as Assembly[];
+      initialState.assemblies = assemblies;
+      const state = Object.freeze({ ...initialState });
+      const expectedAssemblies = [{ id: '2345', description: 'Pipe Assembly' }] as Assembly[];
 
-  //     const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
-  //     const newState = reducer(state, action);
+      const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
+      const newState = reducer(state, action);
 
-  //     expect(newState.selectedAssembly).toBeNull();
-  //     expect(newState.assemblies).toEqual(expectedAssemblies);
-  //   });
-  // });
+      expect(newState.selectedAssembly).toBeNull();
+      expect(newState.assemblies).toEqual(expectedAssemblies);
+    });
+  });
 
-  // describe('moveAssemblyFailure', () => {
-  //   it('should set isSpinnerVisible to false and selectedAssembly to null', () => {
-  //     initialState.isSpinnerVisible = true;
-  //     const state = Object.freeze({ ...initialState });
-  //     const action = AssembliesActions.moveAssemblyFailure();
-  //     const newState = reducer(state, action);
+  describe('moveAssemblyFailure', () => {
+    it('should set isSpinnerVisible to false and selectedAssembly to null', () => {
+      initialState.isSpinnerVisible = true;
+      const state = Object.freeze({ ...initialState });
+      const action = AssembliesActions.moveAssemblyFailure();
+      const newState = reducer(state, action);
 
-  //     expect(newState).toEqual({
-  //       ...state,
-  //       isSpinnerVisible: false,
-  //     });
-  //   });
-  // });
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
+      });
+    });
+  });
 
   // describe('moveListSuccess', () => {
   //   it('should update list list after a list is moved', () => {
