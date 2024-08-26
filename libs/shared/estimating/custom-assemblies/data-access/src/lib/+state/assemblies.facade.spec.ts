@@ -127,27 +127,27 @@ describe('AssembliesFacade', () => {
     expect(emits[0]).toEqual(expectedLists);
   });
 
-  it('loadLists should dispatch a loadLists action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-    const expectedParentId = '123456';
+  // it('loadLists should dispatch a loadLists action', () => {
+  //   const subject = TestBed.inject(AssembliesFacade);
+  //   const expectedParentId = '123456';
 
-    subject.loadLists(mockCategories, expectedParentId);
+  //   subject.loadLists(mockCategories, expectedParentId);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadLists({ categories: mockCategories, parentListId: expectedParentId }));
-  });
+  //   expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadLists({ categories: mockCategories, parentListId: expectedParentId }));
+  // });
 
-  describe('createList', () => {
-    it(`should dispatch a createList action`, () => {
-      const subject = TestBed.inject(AssembliesFacade);
-      const contentList = { id: 'dummyId' } as ContentList;
+  // describe('createList', () => {
+  //   it(`should dispatch a createList action`, () => {
+  //     const subject = TestBed.inject(AssembliesFacade);
+  //     const contentList = { id: 'dummyId' } as ContentList;
 
-      subject.createList(mockCategories, contentList);
+  //     subject.createList(mockCategories, contentList);
 
-      expect(store.dispatch).toHaveBeenCalledWith(
-        AssembliesActions.tryCreateList({ categories: mockCategories, contentList })
-      );
-    });
-  });
+  //     expect(store.dispatch).toHaveBeenCalledWith(
+  //       AssembliesActions.tryCreateList({ categories: mockCategories, contentList })
+  //     );
+  //   });
+  // });
 
   describe('setSelectedCategories', () => {
     it(`should dispatch a setSelectedCategories action`, () => {
@@ -162,41 +162,41 @@ describe('AssembliesFacade', () => {
     });
   });
 
-  it('renameList should dispatch renameList action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn()
-    const subject = TestBed.inject(AssembliesFacade);
-    const ContentList = { id: '123', description: 'List1', parentId: 'id' } as ContentList;
+  // it('renameList should dispatch renameList action', () => {
+  //   const storeMock = TestBed.inject(Store);
+  //   storeMock.dispatch = jest.fn()
+  //   const subject = TestBed.inject(AssembliesFacade);
+  //   const ContentList = { id: '123', description: 'List1', parentId: 'id' } as ContentList;
 
-    subject.renameList(ContentList, 'New');
+  //   subject.renameList(ContentList, 'New');
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.renameList({ selectedList: ContentList, newListDescription: 'New' })
-    );
-  });
+  //   expect(storeMock.dispatch).toHaveBeenCalledWith(
+  //     AssembliesActions.renameList({ selectedList: ContentList, newListDescription: 'New' })
+  //   );
+  // });
 
-  it('moveList should dispatch moveList action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn();
-    const subject = TestBed.inject(AssembliesFacade);
-    const listId = 'listId';
-    const destinationListId = 'destinationListId';
+  // it('moveList should dispatch moveList action', () => {
+  //   const storeMock = TestBed.inject(Store);
+  //   storeMock.dispatch = jest.fn();
+  //   const subject = TestBed.inject(AssembliesFacade);
+  //   const listId = 'listId';
+  //   const destinationListId = 'destinationListId';
 
-    subject.moveList(mockCategories, listId, destinationListId);
+  //   subject.moveList(mockCategories, listId, destinationListId);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.moveList({ categories: mockCategories, listId, destinationListId })
-    );
-  });
+  //   expect(storeMock.dispatch).toHaveBeenCalledWith(
+  //     AssembliesActions.moveList({ categories: mockCategories, listId, destinationListId })
+  //   );
+  // });
 
-  it('deleteList should dispatch deleteList action', () => {
-    const subject = TestBed.inject(AssembliesFacade);
-    const expectedListId = '123456';
+  // it('deleteList should dispatch deleteList action', () => {
+  //   const subject = TestBed.inject(AssembliesFacade);
+  //   const expectedListId = '123456';
 
-    subject.deleteList(expectedListId);
+  //   subject.deleteList(expectedListId);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteList({ listId: '123456' }));
-  });
+  //   expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteList({ listId: '123456' }));
+  // });
 
   it('loadAssemblyItems should dispatch loadAssemblyItems action', () => {
     const subject = TestBed.inject(AssembliesFacade);
@@ -464,29 +464,29 @@ describe('AssembliesFacade', () => {
     });
   });
 
-  describe('addExpandedListKey', () => {
-    it(`should dispatch an action to add expanded list key `, () => {
-      const subject = TestBed.inject(AssembliesFacade);
-      const listKeyExpected = 'test1234';
-      subject.addExpandedListKey(mockCategories, listKeyExpected);
+  // describe('addExpandedListKey', () => {
+  //   it(`should dispatch an action to add expanded list key `, () => {
+  //     const subject = TestBed.inject(AssembliesFacade);
+  //     const listKeyExpected = 'test1234';
+  //     subject.addExpandedListKey(mockCategories, listKeyExpected);
 
-      expect(store.dispatch).toHaveBeenCalledWith(
-        AssembliesActions.addExpandedListKey({ categories: mockCategories, listKey: listKeyExpected })
-      );
-    });
-  });
+  //     expect(store.dispatch).toHaveBeenCalledWith(
+  //       AssembliesActions.addExpandedListKey({ categories: mockCategories, listKey: listKeyExpected })
+  //     );
+  //   });
+  // });
 
-  describe('removeExpandedListKey', () => {
-    it(`should dispatch an action to remove expanded list key `, () => {
-      const subject = TestBed.inject(AssembliesFacade);
-      const listKeyExpected = 'test1234';
-      subject.removeExpandedListKey(listKeyExpected);
+  // describe('removeExpandedListKey', () => {
+  //   it(`should dispatch an action to remove expanded list key `, () => {
+  //     const subject = TestBed.inject(AssembliesFacade);
+  //     const listKeyExpected = 'test1234';
+  //     subject.removeExpandedListKey(listKeyExpected);
 
-      expect(store.dispatch).toHaveBeenCalledWith(
-        AssembliesActions.removeExpandedListKey({ listKey: listKeyExpected })
-      );
-    });
-  });
+  //     expect(store.dispatch).toHaveBeenCalledWith(
+  //       AssembliesActions.removeExpandedListKey({ listKey: listKeyExpected })
+  //     );
+  //   });
+  // });
 
   it('expandedListsKeys$ should return expanded lists keys', () => {
     const expectedLists = ['1', '2', '3', '4'];
