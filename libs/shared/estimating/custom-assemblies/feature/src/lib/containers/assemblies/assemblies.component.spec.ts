@@ -51,7 +51,7 @@ describe('AssembliesComponent', () => {
       imports: [AssembliesComponent],
       providers: [
         {
-          provide: ListApiService, // Add this line to provide a mock implementation for ListApiService
+          provide: ListApiService, 
           useValue: listApiMock
         },
         {
@@ -92,6 +92,36 @@ describe('AssembliesComponent', () => {
   });
 
   describe('onDragEnd', () => {
+    it('should call save splitter configuration from assemblies facade', () => {
+      const e = {
+        gutterNum: 1,
+        sizes: [66, 33],
+      };
+      const expected: SplitterConfig = {
+        name: 'Assemblies',
+        columns: [
+          {
+            size: 66,
+            minSize: 25,
+            rows: [],
+          },
+          {
+            size: 33,
+            minSize: 25,
+            rows: [],
+          },
+        ],
+      };
+      jest.spyOn(assembliesFacade, 'saveSplitterConfiguration');
+
+      initComponent();
+      component.onDragEnd(e);
+
+      expect(assembliesFacade.saveSplitterConfiguration).toHaveBeenCalledWith(expected);
+    });
+  });
+
+  describe('onDropElementToList', () => {
     it('should call save splitter configuration from assemblies facade', () => {
       const e = {
         gutterNum: 1,
