@@ -8,7 +8,7 @@ import {
   TakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { CommonTakeoffAnnotationProps } from '../../../model/src/lib/server/annotation-domain/annotations/common-annotation-props';
 import { AnnotationObjectInfo } from './canvas/annotation.object.info';
 
@@ -95,9 +95,12 @@ export class AnnotationSerializer {
    * Creates a partial annotation group from the given objects containing raw shapes (serialized fabric objects).
    * @param newTakeoffId if given, sets the takeoffId of every annotation
    */
-  groupObjects(objects: { rawShape: string }[], newTakeoffId?: string): Partial<AnnotationGroup> {
+  groupObjects<TAnnotation extends Annotation = Annotation>(
+    objects: { rawShape: string }[],
+    newTakeoffId?: string
+  ): Partial<AnnotationGroup<TAnnotation>> {
     const rawShapes = objects.map((obj) => obj.rawShape);
-    return this.groupRawShapes(rawShapes, newTakeoffId);
+    return this.groupRawShapes<TAnnotation>(rawShapes, newTakeoffId);
   }
 
   /**
@@ -198,9 +201,9 @@ export class AnnotationSerializer {
     activeDrawingId: string,
     estimateId: string,
     subJobId: string,
-    existingGroup?: AnnotationGroup
+    existingGroup?: AnnotationGroup<TAnnotation>
   ): AnnotationGroup<TAnnotation> {
-    const partialGroup = this.groupObjects(objects);
+    const partialGroup = this.groupObjects<TAnnotation>(objects);
     partialGroup.totalIsoLength = partialGroup?.annotations[1]?.isIsometric
       ? this.tryParseRawShape(objects[1].rawShape)?.totalIsoLength
       : null;

@@ -1,19 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { MockService } from 'ng-mocks';
-import { CustomAssembliesApiService } from './custom-assemblies-api.service';
-import { ContentListManagerService } from '../services/content-list-manager.service';
 import { of } from 'rxjs';
-
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: (options) => {
-      return options;
-    },
-  };
-});
-
+import { ContentListManagerService } from '../services/content-list-manager.service';
+import { CustomAssembliesApiService } from './custom-assemblies-api.service';
 
 describe('CustomAssembliesApiService', () => {
   let discoverySearchService: DiscoverySearchService;
@@ -22,9 +12,8 @@ describe('CustomAssembliesApiService', () => {
     discoverySearchService = MockService(DiscoverySearchService);
     contentListManagerService = MockService(ContentListManagerService);
     TestBed.configureTestingModule({
-      providers: [  
+      providers: [
         CustomAssembliesApiService,
-        
         {
           provide: DiscoverySearchService,
           useValue: discoverySearchService,
@@ -55,14 +44,20 @@ describe('CustomAssembliesApiService', () => {
   describe('getContentListItemsDetails', () => {
     it('should call getItem from ContentListManagerService', () => {
       let item = {
-        id: "1", listId: "1", description: "test", source: "test",
-        sourceIdentifier: "1", itemProps: []
+        id: '1',
+        listId: '1',
+        description: 'test',
+        source: 'test',
+        sourceIdentifier: '1',
+        itemProps: [],
       };
-      jest.spyOn(contentListManagerService, 'getItemsByIds').mockReturnValue(of({ items: [item], itemCount: 1, requestedCount: 1, missingCount: 1 }));
+      jest
+        .spyOn(contentListManagerService, 'getItemsByIds')
+        .mockReturnValue(of({ items: [item], itemCount: 1, requestedCount: 1, missingCount: 1 }));
 
       const subject = TestBed.inject(CustomAssembliesApiService);
       const itemIds = ['1'];
-      subject.getContentListItemsDetails(itemIds).subscribe(contentItems => {
+      subject.getContentListItemsDetails(itemIds).subscribe((contentItems) => {
         expect(contentItems.length).toBe(1);
         expect(contentItems[0]).toBe(item);
       });
@@ -70,19 +65,22 @@ describe('CustomAssembliesApiService', () => {
     });
 
     it('should call getItem from ContentListManagerService', () => {
-      jest.spyOn(contentListManagerService, 'getItemsByIds').mockReturnValue(of({ items: [], itemCount: 0, requestedCount: 0, missingCount: 0 }));
+      jest
+        .spyOn(contentListManagerService, 'getItemsByIds')
+        .mockReturnValue(of({ items: [], itemCount: 0, requestedCount: 0, missingCount: 0 }));
 
       const subject = TestBed.inject(CustomAssembliesApiService);
       const itemIds = ['1'];
-      subject.getContentListItemsDetails(itemIds).subscribe(contentItems => {
+      subject.getContentListItemsDetails(itemIds).subscribe((contentItems) => {
         expect(contentItems.length).toBe(0);
       });
       expect(contentListManagerService.getItemsByIds).toHaveBeenCalledWith(itemIds);
     });
 
-
     it('should call getItem from ContentListManagerService', () => {
-      jest.spyOn(contentListManagerService, 'getItemsByIds').mockReturnValue(of({ items: [], itemCount: 0, requestedCount: 0, missingCount: 0 }));
+      jest
+        .spyOn(contentListManagerService, 'getItemsByIds')
+        .mockReturnValue(of({ items: [], itemCount: 0, requestedCount: 0, missingCount: 0 }));
 
       const subject = TestBed.inject(CustomAssembliesApiService);
       const itemIds = ['1'];
@@ -94,7 +92,7 @@ describe('CustomAssembliesApiService', () => {
       jest.spyOn(contentListManagerService, 'getItemsByIds');
 
       const subject = TestBed.inject(CustomAssembliesApiService);
-      const itemIds = null
+      const itemIds = null;
       subject.getContentListItemsDetails(itemIds);
       expect(contentListManagerService.getItemsByIds).not.toHaveBeenCalled();
     });

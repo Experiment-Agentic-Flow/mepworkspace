@@ -1,24 +1,23 @@
-import { Component, OnInit, ViewChild, EventEmitter, OnDestroy } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import isEqual from 'lodash/isEqual';
-import { dxButtonOptions } from 'devextreme/ui/button';
-import { custom } from 'devextreme/ui/dialog';
+import { Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
+  ActiveArea,
+  AreaType,
+  ItemManagerFacade,
   ItemManagerObject,
   Origin,
   initFolderInfo,
-  ActiveArea,
-  AreaType,
 } from '@hcworkspace/hcui/item-manager/data-access';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { TranslocoService } from '@ngneat/transloco';
-import { Router, ActivatedRoute } from '@angular/router';
-import { takeWhile, distinctUntilChanged, filter } from 'rxjs/operators';
-import cloneDeep from 'lodash/cloneDeep';
-import { DxPopupComponent } from 'devextreme-angular';
-import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
-import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
+import { TranslocoService } from '@ngneat/transloco';
+import { DxPopupComponent } from 'devextreme-angular';
+import { dxButtonOptions } from 'devextreme/ui/button';
+import { custom } from 'devextreme/ui/dialog';
+import { cloneDeep, isEqual } from 'lodash';
+import { Observable, of } from 'rxjs';
+import { distinctUntilChanged, filter, takeWhile } from 'rxjs/operators';
+import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 
 @Component({
   selector: 'mep-item-library',
@@ -138,7 +137,10 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     for (let i = folderInfo.parentFolders.length - 1; i >= 0; i--) {
       crumbs.push({
         name: folderInfo.parentFolders[i].name,
-        path: i == folderInfo.parentFolders.length - 1 ? '/mycontent/item-library/' : '/mycontent/item-library/folders/' + folderInfo.parentFolders[i].id, // Path to root uses base path instead of id path
+        path:
+          i == folderInfo.parentFolders.length - 1
+            ? '/mycontent/item-library/'
+            : '/mycontent/item-library/folders/' + folderInfo.parentFolders[i].id, // Path to root uses base path instead of id path
       });
     }
 
@@ -322,7 +324,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         secondaryCallback: this.modalHide.bind(this),
         sender: this,
         list$: of(this.folders),
-        duplicateNameErrorMessage: this.translocoService.translate('itemManagerFeature.itemManager.folderDuplicateNameMessage'),
+        duplicateNameErrorMessage: this.translocoService.translate(
+          'itemManagerFeature.itemManager.folderDuplicateNameMessage'
+        ),
       };
     } else if (itemType === 'itemList') {
       this.modalParameters = {
@@ -338,7 +342,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         secondaryCallback: this.modalHide.bind(this),
         sender: this,
         list$: of(this.itemLists),
-        duplicateNameErrorMessage: this.translocoService.translate('itemManagerFeature.itemManager.itemListDuplicateNameMessage'),
+        duplicateNameErrorMessage: this.translocoService.translate(
+          'itemManagerFeature.itemManager.itemListDuplicateNameMessage'
+        ),
       };
     } else return;
   }
@@ -362,7 +368,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         secondaryCallback: this.modalHide.bind(this),
         sender: this,
         list$: of(this.folders),
-        duplicateNameErrorMessage: this.translocoService.translate('itemManagerFeature.itemManager.folderDuplicateNameMessage'),
+        duplicateNameErrorMessage: this.translocoService.translate(
+          'itemManagerFeature.itemManager.folderDuplicateNameMessage'
+        ),
       };
     } else if (itemType === 'itemList') {
       this.modalParameters = {
@@ -378,7 +386,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         secondaryCallback: this.modalHide.bind(this),
         sender: this,
         list$: of(this.itemLists),
-        duplicateNameErrorMessage: this.translocoService.translate('itemManagerFeature.itemManager.itemListDuplicateNameMessage'),
+        duplicateNameErrorMessage: this.translocoService.translate(
+          'itemManagerFeature.itemManager.itemListDuplicateNameMessage'
+        ),
       };
     } else return;
   }
@@ -402,9 +412,15 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     switch (itemType) {
       case 'folder': {
         title = this.translocoService.translate('itemManagerFeature.itemManager.deleteFolderDialog.title');
-        message = this.translocoService.translate('itemManagerFeature.itemManager.deleteFolderDialog.message', { folderName });
-        cancelButtonLabel = this.translocoService.translate('itemManagerFeature.itemManager.deleteFolderDialog.cancelButton');
-        confirmButtonLabel = this.translocoService.translate('itemManagerFeature.itemManager.deleteFolderDialog.confirmButton');
+        message = this.translocoService.translate('itemManagerFeature.itemManager.deleteFolderDialog.message', {
+          folderName,
+        });
+        cancelButtonLabel = this.translocoService.translate(
+          'itemManagerFeature.itemManager.deleteFolderDialog.cancelButton'
+        );
+        confirmButtonLabel = this.translocoService.translate(
+          'itemManagerFeature.itemManager.deleteFolderDialog.confirmButton'
+        );
         break;
       }
       case 'itemList': {
@@ -412,8 +428,12 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         message = this.translocoService.translate('itemManagerFeature.itemManager.deleteItemListDialog.message', {
           itemListName: folderName,
         });
-        cancelButtonLabel = this.translocoService.translate('itemManagerFeature.itemManager.deleteItemListDialog.cancelButton');
-        confirmButtonLabel = this.translocoService.translate('itemManagerFeature.itemManager.deleteItemListDialog.confirmButton');
+        cancelButtonLabel = this.translocoService.translate(
+          'itemManagerFeature.itemManager.deleteItemListDialog.cancelButton'
+        );
+        confirmButtonLabel = this.translocoService.translate(
+          'itemManagerFeature.itemManager.deleteItemListDialog.confirmButton'
+        );
         break;
       }
       default:
