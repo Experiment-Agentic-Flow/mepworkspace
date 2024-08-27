@@ -27,14 +27,14 @@ namespace liveCount_e2e.Helper
     private DocumentManagerPage _documentManagerPage;
     private JobsHelper _jobsHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private ProjectHelper _projectHelper;
-    private Spinners _spinner;
-    private ProjectsPage _projectsPage;
-    private WaitHelper _waitHelper;
-    private ModelsPage _modelsPage;
-    private ToastsPage _toastsPage;
     private ModelProperties _modelProperties = JsonConvert.DeserializeObject<ModelProperties>(File.ReadAllText(@"TestData/Models/ModelProperties.json"));
-    private TakeoffQuantities _takeoffQuantities = JsonConvert.DeserializeObject<TakeoffQuantities>(File.ReadAllText(@"TestData\Models\TakeoffQuantities.json"));
+    private ModelsPage _modelsPage;
+    private ProjectHelper _projectHelper;
+    private ProjectsPage _projectsPage;
+    private Spinners _spinner;
+    private TakeoffQuantities _takeoffQuantities = JsonConvert.DeserializeObject<TakeoffQuantities>(File.ReadAllText(@"TestData/Models/TakeoffQuantities.json"));
+    private ToastsPage _toastsPage;
+    private WaitHelper _waitHelper;
 
     #endregion Private Variables
 
@@ -64,39 +64,6 @@ namespace liveCount_e2e.Helper
     }
 
     #region // Methods
-
-    public void ClickModelsLink()
-    {
-      _leftHandNavigationPanelPage.ClickModelsLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-    }
-
-    public void EnsureProjectAndCreateJob()
-    {
-      var count = _projectsPage.ReturnNumberOfProjects();
-
-      if (count == 0)
-      {
-        throw new Exception("No projects found.");
-      }
-      else
-      {
-        _projectHelper.OpenProject(ProjectName);
-
-        //Delete all Jobs
-        _jobsHelper.DeleteAllJobs();
-
-        // Create a job
-        var unitOfMeasure = "Imperial (feet, inches)";
-        if (_isMetric)
-        {
-          unitOfMeasure = "Metric (centimeters, meters)";
-        }
-        _jobsHelper.CreateJob(unitOfMeasure);
-      }
-    }
-
 
     public void AddAModelToJob()
     {
@@ -143,6 +110,39 @@ namespace liveCount_e2e.Helper
       //  _modelsPage.ClickApplyFieldsButton();
       _toastsPage.WaitForVisibilityOfToastMessage();
     }
-      #endregion // Methods
+
+    public void ClickModelsLink()
+    {
+      _leftHandNavigationPanelPage.ClickModelsLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
+
+    public void EnsureProjectAndCreateJob()
+    {
+      var count = _projectsPage.ReturnNumberOfProjects();
+
+      if (count == 0)
+      {
+        throw new Exception("No projects found.");
+      }
+      else
+      {
+        _projectHelper.OpenProject(ProjectName);
+
+        //Delete all Jobs
+        _jobsHelper.DeleteAllJobs();
+
+        // Create a job
+        var unitOfMeasure = "Imperial (feet, inches)";
+        if (_isMetric)
+        {
+          unitOfMeasure = "Metric (centimeters, meters)";
+        }
+        _jobsHelper.CreateJob(unitOfMeasure);
+      }
+    }
+
+    #endregion // Methods
+  }
 }
