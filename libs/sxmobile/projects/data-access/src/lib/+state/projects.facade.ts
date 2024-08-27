@@ -6,8 +6,7 @@ import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import { ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { ProductItem } from '../../../../model/src/lib/models/product-item.model';
-import { setSelectedProduct } from './projects.actions';
+import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
 
 @Injectable()
 export class SxmobileProjectsFacade {

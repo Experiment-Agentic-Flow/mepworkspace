@@ -4,7 +4,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
-import { ProductItem } from '../../../../model/src/lib/models/product-item.model';
+import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
