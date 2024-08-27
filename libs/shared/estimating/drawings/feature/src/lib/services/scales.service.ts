@@ -1,12 +1,11 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Subject, combineLatest } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
-
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Subject, combineLatest } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
@@ -37,7 +36,7 @@ export class ScalesService implements OnDestroy {
           ? scales.filter((scale) => scale.scaleType !== ScaleType.Metric)
           : scales.filter((scale) => scale.scaleType !== ScaleType.Imperial);
 
-      const sortedScales = allNewScales.sort((a, b) => {
+      allNewScales.sort((a, b) => {
         const stringProperty1A: string = a[this.sortByPropertyName1];
         const stringProperty1B: string = b[this.sortByPropertyName1];
         let result = stringProperty1A.localeCompare(stringProperty1B);
@@ -52,7 +51,7 @@ export class ScalesService implements OnDestroy {
         return result;
       });
 
-      const sortedCalibratedScales = calibratedScales.sort((a, b) => {
+      calibratedScales.sort((a, b) => {
         const stringProperty1A: string = a[this.sortByPropertyName1];
         const stringProperty1B: string = b[this.sortByPropertyName1];
         let result = stringProperty1A.localeCompare(stringProperty1B);
@@ -67,19 +66,19 @@ export class ScalesService implements OnDestroy {
         return result;
       });
 
-      sortedCalibratedScales?.forEach((scale) => {
+      calibratedScales.forEach((scale) => {
         if (scale != null) {
-          sortedScales.push(scale);
+          allNewScales.push(scale);
         }
       });
 
       if (isMetric) {
-        sortedScales.push(this.isometricScaleService.getIsoMetricScale());
+        allNewScales.push(this.isometricScaleService.getIsoMetricScale());
       } else {
-        sortedScales.push(this.isometricScaleService.getIsoScale());
+        allNewScales.push(this.isometricScaleService.getIsoScale());
       }
 
-      return sortedScales;
+      return allNewScales;
     })
   );
 

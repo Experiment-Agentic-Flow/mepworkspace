@@ -14,9 +14,6 @@
 .add-fi-1 {
     align-self: stretch;
     flex: 1 1 0;
-    padding-bottom: 0px;
-    padding-left: 11px;
-    padding-right: 25px;
     background: rgba(255, 255, 255, 0);
     border-radius: 3px;
     border: 1px rgba(255, 255, 255, 0) solid;
@@ -37,20 +34,25 @@
     border: 0px;
     box-sizing: content-box;
     background-color: transparent;
+    &:hover {
+        background-color: #f1f1f6;
+    }
 }
 
 .add-fi-2:active {
     border: 0px;
-    outline: unset;
 }
 
 .add-fi-2:focus {
     border: 0px;
-    outline: unset;
 }
 
 .line {
     width: 332px;
     height: 0px;
     border: 1px rgba(0, 0, 0, 0.08) solid
+}
+
+.add-fi-2:focus {
+  box-shadow: unset;
 }

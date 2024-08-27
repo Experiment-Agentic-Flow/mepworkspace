@@ -4,7 +4,6 @@ import {
   AnnotationType,
   ObjectConnectionIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   FabricObject,
   FabricObjectWith,
@@ -80,9 +79,6 @@ export class AnnotationDeleteProcessor {
     // discarding objects to ungroup objects in active selection (so their coordinates are no longer relative to the group)
     ActiveCanvas.canvas.discardActiveObject();
 
-    const objectsToDelete = new Set();
-    const objectsToSave = new Set();
-
     const objectsByGroupId = groupBy(objects, 'groupId') as { [groupId: string]: any[] };
     const canDelete = Object.keys(objectsByGroupId).every((groupId) => {
       const group = objectsByGroupId[groupId];
@@ -111,10 +107,6 @@ export class AnnotationDeleteProcessor {
 
         deleteResult.objectsToDelete.forEach((objToDelete) => {
           pull(connectedObjects, objToDelete);
-          objectsToDelete.add(objToDelete);
-        });
-        deleteResult.objectsToSave.forEach((objToSave) => {
-          objectsToSave.add(objToSave);
         });
 
         return deleteResult.queuedObjectsToDelete.filter((queued) => !group.includes(queued)).every(tryDelete);
@@ -155,8 +147,8 @@ export class AnnotationDeleteProcessor {
     }
 
     const isWorkspace =
-      objects[0].groupType === AnnotationsConstants.GROUP_TYPE.rectangleWorkspace ||
-      objects[0].groupType === AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
+      objects[0].groupType === AnnotationGroupType.rectangularWorkspace ||
+      objects[0].groupType === AnnotationGroupType.polygonWorkspace;
     if (isWorkspace) {
       this.dataSerializer.updateAndSaveCollidingObjects(objects[0]);
     }
@@ -180,7 +172,6 @@ export class AnnotationDeleteProcessor {
     Utilities.clearCanvasTextObjects();
 
     const objectsToDelete = [];
-    const objectsToSave = [];
     const queuedObjectsToDelete = [];
 
     if (removeGroup === false && object.type === AnnotationType.line) {
@@ -227,7 +218,6 @@ export class AnnotationDeleteProcessor {
         const context: DeletionContext = {
           connectedObjects,
           objectsToDelete,
-          objectsToSave,
         };
         const disconnectedPoint = this.deletionResultsInDisconnectedPoint(context, object);
         if (disconnectedPoint) {
@@ -255,7 +245,6 @@ export class AnnotationDeleteProcessor {
 
     return {
       objectsToDelete,
-      objectsToSave,
       queuedObjectsToDelete,
     };
   }
@@ -376,9 +365,6 @@ export class AnnotationDeleteProcessor {
         lineToReconnect.counted = counted;
         this.utilities.setObjectSpecialStyle(lineToReconnect);
       }
-
-      context.objectsToSave.push(objToReconnectTo);
-      context.objectsToSave.push(lineToReconnect as FabricObject);
     });
   }
 
@@ -390,10 +376,7 @@ export class AnnotationDeleteProcessor {
         ObjectUtils.destroy(obj);
       } else if (obj.type === AnnotationType.circle && 'connectionIds' in obj) {
         this.annotationReverter.registerObjectToRevert(obj);
-        const result = Connection.disconnect(obj, lineId);
-        if (result) {
-          context.objectsToSave.push(obj);
-        }
+        Connection.disconnect(obj, lineId);
       }
     });
   }
@@ -411,5 +394,4 @@ export class AnnotationDeleteProcessor {
 interface DeletionContext<T extends FabricObject = FabricObject> {
   connectedObjects: T[];
   objectsToDelete: T[];
-  objectsToSave: T[];
 }
