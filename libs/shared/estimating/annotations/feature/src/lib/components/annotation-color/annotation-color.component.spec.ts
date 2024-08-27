@@ -3,7 +3,6 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -112,12 +111,11 @@ describe('AnnotationColorComponent', () => {
       createComponent();
 
       component.annotationProperty = 'baseFill';
-      component.defaultColor = '#000000'
+      component.defaultColor = '#000000';
       component.ngOnInit();
 
       expect(component.annotationColor).toEqual('#000000');
     });
-
 
     ['baseFill', 'baseStroke', 'baseVertexStroke'].forEach(
       (annotationProperty: 'baseFill' | 'baseStroke' | 'baseVertexStroke') => {
@@ -151,7 +149,7 @@ describe('AnnotationColorComponent', () => {
           expect(component.annotationColor).toEqual(color);
         });
 
-        it(`should read '${annotationProperty}' annotation property for first selected segment of ${CANVAS_OBJECT_GROUP_TYPE.highlighterLine} when we have multiple selection`, () => {
+        it(`should read '${annotationProperty}' annotation property for first selected segment of ${AnnotationGroupType.lineHighlighter} when we have multiple selection`, () => {
           const color = 'test-color';
           const annotations = [
             {
@@ -242,7 +240,7 @@ describe('AnnotationColorComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
-      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
+      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
       component.annotationProperty = 'baseFill';
 
       component.onColorPickerChanged('#009AD9');
@@ -273,7 +271,7 @@ describe('AnnotationColorComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
-      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
+      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
       component.annotationProperty = 'baseFill';
 
       component.onColorPickerChanged('test-color');

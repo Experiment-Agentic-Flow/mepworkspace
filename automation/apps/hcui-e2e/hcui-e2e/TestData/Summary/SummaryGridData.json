@@ -723,7 +723,7 @@
     "TotalPriceInFooter": "$7,768.64",
     "TotalLaborInFooter": "15.400"
   },
-  // Summarry Group by Item Type - Count only assembly Fullscreen Takeoff
+  // Summary Group by Item Type - Count only assembly Fullscreen Takeoff
   {
     "ItemType": "  Anchors",
     "TotalPrice": "15.34",
