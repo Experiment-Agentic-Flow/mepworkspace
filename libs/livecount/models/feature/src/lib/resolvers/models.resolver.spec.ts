@@ -1,4 +1,4 @@
-import { EMPTY, Observable, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { ModelsResolver } from './models.resolver';
 import { ModelsFacade, modelsLoaded } from '@hcworkspace/livecount/models/data-access';
 import { TestBed, fakeAsync, flush } from '@angular/core/testing';
@@ -8,40 +8,32 @@ import { MockService } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import * as ModelsActions from '@hcworkspace/livecount/models/data-access';
+import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 describe('ModelsResolver', () => {
   let subject: ModelsResolver;
   let actions$: Observable<any> = <any>{};
   let stateService: StateService;
   let router: Router;
+  let modelsFacadeStub: ModelsFacade;
 
   beforeEach(() => {
-    const modelsFacadeStub: ModelsFacade = <any>{
+    modelsFacadeStub = <any>{
       loadModels() {},
-      get models$() {
-        return of([
-          {
-            id: 'id1',
-            name: '3DModel1',
-            thumbnailPath: 'model.png',
-            status: 1,
-            createdDate: '21/06/23',
-            estimateId: 'estimateId',
-          },
-        ]);
-      },
-      get modelsLoaded$() {
-        return true;
-      },
+      models$: of([]),
+      modelsLoaded$: of(false),
       get modelsLoadError$() {
         return 'true';
       },
     };
+
     router = MockService(Router, {
       navigate: jasmine.createSpy('router.navigate'),
       getCurrentNavigation: jasmine.createSpy('router.getCurrentNavigation').and.returnValue({}),
     });
+
     stateService = MockService(StateService, {
-      selectedEstimate$: of(<any>{ id: 'estimateId' }),
+      selectedEstimate$: EMPTY,
       selectedProject$: of(<any>{ id: 'projectId' }),
       customerId$: of('customerId'),
     });
@@ -61,18 +53,23 @@ describe('ModelsResolver', () => {
   it('should be created', () => {
     expect(subject).toBeTruthy();
   });
+  
   it('should load all models', fakeAsync(() => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
     const modelsLoadedMock = modelsLoaded({ models: [] });
     actions$ = hot('(a)', { a: modelsLoadedMock });
     const modelsFacade = TestBed.inject(ModelsFacade);
-    const loadAllModelsSpy = spyOn(modelsFacade, 'loadModels');
-    spyOnProperty(modelsFacade, 'modelsLoaded$').and.returnValue(hot('a', { a: true }));
-    flush();
+
+    const selectedEstimate$ = new BehaviorSubject(<Estimate>{ id: 'estimateId' });
+    stateService.selectedEstimate$ = selectedEstimate$;
+
     const route: ActivatedRouteSnapshot = <any>{};
-    subject.resolve(route, <any>{});
-    expect(loadAllModelsSpy).toHaveBeenCalled();
+    subject.resolve(route, <any>{}).subscribe((result) => {
+      expect(modelsFacade.loadModels).toHaveBeenCalledWith('estimateId');
+      done();
+    });
   }));
+
   it('should NOT perform any redirects when there is an error loading models ', () => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
     const loadError = ModelsActions.modelsLoadError({ error: Error('error') });
@@ -90,12 +87,19 @@ describe('ModelsResolver', () => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{
       extras: { state: { waitForResolver: false } },
     });
-    const drawingsFacade = TestBed.inject(ModelsFacade);
-    spyOnProperty(drawingsFacade, 'modelsLoaded$').and.returnValue(hot('a', { a: true }));
-    spyOnProperty(drawingsFacade, 'models$').and.returnValue(hot('a', { a: [] }));
+
+    const modelsLoaded$ = new BehaviorSubject(true);
+    modelsFacadeStub.modelsLoaded$ = modelsLoaded$;
+
+    const models$ = new BehaviorSubject([]);
+    modelsFacadeStub.models$ = models$;
 
     const route: ActivatedRouteSnapshot = <any>{};
     subject.resolve(route, <any>{});
     expect(router.navigate).not.toHaveBeenCalled();
   });
 });
+function done() {
+  throw new Error('Function not implemented.');
+}
+

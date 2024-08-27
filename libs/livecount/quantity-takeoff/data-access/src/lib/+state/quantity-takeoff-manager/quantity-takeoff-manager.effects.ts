@@ -39,8 +39,7 @@ export class QuantityTakeoffManagerEffects {
       ofType(QuantityTakeoffManagerAction.rowSelected),
       concatMap((action) => {
         let row = action.value;
-        console.log("row selected:" +  row);
-        if (row.parentId === null && row.origin === OriginType.model3D) {
+        if (row.parentId === null && (row.origin === OriginType.model3D || row.origin === OriginType.varies)) {
           return this.quantityTakeoffService.getModel3DIndicesAssociatedWithTakeoffItem(row.estimateId, row.id).pipe(
             map((value) => {
               return QuantityTakeoffManagerAction.set3DObjectsToHighlight({value});

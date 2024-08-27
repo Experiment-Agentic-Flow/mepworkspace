@@ -1,4 +1,4 @@
-export interface highlight3DObjectsIdentifier {
+export interface Objects3DIdentifier {
     referenceId: string;
     modelIndices: number[];
 }

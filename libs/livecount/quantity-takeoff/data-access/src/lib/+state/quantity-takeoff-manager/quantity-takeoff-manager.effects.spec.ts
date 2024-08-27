@@ -131,6 +131,26 @@ describe('QuantityTakeoffManagerEffects', () => {
       expect(emits[0]).toEqual(QuantityTakeoffAction.set3DObjectsToHighlight({ value: [1, 2, 3] }));
     });
 
+    it('should make a service call to fetch the 3D model indices and to highlight the corresponding 3D objects for varies origin', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
+      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, origin: 'Varies', parentId: null } as QuantityTakeoffItem;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === quantityTakeoffQuery.getSelectedRowItem) {
+          return of({ id: '1', itemDescription: 'item', itemType: 'other' });
+        }
+      });
+
+      let service = TestBed.inject(QuantityTakeoffService);
+      spyOn(service, 'getModel3DIndicesAssociatedWithTakeoffItem').and.returnValue(of([1, 2, 3]));
+
+      effect.highlight3DObjects$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.set3DObjectsToHighlight({ value: [1, 2, 3] }));
+    });
+
     it('should emit error on failure', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits = [];
@@ -155,7 +175,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       );
     })
 
-    it('should highlight the 3D object if the row is not a parent and the origin is 3D Model', () => {
+    it('should highlight the 3D object if the row is not a parent', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits = [];
       const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
