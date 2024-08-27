@@ -1,4 +1,4 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -10,6 +10,7 @@ import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
+import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -17,7 +18,6 @@ import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly-vertex';
 import { PolygonAnnotationTool } from './polygon-annotation.tool';
-import { LocalizationUtilities } from '../core/localization-utilities';
 
 describe('PolygonAnnotationTool', () => {
   let addedPolygonOnCanvas;
@@ -85,7 +85,7 @@ describe('PolygonAnnotationTool', () => {
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
-    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedPolygon;
+    ActiveTool.tool.name = AnnotationGroupType.polygon;
     (canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.canvas.getPointer);
 
     CallbackInvoker.invoke = () => {};
@@ -101,8 +101,8 @@ describe('PolygonAnnotationTool', () => {
     spyOn(ObjectFactory, 'buildPolygon').and.callFake((options, points) => {
       return Object.assign(
         {
-          type: AnnotationsConstants.GROUP_TYPE.connectedPolygon,
-          groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+          type: AnnotationType.polygon,
+          groupType: AnnotationGroupType.polygon,
           points: points,
           setCoords: jasmine.createSpy('obj.setCoords'),
         },
@@ -119,17 +119,17 @@ describe('PolygonAnnotationTool', () => {
 
   describe('isActive', () => {
     it('should return true if active tool is connected polygon', () => {
-      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedPolygon;
+      ActiveTool.tool.name = AnnotationGroupType.polygon;
       const result = tool.isActive();
       expect(result).toBe(true);
     });
     it('should return true if active tool is area annotation', () => {
-      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.areaAnnotation;
+      ActiveTool.tool.name = AnnotationGroupType.areaTakeoff;
       const result = tool.isActive();
       expect(result).toBe(true);
     });
     it('should return false if active tool is not connected polygon or area annotation', () => {
-      ActiveTool.tool.name = 'not_' + AnnotationsConstants.GROUP_TYPE.areaAnnotation;
+      ActiveTool.tool.name = 'not_' + AnnotationGroupType.areaTakeoff;
       const result = tool.isActive();
       expect(result).toBe(false);
     });
@@ -187,7 +187,7 @@ describe('PolygonAnnotationTool', () => {
         {
           detailScaleMultiplier: undefined,
           groupId: 'testGuid',
-          groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+          groupType: AnnotationGroupType.polygon,
           strokeDashArray: [0, 0],
           workspaceId: undefined,
         },
@@ -197,8 +197,8 @@ describe('PolygonAnnotationTool', () => {
       const polygon = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
       expect(polygon).toEqual(
         jasmine.objectContaining({
-          type: AnnotationsConstants.GROUP_TYPE.connectedPolygon,
-          groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+          type: AnnotationType.polygon,
+          groupType: AnnotationGroupType.polygon,
           points: points,
 
           detailScaleMultiplier: undefined,

@@ -1,66 +1,62 @@
 @RectangularWorkspaceAnnotation 
 Feature: Basic Draw Rectangular Workspace Annotation
 
-@basicDrawRectangularWorkspace @ignore
-Scenario: Draw a rectangular workspace with default name and scale on default layer and style
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws a rectangular workspace with default name and scale on default layer with default style
-  And the estimator selects the annotation
-  Then the estimator validates the rectangular workspace with default name and scale drawn on default layer and style via the Annotation Properties Side Panel for <unitOfMeasure>
-
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
-
-@basicDrawRectangularWorkspace @ignore
-Scenario: Draw a rectangular workspace with default name and scale on custom layer and style
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws a rectangular workspace with default name and scale on custom layer with custom style 
-  And the estimator selects the annotation
-  Then the estimator validates the rectangular workspace with default name and scale drawn on custom layer and style via the Annotation Properties Side Panel for <unitOfMeasure>
-  And the estimator deletes the custom style
-
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
-
-@basicDrawRectangularWorkspace
-Scenario: Draw a rectangular workspace with custom name and default scale on default layer and style
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws a rectangular workspace with custom name and default scale on default layer with default style 
-  And the estimator selects the annotation
-  Then the estimator validates the rectangular workspace with custom name and default scale drawn on default layer and style via the Annotation Properties Side Panel
-
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    #| LcSelenium     | Metric (centimeters, meters) |
-
-@basicDrawRectangularWorkspace
-Scenario: Draw a rectangular workspace with default name and custom scale on custom layer and style
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws a rectangular workspace with default name and custom <unitOfMeasure >scale on custom layer with custom style 
-  And the estimator selects the annotation
-  Then the estimator validates the rectangular workspace with default name and custom scale drawn on custom layer and style via the Annotation Properties Side Panelfor <unitOfMeasure>
-  And the estimator deletes the custom style
-
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    #| LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
-
-@annotationLock @ignore
-Scenario: Lock rectangular workspace annotation via the context menu
+Scenario: Draw a rectangular workspace with default name and scale on default layer and style - Copy Paste Same Drawing and then lock the annotation
   Given the estimator for LcSelenium has logged in
-  When the estimator locks the rectangular workspace annotation via the context menu
-  Then the estimator validates the annotation is locked via the context menu
+  When the estimator draws a rectangular workspace with default name and scale on default layer with default style
+  And the estimator updates the rectangle workspace style properties
+  Then the estimator copy and pastes the rectangle workspace on the same drawing
+  And the estimator locks the rectangular workspace annotation via the context menu
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      |
+
+Scenario: Draw a rectangular workspace with custom name and scale on custom layer and style - update Layer Style properties and then copy paste to new drawing 
+  Given the estimator for LcSelenium has logged in
+  When the estimator draws a rectangular workspace with custom name and scale on custom layer and style
+  And the estimator updates the rectangle workspace layer
+  Then the estimator copy and pastes the rectangular workspace to a new drawing
+  And the estimator deletes the rectangle workspace
+  And the estimator deletes the custom style
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Metric (centimeters, meters) |
+
+Scenario: Draw Rectangle Workspace with non-drawing scale and verify annotations drawn within follow its scale
+  Given the estimator for LcSelenium has logged in
+  When the estimator draws a rectangular workspace with default name and custom scale on default layer with default style
+  Then the estimator draws annotations within the custom scaled rectangular workspace
+  And the estimator deletes the rectangle workspace and verifies annotation quantities
+
+    Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+  
+Scenario: Update scale for existing rectangular workspace and verify quantity update for all annotations contained within workspace
+  Given the estimator for LcSelenium has logged in
+  When the estimator draws a rectangular workspace on default scale and annotations within workspace
+  Then the estimator updates the workspace scale and checks updated quantities for all annotations within the workspace
+  And the estimator calibrates the workspace scale and checks updated quantities for all annotations within the workspace
+
+    Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Metric (centimeters, meters) |
+
+Scenario: Resize an existing rectangular workspace with custom scale and verify quantity update for all annotations now contained within workspace
+    Given the estimator for LcSelenium has logged in
+    When the estimator draws a rectangular workspace with custom scale containing no annotatoins
+    Then the estimator draws annotations outside the custom scaled rectangular workspace
+    And the estimator resizes the workspace so that all annotations are now contained within the workspace
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      |
+
+
+
+ 
+
+
+

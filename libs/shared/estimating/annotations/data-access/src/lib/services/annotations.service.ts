@@ -3,23 +3,25 @@ import { Inject, Injectable } from '@angular/core';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObjectRequest,
+  AnnotationGroupType,
   DescriptionByTakeoffIds,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationsService {
-  constructor(@Inject(ANNOTATIONS_BASE_URI) private annotationsBaseUri, private httpClient: HttpClient) {}
+  constructor(
+    @Inject(ANNOTATIONS_BASE_URI) private annotationsBaseUri,
+    private httpClient: HttpClient
+  ) {}
 
   saveAnnotationGroup(annotationGroup: AnnotationGroup) {
     return this.httpClient.post(this.annotationsBaseUri + '/annotations', annotationGroup);
@@ -132,7 +134,7 @@ export class AnnotationsService {
   }
 
   getWorkspacesByEstimateId(estimateId: string) {
-    const groupTypes = [GROUP_TYPE.polygonWorkspace, GROUP_TYPE.rectangleWorkspace];
+    const groupTypes = [AnnotationGroupType.polygonWorkspace, AnnotationGroupType.rectangularWorkspace];
     return this.getAnnotationsByEstimateIdAndGroupTypes(estimateId, groupTypes);
   }
 

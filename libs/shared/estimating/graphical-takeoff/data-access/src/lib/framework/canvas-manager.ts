@@ -1211,8 +1211,8 @@ export class CanvasManager {
 
   updateAnnotationProperties(properties: AnnotationPropertiesToUpdate) {
     const group = Selector.getObjectGroup(properties.groupId) as FabricAnnotation[];
-    group.forEach((obj: FabricAnnotation) => {
-      if (properties.selectedAnnotationIds && !properties.selectedAnnotationIds.includes(obj.id as string)) {
+    group.forEach((obj) => {
+      if (properties.selectedAnnotationIds && !properties.selectedAnnotationIds.includes(obj.id)) {
         return;
       }
 
