@@ -945,12 +945,13 @@ describe('TakeoffItemGridComponent', () => {
   it('On Cell click it should do nothing, if the select filed does not have annotation linked', () => {
     createComponent();
     let emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
+    let gridConfig = TestBed.inject(TakeoffItemGridConfig);
 
     component.onCellClick({
       column: { name: 'width' },
       data: { count: { annotationId: '1234', quantityTakeoffId: '1' } },
     } as any);
-    expect(emitterSpy).toHaveBeenCalledWith('');
+    expect(emitterSpy).toHaveBeenCalledWith(gridConfig.clearSelectedAnnotation);
   });
 
   it('should get Application Settings Group if exists', () => {
@@ -1711,4 +1712,11 @@ describe('TakeoffItemGridComponent', () => {
       });
     });
   });
+
+  it('should emit the selected element takeoff id when the cell is selected in element grid',() => {
+    createComponent();
+    let selectedTakeoffIdSpy = spyOn(component.selectedTakeoffId, 'emit');
+    component.selectedElementTakeoffId('1');
+    expect(selectedTakeoffIdSpy).toHaveBeenCalledWith('1');
+  })
 });
