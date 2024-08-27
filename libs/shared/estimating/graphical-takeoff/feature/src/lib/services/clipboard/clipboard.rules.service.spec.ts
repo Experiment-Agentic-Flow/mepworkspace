@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationsConstants, ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ObjectUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -22,8 +23,8 @@ describe('ClipboardRulesService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }],
@@ -69,43 +70,39 @@ describe('ClipboardRulesService', () => {
 
   describe('copy', () => {
     describe('groupTypeAllowsCopy', () => {
-      [MiscFabricGroupType.legend, AnnotationsConstants.GROUP_TYPE.linkedView, 'patternSearchBox'].forEach(
-        (groupType) => {
-          it(`should return "failed" for groupType = '${groupType}'`, () => {
-            const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
+      [MiscFabricGroupType.legend, AnnotationGroupType.linkedView, 'patternSearchBox'].forEach((groupType) => {
+        it(`should return "failed" for groupType = '${groupType}'`, () => {
+          const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
 
-            spyResult.ObjectUtils.getObjectsOfObject = [annotation];
+          spyResult.ObjectUtils.getObjectsOfObject = [annotation];
 
-            expect(JSON.stringify(clipboardRulesService.groupTypeAllowsCopy(annotation))).toEqual(
-              JSON.stringify(
-                ruleResultFactory.failed(
-                  'canvas.copy-paste.rulesWarningMessages.copyNotSupportedForSelectedAnnotations'
-                )
-              )
-            );
+          expect(JSON.stringify(clipboardRulesService.groupTypeAllowsCopy(annotation))).toEqual(
+            JSON.stringify(
+              ruleResultFactory.failed('canvas.copy-paste.rulesWarningMessages.copyNotSupportedForSelectedAnnotations')
+            )
+          );
 
-            expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotation);
-          });
-        }
-      );
+          expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotation);
+        });
+      });
 
       [
-        AnnotationsConstants.GROUP_TYPE.areaAnnotation,
-        AnnotationsConstants.GROUP_TYPE.arrow,
-        AnnotationsConstants.GROUP_TYPE.circle,
-        AnnotationsConstants.GROUP_TYPE.connectedLine,
-        AnnotationsConstants.GROUP_TYPE.connectedPolygon,
-        AnnotationsConstants.GROUP_TYPE.dimensionLine,
-        AnnotationsConstants.GROUP_TYPE.highlighter,
-        AnnotationsConstants.GROUP_TYPE.highlighterLine,
-        AnnotationsConstants.GROUP_TYPE.pointGroup,
-        AnnotationsConstants.GROUP_TYPE.polygonCircle,
-        AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
-        AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle,
-        AnnotationsConstants.GROUP_TYPE.rectangle,
-        AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-        AnnotationsConstants.GROUP_TYPE.searchResults,
-        AnnotationsConstants.GROUP_TYPE.stickyNote,
+        AnnotationGroupType.areaTakeoff,
+        AnnotationGroupType.arrow,
+        AnnotationGroupType.circle,
+        AnnotationGroupType.lengthTakeoff,
+        AnnotationGroupType.polygon,
+        AnnotationGroupType.dimension,
+        AnnotationGroupType.freehandHighlighter,
+        AnnotationGroupType.lineHighlighter,
+        AnnotationGroupType.manualCountTakeoff,
+        MiscFabricGroupType.polygonCircle,
+        AnnotationGroupType.polygonWorkspace,
+        MiscFabricGroupType.polygonWorkspaceCircle,
+        AnnotationGroupType.rectangle,
+        AnnotationGroupType.rectangularWorkspace,
+        AnnotationGroupType.autoCountTakeoff,
+        AnnotationGroupType.note,
       ].forEach((groupType) => {
         it(`should return "passed" for groupType = '${groupType}'`, () => {
           const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
@@ -122,26 +119,24 @@ describe('ClipboardRulesService', () => {
     });
 
     describe('objectsAllowCopy', () => {
-      [AnnotationsConstants.GROUP_TYPE.connectedLine, AnnotationsConstants.GROUP_TYPE.highlighterLine].forEach(
-        (groupType) => {
-          it(`should return "failed" for groupType = ${groupType} if there are selected less then 1 circle`, () => {
-            const annotations = [AnnotationsHelper.generateAnnotationObject({ groupType, type: 'circle' })];
+      [AnnotationGroupType.lengthTakeoff, AnnotationGroupType.lineHighlighter].forEach((groupType) => {
+        it(`should return "failed" for groupType = ${groupType} if there are selected less then 1 circle`, () => {
+          const annotations = [AnnotationsHelper.generateAnnotationObject({ groupType, type: 'circle' })];
 
-            spyResult.ObjectUtils.getObjectsOfObject = annotations;
+          spyResult.ObjectUtils.getObjectsOfObject = annotations;
 
-            expect(JSON.stringify(clipboardRulesService.objectsAllowCopy(annotations[0]))).toEqual(
-              JSON.stringify(ruleResultFactory.failed('canvas.copy-paste.rulesWarningMessages.selectMinimumTwoPoints'))
-            );
+          expect(JSON.stringify(clipboardRulesService.objectsAllowCopy(annotations[0]))).toEqual(
+            JSON.stringify(ruleResultFactory.failed('canvas.copy-paste.rulesWarningMessages.selectMinimumTwoPoints'))
+          );
 
-            expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotations[0]);
-          });
-        }
-      );
+          expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotations[0]);
+        });
+      });
 
       [
-        AnnotationsConstants.GROUP_TYPE.pointGroup,
-        AnnotationsConstants.GROUP_TYPE.connectedLine,
-        AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        AnnotationGroupType.manualCountTakeoff,
+        AnnotationGroupType.lengthTakeoff,
+        AnnotationGroupType.lineHighlighter,
       ].forEach((groupType) => {
         it(`should return "failed" for groupType = ${groupType} if there are selected multi-page run points`, () => {
           const annotations = [
@@ -160,25 +155,23 @@ describe('ClipboardRulesService', () => {
         });
       });
 
-      [AnnotationsConstants.GROUP_TYPE.connectedLine, AnnotationsConstants.GROUP_TYPE.highlighterLine].forEach(
-        (groupType) => {
-          it(`should return "passed" for groupType = ${groupType} if there are selected minimum 2 circles`, () => {
-            const annotations = [
-              AnnotationsHelper.generateAnnotationObject({ groupType, type: 'circle' }),
-              AnnotationsHelper.generateAnnotationObject({ groupType, type: 'line' }),
-              AnnotationsHelper.generateAnnotationObject({ groupType, type: 'circle' }),
-            ];
+      [AnnotationGroupType.lengthTakeoff, AnnotationGroupType.lineHighlighter].forEach((groupType) => {
+        it(`should return "passed" for groupType = ${groupType} if there are selected minimum 2 circles`, () => {
+          const annotations = [
+            AnnotationsHelper.generateAnnotationObject({ groupType, type: 'circle' }),
+            AnnotationsHelper.generateAnnotationObject({ groupType, type: 'line' }),
+            AnnotationsHelper.generateAnnotationObject({ groupType, type: 'circle' }),
+          ];
 
-            spyResult.ObjectUtils.getObjectsOfObject = annotations;
+          spyResult.ObjectUtils.getObjectsOfObject = annotations;
 
-            expect(JSON.stringify(clipboardRulesService.objectsAllowCopy(annotations[0]))).toEqual(
-              JSON.stringify(ruleResultFactory.success())
-            );
+          expect(JSON.stringify(clipboardRulesService.objectsAllowCopy(annotations[0]))).toEqual(
+            JSON.stringify(ruleResultFactory.success())
+          );
 
-            expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotations[0]);
-          });
-        }
-      );
+          expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(annotations[0]);
+        });
+      });
     });
   });
 

@@ -1,4 +1,4 @@
-import { AnnotationsConstants } from '../../../src/lib/config/annotation-constants';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import FabricCanvasMock from './../mocks/fabric-canvas-mock.spec';
 
 describe('keep jest happy', () => {
@@ -220,7 +220,7 @@ export default class AnnotationsHelper {
   static generateConnectedPolygon() {
     return Object.assign(AnnotationsHelper.generateAnnotationObject(), {
       type: 'polygon',
-      groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+      groupType: AnnotationGroupType.polygon,
       groupId: 'connectedPolygon_GroupId',
       selectable: true,
       left: 550,
@@ -243,7 +243,7 @@ export default class AnnotationsHelper {
   static generatePolygonWorkspace() {
     return Object.assign(AnnotationsHelper.generateAnnotationObject(), {
       type: 'polygonWorkspace',
-      groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+      groupType: AnnotationGroupType.polygonWorkspace,
       groupId: 'polygonWorkspace_GroupId',
       selectable: true,
       left: 550,

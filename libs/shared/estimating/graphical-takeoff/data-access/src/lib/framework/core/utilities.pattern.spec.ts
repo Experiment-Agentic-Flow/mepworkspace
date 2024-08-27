@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  AnnotationType,
   PolygonWorkspaceAnnotation,
   RectangularWorkspaceAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { PATTERN_IMAGE_DPI } from '@hcworkspace/shared/estimating/autocount/model';
-import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -17,7 +17,6 @@ import { CanvasBackgroundManager } from './canvas-background.manager';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
 import { PatternUtils } from './utilities.pattern';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('PatternUtils', () => {
   let patternUtils: PatternUtils;
@@ -70,7 +69,7 @@ describe('PatternUtils', () => {
       };
       options = {
         groupId: 'searchId',
-        groupType: GROUP_TYPE.secondarySearchAreaRectangle,
+        groupType: MiscFabricGroupType.secondarySearchAreaRectangle,
         stroke: '#ffa500',
         vertexStroke: '#ffa500',
         angle: 360,
@@ -245,7 +244,7 @@ describe('PatternUtils', () => {
             height: 50,
             top: 10,
             left: 5,
-            type: GROUP_TYPE.rectangleWorkspace,
+            type: AnnotationType.rectangularWorkspace,
             label: 'label1',
           } as RectangularWorkspaceAnnotation,
         },
@@ -258,7 +257,7 @@ describe('PatternUtils', () => {
             height: 100,
             top: 20,
             left: 10,
-            type: GROUP_TYPE.polygonWorkspace,
+            type: AnnotationType.polygonWorkspace,
             label: 'label2',
             points: [
               { x: 10, y: 5 },
@@ -318,7 +317,7 @@ describe('PatternUtils', () => {
             height: 50,
             top: 10,
             left: 5,
-            type: GROUP_TYPE.rectangleWorkspace,
+            type: AnnotationType.rectangularWorkspace,
             label: 'label1',
           } as RectangularWorkspaceAnnotation,
         },
@@ -330,7 +329,7 @@ describe('PatternUtils', () => {
             height: 100,
             top: 20,
             left: 10,
-            type: GROUP_TYPE.polygonWorkspace,
+            type: AnnotationType.polygonWorkspace,
             label: 'label2',
             points: [
               { x: 10, y: 5 },

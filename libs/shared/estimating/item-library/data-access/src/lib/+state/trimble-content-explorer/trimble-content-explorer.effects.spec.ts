@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { of, ReplaySubject } from 'rxjs';
+import { Observable, of, ReplaySubject } from 'rxjs';
 import { TrimbleContentListItem } from '../../models/trimble-content-list-item.model';
 import { TrimbleContentExplorerService } from '../../service/trimble-content-explorer-service/trimble-content-explorer.service';
 import * as TrimbleContentExplorerActions from './trimble-content-explorer.actions';
@@ -11,12 +11,12 @@ import { TrimbleContentExplorerEffects } from './trimble-content-explorer.effect
 import { TrimbleContentExplorerFacade } from './trimble-content-explorer.facade';
 
 describe('TrimbleContentExplorerEffects', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: Observable<any>;
+
   let service: TrimbleContentExplorerService;
   let effects: TrimbleContentExplorerEffects;
 
   beforeEach(() => {
-    actions$ = new ReplaySubject(1);
     const trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade, { listId$: of('123') });
 
     TestBed.configureTestingModule({
@@ -58,7 +58,7 @@ describe('TrimbleContentExplorerEffects', () => {
         a: TrimbleContentExplorerActions.getExtendedData({
           topazIds: mockTopazIds,
         }),
-      }) as any;
+      });
 
       expect(effects.getExtendedData$).toBeObservable(
         hot('-a', {
@@ -84,7 +84,7 @@ describe('TrimbleContentExplorerEffects', () => {
         a: TrimbleContentExplorerActions.getExtendedData({
           topazIds: mockTopazIds,
         }),
-      }) as any;
+      });
 
       expect(effects.getExtendedData$).toBeObservable(
         hot('-a', { a: TrimbleContentExplorerActions.getExtendedDataFailure({ error: errorResponse }) })
@@ -102,7 +102,7 @@ describe('TrimbleContentExplorerEffects', () => {
       const serviceSpy = jest.spyOn(service, 'getList').mockReturnValue(trimbleContentExplorerServiceResponse);
       actions$ = hot('-a', {
         a: TrimbleContentExplorerActions.loadList(),
-      }) as any;
+      });
 
       expect(effects.loadList$).toBeObservable(
         hot('-a', {
@@ -125,7 +125,7 @@ describe('TrimbleContentExplorerEffects', () => {
       jest.spyOn(service, 'getList').mockReturnValue(listResponse);
       actions$ = hot('-a', {
         a: TrimbleContentExplorerActions.loadList(),
-      }) as any;
+      });
 
       expect(effects.loadList$).toBeObservable(hot('-a', { a: TrimbleContentExplorerActions.loadListFailure() }));
     });
@@ -143,7 +143,7 @@ describe('TrimbleContentExplorerEffects', () => {
         .mockReturnValue(trimbleContentExplorerServiceCreateResponse);
       actions$ = hot('-a', {
         a: TrimbleContentExplorerActions.loadList(),
-      }) as any;
+      });
 
       expect(effects.loadList$).toBeObservable(
         hot('-a', {
@@ -170,7 +170,7 @@ describe('TrimbleContentExplorerEffects', () => {
       jest.spyOn(service, 'createList').mockReturnValue(listResponse);
       actions$ = hot('-a', {
         a: TrimbleContentExplorerActions.loadList(),
-      }) as any;
+      });
 
       expect(effects.loadList$).toBeObservable(hot('-a', { a: TrimbleContentExplorerActions.createListFailure() }));
     });
@@ -178,17 +178,21 @@ describe('TrimbleContentExplorerEffects', () => {
 
   describe('updateExtendedDataItem$', () => {
     it('should dispatch updateExtendedDataItemSuccess action when the extended data item was successfully updated', () => {
-      const trimbleContentExplorerServiceResponse = cold('a', { a: {} });
+      const trimbleContentExplorerServiceResponse = cold('a', { a: {itemProps: { netPrice: 6 }} });
       const serviceSpy = jest.spyOn(service, 'updateItem').mockReturnValue(trimbleContentExplorerServiceResponse);
       actions$ = hot('-a', {
-        a: TrimbleContentExplorerActions.updateExtendedDataItem({ itemId: '21757', itemProps: { customLabor: 6 } }),
-      }) as any;
+        a: TrimbleContentExplorerActions.updateExtendedDataItem({
+          itemId: '21757',
+          updatedItemProps: { netPrice: 6 },
+          deletedItemProps: null,
+        }),
+      });
 
       expect(effects.updateExtendedDataItem$).toBeObservable(
         hot('-a', {
           a: TrimbleContentExplorerActions.updateExtendedDataItemSuccess({
             id: '21757',
-            itemProps: { customLabor: 6 },
+            itemProps: { netPrice: 6 },
           }),
         })
       );
@@ -205,8 +209,12 @@ describe('TrimbleContentExplorerEffects', () => {
       const listResponse = cold('#', {}, errorResponse);
       jest.spyOn(service, 'updateItem').mockReturnValue(listResponse);
       actions$ = hot('-a', {
-        a: TrimbleContentExplorerActions.updateExtendedDataItem({ itemId: '21757', itemProps: { customLabor: 6 } }),
-      }) as any;
+        a: TrimbleContentExplorerActions.updateExtendedDataItem({
+          itemId: '21757',
+          updatedItemProps: { netPrice: 6 },
+          deletedItemProps: { discountMultiplier: 2 },
+        }),
+      });
 
       expect(effects.updateExtendedDataItem$).toBeObservable(
         hot('-a', { a: TrimbleContentExplorerActions.updateExtendedDataItemFailure() })
@@ -227,7 +235,7 @@ describe('TrimbleContentExplorerEffects', () => {
         a: TrimbleContentExplorerActions.createExtendedDataItem({
           item: { description: 'test', itemProps: { customLabor: 1 }, sourceIdentifier: '1234' },
         }),
-      }) as any;
+      });
 
       expect(effects.createExtendedDataItem$).toBeObservable(
         hot('-a', {
@@ -250,7 +258,7 @@ describe('TrimbleContentExplorerEffects', () => {
         a: TrimbleContentExplorerActions.createExtendedDataItem({
           item: { description: 'test', itemProps: { customLabor: 1 }, sourceIdentifier: '1234' },
         }),
-      }) as any;
+      });
 
       expect(effects.createExtendedDataItem$).toBeObservable(
         hot('-a', { a: TrimbleContentExplorerActions.createExtendedDataItemFailure() })
@@ -264,7 +272,7 @@ describe('TrimbleContentExplorerEffects', () => {
       const serviceSpy = jest.spyOn(service, 'deleteItem').mockReturnValue(trimbleContentExplorerServiceResponse);
       actions$ = hot('-a', {
         a: TrimbleContentExplorerActions.deleteExtendedDataItem({ itemId: '21757' }),
-      }) as any;
+      });
 
       expect(effects.deleteExtendedDataItem$).toBeObservable(
         hot('-a', {
@@ -285,7 +293,7 @@ describe('TrimbleContentExplorerEffects', () => {
       jest.spyOn(service, 'deleteItem').mockReturnValue(listResponse);
       actions$ = hot('-a', {
         a: TrimbleContentExplorerActions.deleteExtendedDataItem({ itemId: '21757' }),
-      }) as any;
+      });
 
       expect(effects.deleteExtendedDataItem$).toBeObservable(
         hot('-a', { a: TrimbleContentExplorerActions.deleteExtendedDataItemFailure() })
