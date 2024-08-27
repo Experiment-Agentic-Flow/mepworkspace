@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Assembly, ReplaceAssemblyRequest, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -45,6 +45,7 @@ describe('AssembliesComponent', () => {
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
     assembliesFacade.setSelectedCategories = jest.fn();
+    assembliesFacade.selectedAssembly$ = of({id: '1'} as Assembly);
 
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -90,6 +91,25 @@ describe('AssembliesComponent', () => {
 
     expect(component.assembliesDragAndDropGroup).toEqual('AssembliesDragAndDropGroup');
   });
+  
+  it('should set selectedAssemblyId when selectedAssembly$ emits a value', () => {
+    assembliesFacade.selectedAssembly$ = of({id: '1'} as Assembly);
+
+    initComponent();
+
+    expect(component.selectedAssemblyId).toEqual('1');
+  });
+
+  it('should call selectedListChanged when selectedList$ emits a value', () => {
+    const selectedList = { id: '1', parentId: '2', description: 'description', hasChildren: false, isSeeded: true };
+    listApiMock.selectedList$ = of(selectedList);
+
+    jest.spyOn(assembliesFacade, 'selectedListChanged');
+    initComponent();
+
+    expect(assembliesFacade.selectedListChanged).toHaveBeenCalledWith(selectedList);
+    expect(component.selectedList).toBe(selectedList);
+  });
 
   describe('onDragEnd', () => {
     it('should call save splitter configuration from assemblies facade', () => {
@@ -122,32 +142,54 @@ describe('AssembliesComponent', () => {
   });
 
   describe('onDropElementToList', () => {
-    it('should call save splitter configuration from assemblies facade', () => {
+    it('should call moveAssembly from assemblies facade with correct move details', () => {
       const e = {
-        gutterNum: 1,
-        sizes: [66, 33],
+        event: {
+          itemData: {
+            id: '1',
+            description: 'test'
+          }
+        },
+        destinationList: {
+          id: '10'
+        }
       };
-      const expected: SplitterConfig = {
-        name: 'Assemblies',
-        columns: [
-          {
-            size: 66,
-            minSize: 25,
-            rows: [],
-          },
-          {
-            size: 33,
-            minSize: 25,
-            rows: [],
-          },
-        ],
+
+      const moveRequest: ReplaceAssemblyRequest = {
+        description: e.event.itemData.description,
+        listId: e.destinationList.id,
       };
-      jest.spyOn(assembliesFacade, 'saveSplitterConfiguration');
+     
+      jest.spyOn(assembliesFacade, 'moveAssembly');
 
       initComponent();
-      component.onDragEnd(e);
+      component.onDropElementToList(e);
 
-      expect(assembliesFacade.saveSplitterConfiguration).toHaveBeenCalledWith(expected);
+      expect(assembliesFacade.moveAssembly).toHaveBeenCalledWith(e.event.itemData.id, moveRequest);
+    });
+
+    it('should not call moveAssembly from assemblies facade', () => {
+      const e = {
+        event: {
+          itemData: {
+            id: '1',
+            description: 'test'
+          }
+        },
+        destinationList: {
+          id: '10'
+        }
+      };
+
+      const selectedList = { id: '10' } as ContentList;
+      listApiMock.selectedList$ = of(selectedList);
+
+      jest.spyOn(assembliesFacade, 'moveAssembly');
+
+      initComponent();
+      component.onDropElementToList(e);
+
+      expect(assembliesFacade.moveAssembly).toBeCalledTimes(0);
     });
   });
 });
