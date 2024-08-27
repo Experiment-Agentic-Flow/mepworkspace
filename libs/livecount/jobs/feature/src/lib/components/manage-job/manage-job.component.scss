@@ -73,22 +73,28 @@
       color: #ffffff !important;
     }
   }
-}
-
-::ng-deep #statusSelection {
-  .dx-texteditor-container {
-    align-items: center;
-  }
-
-  .dx-dropdowneditor-field-template-wrapper {
-    align-items: center;
-    padding: 8px;
-  }
-
-  .dx-dropdowneditor-button {
-    background-color: transparent;
-    &.dx-state-hover {
+  #statusSelection {
+    .dx-dropdowneditor-field-template-wrapper {
+      align-items: center;
+      padding: 8px;
+    }
+  
+    .dx-dropdowneditor-button {
       background-color: transparent;
+      &.dx-state-hover {
+        background-color: transparent;
+      }
+    }
+  }
+
+  #statusSelection, #statusDropdown{
+    .dx-texteditor-container {
+      align-items: center;
+    }
+    .dx-texteditor-input {
+      font-weight: 700;
+      cursor: pointer;
+      align-items: center;
     }
   }
 
@@ -103,13 +109,9 @@
       background-color: transparent !important;
     }
   }
-
-  .dx-texteditor-input {
-    font-weight: 700;
-    cursor: pointer;
-    align-items: center;
-  }
+  
 }
+
 
 footer {
   display: flex;

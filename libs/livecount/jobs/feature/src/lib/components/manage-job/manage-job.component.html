@@ -77,7 +77,7 @@
               </div>
             </div>
 
-            <div *dxTemplate="let data of 'itemTemplate'">
+            <div id="statusDropdown" *dxTemplate="let data of 'itemTemplate'">
               <div class="item-container">
                 <dx-text-box class="status {{ data.id }}-status" [value]="data.name"> </dx-text-box>
                 <i *ngIf="data.id === selectedStatusId" class="modus-icons">check_bold</i>
