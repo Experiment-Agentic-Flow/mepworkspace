@@ -2,17 +2,15 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import {
   AnnotationGroup,
+  AnnotationGroupType,
   DescriptionByTakeoffIds,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
-
-const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('AnnotationsService', () => {
   const config: AnnotationsConfig = <any>{};
@@ -341,7 +339,7 @@ describe('AnnotationsService', () => {
       subject.getWorkspacesByEstimateId(estimateId).subscribe();
 
       const req = httpTestingController.expectOne(
-        `${annotationsBaseUri}/annotations/group-type/${estimateId}?GroupTypes=${GROUP_TYPE.polygonWorkspace}&GroupTypes=${GROUP_TYPE.rectangleWorkspace}`
+        `${annotationsBaseUri}/annotations/group-type/${estimateId}?GroupTypes=${AnnotationGroupType.polygonWorkspace}&GroupTypes=${AnnotationGroupType.rectangularWorkspace}`
       );
       expect(req.request.method).toEqual('GET');
     });
@@ -353,12 +351,12 @@ describe('AnnotationsService', () => {
       const subject: AnnotationsService = TestBed.inject(AnnotationsService);
 
       const estimateId = 'estimateId';
-      const groupTypes = [GROUP_TYPE.circle, GROUP_TYPE.connectedLine];
+      const groupTypes = [AnnotationGroupType.circle, AnnotationGroupType.lengthTakeoff];
 
       subject.getAnnotationsByEstimateIdAndGroupTypes(estimateId, groupTypes).subscribe();
 
       const req = httpTestingController.expectOne(
-        `${annotationsBaseUri}/annotations/group-type/${estimateId}?GroupTypes=${GROUP_TYPE.circle}&GroupTypes=${GROUP_TYPE.connectedLine}`
+        `${annotationsBaseUri}/annotations/group-type/${estimateId}?GroupTypes=${AnnotationGroupType.circle}&GroupTypes=${AnnotationGroupType.lengthTakeoff}`
       );
       expect(req.request.method).toEqual('GET');
     });
