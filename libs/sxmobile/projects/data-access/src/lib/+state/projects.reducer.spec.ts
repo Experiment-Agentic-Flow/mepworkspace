@@ -3,6 +3,7 @@ import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import { PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [
@@ -109,6 +110,8 @@ describe('Projects Reducer', () => {
     pageNumber: 1,
     pageSize: 10,
   };
+
+  const mockProductItem = MOCK_PURCHASE_LIST_ITEMS[0];
 
   it('should return the initial state', () => {
     const action = {} as Action;
@@ -345,6 +348,21 @@ describe('Projects Reducer', () => {
       );
 
       expect(result.selectedPurchaseList).toEqual(mockPurchaseLists[0]);
+    });
+  });
+
+  describe('setSelectedProduct', () => {
+    it('should set selected product', () => {
+      const action = ProjectsActions.setSelectedProduct({ product: mockProductItem });
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          selectedProduct: mockProductItem,
+        },
+        action
+      );
+
+      expect(result.selectedProduct).toEqual(mockProductItem);
     });
   });
 });

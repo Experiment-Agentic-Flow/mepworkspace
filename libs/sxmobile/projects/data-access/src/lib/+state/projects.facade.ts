@@ -5,8 +5,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
-import { ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -22,7 +21,6 @@ export class SxmobileProjectsFacade {
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
   selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
-
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
   isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
