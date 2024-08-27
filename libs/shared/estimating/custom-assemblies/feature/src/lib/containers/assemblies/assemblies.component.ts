@@ -59,6 +59,7 @@ export class AssembliesComponent {
 
       this.listApi.selectedList$.subscribe((list) => {
         this.assembliesFacade.selectedListChanged(list);
+        this.selectedList = list;
       });
     });
   }
@@ -69,16 +70,15 @@ export class AssembliesComponent {
   }
 
   onDropElementToList(e) {
-    if (e.event.itemData.id === this.selectedAssemblyId) {
-      if (!Boolean(e.destinationList) || e.destinationList.id === this.selectedList?.id) {
-        e.cancel = true;
-        return;
-      }
-      const moveRequest: ReplaceAssemblyRequest = {
-        description: e.event.itemData.description,
-        listId: e.destinationList.id,
-      };
-      this.assembliesFacade.moveAssembly(e.event.itemData.id, moveRequest);
+    //Moving the assembly to the same folder
+    if (!Boolean(e.destinationList) || e.destinationList.id === this.selectedList?.id) {
+      e.cancel = true;
+      return;
     }
+    const moveRequest: ReplaceAssemblyRequest = {
+      description: e.event.itemData.description,
+      listId: e.destinationList.id,
+    };
+    this.assembliesFacade.moveAssembly(e.event.itemData.id, moveRequest);
   }
 }

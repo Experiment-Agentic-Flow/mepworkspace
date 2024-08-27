@@ -270,6 +270,15 @@ describe('AssembliesGridComponent', () => {
         expect(component.selectedListId).toEqual(item.id);
       });
 
+      it('should set hasNoList to true if there are no remainign lists', () => {
+        listApiMock.lists$ = of([{id: "1"} as ContentList]);
+        listApiMock.selectedList$ = of(undefined);
+
+        initializeComponent();
+
+        expect(component.hasNoLists).toEqual(true);
+      });
+
       it('should call assembliesFacade to loadAssemblies', () => {
         const item = {
           id: '2',
