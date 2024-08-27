@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { Observable, map, take, tap } from 'rxjs';
+import { Observable, take, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import DataSource from 'devextreme/data/data_source';
@@ -29,7 +29,7 @@ export class TypicalsService {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals', typicalData);
   }
 
-  typicalsItemExists(typicalData: { estimateId: string; name: string }): Observable<boolean> {
+  checkIsExistingTypical(typicalData: { estimateId: string; name: string }): Observable<boolean> {
     return this.httpClient.get<boolean>(
       `${this.estimateLineItemURI}/typicals/exists` +
         `?name=${typicalData.name}` +

@@ -94,7 +94,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   ngOnInit(): void {
     this.isSpinnerVisible$ = of(false);
 
-    this.typicalsFacade.typicalItemExists$
+    this.typicalsFacade.isExistingTypical$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((typicalExist) => typicalExist != null)
@@ -122,6 +122,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
       }),
     });
 
+    this.manageTypicalsForm.controls.typicalsName.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.manageTypicalsForm.controls.typicalsName.clearAsyncValidators();
+    });
+
     this.typicalsFacade.isTypicalSuccessfullyCreated$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isTypicalCreated) => {
@@ -139,6 +143,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
       return this.typicalExists ? of({ notUniqueName: true }) : of(null);
     }
   }
+
   ngOnChanges(): void {
     this.isDisabledSaveButton = false;
     if (this.isEditTypicals) {
@@ -174,6 +179,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   createTypicals() {
-    this.typicalsFacade.typicalItemExists({ estimateId: this.estimateId, name: this.typicalName?.value });
+    this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
   }
 }
