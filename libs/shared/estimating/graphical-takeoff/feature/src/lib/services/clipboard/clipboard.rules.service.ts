@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
-import { AnnotationsConstants, ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ObjectUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { RuleResult, RuleResultFactory } from './rule-result';
 
@@ -9,7 +11,10 @@ import { RuleResult, RuleResultFactory } from './rule-result';
   providedIn: 'root',
 })
 export class ClipboardRulesService {
-  constructor(private ruleResultFactory: RuleResultFactory, private translocoService: TranslocoService) {}
+  constructor(
+    private ruleResultFactory: RuleResultFactory,
+    private translocoService: TranslocoService
+  ) {}
 
   isValidObject(any: any): RuleResult {
     if (!any) {
@@ -23,9 +28,9 @@ export class ClipboardRulesService {
     const hasMultiLink = objects.some((a: { multiDrawingLink: any }) => a.multiDrawingLink);
 
     switch (objects[0].groupType) {
-      case AnnotationsConstants.GROUP_TYPE.connectedLine:
-      case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
-        const canCopy = objects.filter((a: any) => a.type === AnnotationsConstants.TYPE.circle).length > 1;
+      case AnnotationGroupType.lengthTakeoff:
+      case AnnotationGroupType.lineHighlighter: {
+        const canCopy = objects.filter((a: any) => a.type === AnnotationType.circle).length > 1;
 
         if (!canCopy) {
           return this.ruleResultFactory.failed(
@@ -41,7 +46,7 @@ export class ClipboardRulesService {
         break;
       }
 
-      case AnnotationsConstants.GROUP_TYPE.pointGroup:
+      case AnnotationGroupType.manualCountTakeoff:
         if (hasMultiLink) {
           return this.ruleResultFactory.failed(
             this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.notSelectMultiPagePoints')
@@ -60,22 +65,22 @@ export class ClipboardRulesService {
       (obj: any) =>
         obj.groupType &&
         [
-          AnnotationsConstants.GROUP_TYPE.areaAnnotation,
-          AnnotationsConstants.GROUP_TYPE.arrow,
-          AnnotationsConstants.GROUP_TYPE.circle,
-          AnnotationsConstants.GROUP_TYPE.connectedLine,
-          AnnotationsConstants.GROUP_TYPE.connectedPolygon,
-          AnnotationsConstants.GROUP_TYPE.dimensionLine,
-          AnnotationsConstants.GROUP_TYPE.highlighter,
-          AnnotationsConstants.GROUP_TYPE.highlighterLine,
-          AnnotationsConstants.GROUP_TYPE.pointGroup,
-          AnnotationsConstants.GROUP_TYPE.polygonCircle,
-          AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
-          AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle,
-          AnnotationsConstants.GROUP_TYPE.rectangle,
-          AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-          AnnotationsConstants.GROUP_TYPE.searchResults,
-          AnnotationsConstants.GROUP_TYPE.stickyNote,
+          AnnotationGroupType.areaTakeoff,
+          AnnotationGroupType.arrow,
+          AnnotationGroupType.circle,
+          AnnotationGroupType.lengthTakeoff,
+          AnnotationGroupType.polygon,
+          AnnotationGroupType.dimension,
+          AnnotationGroupType.freehandHighlighter,
+          AnnotationGroupType.lineHighlighter,
+          AnnotationGroupType.manualCountTakeoff,
+          MiscFabricGroupType.polygonCircle,
+          AnnotationGroupType.polygonWorkspace,
+          MiscFabricGroupType.polygonWorkspaceCircle,
+          AnnotationGroupType.rectangle,
+          AnnotationGroupType.rectangularWorkspace,
+          AnnotationGroupType.autoCountTakeoff,
+          AnnotationGroupType.note,
         ].includes(obj.groupType)
     );
 

@@ -1,10 +1,9 @@
 import { Injectable } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
-import { distinctUntilChanged, map } from 'rxjs/operators';
-
-import { StateService } from '../application-services/state.service';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { combineLatest, Observable } from 'rxjs';
+import { distinctUntilChanged, map } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -16,12 +15,12 @@ export class ScalesService {
   private sortByPropertyName2: string = undefined;
   private sortOrder: 'asc' | 'desc' = 'asc';
 
-  constructor(private stateService: StateService, private isometricScaleService: IsometricScalesService) {
+  constructor(
+    private stateService: StateService,
+    private isometricScaleService: IsometricScalesService
+  ) {
     this.scales$ = combineLatest([
-      combineLatest([
-        this.stateService.allNewScales$,
-        this.stateService.allCalibratedScales$,
-      ]),
+      combineLatest([this.stateService.allNewScales$, this.stateService.allCalibratedScales$]),
       this.stateService.selectedDrawing$,
       this.stateService.isMetric$,
       this.stateService.userId$,
@@ -67,7 +66,7 @@ export class ScalesService {
         };
       }),
       map((scaleLists: { scales: []; metricOrIsoScale: []; calibratedScales: [] }) => {
-        const sortedScales = scaleLists.scales.sort((a, b) => {
+        scaleLists.scales.sort((a, b) => {
           const stringProperty1A: string = a[this.sortByPropertyName1];
           const stringproperty1B: string = b[this.sortByPropertyName1];
           let result = stringProperty1A.localeCompare(stringproperty1B);
@@ -81,7 +80,7 @@ export class ScalesService {
           return result;
         });
 
-        const sortedCalibratedScales = scaleLists.calibratedScales?.sort((a, b) => {
+        scaleLists.calibratedScales?.sort((a, b) => {
           const stringProperty1A: string = a[this.sortByPropertyName1];
           const stringproperty1B: string = b[this.sortByPropertyName1];
           let result = stringProperty1A.localeCompare(stringproperty1B);
@@ -95,13 +94,13 @@ export class ScalesService {
           if (this.sortOrder === 'desc') return -result;
           return result;
         });
-        sortedCalibratedScales?.forEach((scale) => {
+        scaleLists.calibratedScales?.forEach((scale) => {
           if (scale != null) {
-            sortedScales.push(scale);
+            scaleLists.scales.push(scale);
           }
         });
 
-        return [...sortedScales, ...scaleLists.metricOrIsoScale];
+        return [...scaleLists.scales, ...scaleLists.metricOrIsoScale];
       })
     );
 
