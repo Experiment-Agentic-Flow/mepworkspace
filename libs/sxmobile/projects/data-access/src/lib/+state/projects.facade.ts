@@ -6,6 +6,8 @@ import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import { ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProductItem } from '../../../../model/src/lib/models/product-item.model';
+import { setSelectedProduct } from './projects.actions';
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -20,6 +22,8 @@ export class SxmobileProjectsFacade {
   selectedPurchaseList$ = this.store.select(projectsQuery.getSelectedPurchaseList);
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
   selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
+  selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
+
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
   isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
@@ -70,6 +74,10 @@ export class SxmobileProjectsFacade {
 
   setSelectedProject(project: ProcurementProject): void {
     this.store.dispatch(ProjectsActions.setSelectedProject({ project }));
+  }
+
+  setSelectedProduct(product: ProductItem): void {
+    this.store.dispatch(ProjectsActions.setSelectedProduct({ product }));
   }
 
   setSelectedPurchaseList(purchaseList: PurchaseList): void {

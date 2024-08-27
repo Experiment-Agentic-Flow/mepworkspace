@@ -3,12 +3,11 @@ import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
 import { DeviceWidth } from '../../assets/constants/device-width.constants';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
-import { ProductItem } from '../../../../../model/src/lib/models/product-item.model';
 import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants';
 import { PURCHASE_LIST_DROPDOWN_BUTTONS } from '../../assets/constants/purchase-list-dropdown-buttons.contants';
 import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
@@ -163,6 +162,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   }
 
   navigateToDetails(item: ProductItem): void {
+    this.projectsFacade.setSelectedProduct(item);
     this.router.navigate([
       `projects/${this.selectedProject.id}/purchaselist/${this.selectedPurchaseList.id}/${item.id}`,
     ]);

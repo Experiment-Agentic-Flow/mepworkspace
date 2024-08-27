@@ -34,6 +34,7 @@ import { CounterButtonComponent } from './components/counter-button/counter-butt
 import { SwitcherComponent } from './components/switcher/switcher.component';
 import { CheckboxDropdownComponent } from './components/checkbox-dropdown/checkbox-dropdown.component';
 import { ProductDetailsComponent } from './components/product-details/product-details.component';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 export const projectRoutes: Route[] = [
   {
@@ -78,6 +79,7 @@ export const projectRoutes: Route[] = [
     SharedUserInterfaceMepCardModule,
     DxButtonModule,
     DxCheckBoxModule,
+    NgSelectModule,
   ],
   declarations: [
     ProjectsComponent,
