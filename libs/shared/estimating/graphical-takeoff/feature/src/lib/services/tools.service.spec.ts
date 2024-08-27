@@ -1,4 +1,4 @@
-import { inject, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import {
   Annotation,
   AnnotationGroupType,
@@ -6,7 +6,6 @@ import {
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -228,7 +227,7 @@ describe('ToolsService', () => {
 
     it(
       'should return searchResults tool if the object has the groupType ="' +
-        AnnotationsConstants.GROUP_TYPE.searchResults +
+        AnnotationGroupType.autoCountTakeoff +
         '"',
       () => {
         const tool = TestBed.inject(ToolsService).getAdditionTool({
