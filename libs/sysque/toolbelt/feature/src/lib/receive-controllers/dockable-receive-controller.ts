@@ -168,6 +168,10 @@ export class DockableReceiveController {
     this.processingService.setProcessingFabConduitsConnectivity(totalCount);
   }
 
+  public ProcessingTakeOffFittings(totalCount: number): void {
+    this.processingService.setProcessingTakeOffFittings(totalCount);
+  }
+  
   public SelectionMismatchCableTray(): void {
     this.dockableMessagesService.setSelectionMismatchCodeChecking(true);
   }
@@ -214,6 +218,10 @@ export class DockableReceiveController {
 
   public CommentsOrConduitIdMissing(): void {
     this.dockableMessagesService.setCommentsOrConduitIdMissing(true);
+  }
+
+  public ConduitFillExceeds40PercentCheckingOrNotError(isExceeded: boolean, isNecMaximumFill: boolean): void {
+    this.dockableMessagesService.setConduitFillExceeds40PercentCheckingOrNotError(isExceeded,isNecMaximumFill);
   }
 
   public CloseAction(): void {
