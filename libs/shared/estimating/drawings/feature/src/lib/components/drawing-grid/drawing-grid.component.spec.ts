@@ -728,8 +728,8 @@ describe('DrawingGridComponent', () => {
 
       const optionChangeArgs = {
         name: 'editing',
-        value: [{ data: { id: 'test', status: 2 }, key: 'test123' }],
-        previousValue: [{ data: { status: 1 } }],
+        value: [{ data: { id: 'test', status: 0 }, key: 'test123' }],
+        previousValue: [{ data: { status: 2 } }],
       };
       const editDrawingStatusSpy = spyOn(drawingsFacade, 'editDrawingStatus');
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -739,6 +739,24 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
 
       expect(editDrawingStatusSpy).toHaveBeenCalled();
+    });
+
+    it('should not call the drawing facade on status change if the status is less than 0', () => {
+      createComponent();
+
+      const optionChangeArgs = {
+        name: 'editing',
+        value: [{ data: { id: 'test', status: -1 }, key: 'test123' }],
+        previousValue: [{ data: { status: 1 } }],
+      };
+      const editDrawingStatusSpy = spyOn(drawingsFacade, 'editDrawingStatus');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onOptionChanged(<any>optionChangeArgs);
+
+      component.onOptionChanged(optionChangeArgs);
+      fixture.detectChanges();
+
+      expect(editDrawingStatusSpy).not.toHaveBeenCalled();
     });
 
     it('should call the drawing facade on scale change', () => {

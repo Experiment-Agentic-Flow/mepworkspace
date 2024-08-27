@@ -1,7 +1,6 @@
 import { Component, OnDestroy } from '@angular/core';
-import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -60,9 +59,9 @@ export class AnnotationFlyoutComponent implements OnDestroy {
     this.canDisplayFlyoutForCurrentRunGroupType = Boolean(
       this.currentRunAnnotationGroup?.annotations?.length > 0 &&
         [
-          CANVAS_OBJECT_GROUP_TYPE.connectedLine.toString(),
-          CANVAS_OBJECT_GROUP_TYPE.pointGroup.toString(),
-          CANVAS_OBJECT_GROUP_TYPE.searchResults.toString(),
+          AnnotationGroupType.lengthTakeoff,
+          AnnotationGroupType.manualCountTakeoff,
+          AnnotationGroupType.autoCountTakeoff,
         ].includes(this.currentRunAnnotationGroup.annotations[0].groupType)
     );
   }

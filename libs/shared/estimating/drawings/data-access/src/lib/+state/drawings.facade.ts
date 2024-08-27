@@ -11,7 +11,9 @@ import {
   StatusType,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Store } from '@ngrx/store';
+import { firstValueFrom } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
@@ -62,6 +64,7 @@ import { drawingsQuery } from './drawings.selectors';
 })
 export class DrawingsFacade {
   constructor(
+    private featureFlagsApi: FeatureFlagsApi,
     private stateService: StateService,
     private store: Store<any>,
     private trimbleConversionService: TrimbleConversionService
@@ -151,11 +154,16 @@ export class DrawingsFacade {
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
       const resolvedConnectFileId = await connectFileId;
 
+      const runScaleDetection = await firstValueFrom(
+        this.featureFlagsApi.getFeatureFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')
+      );
+
       this.saveDocumentToConvert(fileName, {
         estimateId,
         connectFileId: resolvedConnectFileId,
         documentId,
         scaleId: NOT_SET_SCALE_ID,
+        runScaleDetection,
       });
     });
   }

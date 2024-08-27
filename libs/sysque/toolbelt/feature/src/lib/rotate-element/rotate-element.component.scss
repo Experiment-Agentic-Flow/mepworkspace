@@ -23,7 +23,6 @@
     justify-content: center;
 
     .label-title {
-        margin-left: 35px;
         color: rgba(0, 0, 0, 0.61);
         font-size: 13px;
         font-family: $primary-font;
@@ -50,16 +49,20 @@
         }
 
         ::ng-deep .dx-texteditor.dx-editor-outlined {
-            height: 27px;
-            width: 85px;
+            height: 24px;
+            width: 75px;
             margin-top: 5px;
         }
 
         .centered-number ::ng-deep .dx-texteditor-input {
-            padding-bottom: 17px;
-            padding-left: 10px;
+          padding-bottom: 20px;
+          padding-left: 3px;
+          transform: translateX(9px);
         }
-        
+
+        .input-padding {
+          padding: 0 0.15rem;
+        }
     }
 }
 

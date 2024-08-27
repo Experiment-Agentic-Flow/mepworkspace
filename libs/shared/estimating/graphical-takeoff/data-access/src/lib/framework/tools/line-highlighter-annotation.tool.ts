@@ -1,5 +1,4 @@
-import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   FabricLineHighlighterAnnotation,
   FabricLineHighlighterCircleAnnotation,
@@ -184,7 +183,7 @@ export class LineHighlighterAnnotationTool extends AnnotationTool {
   protected getDefaultOptions() {
     return {
       groupId: '',
-      groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+      groupType: AnnotationGroupType.lineHighlighter,
       lockScalingX: false,
       lockScalingY: false,
       ordinal: 0,
@@ -195,6 +194,6 @@ export class LineHighlighterAnnotationTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return super.isActive() && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.highlighterLine;
+    return super.isActive() && ActiveTool.tool.name === AnnotationGroupType.lineHighlighter;
   }
 }

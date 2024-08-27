@@ -1,5 +1,5 @@
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -14,8 +14,8 @@ import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
-import { AutoCountTakeoffAnnotationTool } from './auto-count-takeoff-annotation.tool';
 import { ObjectUtils } from '../core/utilities.object';
+import { AutoCountTakeoffAnnotationTool } from './auto-count-takeoff-annotation.tool';
 
 describe('AutoCountTakeoffAnnotationTool', () => {
   let tool: AutoCountTakeoffAnnotationTool;
@@ -65,7 +65,7 @@ describe('AutoCountTakeoffAnnotationTool', () => {
       },
       ObjectFactory: {
         buildCircle: AnnotationsHelper.generateAnnotationObjects_circles(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
+          groupType: AnnotationGroupType.autoCountTakeoff,
           top: 200,
           left: 250,
         })[0],
@@ -74,10 +74,10 @@ describe('AutoCountTakeoffAnnotationTool', () => {
         getObjectGroup: [
           AnnotationsHelper.generateAnnotationObjects_circles(1, {
             ordinal: 1,
-            groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
+            groupType: AnnotationGroupType.autoCountTakeoff,
             pointText: 'sample test',
             pointTextBackground: '#fff000',
-            pointTextColor: '#000fff'
+            pointTextColor: '#000fff',
           })[0],
         ],
       },
@@ -90,7 +90,7 @@ describe('AutoCountTakeoffAnnotationTool', () => {
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
-    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.searchResults;
+    ActiveTool.tool.name = AnnotationGroupType.autoCountTakeoff;
     ActiveRun.run = [];
 
     CallbackInvoker.invoke = () => {};
@@ -136,7 +136,7 @@ describe('AutoCountTakeoffAnnotationTool', () => {
     });
 
     it('should return true if tool name is search-result and mode name is not MODES.pan', () => {
-      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.searchResults;
+      ActiveTool.tool.name = AnnotationGroupType.autoCountTakeoff;
       ActiveMode.mode.name = MODES.select;
 
       const result = tool.isActive();
@@ -198,7 +198,7 @@ describe('AutoCountTakeoffAnnotationTool', () => {
           description: 'lastPoint.description',
           fill: 'lastPoint.fill',
           groupId: 'testId',
-          groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
+          groupType: AnnotationGroupType.autoCountTakeoff,
           layerId: 'lastPoint.layerId',
           locked: true,
           multiPageId: 'lastPoint.multiPageId',
@@ -305,7 +305,7 @@ describe('AutoCountTakeoffAnnotationTool', () => {
       ActiveTool.tool.isAddition = true;
       const lastPoint = {
         ordinal: 1,
-        groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
+        groupType: AnnotationGroupType.autoCountTakeoff,
         pointText: '',
       };
       spyResults.Selector.getObjectGroup = AnnotationsHelper.generateAnnotationObjects_circles(1, [lastPoint]);

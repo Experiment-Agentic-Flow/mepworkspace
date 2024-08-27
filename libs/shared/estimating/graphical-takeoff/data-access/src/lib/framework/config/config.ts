@@ -1,13 +1,7 @@
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
 import { ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 export default class Config {
-  /**
-   *
-   */
-  constructor() {}
-
   static CANVAS_DIMENSIONS = { width: 0, height: 0, scale: 1, x: 0, y: 0 };
 
   static SCREEN_DPI = 96;

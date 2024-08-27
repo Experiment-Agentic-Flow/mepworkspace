@@ -114,8 +114,8 @@ export class ImportItemsEffects {
                   return ImportItemsActions.confirmingImportFailed();
               case ImportItemsStatus.importSuccess:
                 return ImportItemsActions.importSuccess();
-              case ImportItemsStatus.multiUserImportFailed:
-                return ImportItemsActions.multiUserImportFailed();
+              case ImportItemsStatus.dataAlreadyExtracted:
+                return ImportItemsActions.dataAlreadyExtracted();
               default:
                 return { type: 'NO_ACTION' };
             }
