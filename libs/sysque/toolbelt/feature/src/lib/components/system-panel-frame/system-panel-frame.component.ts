@@ -656,7 +656,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
    * Handle the events for Create System
    */
   private storageEventCreateSystem(): void {
-    this.updateSystemsList();
+    this.stateSystemInfo$ = of(this.dockedState.systemList)
 
     // Select the newly created system
     this.dockedState.selectedSystem = this.dockedState.systemList[this.dockedState.systemList.length - 1].name;
@@ -679,7 +679,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.stateSystemInfo$.pipe(take(1)).subscribe((response) => {
       systemsList = response;
     });
-    this.updateSystemsList();
+    this.stateSystemInfo$ = of(this.dockedState.systemList)
 
     // Select the renamed system
     for (let index = 0; index < systemsList.length; index++) {
@@ -707,7 +707,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.stateSystemInfo$.pipe(take(1)).subscribe((response) => {
       systemsList = response;
     });
-    this.updateSystemsList();
+    this.stateSystemInfo$ = of(this.dockedState.systemList)
 
     // Select the first system in the list if the deleted system was the first one
     // Otherwise, select the system that was before the deleted one

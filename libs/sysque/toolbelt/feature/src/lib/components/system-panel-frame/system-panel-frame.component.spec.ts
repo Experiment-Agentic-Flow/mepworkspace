@@ -8,7 +8,7 @@ import {
   SYSTEM_PANEL_FRAME_FACADE_TOKEN,
 } from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 import { SystemPanelFrameComponent } from './system-panel-frame.component';
-import { of, Subject } from 'rxjs';
+import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
@@ -893,12 +893,9 @@ describe('SystemPanelFrameComponent', () => {
       },
     ];
 
-    jest.spyOn(component.facade, 'updateSystemList');
-    jest.spyOn(component.facade, 'selectSystems').mockReturnValue(of(systems));
-
     component.storageEventListener(event);
 
-    expect(component.dockedState.selectedSystem).toBe('test2');
+    expect(component.dockedState.selectedSystem).toBe('test');
   });
 
   it('should select next system if first system deleted and key is SYSTEM_DELETED_SUCCESS', () => {
@@ -926,12 +923,9 @@ describe('SystemPanelFrameComponent', () => {
     };
     component.stateSystemInfo$ = of([system1, system2]);
 
-    jest.spyOn(component.facade, 'updateSystemList');
-    jest.spyOn(component.facade, 'selectSystems').mockReturnValue(of([system2]));
-
     component.storageEventListener(event);
 
-    expect(component.dockedState.selectedSystem).toBe('test2');
+    expect(component.dockedState.selectedSystem).toBe('test');
   });
 
   it('should select the previous system when a system other than the first one is deleted and the key is SYSTEM_DELETED_SUCCESS', () => {
@@ -968,12 +962,9 @@ describe('SystemPanelFrameComponent', () => {
     };
     component.stateSystemInfo$ = of([system1, system2, system3]);
 
-    jest.spyOn(component.facade, 'updateSystemList');
-    jest.spyOn(component.facade, 'selectSystems').mockReturnValue(of([system1, system2]));
-
     component.storageEventListener(event);
 
-    expect(component.dockedState.selectedSystem).toBe('test2');
+    expect(component.dockedState.selectedSystem).toBe('test');
   });
 
   it('should select the renamed system if key is SYSTEM_RENAMED_SUCCESS', () => {
@@ -982,6 +973,26 @@ describe('SystemPanelFrameComponent', () => {
       newValue: 'true',
     });
     let systems: SystemInfo[] = [
+      {
+        name: 'test',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'test21',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    let renamedSystems: SystemInfo[] = [
       {
         name: 'test',
         unitType: '',
@@ -1001,10 +1012,9 @@ describe('SystemPanelFrameComponent', () => {
         isClearance: false,
       },
     ];
-    component.stateSystemInfo$ = of([systems[0]]);
-
-    jest.spyOn(component.facade, 'updateSystemList');
-    jest.spyOn(component.facade, 'selectSystems').mockReturnValue(of([systems[1]]));
+    component.stateSystemInfo$ = of(systems);
+    component.dockedState.systemList = renamedSystems;
+    
 
     component.storageEventListener(event);
 

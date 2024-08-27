@@ -104,8 +104,8 @@ export class DeleteSystemCategoryComponent {
     this.deleteSystemCategoryFacade.removeSystem(
       GlobalConstants.DeleteSystemRequestName,
       this.data.msgSystemCategorymName
-    ).pipe(take(1)).subscribe(() => {
-      this.deleteSystemCategoryFacade.updateSystemInfo(this.data.msgSystemCategorymName);
+    ).pipe(take(1)).subscribe((result) => {
+      this.deleteSystemCategoryFacade.updateSystemInfo(result.systems, null);
       localStorage.removeItem(GlobalConstants.SYSTEM_DELETED_SUCCESS);
       localStorage.setItem(GlobalConstants.SYSTEM_DELETED_SUCCESS, 'true');
       this.closeWindow();
@@ -117,10 +117,10 @@ export class DeleteSystemCategoryComponent {
       GlobalConstants.DeleteCategoryRequestName,
       this.data.msgSystemCategorymName,
       this.systemName
-    ).pipe(take(1)).subscribe(deleteCategoryResponseCode => {
-      switch (deleteCategoryResponseCode) {
+    ).pipe(take(1)).subscribe(result => {
+      switch (result.returnCode) {
         case CategoryOptionsReturnCodes.Success:
-          this.deleteSystemCategoryFacade.updateSystemInfo(this.data.msgSystemCategorymName);
+          this.deleteSystemCategoryFacade.updateSystemInfo(null, result.categories);
           localStorage.removeItem(GlobalConstants.CATEGORY_DELETED_SUCCESS);
           localStorage.setItem(GlobalConstants.CATEGORY_DELETED_SUCCESS, 'true');
           this.closeWindow();
