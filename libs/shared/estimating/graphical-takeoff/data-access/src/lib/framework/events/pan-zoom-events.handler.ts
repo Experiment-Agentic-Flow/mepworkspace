@@ -13,25 +13,25 @@ export default class PanZoomEventsHandler {
 
     [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas].forEach((canvas) => {
       canvas.on('mouse:down:before', function (fEvent) {
-        processor.onMouseDownBefore(fEvent.e as MouseEvent);
+        processor.onMouseDownBefore(fEvent.e);
       });
       canvas.on('mouse:down', function (fEvent) {
-        processor.onMouseDown(fEvent.e as MouseEvent);
+        processor.onMouseDown(fEvent.e);
       });
       canvas.on('mouse:move', function (fEvent) {
-        processor.onMouseMove(fEvent.e as MouseEvent);
+        processor.onMouseMove(fEvent.e);
       });
       canvas.on('key:down', function (fEvent) {
         processor.onKeyDown(fEvent as any as KeyboardEvent);
       });
       canvas.on('mouse:up', function (fEvent) {
-        processor.onMouseUp(fEvent.e as MouseEvent);
+        processor.onMouseUp(fEvent.e);
         setTimeout(() => {
           processor.onMouseUpAfter();
         });
       });
       canvas.on('mouse:wheel', function (fEvent) {
-        processor.onMouseWheel(fEvent.e as WheelEvent);
+        processor.onMouseWheel(fEvent.e);
       });
     });
   }

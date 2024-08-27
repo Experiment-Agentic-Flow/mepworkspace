@@ -14,8 +14,6 @@ export interface MepJwtDecode {
 export class TokenParserService {
   mepJwtDecode: MepJwtDecode = { jwt_decode };
 
-  constructor() {}
-
   decodeJwtClaims(jwt: string): AuthorizationClaims {
     return this.mepJwtDecode.jwt_decode<AuthorizationClaims>(jwt);
   }
