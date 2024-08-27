@@ -335,14 +335,14 @@ export function annotationsReducer(
               savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
             }
 
-            annotationGroups[existingIndex] = saveObject.annotationGroup as AnnotationGroup;
+            annotationGroups[existingIndex] = saveObject.annotationGroup;
           }
         } else {
           if (saveObject.crudOperation === CrudOperation.delete) {
             deletedGroupIds.push(saveObject.annotationGroup.id);
           } else {
             // if save
-            annotationGroups.push(saveObject.annotationGroup as AnnotationGroup);
+            annotationGroups.push(saveObject.annotationGroup);
             savedGroupIds.push(saveObject.annotationGroup.id);
             if (saveObject.annotationGroup.estimateLineItemId) {
               savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
@@ -390,16 +390,16 @@ export function annotationsReducer(
 
         if (existingIndex > -1) {
           const replaced = annotationGroups[existingIndex];
-          replacedAnnotationGroups.push(replaced as AnnotationGroup);
+          replacedAnnotationGroups.push(replaced);
           savedGroupIds.push(saveObject.annotationGroup.id);
 
-          annotationGroups[existingIndex] = saveObject.annotationGroup as AnnotationGroup;
+          annotationGroups[existingIndex] = saveObject.annotationGroup;
         } else {
           savedGroupIds.push(saveObject.annotationGroup.id);
 
           //Only show linked view annotations for the current drawing
           if (saveObject.annotationGroup.drawingId === state.drawingId) {
-            annotationGroups.push(saveObject.annotationGroup as AnnotationGroup);
+            annotationGroups.push(saveObject.annotationGroup);
           }
         }
       });

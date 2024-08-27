@@ -62,12 +62,12 @@ describe('FieldFabFamilyInformation', () => {
     unit: '',
     spacing: '',
     distFromFittings: '',
-    distFromCouplings: '',
+    distFromCoupling: '',
     distFromBeam: '',
     diameter: '',
     depth: '',
     width: '',
-    errorRodLength: '',
+    errorHangerRodLength: '',
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
@@ -326,7 +326,7 @@ describe('FieldFabFamilyInformation', () => {
     component.onAngleValueChanged({ value: 'value', label: 'value' });
 
     // Assert
-    expect(component.item.angle).toEqual('value');
+    expect(component.item.totalBendRun).toEqual('value');
   });
 
   it('should call onConnectorValueChanged when onConnectorCountValueChanged is called', () => {
@@ -784,12 +784,12 @@ describe('FieldFabFamilyInformation', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
