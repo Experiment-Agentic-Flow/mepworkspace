@@ -2,9 +2,9 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { combineLatest, Observable, skip, Subject, takeUntil } from 'rxjs';
 import { PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { Router } from "@angular/router";
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-purchase-lists',
@@ -14,13 +14,15 @@ import { Router } from "@angular/router";
 export class PurchaseListsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
-  showSpinner: boolean;
+  showSpinner: boolean = true;
   presetLists: PresetList[] = [];
   purchaseLists: PurchaseList[] = [];
   selectedProject: ProcurementProject;
 
-  constructor(private projectsFacade: SxmobileProjectsFacade,
-              private router: Router) {}
+  constructor(
+    private projectsFacade: SxmobileProjectsFacade,
+    private router: Router
+  ) {}
 
   ngOnInit() {
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
@@ -44,8 +46,6 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
 
   handleProjectChange() {
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
-      this.showSpinner = true;
-
       this.selectedProject = project;
 
       this.projectsFacade.setProjectBreadcrumbs([
@@ -61,21 +61,26 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
         },
       ]);
     });
+
+    this.projectsFacade.isLoadProjectsCalled$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => (this.showSpinner = true));
+
+    this.projectsFacade.isLoadProjectsSuccess$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => (this.showSpinner = false));
+
+    this.projectsFacade.isLoadProjectsFailure$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => (this.showSpinner = false));
   }
 
   getListsInfo(): void {
-    this.projectsFacade.allPresetListItems$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((presetLists: PresetList[]) => {
+    combineLatest(this.projectsFacade.allPresetListItems$, this.projectsFacade.allPurchaseListItems$)
+      .pipe(takeUntil(this.unsubscribe$), skip(1))
+      .subscribe(([presetLists, purchaseLists]) => {
         this.presetLists = [...presetLists];
-        this.showSpinner = false;
-      });
-
-    this.projectsFacade.allPurchaseListItems$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((purchaseLists: PurchaseList[]) => {
         this.purchaseLists = [...purchaseLists];
-        this.showSpinner = false;
       });
   }
 

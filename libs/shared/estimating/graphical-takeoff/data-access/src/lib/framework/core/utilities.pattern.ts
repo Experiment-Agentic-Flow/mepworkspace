@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { WorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationType, WorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   PATTERN_IMAGE_DPI,
   RepeatSearchTarget,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
@@ -14,18 +14,20 @@ import Calculate from './calculate';
 import { CanvasBackgroundManager } from './canvas-background.manager';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
   providedIn: 'root',
 })
 export class PatternUtils {
-  constructor(private utilities: Utilities, private imageService: ImageService) {}
+  constructor(
+    private utilities: Utilities,
+    private imageService: ImageService
+  ) {}
 
   createSecondarySearchAreaRectangle(secondarySearchArea: SecondarySearchArea): fabric.Rect {
     const options = {
       groupId: secondarySearchArea.searchId,
-      groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+      groupType: MiscFabricGroupType.secondarySearchAreaRectangle,
       stroke: '#ffa500',
       vertexStroke: '#ffa500',
       angle: 360 - secondarySearchArea.orientation,
@@ -52,7 +54,7 @@ export class PatternUtils {
 
   buildSubRegionPoints(workspace: any): { x: number; y: number }[] {
     switch (workspace.type) {
-      case GROUP_TYPE.rectangleWorkspace: {
+      case AnnotationType.rectangularWorkspace: {
         const x = workspace.left - workspace.width / 2;
         const y = workspace.top + workspace.height / 2;
 
@@ -68,7 +70,7 @@ export class PatternUtils {
           { x: max_x, y: min_y },
         ];
       }
-      case GROUP_TYPE.polygonWorkspace:
+      case AnnotationType.polygonWorkspace:
         return workspace.points.map((point) => ({
           x: point.x,
           y: point.y,

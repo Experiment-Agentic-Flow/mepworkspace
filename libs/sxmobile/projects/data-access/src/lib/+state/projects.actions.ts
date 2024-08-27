@@ -26,7 +26,7 @@ export const loadProjectsSuccess = createAction(
 
 export const loadProjectsFailure = createAction('[Projects] Load Projects Failure', props<{ errorMessage: any }>());
 
-export const refreshProjects = createAction('[Projects] Refresh Projects');
+export const resetProjects = createAction('[Projects] Reset Projects');
 export const refreshPresetLists = createAction('[Projects] Refresh Preset Lists');
 export const refreshPurchaseLists = createAction('[Projects] Refresh Purchase Lists');
 
@@ -65,8 +65,12 @@ export const setSelectedProject = createAction(
   props<{ project: ProcurementProject }>()
 );
 
-
 export const setSelectedPurchaseList = createAction(
   '[Projects] Set Selected Purchase List',
   props<{ purchaseList: PurchaseList }>()
+);
+
+export const changeSelectedIndustry = createAction(
+  '[Projects] Change Selected Industry',
+  props<{ selectedPresetListsIndustry: string }>()
 );

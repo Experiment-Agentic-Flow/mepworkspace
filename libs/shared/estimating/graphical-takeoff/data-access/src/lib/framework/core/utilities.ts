@@ -1,11 +1,10 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
-  CANVAS_CALLBACK_NAME,
   FabricAnnotation,
   FabricObjectWith,
   MiscFabricGroupType,
@@ -271,12 +270,7 @@ export default class Utilities implements OnDestroy {
       selectStyle = StyleConstants.SELECT_STYLE.linked;
     }
 
-    if (
-      !(
-        object.type === AnnotationsConstants.TYPE.circle &&
-        object.groupType === AnnotationsConstants.GROUP_TYPE.highlighterLine
-      )
-    ) {
+    if (!(object.type === AnnotationType.circle && object.groupType === AnnotationGroupType.lineHighlighter)) {
       selectStyle.border = Utilities.borderOverride?.color || selectStyle.border;
       selectStyle.borderScaleFactor = Utilities.borderOverride?.scaleFactor || selectStyle.borderScaleFactor;
     }
@@ -576,7 +570,7 @@ export default class Utilities implements OnDestroy {
 
   displayAreaAndPerimeter(object: any) {
     Utilities.clearCanvasTextObjects();
-    if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
+    if (object.groupType === AnnotationGroupType.circle) {
       if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
           const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area);
@@ -601,7 +595,7 @@ export default class Utilities implements OnDestroy {
       }
     }
 
-    if (object.groupType === AnnotationsConstants.GROUP_TYPE.rectangle) {
+    if (object.groupType === AnnotationGroupType.rectangle) {
       if (Config.DRAWINGSCALE.scaleType !== ScaleType.NoScale) {
         if (!!object.area) {
           const objectAreaFormatted = this.localizationUtilities.localizeNumber(object.area);
@@ -658,7 +652,7 @@ export default class Utilities implements OnDestroy {
       obj.decorations = null;
     }
 
-    if ([AnnotationsConstants.GROUP_TYPE.highlighterLine, 'arrow'].includes(obj.groupType)) {
+    if ([AnnotationGroupType.lineHighlighter, 'arrow'].includes(obj.groupType)) {
       return;
     }
 
