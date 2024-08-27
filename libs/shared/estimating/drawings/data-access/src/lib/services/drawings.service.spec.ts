@@ -242,7 +242,12 @@ describe('DrawingService', () => {
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject
-          .orchestrateCopyAnnotationsToNewDrawing('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }, 'estimate-id')
+          .orchestrateCopyAnnotationsToNewDrawing(
+            'drawing1',
+            'drawing2',
+            { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+            'estimate-id'
+          )
           .subscribe((drawings) => {});
 
         const req = httpTestingController.expectOne(`${drawingsBaseUri}/v2/drawing/versions`);
@@ -341,6 +346,7 @@ describe('DrawingService', () => {
         estimateId: 'test-estimateId',
         scaleId: NOT_SET_SCALE_ID,
         connectFileId: 'connect-file-id',
+        runScaleDetection: false,
       };
 
       const subject = TestBed.inject(DrawingsService);
@@ -544,8 +550,8 @@ describe('DrawingService', () => {
       const partialOverlay = <Partial<DrawingOverlay>>{
         id: 'overlay-id',
         initialDrawingMatrix: initialDrawingMatrix,
-        revisedDrawingMatrix: revisedDrawingMatrix
-      }
+        revisedDrawingMatrix: revisedDrawingMatrix,
+      };
 
       const subject: DrawingsService = TestBed.inject(DrawingsService);
       subject.patchDrawingOverlay(partialOverlay, 'overlay-id').subscribe((overlay) => {});

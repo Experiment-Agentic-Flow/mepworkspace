@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -48,37 +48,37 @@ describe('AnnotationObjectStyler', () => {
     describe('highlighter', function () {
       [
         {
-          groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+          groupType: AnnotationGroupType.lineHighlighter,
           type: 'line',
           stroke: undefined,
           baseStroke: 'baseStroke',
         },
         {
-          groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+          groupType: AnnotationGroupType.lineHighlighter,
           type: 'circle',
           stroke: undefined,
           baseStroke: 'baseStroke',
         },
         {
-          groupType: AnnotationsConstants.GROUP_TYPE.highlighter,
+          groupType: AnnotationGroupType.freehandHighlighter,
           type: 'path',
           stroke: undefined,
           baseStroke: 'baseStroke',
         },
         {
-          groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+          groupType: AnnotationGroupType.lineHighlighter,
           type: 'line',
           stroke: 'other',
           baseStroke: 'baseStroke',
         },
         {
-          groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+          groupType: AnnotationGroupType.lineHighlighter,
           type: 'circle',
           stroke: 'other',
           baseStroke: 'baseStroke',
         },
         {
-          groupType: AnnotationsConstants.GROUP_TYPE.highlighter,
+          groupType: AnnotationGroupType.freehandHighlighter,
           type: 'path',
           stroke: 'other',
           baseStroke: 'baseStroke',
@@ -310,7 +310,7 @@ describe('AnnotationObjectStyler', () => {
       it('circle strokeDashArray should be null when groupType = connectedLine', () => {
         const obj = {
           type: 'circle',
-          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           strokeDashArray: 'anything',
           set: jasmine.createSpy('set'),
         };

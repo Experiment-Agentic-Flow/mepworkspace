@@ -79,6 +79,7 @@ describe('ProtectivedeviceFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.getCombinationOptions(
         { projectId, ownerId, locationId }));
+      expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
     });
 
     it('should applyCombinationChanges', () => {
@@ -135,6 +136,19 @@ describe('ProtectivedeviceFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.removeDevice({ deviceType }));
       expect(navigationService.action).toBe(NavigationServiceAction.Remove);
+    });
+
+    it('should getCombinationOptionsForConductor', () => {
+      const projectId = 'projectId';
+      const cableId = 'cableId';
+
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getCombinationOptionsForConductor(projectId, cableId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.getCombinationOptionsForConductor(
+        { projectId, conductorId: cableId }));
+      expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
     });
 
     it('should handleNavigationAction: case NavigationServiceAction.Cancel', () => {
