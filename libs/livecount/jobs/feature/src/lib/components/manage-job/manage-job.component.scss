@@ -96,20 +96,7 @@
       cursor: pointer;
       align-items: center;
     }
-  }
-
-  .dx-item.dx-list-item {
-    &.dx-state-hover {
-      background-color: transparent !important;
-    }
-    &.dx-state-focused {
-      background-color: transparent !important;
-    }
-    &.dx-state-active {
-      background-color: transparent !important;
-    }
-  }
-  
+  }  
 }
 
 
