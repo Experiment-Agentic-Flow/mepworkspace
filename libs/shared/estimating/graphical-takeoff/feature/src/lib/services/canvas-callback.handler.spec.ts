@@ -13,7 +13,6 @@ import {
 import {
   AnnotationObjectInfo,
   AnnotationSerializer,
-  AnnotationsConstants,
   SerializedAnnotationObject,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
@@ -785,7 +784,7 @@ describe('CanvasCallbackHandler', () => {
 
       beforeEach(() => {
         takeoffId = 'test-takeoff-id';
-        groupType = AnnotationsConstants.GROUP_TYPE.connectedLine;
+        groupType = AnnotationGroupType.lengthTakeoff;
         (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(true);
       });
 

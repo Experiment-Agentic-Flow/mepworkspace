@@ -273,7 +273,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       };
     }
 
-    this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
+    this.categoryFacade.sendDrawingOptions(GlobalConstants.RightClickDrawingCommand, dockableDrawingObjectProperties);
     return true;
   }
 

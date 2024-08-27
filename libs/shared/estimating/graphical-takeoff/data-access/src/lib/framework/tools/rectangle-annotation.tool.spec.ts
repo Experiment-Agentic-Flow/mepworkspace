@@ -1,4 +1,4 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
@@ -50,7 +50,7 @@ describe('RectangleTool', () => {
       ObjectFactory: {
         buildRectangle: AnnotationsHelper.generateAnnotationObject({
           type: 'rect',
-          groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
+          groupType: AnnotationGroupType.rectangle,
         }),
       },
     };
@@ -58,7 +58,7 @@ describe('RectangleTool', () => {
     tool = new RectangleAnnotationTool(workspaceUtil, utilities);
     tool.initialize(canvas);
 
-    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.rectangle;
+    ActiveTool.tool.name = AnnotationGroupType.rectangle;
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
   });
