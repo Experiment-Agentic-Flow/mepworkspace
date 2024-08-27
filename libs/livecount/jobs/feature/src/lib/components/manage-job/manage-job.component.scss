@@ -73,7 +73,7 @@
       color: #ffffff !important;
     }
   }
-  #statusSelection {
+  #statusDropDown {
     .dx-dropdowneditor-field-template-wrapper {
       align-items: center;
       padding: 8px;
@@ -87,7 +87,7 @@
     }
   }
 
-  #statusSelection, #statusDropdown{
+  #statusDropDown, #statusList{
     .dx-texteditor-container {
       align-items: center;
     }
