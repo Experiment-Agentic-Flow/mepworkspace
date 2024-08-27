@@ -15,11 +15,11 @@ import { featureScopeFactory } from '../transloco.scope';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
-import { Observable, Subject, filter, map, of, takeUntil } from 'rxjs';
+import { Observable, Subject, filter, of, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TypicalItemValidationService, TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
+import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 
@@ -74,7 +74,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   public get showErrorForWhitespaceInvalidTypicalsName() {
-    return !this.typicalName.valid && this.typicalName.errors?.required && this.isOnSubmit && this.typicalName.errors?.whitespace;
+    return !this.typicalName.valid && this.typicalName.errors?.required && this.isOnSubmit;
   }
 
   public get showErrorForUniqueTypicalsName() {
@@ -101,13 +101,12 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
       )
       .subscribe((typicalExists) => {
         this.typicalExists = typicalExists;
-        console.log(this.typicalExists, 'typicalExists');
 
         if (!typicalExists) {
           this.isSpinnerVisible$ = of(true);
           const createTypicalRequest = {
             estimateId: this.estimateId,
-            name: this.manageTypicalsForm.get('typicalsName')?.value,
+            name: this.typicalName?.value,
           };
           this.typicalsFacade.createTypical(createTypicalRequest);
         } else {
@@ -134,7 +133,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   typicalsNameUniqueValidator(control: AbstractControl) {
-    console.log(control, 'control');
     if (!control.value) {
       return of(null);
     } else {
