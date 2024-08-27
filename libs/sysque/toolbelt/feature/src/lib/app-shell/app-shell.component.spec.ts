@@ -175,6 +175,10 @@ describe('AppShellComponent', () => {
     get processingFabConduitsConnectivity$() {
       return EMPTY;
     },
+    setProcessingTakeOffFittings: jest.fn(),
+    get processingTakeOffFittings$() {
+      return EMPTY;
+    },
     setProcessingExtendTrimError: jest.fn(),
     get processingConduitRunsBendAngleError$() {
       return EMPTY;
@@ -226,6 +230,10 @@ describe('AppShellComponent', () => {
     get conduitSelectionNominalSize$() {
       return EMPTY;
     },
+    setConduitFillExceeds40PercentCheckingOrNotError: jest.fn(),
+    get conduitFillExceeds40PercentCheckingOrNotError$() {
+      return EMPTY;
+    },
     setConduitSelectionNominalSize: jest.fn(),
     get systemSelectionRequired$() {
       return EMPTY;
@@ -251,6 +259,7 @@ describe('AppShellComponent', () => {
       return EMPTY;
     },
     setUpdatingExtendedDataStatus: jest.fn(),
+
   });
 
   beforeEach(async () => {
@@ -1133,6 +1142,132 @@ describe('AppShellComponent', () => {
     expect(component.popupDialogBody).toBe('');
   });
 
+  it('should update isConduitFillExceeds40PercentCheckingOrNotError to true when conduitFillExceeds40PercentCheckingOrNotError$ emits true and isMaximumAngleExceeded emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
+      get: jest.fn(() => of([true,true])),
+    });
+    component.isMaximumAngleExceeded = true;
+    component.isNecMaximumFill = true;
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isMaximumAngleExceeded).toBe(true);
+    expect(component.isNecMaximumFill).toBe(true);
+    expect(component.isConduitFillExceeds40PercentCheckingOrNotError).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.ConduitFillExceeds40PercentCheckingOrNotErrorTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.ConduitFillExceedsNecMAximumFillBody);
+  });
+
+  it('should not update isConduitFillExceeds40PercentCheckingOrNotError when conduitFillExceeds40PercentCheckingOrNotError$ emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
+      get: jest.fn(() => of([false,false])),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isMaximumAngleExceeded).toBe(false);
+    expect(component.isNecMaximumFill).toBe(false);
+    expect(component.isConduitFillExceeds40PercentCheckingOrNotError).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should update isConduitFillExceeds40PercentCheckingOrNotError to true when conduitFillExceeds40PercentCheckingOrNotError$ emits true and isMaximumAngleExceeded emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
+      get: jest.fn(() => of([true,false])),
+    });
+    component.isMaximumAngleExceeded = true;
+    component.isNecMaximumFill = false;
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isMaximumAngleExceeded).toBe(true);
+    expect(component.isNecMaximumFill).toBe(false);
+    expect(component.isConduitFillExceeds40PercentCheckingOrNotError).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.ConduitFillExceeds40PercentCheckingOrNotErrorTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.ConduitFillExceeds40PercentCheckingErrorBody);
+  });
+
+  it('should not update isConduitFillExceeds40PercentCheckingOrNotError when conduitFillExceeds40PercentCheckingOrNotError$ emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
+      get: jest.fn(() => of([false,false])),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isMaximumAngleExceeded).toBe(false);
+    expect(component.isNecMaximumFill).toBe(false);
+    expect(component.isConduitFillExceeds40PercentCheckingOrNotError).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should update isConduitFillExceeds40PercentCheckingOrNotError to true when conduitFillExceeds40PercentCheckingOrNotError$ emits true and isMaximumAngleExceeded emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
+      get: jest.fn(() => of([false,true])),
+    });
+    component.isMaximumAngleExceeded = false;
+    component.isNecMaximumFill = true;
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isMaximumAngleExceeded).toBe(false);
+    expect(component.isNecMaximumFill).toBe(true);
+    expect(component.isConduitFillExceeds40PercentCheckingOrNotError).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.ConduitFillExceeds40PercentCheckingOrNotErrorTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.ConduitFillNotExceeds40PercentCheckingErrorBody);
+  });
+
+  it('should not update isConduitFillExceeds40PercentCheckingOrNotError when conduitFillExceeds40PercentCheckingOrNotError$ emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
+      get: jest.fn(() => of([false,false])),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isMaximumAngleExceeded).toBe(false);
+    expect(component.isNecMaximumFill).toBe(false);
+    expect(component.isConduitFillExceeds40PercentCheckingOrNotError).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
   it('should update processingBody when processingCableTrayFittings$ emits a value bigger than 0', () => {
     // Arrange
     const mockProcessingService = TestBed.inject(ProcessingService);
@@ -1448,6 +1583,40 @@ describe('AppShellComponent', () => {
     // Arrange
     const mockProcessingService = TestBed.inject(ProcessingService);
     Object.defineProperty(mockProcessingService, 'processingFabConduitsConnectivity$', {
+      get: jest.fn(() => of(0)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.progressBarBody).toBe('');
+    expect(component.progressBarTitle).toBe('');
+  });
+
+  it('should update processingBody when processingTakeOffFittings$ emits a value bigger than 0', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingTakeOffFittings$', {
+      get: jest.fn(() => of(3)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.progressBarBody).toBe(3 + ' ' + GlobalConstants.ProcessingFittings);
+    expect(component.progressBarTitle).toBe(GlobalConstants.ProcessingTitle);
+  });
+
+  it('should reset processingBody when processingTakeOffFittings$ emits a 0 value', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingTakeOffFittings$', {
       get: jest.fn(() => of(0)),
     });
 
