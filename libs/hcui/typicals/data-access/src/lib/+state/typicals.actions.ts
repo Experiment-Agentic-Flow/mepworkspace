@@ -9,16 +9,16 @@ export const createTypicalSuccess = createAction('[Typicals] Create Typical Succ
 
 export const resetTypicalCreated = createAction('[Typicals] Reset Typical Created');
 
-export const checkTypicalsItemExists = createAction('[Typicals] Check Typicals Item Exists', props<{ typicalData: { estimateId: string; name: string }  }>());
+export const checkIsExistingTypical = createAction('[Typicals] Check Is Existing Typical', props<{ typicalData: { estimateId: string; name: string }  }>());
 
-export const typicalsExists = createAction('[Typicals] Typicals Exists', props<{ typicalItemExists: boolean }>());
+export const isExistingTypical = createAction('[Typicals] Is Existing Typical', props<{ typicalItemExists: boolean }>());
 
 const typicalsActions = union({
   createTypical,
   createTypicalSuccess,
   resetTypicalCreated,
-  checkTypicalsItemExists,
-  typicalsExists
+  checkIsExistingTypical,
+  isExistingTypical
 });
 
 export type TypicalsActionsUnion = typeof typicalsActions;
