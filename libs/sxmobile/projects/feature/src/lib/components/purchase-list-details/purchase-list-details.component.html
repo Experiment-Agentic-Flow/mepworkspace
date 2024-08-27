@@ -90,7 +90,7 @@
         </div>
         <div class="quick-list-btn-wrapper" *ngIf="!cardView">
           <dx-button
-            id="quickList"
+            [id]="'listViewQuickList-'+i"
             stylingMode="outlined"
             class="mobile-btn-outlined quick-list-btn"
             type="default"
@@ -102,7 +102,7 @@
           <ng-container *ngIf="item.addedToQuickList">
             <mep-counter-button [(counter)]="item.amount"></mep-counter-button>
             <dx-button
-              id="binBtn"
+              [id]="'listViewBinBtn-'+i"
               stylingMode="outlined"
               class="mobile-btn-outlined quick-list-btn"
               type="default"
@@ -118,7 +118,7 @@
       <div class="custom-card-footer">
         <div class="quick-list-btn-wrapper">
           <dx-button
-            id="quickList"
+            [id]="'cardViewQuickList-'+i"
             stylingMode="outlined"
             class="mobile-btn-outlined quick-list-btn"
             type="default"
@@ -130,7 +130,7 @@
           <ng-container *ngIf="item.addedToQuickList">
             <mep-counter-button [(counter)]="item.amount"></mep-counter-button>
             <dx-button
-              id="binBtn"
+              [id]="'cardViewBinBtn-'+i"
               stylingMode="outlined"
               class="mobile-btn-outlined quick-list-btn"
               type="default"
