@@ -503,8 +503,7 @@ describe('AddFittingPanelFrameComponent', () => {
       },
     ];
 
-    jest.spyOn(mockFacade, 'updateSystemList');
-    jest.spyOn(mockFacade, 'selectSystems').mockReturnValue(of(systems));
+    component.addFittingState.systemList = systems;
 
     component.storageEventListener(event);
 
@@ -537,9 +536,8 @@ describe('AddFittingPanelFrameComponent', () => {
       isClearance: false,
     };
     component.systemInfo$ = of([system1, system2]);
-
-    jest.spyOn(mockFacade, 'updateSystemList');
-    jest.spyOn(mockFacade, 'selectSystems').mockReturnValue(of([system2]));
+    component.tempSystemList = [system1, system2];
+    component.addFittingState.systemList = [system2];
 
     component.storageEventListener(event);
 
@@ -582,12 +580,12 @@ describe('AddFittingPanelFrameComponent', () => {
     };
     component.systemInfo$ = of([system1, system2, system3]);
 
-    jest.spyOn(mockFacade, 'updateSystemList');
-    jest.spyOn(mockFacade, 'selectSystems').mockReturnValue(of([system1, system2]));
+    component.tempSystemList = [system1, system2, system3];
+    component.addFittingState.systemList = [system1, system3];
 
     component.storageEventListener(event);
 
-    expect(component.addFittingState.selectedSystem).toBe('test2');
+    expect(component.addFittingState.selectedSystem).toBe('test1');
   });
 
   it('should select the renamed system if key is SYSTEM_RENAMED_SUCCESS', () => {
@@ -617,14 +615,35 @@ describe('AddFittingPanelFrameComponent', () => {
         isClearance: false,
       },
     ];
-    component.systemInfo$ = of([systems[0]]);
 
-    jest.spyOn(mockFacade, 'updateSystemList');
-    jest.spyOn(mockFacade, 'selectSystems').mockReturnValue(of([systems[1]]));
+    let renamedSystems: SystemInfo[] = [
+      {
+        name: 'test',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'test3',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    component.systemInfo$ = of(systems);
+
+    component.tempSystemList = systems;
+    component.addFittingState.systemList = renamedSystems;
 
     component.storageEventListener(event);
 
-    expect(component.addFittingState.selectedSystem).toBe('test2');
+    expect(component.addFittingState.selectedSystem).toBe('test3');
   });
 
   it('should update systems list if key is SYSTEM_DUPLICATED_SUCCESS', () => {
@@ -763,9 +782,8 @@ describe('AddFittingPanelFrameComponent', () => {
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.addFittingState.selectedCategory = 'test1';
     component.addFittingState.selectedSystem = 'system1';
-    component.addFittingState.categoryList = [mockCategories[0]];
-    component.categoryList$ = of([mockCategories[0]]);
-    jest.spyOn(mockFacade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
+    component.addFittingState.categoryList = mockCategories;
+    component.categoryList$ = of(mockCategories);
 
     component.storageEventListener(mockEvent);
 
@@ -778,13 +796,13 @@ describe('AddFittingPanelFrameComponent', () => {
       newValue: 'true',
     });
     const mockCategories1: TabDescription[] = [{ tabName: 'test1', tabType: 'test1', isCustomContent: 'true' }];
-    const mockCategories2: TabDescription[] = [{ tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }];
+    const mockCategories2: TabDescription[] = [{ tabName: 'test2', tabType: 'test1', isCustomContent: 'true' }];
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
-    component.addFittingState.categoryList = mockCategories1;
+    component.tempCategories = mockCategories1
+    component.addFittingState.categoryList = mockCategories2;
     component.addFittingState.selectedCategory = 'test1';
     component.addFittingState.selectedSystem = 'system1';
     component.categoryList$ = of(mockCategories1);
-    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories2));
 
     component.storageEventListener(mockEvent);
 
