@@ -1128,9 +1128,17 @@ describe('ContentListItemsGridComponent', () => {
       expect(notification).toBeUndefined()
     });
 
-    it('should NOT show an amber notification with tooltip when sanitized data does not exist', () => {
+    it('should NOT show an amber notification when sanitized data does not exist', () => {
       initializeComponent();
       var cellInfo = { data: { sanitizedProps: null }, column: { dataField: 'propA' } };
+      var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
+
+      expect(notification).toBeUndefined()
+    });
+
+    it('should NOT show an amber notification when the sanitized data has been cleared due to editing', () => {
+      initializeComponent();
+      var cellInfo = { data: { sanitizedProps: { propA: null } }, column: { dataField: 'propA' } };
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
       expect(notification).toBeUndefined()
