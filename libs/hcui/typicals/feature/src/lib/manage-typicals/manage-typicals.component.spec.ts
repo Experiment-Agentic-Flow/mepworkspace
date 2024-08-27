@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManageTypicalsComponent } from './manage-typicals.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Router } from '@angular/router';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -18,8 +18,10 @@ describe('ManageTypicalsComponent', () => {
 
     const typicalsFacadeStub = {
       isTypicalSuccessfullyCreated$: of(false),
+      isExistingTypical$: of(false),
       createTypical() {},
       resetTypicalCreated() {},
+      isExistingTypical() {}
     };
 
     const estimatesApiStub = {
@@ -106,12 +108,32 @@ describe('ManageTypicalsComponent', () => {
     });
   });
 
-  describe('createTypicals', () => {
+  describe('manageTypicalsForm', () => {
+    it('should return null if cannot find typicals name', () => {
+      component.manageTypicalsForm = new FormBuilder().group({});
+      expect(component.typicalName).toBeNull();
+    });
+
+    test.each([[''], [' '], [null], [undefined]])
+      (
+        'typicalName should show error when typical name is empty, empty with space, null or undefined and create button/enter is pressed',
+        (typicalName) => {
+          component.manageTypicalsForm.controls.typicalsName.setValue(typicalName);
+          component.isOnSubmit = true;
+
+          expect(component.manageTypicalsForm.controls.typicalsName.errors).toBeDefined();
+          expect(component.manageTypicalsForm.controls.typicalsName.errors.required).toBeDefined();
+          expect(component.showErrorForWhitespaceInvalidTypicalsName).toBe(true);
+        }
+      );
+  });
+
+  describe('onSubmit', () => {
     it('should call createTypical from typicals facade', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
       const createTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
 
-      component.createTypicals();
+      component.onSubmit();
 
       expect(createTypicalSpy).toHaveBeenCalledTimes(1);
       expect(createTypicalSpy).toHaveBeenCalledWith({
@@ -121,7 +143,7 @@ describe('ManageTypicalsComponent', () => {
     });
 
     it('should show spinner', () => {
-      component.createTypicals();
+      component.onSubmit();
 
       const result = [];
       component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
