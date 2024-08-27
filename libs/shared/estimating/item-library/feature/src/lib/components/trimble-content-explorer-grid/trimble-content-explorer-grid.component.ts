@@ -343,23 +343,27 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       this.trimbleContentExplorerFacade.extendedData$
         .pipe(
           filter((extendedData) => extendedData !== undefined),
-          take(1)
+          take(1),
+          map((extendedData) => {
+            if (extendedData === null) {
+              this.displayUnableLoadDataWarning();
+              throw new Error('Unable to load extended data');
+            }
+            return this.createMapOfCustomItems(extendedData);
+          })
         )
-        .subscribe((extendedData) => {
-          if (extendedData === null) {
-            this.displayUnableLoadDataWarning();
-            return reject();
-          }
-          const contentListItemsMap = this.createMapOfCustomItems(extendedData);
-
-          const data: ExtendedDiscoveryItem[] = topazData.map((item) => {
-            const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
-            return this.trimbleContentExplorerHelperService.calculateCustomProperties(
-              item,
-              foundExtendedAttributesItem
-            );
-          });
-          return resolve(data);
+        .subscribe({
+          next: (contentListItemsMap) => {
+            const data: ExtendedDiscoveryItem[] = topazData.map((item) => {
+              const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
+              return this.trimbleContentExplorerHelperService.calculateCustomProperties(
+                item,
+                foundExtendedAttributesItem
+              );
+            });
+            resolve(data);
+          },
+          error: () => reject()
         });
     });
   }
