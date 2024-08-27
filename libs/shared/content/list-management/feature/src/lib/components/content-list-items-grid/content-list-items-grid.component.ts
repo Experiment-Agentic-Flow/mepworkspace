@@ -320,9 +320,9 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   private showSanitizedDataCellNotification = (cell: { data?: ContentListItem; column?: Column }) => {
     if (Object.keys(cell.data.sanitizedProps || {}).length > 0) {
-      const propertyName = cell.column.dataField.replace("itemProps.", "");
-      
-      if (cell.data.sanitizedProps.hasOwnProperty(propertyName)) {
+      const propertyName = cell.column.dataField.replace('itemProps.', '');
+
+      if (cell.data.sanitizedProps.hasOwnProperty(propertyName) && cell.data.sanitizedProps[propertyName]) {
         var notification = amberCellNotificationOption;
         notification.visible = true;
         notification.tooltip = this.translocoService.translate(
@@ -340,4 +340,5 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
+  
 }
