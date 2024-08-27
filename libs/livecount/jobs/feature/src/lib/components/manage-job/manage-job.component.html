@@ -61,7 +61,7 @@
           </ng-select>
         </div>
 
-        <div class="status-container">
+        <div id = "statusDropDown" class="status-container">
           <label class="theme-input-label">{{ t('mepEstimates.estimates.estimateStatus') }}</label>
           <dx-select-box
             [dataSource]="statusOptions"
@@ -77,7 +77,7 @@
               </div>
             </div>
 
-            <div *dxTemplate="let data of 'itemTemplate'">
+            <div id="statusList" *dxTemplate="let data of 'itemTemplate'">
               <div class="item-container">
                 <dx-text-box class="status {{ data.id }}-status" [value]="data.name"> </dx-text-box>
                 <i *ngIf="data.id === selectedStatusId" class="modus-icons">check_bold</i>
