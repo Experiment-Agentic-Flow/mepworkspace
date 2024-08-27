@@ -174,11 +174,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   onSubmit(): void {
     this.isOnSubmit = true;
     if (this.manageTypicalsForm.valid) {
-      this.createTypicals();
+      this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
     }
-  }
-
-  createTypicals() {
-    this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
   }
 }
