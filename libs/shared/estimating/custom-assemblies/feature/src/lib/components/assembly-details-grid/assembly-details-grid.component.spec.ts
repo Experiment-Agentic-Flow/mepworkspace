@@ -17,11 +17,14 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { CalculationBaseTypeCombination } from './configuration/assembly-details-grid-column-definition';
+import { ListApi } from '@hcworkspace/shared/content/list-management/api';
+import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
   let fixture: ComponentFixture<AssemblyDetailsGridComponent>;
   let assembliesFacade: AssembliesFacade;
+  let listApiMock: ListApi;
 
   const mockGridOptions = {
     columns: [{ dataField: 'itemDescription' }, { dataField: 'size' }],
@@ -40,7 +43,10 @@ describe('AssemblyDetailsGridComponent', () => {
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.selectedList$ = of({ id: '', description: '' } as ContentList);
     assembliesFacade.assemblyItems$ = new Subject<AssemblyItemUi[]>();
-    assembliesFacade.lists$ = of([]);
+    
+    listApiMock = MockService(ListApiService, {
+      lists$: of([]),
+    });
 
     await TestBed.configureTestingModule({
       imports: [AssemblyDetailsGridComponent],
@@ -49,6 +55,7 @@ describe('AssemblyDetailsGridComponent', () => {
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: AssembliesFacade, useValue: assembliesFacade },
+        { provide: ListApiService, useValue: listApiMock },
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyDetailsGridComponent, {

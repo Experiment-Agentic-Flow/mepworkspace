@@ -23,6 +23,8 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { StoreModule } from '@ngrx/store';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
+import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { ListApi } from '@hcworkspace/shared/content/list-management/api';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
@@ -30,6 +32,7 @@ describe('AssemblyBuilderComponent', () => {
   let assembliesFacade: AssembliesFacade;
   let stateService: StateService;
   let mepDialogService: MepDialogService;
+  let listApiMock: ListApi;
 
   const router: Router = <any>{
     navigate() { },
@@ -61,11 +64,14 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
     assembliesFacade.trackingAssemblyItems$ = of([]);
-    assembliesFacade.lists$ = of([]);
     assembliesFacade.isSpinnerVisible$ = of();
     assembliesFacade.selectedAssembly$ = of({ id: '' } as Assembly);
     assembliesFacade.selectedList$ = of({ id: '', isSeeded: false, } as ContentList);
     assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
+
+    listApiMock = MockService(ListApiService, {
+      lists$: of([]),
+    });
 
     stateService = MockService(StateService, {
       selectedCustomerId$: EMPTY,
@@ -111,6 +117,7 @@ describe('AssemblyBuilderComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
+        { provide: ListApiService,  useValue: listApiMock },
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyBuilderComponent, {
@@ -364,7 +371,8 @@ describe('AssemblyBuilderComponent', () => {
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedList$ = of(selectedList);
-      assembliesFacade.lists$ = of(lists);
+      const listApi = TestBed.inject(ListApiService)
+      listApi.lists$ = of(lists);
 
       initComponent();
       component.setupBreadCrumbs();
@@ -382,7 +390,8 @@ describe('AssemblyBuilderComponent', () => {
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedList$ = of(selectedList);
-      assembliesFacade.lists$ = of(lists);
+      const listApi = TestBed.inject(ListApiService)
+      listApi.lists$ = of(lists);
 
       initComponent();
       component.setupBreadCrumbs();
@@ -398,7 +407,8 @@ describe('AssemblyBuilderComponent', () => {
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedList$ = of(selectedList);
-      assembliesFacade.lists$ = of(lists);
+      const listApi = TestBed.inject(ListApiService)
+      listApi.lists$ = of(lists);
 
       initComponent();
       component.setupBreadCrumbs();

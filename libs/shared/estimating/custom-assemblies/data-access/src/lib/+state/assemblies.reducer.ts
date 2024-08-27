@@ -13,7 +13,6 @@ import * as AssembliesActions from './assemblies.actions';
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies'; 
 
 export interface AssembliesState {
-  lists: ContentList[];
   selectedCategories: ListCategories;
   assemblyItems: AssemblyItemUi[]; // store assembly items (no matter the source) for the selected assembly
   trackingAssemblyItems: AssemblyItemUi[]; // copy of the original items that is used to track changes
@@ -21,7 +20,6 @@ export interface AssembliesState {
   error: any;
   saveListStatus: string;
   isSpinnerVisible: boolean;
-  expandedListsKeys: string[];
   assemblies: Assembly[];
   assembliesLoaded: boolean;
   splitterConfigurations: SplitterConfig[];
@@ -33,7 +31,6 @@ export interface AssembliesPartialState {
 }
 
 export const initialState: AssembliesState = {
-  lists: [],
   selectedCategories: null,
   selectedList: null,
   assemblyItems: [],
@@ -42,7 +39,6 @@ export const initialState: AssembliesState = {
   error: null,
   saveListStatus: null,
   isSpinnerVisible: false,
-  expandedListsKeys: [],
   assemblies: [],
   assembliesLoaded: false,
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
