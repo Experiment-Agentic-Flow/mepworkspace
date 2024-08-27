@@ -9,6 +9,9 @@ import {
 import { EffectsModule } from '@ngrx/effects';
 import { QuantityTakeoffManagerEffects } from './+state/quantity-takeoff-manager/quantity-takeoff-manager.effects';
 import { QuantityTakeoffEffects } from './+state/quantity-takeoff.effects';
+import { QuantityTakeoffManagerFacade } from './+state/quantity-takeoff-manager/quantity-takeoff-manager.facade';
+import { QuantityTakeoffApiService } from './api-services/quantity-takeoff-api.service';
+import { QuantityTakeoffApi } from 'libs/livecount/quantity-takeoff/api/src/quantity-takeoff-api';
 
 @NgModule({
   imports: [
@@ -18,5 +21,6 @@ import { QuantityTakeoffEffects } from './+state/quantity-takeoff.effects';
     }),
     EffectsModule.forFeature([QuantityTakeoffEffects, QuantityTakeoffManagerEffects]),
   ],
+  providers: [QuantityTakeoffManagerFacade, { provide: QuantityTakeoffApi, useExisting: QuantityTakeoffApiService }],
 })
 export class QuantityTakeoffDataAccessModule {}

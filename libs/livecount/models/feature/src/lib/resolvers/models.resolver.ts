@@ -19,7 +19,6 @@ export class ModelsResolver {
   ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-
     combineLatest([this.modelsFacade.modelsLoaded$, this.stateService.selectedEstimate$])
     .pipe(take(1)).subscribe(([loaded, estimate]) => {
       if (!loaded) {        

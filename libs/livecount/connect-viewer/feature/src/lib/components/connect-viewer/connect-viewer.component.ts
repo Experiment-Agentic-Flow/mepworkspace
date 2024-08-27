@@ -4,7 +4,8 @@ import { takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ConnectViewerConfig } from '../../config/connect-viewer.config';
 import { Subject, combineLatest } from 'rxjs';
 import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
-import { highlight3DObjectsIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { QuantityTakeoffApi } from 'libs/livecount/quantity-takeoff/api/src/quantity-takeoff-api';
 export const workspaceAPI = {
   connect: connect,
   getConnectEmbedUrl: getConnectEmbedUrl,
@@ -21,9 +22,10 @@ export class ConnectViewerComponent implements OnInit {
   public wsApi: any;
 
   private readonly unsubscribe = new Subject<void>();
-  Objects3DToHighlight: highlight3DObjectsIdentifier;
+  objects3DToHighlight: Objects3DIdentifier;
   constructor(
     private stateService: ConnectViewerStateService,
+    private quantityTakeoffApi: QuantityTakeoffApi,
     @Inject(ConnectViewerConfig) private connectViewerConfig: ConnectViewerConfig
   ) {}
 
@@ -50,12 +52,12 @@ export class ConnectViewerComponent implements OnInit {
         } 
       });
 
-    this.stateService.Objects3DToHighlight$
+    this.quantityTakeoffApi.objects3DToHighlight$
       .pipe(
         takeUntil(this.unsubscribe)
       )
       .subscribe((objects3DToBeHighlighted) => {
-        this.Objects3DToHighlight=objects3DToBeHighlighted;
+        this.objects3DToHighlight = objects3DToBeHighlighted;
         if (this.wsApi) {
           this.highlight3DElement();
         }
@@ -81,13 +83,13 @@ export class ConnectViewerComponent implements OnInit {
     }
   }
   async highlight3DElement() {
-    if(this.Objects3DToHighlight?.referenceId === null) return;
+    if(this.objects3DToHighlight?.referenceId === null) return;
     await this.wsApi.viewer.setSelection(
       {
         modelObjectIds: [
           {
-            modelId: this.Objects3DToHighlight?.referenceId || this.modelId,
-            objectRuntimeIds: this.Objects3DToHighlight?.modelIndices || [],
+            modelId: this.objects3DToHighlight?.referenceId || this.modelId,
+            objectRuntimeIds: this.objects3DToHighlight?.modelIndices || [],
           },
         ],
       },
