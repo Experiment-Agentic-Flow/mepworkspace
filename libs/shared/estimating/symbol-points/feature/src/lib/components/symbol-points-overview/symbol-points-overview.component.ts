@@ -1,4 +1,4 @@
-import { Component, viewChild } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointLevel } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -30,7 +30,7 @@ export type SymbolPointData = {
   styleUrls: ['./symbol-points-overview.component.scss'],
 })
 export class SymbolPointsOverviewComponent {
-  mepGrid = viewChild(MEPGridComponent);
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   readonly tabs$ = this.stateService.region$.pipe(
     map((region) => {
@@ -152,7 +152,20 @@ export class SymbolPointsOverviewComponent {
     })
   );
 
-  private onRowSelectionChanged({ selectedRowKeys }: any) {
+  /**
+   * Emits when the header checkbox's value is changed.
+   */
+  onHeaderCheckboxSelectionValueChanged({ value: selectAllChecked }: any) {
+    const grid = this.mepGrid.dxGrid?.instance;
+
+    if (selectAllChecked === true) {
+      grid.selectAll();
+    } else if (selectAllChecked === false) {
+      grid.deselectAll();
+    }
+  }
+
+  onRowSelectionChanged({ selectedRowKeys }) {
     this.disableDeleteButton$.next(selectedRowKeys.length === 0);
   }
 
@@ -161,16 +174,14 @@ export class SymbolPointsOverviewComponent {
   }
 
   constructor(
-    private dialogService: MepDialogService,
+    private readonly dialogService: MepDialogService,
     private readonly stateService: StateService,
     private readonly symbolPointsFacade: SymbolPointsFacade,
     private readonly translocoService: TranslocoService
   ) {}
 
   deleteSymbolPoints() {
-    const selectedSymbolPointIds = this.mepGrid()
-      .dxGrid?.instance.getSelectedRowKeys()
-      .map((row) => row.id);
+    const selectedSymbolPointIds = this.mepGrid.dxGrid?.instance.getSelectedRowKeys().map((row) => row.id);
 
     if (selectedSymbolPointIds.length) {
       const dialogOptions = createDialogOptions({
@@ -187,23 +198,10 @@ export class SymbolPointsOverviewComponent {
 
       deleteDialog.afterClosed$.pipe(take(1)).subscribe((deleteConfirmed) => {
         if (deleteConfirmed) {
-          //TODO: Implement delete logic
-          this.mepGrid().dxGrid?.instance?.deselectAll();
+          this.symbolPointsFacade.deleteCompanySymbolPoints(selectedSymbolPointIds);
+          this.mepGrid.dxGrid?.instance?.deselectAll();
         }
       });
-    }
-  }
-
-  /**
-   * Emits when the header checkbox's value is changed.
-   */
-  onHeaderCheckboxSelectionValueChanged({ value: selectAllChecked }: any) {
-    const grid = this.mepGrid().dxGrid?.instance;
-
-    if (selectAllChecked === true) {
-      grid.selectAll();
-    } else if (selectAllChecked === false) {
-      grid.deselectAll();
     }
   }
 
