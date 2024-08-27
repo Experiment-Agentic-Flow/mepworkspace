@@ -510,7 +510,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   onAddTakeoffItemOrElementClick(isTakeoffElementButtonClick?: boolean) {
     //on Add Item Click, deselect the annotation selected
-    this.selectedTakeoffId.emit('');
+    this.selectedTakeoffId.emit(this.gridConfig.clearSelectedAnnotation);
     if (isTakeoffElementButtonClick) {
       this.addTakeoff.emit({ isTakeoffElementButtonClick: true });
     } else {
@@ -518,9 +518,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     }
   }
 
-  selectedTakeoffIdFromElementGrid(event){
+  selectedElementTakeoffId(event) {
     this.selectedTakeoffId.emit(event);
-}
+  }
 
   onCellClick = (event: CellClickEvent) => {
     if (event) {
@@ -530,8 +530,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
       if (data) {
         let cellData = data[column];
-        //emitted empty string in order to deselect the selected annotation on clicking away from the cell
-        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? '');
+        //emitted 'clearSelectedAnnotation' string in order to deselect the selected annotation on clicking away from the cell
+        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? this.gridConfig.clearSelectedAnnotation);
       }
     }
   };
@@ -779,11 +779,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       useInnerHTML: true,
     });
 
-    dialogOptions.message = !!this.selectedRow.parentId ? this.translocoService.translate(
-      featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage'
-    ) : this.translocoService.translate(
-      featureScopeName + '.deleteTakeoff.deleteTakeoffMessage'
-    );
+    dialogOptions.message = !!this.selectedRow.parentId
+      ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage')
+      : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage');
 
     const deleteDialog = this.dialogService.customDialog(dialogOptions);
 
