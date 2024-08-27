@@ -1,4 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 import { DrawingImage, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';

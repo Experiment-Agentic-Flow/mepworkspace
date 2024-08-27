@@ -11,12 +11,13 @@ import { createStateStoreOptions } from './state-store-options';
 import { createKeyboardNavigationOptions } from './keyboard-navigation-options';
 import { dxDataGridOptions } from 'devextreme/ui/data_grid';
 import { MEPSummaryOptions } from './summary-options';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { createToolbarOptions, MEPToolbarOptions } from './toolbar-options';
 import { createGroupPanelOptions } from './group-panel-options';
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
-export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns' | 'summary' | 'selection' | 'grouping' | 'editing'> {
+export interface MEPGridOptions
+  extends Omit<dxDataGridOptions, 'columns' | 'summary' | 'selection' | 'grouping' | 'editing'> {
   currencySymbol?: string;
   editing?: MEPEditingOptions;
   extensionMethods?: MEPExtensionMethods;

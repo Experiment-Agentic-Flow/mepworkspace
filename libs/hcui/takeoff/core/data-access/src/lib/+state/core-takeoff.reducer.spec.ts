@@ -1,4 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import * as CoreTakeoffAction from './core-takeoff.actions';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 import { clearFeatureState, coreTakeoffReducer, CoreTakeoffState } from './core-takeoff.reducer';
@@ -28,7 +28,7 @@ describe('CoreTakeoffReducer', () => {
   const generatePopulateState = (state) => {
     const populatedState = cloneDeep(state);
     populatedState.id = { value: 'id' } as any;
-    populatedState.mode = { value: TakeoffMode.Add }
+    populatedState.mode = { value: TakeoffMode.Add };
     populatedState.takeoffPanel.isTakeoffPanelBusy = true;
     populatedState.detail = { catalog: 'catalog', description: 'description', itemId: 'itemId' };
     populatedState.labor = { labor: 1, laborQuantity: 100, laborTotal: 100 };
@@ -37,7 +37,7 @@ describe('CoreTakeoffReducer', () => {
       count: 10,
       isTakeoffMeasureReadOnly: false,
       length: null,
-      isLinked: true
+      isLinked: true,
     };
     populatedState.pricing = { price: 1, priceQuantity: 100, priceTotal: 100 };
 
@@ -62,7 +62,7 @@ describe('CoreTakeoffReducer', () => {
     });
 
     it('should use existing id when takeoff content is being loaded for edit', () => {
-      const result = coreTakeoffReducer(state, CoreTakeoffAction.contentLoadingForEdit({id: 'test-id'} as any));
+      const result = coreTakeoffReducer(state, CoreTakeoffAction.contentLoadingForEdit({ id: 'test-id' } as any));
 
       expect(result.id.value).toEqual('test-id');
     });

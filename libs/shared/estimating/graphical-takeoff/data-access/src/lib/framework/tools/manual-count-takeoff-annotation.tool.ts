@@ -5,7 +5,7 @@ import {
   FabricManualCountTakeoffAnnotation,
   MultiPageRunInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import last from 'lodash/last';
+import { last } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';

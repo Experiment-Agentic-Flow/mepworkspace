@@ -3,7 +3,7 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { map, takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { CloseoutFacade, UpdatablePropertyNamesGlobalFactors } from '@hcworkspace/hcui/closeout/data-access';
@@ -34,7 +34,10 @@ export class BreakglobalComponent implements OnInit, OnDestroy {
   };
   globalAdjHours: string;
 
-  constructor(private closeoutFacade: CloseoutFacade, private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
 
   ngOnInit() {
     this.currentColumnWidths = this.determineColumnWidths();

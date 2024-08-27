@@ -1,5 +1,5 @@
 import { FabricObject, FabricObjectWith } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import sortBy from 'lodash/sortBy';
+import { sortBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 
 /**
