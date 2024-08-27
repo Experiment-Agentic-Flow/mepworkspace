@@ -6,7 +6,7 @@
 }
 
 .toggle-dropdown {
-  background-color: $col_trimble_blue;
+  background-color: $col_trimble_blue !important;
 
   &-text {
     color: $col_neutral_white;
