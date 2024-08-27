@@ -21,7 +21,6 @@ import { assembliesQuery } from './assemblies.selectors';
 export class AssembliesFacade {
   constructor(protected store: Store<AssembliesPartialState>) { }
 
-  lists$ = this.store.select(assembliesQuery.getAllLists);
   selectedCategories$ = this.store.select(assembliesQuery.getSelectedCategories);
   selectedList$ = this.store.select(assembliesQuery.getSelectedList);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
@@ -30,7 +29,6 @@ export class AssembliesFacade {
   error$ = this.store.select(assembliesQuery.getError);
   saveListStatus$ = this.store.select(assembliesQuery.getSaveListStatus);
   isSpinnerVisible$ = this.store.select(assembliesQuery.getIsSpinnerVisible);
-  expandedListsKeys$ = this.store.select(assembliesQuery.getExpandedListsKeys);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
 
