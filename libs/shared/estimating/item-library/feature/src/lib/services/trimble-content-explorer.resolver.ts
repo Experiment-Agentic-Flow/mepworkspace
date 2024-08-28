@@ -1,22 +1,22 @@
 import { inject } from '@angular/core';
-import { combineLatest, map, merge, of, switchMap, take, throwError } from 'rxjs';
+import { combineLatest, map, merge, of, switchMap, take, tap } from 'rxjs';
 import {
   TrimbleContentExplorerActions,
   TrimbleContentExplorerFacade,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { Actions, ofType } from '@ngrx/effects';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { flags } from '../../../../flags';
 import { ResolveFn } from '@angular/router';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 export const TrimbleContentExplorerResolver: ResolveFn<boolean> = () => {
   const trimbleContentExplorerFacade = inject(TrimbleContentExplorerFacade);
   const actions$ = inject(Actions);
-  const licenseApi = inject(LicenseApi);
+  const featureFlagsApi = inject(FeatureFlagsApi);
 
   return combineLatest([
     trimbleContentExplorerFacade.listId$,
-    licenseApi.getFeatureFlagStatus(flags.TruEst_DEV_TopazUserPricing),
+    featureFlagsApi.getFeatureFlagStatus(flags.TruEst_DEV_TopazUserPricing),
   ]).pipe(
     take(1),
     switchMap(([listId, featureTopazUserPricing]) => {
@@ -32,7 +32,10 @@ export const TrimbleContentExplorerResolver: ResolveFn<boolean> = () => {
 
         const error$ = actions$.pipe(
           ofType(TrimbleContentExplorerActions.loadListFailure, TrimbleContentExplorerActions.createListFailure),
-          switchMap((error) => throwError(() => error))
+          tap((error) => {
+            console.error('Error:', error); // Log the error
+          }),
+          map(() => false)
         );
 
         return merge(success$, error$).pipe(take(1));

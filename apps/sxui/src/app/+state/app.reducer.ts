@@ -12,6 +12,7 @@ import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service
 import { ORDERS_FEATURE_KEY } from '@hcworkspace/sxui/orders/data-access';
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { NAVIGATION_FEATURE_KEY } from '@hcworkspace/shared/application/navigation/data-access';
+import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -46,6 +47,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       PROJECTS_FEATURE_KEY,
       ORDERS_FEATURE_KEY,
       NAVIGATION_FEATURE_KEY,
+      FEATURE_FLAGS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

@@ -195,7 +195,7 @@ describe('ProjectsComponent', () => {
   describe('gridOptions configurations', () => {
     it('should configure the Grid Options', () => {
       expect(component.gridOptions).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           editing: {
             mode: 'cell',
             refreshMode: 'repaint',
@@ -223,7 +223,7 @@ describe('ProjectsComponent', () => {
     it('should configure the ToolBar on the Grid', () => {
       expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
       expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           template: 'deleteAction',
           location: 'after',
           disableItem$: component.toolbarItemDisabled$,
@@ -231,7 +231,7 @@ describe('ProjectsComponent', () => {
         })
       );
       expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           template: 'editAction',
           location: 'after',
           disableItem$: component.toolbarItemDisabled$,
@@ -239,7 +239,7 @@ describe('ProjectsComponent', () => {
         })
       );
       expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           template: 'createAction',
           location: 'after',
         })
@@ -260,7 +260,7 @@ describe('ProjectsComponent', () => {
 
       expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
       expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           template: 'linkAction',
           location: 'after',
           url: '/estimates/noproject',
@@ -268,7 +268,7 @@ describe('ProjectsComponent', () => {
         })
       );
       expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           template: 'deleteAction',
           location: 'after',
           disableItem$: component.toolbarItemDisabled$,
@@ -276,7 +276,7 @@ describe('ProjectsComponent', () => {
         })
       );
       expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           template: 'editAction',
           location: 'after',
           disableItem$: component.toolbarItemDisabled$,
@@ -284,7 +284,7 @@ describe('ProjectsComponent', () => {
         })
       );
       expect(component.gridOptions.toolbarOptions.items[3]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           template: 'createAction',
           location: 'after',
         })
@@ -326,7 +326,7 @@ describe('ProjectsComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           paging: {
             enabled: true,
             pageIndex: 0,
@@ -343,7 +343,7 @@ describe('ProjectsComponent', () => {
 
     it('should configure only the default pageSize on the Grid from the MEP Estimation project', () => {
       expect(component.gridOptions).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           paging: {
             pageSize: 100,
           },
@@ -353,7 +353,7 @@ describe('ProjectsComponent', () => {
 
     it('should allow sorting on single columns', () => {
       expect(component.gridOptions).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           sorting: {
             mode: 'single',
           },
@@ -373,7 +373,7 @@ describe('ProjectsComponent', () => {
 
     it('Edit item should call editProject to true', () => {
       component.isManageProjectPopUpVisible = false;
-      const editSpy = spyOn(component, 'editProject');
+      const editSpy = jest.spyOn(component, 'editProject').mockImplementation();
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'editAction');
       item.itemClicked('test');
       expect(editSpy).toHaveBeenCalled();
@@ -382,7 +382,7 @@ describe('ProjectsComponent', () => {
     it('Delete item should call deleteProject with the selectedProject', () => {
       component.isManageProjectPopUpVisible = false;
       component.selectedProject = { id: '123456' } as ProjectModel;
-      const deleteSpy = spyOn(component, 'deleteProject').and.returnValue();
+      const deleteSpy = jest.spyOn(component, 'deleteProject').mockReturnValue();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.itemClicked('test');
@@ -395,8 +395,8 @@ describe('ProjectsComponent', () => {
     it('should set isNewProject to false and isManageProjectPopUpVisible to true', () => {
       component.isManageProjectPopUpVisible = false;
       component.isNewProject = true;
-      component.selectedProject = <any>{ id: 'test' };
-      const emitSpy = spyOn(component.editClickEvent, 'emit');
+      component.selectedProject = { id: 'test' } as ProjectModel;
+      const emitSpy = jest.spyOn(component.editClickEvent, 'emit');
 
       component.editProject();
 
@@ -409,11 +409,11 @@ describe('ProjectsComponent', () => {
   describe('deleteProject', () => {
     it('should call deleteConfirmation', async () => {
       const dialogService = TestBed.inject(MepDialogService);
-      const deleteSpy = spyOn(dialogService, 'deleteConfirmation').and.returnValue({
+      const deleteSpy = jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({
         afterClosed$: of(false),
       });
 
-      component.deleteProject(<any>'123456');
+      component.deleteProject({ id: 'test' } as ProjectModel);
 
       await fixture.whenStable();
 
@@ -422,12 +422,12 @@ describe('ProjectsComponent', () => {
 
     it('should call deleteProject on the facade passing the project id if confirmation is true and set isDataLoaded to false and projectIdDeleting to the project id', async () => {
       const dialogService = TestBed.inject(MepDialogService);
-      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      const projectsFacadeSpy = spyOn(projectsFacade, 'deleteProject');
+      const projectsFacadeSpy = jest.spyOn(projectsFacade, 'deleteProject');
       component.isDataLoaded = true;
 
-      component.deleteProject(<any>{ id: '123456' });
+      component.deleteProject({ id: '123456' } as ProjectModel);
       await fixture.whenStable();
 
       expect(projectsFacadeSpy).toHaveBeenCalledWith('123456');
@@ -437,12 +437,12 @@ describe('ProjectsComponent', () => {
 
     it('should not call deleteProject on the facade or set isDataLoaded to false if confirmation is false ', async () => {
       const dialogService = TestBed.inject(MepDialogService);
-      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      const projectsFacadeSpy = spyOn(projectsFacade, 'deleteProject');
+      const projectsFacadeSpy = jest.spyOn(projectsFacade, 'deleteProject');
       component.isDataLoaded = true;
 
-      component.deleteProject(<any>{ id: '123456' });
+      component.deleteProject({ id: '123456' } as ProjectModel);
 
       await fixture.whenStable();
 
@@ -452,11 +452,11 @@ describe('ProjectsComponent', () => {
 
     it('should delete the address when project is deleted and isProjectAddressVisible is true', async () => {
       const dialogService = TestBed.inject(MepDialogService);
-      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
 
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      const projectsFacadeSpy = spyOn(projectsFacade, 'deleteProject');
-      const addressFacadeSpy = spyOn(projectsFacade, 'deleteAddress');
+      const projectsFacadeSpy = jest.spyOn(projectsFacade, 'deleteProject');
+      const addressFacadeSpy = jest.spyOn(projectsFacade, 'deleteAddress');
 
       component.selectedProject = {
         description: '',
@@ -472,7 +472,7 @@ describe('ProjectsComponent', () => {
 
       component.addressUuid = '1';
       component.isDataLoaded = component.isProjectAddressVisible = true;
-      component.deleteProject(<any>{ id: '123456' });
+      component.deleteProject({ id: '123456' } as ProjectModel);
       await fixture.whenStable();
 
       expect(projectsFacadeSpy).toHaveBeenCalledWith('123456');
@@ -581,7 +581,7 @@ describe('ProjectsComponent', () => {
       component.setEmptyGridToolbarItems();
 
       expect(component.toolbarItems[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           template: 'createAction',
           location: 'after',
         })
@@ -601,7 +601,7 @@ describe('ProjectsComponent', () => {
       component.setEmptyGridToolbarItems();
 
       expect(component.toolbarItems[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           template: 'linkAction',
           location: 'after',
           url: '/estimates/noproject',
@@ -609,7 +609,7 @@ describe('ProjectsComponent', () => {
         })
       );
       expect(component.toolbarItems[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           template: 'createAction',
           location: 'after',
         })
@@ -618,7 +618,7 @@ describe('ProjectsComponent', () => {
 
     it('should call translate for create', () => {
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
       component.setEmptyGridToolbarItems();
 
@@ -626,7 +626,7 @@ describe('ProjectsComponent', () => {
     });
 
     it('should call getCreateText on setToolbarItems call', () => {
-      const getSpy = spyOn(component, 'getCreateText');
+      const getSpy = jest.spyOn(component, 'getCreateText');
 
       component.setEmptyGridToolbarItems();
 
@@ -634,7 +634,7 @@ describe('ProjectsComponent', () => {
     });
 
     it('should call createProject on itemClicked', () => {
-      const getSpy = spyOn(component, 'createProject');
+      const getSpy = jest.spyOn(component, 'createProject');
 
       component.setEmptyGridToolbarItems();
       component.toolbarItems[0].itemClicked('test');
@@ -647,7 +647,7 @@ describe('ProjectsComponent', () => {
     it('should call next on unsubscribe to terminate subscriptions', () => {
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
-      const subSpy = spyOn(component.unsubscribe, 'next');
+      const subSpy = jest.spyOn(component.unsubscribe, 'next');
 
       component.ngOnDestroy();
 
@@ -666,9 +666,9 @@ describe('ProjectsComponent', () => {
 
     it('should call setLoadingDone() if there are no projects', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      spyOnProperty(projectsFacade, 'allUserProjects$').and.returnValue(of([]));
-      spyOn(component, 'clearSelectedItem');
-      const setSpy = spyOn(component, 'setLoadingDone');
+      jest.spyOn(projectsFacade, 'allUserProjects$','get').mockReturnValue(of([]));
+      jest.spyOn(component, 'clearSelectedItem');
+      const setSpy = jest.spyOn(component, 'setLoadingDone');
 
       fixture.detectChanges();
       component.ngOnInit();
@@ -677,8 +677,8 @@ describe('ProjectsComponent', () => {
     });
 
     it('should NOT call setLoadingDone() if there are projects', () => {
-      spyOn(component, 'clearSelectedItem');
-      const setSpy = spyOn(component, 'setLoadingDone');
+      jest.spyOn(component, 'clearSelectedItem');
+      const setSpy = jest.spyOn(component, 'setLoadingDone');
 
       fixture.detectChanges();
       component.ngOnInit();
@@ -697,8 +697,8 @@ describe('ProjectsComponent', () => {
 
     it('should not set hasProjects to true if projects does not have a length greater than 0 and call clear selectedItem', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      spyOnProperty(projectsFacade, 'allUserProjects$').and.returnValue(of([]));
-      const clearSpy = spyOn(component, 'clearSelectedItem').and.returnValue();
+      jest.spyOn(projectsFacade, 'allUserProjects$','get').mockReturnValue(of([]));
+      const clearSpy = jest.spyOn(component, 'clearSelectedItem').mockReturnValue();
       component.hasProjects = false;
 
       fixture.detectChanges();
@@ -710,7 +710,7 @@ describe('ProjectsComponent', () => {
 
     it('should not set hasProjects to true if projects is null', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      spyOnProperty(projectsFacade, 'allUserProjects$').and.returnValue(of(null));
+      jest.spyOn(projectsFacade, 'allUserProjects$','get').mockReturnValue(of(null));
       component.hasProjects = false;
 
       fixture.detectChanges();
@@ -768,8 +768,8 @@ describe('ProjectsComponent', () => {
           },
         },
       };
-      const gridSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
-      component.selectedProject = <any>{ id: 'test' };
+      const gridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+      component.selectedProject = { id: 'test' } as ProjectModel
       component.toolbarItemDisabled$.next(false);
 
       component.clearSelectedItem();

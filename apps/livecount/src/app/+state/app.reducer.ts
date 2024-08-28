@@ -10,6 +10,7 @@ import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawing-scale
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/platform/projects/data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -53,6 +54,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       APPLICATION_SETTINGS_FEATURE_KEY,
       TERMS_FEATURE_KEY,
       MODELS_FEATURE_KEY,
+      FEATURE_FLAGS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

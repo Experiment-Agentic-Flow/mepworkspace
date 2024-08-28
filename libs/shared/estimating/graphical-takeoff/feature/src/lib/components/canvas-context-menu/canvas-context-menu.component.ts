@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
@@ -41,6 +42,7 @@ export class CanvasContextMenuComponent {
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationAddPointProcessor: AnnotationAddPointProcessor,
+    private annotationsApi: AnnotationsApi,
     private annotationClipboard: AnnotationClipboard,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationSplitProcessor: AnnotationSplitProcessor,
@@ -375,22 +377,34 @@ export class CanvasContextMenuComponent {
       {
         id: 'annotationBringToFront',
         text: this.translocoService.translate('canvas.contextMenu.bringToFront'),
-        callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'front'),
+        callback: () => {
+          this.annotationsApi.setOrderAndSaveAnnotationGroups([selectedObject.groupId], 'front');
+          this.canvasManager.changeAnnotationZOrder(selectedObject, 'front');
+        },
       },
       {
         id: 'annotationBringForward',
         text: this.translocoService.translate('canvas.contextMenu.bringForward'),
-        callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'forward'),
+        callback: () => {
+          this.annotationsApi.setOrderAndSaveAnnotationGroups([selectedObject.groupId], 'forward');
+          this.canvasManager.changeAnnotationZOrder(selectedObject, 'forward');
+        },
       },
       {
         id: 'annotationSendBackward',
         text: this.translocoService.translate('canvas.contextMenu.sendBackward'),
-        callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'backward'),
+        callback: () => {
+          this.annotationsApi.setOrderAndSaveAnnotationGroups([selectedObject.groupId], 'backward');
+          this.canvasManager.changeAnnotationZOrder(selectedObject, 'backward');
+        },
       },
       {
         id: 'annotationSendToBack',
         text: this.translocoService.translate('canvas.contextMenu.sendToBack'),
-        callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'back'),
+        callback: () => {
+          this.annotationsApi.setOrderAndSaveAnnotationGroups([selectedObject.groupId], 'back');
+          this.canvasManager.changeAnnotationZOrder(selectedObject, 'back');
+        },
       }
     );
   }

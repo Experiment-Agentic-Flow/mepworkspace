@@ -9,7 +9,6 @@ import {
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CANVAS_CALLBACK_NAME,
-  CANVAS_OBJECT_GROUP_TYPE,
   FabricLegend,
   FabricNoteAnnotation,
   FabricObjectWith,
@@ -54,7 +53,7 @@ export default class DataSerializer {
   /**
    * Serializes all fabricjs objects into a format for saving in the database.
    */
-  serializeAllObjects(objectsToSerialize: any[]) {
+  serializeAllObjects(objectsToSerialize: any[]): SerializedAnnotationObject[] {
     const objects: SerializedAnnotationObject[] = [];
     objectsToSerialize.forEach((obj) => {
       const object = this.serializeObject(obj);
@@ -97,7 +96,7 @@ export default class DataSerializer {
           return;
         }
 
-        this.applyChangesBeforeSave(groupedAnnotations);       
+        this.applyChangesBeforeSave(groupedAnnotations);
 
         const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations, data.group, options);
         // prevent null saves
@@ -113,7 +112,7 @@ export default class DataSerializer {
     });
   }
 
-  private applyChangesBeforeSave(group: FabricObjectWith<"groupId">[]) {
+  private applyChangesBeforeSave(group: FabricObjectWith<'groupId'>[]) {
     if (group[0].groupType === AnnotationGroupType.note) {
       const obj = group[0] as FabricNoteAnnotation;
       obj.resizeToTextWidth();
@@ -196,7 +195,7 @@ export default class DataSerializer {
           }
         }
 
-        if (annotation.groupType === CANVAS_OBJECT_GROUP_TYPE.linkedView) {
+        if (annotation.groupType === AnnotationGroupType.linkedView) {
           viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
         }
 

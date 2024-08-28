@@ -9,14 +9,13 @@ import {
   AnnotationSettingsInfo,
   AnnotationSettingsTabType,
   CurrentSelectionResult,
-  DisplayUnit
 } from '../../../models/annotation-settings';
 import {
   IAnnotationSettingsFacade,
   ANNOTATION_SETTINGS_FACADE_TOKEN
 } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { Observable, Subject, Subscription, switchMap, take, takeUntil } from 'rxjs';
+import { Subject, switchMap, take, takeUntil } from 'rxjs';
 import { IAnnotationSettingsInterface } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-interface';
 import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settings-codes';
 
@@ -36,18 +35,19 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   };
   public componentTitle = 'Annotation Settings';
   alertType: string;
-  warningMessage: string = '';
-  isDiscardButtonDisabled: boolean = false;
-  isApplyButtonDisabled: boolean = false;
+  warningMessage = '';
+  isDiscardButtonDisabled = false;
+  isApplyButtonDisabled = false;
   currentSelectionResult: CurrentSelectionResult = new CurrentSelectionResult();
-  buttonName: string = '';
+  buttonName = '';
   private readonly closed$ = new Subject<void>();
 
-  constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) {}
+  constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) {
+    this.loadData();
+  }
 
   public ngOnInit(): void {
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
-    this.loadData();
   }
 
   public ngOnDestroy(): void {
@@ -56,13 +56,13 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
     this.closed$.complete();
   }
 
-  private loadData(): void {
+  public loadData(): void {
     this.annotationSettingsFacade
       .getAnnotationSettings()
       .pipe(
         switchMap(data => {
           this.annotationSettingsFacade.updateStorage(GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME, data);
-          this.annotationSettingsFacade.getDisplayUnits();
+          this.annotationSettingsFacade.getRevitInformation();
           return this.annotationSettingsFacade.isCurrentSelectionValid();
         }),
         takeUntil(this.closed$)
@@ -76,11 +76,11 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
       });
   }
 
-  public handleValidationResult(isSelectionValid: boolean) {
+  public handleValidationResult(isSelectionValid: boolean): void {
     this.buttonName = isSelectionValid ? this.data.applyToSelectionButtonName : this.data.saveButtonName;
   }
 
-  public apply() {
+  public apply(): void {
     let selectedTab = AnnotationSettingsTabType.CableTray;
     selectedTab = this.childComponents.first.selectedTab;
     this.annotationSettingsFacade.saveAnnotationSettings(this.collectDataToSaveInXmlFile());
@@ -93,9 +93,6 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
       //apply to selection
       this.annotationSettingsFacade.applyData(selectedTab);
     }
-
-    // get data from xml file and resave in local storage
-    this.refreshLocalStorageWithXmlData();
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -118,7 +115,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
 
   // clean the selections from the local storage!!!
   // reload the first child which is reloading the all children hierarchically
-  public discard() {
+  public discard(): void {
     this.removeSelectionsFromStorage();
     this.childComponents.forEach(child => {
       child.reload();
@@ -128,7 +125,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
 
   //#region private methods
 
-  private showAlert(message: string, alertType: string) {
+  private showAlert(message: string, alertType: string): void {
     this.warningMessage = message;
     this.alertType = alertType;
   }
@@ -138,7 +135,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   }
 
   //remove all the selections from storage
-  private removeSelectionsFromStorage() {
+  private removeSelectionsFromStorage(): void {
     this.annotationSettingsFacade.updateStorage(GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME, null);
     this.annotationSettingsFacade.updateStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, null);
     this.annotationSettingsFacade.updateStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, null);

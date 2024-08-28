@@ -1,9 +1,11 @@
 import {
+  AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
   MeasurementReportRequest,
+  OrderDirection,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
@@ -12,6 +14,8 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction, props, union } from '@ngrx/store';
+
+export const initAnnotations = createAction('[Annotations] Init');
 
 export const setCurrentAnnotationGroup = createAction(
   '[Annotations] Update Current Annotation Group',
@@ -374,6 +378,21 @@ export const toggleEstimatingFilters = createAction(
   (isEstimatingFilteringEnabled: boolean) => ({ isEstimatingFilteringEnabled })
 );
 
+export const updateAnnotationFilterCategories = createAction(
+  '[Annotations] Update Annotation Filter Categories',
+  (annotationGroups: AnnotationGroup[]) => ({ annotationGroups })
+);
+
+export const updateFilterTakeoffIds = createAction(
+  '[Annotations] Update Filter Takeoff Ids',
+  (takeoffIds: string[]) => ({ takeoffIds })
+);
+
+export const updateAnnotationBaseFilters = createAction(
+  '[Annotations] Update Annotation Base Filters',
+  (baseFilters: AnnotationFilterState) => ({ baseFilters })
+);
+
 export const manuallyAlignDrawings = createAction(
   '[Annotations] Manual Align Drawings',
   (drawingPoints: Array<{ key: string; value: number }>) => ({ drawingPoints })
@@ -428,6 +447,26 @@ export const deleteAnnotationGroupsByItemIdsSuccess = createAction(
 
 export const deleteAnnotationGroupsByItemIdsError = createAction(
   '[Annotations] Delete Annotation Groups By Item ids Error'
+);
+
+export const setOrderAndSaveAnnotationGroups = createAction(
+  '[Annotations] Set Order And Save Annotation Groups',
+  (groupIds: string[], orderDirection: OrderDirection) => ({
+    groupIds,
+    orderDirection,
+  })
+);
+
+export const promptDeleteLinkedGroupId = createAction(
+  '[Annotations] Prompt Delete Linked Group Id',
+  (groupId: string) => ({ groupId })
+);
+
+export const deleteLinkedGroupCancelled = createAction('[Annotations] Delete Linked Group Cancelled');
+
+export const deleteLinkedGroupConfirmed = createAction(
+  '[Annotations] Delete Linked Group Confirmed',
+  (annotationGroup: AnnotationGroup) => ({ annotationGroup })
 );
 
 const allAnnotationActions = union({
@@ -514,6 +553,9 @@ const allAnnotationActions = union({
   updateLinkedViewAnnotation,
   updateLinkedViewAnnotationError,
   toggleEstimatingFilters,
+  updateAnnotationFilterCategories,
+  updateFilterTakeoffIds,
+  updateAnnotationBaseFilters,
   getMeasurementReportData,
   getMeasurementReportDataSuccess,
   getMeasurementReportDataError,
@@ -523,6 +565,9 @@ const allAnnotationActions = union({
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsSuccess,
   deleteAnnotationGroupsByItemIdsError,
+  promptDeleteLinkedGroupId,
+  deleteLinkedGroupCancelled,
+  deleteLinkedGroupConfirmed,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

@@ -48,4 +48,11 @@
   </div>
 </div>
 
-
+<ng-template #unableLoadDataTemplate *transloco="let t; read: 'itemLibrary.trimbleContentExplorer.errors'">
+  <div class="unableloaddata-content">
+    <h1 [innerHtml]="'itemLibrary.trimbleContentExplorer.errors.unableLoadData' | transloco">
+    </h1>
+  
+     <p>{{ t('connectToServer')}}</p>
+  </div>
+</ng-template>

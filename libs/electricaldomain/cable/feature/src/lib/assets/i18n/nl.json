@@ -82,7 +82,7 @@
             "parallelCables": "Aantal kabels in parallel moet een geheel getaal tussen {{min}} en {{max}} zijn.*"
         }
     },
-    "cpc" : {
+    "cpc": {
         "headerLabel": "Beveiligingsgeleider",
         "separateConductor": "Afzonderlijke geleider",
         "sheathedConductor": "Afscherming",
@@ -92,9 +92,12 @@
         "metallicConduitConductor": "Metalen buis",
         "metallicTrunkingConductor": "Metalen kabelgoten",
         "size": "Doorsnede",
-        "errors":{
+        "errors": {
             "intSepBothChecked": "Afzonderlijke en geïntegreerde beveiligingsgeleider mogen niet tegelijkertijd geselecteerd worden!",
             "atleastOneCpc": "Er moet tenminste één beveiligingsgeleider geselecteerd worden!"
         }
+    },
+    "protection": {
+        "isNotConnectedUpstream": "Geen beveiligingstoestellen beschikbaar omdat de kabel niet verbonden is met een stroomopwaartse component."
     }
 }

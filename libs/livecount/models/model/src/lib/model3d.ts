@@ -38,4 +38,5 @@ export interface add3DModelTakeoffItemsInput {
   createdDate: string;
   status: string;
   quantityMappings: QuantityMappingDetail[];
+  isMetricJob:boolean;
 }

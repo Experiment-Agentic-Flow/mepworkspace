@@ -12,7 +12,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, EstimateLineItemCreationConfig } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -20,6 +19,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('GraphicalTakeoffStateService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -67,7 +67,7 @@ describe('GraphicalTakeoffStateService', () => {
       updateEstimateLineItemQuantity(itemId: string, quantity: number) {},
     };
 
-    const licenseFacadeStub = <any>{
+    const featureFlagsApiStub = <any>{
       featureFlagData$: of(),
       isNALicenseFlag$: of(false),
       isUkLicenseFlag$: of(false),
@@ -126,7 +126,7 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemService },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacadeStub },
         { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
@@ -341,8 +341,8 @@ describe('GraphicalTakeoffStateService', () => {
 
   [true, false].forEach((testcase) => {
     it('should set isPrimaryDrawingDetachable$ from LiceseFacade', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureSplitPrimaryDrawing$ = of(testcase);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.featureSplitPrimaryDrawing$ = of(testcase);
 
       const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
 

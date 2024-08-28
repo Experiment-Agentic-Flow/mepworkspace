@@ -2,8 +2,10 @@ import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/a
 import {
   ActionType,
   Annotation,
+  AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationGroupUser,
   AnnotationType,
   AnnotationWith,
   CrudOperation,
@@ -128,6 +130,31 @@ describe('Annotations Reducer', () => {
       expect(result.drawingId).toEqual('test-drawingId');
       expect(result.annotationGroups).toEqual([{ id: 'test' } as AnnotationGroup]);
     });
+
+    it('should reset the base filters if drawing id is different', () => {
+      const state = {
+        ...initialState,
+        drawingId: 'different-drawingId',
+        annotationGroups: [{ id: 'test' } as AnnotationGroup],
+        baseFilters: {
+          usersChecked: { userId1: true, userId2: false } as Record<string, boolean>,
+          layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+          isNonTakeoffChecked: true,
+          isLinkedChecked: false,
+          isUnlinkedChecked: false,
+        } as AnnotationFilterState,
+      } as AnnotationsState;
+
+      const payload = 'test-drawingId';
+
+      const action = annotationsActions.loadDrawingAnnotations(payload);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      expect(result.drawingId).toEqual('test-drawingId');
+      expect(result.annotationGroups).toEqual([]);
+      expect(result.baseFilters).toEqual(new AnnotationFilterState());
+    });
   });
 
   describe('loadDrawingAnnotationsSuccess', () => {
@@ -139,6 +166,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '999',
+          order: 1,
         },
       ];
 
@@ -291,6 +319,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
+            order: 1,
           },
           {
             id: '156',
@@ -298,6 +327,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
+            order: 2,
           },
         ],
         isAnnotationGroupDeleted: false,
@@ -313,6 +343,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '999',
+          order: 1,
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);
@@ -377,6 +408,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
+            order: 1,
           },
           {
             id: '156',
@@ -384,6 +416,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
+            order: 2,
           },
         ],
         isAnnotationGroupDeleted: false,
@@ -399,6 +432,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '123456',
+          order: 2,
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);
@@ -416,6 +450,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
+            order: 1,
           },
           {
             id: '156',
@@ -423,6 +458,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
+            order: 2,
           },
         ],
         isAnnotationGroupDeleted: false,
@@ -439,6 +475,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '123456',
+          order: 2,
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);
@@ -449,7 +486,7 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('saveNonTakeoffAnnotationsSuccess, AnnotationCommands.syncSavedAnnotationGroup, commitPendingAnnotationGroupSuccess and AnnotationCommands.syncSavedAnnotationGroup', () => {
+  describe('saveNonTakeoffAnnotationsSuccess, AnnotationCommands.syncSavedAnnotationGroup and commitPendingAnnotationGroupSuccess', () => {
     [
       annotationsActions.commitPendingAnnotationGroupSuccess,
       annotationsActions.saveNonTakeoffAnnotationsSuccess,
@@ -462,6 +499,7 @@ describe('Annotations Reducer', () => {
           drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: null,
+          order: 1,
         };
 
         const action = annotationAction(mockNewAnnotationGroup);
@@ -484,6 +522,7 @@ describe('Annotations Reducer', () => {
           drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: null,
+          order: 1,
         };
 
         const state = <any>{
@@ -587,6 +626,7 @@ describe('Annotations Reducer', () => {
           drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: null,
+          order: 1,
         };
 
         const mockNewAnnotationGroup2: AnnotationGroup = {
@@ -616,6 +656,7 @@ describe('Annotations Reducer', () => {
           drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: null,
+          order: 2,
         };
 
         const state = {
@@ -665,6 +706,7 @@ describe('Annotations Reducer', () => {
           drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: 'estimateLineId',
+          order: 1,
         };
 
         const mockNewAnnotationGroup2: AnnotationGroup = {
@@ -688,6 +730,7 @@ describe('Annotations Reducer', () => {
           drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: 'estimateLineId',
+          order: 2,
         };
 
         const state = <any>{
@@ -736,6 +779,7 @@ describe('Annotations Reducer', () => {
           ],
           drawingId: 'test-drawingId',
           estimateId: '333',
+          order: 1,
         };
 
         const mockNewAnnotationGroup2: AnnotationGroup = {
@@ -765,6 +809,7 @@ describe('Annotations Reducer', () => {
           drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: null,
+          order: 2,
         };
 
         const state = <any>{
@@ -825,11 +870,60 @@ describe('Annotations Reducer', () => {
             drawingId: 'test-drawingId',
             estimateId: 'test-estimateId',
             estimateLineItemId: null,
+            order: 1,
           })
         );
 
         expect(result).toBeDefined();
         expect(result.annotationGroups).toEqual([]);
+      });
+
+      it('should set filterTakeoffIds with the estimateLineItemId from the saved group', () => {
+        const state = Object.freeze({
+          ...initialState,
+          drawingId: 'not-test-drawingId',
+          annotationGroups: [],
+          filterTakeoffIds: ['test-takeoffId', 'test-estimateLineItemId'],
+        });
+
+        const result: AnnotationsState = annotationsReducer(
+          state,
+          annotationAction({
+            id: 'test-groupId',
+            annotations: [],
+            drawingId: 'test-drawingId',
+            estimateId: 'test-estimateId',
+            estimateLineItemId: 'test-estimateLineItemId',
+            order: 1,
+          })
+        );
+
+        expect(result).toBeDefined();
+        expect(result.filterTakeoffIds).toEqual(['test-takeoffId', 'test-estimateLineItemId']);
+      });
+
+      it('should not add the estimateLineItemId from the saved group if filterTakeoffIds is empty', () => {
+        const state = Object.freeze({
+          ...initialState,
+          drawingId: 'not-test-drawingId',
+          annotationGroups: [],
+          filterTakeoffIds: [],
+        });
+
+        const result: AnnotationsState = annotationsReducer(
+          state,
+          annotationAction({
+            id: 'test-groupId',
+            annotations: [],
+            drawingId: 'test-drawingId',
+            estimateId: 'test-estimateId',
+            estimateLineItemId: 'test-estimateLineItemId',
+            order: 1,
+          })
+        );
+
+        expect(result).toBeDefined();
+        expect(result.filterTakeoffIds).toEqual([]);
       });
     });
   });
@@ -931,7 +1025,7 @@ describe('Annotations Reducer', () => {
 
   describe('saveAnnotationGroupsSuccess', () => {
     it('should add an array of annotation groups in annotationGroups', () => {
-      const annotationGroupSaveObjects = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: '111',
@@ -939,7 +1033,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            measureType: null,
+            order: 1,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
@@ -951,7 +1045,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            measureType: null,
+            order: 2,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
@@ -965,7 +1059,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          measureType: null,
+          order: 1,
         },
         {
           id: '112',
@@ -973,7 +1067,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          measureType: null,
+          order: 2,
         },
       ];
 
@@ -986,7 +1080,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should find and replace any existing annotation groups in annotationGroups', () => {
-      const annotationGroups = [
+      const annotationGroups: AnnotationGroup[] = [
         {
           id: 'g1',
           annotations: <any>[
@@ -997,7 +1091,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          measureType: null,
+          order: 1,
         },
         {
           id: 'g2',
@@ -1009,11 +1103,11 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          measureType: null,
+          order: 2,
         },
       ];
 
-      const annotationGroupSaveObjects = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: { ...annotationGroups[0] },
           crudOperation: CrudOperation.save,
@@ -1057,7 +1151,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should remove groups that are marked as delete from annotationGroups', () => {
-      const annotationGroupSaveObjects = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: '111',
@@ -1065,7 +1159,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            measureType: null,
+            order: 1,
           },
           crudOperation: CrudOperation.delete,
           actionType: ActionType.merge,
@@ -1077,7 +1171,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            measureType: null,
+            order: 2,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge,
@@ -1092,14 +1186,14 @@ describe('Annotations Reducer', () => {
         ],
       };
 
-      const mockNewAnnotationGroups = [
+      const mockNewAnnotationGroups: AnnotationGroup[] = [
         {
           id: '112',
           annotations: [<any>{ id: '1234' }],
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          measureType: null,
+          order: 2,
         },
       ];
 
@@ -1263,11 +1357,91 @@ describe('Annotations Reducer', () => {
         correlationId: 'new-guid',
       });
     });
+
+    it('should set filterTakeoffIds when annotation group is not found', () => {
+      const state = deepFreeze({
+        ...initialState,
+        annotationGroups: [{ id: 'annotation-group-state-id' }] as AnnotationGroup[],
+        filterTakeoffIds: ['filter-takeoff-id', 'estimate-line-item-id-1', 'estimate-line-item-id-2'],
+      });
+
+      const result = annotationsReducer(
+        state,
+        annotationsActions.saveAnnotationGroupsSuccess([
+          {
+            actionType: ActionType.linkedViewDelete,
+            annotationGroup: {
+              id: 'annotation-group-action-id',
+              estimateLineItemId: 'estimate-line-item-id-1',
+            } as AnnotationGroup,
+            crudOperation: CrudOperation.save,
+          },
+        ])
+      );
+
+      expect(result.filterTakeoffIds).toEqual([
+        'filter-takeoff-id',
+        'estimate-line-item-id-1',
+        'estimate-line-item-id-2',
+      ]);
+    });
+
+    it('should set filterTakeoffIds when annotation group is found', () => {
+      const state = deepFreeze({
+        ...initialState,
+        annotationGroups: [{ id: 'annotation-group-state-id' }] as AnnotationGroup[],
+        filterTakeoffIds: ['filter-takeoff-id', 'estimate-line-item-id-1', 'estimate-line-item-id-2'],
+      });
+
+      const result = annotationsReducer(
+        state,
+        annotationsActions.saveAnnotationGroupsSuccess([
+          {
+            actionType: ActionType.linkedViewDelete,
+            annotationGroup: {
+              id: 'annotation-group-state-id',
+              estimateLineItemId: 'estimate-line-item-id-1',
+            } as AnnotationGroup,
+            crudOperation: CrudOperation.save,
+          },
+        ])
+      );
+
+      expect(result.filterTakeoffIds).toEqual([
+        'filter-takeoff-id',
+        'estimate-line-item-id-1',
+        'estimate-line-item-id-2',
+      ]);
+    });
+
+    it('should not set filterTakeoffIds if filterTakeoffIds is empty', () => {
+      const state = deepFreeze({
+        ...initialState,
+        annotationGroups: [{ id: 'annotation-group-state-id' }] as AnnotationGroup[],
+        filterTakeoffIds: [],
+      });
+
+      const result = annotationsReducer(
+        state,
+        annotationsActions.saveAnnotationGroupsSuccess([
+          {
+            actionType: ActionType.linkedViewDelete,
+            annotationGroup: {
+              id: 'annotation-group-state-id',
+              estimateLineItemId: 'estimate-line-item-id-1',
+            } as AnnotationGroup,
+            crudOperation: CrudOperation.save,
+          },
+        ])
+      );
+
+      expect(result.filterTakeoffIds).toEqual([]);
+    });
   });
 
   describe('mergeSaveAnnotationGroupsSuccess', () => {
     it('should add an array of annotation groups in annotationGroups', () => {
-      const annotationGroupSaveObjects = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: '111',
@@ -1275,7 +1449,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            measureType: null,
+            order: 1,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
@@ -1287,21 +1461,21 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            measureType: null,
+            order: 2,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
         },
       ];
 
-      const mockNewAnnotationGroups = [
+      const mockNewAnnotationGroups: AnnotationGroup[] = [
         {
           id: '111',
           annotations: [],
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          measureType: null,
+          order: 1,
         },
         {
           id: '112',
@@ -1309,7 +1483,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          measureType: null,
+          order: 2,
         },
       ];
 
@@ -1322,7 +1496,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should find and replace any existing annotation groups in annotationGroups', () => {
-      const annotationGroups = [
+      const annotationGroups: AnnotationGroup[] = [
         {
           id: 'g1',
           annotations: <any>[
@@ -1333,7 +1507,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          measureType: null,
+          order: 1,
         },
         {
           id: 'g2',
@@ -1345,7 +1519,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          measureType: null,
+          order: 2,
         },
       ];
 
@@ -1393,7 +1567,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should remove groups that are marked as delete from annotationGroups', () => {
-      const annotationGroupSaveObjects = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: '111',
@@ -1401,7 +1575,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            measureType: null,
+            order: 1,
           },
           crudOperation: CrudOperation.delete,
           actionType: ActionType.merge,
@@ -1413,7 +1587,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            measureType: null,
+            order: 2,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge,
@@ -1428,14 +1602,14 @@ describe('Annotations Reducer', () => {
         ],
       };
 
-      const mockNewAnnotationGroups = [
+      const mockNewAnnotationGroups: AnnotationGroup[] = [
         {
           id: '112',
           annotations: [<any>{ id: '1234' }],
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          measureType: null,
+          order: 2,
         },
       ];
 
@@ -1485,11 +1659,91 @@ describe('Annotations Reducer', () => {
         correlationId: 'new-guid',
       });
     });
+
+    it('should set filterTakeoffIds when annotation group is not found', () => {
+      const state = deepFreeze({
+        ...initialState,
+        annotationGroups: [{ id: 'annotation-group-state-id' }] as AnnotationGroup[],
+        filterTakeoffIds: ['filter-takeoff-id', 'estimate-line-item-id-1', 'estimate-line-item-id-2'],
+      });
+
+      const result = annotationsReducer(
+        state,
+        annotationsActions.mergeSaveAnnotationGroupsSuccess([
+          {
+            actionType: ActionType.linkedViewDelete,
+            annotationGroup: {
+              id: 'annotation-group-action-id',
+              estimateLineItemId: 'estimate-line-item-id-1',
+            } as AnnotationGroup,
+            crudOperation: CrudOperation.save,
+          },
+        ])
+      );
+
+      expect(result.filterTakeoffIds).toEqual([
+        'filter-takeoff-id',
+        'estimate-line-item-id-1',
+        'estimate-line-item-id-2',
+      ]);
+    });
+
+    it('should set filterTakeoffIds when annotation group is found', () => {
+      const state = deepFreeze({
+        ...initialState,
+        annotationGroups: [{ id: 'annotation-group-state-id' }] as AnnotationGroup[],
+        filterTakeoffIds: ['filter-takeoff-id', 'estimate-line-item-id-1', 'estimate-line-item-id-2'],
+      });
+
+      const result = annotationsReducer(
+        state,
+        annotationsActions.mergeSaveAnnotationGroupsSuccess([
+          {
+            actionType: ActionType.linkedViewDelete,
+            annotationGroup: {
+              id: 'annotation-group-state-id',
+              estimateLineItemId: 'estimate-line-item-id-1',
+            } as AnnotationGroup,
+            crudOperation: CrudOperation.save,
+          },
+        ])
+      );
+
+      expect(result.filterTakeoffIds).toEqual([
+        'filter-takeoff-id',
+        'estimate-line-item-id-1',
+        'estimate-line-item-id-2',
+      ]);
+    });
+
+    it('should not set filterTakeoffIds if filterTakeoffIds is empty', () => {
+      const state = deepFreeze({
+        ...initialState,
+        annotationGroups: [{ id: 'annotation-group-state-id' }] as AnnotationGroup[],
+        filterTakeoffIds: [],
+      });
+
+      const result = annotationsReducer(
+        state,
+        annotationsActions.mergeSaveAnnotationGroupsSuccess([
+          {
+            actionType: ActionType.linkedViewDelete,
+            annotationGroup: {
+              id: 'annotation-group-state-id',
+              estimateLineItemId: 'estimate-line-item-id-1',
+            } as AnnotationGroup,
+            crudOperation: CrudOperation.save,
+          },
+        ])
+      );
+
+      expect(result.filterTakeoffIds).toEqual([]);
+    });
   });
 
   describe('splitSaveAnnotationGroupsSuccess', () => {
     it('should add an array of annotation groups in annotationGroups', () => {
-      const annotationGroupSaveObjects = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: '111',
@@ -1497,7 +1751,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            measureType: null,
+            order: 1,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
@@ -1509,21 +1763,21 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            measureType: null,
+            order: 2,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
         },
       ];
 
-      const mockNewAnnotationGroups = [
+      const mockNewAnnotationGroups: AnnotationGroup[] = [
         {
           id: '111',
           annotations: [],
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          measureType: null,
+          order: 1,
         },
         {
           id: '112',
@@ -1531,7 +1785,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          measureType: null,
+          order: 2,
         },
       ];
 
@@ -1544,7 +1798,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should find and replace any existing annotation groups in annotationGroups', () => {
-      const annotationGroups = [
+      const annotationGroups: AnnotationGroup[] = [
         {
           id: 'g1',
           annotations: <any>[
@@ -1555,7 +1809,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          measureType: null,
+          order: 1,
         },
         {
           id: 'g2',
@@ -1567,11 +1821,11 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          measureType: null,
+          order: 2,
         },
       ];
 
-      const annotationGroupSaveObjects = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: { ...annotationGroups[0] },
           crudOperation: CrudOperation.save,
@@ -1615,7 +1869,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should remove groups that are marked as delete from annotationGroups', () => {
-      const annotationGroupSaveObjects = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: '111',
@@ -1623,7 +1877,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            measureType: null,
+            order: 1,
           },
           crudOperation: CrudOperation.delete,
           actionType: ActionType.merge,
@@ -1635,7 +1889,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            measureType: null,
+            order: 2,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge,
@@ -1650,14 +1904,14 @@ describe('Annotations Reducer', () => {
         ],
       };
 
-      const mockNewAnnotationGroups = [
+      const mockNewAnnotationGroups: AnnotationGroup[] = [
         {
           id: '112',
           annotations: [<any>{ id: '1234' }],
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          measureType: null,
+          order: 2,
         },
       ];
 
@@ -1706,6 +1960,86 @@ describe('Annotations Reducer', () => {
         replacedAnnotationGroups: [],
         correlationId: 'new-guid',
       });
+    });
+
+    it('should set filterTakeoffIds when annotation group is not found', () => {
+      const state = deepFreeze({
+        ...initialState,
+        annotationGroups: [{ id: 'annotation-group-state-id' }] as AnnotationGroup[],
+        filterTakeoffIds: ['filter-takeoff-id', 'estimate-line-item-id-1', 'estimate-line-item-id-2'],
+      });
+
+      const result = annotationsReducer(
+        state,
+        annotationsActions.splitSaveAnnotationGroupsSuccess([
+          {
+            actionType: ActionType.linkedViewDelete,
+            annotationGroup: {
+              id: 'annotation-group-action-id',
+              estimateLineItemId: 'estimate-line-item-id-1',
+            } as AnnotationGroup,
+            crudOperation: CrudOperation.save,
+          },
+        ])
+      );
+
+      expect(result.filterTakeoffIds).toEqual([
+        'filter-takeoff-id',
+        'estimate-line-item-id-1',
+        'estimate-line-item-id-2',
+      ]);
+    });
+
+    it('should set filterTakeoffIds when annotation group is found', () => {
+      const state = deepFreeze({
+        ...initialState,
+        annotationGroups: [{ id: 'annotation-group-state-id' }] as AnnotationGroup[],
+        filterTakeoffIds: ['filter-takeoff-id', 'estimate-line-item-id-1', 'estimate-line-item-id-2'],
+      });
+
+      const result = annotationsReducer(
+        state,
+        annotationsActions.splitSaveAnnotationGroupsSuccess([
+          {
+            actionType: ActionType.linkedViewDelete,
+            annotationGroup: {
+              id: 'annotation-group-state-id',
+              estimateLineItemId: 'estimate-line-item-id-1',
+            } as AnnotationGroup,
+            crudOperation: CrudOperation.save,
+          },
+        ])
+      );
+
+      expect(result.filterTakeoffIds).toEqual([
+        'filter-takeoff-id',
+        'estimate-line-item-id-1',
+        'estimate-line-item-id-2',
+      ]);
+    });
+
+    it('should not set filterTakeoffIds if filterTakeoffIds is empty', () => {
+      const state = deepFreeze({
+        ...initialState,
+        annotationGroups: [{ id: 'annotation-group-state-id' }] as AnnotationGroup[],
+        filterTakeoffIds: [],
+      });
+
+      const result = annotationsReducer(
+        state,
+        annotationsActions.splitSaveAnnotationGroupsSuccess([
+          {
+            actionType: ActionType.linkedViewDelete,
+            annotationGroup: {
+              id: 'annotation-group-state-id',
+              estimateLineItemId: 'estimate-line-item-id-1',
+            } as AnnotationGroup,
+            crudOperation: CrudOperation.save,
+          },
+        ])
+      );
+
+      expect(result.filterTakeoffIds).toEqual([]);
     });
   });
 
@@ -1783,6 +2117,7 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
+        order: 1,
       };
 
       const mockNewAnnotationGroup2: AnnotationGroup = {
@@ -1812,6 +2147,7 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
+        order: 2,
       };
 
       const state = <any>{
@@ -1861,6 +2197,7 @@ describe('Annotations Reducer', () => {
         ],
         drawingId: '222',
         estimateId: '333',
+        order: 1,
       };
 
       const mockNewAnnotationGroup2: AnnotationGroup = {
@@ -1890,6 +2227,7 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
+        order: 2,
       };
 
       const state = <any>{
@@ -1917,6 +2255,7 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
+        order: 1,
       };
 
       const mockedLinkedViewPartner: AnnotationGroup = {
@@ -1935,6 +2274,7 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
+        order: 2,
       };
 
       const state = <any>{
@@ -1977,6 +2317,7 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
+        order: 1,
       };
 
       const mockedLinkedViewPartner: AnnotationGroup = {
@@ -1995,6 +2336,7 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
+        order: 2,
       };
 
       const state = <any>{
@@ -2647,6 +2989,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
+            order: 1,
           },
           {
             id: deletedAnnotationGroupId,
@@ -2668,6 +3011,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '999',
+          order: 1,
         },
       ]);
     });
@@ -2685,6 +3029,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
+            order: 1,
           },
           {
             id: deletedAnnotationGroupId,
@@ -2692,6 +3037,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
+            order: 2,
           },
         ],
         selectedAnnotationGroupId: deletedAnnotationGroupId,
@@ -2707,6 +3053,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '999',
+          order: 1,
         },
       ]);
     });
@@ -2990,6 +3337,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
+            order: 1,
           },
           {
             id: '156',
@@ -2997,6 +3345,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
+            order: 2,
           },
         ],
         isAnnotationGroupDeleted: false,
@@ -3012,6 +3361,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '999',
+          order: 1,
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);
@@ -3040,6 +3390,129 @@ describe('Annotations Reducer', () => {
         drawingId: undefined,
         correlationId: 'new-guid',
       });
+    });
+  });
+
+  describe('promptDeleteLinkedGroupId', () => {
+    it('should set promptDeleteLinkedGroupId if it is not already set', () => {
+      const action = annotationsActions.promptDeleteLinkedGroupId('groupId');
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.promptDeleteLinkedGroupId).toBe('groupId');
+    });
+  });
+
+  describe('deletedLinkedGroupConfirmed', () => {
+    it('should reset promptDeleteLinkedGroupId when delete is confirmed', () => {
+      const action = annotationsActions.deleteLinkedGroupConfirmed({ id: 'groupId' } as AnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(
+        { ...initialState, promptDeleteLinkedGroupId: 'groupId' },
+        action
+      );
+      expect(result.promptDeleteLinkedGroupId).toBeNull();
+    });
+  });
+
+  describe('updateAnnotationFilterCategories', () => {
+    it('should set the annotation filter', () => {
+      const state = deepFreeze({
+        ...initialState,
+        baseFilters: {
+          usersChecked: { userId1: false } as Record<string, boolean>,
+          layersChecked: { layerId1: false } as Record<string, boolean>,
+          isNonTakeoffChecked: true,
+          isLinkedChecked: false,
+          isUnlinkedChecked: false,
+        } as AnnotationFilterState,
+      });
+
+      const action = annotationsActions.updateAnnotationFilterCategories([
+        {
+          id: 'annotation-group-id-1',
+          annotations: [{ id: 'annotation-id-1', hidden: false, layerId: 'layerId1' }],
+          user: { id: 'userId1' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+        { id: 'annotation-group-id-2', annotations: [{ id: 'annotation-id-2', hidden: true }] } as AnnotationGroup,
+        {
+          id: 'annotation-group-id-3',
+          annotations: [{ id: 'annotation-id-3', hidden: false, layerId: 'layerId3' }],
+          user: { id: 'userId3' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+        { id: 'annotation-group-id-4', annotations: [{ id: 'annotation-id-4', hidden: false }] } as AnnotationGroup,
+      ] as AnnotationGroup[]);
+
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.baseFilters).toEqual({
+        usersChecked: { userId1: false, userId3: true, Unknown: true } as Record<string, boolean>,
+        layersChecked: { layerId1: false, layerId3: true, default: true } as Record<string, boolean>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: false,
+        isUnlinkedChecked: false,
+      } as AnnotationFilterState);
+    });
+  });
+
+  describe('updateFilterTakeoffIds', () => {
+    it('should set filterTakeoffIds', () => {
+      const state = deepFreeze({
+        ...initialState,
+      });
+
+      const action = annotationsActions.updateFilterTakeoffIds(['takeoffId1', 'takeoffId3']);
+
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.filterTakeoffIds).toEqual(['takeoffId1', 'takeoffId3']);
+    });
+
+    it('should set filterTakeoffIds with empty array if no takeoff ids', () => {
+      const state = deepFreeze({
+        ...initialState,
+      });
+
+      const action = annotationsActions.updateFilterTakeoffIds([]);
+
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.filterTakeoffIds).toEqual([]);
+    });
+
+    it('should set filterTakeoffIds with empty array if takeoff ids contain empty string', () => {
+      const state = deepFreeze({
+        ...initialState,
+      });
+
+      const action = annotationsActions.updateFilterTakeoffIds(['']);
+
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.filterTakeoffIds).toEqual([]);
+    });
+  });
+
+  describe('updateAnnotationBaseFilters', () => {
+    it('should set the annotation base filters', () => {
+      const state = deepFreeze({
+        ...initialState,
+      });
+
+      const action = annotationsActions.updateAnnotationBaseFilters({
+        usersChecked: { userId1: true, userId2: false } as Record<string, boolean>,
+        layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: false,
+        isUnlinkedChecked: false,
+      } as AnnotationFilterState);
+
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.baseFilters).toEqual({
+        usersChecked: { userId1: true, userId2: false } as Record<string, boolean>,
+        layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: false,
+        isUnlinkedChecked: false,
+      } as AnnotationFilterState);
     });
   });
 

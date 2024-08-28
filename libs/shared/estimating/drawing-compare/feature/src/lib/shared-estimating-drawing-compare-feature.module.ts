@@ -28,6 +28,9 @@ import { CompareDrawingsListComponent } from './components/compare-drawings-list
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { CompareDrawingsComponent } from './containers/compare-drawings/compare-drawings.component';
+import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 
 @NgModule({
   imports: [
@@ -59,7 +62,9 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
     SharedUserInterfaceDirectivesModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedPlatformProjectFilesFeatureModule,
-    SharedLegacyUiModule
+    SharedLegacyUiModule,
+    SharedEstimatingGraphicalTakeoffFeatureModule,
+    SharedEstimatingDrawingCompareDataAccessModule
   ],
   declarations: [
     ExportOverlayPopupComponent,
@@ -69,6 +74,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
     DrawingCompareSidePanelComponent,
     CompareDrawingsListComponent,
     CompareDrawingsToolbarComponent,
+    CompareDrawingsComponent,
   ],
   exports: [
     ExportOverlayPopupComponent,
@@ -78,6 +84,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
     DrawingCompareSidePanelComponent,
     CompareDrawingsListComponent,
     CompareDrawingsToolbarComponent,
+    CompareDrawingsComponent,
   ],
   providers: [
     {

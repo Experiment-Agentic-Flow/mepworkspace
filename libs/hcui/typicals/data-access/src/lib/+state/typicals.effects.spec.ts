@@ -13,15 +13,15 @@ describe('TypicalsEffects', () => {
   let effects: TypicalsEffects;
 
   const logsFacadeStub = <any>{
-    saveLog() { },
+    saveLog() {},
   };
 
   let typicalsServiceStub: TypicalsService = <any>{
-    createTypical() { }
+    createTypical() {},
   };
 
   let toastServiceStub: MepToastService = <any>{
-    success() { },
+    success() {},
   };
 
   beforeEach(() => {
@@ -32,7 +32,7 @@ describe('TypicalsEffects', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       providers: [
@@ -57,7 +57,6 @@ describe('TypicalsEffects', () => {
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'createTypical').mockReturnValue(of(true));
 
-      
       const effects = TestBed.inject(TypicalsEffects);
 
       const resultData: any = [];
@@ -74,7 +73,6 @@ describe('TypicalsEffects', () => {
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'createTypical').mockReturnValue(of(false));
 
-      
       const effects = TestBed.inject(TypicalsEffects);
 
       const resultData: any = [];

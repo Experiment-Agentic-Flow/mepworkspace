@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { DxTemplateDirective, DxTreeViewModule } from 'devextreme-angular';
 import { FoldersTreeViewComponent } from './folders-tree-view.component';
+import { MockModule } from 'ng-mocks';
 
 describe('FoldersTreeViewComponent', () => {
   let component: FoldersTreeViewComponent;
@@ -11,7 +12,7 @@ describe('FoldersTreeViewComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [FoldersTreeViewComponent, DxTemplateDirective],
-      imports: [DxTreeViewModule],
+      imports: [MockModule(DxTreeViewModule)],
       providers: [],
     });
   });

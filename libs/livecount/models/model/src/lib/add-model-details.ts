@@ -15,6 +15,7 @@ export interface AddModelDetails {
   itemTypes: string[];
   modelProperties: string[];
   quantityMappings: QuantityMappingDetail[];
+  isMetricJob: boolean;
 }
 export interface PropertyInfo {
     id: string;

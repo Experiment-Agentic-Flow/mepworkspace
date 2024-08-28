@@ -65,9 +65,9 @@ namespace hcui_e2e.Helpers.SupplierPricing
 
     public void SelectTheAlternatePricing()
     {
-      _pricingResult.ClickAlternatePriceCell();
       _pricingResult.IsAlternateIconVisible();
       _pricingResult.IsSelectedPriceCountVisible();
+      _pricingResult.ClickAlternatePriceCell();
       _pricingResult.ClickApplySelectionsButton();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }

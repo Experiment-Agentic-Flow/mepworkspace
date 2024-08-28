@@ -6,7 +6,7 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-eslint/builder:lint",
+      "executor": "@nx/jest:jest",
       "options": {
         "lintFilePatterns": [
           "libs/hcui/typicals/feature/**/*.ts",
@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/typicals/feature/src/test.ts",
         "tsConfig": "libs/hcui/typicals/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/typicals/feature/karma.conf.js",
+        "jestConfig": "libs/hcui/typicals/feature/jest.config.ts",
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/hcui/src/styles"]

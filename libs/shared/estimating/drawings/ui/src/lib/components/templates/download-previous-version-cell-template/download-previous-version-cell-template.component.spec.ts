@@ -4,11 +4,14 @@ import { DownloadPreviousVersionCellTemplateComponent } from './download-previou
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule } from 'devextreme-angular';
 import { Component, Pipe, PipeTransform } from '@angular/core';
+import { validateDevExtremeLicense } from 'devextreme-license-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-download-previous-version-cell-template> </mep-download-previous-version-cell-template>
-  </dx-data-grid>`,
+  </dx-data-grid>` ,
 })
 class WrapperComponent {
   dataSource = [];

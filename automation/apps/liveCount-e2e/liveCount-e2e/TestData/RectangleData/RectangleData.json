@@ -8,5 +8,27 @@
     // 1 Metric
     "area": "94.80 m",
     "perimeter": "38.95 m"
+  },
+  {
+    // 2 - Resized Rectangle
+    "area": "310.14 m",
+    "perimeter": "70.44 m"
+  },
+
+  {
+    // 3 Scale Change to 3/16" = 1"
+    "area": "150.48 ft",
+    "perimeter": "49.06 ft"
+  },
+
+  {
+    // 4 Calibrated Drawing Scale
+    "area": "3,306.45 ft",
+    "perimeter": "229.97 ft"
+  },
+  {
+    // 5 Scle Change on Drawing Page
+    "area": "16.72 ft",
+    "perimeter": "16.35 ft"
   }
 ]

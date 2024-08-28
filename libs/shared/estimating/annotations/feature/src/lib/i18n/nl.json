@@ -163,10 +163,6 @@
     },
     "drawing": "Tekening",
     "deletedDrawing": "Verwijderde tekening",
-    "overlayShownAlert": {
-      "message": "Waarschuwing: Alle bestaande en nieuwe annotaties worden geassocieerd met de actieve tekening en niet met de overlay",
-      "closeButton": "Overlay sluiten"
-    },
     "versusAbbreviation": "vs."
   },
   "quantityPopup": {

@@ -1,27 +1,31 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ManageViewComponent } from '@hcworkspace/livecount/mep-grid-views/feature';
 import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { OriginType, QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  OriginType,
+  QuantityTakeoffItem,
+  QuantityTakeoffItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DxSpeedDialActionModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { TakeoffPanelComponent } from '../../components/takeoff-panel/quantity-takeoff-panel.component';
 import { TakeoffManagerOverviewComponent } from './quantity-takeoff-manager-overview.component';
-import { DxSpeedDialActionModule } from 'devextreme-angular';
-import { ActivatedRoute } from '@angular/router';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
   let fixture: ComponentFixture<TakeoffManagerOverviewComponent>;
   let takeoffItemGridStub: any;
-  
+
   const activatedRouteMock = {
     paramMap: of({
       get: () => {
@@ -76,8 +80,8 @@ describe('TakeoffManagerOverviewComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -94,6 +98,7 @@ describe('TakeoffManagerOverviewComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TakeoffItemGridComponent, useFactory: () => takeoffItemGridStub },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: Router, useValue: MockService(Router) },
       ],
     }).compileComponents();
   });
@@ -175,7 +180,7 @@ describe('TakeoffManagerOverviewComponent', () => {
 
   it('should set groupInfo when onGroupingApplied is called', () => {
     const event = [];
-    component.updateHiddenColumnInfo({hiddenColumnInfo:event});
+    component.updateHiddenColumnInfo({ hiddenColumnInfo: event });
     expect(component.hiddenColumnsInfo).toEqual(event);
   });
 

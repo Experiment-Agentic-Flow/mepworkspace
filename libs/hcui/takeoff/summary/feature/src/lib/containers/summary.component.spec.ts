@@ -17,19 +17,19 @@ import { SummaryComponent } from './summary.component';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DxFileUploaderComponent, DxFileUploaderModule } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SummaryComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const stateServiceStub = MockService(StateService, {
       selectedEstimate$: EMPTY,
     });
 
-    const licenseFacadeStub = MockService(LicenseFacade, {
+    const featureFlagsApiStub = MockService(FeatureFlagsApi, {
       featureProcurement$: EMPTY,
       featureTruEstDevTopazPriceUpdateMock$: of(false),
       featureCalculationsStateMachine$: of(false),
@@ -64,11 +64,11 @@ describe('SummaryComponent', () => {
       },
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [SummaryComponent, MockComponent(SummaryGridComponent), MockComponent(MepToolbarComponent)],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ProcurementService, useFactory: () => procurementServiceStub },
@@ -80,7 +80,7 @@ describe('SummaryComponent', () => {
       ],
       imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule, MockModule(DxFileUploaderModule)],
     }).compileComponents();
-  }));
+  });
 
   it('should display the summary grid component', () => {
     const fixture = TestBed.createComponent(SummaryComponent);
@@ -154,9 +154,9 @@ describe('SummaryComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimate$ = of({ region: 'US', industry: 'Electrical', id: 'id-1', name: 'name-1' } as any);
 
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureProcurement$ = of(true);
-      licenseFacade.featureTruEstDevTopazPriceUpdateMock$ = of(acceptMockUpdatePrices);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.featureProcurement$ = of(true);
+      featureFlagsApi.featureTruEstDevTopazPriceUpdateMock$ = of(acceptMockUpdatePrices);
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -193,14 +193,14 @@ describe('SummaryComponent', () => {
       { region: 'CA', industry: 'Electrical', cxProcurementStatus: true, expected: false },
     ].forEach((testCase) => {
       it('should set sendBomHidden$ based on selected estimate region, industry and access to cx procurement feature', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const stateService = TestBed.inject(StateService);
         const selectedEstimate = {
           region: testCase.region,
           industry: testCase.industry,
         } as any;
         stateService.selectedEstimate$ = of(selectedEstimate);
-        licenseFacade.featureProcurement$ = of(testCase.cxProcurementStatus);
+        featureFlagsApi.featureProcurement$ = of(testCase.cxProcurementStatus);
 
         const fixture = TestBed.createComponent(SummaryComponent);
         const component = fixture.componentInstance;
@@ -256,9 +256,9 @@ describe('SummaryComponent', () => {
       const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
       const applyManufacturerPriceUpdatesSpy = spyOn(manufacturerPriceUpdateFacade, 'applyManufacturerPriceUpdates');
 
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureCalculationsStateMachine$ = of(true);
-      licenseFacade.featureProcurement$ = of(true);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.featureCalculationsStateMachine$ = of(true);
+      featureFlagsApi.featureProcurement$ = of(true);
 
       const stateService = TestBed.inject(StateService);
       const selectedEstimate = {

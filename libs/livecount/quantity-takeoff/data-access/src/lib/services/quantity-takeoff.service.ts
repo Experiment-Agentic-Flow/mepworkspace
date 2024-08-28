@@ -80,9 +80,9 @@ export class QuantityTakeoffService {
     }));
   }
 
-  deleteTakeoffItems(takeoffItems: QuantityTakeoffItem[]) {
+  deleteTakeoffItem(takeoffItem: QuantityTakeoffItem) {
     return this.httpClient.delete<string[]>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`, {
-      body: takeoffItems,
+      body: takeoffItem,
     });
   }
 

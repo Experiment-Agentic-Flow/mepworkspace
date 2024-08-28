@@ -173,4 +173,54 @@ describe('HcuiEstimatesReducer', () => {
       });
     });
   });
+
+  describe('startCreateEstimateJob', () => {
+    it('should set createEstimateInformation to undefined, estimateToCreate in state and start the spinner', () => {
+      const initialState = {
+        estimateToCreate: undefined,
+        createEstimateInformation: { success: true },
+        isSpinnerVisible: false,
+      } as HcuiEstimatesState;
+
+      const result = reducer(
+        initialState,
+        HcuiEstimateActions.startCreateEstimateJob({
+          estimateToCreate: {
+            transactionId: 'test',
+            estimateViewModel: { id: 'test' } as Estimate,
+            generateNewProject: false,
+            customerForest: 'customerForest'
+          },
+        })
+      );
+
+      expect(result.estimateToCreate).toEqual({
+          transactionId: 'test',
+          estimateViewModel: { id: 'test' } as Estimate,
+          generateNewProject: false,
+          customerForest: 'customerForest'
+      });
+      expect(result.createEstimateInformation).toBeUndefined();
+      expect(result.isSpinnerVisible).toEqual(true);
+    });
+  });
+
+  describe('clearEstimateToCreate', () => {
+    it('should set estimateToCreate to null', () => {
+      const initialState = {
+        estimateToCreate:  {
+          transactionId: 'test',
+          estimateViewModel: { id: 'test' } as Estimate,
+          generateNewProject: false,
+        }
+      } as HcuiEstimatesState;
+
+      const result = reducer(
+        initialState,
+        HcuiEstimateActions.clearEstimateToCreate()
+      );
+
+      expect(result.estimateToCreate).toEqual(null);
+    });
+  });
 });

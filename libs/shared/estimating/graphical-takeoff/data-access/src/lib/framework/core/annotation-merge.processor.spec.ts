@@ -1,11 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { ActionType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import {
-  CANVAS_OBJECT_GROUP_TYPE,
-  FabricObject,
-  FabricObjectWith,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricObject, FabricObjectWith } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -53,8 +49,8 @@ describe('AnnotationMergeProcessor', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -205,8 +201,8 @@ describe('AnnotationMergeProcessor', () => {
       (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
-        [{ id: 'group1', groupId: 'test1', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }],
-        [{ id: 'group2', groupId: 'test2', groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine }]
+        [{ id: 'group1', groupId: 'test1', groupType: AnnotationGroupType.manualCountTakeoff }],
+        [{ id: 'group2', groupId: 'test2', groupType: AnnotationGroupType.lengthTakeoff }]
       );
 
       expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.mustBeSameType');
@@ -217,8 +213,8 @@ describe('AnnotationMergeProcessor', () => {
       (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
-        [{ id: 'group1', groupId: 'test1', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }],
-        [{ id: 'group2', groupId: 'test2', groupType: CANVAS_OBJECT_GROUP_TYPE.searchResults }]
+        [{ id: 'group1', groupId: 'test1', groupType: AnnotationGroupType.manualCountTakeoff }],
+        [{ id: 'group2', groupId: 'test2', groupType: AnnotationGroupType.autoCountTakeoff }]
       );
 
       expect(toastService.warning).not.toHaveBeenCalled();
@@ -242,8 +238,8 @@ describe('AnnotationMergeProcessor', () => {
       });
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
-        [{ id: 'group1', groupId: 'test1', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }],
-        [{ id: 'group2', groupId: 'test2', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }]
+        [{ id: 'group1', groupId: 'test1', groupType: AnnotationGroupType.manualCountTakeoff }],
+        [{ id: 'group2', groupId: 'test2', groupType: AnnotationGroupType.manualCountTakeoff }]
       );
 
       expect(mergeValid).toEqual(false);
@@ -255,8 +251,8 @@ describe('AnnotationMergeProcessor', () => {
       });
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
-        [{ id: 'group1', groupId: 'test1', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }],
-        [{ id: 'group2', groupId: 'test2', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }]
+        [{ id: 'group1', groupId: 'test1', groupType: AnnotationGroupType.manualCountTakeoff }],
+        [{ id: 'group2', groupId: 'test2', groupType: AnnotationGroupType.manualCountTakeoff }]
       );
 
       expect(mergeValid).toEqual(false);
@@ -266,8 +262,8 @@ describe('AnnotationMergeProcessor', () => {
       (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
-        [{ id: 'group1', groupId: 'test1', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }],
-        [{ id: 'group2', groupId: 'test2', groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup }]
+        [{ id: 'group1', groupId: 'test1', groupType: AnnotationGroupType.manualCountTakeoff }],
+        [{ id: 'group2', groupId: 'test2', groupType: AnnotationGroupType.manualCountTakeoff }]
       );
 
       expect(mergeValid).toEqual(true);
@@ -290,7 +286,7 @@ describe('AnnotationMergeProcessor', () => {
       annotationMergeProcessor.subscription = { unsubscribe: function () {} };
 
       annotationMergeProcessor.mergeGroupsFromObjects(
-        { groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup, groupId: 'group1' },
+        { groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'group1' },
         { groupId: 'group2' }
       );
 
@@ -316,7 +312,7 @@ describe('AnnotationMergeProcessor', () => {
       spyOn(annotationMergeProcessor, 'mergeGroups').and.returnValue();
 
       annotationMergeProcessor.mergeGroupsFromObjects(
-        { groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup, groupId: 'group1' },
+        { groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'group1' },
         { groupId: 'group2' }
       );
 
@@ -354,7 +350,7 @@ describe('AnnotationMergeProcessor', () => {
       annotationMergeProcessor.startMerge({ id: '123456' } as FabricObject);
 
       annotationMergeProcessor.mergeGroupsFromObjects(
-        { groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup, groupId: 'group1' },
+        { groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'group1' },
         { groupId: 'group2' }
       );
 
@@ -409,7 +405,7 @@ describe('AnnotationMergeProcessor', () => {
         groupId: 'group1',
         ordinal: 2,
         set() {},
-        groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+        groupType: AnnotationGroupType.lengthTakeoff,
         type: 'line',
         counted: true,
         totalIsoLength: 5,
@@ -423,7 +419,7 @@ describe('AnnotationMergeProcessor', () => {
           groupId: 'group1',
           ordinal: 1,
           set() {},
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           type: 'circle',
         },
         {
@@ -431,7 +427,7 @@ describe('AnnotationMergeProcessor', () => {
           groupId: 'group1',
           ordinal: 2,
           set() {},
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           type: 'line',
           counted: true,
           totalIsoLength: 5,
@@ -442,7 +438,7 @@ describe('AnnotationMergeProcessor', () => {
           groupId: 'group1',
           ordinal: 3,
           set() {},
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           type: 'circle',
           canvas: {
             add(annotation) {},
@@ -457,7 +453,7 @@ describe('AnnotationMergeProcessor', () => {
           groupId: 'group2',
           ordinal: 1,
           set() {},
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           type: 'circle',
         },
         {
@@ -465,7 +461,7 @@ describe('AnnotationMergeProcessor', () => {
           groupId: 'group2',
           ordinal: 2,
           set() {},
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           type: 'line',
         },
         {
@@ -473,7 +469,7 @@ describe('AnnotationMergeProcessor', () => {
           groupId: 'group2',
           ordinal: 3,
           set() {},
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           type: 'circle',
         },
       ];
@@ -488,7 +484,7 @@ describe('AnnotationMergeProcessor', () => {
           id: 'item2',
           groupId: 'group1',
           ordinal: 2,
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           type: 'line',
           counted: true,
           totalIsoLength: 5,
@@ -500,7 +496,7 @@ describe('AnnotationMergeProcessor', () => {
           id: 'itemClone',
           groupId: 'group1',
           ordinal: 4,
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           type: 'line',
           counted: false,
           totalIsoLength: 0,
@@ -528,7 +524,7 @@ describe('AnnotationMergeProcessor', () => {
                 id: 'itemClone',
                 groupId: 'group1',
                 ordinal: 4,
-                groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+                groupType: AnnotationGroupType.lengthTakeoff,
                 type: 'line',
                 counted: false,
                 totalIsoLength: 0,
@@ -558,7 +554,7 @@ describe('AnnotationMergeProcessor', () => {
         groupId: 'group1',
         ordinal: 2,
         set() {},
-        groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+        groupType: AnnotationGroupType.lengthTakeoff,
         type: 'line',
         counted: true,
         totalIsoLength: 5,
@@ -572,7 +568,7 @@ describe('AnnotationMergeProcessor', () => {
           groupId: 'group1',
           ordinal: 1,
           set() {},
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           type: 'circle',
         },
         {
@@ -580,7 +576,7 @@ describe('AnnotationMergeProcessor', () => {
           groupId: 'group1',
           ordinal: 2,
           set() {},
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           type: 'line',
           counted: true,
           totalIsoLength: 5,
@@ -591,7 +587,7 @@ describe('AnnotationMergeProcessor', () => {
           groupId: 'group1',
           ordinal: 3,
           set() {},
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           type: 'circle',
           canvas: {
             add() {},
@@ -604,7 +600,7 @@ describe('AnnotationMergeProcessor', () => {
           groupId: 'group2',
           ordinal: 1,
           set() {},
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           type: 'circle',
         },
         {
@@ -612,7 +608,7 @@ describe('AnnotationMergeProcessor', () => {
           groupId: 'group2',
           ordinal: 2,
           set() {},
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           type: 'line',
         },
         {
@@ -620,7 +616,7 @@ describe('AnnotationMergeProcessor', () => {
           groupId: 'group2',
           ordinal: 3,
           set() {},
-          groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+          groupType: AnnotationGroupType.lengthTakeoff,
           type: 'circle',
         },
       ];
@@ -638,7 +634,7 @@ describe('AnnotationMergeProcessor', () => {
       const obj1 = {
         id: 'id-1',
         groupId: 'gid-1',
-        groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+        groupType: AnnotationGroupType.manualCountTakeoff,
         set: function (args) {
           Object.assign(this, args);
           return this;
@@ -647,7 +643,7 @@ describe('AnnotationMergeProcessor', () => {
       const obj2 = {
         id: 'id-2',
         groupId: 'gid-2',
-        groupType: CANVAS_OBJECT_GROUP_TYPE.searchResults,
+        groupType: AnnotationGroupType.autoCountTakeoff,
         set: function (args) {
           Object.assign(this, args);
           return this;
@@ -660,15 +656,15 @@ describe('AnnotationMergeProcessor', () => {
         dataSerializer.saveAnnotationGroups as jasmine.Spy
       ).calls.mostRecent().args[0];
       const saved = saveObjects.find((x) => x.crudOperation === 'save');
-      expect(saved.group[0].groupType).toBe(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
-      expect(saved.group[1].groupType).toBe(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
+      expect(saved.group[0].groupType).toBe(AnnotationGroupType.manualCountTakeoff);
+      expect(saved.group[1].groupType).toBe(AnnotationGroupType.manualCountTakeoff);
     });
 
     it('should have a consistent group properties', () => {
       const obj1 = {
         id: 'id-1',
         groupId: 'gid-1',
-        groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+        groupType: AnnotationGroupType.manualCountTakeoff,
         description: 'description 1',
         industry: 'industry-1',
         layer: 'layer-1',
@@ -685,7 +681,7 @@ describe('AnnotationMergeProcessor', () => {
       const obj2 = {
         id: 'id-2',
         groupId: 'gid-2',
-        groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+        groupType: AnnotationGroupType.manualCountTakeoff,
         description: 'description 2',
         industry: 'industry-2',
         layer: 'layer-2',

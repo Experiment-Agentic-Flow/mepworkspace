@@ -5,7 +5,7 @@ import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotatio
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
+import { MockService, MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AddCompanyStylesComponent } from './add-company-styles.component';
@@ -111,7 +111,7 @@ describe('AddCompanyStylesComponent', () => {
              defaultLang: 'en',
           }
         }),
-        DxListModule
+        MockModule(DxListModule)
       ],
       declarations: [AddCompanyStylesComponent],
       providers: [

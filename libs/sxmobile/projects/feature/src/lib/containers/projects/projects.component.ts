@@ -21,6 +21,7 @@ export class ProjectsComponent implements OnDestroy {
 
   ngOnInit() {
     this.allUserProjectsItems$ = this.projectsFacade.allUserProjectsItems$;
+    this.projectsFacade.setSelectedProject(null);
   }
 
   ngOnDestroy() {
@@ -28,6 +29,7 @@ export class ProjectsComponent implements OnDestroy {
   }
 
   onProjectClick(project: ProcurementProject) {
+    this.projectsFacade.setSelectedProject(project);
     this.router.navigate([`/projects/${project.id}`]);
   }
 }

@@ -1,4 +1,4 @@
-<sysque-frame [componentTitle]="componentTitle">
+<sysque-frame [componentTitle]="">
   <div class="sysque-about">
     <div class="dialog-base-fill-stroke">
       <div class="content-wrapper">
@@ -9,9 +9,8 @@
                 <div class="content-wrapper1">
                   <div class="content-wrapper-inner">
                     <div class="title-wrapper">
-                      <div class="title">
-                        <b>{{ data.productName }}</b>
-                      </div>
+                      <label class="title-label">{{ data.productName }}</label>
+                      
                     </div>
                   </div>
                 </div>
@@ -22,7 +21,7 @@
             </div>
           </div>
           <div class="text-wrapper">
-            <div class="text1">{{ data.copyrights }}</div>
+            <div class="label-text">{{ data.copyrights }}</div>
           </div>
         </div>
         <div class="frame-group">
@@ -34,40 +33,40 @@
               <div class="group-div">
                 <div class="frame-div">
                   <div class="text-parent">
-                    <div class="text1">Company</div>
-                    <div class="text3">{{ data.companyName }}</div>
+                    <div class="label-text">Company</div>
+                    <div class="label-text">{{ data.companyName }}</div>
                   </div>
                   <div class="text-parent">
-                    <div class="text1">User</div>
-                    <div class="text3">{{ userEmail }}</div>
+                    <div class="label-text">User</div>
+                    <div class="label-text">{{ userEmail }}</div>
                   </div>
                 </div>
               </div>
             </div>
             <div class="title-parent">
-              <span class="title1"><b>Get Help</b></span>
+               <label class="title1">Get Help</label>
               <div class="frame-parent1">
                 <div class="text-container">
-                  <div class="text1">YouTube Tutorials</div>
+                  <div class="label-text">YouTube Tutorials</div>
                   <modus-tooltip text="https://www.youtube.com/watch?v=XD7NuKFn7C8" position="top">
-                    <a class="text7" href="https://www.youtube.com/watch?v=XD7NuKFn7C8" target="_blank" rel="noopener">
+                    <a class="text7 label-text" href="https://www.youtube.com/watch?v=XD7NuKFn7C8" target="_blank" rel="noopener">
                       SysQue Electrical 101 Training</a
                     >
                   </modus-tooltip>
                 </div>
                 <div class="text-container">
-                  <div class="text8">Community</div>
-                  <a class="text9" href="https://www.trimbleenterprisecommunity.com" target="_blank" rel="noopener"
+                  <div class="label-text">Community</div>
+                  <a class="label-text" href="https://www.trimbleenterprisecommunity.com" target="_blank" rel="noopener"
                     >https://www.trimbleenterprisecommunity.com</a
                   >
                 </div>
-                <div class="text-parent2">
-                  <div class="text8">Support</div>
-                  <div class="text3">mepsupport&#64;trimble.com</div>
+                <div class="text-container ">
+                  <div class="label-text">Support</div>
+                  <div class="label-text">mepsupport&#64;trimble.com</div>
                 </div>
-                <div class="text-parent3">
-                  <div class="text8">Phone</div>
-                  <div class="text3">1-800-234-3758</div>
+                <div class="text-container ">
+                  <div class="label-text">Phone</div>
+                  <div class="label-text">1-800-234-3758</div>
                 </div>
               </div>
             </div>

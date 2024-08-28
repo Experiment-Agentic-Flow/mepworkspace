@@ -2,8 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { DeviceEquipmentDetailsInputData } from "../../models/device-equipment-details-return-codes";
 import { AddFamilyInformationReturnCodes } from "../../models/family-information-model";
-import { GetPdfLocationPathSuccess, GetUserCustomImageSuccess, OpenPdfFileSuccess } from "./add-family-information-actions";
+import { GetPdfLocationPathSuccess, GetUserCustomImageSuccess, OpenPdfFileSuccess, ValidateAndGetDataSuccess } from "./add-family-information-actions";
 import { AddFamilyInformationReducer, addFamilyInformationStateInitialState } from "./add-family-information-reducer";
 
 describe('AddFamilyInformationReducer', () => {
@@ -42,6 +43,18 @@ describe('AddFamilyInformationReducer', () => {
       ...addFamilyInformationStateInitialState,
       openPdfFile: 0 as AddFamilyInformationReturnCodes,
       userCustomImage: 'test'
+    };
+    const result = AddFamilyInformationReducer(addFamilyInformationStateInitialState, action);
+
+    expect(result).toEqual(expectedState);
+  });
+
+  it('should update deviceEquipmentInputData on ValidateAndGetDataSuccess action', () => {
+    const action = ValidateAndGetDataSuccess({ response: new DeviceEquipmentDetailsInputData() });
+    const expectedState = {
+      ...addFamilyInformationStateInitialState,
+      userCustomImage: '',
+      deviceEquipmentInputData: new DeviceEquipmentDetailsInputData()
     };
     const result = AddFamilyInformationReducer(addFamilyInformationStateInitialState, action);
 

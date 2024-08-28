@@ -4,18 +4,21 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store/src/models';
 import { of } from 'rxjs';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { LicenseFacade } from '../license/license.facade';
 import { LicenseService } from './../../services/license.service';
 import * as CustomerActions from './customer.actions';
-
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 @Injectable()
 export class CustomerEffects {
-  constructor(private actions$: Actions, private licenseService: LicenseService, private licenseFacade: LicenseFacade) {}
+  constructor(
+    private actions$: Actions, 
+    private licenseService: LicenseService, 
+    private featureFlagsApi: FeatureFlagsApi 
+  ) {}
 
   loadCustomers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomerActions.LoadCustomers),
-      withLatestFrom(this.licenseFacade.isEmsV4$),
+      withLatestFrom(this.featureFlagsApi.isEmsV4$),
       switchMap(([_, isEmsV4]) =>
         this.licenseService.getCustomers(isEmsV4).pipe(
           switchMap((customers) => {
@@ -36,7 +39,7 @@ export class CustomerEffects {
   loadCustomersToSelect$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomerActions.LoadCustomersToSelect),
-      withLatestFrom(this.licenseFacade.isEmsV4$),
+      withLatestFrom(this.featureFlagsApi.isEmsV4$),
       switchMap(([_, isEmsV4]) =>
         this.licenseService.getCustomers(isEmsV4).pipe(
           map((customers) => {

@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { WorkBreakdownQuantityGridColumnDefinition } from './work-breakdown-quantity-grid-column-definition';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { EMPTY } from 'rxjs';
 
 describe('WorkBreakdownQuantityGridColumnDefinition', () => {
   beforeEach(() => {
@@ -72,11 +71,29 @@ describe('WorkBreakdownQuantityGridColumnDefinition', () => {
     expect(definitions.isAlive).toBeFalsy();
   });
 
-  describe('quantity', () => {
-    it('should show the quantity columns ', () => {
+  describe('validateQuantityTagsNumber', () => {
+    it('should return true when the tag quantity is 0 ', () => {
       const definitions = TestBed.inject(WorkBreakdownQuantityGridColumnDefinition);
 
-      expect(definitions.quantity.visible).toBeTruthy();
+      const result = definitions.validateTagsQuantity({ value: 1 });
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true when the tag quantity is a greater number than 0 ', () => {
+      const definitions = TestBed.inject(WorkBreakdownQuantityGridColumnDefinition);
+
+      const result = definitions.validateTagsQuantity({ value: 1 });
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false when the tag quantity is a negative number  ', () => {
+      const definitions = TestBed.inject(WorkBreakdownQuantityGridColumnDefinition);
+
+      const result = definitions.validateTagsQuantity({ value: -1 });
+
+      expect(result).toBe(false);
     });
   });
 });

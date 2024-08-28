@@ -11,6 +11,9 @@ import { waitForAsync } from '@angular/core/testing';
 import { Component } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -35,7 +38,7 @@ describe('PurchaseOrderCellTemplateComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule, 
+      imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

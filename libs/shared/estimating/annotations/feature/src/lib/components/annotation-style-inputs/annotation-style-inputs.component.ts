@@ -10,15 +10,11 @@ import {
   DEFAULT_POINT_TEXT_BACKGROUND,
   DEFAULT_POINT_TEXT_COLOR,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationsConstants,
-  LinePattern,
-  LinePatternProvider,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { LinePattern, LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject, combineLatest } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
-const { GROUP_TYPE, TYPE } = AnnotationsConstants;
 
 @Component({
   selector: 'mep-annotation-style-inputs',
@@ -82,9 +78,12 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     }),
     map(([annotationGroupType, selectedAnnotations]) => {
       return (
-        [GROUP_TYPE.pointGroup, GROUP_TYPE.searchResults, GROUP_TYPE.connectedLine, GROUP_TYPE.arrow].includes(
-          annotationGroupType
-        ) && selectedAnnotations[0]?.type === TYPE.circle
+        [
+          AnnotationGroupType.manualCountTakeoff,
+          AnnotationGroupType.autoCountTakeoff,
+          AnnotationGroupType.lengthTakeoff,
+          AnnotationGroupType.arrow,
+        ].includes(annotationGroupType) && selectedAnnotations[0]?.type === AnnotationType.circle
       );
     })
   );
@@ -95,8 +94,11 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     }),
     map(([annotationGroupType, selectedAnnotations]) => {
       return (
-        [GROUP_TYPE.pointGroup, GROUP_TYPE.searchResults, GROUP_TYPE.connectedLine].includes(annotationGroupType) &&
-        selectedAnnotations[0]?.type === TYPE.circle
+        [
+          AnnotationGroupType.manualCountTakeoff,
+          AnnotationGroupType.autoCountTakeoff,
+          AnnotationGroupType.lengthTakeoff,
+        ].includes(annotationGroupType) && selectedAnnotations[0]?.type === AnnotationType.circle
       );
     })
   );
@@ -105,33 +107,33 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
   canApplyLinePattern$ = this.annotationsFacade.annotationGroupType$.pipe(
     map((groupType) => {
       return [
-        GROUP_TYPE.rectangleWorkspace,
-        GROUP_TYPE.polygonWorkspace,
-        GROUP_TYPE.areaAnnotation,
-        GROUP_TYPE.connectedPolygon,
-        GROUP_TYPE.rectangle,
-        GROUP_TYPE.connectedLine,
-        GROUP_TYPE.arrow,
-        GROUP_TYPE.dimensionLine,
+        AnnotationGroupType.rectangularWorkspace,
+        AnnotationGroupType.polygonWorkspace,
+        AnnotationGroupType.areaTakeoff,
+        AnnotationGroupType.polygon,
+        AnnotationGroupType.rectangle,
+        AnnotationGroupType.lengthTakeoff,
+        AnnotationGroupType.arrow,
+        AnnotationGroupType.dimension,
       ].includes(groupType);
     })
   );
 
   canApplyFontFamily$ = this.annotationsFacade.annotationGroupType$.pipe(
     map((groupType) => {
-      return [GROUP_TYPE.stickyNote].includes(groupType);
+      return [AnnotationGroupType.note].includes(groupType);
     })
   );
 
   canApplyFontSize$ = this.annotationsFacade.annotationGroupType$.pipe(
     map((groupType) => {
-      return [GROUP_TYPE.stickyNote].includes(groupType);
+      return [AnnotationGroupType.note].includes(groupType);
     })
   );
 
   canApplyFontWeight$ = this.annotationsFacade.annotationGroupType$.pipe(
     map((groupType) => {
-      return [GROUP_TYPE.stickyNote].includes(groupType);
+      return [AnnotationGroupType.note].includes(groupType);
     })
   );
 
@@ -142,21 +144,21 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     map(([annotationGroupType, selectedAnnotations]) => {
       return (
         [
-          GROUP_TYPE.polygonWorkspace,
-          GROUP_TYPE.rectangleWorkspace,
-          GROUP_TYPE.areaAnnotation,
-          GROUP_TYPE.polygonCircle,
-          GROUP_TYPE.connectedPolygon,
-          GROUP_TYPE.rectangle,
-          GROUP_TYPE.circle,
-          GROUP_TYPE.pointGroup,
-          GROUP_TYPE.searchResults,
-          GROUP_TYPE.connectedLine,
-          GROUP_TYPE.arrow,
-          GROUP_TYPE.highlighter,
-          GROUP_TYPE.highlighterLine,
+          AnnotationGroupType.polygonWorkspace,
+          AnnotationGroupType.rectangularWorkspace,
+          AnnotationGroupType.areaTakeoff,
+          MiscFabricGroupType.polygonCircle,
+          AnnotationGroupType.polygon,
+          AnnotationGroupType.rectangle,
+          AnnotationGroupType.circle,
+          AnnotationGroupType.manualCountTakeoff,
+          AnnotationGroupType.autoCountTakeoff,
+          AnnotationGroupType.lengthTakeoff,
+          AnnotationGroupType.arrow,
+          AnnotationGroupType.freehandHighlighter,
+          AnnotationGroupType.lineHighlighter,
         ].includes(annotationGroupType) ||
-        (GROUP_TYPE.dimensionLine === annotationGroupType && selectedAnnotations[0]?.type === TYPE.line)
+        (AnnotationGroupType.dimension === annotationGroupType && selectedAnnotations[0]?.type === AnnotationType.line)
       );
     })
   );
@@ -164,30 +166,30 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
   canApplyTransparency$ = this.annotationsFacade.annotationGroupType$.pipe(
     map((groupType) => {
       return [
-        GROUP_TYPE.polygonWorkspace,
-        GROUP_TYPE.rectangleWorkspace,
-        GROUP_TYPE.areaAnnotation,
-        GROUP_TYPE.polygonCircle,
-        GROUP_TYPE.connectedPolygon,
-        GROUP_TYPE.rectangle,
-        GROUP_TYPE.circle,
-        GROUP_TYPE.pointGroup,
-        GROUP_TYPE.searchResults,
-        GROUP_TYPE.connectedLine,
-        GROUP_TYPE.arrow,
-        GROUP_TYPE.highlighter,
-        GROUP_TYPE.highlighterLine,
-        GROUP_TYPE.stickyNote,
+        AnnotationGroupType.polygonWorkspace,
+        AnnotationGroupType.rectangularWorkspace,
+        AnnotationGroupType.areaTakeoff,
+        MiscFabricGroupType.polygonCircle,
+        AnnotationGroupType.polygon,
+        AnnotationGroupType.rectangle,
+        AnnotationGroupType.circle,
+        AnnotationGroupType.manualCountTakeoff,
+        AnnotationGroupType.autoCountTakeoff,
+        AnnotationGroupType.lengthTakeoff,
+        AnnotationGroupType.arrow,
+        AnnotationGroupType.freehandHighlighter,
+        AnnotationGroupType.lineHighlighter,
+        AnnotationGroupType.note,
       ].includes(groupType);
     })
   );
 
   getWidthLabel$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),
-    map((groupType: string) => {
+    map((groupType) => {
       let label = this.transLoco.translate('stylesFeature.style.strokeWidth');
 
-      if ([GROUP_TYPE.highlighter, GROUP_TYPE.highlighterLine].includes(groupType)) {
+      if ([AnnotationGroupType.freehandHighlighter, AnnotationGroupType.lineHighlighter].includes(groupType)) {
         label = this.transLoco.translate('stylesFeature.style.highlighterWidth');
       }
 
@@ -197,10 +199,10 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
 
   getStrokeWidthRequiredMessage$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),
-    map((groupType: string) => {
+    map((groupType) => {
       let label = this.transLoco.translate('stylesFeature.style.strokeWidthRequired');
 
-      if ([GROUP_TYPE.highlighter, GROUP_TYPE.highlighterLine].includes(groupType)) {
+      if ([AnnotationGroupType.freehandHighlighter, AnnotationGroupType.lineHighlighter].includes(groupType)) {
         label = this.transLoco.translate('stylesFeature.style.highlighterWidthRequired');
       }
 
@@ -213,7 +215,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     map((groupType) => {
       let label = this.transLoco.translate('stylesFeature.style.strokeWidthValidation');
 
-      if ([GROUP_TYPE.highlighter, GROUP_TYPE.highlighterLine].includes(groupType)) {
+      if ([AnnotationGroupType.freehandHighlighter, AnnotationGroupType.lineHighlighter].includes(groupType)) {
         label = this.transLoco.translate('stylesFeature.style.highlighterValidation');
       }
 

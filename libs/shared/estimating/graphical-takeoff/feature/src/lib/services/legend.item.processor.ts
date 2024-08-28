@@ -1,20 +1,16 @@
 import { Injectable } from '@angular/core';
 import {
   Annotation,
+  AnnotationGroupType,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
   ManualCountTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationQuantityProcessor,
-  AnnotationsConstants,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import sortBy from 'lodash/sortBy';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 export interface LegendItem {
   estimator: string;
@@ -77,7 +73,7 @@ export class LegendItemProcessor {
       quantity: 0,
       type: { key: '', value: '' },
       description: [''],
-      showQuantity: annotations[0].groupType === GROUP_TYPE.connectedLine,
+      showQuantity: annotations[0].groupType === AnnotationGroupType.lengthTakeoff,
       svgShapes: [],
       style: this.readStyle(annotations),
     };
@@ -91,9 +87,9 @@ export class LegendItemProcessor {
       this.setDescription(annotation, legendItem);
     });
 
-    if (legendItem.type.key === GROUP_TYPE.connectedLine) {
+    if (legendItem.type.key === AnnotationGroupType.lengthTakeoff) {
       legendItem.quantity = this.annotationQuantity.getQuantities(annotations).countedLength;
-    } else if (legendItem.type.key === GROUP_TYPE.pointGroup) {
+    } else if (legendItem.type.key === AnnotationGroupType.manualCountTakeoff) {
       legendItem.quantity = this.annotationQuantity.getQuantities(annotations).countedCount;
     }
 
@@ -116,20 +112,17 @@ export class LegendItemProcessor {
     const styleMap = legendItem.style;
     //add annotations
     switch (groupType) {
-      case GROUP_TYPE.searchResults:
-      case GROUP_TYPE.pointGroup: {
+      case AnnotationGroupType.autoCountTakeoff:
+      case AnnotationGroupType.manualCountTakeoff: {
         legendItem.svgShapes.push(this.buildSvgShape(styleMap, this.annotationTypes.circle));
         break;
       }
-      case GROUP_TYPE.connectedLine: {
+      case AnnotationGroupType.lengthTakeoff: {
         legendItem.svgShapes.push(this.buildSvgShape(styleMap, this.annotationTypes.line));
         legendItem.svgShapes.push(this.buildSvgShape(styleMap, this.annotationTypes.circle));
         break;
       }
-      default:
-        break;
     }
-    return;
   }
 
   /**
@@ -230,13 +223,12 @@ export class LegendItemProcessor {
     if (!legendItem.type.key) {
       legendItem.type.key = this.convertToLegendType(currentAnnotation.groupType);
       switch (legendItem.type.key) {
-        case GROUP_TYPE.pointGroup:
-        case GROUP_TYPE.searchResults:
+        case 'pointGroup':
         default: {
           legendItem.type.value = this.translocoService.translate(`canvas.legend.itemCount`);
           break;
         }
-        case GROUP_TYPE.connectedLine: {
+        case AnnotationGroupType.lengthTakeoff: {
           legendItem.type.value = this.translocoService.translate(`canvas.legend.itemLength`);
           break;
         }
@@ -263,11 +255,11 @@ export class LegendItemProcessor {
 
   private convertToLegendType(type: string): 'connectedLine' | 'pointGroup' {
     switch (type) {
-      case GROUP_TYPE.connectedLine: {
+      case AnnotationGroupType.lengthTakeoff: {
         return 'connectedLine';
       }
-      case GROUP_TYPE.pointGroup:
-      case GROUP_TYPE.searchResults:
+      case AnnotationGroupType.manualCountTakeoff:
+      case AnnotationGroupType.autoCountTakeoff:
       default: {
         return 'pointGroup';
       }

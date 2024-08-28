@@ -9,7 +9,7 @@ import { WbsPartialState } from './wbs.reducer';
 import { wbsQuery } from './wbs.selectors';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsRegion } from '../models/wbsRegion';
-import * as cloneDeep from 'lodash/cloneDeep';
+import cloneDeep from 'lodash/cloneDeep';
 import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({

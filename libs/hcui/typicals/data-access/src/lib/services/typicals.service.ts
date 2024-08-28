@@ -1,18 +1,65 @@
 import { Inject, Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, lastValueFrom, take } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import DataSource from 'devextreme/data/data_source';
+import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TypicalsService {
+  selectedEstimateId: string;
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemURI: string,
-    private httpClient: HttpClient
-  ) {}
+    private httpClient: HttpClient,
+    private estimatesApi: EstimatesApi,
+    private authenticateApi: AuthenticateApi
+  ) {
+    this.estimatesApi.selectedEstimateId$.subscribe((selectedEstimateId) => {
+      this.selectedEstimateId = selectedEstimateId;
+    });
+  }
 
-  createTypical(): Observable<boolean> {
-    return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/createTypical', null);
+  createTypical(typicalData: { estimateId: string; name: string }): Observable<any> {
+    return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals', typicalData);
+  }
+
+  getDataSourceConfiguration(dataSource: any) {
+    let loadUrl: string;
+    loadUrl = `${this.estimateLineItemURI}/v2/estimatelineitem/records`;
+    
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: async (method: any, options: any) => {
+        options.cache = true;
+        const accessToken = await lastValueFrom(this.authenticateApi.accessToken$.pipe(take(1)));
+        options.headers = { Authorization: `Bearer ${accessToken}` };
+      },
+      loadUrl: loadUrl
+    };
+
+    options.loadParams = {
+      estimateId: this.selectedEstimateId,
+    };
+    const store = AspNetData.createStore(options);
+
+    dataSource = new DataSource({
+      store: store,
+      filter: this.buildFilter(),
+      reshapeOnPush: true,
+    });
+
+    return dataSource;
+  }
+
+  private buildFilter() {
+    const filter = [['estimateId', '=', this.selectedEstimateId]];
+    filter.push(['catalog', '=', Catalog.Typical]);
+
+    return filter;
   }
 }

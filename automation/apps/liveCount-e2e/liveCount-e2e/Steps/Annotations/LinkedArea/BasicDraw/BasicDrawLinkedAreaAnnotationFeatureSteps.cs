@@ -1,13 +1,18 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.AreaAnnotationData;
 using liveCount_e2e.TestData.CommonAnnotationData;
+using MEP.automation.drawingUpload.Helper;
+using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
+using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
+using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
 {
@@ -41,16 +46,29 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       private static AreaAnnotationData _imperialAreaData;
       private static AreaAnnotationData _metricAreaData;
       private static List<AreaAnnotationData> areaAnnotationData = JsonConvert.DeserializeObject<List<AreaAnnotationData>>(File.ReadAllText(@"TestData/AreaAnnotationData/AreaAnnotationData.json"));
+      private ContextMenu contextMenuOption = JsonConvert.DeserializeObject<List<ContextMenu>>(File.ReadAllText(@"TestData/ContextMenu.json"))[0];
 
       #endregion Area Annotation Data
+
+      #region Default Drawing Data
+
+      private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
+      private DrawingData drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
+      private DefaultDrawingScales imperialScales = scales[2];
+      private DefaultDrawingScales metricScales = scales[3];
+
+      #endregion Default Drawing Data
 
       #region Private Variables
 
       private LC_AssertHelper _assertHelper;
+      private CanvasAnnotationHelper _canvasAnnotationHelper;
       private CanvasContextMenuHelper _canvasContextMenuHelper;
+      private CanvasContextMenuPage _canvasContextMenuPage;
       private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
       private CanvasSetupHelper _canvasSetupHelper;
       private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
+      private DrawingsHelper _drawingsHelper;
       private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
       private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
       private bool _isMetric;
@@ -65,9 +83,12 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
        ScenarioContext scenarioContext,
        LeftHandNavigationPanelPage leftHandNavigationPanelPage,
        LC_AssertHelper assertHelper,
+       CanvasAnnotationHelper canvasAnnotationHelper,
+       DrawingsHelper drawingsHelper,
        GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
        GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
        DebugToolsSidePanelHelper debugToolsSidePanelHelper,
+       CanvasContextMenuPage canvasContextMenuPage,
        CanvasSetupHelper canvasSetupHelper,
        CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
        CanvasContextMenuHelper canvasContextMenuHelper
@@ -81,8 +102,11 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         _expectedLinkState = common[13];
         _expectedUnlinkState = common[14];
         _assertHelper = assertHelper;
+        _canvasContextMenuPage = canvasContextMenuPage;
+        _canvasAnnotationHelper = canvasAnnotationHelper;
         _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
         _canvasSetupHelper = canvasSetupHelper;
+        _drawingsHelper = drawingsHelper;
         _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
         _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
         _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
@@ -92,6 +116,34 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       }
 
       #endregion Constructor
+
+      [Given(@"the estimator uploads the drawing and set (.*) scale")]
+      public void GivenIUploadTheDrawingAndSetScale(string unitOfMeasure)
+      {
+        _drawingsHelper.UploadAnyDrawing(drawings.singlePageDrawing, FileExtension.Png);
+        _drawingsHelper.WaitForDrawingToBeUploaded(drawings.singlePageDrawing);
+
+        switch (unitOfMeasure)
+        {
+          case "Imperial (feet, inches)":
+            _drawingsHelper.ClickScaleDropdownSelectScale(0, imperialScales.oneEighthToOne);
+            break;
+
+          case "Metric (centimeters, meters)":
+            _drawingsHelper.ClickScaleDropdownSelectScale(0, metricScales.oneTo500);
+            break;
+
+          default:
+            break;
+        }
+      }
+
+      [Then(@"the estimator validates the annotation is locked via the context menu")]
+      public void ThenTheEstimatorValidatesTheAnnotationIsLockedViaTheContextMenu()
+      {
+        _canvasContextMenuHelper.LaunchContextMenu(85, 85);
+        Assert.Equal(contextMenuOption.unlock, _canvasContextMenuPage.ReturnTextLockedAnnotation());
+      }
 
       [Then(@"the estimator validates the linked area annotation drawn")]
       public void ThenTheEstimatorValidatesTheLinkedAreaAnnotationDrawn()
@@ -109,6 +161,14 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
         _assertHelper.CanvasAnnotationLinkStateHelper(_expectedUnlinkState);
         _assertHelper.AreaAssertHelper(_expectedAreaData);
+      }
+
+      [When(@"the estimator selects the annotation")]
+      [Then(@"the estimator selects the annotation")]
+      public void WhenISelectTheAnnotation()
+      {
+        PointCoords[] xyPointCoords = { new(85, 87) };
+        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       }
 
       [When(@"the estimator draws a linked area annotation on custom layer with custom style")]
@@ -149,6 +209,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       public void WhenTheEstimatorUploadsAMultiPageDrawingAndDrawsALinkedAreaAnnotationOnCustomLayerWithCustomStyle()
       {
         _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
         DrawCustomLinkedArea();
       }
 
@@ -156,6 +217,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       public void WhenTheEstimatorUploadsAMultiPageDrawingAndDrawsALinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
       {
         _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
         DrawDefaultLinkedArea();
       }
 

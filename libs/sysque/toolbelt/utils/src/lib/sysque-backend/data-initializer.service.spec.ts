@@ -42,7 +42,7 @@ describe('DataInitializerService', () => {
   });
 
   it('should UpdateSystemInfo', () => {
-    service.UpdateSystemInfo().subscribe((data) => {
+    service.updateSystemInfo().subscribe((data) => {
       expect(data).toEqual([]);
     });
   });
@@ -94,7 +94,7 @@ describe('DataInitializerService', () => {
     const projectName = 'selectedProject';
     const category = 'selectedCategory';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
-    service.InitializeWireList(projectName, category);
+    service.initializeWireList(projectName, category);
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetWireSpecList, [projectName, category]);
     done();
   });
@@ -109,7 +109,7 @@ describe('DataInitializerService', () => {
   it('should send request and return system type', (done) => {
     const systemName = 'selectedSystem';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
-    service.CheckPanelSystem(systemName);
+    service.checkPanelSystem(systemName);
     expect(spy).toHaveBeenCalledWith(GlobalConstants.CheckPanelSystem, [systemName]);
     done();
   });

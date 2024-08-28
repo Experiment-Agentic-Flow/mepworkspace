@@ -4,6 +4,9 @@ import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from "devextreme-
 import { EmailAddressesCellTemplateComponent } from "./email-addresses-cell-template.component";
 import { MockComponent } from "ng-mocks";
 import { ChipComponent } from "@hcworkspace/shared/user-interface/mep-chips";
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">

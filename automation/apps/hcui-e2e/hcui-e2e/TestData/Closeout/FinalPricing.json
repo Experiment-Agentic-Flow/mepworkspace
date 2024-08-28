@@ -82,5 +82,35 @@
     "IndirectLaborTotalCost": "$1,080.00",
     "TotalLaborHours": "2,019.800",
     "ProjectTotal": "$33,707.57"
+  },
+  //Final Pricing Data
+  {
+    "MaterialTax": "2",
+    "MaterialOverhead": "3",
+    "MaterialMarkup": "4",
+    "LaborTax": "3",
+    "LaborOverhead": "2",
+    "LaborMarkup": "4",
+    "RentalEquipmentAdjustment": "4",
+    "GeneralExpensesAdjustment": "6",
+    "SubContractorAdjustment": "2",
+    "TaxInFooter": "2",
+    "OverheadInFooter": "3",
+    "MarkupInFooter": "4"
+  },
+  //Final Pricing Data
+  {
+    "MaterialTax": "0.02",
+    "MaterialOverhead": "0.03",
+    "MaterialMarkup": "0.04",
+    "LaborTax": "0.03",
+    "LaborOverhead": "0.02",
+    "LaborMarkup": "0.04",
+    "RentalEquipmentAdjustment": "0.04",
+    "GeneralExpensesAdjustment": "0.06",
+    "SubContractorAdjustment": "0.02",
+    "TaxInFooter": "0.02",
+    "OverheadInFooter": "0.03",
+    "MarkupInFooter": "0.04"
   }
 ]

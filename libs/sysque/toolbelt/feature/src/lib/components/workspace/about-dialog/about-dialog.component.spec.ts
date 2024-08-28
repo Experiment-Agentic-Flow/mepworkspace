@@ -1,25 +1,43 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { AboutDialogComponent } from './about-dialog.component';
+import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
+import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { CommonModule } from '@angular/common';
+import { DxButtonModule, DxTemplateModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ABOUT_DIALOG_FACADE_TOKEN, IAboutDialogFacade } from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('AboutDialogComponent', () => {
   let component: AboutDialogComponent;
   let mockAboutDialogFacade: jest.Mocked<IAboutDialogFacade>;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
 
   beforeEach(async () => {
     mockAboutDialogFacade = {
       closeWindow: jest.fn(),
       getUserData: jest.fn().mockReturnValue(of({ item1: 'testuser@trimble.com', item2: '2.0.0' })),
     };
+
+    acrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
   
     await TestBed.configureTestingModule({
       declarations: [AboutDialogComponent],
+      imports: [SysqueFrameModule, CommonModule, MockModule(DxTemplateModule), MockModule(DxButtonModule)],
       providers: [
-        { provide: ABOUT_DIALOG_FACADE_TOKEN, useValue: mockAboutDialogFacade },
+          { provide: ABOUT_DIALOG_FACADE_TOKEN, useValue: mockAboutDialogFacade },
+          { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
-  
+
     const fixture = TestBed.createComponent(AboutDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -30,7 +48,7 @@ describe('AboutDialogComponent', () => {
   });
 
   it('should initialize with default values', () => {
-    expect(component.data.companyName).toEqual('Trimble Inc');
+    expect(component.data.companyName).toEqual('Trimble Inc.');
     expect(component.data.copyrights).toEqual('© Copyright 2024, Trimble Inc.');
     expect(component.data.productName).toEqual('SysQue Electrical');
     expect(component.version).toEqual('2.0.0');
@@ -41,6 +59,7 @@ describe('AboutDialogComponent', () => {
     component.closeWindow();
     expect(mockAboutDialogFacade.closeWindow).toHaveBeenCalled();
     expect(closeSpy).toHaveBeenCalled();
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should get initial data and update userEmail and version', (done) => {
