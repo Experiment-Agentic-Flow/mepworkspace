@@ -19,6 +19,10 @@ export enum SymbolPointsActionTypes {
   createCustomCompanySymbolPoint = '[Symbol Points] Create Custom Company Symbol Point',
   createCustomCompanySymbolPointSuccess = '[Symbol Points] Create Custom Company Symbol Point Success',
   createCustomCompanySymbolPointFailure = '[Symbol Points] Create Custom Company Symbol Point Failure',
+
+  deleteCompanySymbolPoints = '[Symbol Points] Delete Company Symbol Points',
+  deleteCompanySymbolPointsSuccess = '[Symbol Points] Delete Company Symbol Points Success',
+  deleteCompanySymbolPointsFailure = '[Symbol Points] Delete Company Symbol Points Failure',
 }
 
 export const loadSymbolPoints = createAction(SymbolPointsActionTypes.loadAllSymbolPoints);
@@ -63,3 +67,15 @@ export const createCustomCompanySymbolPointSuccess = createAction(
 export const createCustomCompanySymbolPointFailure = createAction(
   SymbolPointsActionTypes.createCustomCompanySymbolPointFailure
 );
+
+export const deleteCompanySymbolPoints = createAction(
+  SymbolPointsActionTypes.deleteCompanySymbolPoints,
+  props<{ symbolPointIds: string[] }>()
+);
+
+export const deleteCompanySymbolPointsSuccess = createAction(
+  SymbolPointsActionTypes.deleteCompanySymbolPointsSuccess,
+  props<{ symbolPointIds: string[] }>()
+);
+
+export const deleteCompanySymbolPointsFailure = createAction(SymbolPointsActionTypes.deleteCompanySymbolPointsFailure);

@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { MepDialogService } from './mep-dialog.service';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DialogService } from '@ngneat/dialog';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 import {
   defaultCancelWarningConfirmationDialog,
@@ -12,6 +11,7 @@ import {
   MEPDialogOptions,
 } from '../components/custom-dialog/models/dialog-options';
 import { featureScopeName } from '../transloco.scope';
+import { MepDialogService } from './mep-dialog.service';
 
 describe('MepDialogService', () => {
   let mepDialogService: MepDialogService;
@@ -34,8 +34,8 @@ describe('MepDialogService', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       providers: [
         MepDialogService,
@@ -65,7 +65,8 @@ describe('MepDialogService', () => {
         dialogWidth: '307px',
         dialogHeight: 'auto',
         dialogMinHeight: '120px',
-        useInnerHTML: false
+        useInnerHTML: false,
+        wrapperClass: 'wrapperClass',
       };
 
       mepDialogService.customDialog(options);
@@ -83,7 +84,8 @@ describe('MepDialogService', () => {
           primaryButtonText: options.primaryButtonText,
           secondaryButtonText: options.secondaryButtonText,
           isCloseButtonDisabled: options.isCloseDisabled,
-          useInnerHTML : options.useInnerHTML
+          useInnerHTML: options.useInnerHTML,
+          wrapperClass: options.wrapperClass,
         },
       });
     });
@@ -109,7 +111,8 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultDeleteConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultDeleteConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultDeleteConfirmationDialog.isCloseDisabled,
-          useInnerHTML : defaultDeleteConfirmationDialog.useInnerHTML
+          useInnerHTML: defaultDeleteConfirmationDialog.useInnerHTML,
+          wrapperClass: defaultDeleteConfirmationDialog.wrapperClass,
         },
       });
     });
@@ -135,7 +138,8 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultQuitEditingConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultQuitEditingConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultQuitEditingConfirmationDialog.isCloseDisabled,
-          useInnerHTML : defaultQuitEditingConfirmationDialog.useInnerHTML
+          useInnerHTML: defaultQuitEditingConfirmationDialog.useInnerHTML,
+          wrapperClass: defaultQuitEditingConfirmationDialog.wrapperClass,
         },
       });
     });
@@ -161,7 +165,8 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultQuitCreatingConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultQuitCreatingConfirmationDialog.isCloseDisabled,
-          useInnerHTML : defaultQuitCreatingConfirmationDialog.useInnerHTML
+          useInnerHTML: defaultQuitCreatingConfirmationDialog.useInnerHTML,
+          wrapperClass: defaultQuitCreatingConfirmationDialog.wrapperClass,
         },
       });
     });
@@ -187,7 +192,8 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultCancelWarningConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultCancelWarningConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultCancelWarningConfirmationDialog.isCloseDisabled,
-          useInnerHTML : defaultCancelWarningConfirmationDialog.useInnerHTML
+          useInnerHTML: defaultCancelWarningConfirmationDialog.useInnerHTML,
+          wrapperClass: defaultCancelWarningConfirmationDialog.wrapperClass,
         },
       });
     });
@@ -213,7 +219,8 @@ describe('MepDialogService', () => {
           primaryButtonText: translationKey + defaultDiscardChangesConfirmationDialog.primaryButtonText,
           secondaryButtonText: translationKey + defaultDiscardChangesConfirmationDialog.secondaryButtonText,
           isCloseButtonDisabled: defaultDiscardChangesConfirmationDialog.isCloseDisabled,
-          useInnerHTML : defaultDiscardChangesConfirmationDialog.useInnerHTML
+          useInnerHTML: defaultDiscardChangesConfirmationDialog.useInnerHTML,
+          wrapperClass: defaultCancelWarningConfirmationDialog.wrapperClass,
         },
       });
     });
