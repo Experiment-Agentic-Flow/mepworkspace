@@ -78,15 +78,17 @@ describe('TypicalsWorkBreakdownQuantityComponent', () => {
     ];
 
     const translocoService = TestBed.inject(TranslocoService);
-    spyOn(translocoService, 'translate')
-      .withArgs('typicals.workBreakdown.treeNames.WorkBreakdown3')
-      .and.returnValue('Phase')
-      .withArgs('typicals.workBreakdown.treeNames.WorkBreakdown4')
-      .and.returnValue('Area');
+    jest.spyOn(translocoService, 'translate').mockImplementation((args) => {
+      if(args === 'typicals.workBreakdown.treeNames.WorkBreakdown3') {
+        return 'Phase';
+      } else if(args === 'typicals.workBreakdown.treeNames.WorkBreakdown4') {
+        return 'Area';
+      }
+    });
 
     const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
     hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTreeList);
-   
+
     fixture = TestBed.createComponent(TypicalsWorkBreakdownQuantityComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

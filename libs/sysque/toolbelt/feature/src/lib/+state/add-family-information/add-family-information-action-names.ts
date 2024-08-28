@@ -31,4 +31,10 @@ export class AddFamilyInformationActionsNames {
 
   static GetUserCustomImage = (): string => '[AddFamilyInformation] GetUserCustomImage';
   static GetUserCustomImageSuccess = (): string => '[AddFamilyInformation] GetUserCustomImage Success';
+
+  static ValidateAndGetData = (): string => '[AddFamilyInformation] ValidateAndGetData';
+  static ValidateAndGetDataSuccess = (): string => '[AddFamilyInformation] ValidateAndGetData Success';
+
+  static ApplyDeviceEquipmentDetails = (): string => '[AddFamilyInformation] ApplyDeviceEquipmentDetails';
+  static ApplyDeviceEquipmentDetailsSuccess = (): string => '[AddFamilyInformation] ApplyDeviceEquipmentDetails Success';
 }

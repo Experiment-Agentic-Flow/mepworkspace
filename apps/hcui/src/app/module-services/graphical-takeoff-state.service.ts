@@ -8,7 +8,7 @@ import { AnnotationGroupType, DescriptionByTakeoffIds } from '@hcworkspace/share
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -55,7 +55,7 @@ export class GraphicalTakeoffStateService extends StateService {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private licenseFacade: LicenseFacade,
+    private featureFlagsApi: FeatureFlagsApi,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private notifyDetachedWindowService: NotifyDetachedWindowService,
@@ -65,7 +65,7 @@ export class GraphicalTakeoffStateService extends StateService {
 
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
+    this.featureAutomaticFittings$ = this.featureFlagsApi.featureAutomaticFittings$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
 
@@ -75,7 +75,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
     this.isPrimaryDrawingDetached$ = this.splitWindowDrawingFacade.isWindowDrawingDetached$;
-    this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
+    this.isPrimaryDrawingDetachable$ = this.featureFlagsApi.featureSplitPrimaryDrawing$;
   }
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {

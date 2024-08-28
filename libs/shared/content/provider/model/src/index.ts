@@ -9,3 +9,4 @@ export * from './lib/models/classifications-response.model';
 export * from './lib/models/pricing-data.model';
 export * from './lib/models/labor-data.model';
 export * from './lib/models/labor-values.model';
+export * from './lib/models/assembly-item-source-type.model';

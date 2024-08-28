@@ -5,7 +5,7 @@ import { MenuHomeConfig } from './menu-home-config';
 import { StateService } from '@hcworkspace/sxui/manage-contractors/feature';
 import { SearchStateService } from '@hcworkspace/sxui/search/feature';
 import { EMPTY, of } from 'rxjs';
-import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('MenuHomeConfig', () => {
   const menuDefinitionStub = {
@@ -49,7 +49,7 @@ describe('MenuHomeConfig', () => {
     isSearchItemEnabled$: of(true),
   };
 
-  const licenseFacadeStub: LicenseFacade = <any>{
+  const featureFlagsApiStub: FeatureFlagsApi = <any>{
     get featureFlagData$() {
       return EMPTY;
     },
@@ -98,7 +98,7 @@ describe('MenuHomeConfig', () => {
         MenuHomeConfig,
         { provide: StateService, useFactory: () => StateServiceStub },
         { provide: SearchStateService, useFactory: () => SearchStateServiceStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
       ],
     });
@@ -133,8 +133,8 @@ describe('MenuHomeConfig', () => {
   });
 
   it('should get the home menu with MyBoms', () => {
-    let licenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(
+    let featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    spyOnProperty(featureFlagsApi, 'featureFlagData$').and.returnValue(
       of(<any>{ SX_MyBomsGrid: true })
     );
     const subject = TestBed.inject(MenuHomeConfig);

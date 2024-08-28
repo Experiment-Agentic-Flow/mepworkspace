@@ -1,7 +1,10 @@
+import { TestBed } from '@angular/core/testing';
 import {
   Annotation,
+  AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupType,
+  AnnotationGroupUser,
   AnnotationType,
   AutoCountTakeoffAnnotation,
   CircleAnnotation,
@@ -12,10 +15,12 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ANNOTATIONS_FEATURE_KEY, AnnotationsState } from './annotations.reducer';
-import { annotationsQuery } from './annotations.selectors';
+import { AnnotationsSelectors } from './annotations.selectors';
 
-describe('Annotations Selectors', () => {
+describe('AnnotationsSelectors', () => {
+  let annotationsSelectors: AnnotationsSelectors;
   let state: { [ANNOTATIONS_FEATURE_KEY]: AnnotationsState };
+
   beforeEach(() => {
     state = {
       [ANNOTATIONS_FEATURE_KEY]: {
@@ -51,8 +56,20 @@ describe('Annotations Selectors', () => {
         currentAdderOrElevationValue: 37.25,
         isAutoAlignComplete: false,
         isDrawingAlignError: false,
+        promptDeleteLinkedGroupId: '',
+        filterTakeoffIds: [],
+        baseFilters: {} as AnnotationFilterState,
       },
     };
+
+    TestBed.configureTestingModule({
+      providers: [
+        // Did not mock the AnnotationObjectInfo in order to actual verify if is takeoff or is linked.
+        AnnotationsSelectors,
+      ],
+    });
+
+    annotationsSelectors = TestBed.inject(AnnotationsSelectors);
   });
 
   describe('getAnnotationsSaved', () => {
@@ -64,7 +81,8 @@ describe('Annotations Selectors', () => {
         correlationId: 'correlation-id',
       };
       state[ANNOTATIONS_FEATURE_KEY].annotationsSaved = annotationsSaved;
-      const result = annotationsQuery.getAnnotationsSaved(state);
+
+      const result = annotationsSelectors.getAnnotationsSaved(state);
       expect(result).toBe(annotationsSaved);
     });
   });
@@ -76,28 +94,29 @@ describe('Annotations Selectors', () => {
         correlationId: 'correlation-id',
       };
       state[ANNOTATIONS_FEATURE_KEY].annotationsDeleted = annotationsDeleted;
-      const result = annotationsQuery.getAnnotationsDeleted(state);
+
+      const result = annotationsSelectors.getAnnotationsDeleted(state);
       expect(result).toBe(annotationsDeleted);
     });
   });
 
   describe('getIsAnnotationGroupUpdated', () => {
     it('should return isAnnotationGroupUpdated value', () => {
-      const result = annotationsQuery.getIsAnnotationGroupUpdated(state);
+      const result = annotationsSelectors.getIsAnnotationGroupUpdated(state);
       expect(result).toBe(true);
     });
   });
 
   describe('getCurrentAdderOrElevationValue', () => {
     it('should return the current adder or elevation value', () => {
-      const result = annotationsQuery.getCurrentAdderOrElevationValue(state);
+      const result = annotationsSelectors.getCurrentAdderOrElevationValue(state);
       expect(result).toBe(37.25);
     });
   });
 
   describe('getIsAnnotationGroupDeletedSuccess', () => {
     it('should return isAnnotationGroupDeleted value', () => {
-      const result = annotationsQuery.getIsAnnotationGroupDeleted(state);
+      const result = annotationsSelectors.getIsAnnotationGroupDeleted(state);
       expect(result).toBe(true);
     });
   });
@@ -110,14 +129,15 @@ describe('Annotations Selectors', () => {
           currentDrawingCompareMatrix: { a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 },
         },
       };
-      const result = annotationsQuery.getDrawingCompareMatrix(state);
+
+      const result = annotationsSelectors.getDrawingCompareMatrix(state);
       expect(result).toEqual({ a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 });
     });
   });
 
   describe('getIsAnnotationGroupError', () => {
     it('should return the isAnnotationGroupError value', () => {
-      const result = annotationsQuery.getIsAnnotationGroupError(state);
+      const result = annotationsSelectors.getIsAnnotationGroupError(state);
       expect(result).toBe(true);
     });
   });
@@ -138,7 +158,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getCurrentAnnotationGroup(state);
+      const result = annotationsSelectors.getCurrentAnnotationGroup(state);
       expect(result).toEqual(mockCurrentAnnotation);
     });
   });
@@ -157,9 +177,9 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getAnnotationGroups(state);
+      const result = annotationsSelectors.getAnnotationGroups(state);
 
-      expect(result).toBe(state[ANNOTATIONS_FEATURE_KEY].annotationGroups);
+      expect(result).toEqual(state[ANNOTATIONS_FEATURE_KEY].annotationGroups);
       expect(result.length).toEqual(1);
     });
 
@@ -170,6 +190,7 @@ describe('Annotations Selectors', () => {
           annotationGroups: <AnnotationGroup[]>[
             {
               annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              order: 1,
             },
           ],
           pendingAnnotationGroupsById: {
@@ -179,14 +200,15 @@ describe('Annotations Selectors', () => {
               estimateId: 'estimateId',
               estimateLineItemId: 'estimateLineItemId',
               annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              order: 1,
             },
           },
           drawingId: 'anotherDrawingId',
         },
       };
 
-      const result = annotationsQuery.getAnnotationGroups(state);
-      expect(result).toBe(state[ANNOTATIONS_FEATURE_KEY].annotationGroups);
+      const result = annotationsSelectors.getAnnotationGroups(state);
+      expect(result).toEqual(state[ANNOTATIONS_FEATURE_KEY].annotationGroups);
     });
 
     it('should return persistent and pending annotations if there are pending annotations on the same drawing', () => {
@@ -196,6 +218,7 @@ describe('Annotations Selectors', () => {
           annotationGroups: <AnnotationGroup[]>[
             {
               annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              order: 1,
             },
           ],
           pendingAnnotationGroupsById: {
@@ -205,18 +228,93 @@ describe('Annotations Selectors', () => {
               estimateId: 'estimateId',
               estimateLineItemId: 'estimateLineItemId',
               annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              order: 1,
             },
           },
           drawingId: 'drawingId',
         },
       };
 
-      const result = annotationsQuery.getAnnotationGroups(state);
+      const result = annotationsSelectors.getAnnotationGroups(state);
 
       expect(result).toEqual([
         state[ANNOTATIONS_FEATURE_KEY].annotationGroups[0],
         state[ANNOTATIONS_FEATURE_KEY].pendingAnnotationGroupsById.groupId,
       ]);
+    });
+  });
+
+  describe('getMaxOrder', () => {
+    it('should return the max order value', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [
+            {
+              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              order: 1,
+            } as AnnotationGroup,
+            {
+              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              order: 2,
+            } as AnnotationGroup,
+          ],
+        },
+      };
+
+      const result = annotationsSelectors.getMaxOrder(state);
+
+      expect(result).toEqual(2);
+    });
+
+    it('should return 0 if there are no annotation groups', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [],
+        },
+      };
+
+      const result = annotationsSelectors.getMaxOrder(state);
+
+      expect(result).toEqual(0);
+    });
+  });
+
+  describe('getMinOrder', () => {
+    it('should return the min order value', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [
+            {
+              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              order: 1,
+            } as AnnotationGroup,
+            {
+              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              order: 2,
+            } as AnnotationGroup,
+          ],
+        },
+      };
+
+      const result = annotationsSelectors.getMinOrder(state);
+
+      expect(result).toEqual(1);
+    });
+
+    it('should return 0 if there are no annotation groups', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [],
+        },
+      };
+
+      const result = annotationsSelectors.getMinOrder(state);
+
+      expect(result).toEqual(0);
     });
   });
 
@@ -232,12 +330,13 @@ describe('Annotations Selectors', () => {
               estimateId: 'estimateId',
               estimateLineItemId: 'estimateLineItemId',
               annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+              order: 1,
             },
           },
         },
       };
 
-      const result = annotationsQuery.getPendingAnnotationGroupsById(state);
+      const result = annotationsSelectors.getPendingAnnotationGroupsById(state);
 
       expect(result).toBe(state[ANNOTATIONS_FEATURE_KEY].pendingAnnotationGroupsById);
     });
@@ -245,42 +344,42 @@ describe('Annotations Selectors', () => {
 
   describe('getIsCloneAndUnlinkAnnotationsComplete', () => {
     it('should return isCloneAndUnlinkAnnotationsComplete value', () => {
-      const result = annotationsQuery.getIsCloneAndUnlinkAnnotationsComplete(state);
+      const result = annotationsSelectors.getIsCloneAndUnlinkAnnotationsComplete(state);
       expect(result).toBe(true);
     });
   });
 
   describe('getIsCloneAndUnlinkAnnotationsError', () => {
     it('should return isCloneAndUnlinkAnnotationsError value', () => {
-      const result = annotationsQuery.getIsCloneAndUnlinkAnnotationsError(state);
+      const result = annotationsSelectors.getIsCloneAndUnlinkAnnotationsError(state);
       expect(result).toBe(false);
     });
   });
 
   describe('getIsAnnotationDetailsPanelPinned', () => {
     it('should return isAnnotationDetailsPanelPinned value', () => {
-      const result = annotationsQuery.getIsAnnotationDetailsPanelPinned(state);
+      const result = annotationsSelectors.getIsAnnotationDetailsPanelPinned(state);
       expect(result).toBe(true);
     });
   });
 
   describe('getShowAnnotationDetailsPanel', () => {
     it('should return showAnnotationDetailsPanel value', () => {
-      const result = annotationsQuery.getShowAnnotationDetailsPanel(state);
+      const result = annotationsSelectors.getShowAnnotationDetailsPanel(state);
       expect(result).toBe(true);
     });
   });
 
   describe('getIsEstimatingFilteringEnabled', () => {
     it('should return isEstimationFilteringToggled value', () => {
-      const result = annotationsQuery.getIsEstimatingFilteringEnabled(state);
+      const result = annotationsSelectors.getIsEstimatingFilteringEnabled(state);
       expect(result).toBe(false);
     });
   });
 
   describe('getIsMeasurementReportInProgress', () => {
     it('should return isMeasurementReportInProgress value', () => {
-      const result = annotationsQuery.getIsMeasurementReportInProgress(state);
+      const result = annotationsSelectors.getIsMeasurementReportInProgress(state);
       expect(result).toBe(false);
     });
   });
@@ -291,7 +390,7 @@ describe('Annotations Selectors', () => {
         command: COMMAND.cancelRun,
       };
       state[ANNOTATIONS_FEATURE_KEY].activeCommand = activeCommand;
-      const results = annotationsQuery.getActiveCanvasCommand(state);
+      const results = annotationsSelectors.getActiveCanvasCommand(state);
       expect(results).toBe(activeCommand);
     });
   });
@@ -299,7 +398,7 @@ describe('Annotations Selectors', () => {
   describe('getIsAnnotationScaleUpdated', () => {
     it('should return false if the isAnnotationScaleUpdated is false', () => {
       state[ANNOTATIONS_FEATURE_KEY].isAnnotationScaleUpdated = false;
-      const result = annotationsQuery.getIsAnnotationScaleUpdated(state);
+      const result = annotationsSelectors.getIsAnnotationScaleUpdated(state);
       expect(result).toBe(false);
     });
   });
@@ -339,7 +438,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getAnnotationGroupType(state);
+      const result = annotationsSelectors.getAnnotationGroupType(state);
       expect(result).toEqual(AnnotationGroupType.circle);
     });
 
@@ -360,7 +459,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getAnnotationGroupType(state);
+      const result = annotationsSelectors.getAnnotationGroupType(state);
 
       expect(result).toBeUndefined();
     });
@@ -374,7 +473,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getAnnotationGroupType(state);
+      const result = annotationsSelectors.getAnnotationGroupType(state);
 
       expect(result).toBeUndefined();
     });
@@ -396,7 +495,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getSelectedAnnotationGroup(state);
+      const result = annotationsSelectors.getSelectedAnnotationGroup(state);
       expect(result.user).toEqual(state[ANNOTATIONS_FEATURE_KEY].annotationGroups[0].user);
     });
 
@@ -408,7 +507,7 @@ describe('Annotations Selectors', () => {
           annotationGroups: null,
         },
       };
-      const result = annotationsQuery.getSelectedAnnotationGroup(state);
+      const result = annotationsSelectors.getSelectedAnnotationGroup(state);
       expect(result).toBeUndefined();
     });
 
@@ -431,7 +530,7 @@ describe('Annotations Selectors', () => {
       ] as AnnotationGroup[];
       state[ANNOTATIONS_FEATURE_KEY].selectedAnnotationIds = ['annotation-id-1', 'annotation-id-3'];
 
-      const result = annotationsQuery.getSelectedAnnotationGroup(state);
+      const result = annotationsSelectors.getSelectedAnnotationGroup(state);
 
       expect(result).toBeUndefined();
     });
@@ -455,7 +554,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getSelectedAnnotationStyleId(state);
+      const result = annotationsSelectors.getSelectedAnnotationStyleId(state);
       expect(result).toEqual(state[ANNOTATIONS_FEATURE_KEY].annotationGroups[0].annotations[0].styleId);
     });
 
@@ -489,7 +588,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getSelectedAnnotationStyleId(state);
+      const result = annotationsSelectors.getSelectedAnnotationStyleId(state);
       expect(result).toEqual(state[ANNOTATIONS_FEATURE_KEY].annotationGroups[0].annotations[1].styleId);
     });
 
@@ -508,7 +607,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getSelectedAnnotationStyleId(state);
+      const result = annotationsSelectors.getSelectedAnnotationStyleId(state);
       expect(result).toEqual(undefined);
     });
   });
@@ -529,7 +628,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getSelectedAnnotationLayerId(state);
+      const result = annotationsSelectors.getSelectedAnnotationLayerId(state);
       expect(result).toEqual(state[ANNOTATIONS_FEATURE_KEY].annotationGroups[0].annotations[0].layerId);
     });
 
@@ -548,7 +647,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getSelectedAnnotationLayerId(state);
+      const result = annotationsSelectors.getSelectedAnnotationLayerId(state);
       expect(result).toEqual('');
     });
 
@@ -567,7 +666,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getSelectedAnnotationLayerId(state);
+      const result = annotationsSelectors.getSelectedAnnotationLayerId(state);
       expect(result).toEqual('');
     });
   });
@@ -595,7 +694,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getCountedValueByAnnotationId(state);
+      const result = annotationsSelectors.getCountedValueByAnnotationId(state);
       expect(result).toBeTruthy();
     });
 
@@ -619,7 +718,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getCountedValueByAnnotationId(state);
+      const result = annotationsSelectors.getCountedValueByAnnotationId(state);
       expect(result).toBeFalsy();
     });
 
@@ -632,7 +731,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getCountedValueByAnnotationId(state);
+      const result = annotationsSelectors.getCountedValueByAnnotationId(state);
       expect(result).toBeUndefined();
     });
 
@@ -657,7 +756,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getCountedValueByAnnotationId(state);
+      const result = annotationsSelectors.getCountedValueByAnnotationId(state);
       expect(result).toBeFalsy();
     });
   });
@@ -691,7 +790,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getSelectedCountAnnotations(state);
+      const result = annotationsSelectors.getSelectedCountAnnotations(state);
       expect(result).toEqual([connectedLineAnnotation]);
     });
 
@@ -722,7 +821,7 @@ describe('Annotations Selectors', () => {
           ],
         },
       };
-      const result = annotationsQuery.getSelectedCountAnnotations(state);
+      const result = annotationsSelectors.getSelectedCountAnnotations(state);
       expect(result).toEqual([pointGroupAnnotation]);
     });
 
@@ -753,7 +852,7 @@ describe('Annotations Selectors', () => {
           ],
         },
       };
-      const result = annotationsQuery.getSelectedCountAnnotations(state);
+      const result = annotationsSelectors.getSelectedCountAnnotations(state);
       expect(result).toEqual([searchResultsAnnotation]);
     });
 
@@ -777,7 +876,7 @@ describe('Annotations Selectors', () => {
           ],
         },
       };
-      const result = annotationsQuery.getSelectedCountAnnotations(state);
+      const result = annotationsSelectors.getSelectedCountAnnotations(state);
       expect(result).toEqual(null);
     });
   });
@@ -812,7 +911,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getSelectedCircleAnnotations(state);
+      const result = annotationsSelectors.getSelectedCircleAnnotations(state);
       expect(result).toEqual([circleAnnotation]);
     });
 
@@ -843,7 +942,7 @@ describe('Annotations Selectors', () => {
           ],
         },
       };
-      const result = annotationsQuery.getSelectedCircleAnnotations(state);
+      const result = annotationsSelectors.getSelectedCircleAnnotations(state);
       expect(result).toEqual([pointGroupAnnotation]);
     });
 
@@ -874,7 +973,7 @@ describe('Annotations Selectors', () => {
           ],
         },
       };
-      const result = annotationsQuery.getSelectedCircleAnnotations(state);
+      const result = annotationsSelectors.getSelectedCircleAnnotations(state);
       expect(result).toEqual([searchResultAnnotation]);
     });
 
@@ -896,7 +995,7 @@ describe('Annotations Selectors', () => {
           ],
         },
       };
-      const result = annotationsQuery.getSelectedCircleAnnotations(state);
+      const result = annotationsSelectors.getSelectedCircleAnnotations(state);
       expect(result).toEqual([]);
     });
 
@@ -914,7 +1013,7 @@ describe('Annotations Selectors', () => {
           selectedAnnotationIds: undefined,
         },
       };
-      const result = annotationsQuery.getSelectedCircleAnnotations(state);
+      const result = annotationsSelectors.getSelectedCircleAnnotations(state);
       expect(result).toEqual([]);
     });
   });
@@ -963,7 +1062,7 @@ describe('Annotations Selectors', () => {
       ];
       state[ANNOTATIONS_FEATURE_KEY].selectedAnnotationIds = ['test-annotation-id'];
 
-      const result = annotationsQuery.getSelectedGroupAdders(state);
+      const result = annotationsSelectors.getSelectedGroupAdders(state);
 
       expect(result).toEqual([
         { value: 10, count: 2 },
@@ -1002,7 +1101,7 @@ describe('Annotations Selectors', () => {
       ];
       state[ANNOTATIONS_FEATURE_KEY].selectedAnnotationIds = ['test-annotation-id'];
 
-      const result = annotationsQuery.getSelectedGroupAdders(state);
+      const result = annotationsSelectors.getSelectedGroupAdders(state);
 
       expect(result).toEqual([]);
     });
@@ -1011,7 +1110,7 @@ describe('Annotations Selectors', () => {
       state[ANNOTATIONS_FEATURE_KEY].annotationGroups = [];
       state[ANNOTATIONS_FEATURE_KEY].selectedAnnotationIds = [];
 
-      const result = annotationsQuery.getSelectedGroupAdders(state);
+      const result = annotationsSelectors.getSelectedGroupAdders(state);
 
       expect(result).toEqual([]);
     });
@@ -1040,7 +1139,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      expect(annotationsQuery.getSelectedAnnotationHasAdderOrElevation(state)).toEqual('adder');
+      expect(annotationsSelectors.getSelectedAnnotationHasAdderOrElevation(state)).toEqual('adder');
     });
 
     it('should return elevation if the selected annotation is having elevation property', () => {
@@ -1065,7 +1164,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      expect(annotationsQuery.getSelectedAnnotationHasAdderOrElevation(state)).toEqual('elevation');
+      expect(annotationsSelectors.getSelectedAnnotationHasAdderOrElevation(state)).toEqual('elevation');
     });
 
     it('should return null if the selected annotation is undefined', () => {
@@ -1089,7 +1188,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      expect(annotationsQuery.getSelectedAnnotationHasAdderOrElevation(state)).toEqual(null);
+      expect(annotationsSelectors.getSelectedAnnotationHasAdderOrElevation(state)).toEqual(null);
     });
 
     it('should return null if the selected annotation is not having any properties', () => {
@@ -1112,7 +1211,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      expect(annotationsQuery.getSelectedAnnotationHasAdderOrElevation(state)).toEqual(null);
+      expect(annotationsSelectors.getSelectedAnnotationHasAdderOrElevation(state)).toEqual(null);
     });
   });
 
@@ -1125,7 +1224,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getSelectedAnnotationIds(state);
+      const result = annotationsSelectors.getSelectedAnnotationIds(state);
       expect(result).toEqual(['123', '456']);
     });
   });
@@ -1153,7 +1252,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      expect(annotationsQuery.getSelectedAnnotation(state)).toEqual({
+      expect(annotationsSelectors.getSelectedAnnotation(state)).toEqual({
         id: 'selected-annotation-id',
         groupId: 'selected-annotation-group-id',
         type: AnnotationType.circle,
@@ -1186,7 +1285,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      expect(annotationsQuery.getSelectedAnnotationsAdderElevation(state)).toEqual([12]);
+      expect(annotationsSelectors.getSelectedAnnotationsAdderElevation(state)).toEqual([12]);
     });
 
     it('should return elevation value if the selected annotation is having elevation value', () => {
@@ -1212,7 +1311,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      expect(annotationsQuery.getSelectedAnnotationsAdderElevation(state)).toEqual([12]);
+      expect(annotationsSelectors.getSelectedAnnotationsAdderElevation(state)).toEqual([12]);
     });
 
     it('should return [] if the selected annotation is undefined', () => {
@@ -1236,7 +1335,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      expect(annotationsQuery.getSelectedAnnotationsAdderElevation(state)).toEqual([]);
+      expect(annotationsSelectors.getSelectedAnnotationsAdderElevation(state)).toEqual([]);
     });
 
     it('should return [] if no group found that matches selected group id', () => {
@@ -1260,7 +1359,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      expect(annotationsQuery.getSelectedAnnotationsAdderElevation(state)).toEqual([]);
+      expect(annotationsSelectors.getSelectedAnnotationsAdderElevation(state)).toEqual([]);
     });
 
     it('should return [] if annotation type is not circle', () => {
@@ -1284,7 +1383,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      expect(annotationsQuery.getSelectedAnnotationsAdderElevation(state)).toEqual([]);
+      expect(annotationsSelectors.getSelectedAnnotationsAdderElevation(state)).toEqual([]);
     });
 
     it('should return [] if the selected annotation id or group id is undefined or null', () => {
@@ -1296,7 +1395,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      expect(annotationsQuery.getSelectedAnnotationsAdderElevation(state)).toEqual([]);
+      expect(annotationsSelectors.getSelectedAnnotationsAdderElevation(state)).toEqual([]);
     });
   });
 
@@ -1323,7 +1422,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getSelectedAnnotationSegmentDetails(state);
+      const result = annotationsSelectors.getSelectedAnnotationSegmentDetails(state);
       expect(result.annotation).toBeDefined();
       expect(result.includeInLength).toBeFalsy();
     });
@@ -1350,7 +1449,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getSelectedAnnotationSegmentDetails(state);
+      const result = annotationsSelectors.getSelectedAnnotationSegmentDetails(state);
       expect(result.annotation).toBeUndefined();
       expect(result.includeInLength).toBeTruthy();
     });
@@ -1369,28 +1468,540 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getSelectedAnnotationSegmentDetails(state);
+      const result = annotationsSelectors.getSelectedAnnotationSegmentDetails(state);
       expect(result).toBeUndefined();
     });
   });
 
   describe('getIsAutoAlignComplete', () => {
     it('should return getIsAutoAlignComplete value', () => {
-      const result = annotationsQuery.getIsAutoAlignComplete(state);
+      const result = annotationsSelectors.getIsAutoAlignComplete(state);
       expect(result).toBe(false);
     });
   });
 
   describe('getIsDrawingAlignError', () => {
     it('should return isDrawingAlignError value', () => {
-      const result = annotationsQuery.getIsDrawingAlignError(state);
+      const result = annotationsSelectors.getIsDrawingAlignError(state);
       expect(result).toBe(false);
     });
   });
 
+  describe('getFilterTakeoffIds', () => {
+    it('should return filterTakeoffIds value', () => {
+      const result = annotationsSelectors.getFilterTakeoffIds(state);
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('getAnyFilterTakeoffIds', () => {
+    it('should show if any takeoff ids are filtered', () => {
+      const result = annotationsSelectors.getAnyFilterTakeoffIds(state);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getBaseFilters', () => {
+    it('should return baseFilters value', () => {
+      const result = annotationsSelectors.getBaseFilters(state);
+      expect(result).toEqual({} as AnnotationFilterState);
+    });
+  });
+
+  describe('getFilteredAnnotationGroups', () => {
+    it('should return the unlinked annotations and takeoff annotations that are filtered from desktop application', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [
+            {
+              annotations: [
+                {
+                  groupType: AnnotationGroupType.lengthTakeoff,
+                } as Annotation,
+              ],
+              estimateLineItemId: 'estimateLineItemId',
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  groupType: AnnotationGroupType.lengthTakeoff,
+                } as Annotation,
+              ],
+              estimateLineItemId: null,
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  groupType: AnnotationGroupType.circle,
+                } as Annotation,
+              ],
+              estimateLineItemId: null,
+            } as AnnotationGroup,
+          ] as AnnotationGroup[],
+          pendingAnnotationGroupsById: {},
+          drawingId: 'anotherDrawingId',
+          filterTakeoffIds: ['estimateLineItemId'],
+          isEstimatingFilteringEnabled: true,
+          baseFilters: {
+            usersChecked: { userId1: true, userId2: false } as Record<string, boolean>,
+            layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+            isNonTakeoffChecked: true,
+            isLinkedChecked: false,
+            isUnlinkedChecked: false,
+          } as AnnotationFilterState,
+        },
+      };
+
+      const result = annotationsSelectors.getFilteredAnnotationGroups(state);
+
+      expect(result).toEqual([
+        {
+          annotations: [
+            {
+              groupType: AnnotationGroupType.lengthTakeoff,
+            } as Annotation,
+          ],
+          estimateLineItemId: 'estimateLineItemId',
+        } as AnnotationGroup,
+        {
+          annotations: [
+            {
+              groupType: AnnotationGroupType.lengthTakeoff,
+            } as Annotation,
+          ],
+          estimateLineItemId: null,
+        } as AnnotationGroup,
+        {
+          annotations: [
+            {
+              groupType: AnnotationGroupType.circle,
+            } as Annotation,
+          ],
+          estimateLineItemId: null,
+        } as AnnotationGroup,
+      ] as AnnotationGroup[]);
+    });
+
+    it('should return the non takeoff annotations', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [
+            {
+              annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  layerId: 'layerId1',
+                  groupType: AnnotationGroupType.lengthTakeoff,
+                  takeoffId: 'takeoffId',
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  layerId: 'layerId1',
+                  groupType: AnnotationGroupType.lengthTakeoff,
+                  takeoffId: null,
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [{ layerId: 'layerId2', groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId2' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+            } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId3' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+          ] as AnnotationGroup[],
+          pendingAnnotationGroupsById: {},
+          drawingId: 'anotherDrawingId',
+          filterTakeoffIds: [],
+          isEstimatingFilteringEnabled: false,
+          baseFilters: {
+            usersChecked: { userId1: true, userId2: false, userId3: true } as Record<string, boolean>,
+            layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+            isNonTakeoffChecked: true,
+            isLinkedChecked: false,
+            isUnlinkedChecked: false,
+          } as AnnotationFilterState,
+        },
+      };
+
+      const result = annotationsSelectors.getFilteredAnnotationGroups(state);
+
+      expect(result).toEqual([
+        {
+          annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow } as Annotation],
+          user: { id: 'userId1' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+      ] as AnnotationGroup[]);
+    });
+
+    it('should return the linked annotations', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [
+            {
+              annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  layerId: 'layerId1',
+                  groupType: AnnotationGroupType.lengthTakeoff,
+                  takeoffId: 'takeoffId',
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  layerId: 'layerId1',
+                  groupType: AnnotationGroupType.lengthTakeoff,
+                  takeoffId: null,
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [{ layerId: 'layerId2', groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId2' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+            } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId3' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+          ] as AnnotationGroup[],
+          pendingAnnotationGroupsById: {},
+          drawingId: 'anotherDrawingId',
+          filterTakeoffIds: [],
+          isEstimatingFilteringEnabled: false,
+          baseFilters: {
+            usersChecked: { userId1: true, userId2: false, userId3: true } as Record<string, boolean>,
+            layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+            isNonTakeoffChecked: false,
+            isLinkedChecked: true,
+            isUnlinkedChecked: false,
+          } as AnnotationFilterState,
+        },
+      };
+
+      const result = annotationsSelectors.getFilteredAnnotationGroups(state);
+
+      expect(result).toEqual([
+        {
+          annotations: [
+            {
+              layerId: 'layerId1',
+              groupType: AnnotationGroupType.lengthTakeoff,
+              takeoffId: 'takeoffId',
+            } as Annotation,
+          ],
+          user: { id: 'userId1' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+      ] as AnnotationGroup[]);
+    });
+
+    it('should return the unlinked annotations', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [
+            {
+              annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  layerId: 'layerId1',
+                  groupType: AnnotationGroupType.lengthTakeoff,
+                  takeoffId: 'takeoffId',
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  layerId: 'layerId1',
+                  groupType: AnnotationGroupType.lengthTakeoff,
+                  takeoffId: null,
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [{ layerId: 'layerId2', groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId2' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+            } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId3' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+          ] as AnnotationGroup[],
+          pendingAnnotationGroupsById: {},
+          drawingId: 'anotherDrawingId',
+          filterTakeoffIds: [],
+          isEstimatingFilteringEnabled: false,
+          baseFilters: {
+            usersChecked: { userId1: true, userId2: false, userId3: true } as Record<string, boolean>,
+            layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+            isNonTakeoffChecked: false,
+            isLinkedChecked: false,
+            isUnlinkedChecked: true,
+          } as AnnotationFilterState,
+        },
+      };
+
+      const result = annotationsSelectors.getFilteredAnnotationGroups(state);
+
+      expect(result).toEqual([
+        {
+          annotations: [
+            {
+              layerId: 'layerId1',
+              groupType: AnnotationGroupType.lengthTakeoff,
+              takeoffId: null,
+            } as Annotation,
+          ],
+          user: { id: 'userId1' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+      ] as AnnotationGroup[]);
+    });
+
+    it('should return the non takeoff, linked and unlinked annotations', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [
+            {
+              annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  layerId: 'layerId1',
+                  groupType: AnnotationGroupType.lengthTakeoff,
+                  takeoffId: 'takeoffId',
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  layerId: 'layerId1',
+                  groupType: AnnotationGroupType.lengthTakeoff,
+                  takeoffId: null,
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [{ layerId: 'layerId2', groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId2' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+            } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId3' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+          ] as AnnotationGroup[],
+          pendingAnnotationGroupsById: {},
+          drawingId: 'anotherDrawingId',
+          filterTakeoffIds: [],
+          isEstimatingFilteringEnabled: false,
+          baseFilters: {
+            usersChecked: { userId1: true, userId2: false, userId3: true } as Record<string, boolean>,
+            layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+            isNonTakeoffChecked: true,
+            isLinkedChecked: true,
+            isUnlinkedChecked: true,
+          } as AnnotationFilterState,
+        },
+      };
+
+      const result = annotationsSelectors.getFilteredAnnotationGroups(state);
+
+      expect(result).toEqual([
+        {
+          annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow } as Annotation],
+          user: { id: 'userId1' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+        {
+          annotations: [
+            {
+              layerId: 'layerId1',
+              groupType: AnnotationGroupType.lengthTakeoff,
+              takeoffId: 'takeoffId',
+            } as Annotation,
+          ],
+          user: { id: 'userId1' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+        {
+          annotations: [
+            {
+              layerId: 'layerId1',
+              groupType: AnnotationGroupType.lengthTakeoff,
+              takeoffId: null,
+            } as Annotation,
+          ],
+          user: { id: 'userId1' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+      ] as AnnotationGroup[]);
+    });
+
+    it('should return the UNKNOWN_USER user and DEFAULT_LAYER annotations', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [
+            {
+              annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  layerId: 'layerId1',
+                  groupType: AnnotationGroupType.lengthTakeoff,
+                  takeoffId: 'takeoffId',
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  layerId: 'layerId1',
+                  groupType: AnnotationGroupType.lengthTakeoff,
+                  takeoffId: null,
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [{ layerId: 'layerId2', groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId2' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+            } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId3' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+          ] as AnnotationGroup[],
+          pendingAnnotationGroupsById: {},
+          drawingId: 'anotherDrawingId',
+          filterTakeoffIds: [],
+          isEstimatingFilteringEnabled: false,
+          baseFilters: {
+            usersChecked: { Unknown: true } as Record<string, boolean>,
+            layersChecked: { default: true } as Record<string, boolean>,
+            isNonTakeoffChecked: true,
+            isLinkedChecked: true,
+            isUnlinkedChecked: true,
+          } as AnnotationFilterState,
+        },
+      };
+
+      const result = annotationsSelectors.getFilteredAnnotationGroups(state);
+
+      expect(result).toEqual([
+        {
+          annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+        } as AnnotationGroup,
+      ] as AnnotationGroup[]);
+    });
+  });
+
+  describe('getSelectedAnnotationGroups', () => {
+    it('should return selected annotation groups', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          selectedAnnotationIds: ['id-1-0'],
+          annotationGroups: [
+            {
+              id: 'id-1',
+              annotations: [
+                { id: 'id-1-0', groupId: 'id-1', type: AnnotationType.line, length: 25 },
+                { id: 'id-1-1', groupId: 'id-1', type: AnnotationType.line, length: 75 },
+              ],
+              order: 1,
+            } as AnnotationGroup,
+            {
+              id: 'id-2',
+              annotations: [
+                { id: 'id-2-0', groupId: 'id-2', type: AnnotationType.line, length: 25 },
+                { id: 'id-2-1', groupId: 'id-2', type: AnnotationType.line, length: 75 },
+              ],
+              order: 2,
+            } as AnnotationGroup,
+          ],
+        },
+      };
+
+      const result = annotationsSelectors.getSelectedAnnotationGroups(state);
+      expect(result).toEqual([state[ANNOTATIONS_FEATURE_KEY].annotationGroups[0]]);
+    });
+
+    it('should return empty array when no selected annotations', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          selectedAnnotationIds: [],
+          annotationGroups: <AnnotationGroup[]>[
+            {
+              id: 'id-1',
+              annotations: [
+                { id: 'id-1-0', groupId: 'id-1', type: 'line', length: 25 },
+                { id: 'id-1-1', groupId: 'id-1', type: 'line', length: 75 },
+              ],
+            },
+            {
+              id: 'id-2',
+              annotations: [
+                { id: 'id-2-0', groupId: 'id-2', type: 'line', length: 25 },
+                { id: 'id-2-1', groupId: 'id-2', type: 'line', length: 75 },
+              ],
+            },
+          ],
+        },
+      };
+
+      const result = annotationsSelectors.getSelectedAnnotationGroups(state);
+      expect(result).toEqual([]);
+    });
+  });
   describe('getSelectionFromExternal', () => {
     it('should return selectionFromExternal value', () => {
-      let result = annotationsQuery.getSelectionFromExternal(state);
+      let result = annotationsSelectors.getSelectionFromExternal(state);
       expect(result).toBe(false);
 
       state = {
@@ -1400,8 +2011,25 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      result = annotationsQuery.getSelectionFromExternal(state);
+      result = annotationsSelectors.getSelectionFromExternal(state);
       expect(result).toBe(true);
+    });
+  });
+
+  describe('getPromptDeleteLinkedGroupId', () => {
+    it('should return promptDeleteLinkedGroupId value', () => {
+      let result = annotationsSelectors.getPromptDeleteLinkedGroupId(state);
+      expect(result).toBe('');
+
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          promptDeleteLinkedGroupId: 'test-id',
+        },
+      };
+
+      result = annotationsSelectors.getPromptDeleteLinkedGroupId(state);
+      expect(result).toBe('test-id');
     });
   });
 });

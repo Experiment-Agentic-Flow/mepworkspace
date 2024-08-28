@@ -1,10 +1,9 @@
-import { AnnotationBaseFilter } from './annotation-base-filter.model';
-
 export class AnnotationFilterState {
-  users: AnnotationBaseFilter[] = [];
-  layers: AnnotationBaseFilter[] = [];
-  annotationTypes: AnnotationBaseFilter[] = [];
-  isDisabled = false; //used to disable LCC filters when filters for Desktop Estimate applications are applied
+  usersChecked: Record<string, boolean> = {};
+  layersChecked: Record<string, boolean> = {};
+  isNonTakeoffChecked = true;
+  isUnlinkedChecked = true;
+  isLinkedChecked = true;
 }
 
 export enum AnnotationFilterCategory {

@@ -360,6 +360,7 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
+      TrimbleContentExplorerResolver
     },
   },
   {
@@ -387,6 +388,7 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
+      TrimbleContentExplorerResolver
     },
   },
   {

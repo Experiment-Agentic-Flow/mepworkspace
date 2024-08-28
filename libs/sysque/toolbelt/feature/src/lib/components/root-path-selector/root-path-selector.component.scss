@@ -1,50 +1,14 @@
 @import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 .group-btn-container {
     width: 26.43px;
-    margin-top: 55px;
     height: 28.93px;
-
     padding-bottom: 4.82px;
-    transform: rotate(-90deg);
-    transform-origin: 0 0;
     border-radius: 4px;
     overflow: hidden;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     display: inline-flex;
-}
-
-.line {
-    width: 332px;
-    height: 0px;
-    border: 1px rgba(0, 0, 0, 0.08) solid;
-}
-
-.add-fi-1 {
-    align-self: stretch;
-    flex: 1 1 0;
-    padding-top: 4px;
-    padding-bottom: 0px;
-    padding-left: 11px;
-    padding-right: 11px;
-    background: rgba(255, 255, 255, 0);
-    border-radius: 3px;
-    border: 1px rgba(255, 255, 255, 0) solid;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-end;
-    display: flex;
-}
-
-.add-fi-2 {
-    text-align: center;
-    color: rgba(0, 0, 0, 0.9);
-    font-size: 14px;
-    font-family: $primary-font;
-    font-weight: 400;
-    line-height: 20px;
-    word-wrap: break-word;
 }
 
 .rp-1 {
@@ -54,7 +18,6 @@
     align-items: flex-start;
     gap: 10px;
     display: flex;
-    margin-bottom: -20px;
 }
 
 .rp-2 {
@@ -76,7 +39,7 @@
 }
 
 .rp-txt-1 {
-    width: 348px;
+    width: 100%;
     justify-content: flex-start;
     align-items: center;
     gap: 10px;
@@ -88,7 +51,7 @@
 }
 
 .rp-txt-2 {
-    width: 298px;
+    width: 100%;
     height: 32px;
     position: relative;
     border-radius: 4px;
@@ -113,16 +76,13 @@
 }
 
 .root-path-container {
-    width: 100%;
-    height: 100%;
-    padding-left: 20px;
-    padding-right: 20px;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: flex-start;
-    display: inline-flex;
-    margin-top: 10px;
-   background-color: transparent;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  display: inline-flex;
+  background-color: transparent;
 }
 
 .root-path-text {
@@ -133,6 +93,8 @@
     border: 1px solid rgba(0, 0, 0, 0.06);
     border-radius: 3px;
     resize: none;
+    white-space: normal;
+    word-break: break-all;
     overflow: hidden;
 }
 
@@ -142,7 +104,7 @@
 }
 
 .root-path-text .tooltiptext {
-    visibility: hidden;
+    display: none;
     width: fit-content;
     background-color: #ffffff !important;
     box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3);

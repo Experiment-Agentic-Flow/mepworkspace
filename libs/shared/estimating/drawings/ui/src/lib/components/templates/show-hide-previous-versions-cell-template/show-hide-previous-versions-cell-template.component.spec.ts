@@ -5,6 +5,9 @@ import { ShowHidePreviousVersionsCellTemplateComponent } from './show-hide-previ
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule } from 'devextreme-angular';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -39,7 +42,7 @@ describe('ShowHidePreviousVersionsCellTemplateComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DxDataGridModule,
+        DxDataGridModule ,
       ],
       declarations: [
         ShowHidePreviousVersionsCellTemplateComponent,

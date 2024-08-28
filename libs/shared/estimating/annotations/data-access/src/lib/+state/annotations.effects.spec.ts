@@ -18,7 +18,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { StoreModule } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of, ReplaySubject, throwError } from 'rxjs';
@@ -27,11 +27,14 @@ import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationsActions from './annotations.actions';
+import { updateAnnotationFilterCategories } from './annotations.actions';
 import { AnnotationsEffects } from './annotations.effects';
 import { AnnotationsFacade } from './annotations.facade';
+import { AnnotationsPartialState } from './annotations.reducer';
 
-describe('AnnotationEffects', () => {
+describe('AnnotationsEffects', () => {
   let actions$: Observable<any>;
+  let annotationEffects: AnnotationsEffects;
 
   let annotationsService: AnnotationsService;
   let stateService: StateService;
@@ -154,6 +157,7 @@ describe('AnnotationEffects', () => {
               fill: '#A51D25',
             },
           ],
+          order: 1,
         },
       ];
 
@@ -173,30 +177,6 @@ describe('AnnotationEffects', () => {
     });
 
     it('should call loadAnnotationsForDrawing() method and dispatch loadDrawingAnnotationsError when the service errors', () => {
-      const annotationGroup: AnnotationGroup[] = <any>[
-        {
-          id: 'id',
-          drawingId: 'drawingId',
-          estimateId: 'estimateId',
-          estimateLineItemId: 'line-item-id',
-          measureType: 'count',
-          annotations: [
-            {
-              id: 'id',
-              linePattern: 'pattern',
-              stroke: '',
-              type: 'triangle',
-              version: '1',
-              left: '240.67',
-              top: '115.68',
-              width: 20,
-              height: 20,
-              fill: '#A51D25',
-            },
-          ],
-        },
-      ];
-
       actions$ = hot('a', { a: AnnotationsActions.loadDrawingAnnotations('drawingId') });
       annotationsService = TestBed.inject(AnnotationsService);
 
@@ -325,7 +305,7 @@ describe('AnnotationEffects', () => {
   });
 
   describe('saveLinkedViewAnnotations$', () => {
-    it('should call saveAnnotationGroups() and dispatch saveLinkedViewAnnotationsSuccess$ action when succesfull', () => {
+    it('should call saveAnnotationGroups() and dispatch saveLinkedViewAnnotationsSuccess$ action when successful', () => {
       const annotationGroupSaveObjects = [
         {
           annotationGroup: {
@@ -335,6 +315,7 @@ describe('AnnotationEffects', () => {
             estimateLineItemId: null,
             measureType: null,
             annotations: [<any>{ id: 'test' }],
+            order: 1,
           },
           crudOperation: CrudOperation.save,
         },
@@ -346,6 +327,7 @@ describe('AnnotationEffects', () => {
             estimateLineItemId: null,
             measureType: null,
             annotations: [<any>{ id: 'test' }],
+            order: 2,
           },
           crudOperation: CrudOperation.save,
         },
@@ -390,6 +372,7 @@ describe('AnnotationEffects', () => {
             estimateLineItemId: null,
             measureType: null,
             annotations: [<any>{ id: 'test' }],
+            order: 1,
           },
           crudOperation: CrudOperation.save,
         },
@@ -401,6 +384,7 @@ describe('AnnotationEffects', () => {
             estimateLineItemId: null,
             measureType: null,
             annotations: [<any>{ id: 'test' }],
+            order: 2,
           },
           crudOperation: CrudOperation.save,
         },
@@ -439,19 +423,19 @@ describe('AnnotationEffects', () => {
     });
 
     it('should NOT add current user info to the annotation data if user info is present', () => {
-      const annotationGroups = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: 'id1',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
             annotations: [<any>{ id: 'test' }],
             user: {
               id: 'def43',
               name: 'potter',
             },
+            order: 1,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
@@ -462,12 +446,13 @@ describe('AnnotationEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+
             annotations: [<any>{ id: 'test' }],
             user: {
               id: 'def43',
               name: 'potter',
             },
+            order: 2,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
@@ -478,24 +463,25 @@ describe('AnnotationEffects', () => {
       stateService.userId$ = of('abc42');
       stateService.userName$ = of('weasley');
 
-      actions$ = hot('a', { a: AnnotationsActions.saveLinkedViewAnnotations(<any>annotationGroups) });
+      actions$ = hot('a', { a: AnnotationsActions.saveLinkedViewAnnotations(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.saveLinkedViewAnnotations$).toBeObservable(
-        hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsSuccess(<any>annotationGroups) })
+        hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsSuccess(<any>annotationGroupSaveObjects) })
       );
-      expect(serviceSpy).toHaveBeenCalledWith(annotationGroups);
+      expect(serviceSpy).toHaveBeenCalledWith(annotationGroupSaveObjects);
     });
 
     it('should call saveAnnotationGroups() and dispatch saveLinkedViewAnnotationsError on error', () => {
-      const expected = <any>[
+      const expected: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: 'test',
             user: { id: '', name: '' },
-          },
+            order: 1,
+          } as AnnotationGroup,
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
         },
@@ -503,7 +489,8 @@ describe('AnnotationEffects', () => {
           annotationGroup: {
             id: 'test1',
             user: { id: '', name: '' },
-          },
+            order: 2,
+          } as AnnotationGroup,
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
         },
@@ -524,14 +511,14 @@ describe('AnnotationEffects', () => {
 
   describe('saveAnnotationGroups$', () => {
     it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsSuccess action but not success toast when service result is valid', () => {
-      const annotationGroupSaveObjects = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: 'id1',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 1,
             annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
@@ -543,7 +530,7 @@ describe('AnnotationEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 2,
             annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
@@ -600,14 +587,14 @@ describe('AnnotationEffects', () => {
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
-      const annotationGroupSaveObjects = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: 'id1',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 1,
             annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
@@ -619,7 +606,7 @@ describe('AnnotationEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 2,
             annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
@@ -662,14 +649,14 @@ describe('AnnotationEffects', () => {
     });
 
     it('should NOT add current user info to the annotation data if user info is present', () => {
-      const annotationGroups = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: 'id1',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 1,
             annotations: [<any>{ id: 'test' }],
             user: {
               id: 'def43',
@@ -685,7 +672,7 @@ describe('AnnotationEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 2,
             annotations: [<any>{ id: 'test' }],
             user: {
               id: 'def43',
@@ -701,14 +688,14 @@ describe('AnnotationEffects', () => {
       stateService.userId$ = of('abc42');
       stateService.userName$ = of('weasley');
 
-      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroups) });
+      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
       spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(
-        hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(annotationGroups) })
+        hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(annotationGroupSaveObjects) })
       );
     });
 
@@ -766,14 +753,14 @@ describe('AnnotationEffects', () => {
 
   describe('splitSaveAnnotationGroups$', () => {
     it('should call saveAnnotationGroups() and dispatch splitSaveAnnotationGroupsSuccess action and success toast when service result is valid', () => {
-      const annotationGroupSaveObjects = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: 'id1',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 1,
             annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
@@ -785,7 +772,7 @@ describe('AnnotationEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 2,
             annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
@@ -840,14 +827,14 @@ describe('AnnotationEffects', () => {
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
-      const annotationGroupSaveObjects = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: 'id1',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 1,
             annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
@@ -859,7 +846,7 @@ describe('AnnotationEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 2,
             annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
@@ -896,14 +883,14 @@ describe('AnnotationEffects', () => {
     });
 
     it('should NOT add current user info to the annotation data if user info is present', () => {
-      const annotationGroups = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: 'id1',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 1,
             annotations: [<any>{ id: 'test' }],
             user: {
               id: 'def43',
@@ -919,7 +906,7 @@ describe('AnnotationEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 2,
             annotations: [<any>{ id: 'test' }],
             user: {
               id: 'def43',
@@ -935,14 +922,14 @@ describe('AnnotationEffects', () => {
       stateService.userId$ = of('abc42');
       stateService.userName$ = of('weasley');
 
-      actions$ = hot('a', { a: AnnotationsActions.splitSaveAnnotationGroups(annotationGroups) });
+      actions$ = hot('a', { a: AnnotationsActions.splitSaveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.splitSaveAnnotationGroups$).toBeObservable(
-        hot('a', { a: AnnotationsActions.splitSaveAnnotationGroupsSuccess(annotationGroups) })
+        hot('a', { a: AnnotationsActions.splitSaveAnnotationGroupsSuccess(annotationGroupSaveObjects) })
       );
     });
 
@@ -999,14 +986,14 @@ describe('AnnotationEffects', () => {
 
   describe('mergeSaveAnnotationGroups$', () => {
     it('should call saveAnnotationGroups() and dispatch mergeSaveAnnotationGroupsSuccess action and success toast when service result is valid', () => {
-      const annotationGroupSaveObjects = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: 'id1',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 1,
             annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
@@ -1018,7 +1005,7 @@ describe('AnnotationEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 2,
             annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
@@ -1074,14 +1061,14 @@ describe('AnnotationEffects', () => {
     });
 
     it('should add current user info to the annotation data if no user info is present', () => {
-      const annotationGroupSaveObjects = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: 'id1',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 1,
             annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
@@ -1093,7 +1080,7 @@ describe('AnnotationEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 2,
             annotations: [<any>{ id: 'test' }],
           },
           crudOperation: CrudOperation.save,
@@ -1130,14 +1117,14 @@ describe('AnnotationEffects', () => {
     });
 
     it('should NOT add current user info to the annotation data if user info is present', () => {
-      const annotationGroups = [
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
             id: 'id1',
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 1,
             annotations: [<any>{ id: 'test' }],
             user: {
               id: 'def43',
@@ -1153,7 +1140,7 @@ describe('AnnotationEffects', () => {
             drawingId: 'drawingId',
             estimateId: 'estimateId',
             estimateLineItemId: null,
-            measureType: null,
+            order: 2,
             annotations: [<any>{ id: 'test' }],
             user: {
               id: 'def43',
@@ -1169,14 +1156,14 @@ describe('AnnotationEffects', () => {
       stateService.userId$ = of('abc42');
       stateService.userName$ = of('weasley');
 
-      actions$ = hot('a', { a: AnnotationsActions.mergeSaveAnnotationGroups(annotationGroups) });
+      actions$ = hot('a', { a: AnnotationsActions.mergeSaveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.mergeSaveAnnotationGroups$).toBeObservable(
-        hot('a', { a: AnnotationsActions.mergeSaveAnnotationGroupsSuccess(annotationGroups) })
+        hot('a', { a: AnnotationsActions.mergeSaveAnnotationGroupsSuccess(annotationGroupSaveObjects) })
       );
     });
 
@@ -1239,6 +1226,7 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         annotations: [<any>{ id: 'test' }],
+        order: 1,
       };
 
       const expected = {
@@ -1266,6 +1254,7 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         annotations: [<any>{ id: 'test' }],
+        order: 1,
       };
 
       const expected = {
@@ -1302,6 +1291,7 @@ describe('AnnotationEffects', () => {
           id: 'def43',
           name: 'potter',
         },
+        order: 1,
       };
 
       stateService = TestBed.inject(StateService);
@@ -1326,6 +1316,7 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         annotations: [<any>{ id: 'test' }],
+        order: 1,
       };
 
       annotationsFacade.pendingAnnotationGroupsById$ = of({
@@ -1383,6 +1374,7 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         annotations: [<any>{ id: 'test' }],
+        order: 1,
       };
 
       const expected = {
@@ -1410,6 +1402,7 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         annotations: [<any>{ id: 'test' }],
+        order: 1,
       };
 
       const expected = {
@@ -1446,6 +1439,7 @@ describe('AnnotationEffects', () => {
           id: 'def43',
           name: 'potter',
         },
+        order: 1,
       };
 
       stateService = TestBed.inject(StateService);
@@ -1501,6 +1495,7 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         annotations: <any>[{ id: 'test' }],
+        order: 1,
       };
 
       const expected = {
@@ -1528,6 +1523,7 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         annotations: [<any>{ id: 'test' }],
+        order: 1,
       };
 
       const expected = {
@@ -1564,6 +1560,7 @@ describe('AnnotationEffects', () => {
           id: 'def43',
           name: 'potter',
         },
+        order: 1,
       };
 
       stateService = TestBed.inject(StateService);
@@ -1608,6 +1605,7 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         annotations: <any>[{ id: 'test' }],
+        order: 1,
       };
 
       const viewport = {
@@ -1643,6 +1641,7 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         annotations: [<any>{ id: 'test' }],
+        order: 1,
       };
 
       const viewport = {
@@ -1687,6 +1686,7 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         annotations: [<any>{ id: 'test' }],
+        order: 1,
       };
 
       const viewport = {
@@ -1723,6 +1723,7 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         annotations: <any>[{ id: 'test' }],
+        order: 1,
       };
 
       const viewport = {
@@ -2620,6 +2621,187 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsError() })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('setOrderAndSaveAnnotationGroups$', () => {
+    it(`should return empty observable when annotation groups is empty list`, () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.annotationGroups$ = of([]);
+      annotationFacade.maxOrder$ = of(0);
+      annotationFacade.minOrder$ = of(0);
+
+      actions$ = hot('a', { a: AnnotationsActions.setOrderAndSaveAnnotationGroups([], 'front') });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.setOrderAndSaveAnnotationGroups$).toBeObservable(hot('-', {}));
+    });
+
+    it('should set order as maxOrder + 1 for each annotation group when order direction = "front"', () => {
+      const annotationGroups: AnnotationGroup[] = [
+        { id: 'group1', order: 1 } as AnnotationGroup,
+        { id: 'group2', order: 2 } as AnnotationGroup,
+      ];
+
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.annotationGroups$ = of(annotationGroups);
+      annotationFacade.maxOrder$ = of(3);
+      annotationFacade.minOrder$ = of(1);
+
+      actions$ = hot('a', {
+        a: AnnotationsActions.setOrderAndSaveAnnotationGroups(['group1', 'group2', 'group3'], 'front'),
+      });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: { id: 'group1', order: 4 } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.setOrder,
+        },
+        {
+          annotationGroup: { id: 'group2', order: 5 } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.setOrder,
+        },
+      ];
+
+      expect(annotationsEffects.setOrderAndSaveAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) })
+      );
+    });
+
+    it('should set order as minOrder - 1 for each annotation group when order direction = "back"', () => {
+      const annotationGroups: AnnotationGroup[] = [
+        { id: 'group1', order: 1 } as AnnotationGroup,
+        { id: 'group2', order: 2 } as AnnotationGroup,
+      ];
+
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.annotationGroups$ = of(annotationGroups);
+      annotationFacade.maxOrder$ = of(3);
+      annotationFacade.minOrder$ = of(1);
+
+      actions$ = hot('a', {
+        a: AnnotationsActions.setOrderAndSaveAnnotationGroups(['group1', 'group2', 'group3'], 'back'),
+      });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: { id: 'group1', order: 0 } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.setOrder,
+        },
+        {
+          annotationGroup: { id: 'group2', order: -1 } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.setOrder,
+        },
+      ];
+
+      expect(annotationsEffects.setOrderAndSaveAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) })
+      );
+    });
+
+    it('should switch order with next annotation group when order direction = "forward"', () => {
+      const annotationGroups: AnnotationGroup[] = [
+        { id: 'group1', order: 1 } as AnnotationGroup,
+        { id: 'group2', order: 2 } as AnnotationGroup,
+        { id: 'group3', order: 3 } as AnnotationGroup,
+      ];
+
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.annotationGroups$ = of(annotationGroups);
+      annotationFacade.maxOrder$ = of(3);
+      annotationFacade.minOrder$ = of(1);
+
+      actions$ = hot('a', {
+        a: AnnotationsActions.setOrderAndSaveAnnotationGroups(['group2', 'group1'], 'forward'),
+      });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: { id: 'group1', order: 2 } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.setOrder,
+        },
+        {
+          annotationGroup: { id: 'group3', order: 1 } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.setOrder,
+        },
+        {
+          annotationGroup: { id: 'group2', order: 3 } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.setOrder,
+        },
+      ];
+
+      expect(annotationsEffects.setOrderAndSaveAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) })
+      );
+    });
+
+    it('should switch order with previous annotation group when order direction = "backward"', () => {
+      const annotationGroups: AnnotationGroup[] = [
+        { id: 'group1', order: 1 } as AnnotationGroup,
+        { id: 'group2', order: 2 } as AnnotationGroup,
+        { id: 'group3', order: 3 } as AnnotationGroup,
+      ];
+
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.annotationGroups$ = of(annotationGroups);
+      annotationFacade.maxOrder$ = of(3);
+      annotationFacade.minOrder$ = of(1);
+
+      actions$ = hot('a', {
+        a: AnnotationsActions.setOrderAndSaveAnnotationGroups(['group2', 'group3'], 'backward'),
+      });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: { id: 'group2', order: 1 } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.setOrder,
+        },
+        {
+          annotationGroup: { id: 'group1', order: 3 } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.setOrder,
+        },
+        {
+          annotationGroup: { id: 'group3', order: 2 } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.setOrder,
+        },
+      ];
+
+      expect(annotationsEffects.setOrderAndSaveAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) })
+      );
+    });
+  });
+
+  describe('ngrxOnInitEffects', () => {
+    let store: Store<AnnotationsPartialState>;
+
+    beforeEach(() => {
+      store = TestBed.inject(Store);
+      spyOn(store, 'dispatch');
+    });
+
+    it('should update the annotation filter categories', () => {
+      const annotationGroups = [] as AnnotationGroup[];
+      annotationsFacade.annotationGroupsBySubJob$ = of(annotationGroups);
+
+      annotationEffects = TestBed.inject(AnnotationsEffects);
+      annotationEffects.ngrxOnInitEffects();
+
+      expect(store.dispatch).toHaveBeenCalledWith(updateAnnotationFilterCategories(annotationGroups));
     });
   });
 });

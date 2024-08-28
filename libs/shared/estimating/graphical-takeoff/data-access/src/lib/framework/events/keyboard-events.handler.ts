@@ -59,8 +59,8 @@ export class KeyboardEventsHandler {
 
     fromEvent(window, 'blur')
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe((e) => {
-        this.processor.turnOffKeyboardOverrides(e);
+      .subscribe(() => {
+        this.processor.turnOffKeyboardOverrides();
       });
   }
 

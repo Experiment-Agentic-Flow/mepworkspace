@@ -581,21 +581,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.gridOptions.filterRow.showAllText = '(' + this.translocoService.translate('allText') + ')';
   }
 
-  // HON-25926 - Move trimValues to editing options and compose functionality using the grid row editing service
-  onRowUpdating(event) {
-    if (this.gridOptions.trimValues) {
-      const key = Object.keys(event.newData)[0];
-      let value = Object.values(event.newData)[0];
-
-      if (value && Array.isArray(value)) {
-        value = value.map((val) => (val as string).trim());
-      } else if (typeof value === 'string' || value instanceof String) {
-        value = (value as string).trim();
-      }
-      event.newData[key] = value;
-    }
-  }
-
   private focusLastEditedCell() {
     const columnIndex = this.dxGrid.focusedColumnIndex;
     const rowIndex = this.dxGrid.focusedRowIndex;

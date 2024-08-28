@@ -9,9 +9,9 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ManageProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { SetProjectComponent } from './set-project.component';
 
@@ -49,7 +49,7 @@ describe('SetProjectComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DxPopupModule,
+        MockModule(DxPopupModule),
         ScrollingModule,
         FormsModule,
       ],

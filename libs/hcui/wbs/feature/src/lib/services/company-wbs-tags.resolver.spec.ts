@@ -46,7 +46,7 @@ describe('CompanyWbsTagsResolver', () => {
     stateService.companySettings$ = of(<any>{ region: 'UK' });
     stateService.featureProFixedWBS$ = of(false);
 
-    const spyOnLoadTags = spyOn(wbsFacade, 'loadNodes');
+    const spyOnLoadTags = jest.spyOn(wbsFacade, 'loadNodes');
 
     const service = TestBed.inject(CompanyWbsTagsResolver);
 
@@ -59,7 +59,8 @@ describe('CompanyWbsTagsResolver', () => {
         deletedNodes: true,
       },
     ];
-    expect(spyOnLoadTags).toHaveBeenCalledOnceWith(expectedCategoryInfo);
+    expect(spyOnLoadTags).toHaveBeenCalledTimes(1);
+    expect(spyOnLoadTags).toHaveBeenCalledWith(expectedCategoryInfo);
   });
 
   [
@@ -136,7 +137,7 @@ describe('CompanyWbsTagsResolver', () => {
       stateService.companySettings$ = of(<any>{ region: testData.region });
       stateService.featureProFixedWBS$ = of(testData.featureProFixedWBS);
 
-      const spyOnLoadTags = spyOn(wbsFacade, 'loadNodes');
+      const spyOnLoadTags = jest.spyOn(wbsFacade, 'loadNodes');
 
       const service = TestBed.inject(CompanyWbsTagsResolver);
 
@@ -150,7 +151,8 @@ describe('CompanyWbsTagsResolver', () => {
         },
         testData.expectedSystemCategory,
       ];
-      expect(spyOnLoadTags).toHaveBeenCalledOnceWith(expectedCategoryInfo);
+      expect(spyOnLoadTags).toHaveBeenCalledTimes(1);
+      expect(spyOnLoadTags).toHaveBeenCalledWith(expectedCategoryInfo);
     });
   });
 
@@ -159,7 +161,7 @@ describe('CompanyWbsTagsResolver', () => {
     const selectedCategory = <any>{ forestId: 'customerForest', id: 'treeId' };
     wbsFacade.selectedCategory$ = of(selectedCategory);
     wbsFacade.allWbsReferenceData$ = of([<any>{}]);
-    const spyOnLoadTags = spyOn(wbsFacade, 'loadNodes').and.callFake(() => {});
+    const spyOnLoadTags = jest.spyOn(wbsFacade, 'loadNodes').mockImplementation(() => {});
 
     const stateService: WbsStateService = TestBed.inject(WbsStateService);
     stateService.companySettings$ = of(<any>{ region: 'UK' });
@@ -180,7 +182,7 @@ describe('CompanyWbsTagsResolver', () => {
     const selectedCategory = <any>{ forestId: 'customerForest', id: 'treeId' };
     wbsFacade.selectedCategory$ = of(selectedCategory);
     wbsFacade.allWbsReferenceData$ = of([<any>{}]);
-    const spyOnLoadTags = spyOn(wbsFacade, 'loadNodes').and.callFake(() => {});
+    const spyOnLoadTags = jest.spyOn(wbsFacade, 'loadNodes').mockImplementation(() => {});
 
     const stateService: WbsStateService = TestBed.inject(WbsStateService);
     stateService.companySettings$ = of(<any>{ region: 'UK' });
@@ -266,7 +268,7 @@ describe('CompanyWbsTagsResolver', () => {
       stateService.companySettings$ = of(<any>{ region: testData.region });
       stateService.featureProFixedWBS$ = of(false);
 
-      const spyOnLoadTags = spyOn(wbsFacade, 'loadNodes');
+      const spyOnLoadTags = jest.spyOn(wbsFacade, 'loadNodes');
 
       const service = TestBed.inject(CompanyWbsTagsResolver);
 
@@ -280,7 +282,8 @@ describe('CompanyWbsTagsResolver', () => {
         },
         testData.expectedSystemCategory,
       ];
-      expect(spyOnLoadTags).toHaveBeenCalledOnceWith(expectedCategoryInfo);
+      expect(spyOnLoadTags).toHaveBeenCalledTimes(1);
+      expect(spyOnLoadTags).toHaveBeenCalledWith(expectedCategoryInfo);
     });
   });
 });

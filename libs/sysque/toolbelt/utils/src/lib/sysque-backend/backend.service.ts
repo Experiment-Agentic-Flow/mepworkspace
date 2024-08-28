@@ -57,8 +57,8 @@ export class BackendService {
     return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnSystemManagerItemClick, [route, width, height]));
   }
 
-  public getDisplayUnits(): Observable<DisplayUnit> {
-    return from<Promise<DisplayUnit>>(this.messageHandler.sendRequestAsync(GlobalConstants.GET_DISPLAY_UNITS_METHOD_NAME));
+  public getRevitInformation(): Observable<DisplayUnit> {
+    return from<Promise<DisplayUnit>>(this.messageHandler.sendRequestAsync(GlobalConstants.GET_REVIT_INFORMATION_METHOD_NAME));
   }
 
   public changeDialogHeight(height: number): Observable<void> {
@@ -195,15 +195,15 @@ export class BackendService {
     return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.DownloadFitting, [itemId]));
   }
 
-  public setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): Observable<FittingDefaultReturnCodes> {
-    return from<Promise<FittingDefaultReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.SetRemoveDefaultFitting, [
+  public setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): Promise<FittingDefaultReturnCodes> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.SetRemoveDefaultFitting, [
       menuItemFitting,
       isDefault,
-    ]));
+    ]);
   }
 
-  public enableDisableFitting(menuItemFitting: MenuItemProperties): Observable<FittingEnableDisableReturnCodes> {
-    return from<Promise<FittingEnableDisableReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.EnableDisableFitting, [menuItemFitting]));
+  public enableDisableFitting(menuItemFitting: MenuItemProperties): Promise<FittingEnableDisableReturnCodes> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.EnableDisableFitting, [menuItemFitting]);
   }
 
   public deleteItem(menuItemProperties: MenuItemProperties): Observable<DeleteItemReturnCodes> {

@@ -8,7 +8,7 @@ import { ConvertOptionsComponent } from './convert-options.component';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ConvertOptions } from '../../../models/convert-options-info';
 import { SysqueAlertComponent } from '../.././../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
-import { DxButtonModule, DxPopupModule, DxTemplateModule } from 'devextreme-angular';
+import { DxButtonModule } from 'devextreme-angular';
 import { ConvertSystemInfo } from '../../../models/convert-system-info';
 import { ConvertOptionReturnCodes } from '../../../models/place-coupling-return-codes';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
@@ -16,12 +16,19 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { ConvertOptionState } from '../../../models/convert-option-state';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { CommonModule } from '@angular/common';
+import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { MatRadioModule } from '@angular/material/radio';
+import { MockModule } from 'ng-mocks';
 
 describe('ConvertOptionsComponent', () => {
   let component: ConvertOptionsComponent;
   let fixture: ComponentFixture<ConvertOptionsComponent>;
   let facade: IConvertOptionsFacade;
   let mockActivatedRoute;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
 
   facade = {} as IConvertOptionsFacade;
   facade.changeDialogSizes = jest.fn();
@@ -39,13 +46,25 @@ describe('ConvertOptionsComponent', () => {
     mockActivatedRoute = {
       data: of({}),
     };
+    
+    acrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
     await TestBed.configureTestingModule({
       declarations: [ConvertOptionsComponent, SysqueAlertComponent],
-      imports: [DxPopupModule, DxButtonModule, DxTemplateModule],
+      imports: [
+        CommonModule,
+        MockModule(DxButtonModule),
+        SysqueFrameModule,
+        SysqueAlertModule,
+        MatRadioModule
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
       providers: [ 
         { provide: CONVERT_OPTIONS_FACADE_TOKEN, useValue: facade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
       ],
     }).compileComponents();
 
@@ -421,6 +440,7 @@ describe('ConvertOptionsComponent', () => {
     // Assert
     expect(facade.saveData).toHaveBeenCalledWith(convertSystemInfo);
     expect(facade.closeWindow).toHaveBeenCalled();
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should change alignment', () => {

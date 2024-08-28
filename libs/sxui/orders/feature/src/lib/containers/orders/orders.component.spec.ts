@@ -47,8 +47,8 @@ import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/co
 import { OrderItemsCardComponent } from "../../components/order-items-card/order-items-card.component";
 import { OrderDetailsCardComponent } from "../../components/order-details-card/order-details-card.component";
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -312,7 +312,7 @@ describe('OrdersComponent', () => {
       sendOrder: () => EMPTY
     });
 
-    const licenseFacadeStub = <any>{
+    const featureFlagsApiStub = <any>{
       featureFlagData$: of(),
     };
 
@@ -347,7 +347,7 @@ describe('OrdersComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Location, useClass: SpyLocation },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
-        { provide: LicenseFacade, useFactory: () => MockService(LicenseFacade, licenseFacadeStub) },
+        { provide: FeatureFlagsApi, useFactory: () => MockService(FeatureFlagsApi, featureFlagsApiStub) },
         { provide: OrderService, useFactory: () => orderServiceStub },
         { provide: PROCUREMENT_ORDER_BASE_URI, useFactory: () => 'http://procurementorder' },
         provideMockActions(() => actions$),
@@ -3207,8 +3207,8 @@ describe('OrdersComponent', () => {
 
   describe('enableNewQuoteOrderUI', () => {
     it('should enable save button from orderItemsCardComponent', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ SX_NewQuoteOrderUI: true } as FeatureToggleData);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.featureFlagData$ = of({ SX_NewQuoteOrderUI: true } as FeatureToggleData);
       fixture = TestBed.createComponent(OrdersComponent);
       component = fixture.componentInstance;
 

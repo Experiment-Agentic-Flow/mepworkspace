@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   AutocountContext,
@@ -786,23 +786,21 @@ describe('AutoCountContainerComponent', () => {
         url: 'test-_pngPath_-path',
       } as SearchResult;
       const oldAnnotations = <any>[
-        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 150, top: 150 },
+        { id: '11', groupType: AnnotationGroupType.manualCountTakeoff, left: 150, top: 150 },
       ];
       const newGroups = <any>[
         {
           id: '1',
-          annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 150 }],
+          annotations: <any>[{ id: '11', groupType: AnnotationGroupType.manualCountTakeoff, left: 100, top: 150 }],
         },
         {
           id: '2',
-          annotations: <any>[
-            { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 150 },
-          ],
+          annotations: <any>[{ id: '11', groupType: AnnotationGroupType.autoCountTakeoff, left: 200, top: 150 }],
         },
       ];
       const countable = <any>[
-        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 },
-        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+        { id: '11', groupType: AnnotationGroupType.manualCountTakeoff, left: 100, top: 100 },
+        { id: '11', groupType: AnnotationGroupType.autoCountTakeoff, left: 200, top: 200 },
       ];
 
       const count: Count = {
@@ -857,23 +855,21 @@ describe('AutoCountContainerComponent', () => {
         url: 'test-_pngPath_-path',
       } as SearchResult;
       const oldAnnotations = <any>[
-        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 150, top: 150 },
+        { id: '11', groupType: AnnotationGroupType.manualCountTakeoff, left: 150, top: 150 },
       ];
       const newGroups = <any>[
         {
           id: '1',
-          annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
+          annotations: <any>[{ id: '11', groupType: AnnotationGroupType.manualCountTakeoff, left: 100, top: 100 }],
         },
         {
           id: '2',
-          annotations: <any>[
-            { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
-          ],
+          annotations: <any>[{ id: '11', groupType: AnnotationGroupType.autoCountTakeoff, left: 200, top: 200 }],
         },
       ];
       const expected = <any>[
-        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 },
-        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+        { id: '11', groupType: AnnotationGroupType.manualCountTakeoff, left: 100, top: 100 },
+        { id: '11', groupType: AnnotationGroupType.autoCountTakeoff, left: 200, top: 200 },
       ];
 
       annotationsFacade.annotationGroups$ = of(newGroups);
@@ -902,18 +898,16 @@ describe('AutoCountContainerComponent', () => {
       const newGroups = <any>[
         {
           id: '1',
-          annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
+          annotations: <any>[{ id: '11', groupType: AnnotationGroupType.manualCountTakeoff, left: 100, top: 100 }],
         },
         {
           id: '2',
-          annotations: <any>[
-            { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
-          ],
+          annotations: <any>[{ id: '11', groupType: AnnotationGroupType.autoCountTakeoff, left: 200, top: 200 }],
         },
       ];
       const expected = <any>[
-        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 },
-        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+        { id: '11', groupType: AnnotationGroupType.manualCountTakeoff, left: 100, top: 100 },
+        { id: '11', groupType: AnnotationGroupType.autoCountTakeoff, left: 200, top: 200 },
       ];
 
       annotationsFacade.annotationGroups$ = of(newGroups);
@@ -939,18 +933,16 @@ describe('AutoCountContainerComponent', () => {
       const newGroups = <any>[
         {
           id: '1',
-          annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
+          annotations: <any>[{ id: '11', groupType: AnnotationGroupType.manualCountTakeoff, left: 100, top: 100 }],
         },
         {
           id: '2',
-          annotations: <any>[
-            { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
-          ],
+          annotations: <any>[{ id: '11', groupType: AnnotationGroupType.autoCountTakeoff, left: 200, top: 200 }],
         },
       ];
       const expected = <any>[
-        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 },
-        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+        { id: '11', groupType: AnnotationGroupType.manualCountTakeoff, left: 100, top: 100 },
+        { id: '11', groupType: AnnotationGroupType.autoCountTakeoff, left: 200, top: 200 },
       ];
 
       annotationsFacade.annotationGroups$ = of(newGroups);
@@ -1000,20 +992,18 @@ describe('AutoCountContainerComponent', () => {
 
     it('should not update counts if there are no changes for counted ', () => {
       const oldAnnotations = <any>[
-        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 },
-        { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+        { id: '11', groupType: AnnotationGroupType.manualCountTakeoff, left: 100, top: 100 },
+        { id: '12', groupType: AnnotationGroupType.autoCountTakeoff, left: 200, top: 200 },
       ];
 
       const groups = <any>[
         {
           id: '1',
-          annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
+          annotations: <any>[{ id: '11', groupType: AnnotationGroupType.manualCountTakeoff, left: 100, top: 100 }],
         },
         {
           id: '2',
-          annotations: <any>[
-            { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
-          ],
+          annotations: <any>[{ id: '12', groupType: AnnotationGroupType.autoCountTakeoff, left: 200, top: 200 }],
         },
       ];
       annotationsFacade.annotationGroups$ = of(groups);

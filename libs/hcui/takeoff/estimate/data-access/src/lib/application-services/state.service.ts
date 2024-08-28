@@ -8,7 +8,6 @@ import {
 export abstract class StateService {
   abstract accessToken$: Observable<string>;
   abstract featureAutomaticFittings$: Observable<boolean>;
-  abstract featureAssemblyItemsEnhancements$: Observable<boolean>;
   abstract isFittingGenerationEnabled$: Observable<boolean>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract addConnector(

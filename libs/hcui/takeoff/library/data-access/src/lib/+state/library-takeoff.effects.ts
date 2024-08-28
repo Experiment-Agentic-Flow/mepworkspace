@@ -36,19 +36,24 @@ export class LibraryTakeoffEffects {
       ofType(LibraryTakeoffAction.takeoffRecommendedLibraryContent),
       withLatestFrom(this.stateService.contentProviders$),
       switchMap(([action, providers]) => {
-        return providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(
+        return providers
+          .find((p) => p.providerKey === action.catalog)
+          .getContentDetails(action.itemId)
+          .pipe(
             map((content) => {
               return {
                 ...content,
                 itemProps: {
                   ...content.itemProps,
                   annotationGroup: action.annotationGroup,
-                }
-              }
-            }));
+                },
+              };
+            })
+          );
       }),
       map((content) => LibraryTakeoffAction.contentDetailsLoaded({ content }))
-    ));
+    )
+  );
 
   loadContent$ = createEffect(() =>
     this.actions$.pipe(
@@ -66,7 +71,9 @@ export class LibraryTakeoffEffects {
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
       map((action) =>
         CoreTakeoffAction.detailsLoaded({
-          count: !!action.content?.itemProps?.annotationGroup ? action.content?.itemProps?.annotationGroup?.annotations?.length : undefined,
+          count: !!action.content?.itemProps?.annotationGroup
+            ? action.content?.itemProps?.annotationGroup?.annotations?.length
+            : undefined,
           isLinked: !!action.content?.itemProps?.annotationGroup,
           details: {
             catalog: action.content.catalog,
@@ -85,12 +92,13 @@ export class LibraryTakeoffEffects {
   pricingDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
-      map((action) =>
-        CoreTakeoffAction.pricingLoaded({
-          price: action.content.unitPrice,
+      map((action) => {
+        const hasDiscountMultiplier = action.content.discountMultiplier != null;
+        return CoreTakeoffAction.pricingLoaded({
+          price: hasDiscountMultiplier ? action.content.netPrice: action.content.unitPrice,
           priceQuantity: action.content.priceQuantity,
-        })
-      )
+        });
+      })
     )
   );
 
@@ -120,8 +128,11 @@ export class LibraryTakeoffEffects {
             installationType: state.installationType,
             material: state.material,
             color: state.color,
-            finish: state.finish
-          }
+            finish: state.finish,
+          },
+          priceOrigin: state.priceOrigin,
+          discountMultiplier: state.discountMultiplier,
+          unitPrice: state.unitPrice,
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })

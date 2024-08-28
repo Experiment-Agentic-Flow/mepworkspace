@@ -6,6 +6,7 @@ import { createAction, props } from '@ngrx/store';
 import { AddFamilyInformationActionsNames } from './add-family-information-action-names';
 import { AddFamilyInformationReturnCodes, InputData, ServiceType } from '../../models/family-information-model';
 import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
+import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData } from '../../models/device-equipment-details-return-codes';
 
 export const GetAddFamilyInformationDialogType = createAction(
   AddFamilyInformationActionsNames.GetAddFamilyInformationDialogType(),
@@ -90,6 +91,25 @@ export const GetUserCustomImage = createAction(
 
 export const GetUserCustomImageSuccess = createAction(
   AddFamilyInformationActionsNames.GetUserCustomImageSuccess(),
+  props<{ response: string }>()
+);
+
+export const ValidateAndGetData = createAction(
+  AddFamilyInformationActionsNames.ValidateAndGetData()
+);
+
+export const ValidateAndGetDataSuccess = createAction(
+  AddFamilyInformationActionsNames.ValidateAndGetDataSuccess(),
+  props<{ response: DeviceEquipmentDetailsInputData }>()
+);
+
+export const ApplyDeviceEquipmentDetails = createAction(
+  AddFamilyInformationActionsNames.ApplyDeviceEquipmentDetails(),
+  props<{ item: DeviceEquipmentDetailsDataToApply }>()
+);
+
+export const ApplyDeviceEquipmentDetailsSuccess = createAction(
+  AddFamilyInformationActionsNames.ApplyDeviceEquipmentDetailsSuccess(),
   props<{ response: string }>()
 );
 

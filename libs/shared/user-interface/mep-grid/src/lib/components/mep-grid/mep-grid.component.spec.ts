@@ -2635,54 +2635,6 @@ describe('MEPGridComponent', () => {
     });
   });
 
-  describe('onRowUpdating', () => {
-    let fixture: ComponentFixture<MEPGridComponent>;
-    let component: MEPGridComponent;
-
-    beforeEach(() => {
-      fixture = TestBed.createComponent(MEPGridComponent);
-      component = fixture.componentInstance;
-      component.gridOptions = <any>{
-        columns: [],
-        toolbarOptions: { showColumnGrouping: false },
-        trimValues: false,
-        filterRow: {},
-      };
-      fixture.detectChanges();
-    });
-
-    it('should trim the values', () => {
-      component.gridOptions.trimValues = true;
-      const event = { newData: { catalogNumber: '  dummy value with space   ' } };
-      const key = Object.keys(event.newData)[0];
-      component.onRowUpdating(event);
-      expect(event.newData[key]).toBe('dummy value with space');
-    });
-
-    it('should not trim the values if they are not of string type', () => {
-      component.gridOptions.trimValues = true;
-      const event = { newData: { catalogNumber: 123 } };
-      const key = Object.keys(event.newData)[0];
-      component.onRowUpdating(event);
-      expect(event.newData[key]).toBe(123);
-    });
-
-    it('should trim the values when grid cell contains more input fields', () => {
-      component.gridOptions.trimValues = true;
-      const event = { newData: { catalogNumber: [' value 1 ', ' value 2 ', ' value 3 '] } };
-      const key = Object.keys(event.newData)[0];
-      component.onRowUpdating(event);
-      expect(event.newData[key]).toEqual(['value 1', 'value 2', 'value 3']);
-    });
-
-    it('should not trim the values', () => {
-      const event = { newData: { catalogNumber: '  dummy value with space   ' } };
-      const key = Object.keys(event.newData)[0];
-      component.onRowUpdating(event);
-      expect(event.newData[key]).toBe('  dummy value with space   ');
-    });
-  });
-
   describe('Filter Row', () => {
     it('should configure the filter row descriptions', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);

@@ -1,13 +1,6 @@
 import { AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationQuantityProcessor,
-  AnnotationsConstants,
-} from '@hcworkspace/shared/estimating/annotations/util';
-import {
-  CANVAS_CALLBACK_NAME,
-  CANVAS_OBJECT_GROUP_TYPE,
-  MultiPageRunInfo,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -72,7 +65,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
 
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
-    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
+    ActiveTool.tool.name = AnnotationGroupType.manualCountTakeoff;
     ActiveMode.isPanning = false;
 
     spyResults = {
@@ -138,26 +131,26 @@ describe('ManualCountTakeoffAnnotationTool', () => {
 
   describe('isActive', () => {
     it('should return true if active tool is points group and drawing has valid scale', () => {
-      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
+      ActiveTool.tool.name = AnnotationGroupType.manualCountTakeoff;
       spyOn(Config, 'isValidScale').and.returnValue(true);
       const result = tool.isActive();
       expect(result).toBe(true);
     });
 
     it('should return true if active tool is point group and AnnotationTool active method is `cancelRun`', () => {
-      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
+      ActiveTool.tool.name = AnnotationGroupType.manualCountTakeoff;
       const result = tool.isActive('cancelRun');
       expect(result).toBe(true);
     });
 
     it('should return false if active tool is NOT points group', () => {
-      ActiveTool.tool.name = 'not_' + AnnotationsConstants.GROUP_TYPE.pointGroup;
+      ActiveTool.tool.name = 'not_' + AnnotationGroupType.manualCountTakeoff;
       const result = tool.isActive();
       expect(result).toBe(false);
     });
 
     it('should return false if active tool is points group and drawing has not set a scale', () => {
-      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
+      ActiveTool.tool.name = AnnotationGroupType.manualCountTakeoff;
       Config.DRAWINGSCALE = Config.getDefaultScale();
       const result = tool.isActive();
       expect(result).toBe(false);
@@ -204,7 +197,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
             groupId: 'newTestGuid',
             counted: true,
             takeoffId: 'test_takeoffId',
-            groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+            groupType: AnnotationGroupType.manualCountTakeoff,
             ordinal: 1,
             decorationText: null,
             width: 25,
@@ -216,7 +209,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
 
         expect(addedPoint).toEqual(
           jasmine.objectContaining({
-            groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+            groupType: AnnotationGroupType.manualCountTakeoff,
             type: 'circle',
             left: 2,
             top: 3,
@@ -244,7 +237,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
           jasmine.objectContaining({
             groupId: 'newTestGuid',
             counted: true,
-            groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+            groupType: AnnotationGroupType.manualCountTakeoff,
             takeoffId: null,
             ordinal: 1,
             decorationText: null,
@@ -260,7 +253,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
             counted: true,
             decorationText: null,
             groupId: 'newTestGuid',
-            groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+            groupType: AnnotationGroupType.manualCountTakeoff,
             takeoffId: null,
             height: 25,
             left: 2,
@@ -294,7 +287,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
           jasmine.objectContaining({
             groupId: 'newTestGuid',
             counted: true,
-            groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+            groupType: AnnotationGroupType.manualCountTakeoff,
             takeoffId: null,
             ordinal: 3,
             decorationText: null,
@@ -311,7 +304,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
 
         expect(firstPoint).toEqual(
           jasmine.objectContaining({
-            groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+            groupType: AnnotationGroupType.manualCountTakeoff,
             takeoffId: null,
             type: 'circle',
             left: 2,
@@ -327,7 +320,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
         );
         expect(secondPoint).toEqual(
           jasmine.objectContaining({
-            groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+            groupType: AnnotationGroupType.manualCountTakeoff,
             takeoffId: null,
             type: 'circle',
             left: 12,
@@ -343,7 +336,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
         );
         expect(thirdPoint).toEqual(
           jasmine.objectContaining({
-            groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+            groupType: AnnotationGroupType.manualCountTakeoff,
             takeoffId: null,
             type: 'circle',
             left: 12,
@@ -384,7 +377,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
           jasmine.objectContaining({
             groupId: 'defined-groupId',
             counted: true,
-            groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+            groupType: AnnotationGroupType.manualCountTakeoff,
             takeoffId: null,
             ordinal: 1,
             decorationText: null,
@@ -401,7 +394,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
             counted: true,
             decorationText: null,
             groupId: 'defined-groupId',
-            groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+            groupType: AnnotationGroupType.manualCountTakeoff,
             takeoffId: null,
             height: 25,
             left: 2,
@@ -461,7 +454,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
             description: 'lastPoint.description',
             fill: 'lastPoint.fill',
             groupId: 'newTestGuid',
-            groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+            groupType: AnnotationGroupType.manualCountTakeoff,
             id: 'circle-id-0',
             layerId: 'lastPoint.layerId',
             left: 12,
@@ -577,7 +570,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
 
         expect(circleOptions).toEqual({
           groupId: 'newTestGuid',
-          groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+          groupType: AnnotationGroupType.manualCountTakeoff,
           layerId: mockRunInfo.additionOptions.layerId,
           styleId: mockRunInfo.additionOptions.styleId,
           baseFill: mockRunInfo.additionOptions.baseFill,
@@ -802,7 +795,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
         expect(lastCircle.description).toEqual('lastPoint.description');
         expect(lastCircle.layerId).toEqual('lastPoint.layerId');
         expect(lastCircle.styleId).toEqual('lastPoint.styleId');
-        expect(lastCircle.groupType).toEqual(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
+        expect(lastCircle.groupType).toEqual(AnnotationGroupType.manualCountTakeoff);
 
         const options = saveObjectsArgs[1];
         expect(options).toEqual({
@@ -896,7 +889,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
         expect(runInfo.isNew).toEqual(false);
         expect(runInfo.additionOptions.description).toEqual('description');
         expect(runInfo.multiPageId).toEqual('test-multi-page-id');
-        expect(runInfo.groupType).toEqual(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
+        expect(runInfo.groupType).toEqual(AnnotationGroupType.manualCountTakeoff);
         expect(runInfo.drawingCounts).toEqual(previousDrawingCounts);
 
         expect(dataSerializer.saveObjects).toHaveBeenCalled();
@@ -929,7 +922,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
         expect(firstCircle.description).toEqual('description');
         expect(firstCircle.layerId).toEqual('layerId');
         expect(firstCircle.styleId).toEqual('styleId');
-        expect(firstCircle.groupType).toEqual(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
+        expect(firstCircle.groupType).toEqual(AnnotationGroupType.manualCountTakeoff);
 
         expect(lastCircle.multiDrawingLink.allCounts.length).toEqual(3);
 
@@ -954,7 +947,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
         expect(lastCircle.description).toEqual('description');
         expect(lastCircle.layerId).toEqual('layerId');
         expect(lastCircle.styleId).toEqual('styleId');
-        expect(lastCircle.groupType).toEqual(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
+        expect(lastCircle.groupType).toEqual(AnnotationGroupType.manualCountTakeoff);
       });
 
       it('should remember multi page is new if it is not addition or continued', () => {

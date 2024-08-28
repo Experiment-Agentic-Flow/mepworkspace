@@ -33,6 +33,8 @@ import { HandAndMachineBendFamilyInformationDialog } from './dialogs/hand-and-ma
 import { SysQueGaugeDialog } from './dialogs/sysque-gauge-dialog';
 import { KickHandAndMachineBendFamilyInformationDialog } from './dialogs/kick-hand-and-machine-bend-family-information-dialog';
 import { UserCustomContentFamilyInformationDialog } from './dialogs/user-custom-content-family-information-dialog';
+import { DeviceEquipmentFamilyInformationDialog } from './dialogs/device-equipment-family-information-dialog';
+import { HangerSpecificationFamilyInformationDialog } from './dialogs/hanger-specification-family-information-dialog';
 
 export abstract class PopupDialogCreator {
   public abstract createDialog(sysquePopupConfig: any, componentTitle?: string): PopupDialog;
@@ -189,6 +191,20 @@ export class KickHandAndMachineBendFamilyInformationDialogCreator extends PopupD
 export class UserCustomContentFamilyInformationDialogCreator extends PopupDialogCreator {
   public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
     return new UserCustomContentFamilyInformationDialog().create(sysquePopupConfig);
+  }
+}
+
+//Create an instance for Device Equipment Family Information with diagram Dialog
+export class DeviceEquipmentFamilyInformationDialogCreator extends PopupDialogCreator {
+  public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+    return new DeviceEquipmentFamilyInformationDialog().create(sysquePopupConfig);
+  }
+}
+
+//Create an instance for Hanger Specification Family Information with diagram Dialog
+export class HangerSpecificationFamilyInformationDialogCreator extends PopupDialogCreator {
+  public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+    return new HangerSpecificationFamilyInformationDialog().create(sysquePopupConfig);
   }
 }
 

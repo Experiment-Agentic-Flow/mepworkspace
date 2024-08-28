@@ -7,7 +7,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { filter, map, mergeMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
-import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 
 import { EstimateActions as HcuiEstimateActions } from '@hcworkspace/hcui/estimates/data-access';
@@ -19,6 +19,7 @@ import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/mo
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -26,7 +27,9 @@ export class OrchestrationEffects {
     private actions$: Actions,
     private router: Router,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private wbsFacade: WbsFacade
+    private wbsFacade: WbsFacade,
+    private estimateFacade: EstimatesFacade,
+    private featureFlags: FeatureFlagsApi
   ) {}
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(
@@ -131,13 +134,31 @@ export class OrchestrationEffects {
   createEstimateJobSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.createEstimateJobSuccess),
-      mergeMap((action) => {
+      withLatestFrom(this.featureFlags.featureDevCreateEstimateIssue$),
+      filter(([_, isNewSignalrFlow]) => !isNewSignalrFlow),
+      mergeMap(([action, _]) => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
         return [
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           ItemManagerActions.clearSelectedFavorite(),
           ProjectsActions.selectProject(action.createEstimateInformation.estimate.projectId),
+        ];
+      })
+    )
+  );
+
+  openEstimateOnCreateSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.openEstimateOnCreateSuccess),
+      withLatestFrom(this.estimateFacade.selectedEstimate$),
+      mergeMap(([_, estimate]) => {
+        this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
+        return [
+          LayersActions.initializeEstimateTree(),
+          AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          ItemManagerActions.clearSelectedFavorite(),
+          ProjectsActions.selectProject(estimate.projectId),
         ];
       })
     )

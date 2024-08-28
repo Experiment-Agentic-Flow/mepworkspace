@@ -3,26 +3,26 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { ComponentSearchConfigFactory, TopazComponentSearchConfig } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TrimbleContentExplorerSearchConfigFactory } from './trimble-content-explorer-search-config.factory';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 
 describe('TrimbleContentExplorerSearchConfigFactory', () => {
-  let licenseFacade;
+  let featureFlagsApi;
 
   beforeEach(() => {
     const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
 
-    licenseFacade = {
+    featureFlagsApi = {
       isUkLicenseFlag$: EMPTY,
     };
 
     TestBed.configureTestingModule({
       providers: [
         TrimbleContentExplorerSearchConfigFactory,
-        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
       ],
     });
@@ -40,7 +40,7 @@ describe('TrimbleContentExplorerSearchConfigFactory', () => {
       .withArgs(TopazComponentProvider.UK, LaborUnits.TrimbleLabor)
       .and.returnValue(of(componentConfig));
 
-    licenseFacade.isUkLicenseFlag$ = of(true);
+    featureFlagsApi.isUkLicenseFlag$ = of(true);
 
     const subject = TestBed.inject(TrimbleContentExplorerSearchConfigFactory);
 
@@ -58,7 +58,7 @@ describe('TrimbleContentExplorerSearchConfigFactory', () => {
       .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor)
       .and.returnValue(of(componentConfig));
 
-    licenseFacade.isUkLicenseFlag$ = of(false);
+    featureFlagsApi.isUkLicenseFlag$ = of(false);
 
     const subject = TestBed.inject(TrimbleContentExplorerSearchConfigFactory);
 

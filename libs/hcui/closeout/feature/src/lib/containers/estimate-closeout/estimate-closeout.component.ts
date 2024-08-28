@@ -10,7 +10,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { diff } from 'deep-object-diff';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-estimate-closeout',
@@ -51,7 +51,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     private closeoutFacade: CloseoutFacade,
     private router: Router,
     private stateService: CloseoutStateService,
-    private licenseFacade: LicenseFacade
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.router.events
       .pipe(
@@ -63,7 +63,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
 
-    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(
+    this.featureFlagsApi.featureFlagData$.pipe(take(1)).subscribe(
       featureFlags => this.hasQuotationbyAreaReportEnabled = featureFlags.TruEst_DEV_QuotationbyAreaReport);
   }
 

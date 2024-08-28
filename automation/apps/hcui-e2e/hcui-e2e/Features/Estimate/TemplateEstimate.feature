@@ -111,3 +111,25 @@ Scenario: Create estimate based on template estimate with Sub-Contractor details
 	Examples:
 		| regionIndustry |
 		| USElec         |
+
+Scenario: Create estimate based on template estimate with final pricing details
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator created a project and template estimate
+  And the estimator navigates to closeout final pricing and adds final pricing details
+  When the estimator creates an estimate based on template estimate
+	Then the estimate is created with the same final pricing details
+
+	Examples:
+		| regionIndustry |
+		| USElec         |
+
+Scenario: Create estimate based on template estimate with direct labor - calculated details
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator created a project and template estimate
+  And the estimator clicks on closeout direct labor and adds calculated crew rate
+  When the estimator creates an estimate based on template estimate
+	Then the estimate is created with the same calculated direct labor details
+
+  Examples:
+	| regionIndustry |
+	| USElec         |

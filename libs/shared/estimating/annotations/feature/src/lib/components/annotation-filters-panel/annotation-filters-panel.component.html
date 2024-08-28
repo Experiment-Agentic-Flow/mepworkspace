@@ -1,26 +1,26 @@
 <div *transloco="let t; read: 'sharedAnnotations.filters'" class="filters-panel">
   <mep-toggle-button
-    *ngIf="filterState.isDisabled"
+    *ngIf="anyFilterTakeoffIds$ | async"
     id="estimating-filters-toggle"
-    [value]="isEstimatingFilteringToggled"
+    [value]="isEstimatingFilteringEnabled$ | async"
     [labelValue]="t('estimatingFilters')"
     (valueChanged)="toggleEstimationFilters($event)"
   >
   </mep-toggle-button>
-  <div id="filter-container" [ngClass]="{ 'disabled-text': filterState.isDisabled && isEstimatingFilteringToggled }">
+  <div id="filter-container" [ngClass]="{ 'disabled-text': areBaseFiltersDisabled$ | async }">
     <div class="filter">
       <div class="filter-header">
         {{ t('users') }}
       </div>
-      <div *ngFor="let data of filterState.users" class="filter-item">
+      <div *ngFor="let userCheck of baseFilters.usersChecked | keyvalue" class="filter-item">
         <label>
           <input
             type="checkbox"
-            [(ngModel)]="data.isChecked"
-            [disabled]="filterState.isDisabled && isEstimatingFilteringToggled"
+            [(ngModel)]="baseFilters.usersChecked[userCheck.key]"
+            [disabled]="areBaseFiltersDisabled$ | async"
             (change)="onCheckboxChange()"
           />
-          <span>{{ data.name ? data.name : t('unknown') }}</span>
+          <span>{{ userNames[userCheck.key] || t('unknown') }}</span>
         </label>
       </div>
     </div>
@@ -28,15 +28,37 @@
       <div class="filter-header">
         {{ t('annotationType') }}
       </div>
-      <div *ngFor="let data of filterState.annotationTypes" class="filter-item">
+      <div class="filter-item">
         <label>
           <input
             type="checkbox"
-            [(ngModel)]="data.isChecked"
-            [disabled]="filterState.isDisabled && isEstimatingFilteringToggled"
+            [(ngModel)]="baseFilters.isNonTakeoffChecked"
+            [disabled]="areBaseFiltersDisabled$ | async"
             (change)="onCheckboxChange()"
           />
-          <span>{{ data.name }}</span>
+          <span>{{ t('nonTakeoff') }}</span>
+        </label>
+      </div>
+      <div class="filter-item">
+        <label>
+          <input
+            type="checkbox"
+            [(ngModel)]="baseFilters.isUnlinkedChecked"
+            [disabled]="areBaseFiltersDisabled$ | async"
+            (change)="onCheckboxChange()"
+          />
+          <span>{{ t('unlinked') }}</span>
+        </label>
+      </div>
+      <div class="filter-item">
+        <label>
+          <input
+            type="checkbox"
+            [(ngModel)]="baseFilters.isLinkedChecked"
+            [disabled]="areBaseFiltersDisabled$ | async"
+            (change)="onCheckboxChange()"
+          />
+          <span>{{ t('linked') }}</span>
         </label>
       </div>
     </div>
@@ -44,20 +66,20 @@
       <div class="filter-header">
         {{ t('layers') }}
       </div>
-      <div *ngFor="let data of filterState.layers" class="filter-item">
+      <div *ngFor="let layerCheck of baseFilters.layersChecked | keyvalue" class="filter-item">
         <label>
           <input
             type="checkbox"
-            [(ngModel)]="data.isChecked"
-            [disabled]="filterState.isDisabled && isEstimatingFilteringToggled"
+            [(ngModel)]="baseFilters.layersChecked[layerCheck.key]"
+            [disabled]="areBaseFiltersDisabled$ | async"
             (change)="onCheckboxChange()"
           />
-          <span>{{ data.name && data.id !== 'default' ? data.name : t('layerDefault') }}</span>
+          <span>{{ layerNames[layerCheck.key] || layerCheck.key }}</span>
         </label>
       </div>
     </div>
   </div>
-  <div *ngIf="filterState.isDisabled && isEstimatingFilteringToggled" id="estimating-filters-enabled-warning">
+  <div *ngIf="areBaseFiltersDisabled$ | async" id="estimating-filters-enabled-warning">
     <label>
       {{ t('estimatingFiltersEnabledWarning') }}
     </label>

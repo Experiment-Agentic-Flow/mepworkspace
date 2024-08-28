@@ -1,9 +1,3 @@
-@ignore
-
-# The following tests are run using newly created accounts.
-# For credentials, please refer to the 'SupplierXchange' tab in the Google sheet 'Automation_UserAccounts_Structure' 
-# (user account: nasupplierpricing@trimbleautomation.com in the dev environment).
-
 Feature: SupplierPricing
 
 This feature file is to test the Supplier Pricing feature in the Summary Grid
@@ -18,7 +12,7 @@ Then the summary grid will be updated with the values provided by the supplier p
  
 Examples:
 		| regionIndustry |
-		| USElec         |
+		| SXUSElec       |
 
 
  Scenario: Takeoff a Trade Service Item, Choose the Alternate Item Price, and Verify in the Summary with Alternates ON     
@@ -31,4 +25,4 @@ Then the summary grid will be updated with the alternate item and prices
  
 Examples:
 		| regionIndustry |
-		| USElec         |
+		| SXUSElec       |

@@ -53,4 +53,4 @@ export class ComponentPropertyMapper {
 
     return component;
   }
-}
+ }

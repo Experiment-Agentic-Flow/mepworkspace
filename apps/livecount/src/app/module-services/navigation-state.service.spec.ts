@@ -11,6 +11,7 @@ import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { menuType } from '../menu/menu-type';
 import { NavigationStateService } from './navigation-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {
@@ -32,10 +33,16 @@ describe('NavigationStateService', () => {
           provide: LicenseFacade,
           useFactory: () =>
             MockService(LicenseFacade, {
+              license$: EMPTY,
+            }),
+        },
+        {
+          provide: FeatureFlagsApi,
+          useFactory: () =>
+            MockService(FeatureFlagsApi, {
               featureFlagData$: EMPTY,
               featureLMP$: EMPTY,
               isEmsV4$: of(false),
-              license$: EMPTY,
             }),
         },
         {
@@ -111,8 +118,9 @@ describe('NavigationStateService', () => {
   ].forEach(({ uri, isEmsv4, licenseType }) => {
     it(`should set myTrimbleAccountURI to ${uri} when licenseType is ${licenseType} and isEmsv4 is ${isEmsv4}`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureLMP$ = cold('a', { a: true });
-      licenseFacade.isEmsV4$ = of(isEmsv4);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.featureLMP$ = cold('a', { a: true });
+      featureFlagsApi.isEmsV4$ = of(isEmsv4);
       licenseFacade.license$ = of(<any>{ licenseType: licenseType });
 
       const subject = TestBed.inject(NavigationStateService);

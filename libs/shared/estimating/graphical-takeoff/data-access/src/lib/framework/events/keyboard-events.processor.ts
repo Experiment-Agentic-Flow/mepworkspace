@@ -4,7 +4,6 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { PasteManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { distinctUntilChanged } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
-import { ActiveKeys } from '../+state/active-keys';
 import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { ImageAnnotationProcessor } from '../../application-services/image-annotation.processor';
@@ -21,6 +20,7 @@ import { UncountUtils } from '../core/utilities.uncount';
 export class KeyboardEventsProcessor {
   private enableTrimbleConnectProjects: boolean;
   private isEstimateLinkedToProject: boolean;
+  private lastPressedKeyCode = -1;
 
   constructor(
     private estimatesFacade: EstimatesFacade,
@@ -52,7 +52,7 @@ export class KeyboardEventsProcessor {
   }
 
   onKeyUp(e, fireActiveCanvasEvents = true) {
-    this.turnOffKeyboardOverrides(e);
+    this.turnOffKeyboardOverrides();
 
     if (fireActiveCanvasEvents) {
       ActiveCanvas.canvas.fire('key:up', e);
@@ -63,8 +63,8 @@ export class KeyboardEventsProcessor {
     return true;
   }
 
-  turnOffKeyboardOverrides(e) {
-    this.turnOffHotkeys(e);
+  turnOffKeyboardOverrides() {
+    this.turnOffHotkeys();
 
     PolarUtils.override = false;
     DisconnectUtils.isDisconnectIsActive = false;
@@ -72,24 +72,15 @@ export class KeyboardEventsProcessor {
   }
 
   private monitorHotkeys(e) {
-    ActiveKeys.keys.pressedKeys[e.keyCode] = 1;
-    ActiveKeys.keys.active = e.key;
-    ActiveKeys.keys.activeCode = e.keyCode;
-    ActiveKeys.keys.shift = e.shiftKey;
-    ActiveKeys.keys.ctrl = e.ctrlKey;
-    ActiveKeys.keys.alt = e.altKey;
-    if (ActiveKeys.keys.activeCode === Constants.KEY_CODES.spacebar) {
+    this.lastPressedKeyCode = e.keyCode;
+    if (this.lastPressedKeyCode === Constants.KEY_CODES.spacebar) {
+      // TODO: why reset cursor on spacebar press?
       Utilities.resetCursorForActiveMode();
     }
   }
 
-  private turnOffHotkeys(e) {
-    ActiveKeys.keys.pressedKeys[e.keyCode] = 0;
-    ActiveKeys.keys.active = '';
-    ActiveKeys.keys.activeCode = -1;
-    ActiveKeys.keys.shift = false;
-    ActiveKeys.keys.ctrl = false;
-    ActiveKeys.keys.alt = false;
+  private turnOffHotkeys() {
+    this.lastPressedKeyCode = -1;
     if (ActiveRun.inProgress) {
       Utilities.setCursors(CURSORS.activeTool, CURSORS.activeTool);
     }

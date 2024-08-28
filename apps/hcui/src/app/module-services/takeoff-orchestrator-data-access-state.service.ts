@@ -6,7 +6,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TakeoffOrchestratorDataAccessStateServiceInterface } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Observable } from 'rxjs';
 
@@ -20,7 +20,7 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
   annotationGroups$: Observable<AnnotationGroup[]>;
 
   constructor(
-    private licenseFacade: LicenseFacade,
+    private featureFlagsApi: FeatureFlagsApi,
     private estimateFacade: EstimatesFacade,
     private drawingFacade: DrawingsFacade,
     private annotationsFacade: AnnotationsFacade,
@@ -31,7 +31,7 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.selectedNodesExtended$ = this.wbsFacade.selectedNodesExtended$;
-    this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
+    this.featureAutomaticFittings$ = this.featureFlagsApi.featureAutomaticFittings$;
     this.annotationGroups$ = this.annotationsFacade.annotationGroups$;
   }
 }

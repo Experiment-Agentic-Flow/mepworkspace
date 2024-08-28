@@ -73,5 +73,17 @@ namespace hcui_e2e.Model
     public string DirectLaborTotalCost { get; set; }
     public string BreakdownFactoringTotalCost { get; set; }
     public string IndirectLaborTotalCost { get; set; }
+    public string MaterialTax { get; set; }
+    public string MaterialOverhead { get; set; }
+    public string MaterialMarkup { get; set; }
+    public string LaborTax { get; set; }
+    public string LaborOverhead { get; set; }
+    public string LaborMarkup { get; set; }
+    public string RentalEquipmentAdjustment { get; set; }
+    public string GeneralExpensesAdjustment { get; set; }
+    public string SubContractorAdjustment { get; set; }
+    public string TaxInFooter { get; set; }
+    public string OverheadInFooter { get; set; }
+    public string MarkupInFooter { get; set; }
   }
 }

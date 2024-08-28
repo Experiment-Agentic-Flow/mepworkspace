@@ -29,11 +29,10 @@ describe('Typicals Facade', () => {
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(TypicalsFacade);
 
-    subject.createTypical(true);
+    const typicalData = { estimateId: '111', name: 'typicalName' };
+    subject.createTypical(typicalData);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TypicalsActions.createTypical({ request: true })
-    );
+    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.createTypical({ typicalData }));
   });
 
   it('isTypicalSuccessfullyCreated$ should return if the typical is created based on selector from store', () => {
@@ -59,8 +58,6 @@ describe('Typicals Facade', () => {
 
     subject.resetTypicalCreated();
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TypicalsActions.resetTypicalCreated()
-    );
+    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.resetTypicalCreated());
   });
 });

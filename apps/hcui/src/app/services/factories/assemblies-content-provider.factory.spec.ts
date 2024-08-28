@@ -4,25 +4,25 @@ import {
   DiscoveryUKContentProvider,
 } from '@hcworkspace/ctui/content-providers/feature';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EMPTY, of } from 'rxjs';
 import { AssembliesContentProviderFactory } from './assemblies-content-provider.factory';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('AssembliesContentProviderFactory', () => {
-  let licenseFacade;
+  let featureFlagsApi;
 
   beforeEach(() => {
     const discoveryNAContentProviderStub = {};
     const discoveryUKContentProviderStub = {};
 
-    licenseFacade = {
+    featureFlagsApi = {
       isUkLicenseFlag$: EMPTY,
     };
 
     TestBed.configureTestingModule({
       providers: [
         AssembliesContentProviderFactory,
-        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DiscoveryNAContentProvider, useValue: discoveryNAContentProviderStub },
         { provide: DiscoveryUKContentProvider, useValue: discoveryUKContentProviderStub },
       ],
@@ -38,7 +38,7 @@ describe('AssembliesContentProviderFactory', () => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryUKContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazUK;
 
-    licenseFacade.isUkLicenseFlag$ = of(true);
+    featureFlagsApi.isUkLicenseFlag$ = of(true);
 
     const subject = TestBed.inject(AssembliesContentProviderFactory);
 
@@ -55,7 +55,7 @@ describe('AssembliesContentProviderFactory', () => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryNAContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazNaElectrical;
 
-    licenseFacade.isUkLicenseFlag$ = of(false);
+    featureFlagsApi.isUkLicenseFlag$ = of(false);
 
     const subject = TestBed.inject(AssembliesContentProviderFactory);
 

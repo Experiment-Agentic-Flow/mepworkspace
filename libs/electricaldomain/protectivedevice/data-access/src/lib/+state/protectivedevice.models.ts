@@ -1,4 +1,4 @@
-import { DeviceDataId, DeviceUseCase, ProtectiveDevice, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { DeviceDataId, DeviceUseCase, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 /**
  * Interface for the 'Protectivedevice' data
@@ -133,42 +133,6 @@ export enum PdSelectorAction {
   ModifyProtectionFilter,
   ModifyCategoryFilter,
   ClearFilters
-}
-
-// The device combination entity.
-export interface DeviceCombinationEntity {
-  currentState?: DeviceCombination;
-  options?: DeviceCombinationOptions;
-}
-
-// The device combination data.
-export interface DeviceCombination {
-  // The OCPD data.
-  ocpd?: ProtectiveDevice | null;
-
-  // The RCD data.
-  rcd?: ProtectiveDevice | null;
-
-  // The AFDD data.
-  afdd?: ProtectiveDevice | null;
-}
-
-// The device combination options.
-export interface DeviceCombinationOptions {
-  // The OCPD options.
-  ocpd?: OcpdOptions | null;
-}
-
-// The OCPD options.
-export interface OcpdOptions {
-  // Specifies whether the OCPD is mandatory.
-  isMandatory?: boolean;
-
-  // Specifies whether the OCPD has RCD.
-  hasRcd?: boolean;
-
-  // Specifies whether the OCPD has AFDD.
-  hasAfdd?: boolean;
 }
 
 // Request body that contains the information used for getting the device data.

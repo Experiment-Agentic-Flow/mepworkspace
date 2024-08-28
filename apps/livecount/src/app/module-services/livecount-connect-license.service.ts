@@ -33,31 +33,24 @@ export class LivecountConnectLicenseService {
     })
   );
 
-  enableTrimbleConnectProjects$ = this.licenseFacade.featureFlagData$.pipe(
-    switchMap((data) => {
-      if (data.LC_TrimbleConnectProjects_OptOut) {
-        return of(false);
+  enableTrimbleConnectProjects$ = this.hasNamedLicense$.pipe(
+    switchMap((hasNamedLicense) => {
+      if (hasNamedLicense) {
+        return this.hasConnectLicense();
       }
 
-      return this.hasNamedLicense$.pipe(
-        switchMap((hasNamedLicense) => {
-          if (hasNamedLicense) {
-            return this.hasConnectLicense();
+      return this.hasValidPooledLicense$.pipe(
+        switchMap((hasValidPooledLicense) => {
+          if (!hasValidPooledLicense) {
+            return of(false);
           }
 
-          return this.hasValidPooledLicense$.pipe(
-            switchMap((hasValidPooledLicense) => {
-              if (!hasValidPooledLicense) {
-                return of(false);
-              }
-
-              return this.hasConnectLicense();
-            })
-          );
+          return this.hasConnectLicense();
         })
       );
     })
   );
+
   private _hasConnectLicense: boolean;
   private _hasConnectLicensePromise: Promise<boolean>;
 

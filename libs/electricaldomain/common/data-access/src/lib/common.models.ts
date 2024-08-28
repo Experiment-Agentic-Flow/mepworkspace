@@ -1,12 +1,10 @@
-export enum SystemEarthing
-{
-  Unspecified,
-  Tn,
-  Tt,
+export enum SystemEarthing {
+    Unspecified,
+    Tn,
+    Tt,
 }
 
-export enum SpacingOptionsMode
-{
+export enum SpacingOptionsMode {
     /// <summary>
     /// Spacing is specified by selecting from a list of discreet values.
     /// </summary>
@@ -18,12 +16,12 @@ export enum SpacingOptionsMode
     Range
 }
 
-export interface BooleanOptions{
+export interface BooleanOptions {
     available: boolean;
     notAvailableReason: string;
 }
 
-export interface NumberOptions{
+export interface NumberOptions {
     minValue: number;
     minValueInclusive: boolean;
     maxValue: number;
@@ -55,7 +53,7 @@ export enum Phase {
 /**
  * @deprecated CorePhase has been deprecated. Use ConnectionType and/or SpecificPhase.
 **/
-export enum CorePhase{
+export enum CorePhase {
     L1 = 0,
     L2 = 1,
     L3 = 2,
@@ -74,29 +72,29 @@ export enum ElectricalConnectionType {
     AcSinglePhaseNeutral,
 }
 
-export const availableLanguages = ['en','nl'];
+export const availableLanguages = ['en', 'nl'];
 
-export interface SelectionOptions<T>{
+export interface SelectionOptions<T> {
     availableOptions: Array<SelectionOption<T>>;
     available: boolean;
     notAvailableReason: string;
 }
 
-export interface SelectionOption<T>{
+export interface SelectionOption<T> {
     value: T | null;
     displayValue: string | null;
     available: boolean;
     notAvailableReason: string;
 }
 
-export interface IBondingConductorSettingsOptions{
-cableLength: NumberOptions;
-cableSize: NumberOptions;
-cableTypeId: SelectionOptions<string>;
-nonEditableProperties: Array<string>;
+export interface IBondingConductorSettingsOptions {
+    cableLength: NumberOptions;
+    cableSize: NumberOptions;
+    cableTypeId: SelectionOptions<string>;
+    nonEditableProperties: Array<string>;
 }
 
-export class BondingConductorSettingsOptions implements IBondingConductorSettingsOptions{
+export class BondingConductorSettingsOptions implements IBondingConductorSettingsOptions {
     private _cableLength!: NumberOptions;
     public get cableLength(): NumberOptions {
         return this._cableLength;
@@ -112,37 +110,34 @@ export class BondingConductorSettingsOptions implements IBondingConductorSetting
         this._cableSize = value;
     }
     cableTypeId!: SelectionOptions<string>;
-    nonEditableProperties: string[] = ['resistance','reactance'];
+    nonEditableProperties: string[] = ['resistance', 'reactance'];
 
-    constructor(cblLen: NumberOptions, cblSize: NumberOptions, cblTypeId: SelectionOptions<string>){
+    constructor(cblLen: NumberOptions, cblSize: NumberOptions, cblTypeId: SelectionOptions<string>) {
         this.cableLength = cblLen;
         this.cableSize = cblSize;
         this.cableTypeId = cblTypeId;
     }
-
 }
 
-export enum ElectrodeType{
+export enum ElectrodeType {
     Plate,
     Rod
 }
 
-export enum RodLayout
-  {
+export enum RodLayout {
     Inline,
     HollowSquare,
-  }
-
-export enum TnEarthingSupply
-{
-  ThreePhaseLowVoltageDistributionMain,
-  ThreePhaseLowVoltageSubStation,
-  SinglePhaseCopperCable,
-  SinglePhaseAluminiumCable,
 }
 
-export interface BondingConductorSettings{
-    resistance : number;
+export enum TnEarthingSupply {
+    ThreePhaseLowVoltageDistributionMain,
+    ThreePhaseLowVoltageSubStation,
+    SinglePhaseCopperCable,
+    SinglePhaseAluminiumCable,
+}
+
+export interface BondingConductorSettings {
+    resistance: number;
     reactance: number;
     cableLength: number;
     cableSize: number;
@@ -151,28 +146,28 @@ export interface BondingConductorSettings{
 
 export class ElectrodeSettingsOptions {
     electrodeType: SelectionOptions<ElectrodeType>;
-rodLayout: SelectionOptions<RodLayout>;
-soilResitivity: NumberOptions;
-plateHeight: NumberOptions;
-plateWidth: NumberOptions;
-plateArea: NumberOptions;
-plateSpacing: SelectionOptions<number>;
-rodLength : NumberOptions;
-rodDiameter: NumberOptions;
-rodSpacing: NumberOptions;
-numberOfElectrodes: NumberOptions;
-nonEditableProperties : string[] = ['resistance'];
-    constructor(elType: SelectionOptions<ElectrodeType>, 
-                rodLayout: SelectionOptions<RodLayout>,
-                soilResistivity: NumberOptions,
-                plateHeight: NumberOptions,
-                plateWidth: NumberOptions,
-                plateArea: NumberOptions,
-                plateSpacing: SelectionOptions<number>,
-                rodLength: NumberOptions,
-                rodDiameter: NumberOptions,
-                rodSpacing: NumberOptions,
-                numberOfElectrodes: NumberOptions){
+    rodLayout: SelectionOptions<RodLayout>;
+    soilResitivity: NumberOptions;
+    plateHeight: NumberOptions;
+    plateWidth: NumberOptions;
+    plateArea: NumberOptions;
+    plateSpacing: SelectionOptions<number>;
+    rodLength: NumberOptions;
+    rodDiameter: NumberOptions;
+    rodSpacing: NumberOptions;
+    numberOfElectrodes: NumberOptions;
+    nonEditableProperties: string[] = ['resistance'];
+    constructor(elType: SelectionOptions<ElectrodeType>,
+        rodLayout: SelectionOptions<RodLayout>,
+        soilResistivity: NumberOptions,
+        plateHeight: NumberOptions,
+        plateWidth: NumberOptions,
+        plateArea: NumberOptions,
+        plateSpacing: SelectionOptions<number>,
+        rodLength: NumberOptions,
+        rodDiameter: NumberOptions,
+        rodSpacing: NumberOptions,
+        numberOfElectrodes: NumberOptions) {
         this.electrodeType = elType;
         this.rodLayout = rodLayout;
         this.rodDiameter = rodDiameter;
@@ -187,19 +182,19 @@ nonEditableProperties : string[] = ['resistance'];
     }
 }
 
-export interface TnEarthingSettings{
-    earthingSupply : TnEarthingSupply
+export interface TnEarthingSettings {
+    earthingSupply: TnEarthingSupply
     cableLength: number
     cableSize: number;
 }
 
-export interface TnEarthingSettingsOptions{
-    earthingSupply : SelectionOptions<TnEarthingSupply>;
+export interface TnEarthingSettingsOptions {
+    earthingSupply: SelectionOptions<TnEarthingSupply>;
     cableLength: SelectionOptions<number>;
     cableSize: SelectionOptions<number>;
 }
 
-export interface TtEarthingSettingsOptions{
+export interface TtEarthingSettingsOptions {
     protectiveEquipotentialBonding: BooleanOptions;
     bondingConductor: BondingConductorSettingsOptions;
     electrode: ElectrodeSettingsOptions;
@@ -209,7 +204,7 @@ export interface TtEarthingSettingsOptions{
     electrodeReactance: NumberOptions;
 }
 
-export interface TtEarthingSettings{
+export interface TtEarthingSettings {
     protectiveEquipotentialBonding: boolean;
     bondingConductor: BondingConductorSettings;
     electrode: ElectrodeSettings;
@@ -220,22 +215,22 @@ export interface TtEarthingSettings{
 }
 
 
-export interface ElectrodeSettings{
+export interface ElectrodeSettings {
     resistance: number
-    electrodeType : ElectrodeType
-soilResitivity: number;
-plateHeight: number;
-plateWidth: number;
-plateArea: number;
-plateSpacing: number;
-rodLength : number;
-rodDiameter: number;
-rodSpacing: number;
-rodLayout: RodLayout;
-numberOfElectrodes: number;
+    electrodeType: ElectrodeType
+    soilResitivity: number;
+    plateHeight: number;
+    plateWidth: number;
+    plateArea: number;
+    plateSpacing: number;
+    rodLength: number;
+    rodDiameter: number;
+    rodSpacing: number;
+    rodLayout: RodLayout;
+    numberOfElectrodes: number;
 }
 
-export interface FaultLevelOptions{
+export interface FaultLevelOptions {
     faultCurrent: NumberOptions;
     powerFactor: NumberOptions;
     ze: NumberOptions;
@@ -243,7 +238,7 @@ export interface FaultLevelOptions{
     xe: NumberOptions;
 }
 
-export interface FaultLevels{
+export interface FaultLevels {
     faultCurrent: number;
     powerFactor: number;
     ze: number;
@@ -260,66 +255,66 @@ export enum PhaseConductorSizingMode {
     CurrentCapacity = 2
 }
 
-export interface VoltageDropSettingsOptions{
-    supplyType : VoltageDropLimits;
-    addAdditionalDropAllowance : BooleanOptions;
-    voltageDropMode : SelectionOptions<VoltageDropMode>;
-    limitsPercent : NumberOptions;
-    voltageDropLimits : NumberOptions;
-    minVoltageDropLimits : NumberOptions;
+export interface VoltageDropSettingsOptions {
+    supplyType: VoltageDropLimits;
+    addAdditionalDropAllowance: BooleanOptions;
+    voltageDropMode: SelectionOptions<VoltageDropMode>;
+    limitsPercent: NumberOptions;
+    voltageDropLimits: NumberOptions;
+    minVoltageDropLimits: NumberOptions;
 }
 
-export interface VoltageDropLimits{
-    availableOptions : Array<VoltageDropLimit>;
+export interface VoltageDropLimits {
+    availableOptions: Array<VoltageDropLimit>;
     available: boolean;
     notAvailableReason: string | null;
 }
 
-export interface VoltageDropLimit extends SelectionOption<VoltageDropSupplyType>{
-    lightingLimitPercent : number;
-    othersLimitPercent : number;
+export interface VoltageDropLimit extends SelectionOption<VoltageDropSupplyType> {
+    lightingLimitPercent: number;
+    othersLimitPercent: number;
 }
 
-export interface VoltageDropSettings{
-    supplyType : VoltageDropSupplyType;
-    addAdditionalDropAllowance : boolean;
-    voltageDropMode : VoltageDropMode;
-    limitsPercent : number;
+export interface VoltageDropSettings {
+    supplyType: VoltageDropSupplyType;
+    addAdditionalDropAllowance: boolean;
+    voltageDropMode: VoltageDropMode;
+    limitsPercent: number;
 }
 
-export enum VoltageDropSupplyType{
+export enum VoltageDropSupplyType {
     Private,
     Public
 }
 
-export enum VoltageDropMode{
+export enum VoltageDropMode {
     Standard,
     UserDefined
 }
 
-export interface OptionsWrapper<TModel, TOptions>{
+export interface OptionsWrapper<TModel, TOptions> {
     currentState: TModel | null;
     options: TOptions | null;
 }
 
-export interface TnFaultLevelRequest{
+export interface TnFaultLevelRequest {
     tnEarthingSettings: TnEarthingSettings | null;
     phase: number;
     phaseNominalVoltage: number;
 }
 
-export interface FaultLevelsResponse{
+export interface FaultLevelsResponse {
     phaseFaultLevels: FaultLevels | null;
     earthFaultLevels: FaultLevels | null;
 }
 
-export interface ApplyResponse{
+export interface ApplyResponse {
     success: boolean
     errors: Array<string>
     eventIds: Array<string>
 }
 
-export enum RegulatoryAuthority{
+export enum RegulatoryAuthority {
     UK,
     ADDC,
     DEWA,
@@ -341,9 +336,9 @@ export enum Regulation {
     Iec,
     Vde
 }
-export const ProjectSettingsRegulation = Regulation.UkAmendment2;
+export const DefaultRegulation = Regulation.UkAmendment2;
 
-export interface ButtonStatus{
+export interface ButtonStatus {
     isApplyEnabled: boolean;
     isApplying: boolean;
 }
@@ -467,7 +462,13 @@ export enum NavigationServiceAction {
     Cancel,
 
     // The select action.
-    Select
+    Select,
+
+    // The add action.
+    Add,
+
+    // The remove action.
+    Remove
 }
 
 // A use case for the device being selected, this is used to pre-restrict the devices.
@@ -499,3 +500,61 @@ export enum VoltageLevel {
     // The device is for high voltage
     HighVoltage
 }
+
+// The device combination entity.
+export interface DeviceCombinationEntity {
+    currentState?: DeviceCombination;
+    options?: DeviceCombinationOptions;
+}
+
+// The device combination data.
+export interface DeviceCombination {
+    // The OCPD data.
+    ocpd?: ProtectiveDevice | null;
+
+    // The RCD data.
+    rcd?: ProtectiveDevice | null;
+
+    // The AFDD data.
+    afdd?: ProtectiveDevice | null;
+}
+
+// The device combination options.
+export interface DeviceCombinationOptions {
+    // Regulation
+    regulation?: Regulation | null;
+
+    // The OCPD options.
+    ocpd?: OcpdOptions | null;
+
+    // The OCPD options.
+    conductor?: DeviceCombinationConductorOptions | null;
+}
+
+// The OCPD options.
+export interface OcpdOptions {
+    // Specifies whether the OCPD is mandatory.
+    isMandatory?: boolean;
+
+    // Specifies whether the OCPD has RCD.
+    hasRcd?: boolean;
+
+    // Specifies whether the OCPD has AFDD.
+    hasAfdd?: boolean;
+}
+
+// The OCPD options.
+export interface DeviceCombinationConductorOptions {
+    // The id of the owner of the device combination.
+    // This owner is the component that is upstream to the conductor.
+    ownerId?: string | null;
+
+    // The id of the location where the device combination is used.
+    // This location is inside the component that is upstream to the conductor.
+    locationId?: string | null;
+
+    // Specifies if the conductor is connected upstream.
+    isConnectedUpstream?: boolean;
+}
+
+export const qpRegulation = 'reg';

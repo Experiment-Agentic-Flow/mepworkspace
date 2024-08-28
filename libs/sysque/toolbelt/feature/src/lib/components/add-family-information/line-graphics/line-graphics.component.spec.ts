@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { LineGraphicsComponent } from './line-graphics.component';
 import { LineGraphicsDialogConfig } from './types';
 

@@ -1,0 +1,21 @@
+import { TypicalsFacade } from './../+state/typicals.facade';
+import { Injectable } from '@angular/core';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { Observable } from 'rxjs';
+
+/**
+ * `TypicalsApiService`
+ * Implements the TypicalsApi interface that provides access to typicals related state
+ *
+ * IMPORTANT: This class is responsible for satisfying the TypicalsApi. It is not intended to be used directly.
+ * Consumers should instead inject the EstimatesApi abstract type
+ */
+@Injectable({
+  providedIn: 'root',
+})
+export class TypicalsApiService implements TypicalsApi {
+  constructor(private typicalsFacade: TypicalsFacade) {
+    this.isTypicalSuccessfullyCreated$ = this.typicalsFacade.isTypicalSuccessfullyCreated$;
+  }
+  isTypicalSuccessfullyCreated$: Observable<boolean>;
+}

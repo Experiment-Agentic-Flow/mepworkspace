@@ -6,11 +6,11 @@ import { EMPTY, of } from 'rxjs';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { AssembliesTakeoffSearchConfigFactory } from '../services/factories/assemblies-takeoff-search-config.factory';
 import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { Catalog, Region } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('TakeoffAssembliesFeatureStateService', () => {
   beforeEach(() => {
@@ -19,7 +19,7 @@ describe('TakeoffAssembliesFeatureStateService', () => {
       selectedEstimate$: EMPTY,
       currency$: of(Currency.USD),
     });
-    const licenseFacade = MockService(LicenseFacade, {
+    const featureFlagsApi = MockService(FeatureFlagsApi, {
       featureFlagData$: EMPTY,
     });
     const assembliesTakeoffSearchConfigFactory = MockService(AssembliesTakeoffSearchConfigFactory);
@@ -45,7 +45,7 @@ describe('TakeoffAssembliesFeatureStateService', () => {
       providers: [
         TakeoffAssembliesFeatureStateService,
         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: AssembliesTakeoffSearchConfigFactory, useFactory: () => assembliesTakeoffSearchConfigFactory },
         { provide: LibraryTakeoffSearchConfigFactory, useFactory: () => libraryTakeoffSearchConfigFactory },
         { provide: WbsFacade, useFactory: () => wbsFacade },
@@ -123,20 +123,6 @@ describe('TakeoffAssembliesFeatureStateService', () => {
       subject.favoritesSearchProviderConfigs$.subscribe((x) => emits.push(x));
 
       expect(emits[0]).toEqual([{ providerKey: 'Favorites' }]);
-    });
-  });
-
-  describe('favoritesSearchProviderConfigs$', () => {
-    it('should return featureAssemblyItemsEnhancements$ from LicenseFacade', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureAssemblyItemsEnhancements$ = of(true);
-
-      const subject: TakeoffAssembliesFeatureStateService = TestBed.inject(TakeoffAssembliesFeatureStateService);
-
-      const emit = [];
-      subject.featureAssemblyItemsEnhancements$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(true);
     });
   });
 });

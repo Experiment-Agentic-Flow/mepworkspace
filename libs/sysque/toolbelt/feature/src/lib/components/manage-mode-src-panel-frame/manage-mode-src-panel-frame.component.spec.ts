@@ -90,12 +90,12 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     unit: '',
     spacing: '',
     distFromFittings: '',
-    distFromCouplings: '',
+    distFromCoupling: '',
     distFromBeam: '',
     diameter: '',
     depth: '',
     width: '',
-    errorRodLength: '',
+    errorHangerRodLength: '',
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
@@ -112,7 +112,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   it('should initialize state on ngOnInit', () => {
@@ -571,12 +571,12 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       unit: 'testUnit',
       spacing: 'testSpacing',
       distFromFittings: 'testDistFromFittings',
-      distFromCouplings: 'testDistFromCouplings',
+      distFromCoupling: 'testDistFromCoupling',
       distFromBeam: 'testDistFromBeam',
       diameter: 'testDiameter',
       depth: 'testDepth',
       width: 'testWidth',
-      errorRodLength: 'testErrorRodLength',
+      errorHangerRodLength: 'errorHangerRodLength',
       errorHangerColor: 'testErrorHangerColor',
       rodDiameter: 'testRodDiameter',
       noOverride: false,
@@ -592,7 +592,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     component.selectedItems = [];
     const updateLocalStorageSpy = jest.spyOn(component.copyPasteService, 'setCopiedItemsList');

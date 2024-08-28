@@ -155,15 +155,15 @@ describe('NavigationStateService', () => {
 
     [
       {
-        expected: true,
+        expected: false,
         route: '/projects'
       },
       {
-        expected: false,
+        expected: true,
         route: '/other-route'
       },
     ].forEach(next => {
-      it('should update isProjectsRoute on NavigationEnd', fakeAsync(() => {
+      it('should update projectsDropdownVisible on NavigationEnd', fakeAsync(() => {
         const service = TestBed.inject(NavigationStateService);
         const router = TestBed.inject(Router);
         jest.spyOn(router, 'navigate');
@@ -173,7 +173,7 @@ describe('NavigationStateService', () => {
         eventSubject.next(new NavigationEnd(1, mockUrl, mockUrl));
         tick();
 
-        expect(service.isProjectsRoute).toBe(next.expected);
+        expect(service.projectsDropdownVisible).toBe(next.expected);
       }));
     });
 

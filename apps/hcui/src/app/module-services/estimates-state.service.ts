@@ -12,12 +12,12 @@ import {
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Observable } from 'rxjs';
 import { switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {
@@ -47,17 +47,17 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     applicationSettingsFacade: ApplicationSettingsFacade,
     mcaaFacade: McaaFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
-    private licenseFacade: LicenseFacade,
+    featureFlagsApi: FeatureFlagsApi,
     private wbsFacade: WbsFacade,
     private drawingFacade: DrawingsFacade,
     @Inject(ApplicationSettingsConfigService) appSettingsConfig: ApplicationSettingsConfig,
     private projectsFacade: ProjectsFacade
   ) {
     super();
-    this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
-    this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
-    this.isEUContent$ = licenseFacade.isEUContent$;
-    this.featureFlagData$ = licenseFacade.featureFlagData$;
+    this.isUkLicense$ = featureFlagsApi.isUkLicenseFlag$;
+    this.featureMCAALabor$ = featureFlagsApi.featureMCAALabor$;
+    this.isEUContent$ = featureFlagsApi.isEUContent$;
+    this.featureFlagData$ = featureFlagsApi.featureFlagData$;
     this.region$ = applicationSettingsFacade.region$;
     this.industry$ = applicationSettingsFacade.industry$;
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;

@@ -4,7 +4,7 @@ import { TrimbleContentExplorerActions } from './trimble-content-explorer.action
 import { TrimbleContentExplorerPartialState } from './trimble-content-explorer.reducer';
 import { trimbleContentExplorerQuery } from './trimble-content-explorer.selectors';
 import { Actions, ofType } from '@ngrx/effects';
-import { TrimbleContentListItemCreation, TrimbleContentProps } from '../../models/trimble-content-list-item.model';
+import { ExtendedDiscoveryItem, TrimbleContentListItemCreation, TrimbleContentProps } from '../../models/trimble-content-list-item.model';
 
 @Injectable({
   providedIn: 'root',
@@ -30,8 +30,12 @@ export class TrimbleContentExplorerFacade {
   deleteExtendedDataItemFailure$ = this.actions$.pipe(
     ofType(TrimbleContentExplorerActions.deleteExtendedDataItemFailure)
   );
+  getExtendedDataFailure$ = this.actions$.pipe(ofType(TrimbleContentExplorerActions.getExtendedDataFailure));
 
-  constructor(private actions$: Actions, protected store: Store<TrimbleContentExplorerPartialState>) {}
+  constructor(
+    private actions$: Actions,
+    protected store: Store<TrimbleContentExplorerPartialState>
+  ) {}
 
   getExtendedData(topazIds: string[]) {
     this.store.dispatch(TrimbleContentExplorerActions.getExtendedData({ topazIds }));
@@ -41,8 +45,8 @@ export class TrimbleContentExplorerFacade {
     this.store.dispatch(TrimbleContentExplorerActions.loadList());
   }
 
-  updateExtendedDataItem(itemId: string, itemProps: Partial<TrimbleContentProps>): void {
-    this.store.dispatch(TrimbleContentExplorerActions.updateExtendedDataItem({ itemId, itemProps }));
+  updateExtendedDataItem(itemId: string, updatedItemProps: Partial<TrimbleContentProps>, deletedItemProps: Partial<TrimbleContentProps>): void {
+    this.store.dispatch(TrimbleContentExplorerActions.updateExtendedDataItem({ itemId, updatedItemProps, deletedItemProps }));
   }
 
   createExtendedDataItem(item: TrimbleContentListItemCreation): void {

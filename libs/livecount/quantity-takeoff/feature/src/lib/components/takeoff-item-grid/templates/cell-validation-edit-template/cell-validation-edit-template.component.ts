@@ -19,8 +19,4 @@ export class CellValidationEditTemplateComponent extends BaseCellTemplateCompone
     cellInfo.setValue($event.value);
   }
 
-  showAnnotation(cellData) {
-    const { showAnnotationIcon } = this.extensionMethods.takeoffQuantityCellLookupData(cellData);
-    return showAnnotationIcon;
-  }
 }
