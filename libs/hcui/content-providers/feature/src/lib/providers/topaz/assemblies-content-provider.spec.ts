@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -11,12 +11,17 @@ import { AssembliesContentProvider } from './assemblies-content-provider';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
-import { TrimbleContentListItem } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
+import {
+  ExtendedDiscoveryItem,
+  TrimbleContentListItem,
+} from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
+import { TrimbleContentExplorerHelperService } from 'libs/shared/estimating/item-library/feature/src/lib/services/trimble-content-explorer-helper.service';
 
 describe('AssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
   let trimbleContentExplorerApi: TrimbleContentExplorerApi;
   let featureFlagsApi: FeatureFlagsApi;
+  let trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService;
 
   beforeEach(() => {
     const assemblySearchServiceStub = MockService(AssemblySearchService);
@@ -37,6 +42,12 @@ describe('AssembliesContentProvider', () => {
       featureTopazUserPricing$: of(false),
     });
 
+    trimbleContentExplorerHelperService = MockService(TrimbleContentExplorerHelperService, {
+      calculateCustomProperties(topazData, foundExtendedAttributesItem) {
+        return { netPrice: 1000, discountMultiplier: 1, isCompanyDefined: false } as ExtendedDiscoveryItem;
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -53,6 +64,7 @@ describe('AssembliesContentProvider', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TrimbleContentExplorerApi, useFactory: () => trimbleContentExplorerApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: TrimbleContentExplorerHelperService, useValue: trimbleContentExplorerHelperService },
       ],
     });
   });
@@ -255,8 +267,12 @@ describe('AssembliesContentProvider', () => {
       });
 
       [
-        { property: 'netPrice', itemProps: { netPrice: 4 }, expectedValue: 4 },
-        { property: 'discountMultiplier', itemProps: { discountMultiplier: 5 }, expectedValue: 5 },
+        { property: 'netPrice', itemProps: { netPrice: 4, isCompanyDefined: true }, expectedValue: 4 },
+        {
+          property: 'discountMultiplier',
+          itemProps: { discountMultiplier: 5, isCompanyDefined: true },
+          expectedValue: 5,
+        },
       ].forEach((testCase) => {
         it('should add ' + testCase.property + ' custom property to item', (done) => {
           const subject = TestBed.inject(AssembliesContentProvider);
@@ -273,16 +289,13 @@ describe('AssembliesContentProvider', () => {
               ],
             })
           );
-          const extendedData = [
-            {
-              itemProps: testCase.itemProps,
-              sourceIdentifier: '99',
-            } as TrimbleContentListItem,
-          ] as TrimbleContentListItem[];
-          trimbleContentExplorerApi.extendedData$ = of(extendedData);
+          spyOn(trimbleContentExplorerHelperService, 'calculateCustomProperties').and.returnValue(
+            testCase.itemProps as ExtendedDiscoveryItem
+          );
           featureFlagsApi.featureTopazUserPricing$ = of(true);
 
           subject.getContentDetails('42336').subscribe((assemblyDetail) => {
+            expect(assemblyDetail.children[0].priceOrigin).toBe('CompanyDefined');
             expect(assemblyDetail.children[0][testCase.property]).toEqual(testCase.expectedValue);
             done();
           });
@@ -311,10 +324,11 @@ describe('AssembliesContentProvider', () => {
 
           subject.getContentDetails('42336').subscribe((assemblyDetail) => {
             expect(assemblyDetail.children).toEqual(
-              jasmine.arrayContaining([jasmine.objectContaining({
-                size: 'No Size',
-              })])
-              
+              jasmine.arrayContaining([
+                jasmine.objectContaining({
+                  size: 'No Size',
+                }),
+              ])
             );
             done();
           });
@@ -339,10 +353,11 @@ describe('AssembliesContentProvider', () => {
 
           subject.getContentDetails('42336').subscribe((assemblyDetail) => {
             expect(assemblyDetail.children).toEqual(
-              jasmine.arrayContaining([jasmine.objectContaining({
-                size: '16mm',
-              })])
-              
+              jasmine.arrayContaining([
+                jasmine.objectContaining({
+                  size: '16mm',
+                }),
+              ])
             );
             done();
           });
@@ -510,23 +525,23 @@ describe('AssembliesContentProvider', () => {
       it('should assign right labor hours for selected labor units', (done) => {
         const subject = TestBed.inject(AssembliesContentProvider);
         const assemblySearchService = TestBed.inject(AssemblySearchService);
-      const assemblyDetails = {
-        components: [
-          {
-            labor: {
-              laborValues: {
-                [LaborUnits.TrimbleLabor]: 1,
-                [LaborUnits.MCAALabor]: 2,
-                [LaborUnits.NECANormal]: 3,
-                [LaborUnits.NECADifficult]: 4,
-                [LaborUnits.NECAVeryDifficult]: 5,
-              } as LaborValues,
+        const assemblyDetails = {
+          components: [
+            {
+              labor: {
+                laborValues: {
+                  [LaborUnits.TrimbleLabor]: 1,
+                  [LaborUnits.MCAALabor]: 2,
+                  [LaborUnits.NECANormal]: 3,
+                  [LaborUnits.NECADifficult]: 4,
+                  [LaborUnits.NECAVeryDifficult]: 5,
+                } as LaborValues,
+              },
+              laborHours: 0,
             },
-            laborHours: 0,
-          },
-        ],
-      };
-      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+          ],
+        };
+        spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
         laborUnits$.next(testCase.laborUnits);
 
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
@@ -544,17 +559,17 @@ describe('AssembliesContentProvider', () => {
     it('should assign right labor hours for accubid labor', (done) => {
       const subject = TestBed.inject(AssembliesContentProvider);
       const assemblySearchService = TestBed.inject(AssemblySearchService);
-    const assemblyDetails = {
-      components: [
-        {
-          accubid: {
-            labor: 4
+      const assemblyDetails = {
+        components: [
+          {
+            accubid: {
+              labor: 4,
+            },
+            laborHours: 0,
           },
-          laborHours: 0,
-        },
-      ],
-    };
-    spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+        ],
+      };
+      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
       laborUnits$.next(LaborUnits.TrimbleLabor);
 
       subject.getContentDetails('42336').subscribe((assemblyDetail) => {
@@ -568,6 +583,5 @@ describe('AssembliesContentProvider', () => {
         done();
       });
     });
-    
   });
 });
