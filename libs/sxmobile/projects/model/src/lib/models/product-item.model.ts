@@ -1,0 +1,16 @@
+export interface ProductItem {
+  id: string;
+  commodityName?: string;
+  productName?: string;
+  upc?: string;
+  manufacturerName?: string;
+  manufacturerCatalogCode?: string;
+  countryOfOriginName?: string;
+  description?: string;
+  size?: string;
+  material?: string;
+  thumbnail?: string;
+  image?: string;
+  addedToQuickList?: boolean;
+  amount?: number;
+}
