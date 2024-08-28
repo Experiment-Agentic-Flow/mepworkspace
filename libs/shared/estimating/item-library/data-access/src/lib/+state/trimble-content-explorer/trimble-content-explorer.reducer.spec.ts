@@ -76,7 +76,7 @@ describe('TrimbleContentExplorer Reducer', () => {
       );
       expect(newState).toEqual({
         ...state,
-        extendedData: [],
+        extendedData: null,
       });
     });
   });
