@@ -13,8 +13,6 @@ import { Injectable } from '@angular/core';
 export class SessionStorageService {
   private readonly KEY_PREFIX = 'mep.';
 
-  constructor() {}
-
   get<T>(key: string) {
     const stringValue = window.sessionStorage.getItem(this.buildKey(key));
     try {

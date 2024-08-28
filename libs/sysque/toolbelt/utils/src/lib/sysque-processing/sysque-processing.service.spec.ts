@@ -119,4 +119,11 @@ describe('ProcessingService', () => {
     let result = service.getProcessingConduitRunsAngleError();
     expect(result).toEqual([1, 2]);
   });
+
+  it('should set and get ProcessingTakeOffFittings', () => {
+    expect(service).toBeTruthy();
+    service.setProcessingTakeOffFittings(1);
+    let result = service.getProcessingTakeOffFittings();
+    expect(result).toEqual(1);
+  });
 });

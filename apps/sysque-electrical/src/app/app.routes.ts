@@ -36,6 +36,7 @@ import { DeleteServiceTypeComponent } from '../../../../libs/sysque/toolbelt/fea
 import { KickHandAndMachineBendFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/kick-hand-and-machine-bend-family-information';
 import { UserCustomContentFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/user-custom-content-family-information';
 import { DeviceEquipmentFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/device-equipment-family-information/device-equipment-family-information.component';
+import { HangerSpecificationFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hanger-specification-family-information';
 
 
 export const appRoutes: Route[] = [
@@ -300,6 +301,15 @@ export const appRoutes: Route[] = [
       import(
         '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/device-equipment-family-information'
       ).then((m) => m.DeviceEquipmentFamilyInformationModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/hanger-specification-family-information-dialog',
+    component: HangerSpecificationFamilyInformation,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hanger-specification-family-information'
+      ).then((m) => m.HangerSpecificationFamilyInformationModule),
     canActivate: [AuthGuard],
   },
   {

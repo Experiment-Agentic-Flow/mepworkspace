@@ -1,4 +1,4 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
@@ -51,7 +51,7 @@ describe('NoteAnnotationTool', () => {
     noteAnnotationTool.initialize(canvas);
 
     ActiveMode.mode.name = MODES.select;
-    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.stickyNote;
+    ActiveTool.tool.name = AnnotationGroupType.note;
     ActiveMode.isPanning = false;
   });
 
@@ -80,7 +80,7 @@ describe('NoteAnnotationTool', () => {
 
     it('should return true if tool name is stickyNote and mode is select', () => {
       //Arrange
-      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.stickyNote;
+      ActiveTool.tool.name = AnnotationGroupType.note;
       ActiveMode.mode.name = MODES.select;
 
       //Act

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { Observable, map, take, tap } from 'rxjs';
+import { Observable, lastValueFrom, take } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import DataSource from 'devextreme/data/data_source';
@@ -12,7 +12,6 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
   providedIn: 'root',
 })
 export class TypicalsService {
-  dataSource!: DataSource;
   selectedEstimateId: string;
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemURI: string,
@@ -35,14 +34,10 @@ export class TypicalsService {
     
     const options: AspNetData.Options = {
       key: 'id',
-      onBeforeSend: (method: any, options: any) => {
+      onBeforeSend: async (method: any, options: any) => {
         options.cache = true;
-        return this.authenticateApi.accessToken$
-          .pipe(
-            tap((token) => (options.headers = { Authorization: `Bearer ${token}` })),
-            take(1)
-          )
-          .toPromise();
+        const accessToken = await lastValueFrom(this.authenticateApi.accessToken$.pipe(take(1)));
+        options.headers = { Authorization: `Bearer ${accessToken}` };
       },
       loadUrl: loadUrl
     };
@@ -57,8 +52,6 @@ export class TypicalsService {
       filter: this.buildFilter(),
       reshapeOnPush: true,
     });
-
-    this.dataSource = dataSource;
 
     return dataSource;
   }
