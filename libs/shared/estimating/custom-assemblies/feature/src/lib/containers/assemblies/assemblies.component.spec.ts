@@ -6,15 +6,15 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AssembliesComponent } from './assemblies.component';
-import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
-import { ListApi } from '@hcworkspace/shared/content/list-management/api';
+import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
   let fixture: ComponentFixture<AssembliesComponent>;
   let stateService: StateService;
-  let listApiMock: ListApi;
+  let contentListManagementApiMock: ContentListManagementApi;
   let assembliesFacade: AssembliesFacade;
 
   beforeEach(() => {
@@ -22,7 +22,7 @@ describe('AssembliesComponent', () => {
       applicationSettings$: EMPTY,
     });
 
-    listApiMock = MockService(ListApiService, {
+    contentListManagementApiMock = MockService(ContentListManagementApiService, {
       selectedList$: of({ id: '1', parentId: '2', description: 'description', hasChildren: false, isSeeded: true } as ContentList),
     });
 
@@ -52,8 +52,8 @@ describe('AssembliesComponent', () => {
       imports: [AssembliesComponent],
       providers: [
         {
-          provide: ListApiService, 
-          useValue: listApiMock
+          provide: ContentListManagementApiService, 
+          useValue: contentListManagementApiMock
         },
         {
           provide: StateService,
@@ -102,7 +102,7 @@ describe('AssembliesComponent', () => {
 
   it('should call selectedListChanged when selectedList$ emits a value', () => {
     const selectedList = { id: '1', parentId: '2', description: 'description', hasChildren: false, isSeeded: true };
-    listApiMock.selectedList$ = of(selectedList);
+    contentListManagementApiMock.selectedList$ = of(selectedList);
 
     jest.spyOn(assembliesFacade, 'selectedListChanged');
     initComponent();
@@ -182,7 +182,7 @@ describe('AssembliesComponent', () => {
       };
 
       const selectedList = { id: '10' } as ContentList;
-      listApiMock.selectedList$ = of(selectedList);
+      contentListManagementApiMock.selectedList$ = of(selectedList);
 
       jest.spyOn(assembliesFacade, 'moveAssembly');
 

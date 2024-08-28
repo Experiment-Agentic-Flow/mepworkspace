@@ -20,8 +20,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { CommonModule } from '@angular/common';
 import { featureScopeName } from '../../transloco.scope';
 import { Assembly, ContentList, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ListApi } from '@hcworkspace/shared/content/list-management/api';
-import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
+import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -35,7 +35,7 @@ import { ListApiService } from '@hcworkspace/shared/content/list-management/data
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepGridModule
   ],
-  providers: [{ provide: ListApi, useExisting: ListApiService }]
+  providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }]
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
@@ -65,7 +65,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
     private assembliesFacade: AssembliesFacade,
-    private listApi: ListApi,
+    private contentListManagementApi: ContentListManagementApi,
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
@@ -77,14 +77,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       this.setToolbarItems();
       return of(this.setupGridOptions());
     })).subscribe(() => {
-      this.listApi.lists$
+      this.contentListManagementApi.lists$
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe((lists) => {
           this.lists = lists;
           this.hasNoLists = !lists || lists.length === 0;
         });
 
-      this.listApi.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
+      this.contentListManagementApi.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
         this.clearDataSource();
         // If there is only one list and the selected list becomes undefined, it means there are no remaining lists
         if(this.lists.length === 1 && list === undefined) {

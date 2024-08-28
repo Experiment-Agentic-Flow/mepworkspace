@@ -17,14 +17,14 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { CalculationBaseTypeCombination } from './configuration/assembly-details-grid-column-definition';
-import { ListApi } from '@hcworkspace/shared/content/list-management/api';
-import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
+import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
   let fixture: ComponentFixture<AssemblyDetailsGridComponent>;
   let assembliesFacade: AssembliesFacade;
-  let listApiMock: ListApi;
+  let contentListManagementApiMock: ContentListManagementApi;
 
   const mockGridOptions = {
     columns: [{ dataField: 'itemDescription' }, { dataField: 'size' }],
@@ -44,7 +44,7 @@ describe('AssemblyDetailsGridComponent', () => {
     assembliesFacade.selectedList$ = of({ id: '', description: '' } as ContentList);
     assembliesFacade.assemblyItems$ = new Subject<AssemblyItemUi[]>();
     
-    listApiMock = MockService(ListApiService, {
+    contentListManagementApiMock = MockService(ContentListManagementApiService, {
       lists$: of([]),
     });
 
@@ -55,7 +55,7 @@ describe('AssemblyDetailsGridComponent', () => {
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: AssembliesFacade, useValue: assembliesFacade },
-        { provide: ListApiService, useValue: listApiMock },
+        { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyDetailsGridComponent, {
