@@ -294,7 +294,7 @@ describe('TakeoffElementGridComponent', () => {
       expect(emitterSpy).toHaveBeenCalledWith('1');
     });
 
-    it('should emit empty string when the selected takeoff id is undefined on cell click', () => {
+    it('should emit clearSelectedAnnotation when the selected takeoff id is undefined on cell click', () => {
       createComponent();
       fixture.detectChanges();
 
