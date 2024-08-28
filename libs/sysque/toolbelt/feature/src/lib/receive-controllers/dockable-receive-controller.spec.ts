@@ -41,6 +41,7 @@ describe('DockableReceiveController', () => {
     setProcessingExtendTrimError: jest.fn(),
     setProcessingConduitRunsBendAngleError: jest.fn(),
     setProcessingConduitRunsAngleError: jest.fn(),
+    setProcessingTakeOffFittings: jest.fn(),
     setSystemsInfo: jest.fn(),
   });
 
@@ -55,6 +56,7 @@ describe('DockableReceiveController', () => {
     setCodeCheckingExceedingMaximumAngle: jest.fn(),
     setWireFillSpecInformationNotAvailable: jest.fn(),
     setCommentsOrConduitIdMissing: jest.fn(),
+    setConduitFillExceeds40PercentCheckingOrNotError: jest.fn(),
     setUpdatingExtendedData: jest.fn()
   });
 
@@ -183,6 +185,15 @@ describe('DockableReceiveController', () => {
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   });
 
+  it('should update the family information response in local storage', () => {
+    const response = {} as FamilyInformationItem;
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    controller.HangerSpecificationFamilyInformationResult(response);
+
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  });
+
   it('should update local storage with SHOW_NON_STANDARD_RESPONSE', () => {
     const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
     controller.ShowNonStandardResult(true);
@@ -305,6 +316,12 @@ describe('DockableReceiveController', () => {
     expect(spy).toHaveBeenCalledWith(3, 9);
   });
 
+  it('should call setProcessingTakeOffFittings when ProcessingTakeOffFittings is called', () => {
+    const spy = jest.spyOn(processingService, 'setProcessingTakeOffFittings');
+    controller.ProcessingTakeOffFittings(3);
+    expect(spy).toHaveBeenCalledWith(3);
+  });
+
   it('should call setInvalidSelection when InvalidSelection is called', () => {
     const spy = jest.spyOn(dockableMessagesService, 'setInvalidSelection');
     controller.InvalidSelection();
@@ -363,6 +380,12 @@ describe('DockableReceiveController', () => {
     const spy = jest.spyOn(dockableMessagesService, 'setCodeCheckingExceedingMaximumAngle');
     controller.CodeCheckingExceedingMaximumAngle(true, 90, 30);
     expect(spy).toHaveBeenCalledWith(true, 90, 30);
+  });
+
+  it('should call setConduitFillExceeds40PercentCheckingOrNotError when ConduitFillExceeds40PercentCheckingOrNotError is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setConduitFillExceeds40PercentCheckingOrNotError');
+    controller.ConduitFillExceeds40PercentCheckingOrNotError(true, false);
+    expect(spy).toHaveBeenCalledWith(true, false);
   });
 
   it('should call hide on acrylicSurfaceService when CloseAction is called', () => {

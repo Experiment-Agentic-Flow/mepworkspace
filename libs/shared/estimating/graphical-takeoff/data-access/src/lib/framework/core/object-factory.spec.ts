@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { FabricManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
-import { FabricManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('ObjectFactory', () => {
   let objectFactory: ObjectFactory;
@@ -75,7 +75,7 @@ describe('ObjectFactory', () => {
     it('should set points on polygon workspace', () => {
       fabric.PolygonWorkspace = function (points, options) {
         return Object.assign(this, options, {
-          type: AnnotationGroupType.polygonWorkspace,
+          type: AnnotationType.polygonWorkspace,
           groupType: AnnotationGroupType.polygonWorkspace,
           points,
         });
@@ -86,7 +86,7 @@ describe('ObjectFactory', () => {
       const result = ObjectFactory.buildPolygonWorkspace({}, [{ x: 1, y: 2 }]);
       expect(result).toEqual(
         jasmine.objectContaining({
-          type: AnnotationGroupType.polygonWorkspace,
+          type: AnnotationType.polygonWorkspace,
           groupType: AnnotationGroupType.polygonWorkspace,
           points: [{ x: 1, y: 2 }],
           label: 'Indexed Label 1',

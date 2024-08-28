@@ -34,8 +34,30 @@
       </div>
     </div>
   </div>
+  <div class="filter-buttons d-flex">
+    <div class="filter-button" *ngFor="let btn of filterButtons">
+      <dx-button
+        [id]="btn.id"
+        stylingMode="outlined"
+        class="mobile-btn-outlined quick-list-btn"
+        height="48px"
+        type="default"
+        (click)="handleFilterButtonClick(btn)"
+        [ngClass]="{'filter-button-active':btn.active}"
+      >
+        <span [ngClass]="{'filter-button-active-text':btn.active}">
+          {{ btn.text }}
+        </span>
+      </dx-button>
+    </div>
+  </div>
+  <div class="filter-buttons d-flex">
+    <div class="filter-button" *ngFor="let btn of dropdownButtons">
+      <mep-checkbox-dropdown [config]="btn"></mep-checkbox-dropdown>
+    </div>
+  </div>
 </div>
-<div class="purchase-list-details-body-container">
+<div class="purchase-list-details-body-container" *ngIf="productsVisible; else noData">
   <div class="results-text">5 results matched criteria</div>
   <mep-card
     [id]="'id'"
@@ -43,6 +65,7 @@
     [navOnClick]="true"
     class="custom-card purchase-list-item"
     [isHeaderHidden]="true"
+    (click)="navigateToDetails(item)"
     *ngFor="let item of purchaseListItems; let i = index"
     [ngClass]="{
       'purchase-list-item-card-view':cardView,
@@ -57,18 +80,18 @@
           'flex-row':!cardView
         }">
         <div class="card-image-wrapper" [ngClass]="{ 'd-flex':!cardView }">
-          <img [src]="'/assets/images/placeholders/'+ item.img + '.png'"
+          <img [src]="'/assets/images/placeholders/'+ item.thumbnail + '.png'"
                [ngClass]="{ 'w-100':!cardView }"
                class="card-image">
         </div>
         <div class="card-text-wrapper">
-          <div class="card-title">{{ item.title }}</div>
-          <div class="card-manufacturer">{{ item.manufacturer }}</div>
-          <div class="card-catalog-code">{{ item.catalogCode }}</div>
+          <div class="card-title">{{ item.productName }}</div>
+          <div class="card-manufacturer">{{ item.manufacturerName }}</div>
+          <div class="card-catalog-code">{{ item.manufacturerCatalogCode }}</div>
         </div>
         <div class="quick-list-btn-wrapper" *ngIf="!cardView">
           <dx-button
-            id="quickList"
+            [id]="'listViewQuickList-'+i"
             stylingMode="outlined"
             class="mobile-btn-outlined quick-list-btn"
             type="default"
@@ -80,7 +103,7 @@
           <ng-container *ngIf="item.addedToQuickList">
             <mep-counter-button [(counter)]="item.amount"></mep-counter-button>
             <dx-button
-              id="binBtn"
+              [id]="'listViewBinBtn-'+i"
               stylingMode="outlined"
               class="mobile-btn-outlined quick-list-btn"
               type="default"
@@ -96,7 +119,7 @@
       <div class="custom-card-footer">
         <div class="quick-list-btn-wrapper">
           <dx-button
-            id="quickList"
+            [id]="'cardViewQuickList-'+i"
             stylingMode="outlined"
             class="mobile-btn-outlined quick-list-btn"
             type="default"
@@ -108,7 +131,7 @@
           <ng-container *ngIf="item.addedToQuickList">
             <mep-counter-button [(counter)]="item.amount"></mep-counter-button>
             <dx-button
-              id="binBtn"
+              [id]="'cardViewBinBtn-'+i"
               stylingMode="outlined"
               class="mobile-btn-outlined quick-list-btn"
               type="default"
@@ -122,3 +145,9 @@
     </ng-template>
   </mep-card>
 </div>
+<ng-template #noData>
+  <div class="no-data-text text-center d-flex align-items-center flex-column">
+    <i class="icon icon-large icon-folder-outline d-flex"></i>
+    No results matched your criteria
+  </div>
+</ng-template>

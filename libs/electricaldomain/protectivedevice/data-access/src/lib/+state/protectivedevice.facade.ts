@@ -27,6 +27,7 @@ export class ProtectivedeviceFacade {
 
   getCombinationOptions(projectId: string, ownerId: string, locationId: string): void {
     this.store.dispatch(ProtectivedeviceActions.getCombinationOptions({ projectId, ownerId, locationId }));
+    this.navigationService.action = NavigationServiceAction.Cancel;
   }
 
   applyCombinationChanges(projectId: string, ownerId: string, locationId: string): void {
@@ -52,6 +53,11 @@ export class ProtectivedeviceFacade {
     this.store.dispatch(ProtectivedeviceActions.getCurrentlySelectedDevice({ getDeviceRequest }));
   }
 
+  getCombinationOptionsForConductor(projectId: string, cableId: string): void {
+    this.store.dispatch(ProtectivedeviceActions.getCombinationOptionsForConductor({ projectId, conductorId: cableId }));
+    this.navigationService.action = NavigationServiceAction.Cancel;
+  }
+
   handleNavigationAction(projectId: string, ownerId: string, locationId: string): void {
     switch (this.navigationService.action) {
       case NavigationServiceAction.Cancel:
@@ -64,7 +70,6 @@ export class ProtectivedeviceFacade {
         break;
       default:
         this.getCombinationOptions(projectId, ownerId, locationId);
-        this.navigationService.action = NavigationServiceAction.Cancel;
         break;
     }
   }

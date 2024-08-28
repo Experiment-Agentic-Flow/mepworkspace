@@ -111,9 +111,9 @@ export class AutoCountTakeoffAnnotationTool extends AnnotationTool {
     this.options.opacity = lastPoint.opacity;
     this.options.ordinal = lastPoint.ordinal;
     this.options.pointText = lastPoint.pointText || '';
-    (this.options.pointTextBackground = lastPoint.pointTextBackground),
-      (this.options.pointTextColor = lastPoint.pointTextColor),
-      (this.options.radius = lastPoint.radius);
+    this.options.pointTextBackground = lastPoint.pointTextBackground;
+    this.options.pointTextColor = lastPoint.pointTextColor;
+    this.options.radius = lastPoint.radius;
     this.options.stroke = lastPoint.stroke;
     this.options.strokeWidth = lastPoint.strokeWidth;
     this.options.styleId = lastPoint.styleId;

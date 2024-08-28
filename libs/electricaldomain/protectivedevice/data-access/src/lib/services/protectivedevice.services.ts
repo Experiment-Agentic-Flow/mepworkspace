@@ -50,4 +50,11 @@ export class ProtectivedeviceService {
         console.log(url);
         return this.httpClient.post<DeviceData>(url, getDeviceRequest);
     }
+
+    getCombinationOptionsForConductor(projectId: string, conductorId: string): Observable<DeviceCombinationEntity> {
+        console.log('%cGetCombinationOptionsForConductor URL:', 'background: black; color: Orange');
+        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${conductorId}`;
+        console.log(url);
+        return this.httpClient.get<DeviceCombinationEntity>(url);
+    }
 }

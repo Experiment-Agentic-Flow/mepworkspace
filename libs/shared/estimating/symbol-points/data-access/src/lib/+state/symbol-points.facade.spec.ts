@@ -145,4 +145,17 @@ describe('SymbolPointsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });
+
+  describe('deleteCompanySymbolPoints', () => {
+    it('should dispatch the action deleteCompanySymbolPoints', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const action = SymbolPointsActions.deleteCompanySymbolPoints({ symbolPointIds: ['1', '2'] });
+      const subject = TestBed.inject(SymbolPointsFacade);
+
+      subject.deleteCompanySymbolPoints(['1', '2']);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
 });

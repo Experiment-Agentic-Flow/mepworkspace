@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -36,8 +36,8 @@ describe('FabricExtensionsActiveSelection', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -312,7 +312,7 @@ describe('FabricExtensionsActiveSelection', () => {
       });
       (canvas.getObjects as jasmine.Spy).and.callFake((type) => {
         // lines are returned
-        return (type === CANVAS_OBJECT_TYPE.line && [group[1], group[3]]) || [];
+        return (type === AnnotationType.line && [group[1], group[3]]) || [];
       });
 
       const activeSelection = new fabric.ActiveSelection([group[0], group[2]], { canvas });
@@ -336,7 +336,7 @@ describe('FabricExtensionsActiveSelection', () => {
       });
       (canvas.getObjects as jasmine.Spy).and.callFake((type) => {
         // lines are returned
-        return (type === CANVAS_OBJECT_TYPE.line && [group[1], group[3]]) || [];
+        return (type === AnnotationType.line && [group[1], group[3]]) || [];
       });
 
       const activeSelection = new fabric.ActiveSelection([group[0], group[2]], { canvas });
@@ -360,7 +360,7 @@ describe('FabricExtensionsActiveSelection', () => {
       });
       (canvas.getObjects as jasmine.Spy).and.callFake((type) => {
         // lines are returned
-        return (type === CANVAS_OBJECT_TYPE.line && [group[1], group[3]]) || [];
+        return (type === AnnotationType.line && [group[1], group[3]]) || [];
       });
 
       const activeSelection = new fabric.ActiveSelection([group[0], group[2]], { canvas });
