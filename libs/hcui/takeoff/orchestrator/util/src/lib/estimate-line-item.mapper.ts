@@ -55,10 +55,7 @@ const mapChildEstimateLineItems = (
       id: childItem.id ?? Guid.create().toString(),
       drawingId: drawing?.id,
       estimateId: estimateId,
-      discountMultiplier:
-        !!childItem.netPrice && !!childItem.unitPrice && childItem.unitPrice !== 0
-          ? childItem.netPrice / childItem.unitPrice
-          : 1,
+      discountMultiplier: childItem.discountMultiplier ?? 1,
       origin: Origin.Manual,
       priceOrigin: childItem.priceOrigin,
       unitPrice: childItem.unitPrice,
