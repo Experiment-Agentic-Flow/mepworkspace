@@ -3,7 +3,6 @@ import { AssemblyMapperService } from './assembly-mapper.service';
 import { AssemblyType, CalculationBaseType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem, Origin } from "@hcworkspace/takeoff/estimate/model";
-import { ca } from 'date-fns/locale';
 
 describe('AssemblyMapperService', () => {
   beforeEach(() => {
