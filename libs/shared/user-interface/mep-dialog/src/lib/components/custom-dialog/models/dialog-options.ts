@@ -11,6 +11,7 @@ export interface MEPDialogOptions {
   dialogMinHeight: string;
   dialogWidth: string;
   useInnerHTML?: boolean;
+  wrapperClass?: string;
 }
 
 export const defaultDialogOptions: MEPDialogOptions = {
@@ -60,4 +61,3 @@ export const defaultDiscardChangesConfirmationDialog: MEPDialogOptions = createD
   secondaryButtonText: 'cancelButton',
   dialogWidth: '350px',
 });
-

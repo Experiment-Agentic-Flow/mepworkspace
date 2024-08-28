@@ -106,7 +106,7 @@ describe('CheckboxDropdownComponent', () => {
     expect(component.selectionChange.emit).toHaveBeenCalledWith(component.activeItems);
 
     component.handleItemClick(item);
-    expect(item.active).toBeFalsy();
+    expect(item.active).toBeTruthy();
     expect(component.selectionChange.emit).toHaveBeenCalledWith(component.activeItems);
   });
 

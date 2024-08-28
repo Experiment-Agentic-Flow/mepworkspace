@@ -127,7 +127,7 @@ namespace liveCount_e2e.Helper
 
     public void CreateJobUploadMultipleDrawings()
     {
-      int scale = 14;
+      int scale = 26;
       var unitOfMeasure = "Imperial (feet, inches)";
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -220,7 +220,7 @@ namespace liveCount_e2e.Helper
         (multiPageDrawings.autoCountDrawing2, FileExtension.Png),
         (multiPageDrawings.autoCountDrawing3, FileExtension.Png)
       });
-      _drawingsHelper.SetSingleScaleMultipleDrawings(14);
+      _drawingsHelper.SetSingleScaleMultipleDrawings(26);
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
     }
   }
