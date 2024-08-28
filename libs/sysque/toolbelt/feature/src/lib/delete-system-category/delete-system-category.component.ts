@@ -15,6 +15,7 @@ import { GlobalConstants } from '../constants/global-constants';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { ActivatedRoute } from '@angular/router';
+import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-delete-system-category',
@@ -43,7 +44,7 @@ export class DeleteSystemCategoryComponent {
 
   constructor(
     @Inject(DELETE_SYSTEM_CATEGORY_FACADE_TOKEN) private deleteSystemCategoryFacade: IDeleteSystemCategoryFacade,
-    private route: ActivatedRoute
+    private route: ActivatedRoute, private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
   public ngOnInit(): void {
@@ -69,6 +70,10 @@ export class DeleteSystemCategoryComponent {
   public closeWindow(): void {
     this.deleteSystemCategoryFacade.closeWindow();
     this.close.emit();
+    if(localStorage.getItem('ShowAcrylicSurface')){
+      this.acrylicSurfaceService.hide();
+      localStorage.removeItem('ShowAcrylicSurface');
+    }
   }
 
   public showAlertMessage(alertMessage: string): void {

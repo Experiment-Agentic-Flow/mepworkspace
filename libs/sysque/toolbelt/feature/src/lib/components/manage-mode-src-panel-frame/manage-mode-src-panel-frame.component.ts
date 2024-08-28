@@ -66,7 +66,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   public electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
   private readonly closed$ = new Subject<void>();
   public tempSystemList: SystemInfo[];
-  private tempCategories: TabDescription[];
 
   constructor(
     @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
@@ -76,21 +75,22 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   ) {}
 
   public ngOnDestroy(): void {
+    localStorage.removeItem('ManageModeOperations');
     window.removeEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.closed$.next();
     this.closed$.complete();
   }
 
   public ngOnInit(): void {
+    localStorage.setItem('ManageModeOperations', 'true');
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.sysqueStateService.electricalState$.pipe(takeUntil(this.closed$)).subscribe((state) => {
       this.state = state;
       this.updateData();
       this.sysqueStateService.setManageSrcState(this.state);
-      this.tempCategories = this.state.categoryList;
-      this.tempSystemList = this.state.systemList;
     });
 
+    this.tempSystemList = this.state.systemList;
     this.clearFittingsAndCategories();
     this.copyPasteService.setCopiedItemsList([]);
     // Call initial updateData
@@ -148,11 +148,11 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   public updateCopiedItemList(e: Item): void {
     this.copyPasteService.copiedItemsList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
       this.selectedItems = data;
+      if (!this.selectedItems.includes(e)) {
+        this.selectedItems.push(e);
+      }
+      this.copyPasteService.setCopiedItemsList(this.selectedItems);
     });
-    if (!this.selectedItems.includes(e)) {
-      this.selectedItems.push(e);
-    }
-    this.copyPasteService.setCopiedItemsList(this.selectedItems);
   }
 
   public onRightClick(e: MouseEvent): void {
@@ -346,7 +346,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() && localStorage.getItem('ManageModeOperations')) {
           this.storageEventListenerForCategories(event.key);
         }
         break;
@@ -370,29 +370,18 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   private storageEventListenerForCategories(key: string): void {
     // Handle category changes
     if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
-      this.storageEventRenameCategory();
+      this.state.selectedCategory = this.state.categoryList[0].tabName;
     } else if (key === GlobalConstants.CATEGORY_DELETED_SUCCESS) {
       this.storageEventDeleteCategory();
     }
+
+    this.defaultCategory = this.state.selectedCategory;
 
     // Update state
     this.onCategoryChanged({
       value: this.state.selectedCategory,
       event: 'event from storage event listener',
     });
-  }
-
-  /**
-   * Handles storage event for category renaming
-   */
-  private storageEventRenameCategory(): void {
-    // When a category is renamed, the selected category should be updated
-    for (let i = 0; i < this.tempCategories.length; i++) {
-      if (this.tempCategories[i].tabName !== this.state.categoryList[i].tabName) {
-        this.state.selectedCategory = this.state.categoryList[i].tabName;
-        break;
-      }
-    }
   }
 
   /**

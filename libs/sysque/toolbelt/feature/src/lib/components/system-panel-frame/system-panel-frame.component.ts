@@ -530,7 +530,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
   public handleContextMenuItem(item: string): void {
     this.facade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-
+    this.facade.updateLocalStorage('ShowAcrylicSurface', true);
+    this.acrylicSurfaceService.show();
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
       case GlobalConstants.CreateSystem:
@@ -602,13 +603,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventDuplicateImportReorderedSystem();
-        }
-        break;
-      case GlobalConstants.CATEGORY_CREATION_SUCCESS:
-      case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
-      case GlobalConstants.CATEGORY_DELETED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.storageEventListenerForCategories(event.key);
         }
         break;
       case GlobalConstants.ELEMENT_SELECTION_STATUS:
