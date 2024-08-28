@@ -1,0 +1,29 @@
+{
+  "name": "vendorweb3d-search-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/vendorweb3d/search/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:vendorweb3d", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/vendorweb3d/search/feature/**/*.ts", "libs/sxmobile/projects/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/vendorweb3d/search/feature/jest.config.ts",
+        "tsConfig": "libs/vendorweb3d/search/feature/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/vendorweb3d-search-feature"]
+    }
+  }
+}

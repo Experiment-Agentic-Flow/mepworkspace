@@ -66,6 +66,15 @@ const symbolPointsReducer = createReducer(
       allSymbolPoints: [...state.allSymbolPoints, action.symbolPoint],
       selectedCompanySymbolPointIds: [...state.selectedCompanySymbolPointIds, action.symbolPoint.id],
     };
+  }),
+  on(SymbolPointsActions.deleteCompanySymbolPointsSuccess, (state, action) => {
+    return {
+      ...state,
+      allSymbolPoints: state.allSymbolPoints.filter((sp) => !action.symbolPointIds.includes(sp.id)),
+      selectedCompanySymbolPointIds: state.selectedCompanySymbolPointIds.filter(
+        (id) => !action.symbolPointIds.includes(id)
+      ),
+    };
   })
 );
 

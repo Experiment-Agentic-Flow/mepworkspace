@@ -393,8 +393,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.takeoffPanelFacade.takeoffPanelCancelled();
         }
 
-        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && 
-        (linkingProgress === LinkedViewStep.notStarted || linkingProgress === LinkedViewStep.secondLinkAdded)) {
+        if (
+          (this.isScaleSet || !selectedDrawing.isDigitalDrawing) &&
+          (linkingProgress === LinkedViewStep.notStarted || linkingProgress === LinkedViewStep.secondLinkAdded)
+        ) {
           this.openAndEnableBottomPanel();
         } else {
           this.closeAndDisableBottomPanel();
@@ -497,9 +499,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private saveLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
-    const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup as AnnotationGroup);
+    const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
     this.updateLineItemAnnotationGroup({
-      annotationGroup: annotationGroup as AnnotationGroup,
+      annotationGroup,
       countedCount: qty.countedCount,
       countedLength: qty.countedLength,
       idsToDelete: [],
@@ -685,7 +687,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.linkedViewService.linkingProgress$?.pipe(takeUntil(this.unsubscribe$)).subscribe((linkingProgress) => {
       switch (linkingProgress) {
         case LinkedViewStep.notStarted:
-        case LinkedViewStep.secondLinkAdded:    
+        case LinkedViewStep.secondLinkAdded:
           this.openAndEnableBottomPanel();
           break;
         case LinkedViewStep.started:

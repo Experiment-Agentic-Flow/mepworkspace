@@ -1,18 +1,17 @@
 <div class="toolbelt-container">
-  <sysque-switch-with-label-v
+  <sysque-switch-with-label-v class="mt-2"
     [label]="'Processing Enabled'"
     [value]="this.processingEnabled"
     (onProcessToggleChange)="onProcessToggleChange($event)"
   ></sysque-switch-with-label-v>
   
-  <div [style.pointer-events]="processingEnabled ? 'auto' : 'none'">
-    <sysque-switch-with-label-v
+    <sysque-switch-with-label-v [style.pointer-events]="processingEnabled ? 'auto' : 'none'"
       [label]="'Process Fittings Only'"
       [value]="this.processFittings"
       (onProcessToggleChange)="onProcessToggleChange($event)"
     ></sysque-switch-with-label-v>
 
-    <sysque-switch-with-label-v
+    <sysque-switch-with-label-v [style.pointer-events]="processingEnabled ? 'auto' : 'none'"
       [label]="'Show Non Standard'"
       (onProcessToggleChange)="onProcessToggleChange($event)"
       [value]="this.showNonStandard"
@@ -21,7 +20,6 @@
     <sysque-shift-segment (emitShiftValue)="emitShiftValue($event)"></sysque-shift-segment>
 
     <sysque-rotate-element [emitRotationValue]="emitRotationValue"></sysque-rotate-element>
-  </div>
 
   <div class="list-container" [style.pointer-events]="processingEnabled ? 'auto' : 'none'">
     <div class="flex flex-row accordion" id="toolBeltAccordion">

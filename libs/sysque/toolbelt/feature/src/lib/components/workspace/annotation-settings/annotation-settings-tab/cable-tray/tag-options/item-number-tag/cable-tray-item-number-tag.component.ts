@@ -49,7 +49,6 @@ export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
   public ngOnInit(): void {
     //retrieve data from xml file
     this.itemNumberDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME);
-    console.log('Item Number Tag Data', this.itemNumberDataFromXml);
 
     //retrieve selection data from local storage
     this.cableTrayItemNumberDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
@@ -137,5 +136,4 @@ export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
     const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
     this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
   }
-
 }

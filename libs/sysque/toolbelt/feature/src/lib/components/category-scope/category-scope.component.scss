@@ -3,8 +3,7 @@
 .category-container {
   display: flex;
   flex-direction: column;
-  min-height: 350px;
-  max-height: 482px;
+  max-height: 585px;
   height: auto;
   word-wrap: break-word;
   margin-top: 0px;
@@ -169,7 +168,6 @@
     overflow-x: hidden;
     height: -webkit-fill-available;
     padding: 0px;
-    min-height: 350px;
     row-gap: 0px;
     column-gap: 8px;
     align-items: flex-start;
@@ -201,14 +199,15 @@
   .image-label {
     text-align: center;
     color: rgba(0, 0, 0, 0.9);
-    font-size: 14px;
+    font-size: 12px;
     font-family: $primary-font;
-    margin-top: 15px;
-    max-width: 80%;
-    white-space: nowrap;
+    max-width: 90%;
+    white-space: normal;
+    display: -webkit-box;
+    line-clamp: 3;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    text-overflow: ellipsis;
-    margin-left: 5px;
   }
 
   .menu-icon-font-size {

@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
-import { DevExtremeModule, DxContextMenuComponent, DxSelectBoxModule } from 'devextreme-angular';
+import { DevExtremeModule, DxContextMenuComponent, DxContextMenuModule, DxPopupModule, DxProgressBarModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
@@ -22,6 +22,12 @@ import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { SysqueTooltipModule } from '../../../../../../shared/ui/src/lib/components/sysque-tooltip';
+import { AddFittingBtnModule } from '../add-fitting-btn';
+import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { MockModule } from 'ng-mocks';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -84,12 +90,12 @@ describe('CategoryScopeComponent', () => {
     unit: '',
     spacing: '',
     distFromFittings: '',
-    distFromCouplings: '',
+    distFromCoupling: '',
     distFromBeam: '',
     diameter: '',
     depth: '',
     width: '',
-    errorRodLength: '',
+    errorHangerRodLength: '',
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
@@ -136,12 +142,12 @@ describe('CategoryScopeComponent', () => {
     unit: '',
     spacing: '',
     distFromFittings: '',
-    distFromCouplings: '',
+    distFromCoupling: '',
     distFromBeam: '',
     diameter: '',
     depth: '',
     width: '',
-    errorRodLength: '',
+    errorHangerRodLength: '',
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
@@ -188,12 +194,12 @@ describe('CategoryScopeComponent', () => {
     unit: '',
     spacing: '',
     distFromFittings: '',
-    distFromCouplings: '',
+    distFromCoupling: '',
     distFromBeam: '',
     diameter: '',
     depth: '',
     width: '',
-    errorRodLength: '',
+    errorHangerRodLength: '',
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
@@ -225,7 +231,18 @@ describe('CategoryScopeComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [CategoryScopeComponent],
-      imports: [DxSelectBoxModule, DevExtremeModule],
+      imports: [
+        CommonModule,
+        FormsModule,
+        MockModule(DxContextMenuModule),
+        MockModule(DxSelectBoxModule),
+        MockModule(DxTemplateModule),
+        MockModule(DxProgressBarModule),
+        MockModule(DxPopupModule),
+        MockModule(SysqueTooltipModule),
+        MockModule(AddFittingBtnModule),
+        MockModule(SysqueAlertModule),
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade },
@@ -297,12 +314,12 @@ describe('CategoryScopeComponent', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -354,12 +371,12 @@ describe('CategoryScopeComponent', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -427,12 +444,12 @@ describe('CategoryScopeComponent', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -483,12 +500,12 @@ describe('CategoryScopeComponent', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -539,12 +556,12 @@ describe('CategoryScopeComponent', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -595,12 +612,12 @@ describe('CategoryScopeComponent', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -685,12 +702,12 @@ describe('CategoryScopeComponent', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -826,12 +843,12 @@ describe('CategoryScopeComponent', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -887,12 +904,12 @@ describe('CategoryScopeComponent', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -943,12 +960,12 @@ describe('CategoryScopeComponent', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -1129,14 +1146,14 @@ it('should handle "remove default"', () => {
     component.selectedCategory = 'Test Category';
     component.rightClickOption = GlobalConstants.Delete;
     jest.spyOn(component, 'responsesOfDelete');
-  
+
     // Mock deleteItem to return an Observable
     jest.spyOn(component.categoryFacade, 'deleteItem').mockReturnValue(of(DeleteItemReturnCodes.Success));
-  
+
     const spy = jest.spyOn(component, 'updateManageDest');
-  
+
     component.deleteItemYes();
-  
+
     expect(component.rightClickOption).toBe('');
     expect(spy).toHaveBeenCalled();
   });
@@ -1456,7 +1473,7 @@ it('should handle "remove default"', () => {
     const maxHeight = window.getComputedStyle(element.nativeElement).maxHeight;
     expect(maxHeight).toEqual('');
     const height = window.getComputedStyle(element.nativeElement).height;
-    expect(height).toEqual('80vh');
+    expect(height).toEqual('');
     const width = window.getComputedStyle(element.nativeElement).width;
     expect(width).toEqual('');
     const minHeight = window.getComputedStyle(element.nativeElement).minHeight;

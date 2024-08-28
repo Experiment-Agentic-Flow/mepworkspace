@@ -1,5 +1,5 @@
-import { DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationQuantityProcessor, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
   FabricManualCountTakeoffAnnotation,
@@ -7,11 +7,10 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import last from 'lodash/last';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';
 import DataSerializer from '../core/data-serializer';
@@ -328,7 +327,7 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
     return (
       super.isActive() &&
       ActiveTool.tool &&
-      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroup &&
+      ActiveTool.tool.name === AnnotationGroupType.manualCountTakeoff &&
       (Config.isValidScale(Config.DRAWINGSCALE) || methodName === 'cancelRun')
     );
   }
@@ -359,7 +358,7 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
   protected getDefaultOptions() {
     return {
       groupId: '',
-      groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
+      groupType: AnnotationGroupType.manualCountTakeoff,
       ordinal: 0,
       counted: true,
       locked: false,
