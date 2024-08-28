@@ -3,6 +3,7 @@
 
   .breadcrumb {
     align-items: center;
+    line-height: normal;
   }
 
   .breadcrumb-separator {
@@ -27,10 +28,22 @@
   .breadcrumb-active {
     color: $col_trimble_brand_neutral_gray !important;
     height: initial !important;
+
+    span {
+      max-width: 57vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-right: 10px;
+    }
   }
 
   .ticons {
     display: flex;
     height: 19px;
   }
+}
+
+.breadcrumbs-container {
+  padding: 16px 24px 0 24px;
+  background-color: $col_neutral_white;
 }

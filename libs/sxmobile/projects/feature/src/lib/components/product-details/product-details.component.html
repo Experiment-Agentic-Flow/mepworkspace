@@ -1,0 +1,123 @@
+<div class="position-relative w-100 d-block product-details" [mepSpinner]="showSpinner"
+     mepSpinnerSize="large">
+  <div class="breadcrumbs-container">
+    <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onBreadcrumbChange($event)"
+                    maxItemsShown="4"></mep-breadcrumb>
+  </div>
+  <div class="product-details-container justify-content-between">
+    <div class="product-main-info">
+      <div class="product-image">
+        <img [src]="'/assets/images/placeholders/'+ selectedProduct.thumbnail + '.png'" alt="Product Image"
+             class="img-fluid">
+      </div>
+
+      <div class="product-info">
+        <div class="product-name mb-2">
+          {{ selectedProduct.description }}
+        </div>
+        <div class="badge badge-gray">
+          UPC: {{ selectedProduct.upc }}
+        </div>
+
+        <div class="product-options">
+          <ul class="list-unstyled">
+            <li>
+              <div class="product-option">
+                <div class="product-option-label">Manufacturer:</div>
+                <div class="product-option-value">{{ selectedProduct.manufacturerName }}</div>
+              </div>
+            </li>
+            <li>
+              <div class="product-option">
+                <div class="product-option-label">Catalog Code:</div>
+                <div class="product-option-value">{{ selectedProduct.manufacturerCatalogCode }}</div>
+              </div>
+            </li>
+            <li>
+              <div class="product-option">
+                <div class="product-option-label">Commodity:</div>
+                <div class="product-option-value">{{ selectedProduct.commodityName }}</div>
+              </div>
+            </li>
+            <li>
+              <div class="product-option">
+                <div class="product-option-label">Product Name:</div>
+                <div class="product-option-value">{{ selectedProduct.productName }}</div>
+              </div>
+            </li>
+            <li>
+              <div class="product-option">
+                <div class="product-option-label">Country of Origin:</div>
+                <div class="product-option-value">{{ selectedProduct.countryOfOriginName }}</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <form [formGroup]="form">
+      <div class="product-option-dropdowns">
+        <div class="sizes-dropdown">
+          <label for="materialsDropdown">Size</label>
+          <ng-select
+            id='sizesDropdown'
+            [searchable]='false'
+            [clearable]='false'
+            labelForId="sizesDropdown"
+            formControlName="size"
+          >
+            <ng-option *ngFor='let size of MOCK_PRODUCT_SIZES' [value]='size.id'>{{
+                size.name
+              }}
+            </ng-option>
+          </ng-select>
+        </div>
+        <div class="materials-dropdown">
+          <label for="materialsDropdown">Material</label>
+          <ng-select
+            id='materialsDropdown'
+            [searchable]='false'
+            [clearable]='false'
+            labelForId="materialsDropdown"
+            formControlName="material"
+          >
+            <ng-option *ngFor='let material of MOCK_PRODUCT_MATERIALS' [value]='material.id'>{{
+                material.name
+              }}
+            </ng-option>
+          </ng-select>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="product-actions position-fixed w-100">
+    <div class="counter-container">
+      <mep-counter-button class="w-100 d-flex"></mep-counter-button>
+    </div>
+    <div class="quick-list-btn-wrapper">
+      <dx-button
+        id="quickList"
+        stylingMode="outlined"
+        class="mobile-btn-outlined quick-list-btn"
+        type="default"
+        *ngIf="!addedToQuickList"
+        (click)="addToQuickList()"
+      >
+        <img src="/assets/images/quick-list-white.svg" class="chevron-icon" />
+        Add to quick list
+      </dx-button>
+      <ng-container *ngIf="addedToQuickList">
+        <dx-button
+          id="binBtn"
+          stylingMode="outlined"
+          class="mobile-btn-outlined quick-list-btn"
+          type="default"
+          (click)="removeFromQuickList()"
+        >
+          <img src="/assets/images/bin-white.svg" class="chevron-icon" />
+        </dx-button>
+      </ng-container>
+    </div>
+  </div>
+</div>

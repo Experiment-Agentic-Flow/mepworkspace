@@ -27,6 +27,7 @@ export class DrawingsApiService implements DrawingsApi {
   readonly renameContext$ = this.drawingsFacade.renameContext$;
   readonly isLoadDrawingsWithAnnotationsSuccess$ = this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$;
   readonly drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
+  readonly isDrawingsLoaded$ = this.drawingsFacade.loaded$;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -89,6 +90,22 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   }
 
+  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
+    this.drawingsFacade.orchestrateCopyAnnotations(originalDrawingId, revisedDrawingId, matrix);
+  }
+
+  createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix) {
+    this.drawingsFacade.createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
+  }
+
+  saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean){
+    this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
+  }
+
+  replaceDrawingOverlay(overlay: DrawingOverlay){
+    this.drawingsFacade.replaceDrawingOverlay(overlay);
+  }
+  
   editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType) {
     this.drawingsFacade.editDrawingStatus(drawingId, newStatus, oldStatus);
   }

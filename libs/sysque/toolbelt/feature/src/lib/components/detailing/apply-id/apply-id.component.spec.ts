@@ -12,11 +12,19 @@ import { of } from 'rxjs';
 import { APPLY_ID_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade-interface';
 import { ActivatedRoute } from '@angular/router';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('ApplyIdComponent', () => {
   let component: ApplyIdComponent;
   let fixture: ComponentFixture<ApplyIdComponent>;
   let mockActivatedRoute;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
+
   const mockApplyIdFacade = {
     windowResize: jest.fn(),
     validateApplySelection: jest.fn().mockReturnValue(of(true)),
@@ -25,15 +33,22 @@ describe('ApplyIdComponent', () => {
 
   beforeEach(async () => {
     mockActivatedRoute = {
-      data: of({ isConduitIdDialog: true })
+      data: of({ isConduitIdDialog: true }),
     };
+
+    acrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
     await TestBed.configureTestingModule({
       declarations: [ApplyIdComponent],
-      imports: [FormsModule, DxButtonModule],
+      imports: [CommonModule, FormsModule, SysqueFrameModule, SysqueAlertModule, MockModule(DxButtonModule)],
       providers: [
         { provide: APPLY_ID_FACADE_TOKEN, useValue: mockApplyIdFacade },
-        { provide: ActivatedRoute, useValue: mockActivatedRoute }
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
 
@@ -128,6 +143,7 @@ describe('ApplyIdComponent', () => {
 
     // Assert
     expect(component.close.emit).toHaveBeenCalled();
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should call the validateApplyButton method', () => {
@@ -180,7 +196,7 @@ describe('ApplyIdComponent', () => {
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyConduitIdReturnCodes.ValidSelection', () => {
-   // Arrange
+    // Arrange
     const spy = jest
       .spyOn(mockApplyIdFacade, 'validateApplySelection')
       .mockReturnValue(of(ApplyConduitIdReturnCodes.ValidSelection));
@@ -201,7 +217,7 @@ describe('ApplyIdComponent', () => {
       .spyOn(mockApplyIdFacade, 'validateApplySelection')
       .mockReturnValue(of(ApplyEquipmentDeviceIdReturnCodes.ValidSelection));
     createComponent();
-    
+
     // Act
     component.verifySelection();
 
@@ -268,7 +284,7 @@ describe('ApplyIdComponent', () => {
 
     // Act
     component.verifySelection();
-    
+
     // Assert
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);

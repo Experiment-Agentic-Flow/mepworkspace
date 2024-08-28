@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   AIDetectionsCellTemplateComponent,
   HasAnnotationsCellTemplateComponent,
@@ -27,10 +27,10 @@ export class DrawingGridColumnDefinition implements OnDestroy {
   isAlive = true;
   drawings: Drawing[];
   statusItems = [
-    { id: 0, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none') },
-    { id: 1, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
-    { id: 2, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') },
-    { id: 3, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.newVersion') },
+    { id: StatusType.None, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none') },
+    { id: StatusType.InProgress, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
+    { id: StatusType.Complete, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') },
+    { id: StatusType.NewVersion, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.newVersion') },
   ];
   scalesData: Array<Scale> = [];
 
@@ -164,7 +164,13 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       showEditorAlways: false,
       cssClass: 'editable-dropdown-cell',
       width: '10%',
-      lookup: { dataSource: this.statusItems, displayExpr: 'value', valueExpr: 'id' },
+      lookup: {
+        dataSource: (options) => {
+          return this.setStatusItems(options.data);
+        },
+        displayExpr: 'value',
+        valueExpr: 'id'
+      },
       allowSorting: true,
     });
   }
@@ -240,6 +246,13 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     return this.translocoService.translate('drawingsFeature.newDrawingList.versionTextFormat', {
       versionNumber: versionNumber,
     });
+  }
+
+  setStatusItems(data) {
+    if (!!data && data?.status !== StatusType.NewVersion) {
+      return this.statusItems.filter(x => x.id !== StatusType.NewVersion);
+    }
+    return this.statusItems;
   }
 
   ngOnDestroy(): void {

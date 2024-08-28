@@ -1,14 +1,11 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
-import { AssemblyDetailsGridNewComponent } from '../assembly-details-grid/assembly-details-grid-new/assembly-details-grid-new.component';
 import { AssemblyPriceLaborComponent } from '../assembly-price-labor/assembly-price-labor.component';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { take } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -22,7 +19,6 @@ import { StateService } from '../../application-services/state.service';
     ReactiveFormsModule,
     SharedLegacyUiModule,
     AssemblyDetailsGridComponent,
-    AssemblyDetailsGridNewComponent,
     AssemblyPriceLaborComponent
   ],
   providers: [
@@ -38,20 +34,10 @@ export class AssemblyDetailsComponent implements OnInit {
   @Output() changeAssemblyName = new EventEmitter<string>();
   @Input() assemblyName: string;
   @ViewChild(AssemblyDetailsGridComponent, { static: false }) public assemblyDetailsGrid: AssemblyDetailsGridComponent;
-  @ViewChild(AssemblyDetailsGridNewComponent, { static: false }) public assemblyDetailsGridNew: AssemblyDetailsGridNewComponent;
   assemblyNameForm: FormGroup;
   maxDescriptionLenght: number = 256;
-  assemblyItemsEnhancements: boolean = false;
 
-  constructor(private formBuilder: FormBuilder,
-    private stateService: StateService
-  ) {
-    this.stateService.assemblyItemsEnhancements$
-      .pipe(take(1))
-      .subscribe((assemblyItemsEnhancements) => {
-        this.assemblyItemsEnhancements = assemblyItemsEnhancements;
-      });
-  }
+  constructor(private formBuilder: FormBuilder) { }
 
   ngOnInit() {
     this.assemblyNameForm = this.formBuilder.group({

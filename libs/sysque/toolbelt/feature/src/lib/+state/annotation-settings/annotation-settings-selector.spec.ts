@@ -2,60 +2,77 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed } from "@angular/core/testing";
-import { selectAnnotationSettings, selectCurrentSelectionResult, selectDisplayUnits, selectTagLocationPath } from "./annotation-settings-selector";
-import { MockStore, provideMockStore } from "@ngrx/store/testing";
-import { AnnotationSettingsState } from "./annotation-settings-reducer";
-import { AnnotationSettings, CurrentSelectionResult, DisplayUnit } from "../../models/annotation-settings";
+import { TestBed } from '@angular/core/testing';
+import {
+  selectAnnotationSettings,
+  selectCurrentSelectionResult,
+  selectRevitInformation,
+  selectTagLocationPath,
+} from './annotation-settings-selector';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { AnnotationSettingsState } from './annotation-settings-reducer';
+import {
+  AnnotationSettings,
+  CurrentSelectionResult,
+  DisplayUnit,
+  RevitInformation,
+} from '../../models/annotation-settings';
 
 describe('AnnotationSettingsSelector', () => {
-    let store: MockStore<AnnotationSettingsState>;
-    let state: AnnotationSettingsState;
-  
-    beforeEach(() => {
+  let store: MockStore<AnnotationSettingsState>;
+  let state: AnnotationSettingsState;
+
+  beforeEach(() => {
     TestBed.configureTestingModule({
-        providers: [
-            provideMockStore({
-                initialState: {
-                    annotationSettings: {},
-                    displayUnits: DisplayUnit.Metric,
-                    tagLocationPath: '',
-                    currentSelectionResult: new CurrentSelectionResult(),
-                },
-            }),
-        ]
+      providers: [
+        provideMockStore({
+          initialState: {
+            annotationSettings: {},
+            displayUnits: DisplayUnit.Metric,
+            tagLocationPath: '',
+            currentSelectionResult: new CurrentSelectionResult(),
+          },
+        }),
+      ],
     });
     store = TestBed.inject(MockStore);
     state = {
-        annotationSettings: new AnnotationSettings(),
-        displayUnits: DisplayUnit.Metric,
-        tagLocationPath: 'testPath',
-        currentSelectionResult: new CurrentSelectionResult(),
+      annotationSettings: new AnnotationSettings(),
+      revitInformation: new RevitInformation(),
+      tagLocationPath: 'testPath',
+      currentSelectionResult: new CurrentSelectionResult(),
     };
     store.setState(state);
-});
-    it('should select the feature state', () => {
-        const result = selectAnnotationSettings.projector(state);
-    
-        expect(result).toEqual(new AnnotationSettings());
-    });
+  });
+  it('should select the feature state', () => {
+    //Act
+    const result = selectAnnotationSettings.projector(state);
 
-    it('should select the feature state', () => {
-        const result = selectDisplayUnits.projector(state);
-    
-        expect(result).toEqual(DisplayUnit.Metric);
-    });
+    //Assert
+    expect(result).toEqual(new AnnotationSettings());
+  });
 
-    it('should select the feature state', () => {
-        const result = selectTagLocationPath.projector(state);
-    
-        expect(result).toEqual('testPath');
-    });
+  it('should select the feature state', () => {
+    // Act
+    const result = selectRevitInformation.projector(state);
 
-    it('should select the feature state', () => {
-        const result = selectCurrentSelectionResult.projector(state);
-    
-        expect(result).toEqual(new CurrentSelectionResult());
-    });
+    // Assert
+    expect(result).toEqual({ revitDisplayUnit: 0, revitVersion: '2024' });
+  });
 
+  it('should select the feature state', () => {
+    // Act
+    const result = selectTagLocationPath.projector(state);
+
+    // Assert
+    expect(result).toEqual('testPath');
+  });
+
+  it('should select the feature state', () => {
+    // Act
+    const result = selectCurrentSelectionResult.projector(state);
+
+    // Assert
+    expect(result).toEqual(new CurrentSelectionResult());
+  });
 });

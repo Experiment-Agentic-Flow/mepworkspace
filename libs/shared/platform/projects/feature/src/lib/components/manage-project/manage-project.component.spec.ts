@@ -9,8 +9,11 @@ import {
   AddressRequest,
   AddressResponse,
   ProjectModel,
+  ProjectResponse,
   ProjectStatus,
+  ProjectUserRole,
   SaveProjectConfig,
+  UserDetailsResponse,
 } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
@@ -23,6 +26,11 @@ import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
 import { ManageProjectComponent } from './manage-project.component';
 import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+import { TypedAction } from '@ngrx/store/src/models';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+
+validateDevExtremeLicense();
 
 describe('ManageProjectComponent', () => {
   let component: ManageProjectComponent;
@@ -30,7 +38,7 @@ describe('ManageProjectComponent', () => {
 
   let projectsFacade: ProjectsFacade;
   let manageProjectService: ManageProjectService;
-  let projectForm: FormGroup<any>;
+  let projectForm: FormGroup;
   let stateService: StateService;
 
   beforeEach(async () => {
@@ -39,14 +47,13 @@ describe('ManageProjectComponent', () => {
       connectLicenseId$: of('LIC_123456'),
       projectStatus$: of(undefined),
       selectedProjectUsers$: of([]),
-      selectedProject$: of(<any>{ id: 'test' }),
+      selectedProject$: of({ id: 'test' } as ProjectResponse),
       isCreatedAddressSuccess$: EMPTY,
       isCreatedAddressFailure$: EMPTY,
       isCreateProjectSuccess$: EMPTY,
       isCreateProjectFailure$: EMPTY,
       selectedProjectId$: EMPTY,
     });
-    spyOnAllFunctions(projectsFacade);
 
     const formBuilder = new FormBuilder();
 
@@ -59,15 +66,20 @@ describe('ManageProjectComponent', () => {
       endDate: [],
       projectUsers: [],
     });
-    spyOn(projectForm, 'reset');
-    spyOn(manageProjectService, 'createProjectForm').and.callFake(() => projectForm);
-    spyOn(manageProjectService, 'getProjectForm').and.callFake(() => projectForm);
-    spyOn(manageProjectService, 'patchFormValue');
+    jest.spyOn(projectForm, 'reset');
+    jest.spyOn(manageProjectService, 'createProjectForm').mockImplementation(() => projectForm);
+    jest.spyOn(manageProjectService, 'getProjectForm').mockImplementation(() => projectForm);
+    jest.spyOn(manageProjectService, 'patchFormValue');
 
     stateService = MockService(StateService, {
       userId$: of('userId'),
       isProjectAddressVisible$: EMPTY,
     });
+
+    const toastServiceStub: ToastService = <any>{
+      error() {},
+      success() {},
+    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -96,6 +108,7 @@ describe('ManageProjectComponent', () => {
         { provide: FormBuilder, useValue: formBuilder },
         { provide: ManageProjectService, useValue: manageProjectService },
         { provide: StateService, useValue: stateService },
+        { provide: ToastService, useValue: toastServiceStub },
       ],
     }).compileComponents();
   });
@@ -119,14 +132,14 @@ describe('ManageProjectComponent', () => {
     });
 
     it('should set the selected project', () => {
-      const project = <any>{
+      const project = {
         id: 'testId',
         name: 'testName',
         description: 'testDescription',
         startDate: 'testStartDate',
         endDate: 'testEndDate',
         currentUserRole: 'TEST_ADMIN',
-      };
+      } as ProjectResponse;
       projectsFacade.selectedProject$ = of(project);
 
       createComponent(() => {
@@ -147,18 +160,18 @@ describe('ManageProjectComponent', () => {
     });
 
     it('should set the selected project and set edit values if it is not a new project', () => {
-      const project = <any>{
+      const project = {
         id: 'testId',
         name: 'testName',
         description: 'testDescription',
         startDate: 'testStartDate',
         endDate: 'testEndDate',
         currentUserRole: 'TEST_ADMIN',
-      };
+      } as ProjectResponse;
       projectsFacade.selectedProject$ = of(project);
 
       createComponent(() => {
-        spyOn(component, 'setEditValues');
+        jest.spyOn(component, 'setEditValues');
       });
 
       expect(component.selectedProject).toEqual(project);
@@ -170,7 +183,7 @@ describe('ManageProjectComponent', () => {
 
       createComponent(() => {
         component.isNewProject = true;
-        spyOn(component, 'setEditValues');
+        jest.spyOn(component, 'setEditValues');
       });
 
       expect(component.selectedProjectUsers).toEqual([{ company: { id: 'test' } }]);
@@ -178,13 +191,12 @@ describe('ManageProjectComponent', () => {
     });
 
     it('should set the selected project users and update the form if it is not a new project', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectUsers$ = of([{ company: { id: 'test' } }]);
 
       const fixture = TestBed.createComponent(ManageProjectComponent);
       const component = fixture.componentInstance;
       component.isNewProject = false;
-      const setEditValuesSpy = spyOn(component, 'setEditValues');
+      const setEditValuesSpy = jest.spyOn(component, 'setEditValues');
       fixture.detectChanges();
 
       expect(component.selectedProjectUsers).toEqual([{ company: { id: 'test' } }]);
@@ -192,7 +204,6 @@ describe('ManageProjectComponent', () => {
     });
 
     it('should set the selected project users to an empty array when users are undefined in state', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectUsers$ = of(undefined);
 
       const fixture = TestBed.createComponent(ManageProjectComponent);
@@ -238,7 +249,7 @@ describe('ManageProjectComponent', () => {
         component.onShowing();
         component.isPopUpVisible = true;
       });
-      spyOn(component.projectNameInput.nativeElement, 'focus');
+      jest.spyOn(component.projectNameInput.nativeElement, 'focus');
 
       fixture.componentInstance.onShown();
 
@@ -250,19 +261,21 @@ describe('ManageProjectComponent', () => {
     describe('when isPopUpVisible is true', () => {
       describe('if isNewProject is false', () => {
         it('should load user data for project and set edit values', () => {
-          projectsFacade.selectedProject$ = of(<any>{ id: 'test' });
+          const projectsFacadeSpy = jest.spyOn(projectsFacade, 'loadUsersForProject');
+          projectsFacade.selectedProject$ = of({ id: 'test' } as ProjectResponse);
 
           createComponent(() => {
-            spyOn(component, 'setEditValues');
+            jest.spyOn(component, 'setEditValues');
           });
           component.ngOnChanges({ isPopUpVisible: { currentValue: true } as SimpleChange });
 
           expect(component.setEditValues).toHaveBeenCalled();
-          expect(projectsFacade.loadUsersForProject).toHaveBeenCalledWith('test');
+          expect(projectsFacadeSpy).toHaveBeenCalledWith('test');
         });
 
         it('should load the address information when the isProjectAddressVisible flag is true', () => {
-          projectsFacade.selectedProject$ = of(<any>{ id: 'test' });
+          const projectsFacadeSpy = jest.spyOn(projectsFacade, 'loadUsersForProject');
+          projectsFacade.selectedProject$ = of({ id: 'test' } as ProjectResponse);
           const address = {
             address: {
               address1: 'address',
@@ -275,37 +288,37 @@ describe('ManageProjectComponent', () => {
 
           createComponent(() => {
             component.isProjectAddressVisible = true;
-            component.isProjectAddressVisible = true;
           });
           component.ngOnChanges({ isPopUpVisible: { currentValue: true } as SimpleChange });
 
-          expect(projectsFacade.loadUsersForProject).toHaveBeenCalledWith('test');
+          expect(projectsFacadeSpy).toHaveBeenCalledWith('test');
         });
       });
 
       describe('if isNewProject is true', () => {
         it('should not load user data or set edit values', () => {
+          const projectsFacadeSpy = jest.spyOn(projectsFacade, 'loadUsersForProject');
           createComponent(() => {
             component.isNewProject = true;
-            component.emailInput = <any>{
+            component.emailInput = {
               reset() {},
-            };
-            spyOn(component, 'setEditValues');
+            } as EmailInputComponent;
+            jest.spyOn(component, 'setEditValues');
           });
 
           component.ngOnChanges({ isPopUpVisible: { currentValue: true } as SimpleChange });
 
           expect(component.setEditValues).not.toHaveBeenCalled();
-          expect(projectsFacade.loadUsersForProject).not.toHaveBeenCalled();
+          expect(projectsFacadeSpy).not.toHaveBeenCalled();
         });
 
         it('should call clearForm', () => {
           createComponent(() => {
             component.isNewProject = true;
-            component.emailInput = <any>{
+            component.emailInput = {
               reset() {},
-            };
-            spyOn(component, 'clearForm');
+            } as EmailInputComponent;
+            jest.spyOn(component, 'clearForm');
           });
 
           component.ngOnChanges({ isPopUpVisible: { currentValue: true } as SimpleChange });
@@ -318,10 +331,10 @@ describe('ManageProjectComponent', () => {
           createComponent(() => {
             component.isNewProject = true;
             component.newProjectName = 'My New Project';
-            component.emailInput = <any>{
+            component.emailInput = {
               reset() {},
-            };
-            spyOn(component, 'clearForm');
+            } as EmailInputComponent;
+            jest.spyOn(component, 'clearForm');
           });
 
           component.ngOnChanges({ isPopUpVisible: { currentValue: true } as SimpleChange });
@@ -349,9 +362,9 @@ describe('ManageProjectComponent', () => {
   describe('clearForm', () => {
     it('should reset projectForm', () => {
       createComponent();
-      component.emailInput = <any>{
+      component.emailInput = {
         reset() {},
-      };
+      } as EmailInputComponent;
 
       component.clearForm();
       fixture.detectChanges();
@@ -363,13 +376,13 @@ describe('ManageProjectComponent', () => {
       createComponent();
       component.isProjectAddressVisible = true;
       component.civicAddressComponent = {
-        civicAddressForm: <any>{
+        civicAddressForm: {
           reset() {},
-        },
-      } as any;
-      component.emailInput = <any>{
+        } as FormGroup,
+      } as CivicAddressComponent;
+      component.emailInput = {
         reset() {},
-      };
+      } as EmailInputComponent;
 
       component.clearForm();
       fixture.detectChanges();
@@ -380,7 +393,8 @@ describe('ManageProjectComponent', () => {
 
     it('should reset emailInput', () => {
       createComponent();
-      component.emailInput = <any>{ reset: jasmine.createSpy() };
+      const mockEmailInputComponent = { reset: jest.fn() } as Partial<EmailInputComponent>;
+      component.emailInput = mockEmailInputComponent as EmailInputComponent;
 
       component.clearForm();
       fixture.detectChanges();
@@ -390,10 +404,13 @@ describe('ManageProjectComponent', () => {
 
     it('should clear selectedProjectUsers', () => {
       createComponent();
-      component.emailInput = <any>{
+      component.emailInput = {
         reset() {},
-      };
-      component.selectedProjectUsers = ['a', 'b'] as any;
+      } as EmailInputComponent;
+      component.selectedProjectUsers = [
+        { company: { id: 'a' } as UserDetailsResponse },
+        { company: { id: 'b' } as UserDetailsResponse },
+      ] as UserDetailsResponse[];
 
       component.clearForm();
       fixture.detectChanges();
@@ -404,7 +421,10 @@ describe('ManageProjectComponent', () => {
     it('should not throw an exception if clearForm is called and emailInput is not defined', () => {
       createComponent();
       component.emailInput = undefined;
-      component.selectedProjectUsers = ['a', 'b'] as any;
+      component.selectedProjectUsers = [
+        { company: { id: 'a' } as UserDetailsResponse },
+        { company: { id: 'b' } as UserDetailsResponse },
+      ] as UserDetailsResponse[];
 
       expect(() => {
         component.clearForm();
@@ -416,7 +436,7 @@ describe('ManageProjectComponent', () => {
   describe('setEditValues', () => {
     it('should get users for view and patch the form values', () => {
       createComponent();
-      const getUsersForViewSpy = spyOn(component, 'getUsersForView').and.returnValue(<any>[{}]);
+      const getUsersForViewSpy = jest.spyOn(component, 'getUsersForView').mockReturnValue([] as string[]);
 
       component.setEditValues();
 
@@ -428,7 +448,7 @@ describe('ManageProjectComponent', () => {
   describe('onStartDateChanged', () => {
     it('should call updateValueAndValidity for endDate when startDate is changed', () => {
       createComponent();
-      const spy = spyOn(component.projectForm.controls['endDate'], 'updateValueAndValidity');
+      const spy = jest.spyOn(component.projectForm.controls['endDate'], 'updateValueAndValidity');
 
       component.onStartDateChanged();
 
@@ -446,8 +466,8 @@ describe('ManageProjectComponent', () => {
       it(`should return ${expected} when 'invalid' is ${invalid} and 'isFormSubmitted' is ${formSubmitted}`, () => {
         createComponent();
         component.isFormSubmitted = formSubmitted;
-        const mockControl = <any>{ invalid: invalid };
-        const getSpy = spyOn(component.projectForm, 'get').and.returnValue(mockControl);
+        const mockControl = { invalid: invalid } as FormGroup;
+        const getSpy = jest.spyOn(component.projectForm, 'get').mockReturnValue(mockControl);
 
         const isInvalidProjectName = component.projectForm.get('projectName').invalid && component.isFormSubmitted;
 
@@ -459,12 +479,13 @@ describe('ManageProjectComponent', () => {
 
   describe('onUpdateEvent', () => {
     it('should update the address with the information from addressForm', () => {
+      const projectsFacadeSpy = jest.spyOn(projectsFacade, 'updateAddress');
       createComponent();
       component.selectedProject.id = 'id';
       component.addressUuid = 'address-id';
       component.isProjectAddressVisible = true;
       component.civicAddressComponent = {
-        civicAddressForm: <any>{
+        civicAddressForm: {
           valid: true,
           value: {
             address1: 'address1',
@@ -474,8 +495,8 @@ describe('ManageProjectComponent', () => {
             stateProvince: 'stateProvince',
             postalCode: 'postalCode',
           },
-        },
-      } as any;
+        } as FormGroup,
+      } as CivicAddressComponent;
 
       component.onUpdateEvent();
 
@@ -487,13 +508,13 @@ describe('ManageProjectComponent', () => {
         stateProvince: 'stateProvince',
         postalCode: 'postalCode',
       } as AddressRequest;
-      expect(projectsFacade.updateAddress).toHaveBeenCalledWith('address-id', expected, 'id');
+      expect(projectsFacadeSpy).toHaveBeenCalledWith('address-id', expected, 'id');
     });
 
     it('should change tab to civicAddressForm when it is invalid and projectForm is valid', () => {
       createComponent();
       component.isProjectAddressVisible = true;
-      component.civicAddressComponent = { civicAddressForm: <any>{ valid: false } } as any;
+      component.civicAddressComponent = { civicAddressForm: { valid: false } as FormGroup } as CivicAddressComponent;
 
       component.onUpdateEvent();
 
@@ -502,10 +523,10 @@ describe('ManageProjectComponent', () => {
     });
 
     it('should change tab to projectForm when it is invalid and civicAddressForm is valid', () => {
-      projectForm = <any>{ valid: false };
+      projectForm = { valid: false } as FormGroup;
       createComponent();
       component.isProjectAddressVisible = true;
-      component.civicAddressComponent = { civicAddressForm: <any>{ valid: true } } as any;
+      component.civicAddressComponent = { civicAddressForm: { valid: true } as FormGroup } as CivicAddressComponent;
 
       component.onUpdateEvent();
 
@@ -514,7 +535,7 @@ describe('ManageProjectComponent', () => {
     });
 
     it('should set showSpinner to false when projectForm is invalid', () => {
-      projectForm = <any>{ invalid: true };
+      projectForm = { invalid: true } as FormGroup;
       createComponent();
       component.isProjectAddressVisible = false;
 
@@ -524,6 +545,7 @@ describe('ManageProjectComponent', () => {
     });
 
     it('should combine the project form data with the trimble connect license id and and then call createProject. isNewProject=true', () => {
+      const projectsFacadeSpy = jest.spyOn(projectsFacade, 'createProject');
       const mockProject = {
         id: 'id',
         name: 'new project',
@@ -533,20 +555,20 @@ describe('ManageProjectComponent', () => {
         licenseId: 'LIC_123456',
         currentUserRole: '',
       };
-      const mockUsersToAdd = <any>[{ email: 'test@com', role: 'USER' }];
+      const mockUsersToAdd = [{ email: 'test@com', role: ProjectUserRole.USER }];
 
-      projectForm = <any>{
+      projectForm = {
         invalid: false,
         reset() {},
-      };
+      } as FormGroup;
 
       createComponent();
       component.isNewProject = true;
-      component.emailInput = <any>{
+      component.emailInput = {
         reset() {},
-      };
+      } as EmailInputComponent;
       component.civicAddressComponent = {
-        civicAddressForm: <any>{
+        civicAddressForm: {
           valid: true,
           value: {
             address1: '',
@@ -557,11 +579,11 @@ describe('ManageProjectComponent', () => {
             postalCode: '',
           },
         },
-      } as any;
+      } as CivicAddressComponent;
 
-      const getProjectSpy = spyOn(manageProjectService, 'getProjectFromForm').and.returnValue(mockProject);
-      const addUserSpy = spyOn(component, 'getUsersToAdd').and.returnValue(mockUsersToAdd);
-      spyOn(component, 'closePopUp').and.returnValue();
+      const getProjectSpy = jest.spyOn(manageProjectService, 'getProjectFromForm').mockReturnValue(mockProject);
+      const addUserSpy = jest.spyOn(component, 'getUsersToAdd').mockReturnValue(mockUsersToAdd);
+      jest.spyOn(component, 'closePopUp').mockReturnValue(undefined);
       projectsFacade.connectLicenseId$ = of('LIC_123456');
       fixture.detectChanges();
 
@@ -569,13 +591,14 @@ describe('ManageProjectComponent', () => {
 
       expect(getProjectSpy).toHaveBeenCalled();
       expect(addUserSpy).toHaveBeenCalledWith(true);
-      expect(projectsFacade.createProject).toHaveBeenCalledWith({
+      expect(projectsFacadeSpy).toHaveBeenCalledWith({
         project: mockProject,
         usersToAdd: mockUsersToAdd,
       });
     });
 
     it('should get the data from the project form then call editProject. isNewProject=false', () => {
+      const projectsFacadeSpy = jest.spyOn(projectsFacade, 'editProject');
       const mockProject = {
         id: 'testId',
         name: 'testName',
@@ -584,12 +607,12 @@ describe('ManageProjectComponent', () => {
         endDate: 'testEndDate',
         licenseId: null,
       };
-      const mockUsersToAdd = <any>[{ email: 'test@com', role: 'USER' }];
-      const mockUsersToRemove = <any>[{ email: 'test2@com', role: 'USER' }];
-      projectForm = <any>{
+      const mockUsersToAdd = [{ email: 'test@com', role: ProjectUserRole.USER }];
+      const mockUsersToRemove = [{ email: 'test2@com', role: ProjectUserRole.USER }];
+      projectForm = {
         invalid: false,
         reset() {},
-      };
+      } as FormGroup;
       createComponent();
       component.isNewProject = false;
       component.selectedProject = {
@@ -602,10 +625,10 @@ describe('ManageProjectComponent', () => {
       } as ProjectModel;
 
       const manageProjectService = TestBed.inject(ManageProjectService);
-      const getProjectSpy = spyOn(manageProjectService, 'getProjectFromForm').and.returnValue(mockProject);
-      const addUserSpy = spyOn(component, 'getUsersToAdd').and.returnValue(mockUsersToAdd);
-      const removeUserSpy = spyOn(component, 'getUsersToRemove').and.returnValue(mockUsersToRemove);
-      spyOn(component, 'closePopUp').and.returnValue();
+      const getProjectSpy = jest.spyOn(manageProjectService, 'getProjectFromForm').mockReturnValue(mockProject);
+      const addUserSpy = jest.spyOn(component, 'getUsersToAdd').mockReturnValue(mockUsersToAdd);
+      const removeUserSpy = jest.spyOn(component, 'getUsersToRemove').mockReturnValue(mockUsersToRemove);
+      jest.spyOn(component, 'closePopUp').mockReturnValue(undefined);
 
       const expectedSaveConfig: SaveProjectConfig = {
         project: mockProject,
@@ -619,10 +642,11 @@ describe('ManageProjectComponent', () => {
       expect(getProjectSpy).toHaveBeenCalled();
       expect(addUserSpy).toHaveBeenCalledWith(false);
       expect(removeUserSpy).toHaveBeenCalled();
-      expect(projectsFacade.editProject).toHaveBeenCalledWith(expectedSaveConfig);
+      expect(projectsFacadeSpy).toHaveBeenCalledWith(expectedSaveConfig);
     });
 
     it('should get the data from the project form then call editProject. isNewProject=false&licenseId="mockId', () => {
+      const projectsFacadeSpy = jest.spyOn(projectsFacade, 'editProject');
       const mockProject = {
         id: 'testId',
         name: 'testName',
@@ -631,12 +655,12 @@ describe('ManageProjectComponent', () => {
         endDate: 'testEndDate',
         licenseId: 'mockId',
       };
-      const mockUsersToAdd = <any>[{ email: 'test@com', role: 'USER' }];
-      const mockUsersToRemove = <any>[{ email: 'test2@com', role: 'USER' }];
-      projectForm = <any>{
+      const mockUsersToAdd = [{ email: 'test@com', role: ProjectUserRole.USER }];
+      const mockUsersToRemove = [{ email: 'test2@com', role: ProjectUserRole.USER }];
+      projectForm = {
         invalid: false,
         reset() {},
-      };
+      } as FormGroup;
       createComponent();
       component.isNewProject = false;
       component.selectedProject = {
@@ -649,10 +673,10 @@ describe('ManageProjectComponent', () => {
       } as ProjectModel;
 
       const manageProjectService = TestBed.inject(ManageProjectService);
-      const getProjectSpy = spyOn(manageProjectService, 'getProjectFromForm').and.returnValue(mockProject);
-      const addUserSpy = spyOn(component, 'getUsersToAdd').and.returnValue(mockUsersToAdd);
-      const removeUserSpy = spyOn(component, 'getUsersToRemove').and.returnValue(mockUsersToRemove);
-      spyOn(component, 'closePopUp').and.returnValue();
+      const getProjectSpy = jest.spyOn(manageProjectService, 'getProjectFromForm').mockReturnValue(mockProject);
+      const addUserSpy = jest.spyOn(component, 'getUsersToAdd').mockReturnValue(mockUsersToAdd);
+      const removeUserSpy = jest.spyOn(component, 'getUsersToRemove').mockReturnValue(mockUsersToRemove);
+      jest.spyOn(component, 'closePopUp').mockReturnValue(undefined);
 
       const expectedSaveConfig: SaveProjectConfig = {
         project: mockProject,
@@ -666,20 +690,21 @@ describe('ManageProjectComponent', () => {
       expect(getProjectSpy).toHaveBeenCalled();
       expect(addUserSpy).toHaveBeenCalledWith(false);
       expect(removeUserSpy).toHaveBeenCalled();
-      expect(projectsFacade.editProject).toHaveBeenCalledWith(expectedSaveConfig);
+      expect(projectsFacadeSpy).toHaveBeenCalledWith(expectedSaveConfig);
     });
 
     describe('handle submit result: project status success or error', () => {
       it('should hide spinner, close popup and set form submitted to true if project status is edit project success', () => {
-        spyOn(manageProjectService, 'getProjectFromForm');
-        projectForm = <any>{
+        jest.spyOn(manageProjectService, 'getProjectFromForm');
+        projectForm = {
           invalid: false,
           reset() {},
-        };
+          value: { projectUsers: {} },
+        } as FormGroup;
         createComponent();
-        spyOn(component, 'getUsersToAdd');
-        spyOn(component, 'getUsersToRemove');
-        const closeSpy = spyOn(component, 'closePopUp');
+        jest.spyOn(component, 'getUsersToAdd');
+        jest.spyOn(component, 'getUsersToRemove');
+        const closeSpy = jest.spyOn(component, 'closePopUp');
         component.isNewProject = false;
 
         projectsFacade.projectStatus$ = of(ProjectStatus.EditProjectSuccess);
@@ -687,7 +712,7 @@ describe('ManageProjectComponent', () => {
 
         component.isFormSubmitted = true;
         component.showSpinner = true;
-        component.selectedProject = <any>{ currentUserRole: 'test' };
+        component.selectedProject = { currentUserRole: 'test' } as ProjectModel;
 
         component.onUpdateEvent();
 
@@ -697,16 +722,17 @@ describe('ManageProjectComponent', () => {
       });
 
       it('should hide spinner, close popup and emit the created project id and set form submitted to true if project status is create project success', () => {
-        spyOn(manageProjectService, 'getProjectFromForm');
-        projectForm = <any>{
+        jest.spyOn(manageProjectService, 'getProjectFromForm');
+        projectForm = {
           invalid: false,
           reset() {},
-        };
+          value: { projectUsers: {} },
+        } as FormGroup;
         projectsFacade.selectedProjectId$ = of('selected-project-id');
         createComponent();
-        spyOn(component, 'getUsersToAdd');
-        spyOn(component, 'getUsersToRemove');
-        const closeSpy = spyOn(component, 'closePopUp');
+        jest.spyOn(component, 'getUsersToAdd');
+        jest.spyOn(component, 'getUsersToRemove');
+        const closeSpy = jest.spyOn(component, 'closePopUp');
         component.isNewProject = false;
 
         projectsFacade.projectStatus$ = of(ProjectStatus.CreateProjectSuccess);
@@ -714,7 +740,7 @@ describe('ManageProjectComponent', () => {
 
         component.isFormSubmitted = true;
         component.showSpinner = true;
-        component.selectedProject = <any>{ currentUserRole: 'test' };
+        component.selectedProject = { currentUserRole: 'test' } as ProjectModel;
 
         component.onUpdateEvent();
 
@@ -725,15 +751,16 @@ describe('ManageProjectComponent', () => {
 
       [ProjectStatus.CreateProjectFailed, ProjectStatus.EditProjectFailed].forEach((projStatus) => {
         it(`should hide spinner but leave popup open and form status unsubmitted if project status is ${ProjectStatus[projStatus]}`, () => {
-          spyOn(manageProjectService, 'getProjectFromForm');
-          projectForm = <any>{
+          jest.spyOn(manageProjectService, 'getProjectFromForm');
+          projectForm = {
             invalid: false,
             reset() {},
-          };
+            value: { projectUsers: {} },
+          } as FormGroup;
           createComponent();
-          spyOn(component, 'getUsersToAdd');
-          spyOn(component, 'getUsersToRemove');
-          const closeSpy = spyOn(component, 'closePopUp');
+          jest.spyOn(component, 'getUsersToAdd');
+          jest.spyOn(component, 'getUsersToRemove');
+          const closeSpy = jest.spyOn(component, 'closePopUp');
           component.isNewProject = false;
 
           projectsFacade.projectStatus$ = of(projStatus);
@@ -741,7 +768,7 @@ describe('ManageProjectComponent', () => {
 
           component.isFormSubmitted = true;
           component.showSpinner = true;
-          component.selectedProject = <any>{ currentUserRole: 'test' };
+          component.selectedProject = { currentUserRole: 'test' } as ProjectModel;
 
           component.onUpdateEvent();
 
@@ -752,15 +779,16 @@ describe('ManageProjectComponent', () => {
       });
 
       it(`should NOT hide spinner or close popup or set form submitted value if project status is not a sucess or failed status`, () => {
-        spyOn(manageProjectService, 'getProjectFromForm');
-        projectForm = <any>{
+        jest.spyOn(manageProjectService, 'getProjectFromForm');
+        projectForm = {
           invalid: false,
           reset() {},
-        };
+          value: { projectUsers: {} },
+        } as FormGroup;
         createComponent();
-        spyOn(component, 'getUsersToAdd');
-        spyOn(component, 'getUsersToRemove');
-        const closeSpy = spyOn(component, 'closePopUp');
+        jest.spyOn(component, 'getUsersToAdd');
+        jest.spyOn(component, 'getUsersToRemove');
+        const closeSpy = jest.spyOn(component, 'closePopUp');
         component.isNewProject = false;
 
         projectsFacade.projectStatus$ = of(null);
@@ -768,7 +796,7 @@ describe('ManageProjectComponent', () => {
 
         component.isFormSubmitted = true;
         component.showSpinner = true;
-        component.selectedProject = <any>{ currentUserRole: 'test' };
+        component.selectedProject = { currentUserRole: 'test' } as ProjectModel;
 
         component.onUpdateEvent();
 
@@ -784,7 +812,7 @@ describe('ManageProjectComponent', () => {
       createComponent(() => {
         component.ngOnChanges({ isPopUpVisible: { currentValue: false } as SimpleChange });
       });
-      const submitSpy = spyOn(component, 'onCreateEvent');
+      const submitSpy = jest.spyOn(component, 'onCreateEvent');
       component.projectForm.setErrors({ whitespace: true });
       component.isPopUpVisible = component.isNewProject = true;
       fixture.detectChanges();
@@ -798,7 +826,7 @@ describe('ManageProjectComponent', () => {
     it('should be called on enter key', () => {
       createComponent(() => {
         component.ngOnChanges({ isPopUpVisible: { currentValue: false } as SimpleChange });
-        spyOn(component, 'onCreateEvent');
+        jest.spyOn(component, 'onCreateEvent');
         component.onShowing();
         component.isPopUpVisible = component.isNewProject = true;
       });
@@ -813,14 +841,14 @@ describe('ManageProjectComponent', () => {
 
     describe('without address', () => {
       it('should set form submitted status to true if the form is invalid', () => {
-        projectForm = <any>{ invalid: true };
+        projectForm = { invalid: true } as FormGroup;
         createComponent();
         component.isFormSubmitted = false;
-        spyOn(component, 'closePopUp');
+        jest.spyOn(component, 'closePopUp');
 
         component.onCreateEvent();
         component.civicAddressComponent = {
-          civicAddressForm: <any>{
+          civicAddressForm: {
             valid: true,
             value: {
               address1: 'address1',
@@ -831,17 +859,17 @@ describe('ManageProjectComponent', () => {
               postalCode: 'postalCode',
             },
           },
-        } as any;
+        } as CivicAddressComponent;
 
         expect(component.isFormSubmitted).toEqual(true);
       });
 
       it('should emit close event with selected project id when project was created with success', () => {
-        projectForm = <any>{ invalid: false, value: {} };
+        projectForm = { invalid: false, value: {} } as FormGroup;
         projectsFacade.projectStatus$ = of(ProjectStatus.CreateProjectSuccess);
         projectsFacade.selectedProjectId$ = of('selected-project-id');
         createComponent();
-        spyOn(component, 'closePopUp');
+        jest.spyOn(component, 'closePopUp').mockImplementation(() => {});
 
         component.onCreateEvent();
 
@@ -849,45 +877,16 @@ describe('ManageProjectComponent', () => {
         expect(component.showSpinner).toEqual(false);
         expect(component.closePopUp).toHaveBeenCalledWith({ createdProjectId: 'selected-project-id' });
       });
-    });
 
-    describe('with address', () => {
-      it('should not change tab to civicAddressForm when it is invalid and projectForm is valid', () => {
+      it('should not update project and address when createAddress operation failed', () => {
+        const projectsFacadeSpy = jest.spyOn(projectsFacade, 'createAddress');
+        projectForm = { valid: true } as FormGroup;
         createComponent();
         component.isProjectAddressVisible = true;
-        component.civicAddressComponent = { civicAddressForm: <any>{ valid: false } } as any;
-        component.isAddressFormRequired = true;
+        component.addressUuid = undefined;
 
-        component.onCreateEvent();
-
-        expect(component.selectedTab).toEqual(undefined);
-        expect(component.showSpinner).toEqual(true);
-      });
-
-      it('should change tab to projectForm when it is invalid and civicAddressForm is valid', () => {
-        projectForm = <any>{ valid: false };
-        createComponent();
-        component.isProjectAddressVisible = true;
-        component.isAddressFormRequired = true;
-        component.civicAddressComponent = { civicAddressForm: <any>{ valid: true } } as any;
-
-        component.onCreateEvent();
-
-        expect(component.selectedTab).toEqual(0);
-        expect(component.showSpinner).toEqual(false);
-      });
-
-      it('should create project and address when isProjectAddressVisible is true and forms are valid', () => {
-        projectForm = <any>{
-          valid: true,
-          value: { projectUsers: ['test@email.com'] },
-        };
-        createComponent();
-        component.addressUuid = 'address-id';
-        component.isProjectAddressVisible = true;
-        component.isAddressFormRequired = true;
         component.civicAddressComponent = {
-          civicAddressForm: <any>{
+          civicAddressForm: {
             valid: true,
             value: {
               address1: 'address1',
@@ -898,129 +897,8 @@ describe('ManageProjectComponent', () => {
               postalCode: 'postalCode',
             },
           },
-        } as any;
-        projectsFacade.isCreatedAddressSuccess$ = of({ addressId: 'address-id' } as any);
-        fixture.detectChanges();
-
-        component.onCreateEvent();
-
-        expect(component.addressUuid).toEqual('address-id');
-        expect(projectsFacade.createAddress).toHaveBeenCalledWith({
-          address1: 'address1',
-          address2: 'address2',
-          city: 'city',
-          country: 'country',
-          stateProvince: 'stateProvince',
-          postalCode: 'postalCode',
-        } as AddressRequest);
-      });
-
-      it('should update address when create project success', () => {
-        let isCreateProjectSuccess: Subject<any>;
-        projectForm = <any>{ valid: true, value: { name: 'Project name' } };
-        createComponent();
-
-        component.isProjectAddressVisible = true;
-        component.isAddressFormRequired = true;
-        component.civicAddressComponent = {
-          civicAddressForm: <any>{
-            valid: true,
-            value: {
-              address1: 'address1',
-              address2: 'address2',
-              city: 'city',
-              country: 'country',
-              stateProvince: 'stateProvince',
-              postalCode: 'postalCode',
-            },
-          },
-        } as any;
-
-        const expectedAddress = {
-          address1: 'address1',
-          address2: 'address2',
-          city: 'city',
-          country: 'country',
-          stateProvince: 'stateProvince',
-          postalCode: 'postalCode',
-        } as AddressRequest;
-
-        isCreateProjectSuccess = new Subject();
-
-        projectsFacade.isCreateProjectSuccess$ = isCreateProjectSuccess.asObservable();
-        spyOn(projectsFacade.isCreateProjectSuccess$, 'pipe').and.returnValue(of({ payload: { id: '123456' } }));
-
-        isCreateProjectSuccess.next(true);
-
-        fixture.detectChanges();
-
-        component.onCreateEvent();
-
-        expect(projectsFacade.updateAddress).toHaveBeenCalledWith(undefined, expectedAddress, '123456');
-      });
-
-      it('should not update address when create project failed', () => {
-        projectForm = <any>{ valid: true };
-        createComponent();
-
-        component.isProjectAddressVisible = true;
-        component.isAddressFormRequired = true;
-        component.civicAddressComponent = {
-          civicAddressForm: <any>{
-            valid: true,
-            value: {
-              address1: 'address1',
-              address2: 'address2',
-              city: 'city',
-              country: 'country',
-              stateProvince: 'stateProvince',
-              postalCode: 'postalCode',
-            },
-          },
-        } as any;
-
-        const expected = {
-          address1: 'address1',
-          address2: 'address2',
-          city: 'city',
-          country: 'country',
-          stateProvince: 'stateProvince',
-          postalCode: 'postalCode',
-        } as AddressRequest;
-
-        const isCreateProjectFailure = new Subject<any>();
-
-        projectsFacade.isCreateProjectFailure$ = isCreateProjectFailure.asObservable();
-        spyOn(projectsFacade.isCreateProjectFailure$, 'pipe').and.returnValue(of({ errorMessage: 'error' }));
-        const closePopupSpy = spyOn(component, 'closePopUp');
-
-        isCreateProjectFailure.next(true);
-
-        component.onCreateEvent();
-
-        expect(component.showSpinner).toEqual(false);
-        expect(closePopupSpy).toHaveBeenCalled();
-      });
-
-      it('should not create project and address when createAddress operation failed', () => {
-        projectForm = <any>{ valid: true };
-        createComponent();
-        component.addressUuid = 'address-id';
-        component.isProjectAddressVisible = true;
-        component.isAddressFormRequired = true;
-        component.civicAddressComponent = {
-          civicAddressForm: <any>{
-            valid: true,
-            value: {
-              address1: 'address1',
-              address2: 'address2',
-              city: 'city',
-              country: 'country',
-              stateProvince: 'stateProvince',
-              postalCode: 'postalCode',
-            },
-          },
-        } as any;
+        } as CivicAddressComponent;
+        const closePopupSpy = jest.spyOn(component, 'closePopUp').mockImplementation(() => {});
 
         const expected = {
           address1: 'address1',
@@ -1034,26 +912,56 @@ describe('ManageProjectComponent', () => {
         const isCreatedAddressFailure = new Subject<any>();
 
         projectsFacade.isCreatedAddressFailure$ = isCreatedAddressFailure.asObservable();
-        spyOn(projectsFacade.isCreatedAddressFailure$, 'pipe').and.returnValue(of({ errorMessage: 'error' }));
+        jest.spyOn(projectsFacade.isCreatedAddressFailure$, 'pipe').mockReturnValue(of({ errorMessage: 'error' }));
 
         isCreatedAddressFailure.next(true);
 
+        component.onUpdateEvent();
+
+        expect(projectsFacadeSpy).toHaveBeenCalledWith(expected);
+        expect(component.showSpinner).toEqual(false);
+        expect(closePopupSpy).toHaveBeenCalled();
+      });
+    });
+
+    describe('with address', () => {
+      it('should not change tab to civicAddressForm when it is invalid and projectForm is valid', () => {
+        createComponent();
+        component.isProjectAddressVisible = true;
+        component.civicAddressComponent = { civicAddressForm: { valid: false } } as CivicAddressComponent;
+        component.isAddressFormRequired = true;
+
         component.onCreateEvent();
 
-        expect(component.addressUuid).toEqual('address-id');
-        expect(projectsFacade.createAddress).toHaveBeenCalledWith(expected);
+        expect(component.selectedTab).toEqual(undefined);
+        expect(component.showSpinner).toEqual(true);
       });
 
-      it('should create an address when the projects does not have one', () => {
-        let isCreatedAddressSuccess: Subject<any>;
-
-        projectForm = <any>{ valid: true, value: { projectUsers: ['test@email.com'] } };
+      it('should change tab to projectForm when it is invalid and civicAddressForm is valid', () => {
+        projectForm = { valid: false } as FormGroup;
         createComponent();
-        component.addressUuid = undefined;
+        component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
+        component.civicAddressComponent = { civicAddressForm: { valid: true } } as CivicAddressComponent;
+
+        component.onCreateEvent();
+
+        expect(component.selectedTab).toEqual(0);
+        expect(component.showSpinner).toEqual(false);
+      });
+
+      it('should create project and address when isProjectAddressVisible is true and forms are valid', () => {
+        const projectsFacadeSpy = jest.spyOn(projectsFacade, 'createAddress');
+        projectForm = {
+          valid: true,
+          value: { projectUsers: ['test@email.com'] },
+        } as FormGroup;
+        createComponent();
+        component.addressUuid = 'address-id';
         component.isProjectAddressVisible = true;
         component.isAddressFormRequired = true;
         component.civicAddressComponent = {
-          civicAddressForm: <any>{
+          civicAddressForm: {
             valid: true,
             value: {
               address1: 'address1',
@@ -1064,7 +972,178 @@ describe('ManageProjectComponent', () => {
               postalCode: 'postalCode',
             },
           },
-        } as any;
+        } as CivicAddressComponent;
+        projectsFacade.isCreatedAddressSuccess$ = of({ addressId: 'address-id' } as {
+          addressId: string;
+        } & TypedAction<'[Projects] Create Address Success'>);
+        fixture.detectChanges();
+
+        component.onCreateEvent();
+
+        expect(component.addressUuid).toEqual('address-id');
+        expect(projectsFacadeSpy).toHaveBeenCalledWith({
+          address1: 'address1',
+          address2: 'address2',
+          city: 'city',
+          country: 'country',
+          stateProvince: 'stateProvince',
+          postalCode: 'postalCode',
+        } as AddressRequest);
+      });
+
+      it('should update address when create project success', () => {
+        const projectsFacadeSpy = jest.spyOn(projectsFacade, 'updateAddress');
+        let isCreateProjectSuccess: Subject<any>;
+        projectForm = { valid: true, value: { name: 'Project name' } } as FormGroup;
+        createComponent();
+
+        component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
+        component.civicAddressComponent = {
+          civicAddressForm: {
+            valid: true,
+            value: {
+              address1: 'address1',
+              address2: 'address2',
+              city: 'city',
+              country: 'country',
+              stateProvince: 'stateProvince',
+              postalCode: 'postalCode',
+            },
+          },
+        } as CivicAddressComponent;
+
+        const expectedAddress = {
+          address1: 'address1',
+          address2: 'address2',
+          city: 'city',
+          country: 'country',
+          stateProvince: 'stateProvince',
+          postalCode: 'postalCode',
+        } as AddressRequest;
+
+        isCreateProjectSuccess = new Subject();
+
+        projectsFacade.isCreateProjectSuccess$ = isCreateProjectSuccess.asObservable();
+        jest.spyOn(projectsFacade.isCreateProjectSuccess$, 'pipe').mockReturnValue(of({ payload: { id: '123456' } }));
+
+        isCreateProjectSuccess.next(true);
+
+        fixture.detectChanges();
+
+        component.onCreateEvent();
+
+        expect(projectsFacadeSpy).toHaveBeenCalledWith(undefined, expectedAddress, '123456');
+      });
+
+      it('should not update address when create project failed', () => {
+        projectForm = { valid: true } as FormGroup;
+        createComponent();
+
+        component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
+        component.civicAddressComponent = {
+          civicAddressForm: {
+            valid: true,
+            value: {
+              address1: 'address1',
+              address2: 'address2',
+              city: 'city',
+              country: 'country',
+              stateProvince: 'stateProvince',
+              postalCode: 'postalCode',
+            },
+          },
+        } as CivicAddressComponent;
+
+        const expected = {
+          address1: 'address1',
+          address2: 'address2',
+          city: 'city',
+          country: 'country',
+          stateProvince: 'stateProvince',
+          postalCode: 'postalCode',
+        } as AddressRequest;
+
+        const isCreateProjectFailure = new Subject<any>();
+
+        projectsFacade.isCreateProjectFailure$ = isCreateProjectFailure.asObservable();
+        jest.spyOn(projectsFacade.isCreateProjectFailure$, 'pipe').mockReturnValue(of({ errorMessage: 'error' }));
+        const closePopupSpy = jest.spyOn(component, 'closePopUp').mockImplementation(() => {});
+
+        isCreateProjectFailure.next(true);
+
+        component.onCreateEvent();
+
+        expect(component.showSpinner).toEqual(false);
+        expect(closePopupSpy).toHaveBeenCalled();
+      });
+
+      it('should not create project and address when createAddress operation failed', () => {
+        const projectsFacadeSpy = jest.spyOn(projectsFacade, 'createAddress');
+        projectForm = { valid: true } as FormGroup;
+        createComponent();
+        component.addressUuid = 'address-id';
+        component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
+        component.civicAddressComponent = {
+          civicAddressForm: {
+            valid: true,
+            value: {
+              address1: 'address1',
+              address2: 'address2',
+              city: 'city',
+              country: 'country',
+              stateProvince: 'stateProvince',
+              postalCode: 'postalCode',
+            },
+          },
+        } as CivicAddressComponent;
+
+        const expected = {
+          address1: 'address1',
+          address2: 'address2',
+          city: 'city',
+          country: 'country',
+          stateProvince: 'stateProvince',
+          postalCode: 'postalCode',
+        } as AddressRequest;
+
+        const isCreatedAddressFailure = new Subject<any>();
+
+        projectsFacade.isCreatedAddressFailure$ = isCreatedAddressFailure.asObservable();
+        jest.spyOn(projectsFacade.isCreatedAddressFailure$, 'pipe').mockReturnValue(of({ errorMessage: 'error' }));
+
+        isCreatedAddressFailure.next(true);
+
+        component.onCreateEvent();
+
+        expect(component.addressUuid).toEqual('address-id');
+        expect(projectsFacadeSpy).toHaveBeenCalledWith(expected);
+      });
+
+      it('should create an address when the projects does not have one', () => {
+        const projectsFacadeSpy = jest.spyOn(projectsFacade, 'createAddress');
+        let isCreatedAddressSuccess: Subject<any>;
+
+        projectForm = { valid: true, value: { projectUsers: ['test@email.com'] } } as FormGroup;
+        createComponent();
+        component.addressUuid = undefined;
+        component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
+        component.civicAddressComponent = {
+          civicAddressForm: {
+            valid: true,
+            value: {
+              address1: 'address1',
+              address2: 'address2',
+              city: 'city',
+              country: 'country',
+              stateProvince: 'stateProvince',
+              postalCode: 'postalCode',
+            },
+          },
+        } as CivicAddressComponent;
 
         const expected = {
           address1: 'address1',
@@ -1078,7 +1157,7 @@ describe('ManageProjectComponent', () => {
         isCreatedAddressSuccess = new Subject();
 
         projectsFacade.isCreatedAddressSuccess$ = isCreatedAddressSuccess.asObservable();
-        spyOn(projectsFacade.isCreatedAddressSuccess$, 'pipe').and.returnValue(of({ addressId: 'address-uuid' }));
+        jest.spyOn(projectsFacade.isCreatedAddressSuccess$, 'pipe').mockReturnValue(of({ addressId: 'address-uuid' }));
 
         isCreatedAddressSuccess.next(true);
         fixture.detectChanges();
@@ -1086,19 +1165,20 @@ describe('ManageProjectComponent', () => {
         component.onUpdateEvent();
 
         expect(component.addressUuid).toEqual('address-uuid');
-        expect(projectsFacade.createAddress).toHaveBeenCalledWith(expected);
+        expect(projectsFacadeSpy).toHaveBeenCalledWith(expected);
       });
 
       it('should not create an address when the createAddress operation failed', () => {
+        const projectsFacadeSpy = jest.spyOn(projectsFacade, 'createAddress');
         let isCreatedAddressFailure: Subject<any>;
 
-        projectForm = <any>{ valid: true };
+        projectForm = { valid: true } as FormGroup;
         createComponent();
         component.addressUuid = undefined;
         component.isProjectAddressVisible = true;
         component.isAddressFormRequired = true;
         component.civicAddressComponent = {
-          civicAddressForm: <any>{
+          civicAddressForm: {
             valid: true,
             value: {
               address1: 'address1',
@@ -1109,7 +1189,7 @@ describe('ManageProjectComponent', () => {
               postalCode: 'postalCode',
             },
           },
-        } as any;
+        } as CivicAddressComponent;
 
         const expected = {
           address1: 'address1',
@@ -1123,15 +1203,15 @@ describe('ManageProjectComponent', () => {
         isCreatedAddressFailure = new Subject();
 
         projectsFacade.isCreatedAddressFailure$ = isCreatedAddressFailure.asObservable();
-        spyOn(projectsFacade.isCreatedAddressFailure$, 'pipe').and.returnValue(of({ errorMessage: 'error' }));
-        const closePopUpSpy = spyOn(component, 'closePopUp');
+        jest.spyOn(projectsFacade.isCreatedAddressFailure$, 'pipe').mockReturnValue(of({ errorMessage: 'error' }));
+        const closePopUpSpy = jest.spyOn(component, 'closePopUp');
 
         isCreatedAddressFailure.next(true);
 
         component.onUpdateEvent();
 
         expect(component.addressUuid).toEqual(undefined);
-        expect(projectsFacade.createAddress).toHaveBeenCalledWith(expected);
+        expect(projectsFacadeSpy).toHaveBeenCalledWith(expected);
         expect(closePopUpSpy).toHaveBeenCalled();
       });
     });
@@ -1174,7 +1254,7 @@ describe('ManageProjectComponent', () => {
       createComponent();
       component.isProjectAddressVisible = true;
       component.civicAddressComponent = {
-        civicAddressForm: <any>{
+        civicAddressForm: {
           valid: true,
           value: {
             address1: 'address1',
@@ -1185,7 +1265,7 @@ describe('ManageProjectComponent', () => {
             postalCode: 'postalCode',
           },
         },
-      } as any;
+      } as CivicAddressComponent;
 
       const civicAddressFormValue = component['getAddressFromForm'](component.civicAddressComponent.civicAddressForm);
 
@@ -1202,7 +1282,7 @@ describe('ManageProjectComponent', () => {
         createComponent();
         component.isProjectAddressVisible = true;
         component.civicAddressComponent = {
-          civicAddressForm: <any>{
+          civicAddressForm: {
             valid: true,
             value: {
               address1: value,
@@ -1213,7 +1293,7 @@ describe('ManageProjectComponent', () => {
               postalCode: value,
             },
           },
-        } as any;
+        } as CivicAddressComponent;
 
         const civicAddressFormValue = component['getAddressFromForm'](component.civicAddressComponent.civicAddressForm);
 
@@ -1230,13 +1310,16 @@ describe('ManageProjectComponent', () => {
   describe('closePopUp()', () => {
     it('closePopup should emit and reset form', () => {
       createComponent();
-      component.emailInput = <any>{
+      component.emailInput = {
         reset() {},
-      };
-      component.selectedProjectUsers = <any>['blah@aol.com'];
+      } as EmailInputComponent;
+      component.selectedProjectUsers = [
+        { company: { id: 'a' } as UserDetailsResponse },
+        { company: { id: 'b' } as UserDetailsResponse },
+      ] as UserDetailsResponse[];
 
-      spyOn(component.emailInput, 'reset');
-      spyOn(component.close, 'emit');
+      jest.spyOn(component.emailInput, 'reset');
+      jest.spyOn(component.close, 'emit');
 
       component.closePopUp();
 
@@ -1248,14 +1331,17 @@ describe('ManageProjectComponent', () => {
 
     it('should emit with the arguments when arguments are passed', () => {
       createComponent();
-      component.emailInput = <any>{
+      component.emailInput = {
         reset() {},
-      };
-      component.selectedProjectUsers = <any>['blah@aol.com'];
+      } as EmailInputComponent;
+      component.selectedProjectUsers = [
+        { company: { id: 'a' } as UserDetailsResponse },
+        { company: { id: 'b' } as UserDetailsResponse },
+      ] as UserDetailsResponse[];
       const args = { createdProjectId: 'created-project-id' };
 
-      spyOn(component.emailInput, 'reset');
-      spyOn(component.close, 'emit');
+      jest.spyOn(component.emailInput, 'reset');
+      jest.spyOn(component.close, 'emit');
 
       component.closePopUp(args);
 
@@ -1268,7 +1354,7 @@ describe('ManageProjectComponent', () => {
     it('emitPreviousPopupVisibility() should emit showPreviousPopup', () => {
       createComponent();
 
-      spyOn(component.showPreviousPopup, 'emit');
+      jest.spyOn(component.showPreviousPopup, 'emit');
 
       component.emitPreviousPopupVisibility();
 
@@ -1277,15 +1363,24 @@ describe('ManageProjectComponent', () => {
 
     it('should be called when the popup is hidden', () => {
       createComponent();
-      component.emailInput = <any>{
+      component.emailInput = {
         reset() {},
+      } as EmailInputComponent;
+      component.projectNameInput = {
+        nativeElement: {
+          focus() {},
+        },
       };
-      component.selectedProjectUsers = <any>['blah@aol.com'];
+      component.selectedProjectUsers = [
+        { company: { id: 'a' } as UserDetailsResponse },
+        { company: { id: 'b' } as UserDetailsResponse },
+      ] as UserDetailsResponse[];
 
-      spyOn(component.emailInput, 'reset');
-      spyOn(component.close, 'emit');
-      spyOn(component, 'closePopUp');
-      spyOn(component, 'onShown');
+      jest.spyOn(component.emailInput, 'reset');
+      jest.spyOn(component.close, 'emit');
+      jest.spyOn(component, 'closePopUp');
+      jest.spyOn(component, 'onShown');
+      jest.spyOn(component.projectNameInput.nativeElement, 'focus');
 
       fixture.detectChanges();
 
@@ -1312,12 +1407,12 @@ describe('ManageProjectComponent', () => {
     it('should generate a list of emails using the provided project users, excluding the current user and deleted users', () => {
       createComponent();
       component.currentUserId = 'abc42';
-      const mockUsers = <any>[
-        { email: 'wallE@aol.com', tiduuid: 'abc42', status: 'ACTIVE' },
-        { email: 'hal9000@aol.com', tiduuid: 'asdf1', status: 'REMOVED' },
-        { email: 'bender@aol.com', tiduuid: 'asdf2', status: 'ACTIVE' },
-        { email: 'r2d2@aol.com', tiduuid: 'asdf3', status: 'ACTIVE' },
-      ];
+      const mockUsers = [
+        { email: 'wallE@aol.com', tiduuid: 'abc42', status: 'ACTIVE' } as UserDetailsResponse,
+        { email: 'hal9000@aol.com', tiduuid: 'asdf1', status: 'REMOVED' } as UserDetailsResponse,
+        { email: 'bender@aol.com', tiduuid: 'asdf2', status: 'ACTIVE' } as UserDetailsResponse,
+        { email: 'r2d2@aol.com', tiduuid: 'asdf3', status: 'ACTIVE' } as UserDetailsResponse,
+      ] as UserDetailsResponse[];
       const users = component.getUsersForView(mockUsers);
 
       expect(users.length).toEqual(2);
@@ -1350,7 +1445,7 @@ describe('ManageProjectComponent', () => {
       };
       component.projectForm.setValue(mockFormData);
 
-      const expected = <any>[
+      const expected = [
         { email: 'number5@aol.com', role: 'USER' },
         { email: 'sonny@aol.com', role: 'USER' },
       ];
@@ -1362,14 +1457,14 @@ describe('ManageProjectComponent', () => {
 
     it('should return the newly added users, and the re-added users, when editing a new project', () => {
       createComponent();
-      const mockSelectedProjectUsers = <any>[
-        { email: 'wallE@aol.com', tiduuid: 'abc42', status: 'ACTIVE' },
-        { email: 'hal9000@aol.com', tiduuid: 'asdf1', status: 'ACTIVE' },
-        { email: 'bender@aol.com', tiduuid: 'asdf2', status: 'PENDING' },
-        { email: 'r2d2@aol.com', tiduuid: 'asdf3', status: 'ACTIVE' },
-        { email: 'number5@aol.com', tiduuid: 'asdf4', status: 'ACTIVE' },
-        { email: 'GurenLagann@aol.com', tiduuid: 'asdf5', status: 'REMOVED' },
-      ];
+      const mockSelectedProjectUsers = [
+        { email: 'wallE@aol.com', tiduuid: 'abc42', status: 'ACTIVE' } as UserDetailsResponse,
+        { email: 'hal9000@aol.com', tiduuid: 'asdf1', status: 'ACTIVE' } as UserDetailsResponse,
+        { email: 'bender@aol.com', tiduuid: 'asdf2', status: 'PENDING' } as UserDetailsResponse,
+        { email: 'r2d2@aol.com', tiduuid: 'asdf3', status: 'ACTIVE' } as UserDetailsResponse,
+        { email: 'number5@aol.com', tiduuid: 'asdf4', status: 'ACTIVE' } as UserDetailsResponse,
+        { email: 'GurenLagann@aol.com', tiduuid: 'asdf5', status: 'REMOVED' } as UserDetailsResponse,
+      ] as UserDetailsResponse[];
       component.selectedProjectUsers = mockSelectedProjectUsers;
 
       const mockFormData = {
@@ -1382,7 +1477,7 @@ describe('ManageProjectComponent', () => {
       };
       component.projectForm.setValue(mockFormData);
 
-      const expected = <any>[
+      const expected = [
         { email: 'sonny@aol.com', role: 'USER' }, // new
         { email: 'gurenlagann@aol.com', role: 'USER' }, // re-added
       ];
@@ -1407,14 +1502,14 @@ describe('ManageProjectComponent', () => {
 
     it('should return users that were removed during form edit, excluding the current user and previously removed users', () => {
       createComponent();
-      const mockSelectedProjectUsers = <any>[
-        { email: 'wallE@aol.com', tiduuid: 'abc42', id: 'abc420', status: 'ACTIVE' }, // current user, should not attempt removal
-        { email: 'hal9000@aol.com', tiduuid: 'asdf1', id: 'asdf10', status: 'ACTIVE' }, // should remain
-        { email: 'bender@aol.com', tiduuid: 'asdf2', id: 'asdf20', status: 'PENDING' }, // should remain
-        { email: 'r2d2@aol.com', tiduuid: 'asdf3', id: 'asdf30', status: 'ACTIVE' }, // should be removed
-        { email: 'number5@aol.com', tiduuid: 'asdf4', id: 'asdf40', status: 'REMOVED' }, // already removed, should not attempt removal
-        { email: 'GurenLagann@aol.com', tiduuid: 'asdf5', id: 'asdf50', status: 'ACTIVE' }, // should be removed
-      ];
+      const mockSelectedProjectUsers = [
+        { email: 'wallE@aol.com', tiduuid: 'abc42', id: 'abc420', status: 'ACTIVE' } as UserDetailsResponse, // current user, should not attempt removal
+        { email: 'hal9000@aol.com', tiduuid: 'asdf1', id: 'asdf10', status: 'ACTIVE' } as UserDetailsResponse, // should remain
+        { email: 'bender@aol.com', tiduuid: 'asdf2', id: 'asdf20', status: 'PENDING' } as UserDetailsResponse, // should remain
+        { email: 'r2d2@aol.com', tiduuid: 'asdf3', id: 'asdf30', status: 'ACTIVE' } as UserDetailsResponse, // should be removed
+        { email: 'number5@aol.com', tiduuid: 'asdf4', id: 'asdf40', status: 'REMOVED' } as UserDetailsResponse, // already removed, should not attempt removal
+        { email: 'GurenLagann@aol.com', tiduuid: 'asdf5', id: 'asdf50', status: 'ACTIVE' } as UserDetailsResponse, // should be removed
+      ] as UserDetailsResponse[];
       component.selectedProjectUsers = mockSelectedProjectUsers;
 
       const mockFormData = {
@@ -1428,7 +1523,7 @@ describe('ManageProjectComponent', () => {
       component.projectForm.setValue(mockFormData);
       component.currentUserId = 'abc42';
 
-      const expected = <any>[
+      const expected = [
         { id: 'asdf30', email: 'r2d2@aol.com' },
         { id: 'asdf50', email: 'GurenLagann@aol.com' },
       ];
@@ -1465,7 +1560,7 @@ describe('ManageProjectComponent', () => {
   describe('ngOnDestroy', () => {
     it('should call next on unsubscribe to terminate subscriptions', () => {
       createComponent();
-      const subSpy = spyOn(component.unsubscribe, 'next');
+      const subSpy = jest.spyOn(component.unsubscribe, 'next');
 
       component.ngOnDestroy();
 

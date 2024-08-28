@@ -23,9 +23,9 @@ export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
   selectedFittingsPathSubscription: Subscription;
 
   //Placement initialization
-  placementLabel: string = GlobalConstants.PLACEMENT_LABEL;
-  placementPlaceholder: string = GlobalConstants.DEFAULT;
-  placementSelectedValue: string = '';
+  placementLabel = GlobalConstants.PLACEMENT_LABEL;
+  placementPlaceholder = GlobalConstants.DEFAULT;
+  placementSelectedValue = '';
   placementItems: string[] = [
     GlobalConstants.ABOVE,
     GlobalConstants.CENTER,
@@ -33,23 +33,22 @@ export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
   ];
 
   //Offset initialization
-  propertiesLabel: string = GlobalConstants.PROPERTIES_LABEL;
+  propertiesLabel = GlobalConstants.PROPERTIES_LABEL;
   propertiesItems: SysqueCheckBoxVM[] = [];
 
   //Location initialization
-  locationLabel: string = GlobalConstants.ITEM_NUMBER_LOCATION_LABEL;
-  locationPlaceholder: string = "C:\\ProgramData\\Building Data\\Support";
-  locationPath: string = '';
+  locationLabel = GlobalConstants.ITEM_NUMBER_LOCATION_LABEL;
+  locationPlaceholder = '';
+  locationPath = '';
 
   //Fitting location initialization
-  fittingLocationLabel: string = GlobalConstants.ITEM_NUMBER_FITTINGS_LOCATION_LABEL;
-  fittingLocationPlaceholder: string = "C:\\ProgramData\\Building Data\\Support";
-  fittingLocationPath: string = '';
+  fittingLocationLabel = GlobalConstants.ITEM_NUMBER_FITTINGS_LOCATION_LABEL;
+  fittingLocationPlaceholder = '';
+  fittingLocationPath = '';
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     //retrieve data from xml file
     this.itemNumberDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME);
-    console.log('Item Number Tag Data', this.itemNumberDataFromXml);
 
     //retrieve selection data from local storage
     this.cableTrayItemNumberDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
@@ -69,10 +68,10 @@ export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
     }
   }
 
-  loadData(data: Annotation) {
+  public loadData(data: Annotation): void {
 
     //Placement value initialization from xml file
-    this.placementSelectedValue = data.location;
+    this.placementSelectedValue = data.location || this.placementItems[0];
 
     //Properties initialization from xml file
     this.propertiesItems = [
@@ -82,10 +81,10 @@ export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
     ];
 
     //Location initialization from xml file
-    this.locationPath = data.tagPath;
+    this.locationPath = data.active === GlobalConstants.FALSE ? "" : data.tagPath;
 
     //Fitting Location initialization from xml file
-    this.fittingLocationPath = data.fittingTagPath;
+    this.fittingLocationPath = data.active === GlobalConstants.FALSE ? "" : data.fittingTagPath;
 
      //load image and labels
      const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
@@ -93,37 +92,37 @@ export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
 
   }
 
-  onPlacementValueChanged(item: string) {
+  public onPlacementValueChanged(item: string): void {
     this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, item);
     //load image and labels
     this.loadImage();
   }
 
-  onPropertiesValueChanged(item: SysqueCheckBoxVM) {
+  public onPropertiesValueChanged(item: SysqueCheckBoxVM): void {
     this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, item.label, item.isChecked);
   }
 
-  onLocationValueChanged(item: string) {
+  public onLocationValueChanged(item: string): void {
     this.annotationSettingsFacade.setTagPathValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, item);
   }
 
-  onFittingsLocationValueChanged(item: string) {
+  public onFittingsLocationValueChanged(item: string): void {
     this.annotationSettingsFacade.setFittingTagPathValueToStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, item);
   }
 
-  getTagLocationPath() {
+  public getTagLocationPath(): void {
     this.selectedPathSubscription = this.annotationSettingsFacade.getTagLocationPath().subscribe((data) => {
       this.locationPath = data;
     });
   }
 
-  getFittingsTagLocationPath() {
+  public getFittingsTagLocationPath(): void {
     this.selectedFittingsPathSubscription = this.annotationSettingsFacade.getTagLocationPath().subscribe((data) => {
       this.fittingLocationPath = data;
     });
   }
 
-  ngOnDestroy(): void {
+  public ngOnDestroy(): void {
     if (this.selectedPathSubscription) {
       this.selectedPathSubscription.unsubscribe();
     }
@@ -132,10 +131,9 @@ export class CableTrayItemNumberTagComponent implements OnInit, OnDestroy {
     }
   }
 
-  loadImage(){
+  public loadImage(): void{
     const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
     const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME);
     this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
   }
-
 }

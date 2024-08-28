@@ -4,6 +4,9 @@ import { ReplaceSizeHeaderCellTemplateComponent } from './replace-size-header-ce
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 describe('ReplaceSizeHeaderCellTemplateComponent', () => {
   let component: ReplaceSizeHeaderCellTemplateComponent;

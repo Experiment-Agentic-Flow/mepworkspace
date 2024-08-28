@@ -161,52 +161,6 @@ describe('License Reducer', () => {
     });
   });
 
-  describe('Load Initial Feature Flags Success', () => {
-    it('loadInitialFeatureFlagsSuccess should set flagsLoaded to true', () => {
-      storeState.license.flagsLoaded = false;
-      const action = LicenseActions.loadInitialFeatureFlagsSuccess({ flags: FeatureFlagsData.initialFeatureData });
-
-      const newState: LicenseState = reducer(storeState, action);
-
-      expect(newState).toBeDefined();
-      expect(newState.flagsLoaded).toBeTruthy();
-    });
-
-    it('loadInitialFeatureFlagsSuccess should set featureFlagsData', () => {
-      storeState.license.flagsLoaded = false;
-      const action = LicenseActions.loadInitialFeatureFlagsSuccess({ flags: FeatureFlagsData.initialFeatureData });
-      const expectedFlagsData = FeatureFlagsData.initialFeatureData;
-
-      const newState: LicenseState = reducer(storeState, action);
-
-      expect(newState).toBeDefined();
-      expect(newState.featureFlagsData).toEqual(expectedFlagsData);
-    });
-  });
-
-  describe('Load Feature Flags By Group Success', () => {
-    it('loadFeatureFlagsByGroupSuccess should set flagsLoaded to true', () => {
-      storeState.license.flagsByGroupLoaded = false;
-      const action = LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: FeatureFlagsData.initialFeatureData });
-
-      const newState: LicenseState = reducer(storeState, action);
-
-      expect(newState).toBeDefined();
-      expect(newState.flagsByGroupLoaded).toBeTruthy();
-    });
-
-    it('loadFeatureFlagsByGroupSuccess should set featureFlagsData', () => {
-      storeState.license.featureFlagsData = false;
-      const action = LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: FeatureFlagsData.initialFeatureData });
-      const expectedFlagsData = FeatureFlagsData.initialFeatureData;
-
-      const newState: LicenseState = reducer(storeState, action);
-
-      expect(newState).toBeDefined();
-      expect(newState.featureFlagsData).toEqual(expectedFlagsData);
-    });
-  });
-
   describe('Renew License', () => {
     it('renewLicense should set loaded to false and license to null', () => {
       const action = LicenseActions.renewLicense({ licenseId: 'test' });

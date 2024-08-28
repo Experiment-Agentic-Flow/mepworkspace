@@ -44,4 +44,14 @@
              (getPath)="getTagLocationPath()">
         </sysque-location-options-line>
     </div>
+    <div class="h-line"></div>
+    <div class="location2-options-line">
+    <sysque-location-options-line
+        [label]="fittingLocationLabel"
+        [placeholder]="fittingLocationPlaceholder"
+        [locationPath]="fittingLocationPath"
+        (valueChanged)="onFittingsLocationValueChanged($event)"
+        (getPath)="getFittingsTagLocationPath()">
+    </sysque-location-options-line>
+    </div>
 </div>

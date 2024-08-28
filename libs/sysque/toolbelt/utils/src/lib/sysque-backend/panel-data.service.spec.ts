@@ -7,6 +7,7 @@ import { PanelDataService } from './panel-data.service';
 import { PanelCircuitDataReturnCodes } from '../../../../feature/src/lib/models/panel-circuit-data-return-codes';
 import { SelectedPanelDataItem } from '../../../../feature/src/lib/models/selected-panel-data-item';
 import { of } from 'rxjs';
+import { CircuitList } from '../../../../feature/src/lib/models/paneldata-info';
 
 describe('PanelDataService', () => {
   let service: PanelDataService;
@@ -21,7 +22,8 @@ describe('PanelDataService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should return panel data', () => {
+  it('should return panel data', async () => {
+    // Arrange
     const projectName = 'Test Project';
     const initialize = true;
     const panelList = [
@@ -31,12 +33,15 @@ describe('PanelDataService', () => {
     ];
     jest.spyOn(service['messageHandler'], 'sendRequestAsync').mockReturnValue(Promise.resolve(panelList));
 
-    service.getPanelData(projectName, initialize).subscribe((data) => {
-      expect(data).toEqual(panelList);
-    });
+    // Act
+    const resultedPanelList = (await service.getPanelData(projectName, initialize)) as string[];
+
+    // Assert
+    expect(resultedPanelList).toEqual(panelList);
   });
 
-  it('should return circuit data', () => {
+  it('should return circuit data', async () => {
+    // Arrange
     const projectName = 'Test Project';
     const panelName = 'Panel 1';
     const circuitList = [
@@ -46,9 +51,11 @@ describe('PanelDataService', () => {
     ];
     jest.spyOn(service['messageHandler'], 'sendRequestAsync').mockReturnValue(Promise.resolve(circuitList));
 
-    service.getCircuitData(projectName, panelName).subscribe((data) => {
-      expect(data).toEqual(circuitList);
-    });
+    // Act
+    const resultedCircuitList = (await service.getCircuitData(projectName, panelName)) as CircuitList[];
+    
+    // Assert
+    expect(resultedCircuitList).toEqual(circuitList);
   });
 
   it('should return project data', () => {

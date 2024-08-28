@@ -12,6 +12,7 @@ import {
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import {FeatureFlagsActions} from '@hcworkspace/shared/feature-flags/data-access';
 
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
@@ -128,7 +129,7 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess({ flags: {} as any }) });
+    actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: {} as any }) });
     expect(subject.loadSettings$).toBeObservable(
       hot('a', {
         a: ApplicationSettingsActionTypes.loadApplicationSettings(),
@@ -165,7 +166,7 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.fetchFlagsByRegion$).toSatisfyOnFlush(() => {
       expect(subject.fetchFlagsByRegion$).toBeObservable(
         hot('(ab)', {
-          a: LicenseActions.loadFeatureFlagsByGroup({ region: 'UK' }),
+          a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: null } as any),
           b: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         })
       );
@@ -178,13 +179,14 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: new SessionAcquired() });
 
-    expect(subject.loadFeatureFlags$).toBeObservable(hot('(ab)', { a: LicenseActions.loadInitialFeatureFlags(), b: new RequestLoadUserSettings() }));
+    expect(subject.loadFeatureFlags$).toBeObservable(
+      hot('(ab)', { a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null}), b: new RequestLoadUserSettings() }));
   });
 
   it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess({} as any) });
+    actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess({} as any) });
 
     expect(subject.loadSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.loadApplicationSettings() })

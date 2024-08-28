@@ -1,11 +1,10 @@
 import { Action } from '@ngrx/store';
-import { CircuitProtectionDeviceType } from '../../../../../common/data-access/src/lib/common.models';
-import { getCurrentlySelectedDeviceSuccess, getDeviceSuccess, getFilteredSuccess } from './protectivedevice.actions'; // Import the necessary module or file
+import { ApplyResponse, CircuitProtectionDeviceType } from '../../../../../common/data-access/src/lib/common.models';
+import { applyCombinationChangesSuccess, getCombinationOptionsForConductorSuccess, getCombinationOptionsSuccess, getCurrentlySelectedDeviceSuccess, getFilteredSuccess, removeDevice, updateCombinationOptionsSuccess } from './protectivedevice.actions'; // Import the necessary module or file
 import {
   initialProtectivedeviceState,
   protectivedeviceReducer
 } from './protectivedevice.reducer';
-import { getFilteredResponse } from './protectivedevice.selectors';
 
 describe('Protectivedevice Reducer', () => {
 
@@ -62,540 +61,541 @@ describe('Protectivedevice Reducer', () => {
     });
   });
 
-  // TODO
-  // TODO
-  // TODO
-  // TODO
-  // describe('getCombinationSuccess action', () => {
-  //   it('should update ocpd, rcd and afdd in the state with the getCombinationSuccess data', () => {
-  //     initialProtectivedeviceState.ocpd = null;
+  describe('getCombinationOptionsSuccess action', () => {
+    it('should update the state with the getCombinationOptionsSuccess data', () => {
+      initialProtectivedeviceState.deviceCombinationEntity = undefined;
 
-  //     let getCombinationResponse = {
-  //       ocpd: {
-  //         protectiveDevice: {
-  //           id: "ocpd_id1",
-  //           protectiveDeviceType: {
-  //             pdKey: {
-  //               manufacturer: "m1",
-  //               family: "f1",
-  //               type: "t1",
-  //               protection: "p1"
-  //             },
-  //             circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-  //           },
-  //           isAutoRating: true,
-  //           rating: -1,
-  //           manufacturer: "m1_display",
-  //           family: "f1_display",
-  //           type: "t1_display",
-  //           protection: "p1_display",
-  //         },
-  //         isMandatory: true,
-  //         hasRcd: true,
-  //         hasAfdd: true
-  //       },
-  //       rcd: {
-  //         id: "rcd_id1",
-  //         protectiveDeviceType: {
-  //           pdKey: {
-  //             manufacturer: "m11",
-  //             family: "f11",
-  //             type: "t11",
-  //             protection: "p11"
-  //           },
-  //           circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-  //         },
-  //         isAutoRating: true,
-  //         rating: -1,
-  //         manufacturer: "m11_display",
-  //         family: "f11_display",
-  //         type: "t11_display",
-  //         protection: "p11_display",
-  //       },
-  //       afdd: {
-  //         id: "afdd_id1",
-  //         protectiveDeviceType: {
-  //           pdKey: {
-  //             manufacturer: "m111",
-  //             family: "f111",
-  //             type: "t111",
-  //             protection: "p111"
-  //           },
-  //           circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-  //         },
-  //         isAutoRating: true,
-  //         rating: -1,
-  //         manufacturer: "m111_display",
-  //         family: "f111_display",
-  //         type: "t111_display",
-  //         protection: "p111_display",
-  //       }
-  //     };
+      let deviceCombinationEntity = {
+        currentState: {
+          ocpd: {
+            id: "ocpd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m1",
+                family: "f1",
+                type: "t1",
+                protection: "p1"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m1_display",
+            family: "f1_display",
+            type: "t1_display",
+            protection: "p1_display",
+          },
+          rcd: {
+            id: "rcd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m11",
+                family: "f11",
+                type: "t11",
+                protection: "p11"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m11_display",
+            family: "f11_display",
+            type: "t11_display",
+            protection: "p11_display",
+          },
+          afdd: {
+            id: "afdd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m111",
+                family: "f111",
+                type: "t111",
+                protection: "p111"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m111_display",
+            family: "f111_display",
+            type: "t111_display",
+            protection: "p111_display",
+          }
+        },
+        options: {
+          ocpd: {
+            isMandatory: true,
+            hasRcd: true,
+            hasAfdd: true
+          }
+        }
+      };
 
-  //     const action = getCombinationSuccess({ getCombinationResponse: getCombinationResponse });
-  //     const result = protectivedeviceReducer(initialProtectivedeviceState, action);
-  //     let expectedResult = {
-  //       loaded: true,
-  //       ocpd: getCombinationResponse.ocpd,
-  //       rcd: getCombinationResponse.rcd,
-  //       afdd: getCombinationResponse.afdd
-  //     };
+      const action = getCombinationOptionsSuccess({ deviceCombinationEntity: deviceCombinationEntity });
+      const result = protectivedeviceReducer(initialProtectivedeviceState, action);
+      let expectedResult = {
+        loaded: true,
+        deviceCombinationEntity: deviceCombinationEntity
+      };
 
-  //     expect(result).toEqual(expectedResult);
-  //   });
-  // });
+      expect(result).toEqual(expectedResult);
+    });
+  });
 
-  // describe('getDeviceSuccess action for ocpd', () => {
-  //   it('should update ocpd (without updatedRating) in the state with the getDeviceSuccess data', () => {
-  //     initialProtectivedeviceState.ocpd = {
-  //       protectiveDevice: {
-  //         id: "ocpd_id1",
-  //         protectiveDeviceType: {
-  //           pdKey: {
-  //             manufacturer: "m1",
-  //             family: "f1",
-  //             type: "t1",
-  //             protection: "p1"
-  //           },
-  //           circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-  //         },
-  //         isAutoRating: true,
-  //         rating: -1,
-  //         manufacturer: "m1_display",
-  //         family: "f1_display",
-  //         type: "t1_display",
-  //         protection: "p1_display",
-  //       },
-  //       isMandatory: true,
-  //       hasRcd: false,
-  //       hasAfdd: false
-  //     };
+  describe('updateCombinationOptions action', () => {
+    it('should update the state with the updateCombinationOptionsSuccess data', () => {
+      initialProtectivedeviceState.deviceCombinationEntity = undefined;
 
-  //     let getDeviceResponse = {
-  //       id: {
-  //         manufacturer: "m2",
-  //         family: "f2",
-  //         type: "t2",
-  //         protection: "p2"
-  //       },
-  //       category: "c1",
-  //       manufacturer: "m2_display",
-  //       family: "f2_display",
-  //       type: "t2_display",
-  //       protection: "p2_display",
-  //       ratings: [1, 2, 3, 4],
-  //       hasRcd: true,
-  //       hasAfdd: true
-  //     };
-  //     let deviceType = CircuitProtectionDeviceType.Ocpd;
+      let deviceCombinationEntity = {
+        currentState: {
+          ocpd: {
+            id: "ocpd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m1",
+                family: "f1",
+                type: "t1",
+                protection: "p1"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m1_display",
+            family: "f1_display",
+            type: "t1_display",
+            protection: "p1_display",
+          },
+          rcd: {
+            id: "rcd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m11",
+                family: "f11",
+                type: "t11",
+                protection: "p11"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m11_display",
+            family: "f11_display",
+            type: "t11_display",
+            protection: "p11_display",
+          },
+          afdd: {
+            id: "afdd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m111",
+                family: "f111",
+                type: "t111",
+                protection: "p111"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m111_display",
+            family: "f111_display",
+            type: "t111_display",
+            protection: "p111_display",
+          }
+        },
+        options: {
+          ocpd: {
+            isMandatory: true,
+            hasRcd: true,
+            hasAfdd: true
+          }
+        }
+      };
 
-  //     const action = getDeviceSuccess({ getDeviceResponse: getDeviceResponse, deviceType: deviceType, isAutoRating: false, rating: 4 });
-  //     const result = protectivedeviceReducer(initialProtectivedeviceState, action);
-  //     let expectedResult = {
-  //       loaded: true,
-  //       ocpd: {
-  //         protectiveDevice: {
-  //           id: "ocpd_id1",
-  //           protectiveDeviceType: {
-  //             pdKey: {
-  //               manufacturer: "m2",
-  //               family: "f2",
-  //               type: "t2",
-  //               protection: "p2"
-  //             },
-  //             circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-  //           },
-  //           isAutoRating: false,
-  //           rating: 4,
-  //           manufacturer: "m2_display",
-  //           family: "f2_display",
-  //           type: "t2_display",
-  //           protection: "p2_display",
-  //         },
-  //         isMandatory: true,
-  //         hasRcd: true,
-  //         hasAfdd: true
-  //       }
-  //     };
+      const action = updateCombinationOptionsSuccess({ deviceCombinationEntity: deviceCombinationEntity });
+      const result = protectivedeviceReducer(initialProtectivedeviceState, action);
+      let expectedResult = {
+        loaded: true,
+        deviceCombinationEntity: deviceCombinationEntity
+      };
 
-  //     expect(result).toEqual(expectedResult);
-  //   });
+      expect(result).toEqual(expectedResult);
+    });
+  });
 
-  //   it('should update ocpd (with updatedRating) in the state with the getDeviceSuccess data', () => {
-  //     initialProtectivedeviceState.ocpd = {
-  //       protectiveDevice: {
-  //         id: "ocpd_id1",
-  //         protectiveDeviceType: {
-  //           pdKey: {
-  //             manufacturer: "m1",
-  //             family: "f1",
-  //             type: "t1",
-  //             protection: "p1"
-  //           },
-  //           circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-  //         },
-  //         isAutoRating: true,
-  //         rating: -1,
-  //         manufacturer: "m1_display",
-  //         family: "f1_display",
-  //         type: "t1_display",
-  //         protection: "p1_display",
-  //       },
-  //       isMandatory: true,
-  //       hasRcd: false,
-  //       hasAfdd: false
-  //     };
+  describe('applyCombinationChangesSuccess action', () => {
+    it('should applyCombinationChangesSuccess action', () => {
+      initialProtectivedeviceState.deviceCombinationEntity = undefined;
+      const applyResponse = {
+        success: true,
+        errors: ["Warning1", "Warning2"]
+      } as ApplyResponse;
 
-  //     let getDeviceResponse = {
-  //       id: {
-  //         manufacturer: "m2",
-  //         family: "f2",
-  //         type: "t2",
-  //         protection: "p2"
-  //       },
-  //       category: "c1",
-  //       manufacturer: "m2_display",
-  //       family: "f2_display",
-  //       type: "t2_display",
-  //       protection: "p2_display",
-  //       ratings: [1, 2, 3, 4],
-  //       hasRcd: true,
-  //       hasAfdd: true
-  //     };
-  //     let deviceType = CircuitProtectionDeviceType.Ocpd;
-  //     // rating 5 is not included in getDeviceResponse.ratings: [1, 2, 3, 4]
-  //     let rating = 5
+      const action = applyCombinationChangesSuccess({ applyResponse: applyResponse });
+      const result = protectivedeviceReducer(initialProtectivedeviceState, action);
+      let expectedResult = {
+        loaded: true,
+        applySuccess: applyResponse.success,
+        applyErrors: applyResponse.errors
+      };
 
-  //     const action = getDeviceSuccess({ getDeviceResponse: getDeviceResponse, deviceType: deviceType, isAutoRating: false, rating: rating });
-  //     const result = protectivedeviceReducer(initialProtectivedeviceState, action);
-  //     let expectedResult = {
-  //       loaded: true,
-  //       ocpd: {
-  //         protectiveDevice: {
-  //           id: "ocpd_id1",
-  //           protectiveDeviceType: {
-  //             pdKey: {
-  //               manufacturer: "m2",
-  //               family: "f2",
-  //               type: "t2",
-  //               protection: "p2"
-  //             },
-  //             circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-  //           },
-  //           isAutoRating: false,
-  //           // because rating 5 is not included in getDeviceResponse.ratings: [1, 2, 3, 4]
-  //           // the first value in getDeviceResponse.ratings will be chosen
-  //           rating: 1,
-  //           manufacturer: "m2_display",
-  //           family: "f2_display",
-  //           type: "t2_display",
-  //           protection: "p2_display",
-  //         },
-  //         isMandatory: true,
-  //         hasRcd: true,
-  //         hasAfdd: true
-  //       }
-  //     };
+      expect(result).toEqual(expectedResult);
+    });
+  });
 
-  //     expect(result).toEqual(expectedResult);
-  //   });
+  describe('removeDevice action', () => {
+    it('should removeDevice action -> deviceType: OCPD ', () => {
+      initialProtectivedeviceState.deviceCombinationEntity = {
+        currentState: {
+          ocpd: {
+            id: "ocpd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m1",
+                family: "f1",
+                type: "t1",
+                protection: "p1"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m1_display",
+            family: "f1_display",
+            type: "t1_display",
+            protection: "p1_display",
+          },
+          rcd: {
+            id: "rcd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m11",
+                family: "f11",
+                type: "t11",
+                protection: "p11"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m11_display",
+            family: "f11_display",
+            type: "t11_display",
+            protection: "p11_display",
+          },
+          afdd: {
+            id: "afdd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m111",
+                family: "f111",
+                type: "t111",
+                protection: "p111"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m111_display",
+            family: "f111_display",
+            type: "t111_display",
+            protection: "p111_display",
+          }
+        }
+      };
 
-  //   it('should not update the ocpd in the state with the getDeviceSuccess data', () => {
-  //     initialProtectivedeviceState.ocpd = {
-  //       protectiveDevice: {
-  //         id: "ocpd_id1",
-  //         protectiveDeviceType: {
-  //           pdKey: {
-  //             manufacturer: "m1",
-  //             family: "f1",
-  //             type: "t1",
-  //             protection: "p1"
-  //           },
-  //           circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-  //         },
-  //         isAutoRating: true,
-  //         rating: -1,
-  //         manufacturer: "m1_display",
-  //         family: "f1_display",
-  //         type: "t1_display",
-  //         protection: "p1_display",
-  //       },
-  //       isMandatory: true,
-  //       hasRcd: false,
-  //       hasAfdd: false
-  //     };
+      const deviceType = CircuitProtectionDeviceType.Ocpd;
+      const action = removeDevice({ deviceType: deviceType });
+      const result = protectivedeviceReducer(initialProtectivedeviceState, action);
+      const expectedDeviceCombinationEntity = {
+        ...initialProtectivedeviceState.deviceCombinationEntity,
+        currentState: {
+          ...initialProtectivedeviceState.deviceCombinationEntity?.currentState,
+          ocpd: null
+        }
+      };
+      const expectedResult = {
+        loaded: true,
+        deviceCombinationEntity: expectedDeviceCombinationEntity
+      };
 
-  //     let getDeviceResponse = {
-  //       id: {
-  //         manufacturer: "m2",
-  //         family: "f2",
-  //         type: "t2",
-  //         protection: "p2"
-  //       },
-  //       category: "c1",
-  //       manufacturer: "m2_display",
-  //       family: "f2_display",
-  //       type: "t2_display",
-  //       protection: "p2_display",
-  //       ratings: [1, 2, 3, 4],
-  //       hasRcd: true,
-  //       hasAfdd: true
-  //     };
-  //     let deviceType = 42; // Nonexistent deviceType
+      expect(result).toEqual(expectedResult);
+    });
 
-  //     const action = getDeviceSuccess({ getDeviceResponse: getDeviceResponse, deviceType: deviceType, isAutoRating: false, rating: 4 });
-  //     const result = protectivedeviceReducer(initialProtectivedeviceState, action);
-  //     let expectedResult = {
-  //       loaded: true,
-  //       ocpd: initialProtectivedeviceState.ocpd
-  //     }
+    it('should removeDevice action -> deviceType: RCD ', () => {
+      initialProtectivedeviceState.deviceCombinationEntity = {
+        currentState: {
+          ocpd: {
+            id: "ocpd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m1",
+                family: "f1",
+                type: "t1",
+                protection: "p1"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m1_display",
+            family: "f1_display",
+            type: "t1_display",
+            protection: "p1_display",
+          },
+          rcd: {
+            id: "rcd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m11",
+                family: "f11",
+                type: "t11",
+                protection: "p11"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m11_display",
+            family: "f11_display",
+            type: "t11_display",
+            protection: "p11_display",
+          },
+          afdd: {
+            id: "afdd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m111",
+                family: "f111",
+                type: "t111",
+                protection: "p111"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m111_display",
+            family: "f111_display",
+            type: "t111_display",
+            protection: "p111_display",
+          }
+        }
+      };
 
-  //     expect(result).toEqual(expectedResult);
-  //   });
+      const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+      const action = removeDevice({ deviceType: deviceType });
+      const result = protectivedeviceReducer(initialProtectivedeviceState, action);
+      const expectedDeviceCombinationEntity = {
+        ...initialProtectivedeviceState.deviceCombinationEntity,
+        currentState: {
+          ...initialProtectivedeviceState.deviceCombinationEntity?.currentState,
+          rcd: null
+        }
+      };
+      const expectedResult = {
+        loaded: true,
+        deviceCombinationEntity: expectedDeviceCombinationEntity
+      };
 
-  //   it('should update ocpd (with null PDKey) (without updatedRating) in the state with the getDeviceSuccess data', () => {
-  //     initialProtectivedeviceState.ocpd = {
-  //       protectiveDevice: {
-  //         id: "ocpd_id1",
-  //         protectiveDeviceType: {
-  //           pdKey: {
-  //             manufacturer: "m1",
-  //             family: "f1",
-  //             type: "t1",
-  //             protection: "p1"
-  //           },
-  //           circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-  //         },
-  //         isAutoRating: true,
-  //         rating: -1,
-  //         manufacturer: "m1_display",
-  //         family: "f1_display",
-  //         type: "t1_display",
-  //         protection: "p1_display",
-  //       },
-  //       isMandatory: true,
-  //       hasRcd: false,
-  //       hasAfdd: false
-  //     };
+      expect(result).toEqual(expectedResult);
+    });
 
-  //     let getDeviceResponse = {
-  //       id: null,
-  //       category: "c1",
-  //       manufacturer: "m2_display",
-  //       family: "f2_display",
-  //       type: "t2_display",
-  //       protection: "p2_display",
-  //       ratings: [1, 2, 3, 4],
-  //       hasRcd: true,
-  //       hasAfdd: true
-  //     };
-  //     let deviceType = CircuitProtectionDeviceType.Ocpd;
+    it('should removeDevice action -> deviceType: AFDD ', () => {
+      initialProtectivedeviceState.deviceCombinationEntity = {
+        currentState: {
+          ocpd: {
+            id: "ocpd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m1",
+                family: "f1",
+                type: "t1",
+                protection: "p1"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m1_display",
+            family: "f1_display",
+            type: "t1_display",
+            protection: "p1_display",
+          },
+          rcd: {
+            id: "rcd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m11",
+                family: "f11",
+                type: "t11",
+                protection: "p11"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m11_display",
+            family: "f11_display",
+            type: "t11_display",
+            protection: "p11_display",
+          },
+          afdd: {
+            id: "afdd_id1",
+            protectiveDeviceType: {
+              pdKey: {
+                manufacturer: "m111",
+                family: "f111",
+                type: "t111",
+                protection: "p111"
+              },
+              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+            },
+            isAutoRating: true,
+            rating: -1,
+            manufacturer: "m111_display",
+            family: "f111_display",
+            type: "t111_display",
+            protection: "p111_display",
+          }
+        }
+      };
 
-  //     const action = getDeviceSuccess({ getDeviceResponse: getDeviceResponse, deviceType: deviceType, isAutoRating: false, rating: 4 });
-  //     const result = protectivedeviceReducer(initialProtectivedeviceState, action);
-  //     let expectedResult = {
-  //       loaded: true,
-  //       ocpd: {
-  //         protectiveDevice: {
-  //           id: "ocpd_id1",
-  //           protectiveDeviceType: {
-  //             pdKey: {
-  //               manufacturer: "",
-  //               family: "",
-  //               type: "",
-  //               protection: ""
-  //             },
-  //             circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-  //           },
-  //           isAutoRating: false,
-  //           rating: 4,
-  //           manufacturer: "m2_display",
-  //           family: "f2_display",
-  //           type: "t2_display",
-  //           protection: "p2_display",
-  //         },
-  //         isMandatory: true,
-  //         hasRcd: true,
-  //         hasAfdd: true
-  //       }
-  //     };
+      const deviceType = CircuitProtectionDeviceType.AddOnAfdd;
+      const action = removeDevice({ deviceType: deviceType });
+      const result = protectivedeviceReducer(initialProtectivedeviceState, action);
+      const expectedDeviceCombinationEntity = {
+        ...initialProtectivedeviceState.deviceCombinationEntity,
+        currentState: {
+          ...initialProtectivedeviceState.deviceCombinationEntity?.currentState,
+          afdd: null
+        }
+      };
+      const expectedResult = {
+        loaded: true,
+        deviceCombinationEntity: expectedDeviceCombinationEntity
+      };
 
-  //     expect(result).toEqual(expectedResult);
-  //   });
-  // });
+      expect(result).toEqual(expectedResult);
+    });
+  });
 
-  // describe('getDeviceSuccess action for rcd', () => {
-  //   it('should update rcd (without updatedRating) in the state with the getDeviceSuccess data', () => {
-  //     initialProtectivedeviceState.ocpd = undefined
-  //     initialProtectivedeviceState.rcd = {
-  //       id: "rcd_id1",
-  //       protectiveDeviceType: {
-  //         pdKey: {
-  //           manufacturer: "m11",
-  //           family: "f11",
-  //           type: "t11",
-  //           protection: "p11"
-  //         },
-  //         circuitProtectionDeviceType: CircuitProtectionDeviceType.AddOnRcd,
-  //       },
-  //       isAutoRating: true,
-  //       rating: -1,
-  //       manufacturer: "m11_display",
-  //       family: "f11_display",
-  //       type: "t11_display",
-  //       protection: "p11_display",
-  //     };
+  describe('getCurrentlySelectedDeviceSuccess action', () => {
+    it('should update currentlySelectedDevice in the state with the getCurrentlySelectedDeviceSuccess data', () => {
+      initialProtectivedeviceState.deviceCombinationEntity = undefined;
+      initialProtectivedeviceState.getFilteredResponse = undefined;
+      initialProtectivedeviceState.currentlySelectedDeviceData = undefined;
 
-  //     let getDeviceResponse = {
-  //       id: {
-  //         manufacturer: "m22",
-  //         family: "f22",
-  //         type: "t22",
-  //         protection: "p22"
-  //       },
-  //       category: "c22",
-  //       manufacturer: "m22_display",
-  //       family: "f22_display",
-  //       type: "t22_display",
-  //       protection: "p22_display",
-  //       ratings: [1, 2, 3, 4],
-  //       hasRcd: false,
-  //       hasAfdd: false
-  //     };
-  //     let deviceType = CircuitProtectionDeviceType.AddOnRcd;
+      let getDeviceResponse = {
+        id: {
+          manufacturer: "m1",
+          family: "f1",
+          type: "t1",
+          protection: "p1"
+        },
+        category: "c1",
+        manufacturer: "m1_display",
+        family: "f1_display",
+        type: "t1_display",
+        protection: "p1_display",
+        ratings: [1, 2, 3, 4],
+        hasRcd: true,
+        hasAfdd: true
+      };
 
-  //     const action = getDeviceSuccess({ getDeviceResponse: getDeviceResponse, deviceType: deviceType, isAutoRating: false, rating: 4 });
-  //     const result = protectivedeviceReducer(initialProtectivedeviceState, action);
-  //     let expectedResult = {
-  //       loaded: true,
-  //       rcd: {
-  //         id: "rcd_id1",
-  //         protectiveDeviceType: {
-  //           pdKey: {
-  //             manufacturer: "m22",
-  //             family: "f22",
-  //             type: "t22",
-  //             protection: "p22"
-  //           },
-  //           circuitProtectionDeviceType: CircuitProtectionDeviceType.AddOnRcd,
-  //         },
-  //         isAutoRating: false,
-  //         rating: 4,
-  //         manufacturer: "m22_display",
-  //         family: "f22_display",
-  //         type: "t22_display",
-  //         protection: "p22_display",
-  //       }
-  //     };
+      const action = getCurrentlySelectedDeviceSuccess({ getDeviceResponse: getDeviceResponse });
+      const result = protectivedeviceReducer(initialProtectivedeviceState, action);
+      let expectedResult = {
+        loaded: true,
+        currentlySelectedDeviceData: getDeviceResponse
+      };
 
-  //     expect(result).toEqual(expectedResult);
-  //   });
-  // });
+      expect(result).toEqual(expectedResult);
+    });
+  });
 
-  // describe('getDeviceSuccess action for afdd', () => {
-  //   it('should update afdd (without updatedRating) in the state with the getDeviceSuccess data', () => {
-  //     initialProtectivedeviceState.ocpd = undefined
-  //     initialProtectivedeviceState.rcd = undefined
-  //     initialProtectivedeviceState.afdd = {
-  //       id: "afdd_id1",
-  //       protectiveDeviceType: {
-  //         pdKey: {
-  //           manufacturer: "m11",
-  //           family: "f11",
-  //           type: "t11",
-  //           protection: "p11"
-  //         },
-  //         circuitProtectionDeviceType: CircuitProtectionDeviceType.AddOnAfdd,
-  //       },
-  //       isAutoRating: true,
-  //       rating: -1,
-  //       manufacturer: "m11_display",
-  //       family: "f11_display",
-  //       type: "t11_display",
-  //       protection: "p11_display",
-  //     };
 
-  //     let getDeviceResponse = {
-  //       id: {
-  //         manufacturer: "m22",
-  //         family: "f22",
-  //         type: "t22",
-  //         protection: "p22"
-  //       },
-  //       category: "c22",
-  //       manufacturer: "m22_display",
-  //       family: "f22_display",
-  //       type: "t22_display",
-  //       protection: "p22_display",
-  //       ratings: [1, 2, 3, 4],
-  //       hasRcd: false,
-  //       hasAfdd: false
-  //     };
-  //     let deviceType = CircuitProtectionDeviceType.AddOnAfdd;
+  it('should update the state with the getCombinationOptionsForConductorSuccess data', () => {
+    initialProtectivedeviceState.deviceCombinationEntity = undefined;
 
-  //     const action = getDeviceSuccess({ getDeviceResponse: getDeviceResponse, deviceType: deviceType, isAutoRating: false, rating: 4 });
-  //     const result = protectivedeviceReducer(initialProtectivedeviceState, action);
-  //     let expectedResult = {
-  //       loaded: true,
-  //       afdd: {
-  //         id: "afdd_id1",
-  //         protectiveDeviceType: {
-  //           pdKey: {
-  //             manufacturer: "m22",
-  //             family: "f22",
-  //             type: "t22",
-  //             protection: "p22"
-  //           },
-  //           circuitProtectionDeviceType: CircuitProtectionDeviceType.AddOnAfdd,
-  //         },
-  //         isAutoRating: false,
-  //         rating: 4,
-  //         manufacturer: "m22_display",
-  //         family: "f22_display",
-  //         type: "t22_display",
-  //         protection: "p22_display",
-  //       }
-  //     };
+    let deviceCombinationEntity = {
+      currentState: {
+        ocpd: {
+          id: "ocpd_id1",
+          protectiveDeviceType: {
+            pdKey: {
+              manufacturer: "m1",
+              family: "f1",
+              type: "t1",
+              protection: "p1"
+            },
+            circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+          },
+          isAutoRating: true,
+          rating: -1,
+          manufacturer: "m1_display",
+          family: "f1_display",
+          type: "t1_display",
+          protection: "p1_display",
+        },
+        rcd: {
+          id: "rcd_id1",
+          protectiveDeviceType: {
+            pdKey: {
+              manufacturer: "m11",
+              family: "f11",
+              type: "t11",
+              protection: "p11"
+            },
+            circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+          },
+          isAutoRating: true,
+          rating: -1,
+          manufacturer: "m11_display",
+          family: "f11_display",
+          type: "t11_display",
+          protection: "p11_display",
+        },
+        afdd: {
+          id: "afdd_id1",
+          protectiveDeviceType: {
+            pdKey: {
+              manufacturer: "m111",
+              family: "f111",
+              type: "t111",
+              protection: "p111"
+            },
+            circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+          },
+          isAutoRating: true,
+          rating: -1,
+          manufacturer: "m111_display",
+          family: "f111_display",
+          type: "t111_display",
+          protection: "p111_display",
+        }
+      },
+      options: {
+        ocpd: {
+          isMandatory: true,
+          hasRcd: true,
+          hasAfdd: true
+        },
+        conductor: {
+          ownerId: "ownerId",
+          locationId: "locationId",
+          isConnectedUpstream: true
+        }
+      }
+    };
 
-  //     expect(result).toEqual(expectedResult);
-  //   });
-  // });
+    const action = getCombinationOptionsForConductorSuccess({ deviceCombinationEntity: deviceCombinationEntity });
+    const result = protectivedeviceReducer(initialProtectivedeviceState, action);
+    let expectedResult = {
+      loaded: true,
+      deviceCombinationEntity: deviceCombinationEntity
+    };
 
-  // describe('getCurrentlySelectedDeviceSuccess action', () => {
-  //     it('should update currentlySelectedDevice in the state with the getCurrentlySelectedDeviceSuccess data', () => {
+    expect(result).toEqual(expectedResult);
+  });
 
-  //         initialProtectivedeviceState.ocpd = undefined;
-  //         initialProtectivedeviceState.rcd = undefined;  
-  //         initialProtectivedeviceState.afdd = undefined;
-  //         initialProtectivedeviceState.getFilteredResponse = undefined;
-
-  //         initialProtectivedeviceState.currentlySelectedDeviceData = undefined;
-
-  //         let getDeviceResponse = {
-  //             id: {
-  //                 manufacturer: "m1",
-  //                 family: "f1",
-  //                 type: "t1",
-  //                 protection: "p1"
-  //             },
-  //             category: "c1",
-  //             manufacturer: "m1_display",
-  //             family: "f1_display",
-  //             type: "t1_display",
-  //             protection: "p1_display",
-  //             ratings: [1, 2, 3, 4],
-  //             hasRcd: true,
-  //             hasAfdd: true
-  //         };
-  
-  //         const action = getCurrentlySelectedDeviceSuccess({ getDeviceResponse: getDeviceResponse});
-  //         const result = protectivedeviceReducer(initialProtectivedeviceState, action);
-  //         let expectedResult = {
-  //             loaded: true,
-  //             currentlySelectedDeviceData: getDeviceResponse
-  //         };
-  
-  //         expect(result).toEqual(expectedResult);
-  //     });
-  // });
 });

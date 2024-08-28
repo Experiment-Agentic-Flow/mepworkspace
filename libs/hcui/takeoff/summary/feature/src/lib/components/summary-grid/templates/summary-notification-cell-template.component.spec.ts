@@ -7,6 +7,9 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { SummaryNotficationCellTemplateComponent } from './summary-notification-cell-template.component';
+import { validateDevExtremeLicense } from 'devextreme-validator'; 
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">

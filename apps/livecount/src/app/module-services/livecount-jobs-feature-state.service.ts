@@ -3,15 +3,15 @@ import { StateService } from '@hcworkspace/livecount/jobs/feature';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class LivecountJobsFeatureStateService extends StateService {
   allEstimates$ = this.estimatesFacade.allEstimatesInfo$;
   hasProjectsFeatureOnLC$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
-  featureFlagData$ = this.licenseFacade.featureFlagData$;
+  featureFlagData$ = this.featureFlagsApi.featureFlagData$;
   isSpinnerVisible$ = this.estimatesFacade.isSpinnerVisible$;
   selectedProjectId$ = this.projectsFacade.selectedProjectId$;
   companySettings$ = this.applicationSettingsFacade.applicationSettings$;
@@ -19,7 +19,7 @@ export class LivecountJobsFeatureStateService extends StateService {
 
   constructor(
     private estimatesFacade: EstimatesFacade,
-    private licenseFacade: LicenseFacade,
+    private featureFlagsApi: FeatureFlagsApi,
     private livecountConnectLicenseService: LivecountConnectLicenseService,
     private projectsFacade: ProjectsFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade

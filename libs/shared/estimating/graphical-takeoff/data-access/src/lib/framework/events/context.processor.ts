@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { FabricObjectWith, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
@@ -10,7 +10,6 @@ import ActiveTool from '../+state/active-tool';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { MODES } from '../config/constants';
 import Selector from '../core/selector';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
 
@@ -18,7 +17,10 @@ export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
   providedIn: 'root',
 })
 export class ContextProcessor {
-  constructor(private activeCanvasService: ActiveCanvasService, private annotationObjectInfo: AnnotationObjectInfo) {}
+  constructor(
+    private activeCanvasService: ActiveCanvasService,
+    private annotationObjectInfo: AnnotationObjectInfo
+  ) {}
 
   buildContextInfo(pointer: { x: number; y: number }) {
     if (ActiveMode.mode.name === MODES.pan || ActiveMode.isPanning) {
@@ -71,16 +73,16 @@ export class ContextProcessor {
     }
 
     switch (contextInfo.runType) {
-      case GROUP_TYPE.highlighterLine:
-      case GROUP_TYPE.connectedLine:
+      case AnnotationGroupType.lineHighlighter:
+      case AnnotationGroupType.lengthTakeoff:
         return contextInfo.runLength >= 3;
-      case GROUP_TYPE.highlighter:
-      case GROUP_TYPE.pointGroup:
-      case GROUP_TYPE.searchResults:
+      case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.manualCountTakeoff:
+      case AnnotationGroupType.autoCountTakeoff:
         return contextInfo.runLength >= 1;
-      case GROUP_TYPE.polygonWorkspace:
-      case GROUP_TYPE.connectedPolygon:
-      case GROUP_TYPE.areaAnnotation:
+      case AnnotationGroupType.polygonWorkspace:
+      case AnnotationGroupType.polygon:
+      case AnnotationGroupType.areaTakeoff:
         return true;
 
       default:
@@ -94,9 +96,9 @@ export class ContextProcessor {
     }
 
     switch (contextInfo.runType) {
-      case GROUP_TYPE.connectedLine:
+      case AnnotationGroupType.lengthTakeoff:
         return true;
-      case GROUP_TYPE.pointGroup:
+      case AnnotationGroupType.manualCountTakeoff:
       default:
         return false;
     }
@@ -108,9 +110,9 @@ export class ContextProcessor {
     }
 
     switch (contextInfo.runType) {
-      case GROUP_TYPE.connectedLine:
+      case AnnotationGroupType.lengthTakeoff:
         return contextInfo.runLength >= 3;
-      case GROUP_TYPE.pointGroup:
+      case AnnotationGroupType.manualCountTakeoff:
         return contextInfo.runLength > 0;
       default:
         return false;
@@ -138,14 +140,14 @@ export class ContextProcessor {
     }
 
     switch (contextInfo.runType) {
-      case GROUP_TYPE.connectedLine:
-      case GROUP_TYPE.pointGroup:
-      case GROUP_TYPE.polygonWorkspace:
-      case GROUP_TYPE.connectedPolygon:
-      case GROUP_TYPE.areaAnnotation:
-      case GROUP_TYPE.highlighterLine:
-      case GROUP_TYPE.highlighter:
-      case GROUP_TYPE.searchResults:
+      case AnnotationGroupType.lengthTakeoff:
+      case AnnotationGroupType.manualCountTakeoff:
+      case AnnotationGroupType.polygonWorkspace:
+      case AnnotationGroupType.polygon:
+      case AnnotationGroupType.areaTakeoff:
+      case AnnotationGroupType.lineHighlighter:
+      case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.autoCountTakeoff:
       case MiscFabricGroupType.manualDrawingAlign:
         return true;
       default:
@@ -159,8 +161,8 @@ export class ContextProcessor {
     }
 
     switch (contextInfo.runType) {
-      case GROUP_TYPE.connectedLine:
-      case GROUP_TYPE.pointGroup:
+      case AnnotationGroupType.lengthTakeoff:
+      case AnnotationGroupType.manualCountTakeoff:
       case MiscFabricGroupType.manualDrawingAlign:
         return true;
       default:
@@ -185,7 +187,7 @@ export class ContextProcessor {
 
     switch (selectedObject.groupType) {
       case MiscFabricGroupType.legend:
-      case GROUP_TYPE.linkedView:
+      case AnnotationGroupType.linkedView:
         return false;
       default:
         return true;
@@ -255,7 +257,7 @@ export class ContextProcessor {
       !activeRun &&
       !isLinkToEstimatingStep &&
       Boolean(selectedObject) &&
-      selectedObject.groupType !== GROUP_TYPE.linkedView
+      selectedObject.groupType !== AnnotationGroupType.linkedView
     );
   }
 
@@ -297,7 +299,6 @@ export class ContextProcessor {
   }
 
   private findSelectionObj(pointer: { x: number; y: number }, canvas: MepCanvas) {
-    const objectsFound = [];
     let object: any;
 
     canvas.forEachObject((obj: any) => {
@@ -306,15 +307,11 @@ export class ContextProcessor {
 
         if (obj.id && isCountedLine && obj.visible && !(ActiveCanvas.readOnly || obj.lockedOnCanvas)) {
           obj.clickPoint = pointer;
-          objectsFound.push(obj);
+          // remember the last object found (the one that is in front - are sorted on annotations state)
+          object = obj;
         }
       }
     });
-
-    if (objectsFound.length > 0) {
-      this.sortByTypePriority(objectsFound);
-      object = objectsFound[0];
-    }
 
     return object;
   }
@@ -360,37 +357,5 @@ export class ContextProcessor {
 
   private isObjectAmongObjects(object, objects: any[]) {
     return Array.isArray(objects) && objects.length > 1 && objects.includes(object);
-  }
-
-  private sortByTypePriority(objects: any[]) {
-    const typesAndPriorities = [
-      { type: 'circle', priority: 10 },
-      { type: 'amorphousVertex', priority: 15 },
-      { type: 'line', priority: 20 },
-      { type: 'rect', priority: 30 },
-      { type: 'area', priority: 39 },
-      { type: 'polygon', priority: 40 },
-      { type: 'stickyNote', priority: 50 },
-      { type: 'rectangleWorkspace', priority: 60 },
-      { type: 'polygonWorkspace', priority: 70 },
-    ];
-
-    objects.sort((x, y) => {
-      const xRule = typesAndPriorities.find((rule) => rule.type === x.type);
-      if (!xRule) {
-        return 1;
-      }
-
-      const yRule = typesAndPriorities.find((rule) => rule.type === y.type);
-      if (!yRule) {
-        return -1;
-      }
-
-      if (xRule.priority === yRule.priority) {
-        return 0;
-      }
-
-      return xRule.priority > yRule.priority ? 1 : -1;
-    });
   }
 }

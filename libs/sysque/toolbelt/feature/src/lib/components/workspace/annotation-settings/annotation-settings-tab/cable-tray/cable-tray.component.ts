@@ -9,7 +9,7 @@ import { CableTrayItemNumberTagComponent } from './tag-options/item-number-tag/c
 import { CableTraySizeTagComponent } from './tag-options/size-tag/cable-tray-size-tag.component';
 import { CableTraySpoolTagComponent } from './tag-options/spool-tag/cable-tray-spool-tag.component';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN, IAnnotationSettingsFacade } from "../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
-import { Annotation, TagsState } from '../../../../../models/annotation-settings';
+import { Annotation, RevitInformation, TagsState } from '../../../../../models/annotation-settings';
 import { GlobalConstants } from '../../../../../constants/global-constants';
 
 @Component({
@@ -23,9 +23,9 @@ export class CableTrayComponent implements OnInit {
 
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }
 
-  ngOnInit(): void {
-    //load data for each tag
-    this.loadData(this.getAnnotationData());
+  public ngOnInit(): void {
+   //load data for each tag
+   this.loadData(this.getAnnotationData());
   }
 
   private getAnnotationData(): Annotation[] {
@@ -37,7 +37,7 @@ export class CableTrayComponent implements OnInit {
     ];
   }
 
-  loadData(data: Annotation[]) {
+  public loadData(data: Annotation[]): void {
     //get active properties for each tag based on tag name (data can be from xml or from selections)
     this.tagsState = {
       sizeTag: this.annotationSettingsFacade.getActivePropertyByTagName(GlobalConstants.SIZE_TAG_NAME, data) ?? false,
@@ -72,13 +72,21 @@ export class CableTrayComponent implements OnInit {
     }
     ];
 
+    //get revit version from store
+    let revitVersion = '';
+    this.annotationSettingsFacade.getRevitInformationFromStore().subscribe((revitInformation: RevitInformation) => {
+      revitVersion = revitInformation.revitVersion;
+    });
+
+    this.annotationSettingsFacade.updateStorage(GlobalConstants.REVIT_VERSION, revitVersion);
+
     //save the state of the tags in the local storage
     this.annotationSettingsFacade.updateStorage(GlobalConstants.CABLE_TRAY_TAGS_STATE, this.tagsState);
 
     this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, this.tagsState, data);
   }
 
-  onSwitchClicked(item: SysqueOptionLineVM) {
+  public onSwitchClicked(item: SysqueOptionLineVM): void {
     const data: Annotation[] = this.getAnnotationData();
     switch (item.title) {
       case GlobalConstants.SIZE_TAG_NAME:

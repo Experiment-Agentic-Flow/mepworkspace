@@ -148,7 +148,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         },
       },
     ];
-    this.gridOptions.trimValues = true;
+    this.gridOptions.editing.trimValues = true;
   }
 
   onEditingStart(event) {

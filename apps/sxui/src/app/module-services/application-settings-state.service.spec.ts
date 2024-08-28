@@ -1,15 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ApplicationSettingsStateService } from './application-settings-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ApplicationSettingsStateService', () => {
   const customerFacadeStub = <any>{
     customer$: of(),
   };
 
-  const licenseFacade = <any>{
+  const featureFlagsApi = <any>{
     featureFlagData$: of(),
   };
 
@@ -17,7 +18,7 @@ describe('ApplicationSettingsStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         ApplicationSettingsStateService,
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
       ],
     });

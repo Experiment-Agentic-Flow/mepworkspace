@@ -6,7 +6,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -31,12 +31,12 @@ export class SharedDrawingsStateService extends StateService {
   documentManagerRouteLink = undefined;
 
   constructor(
-    private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
     private estimatesFacade: EstimatesFacade,
     private exportService: ExportService,
-    private router: Router
+    private router: Router,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
@@ -51,9 +51,9 @@ export class SharedDrawingsStateService extends StateService {
         )
       : this.estimatesFacade.selectedEstimate$;
 
-    this.featureFlags$ = this.licenseFacade.featureFlagData$;
+    this.featureFlags$ = this.featureFlagsApi.featureFlagData$;
     this.isMetric$ = of(false);
-    this.featureBatchDrawingVersioning$ = this.licenseFacade.featureBatchDrawingVersioning$;
+    this.featureBatchDrawingVersioning$ = this.featureFlagsApi.featureBatchDrawingVersioning$;
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

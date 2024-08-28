@@ -6,6 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RotateElementComponent } from './rotate-element.component';
 import { DxButtonModule, DxNumberBoxModule } from 'devextreme-angular';
 import { RotateElementDirection } from '../models/rotate-element-direction';
+import { MockModule } from 'ng-mocks';
 
 describe('RotateSegmentComponent', () => {
   let component: RotateElementComponent;
@@ -14,7 +15,7 @@ describe('RotateSegmentComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [RotateElementComponent],
-      imports: [DxNumberBoxModule, DxButtonModule],
+      imports: [MockModule(DxNumberBoxModule), MockModule(DxButtonModule)],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RotateElementComponent);

@@ -3,10 +3,10 @@ import jestConfigBuilder from '../../../../../jest.config-builder';
 export default jestConfigBuilder('shared/platform/mep-license/data-access', {
   coverageThreshold: {
     global: {
-      statements: 98,
+      statements: 99,
       branches: 100,
-      functions: 94,
-      lines: 98,
+      functions: 98,
+      lines: 99,
     },
   },
 });

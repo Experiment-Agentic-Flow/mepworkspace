@@ -1,8 +1,10 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import {
   createExtensionMethods,
+  createSelectionOptions,
+  MEPGridComponent,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -14,8 +16,11 @@ import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/d
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TypicalItemsGridExtensionMethods } from './configuration/typical-items-grid-extension-methods';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { take } from 'rxjs';
+import { BehaviorSubject, map, take } from 'rxjs';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { featureScopeFactory } from '../transloco.scope';
 
 @Component({
   selector: 'mep-typical-items-grid',
@@ -23,24 +28,35 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
   imports: [CommonModule, SharedUserInterfaceMepGridModule],
   templateUrl: './typical-items-grid.component.html',
   styleUrl: './typical-items-grid.component.scss',
-  providers: [TypicalItemsGridConfig, TypicalItemsGridColumnDefinition],
+  providers: [
+    TypicalItemsGridConfig,
+    TypicalItemsGridColumnDefinition,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
-  typicalItems: EstimateLineItem[];
+  typicalItems: EstimateLineItem[] = [];
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
   sourceValues: CatalogTranslated[] = [];
   alive = true;
   dataSource: DataSource;
+  private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
+
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(
     private typicalItemsGridConfig: TypicalItemsGridConfig,
     private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition,
     private hcuiEstimatesApi: HcuiEstimatesApi,
-    private estimateTakeoffApi: EstimateTakeoffApi
-  ) {
-  }
+    private estimateTakeoffApi: EstimateTakeoffApi,
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit() {
     this.configureGrid();
@@ -52,7 +68,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
 
   configureGrid() {
     this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {
-      this.typicalItems = items;
+      this.typicalItems = [...items];
 
       this.gridOptions = this.typicalItemsGridConfig.getGridOptions();
 
@@ -69,10 +85,20 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
       this.gridOptions.scrolling.rowRenderingMode = 'virtual';
       this.gridOptions.scrolling.mode = 'virtual';
 
+      this.gridOptions.selection = createSelectionOptions({
+        mode: 'multiple',
+        selectAllMode: 'page',
+        allowSelectAll: true,
+        showCheckBoxesMode: 'none',
+      });
+      this.gridOptions.selection.showRowSelector = true;
+
       this.gridOptions.extensionMethods = createExtensionMethods(<TypicalItemsGridExtensionMethods>{
         lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
         loadWbsLookUpData: this.loadWbsLookUpData,
       });
+
+      this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
 
       this.sourceValues = this.typicalItemsGridConfig.getSourceFilterValues();
       this.gridOptions.columns.find((col) => col.dataField === 'catalog').lookup = {
@@ -85,6 +111,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
         valueExpr: 'key',
         displayExpr: 'translation',
       };
+      this.prepareGridToolBar();
     });
   }
 
@@ -159,6 +186,49 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
       const fieldName = dataField.charAt(0).toUpperCase() + dataField.slice(1);
       return fieldName;
     }
+  }
+
+  onSelectionChanged(e) {
+    this.selectedRows.next(e.selectedRowsData || []);
+  }
+
+  deleteSelectedRows() {
+    const gridInstance = this.mepGrid.dxGrid.instance;
+    const selectedRowKeys = gridInstance.getSelectedRowKeys();
+    const dataSource = gridInstance.getDataSource();
+    const store = dataSource.store();
+
+    const removePromises = selectedRowKeys.map((key) => store.remove(key));
+
+    Promise.all(removePromises)
+      .then(() => {
+        dataSource.reload();
+      });
+  }
+
+  private prepareGridToolBar() {
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'typicalItemsGridToolbar' };
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
+
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows.length > 0
+                ? this.translocoService.translate('typicals.typicalItems.deleteButtonTooltip')
+                : this.translocoService.translate('typicals.typicalItems.disabledDeleteButtonTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteSelectedRows();
+        },
+      },
+    ];
   }
 
   ngOnDestroy() {

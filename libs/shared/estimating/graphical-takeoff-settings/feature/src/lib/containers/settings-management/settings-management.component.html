@@ -13,58 +13,48 @@
     >
     </mep-settings-toolbar>
     <div class="settings-content-panel">
-      <div class="row p-4" *ngIf="selectedSettingLink === 'takeoff'">
-        <div class="col-md-3 col-lg-2">
-          <mep-canvas-settings
-            [canvasSettingsViewModel]="canvasSettingsData"
-            (canvasSettingsChanged)="onCanvasSettingsChanged($event)"
-          ></mep-canvas-settings>
+      @if (selectedSettingLink === 'takeoff') {
+        <div class="row p-4">
+          <div class="col-md-3 col-lg-2">
+            <mep-canvas-settings
+              [canvasSettingsViewModel]="canvasSettingsData"
+              (canvasSettingsChanged)="onCanvasSettingsChanged($event)"
+            ></mep-canvas-settings>
+          </div>
+          <div class="offset-md-2 col-md-6">
+            <mep-polar-settings
+              [polarSettingsViewModel]="polarSettingsData"
+              (polarSettingsChanged)="onPolarSettingsChanged($event)"
+            >
+            </mep-polar-settings>
+            <mep-maximum-zoom-level
+              [value]="canvasSettingsData?.maxZoomLevel"
+              (maximumZoomLevelChanged)="onMaximumZoomLevelChanged($event)"
+            >
+            </mep-maximum-zoom-level>
+          </div>
         </div>
-        <div class="offset-md-2 col-md-6">
-          <mep-polar-settings
-            [polarSettingsViewModel]="polarSettingsData"
-            (polarSettingsChanged)="onPolarSettingsChanged($event)"
-          >
-          </mep-polar-settings>
-          <mep-maximum-zoom-level
-            [value]="canvasSettingsData?.maxZoomLevel"
-            (maximumZoomLevelChanged)="onMaximumZoomLevelChanged($event)"
-          >
-          </mep-maximum-zoom-level>
-        </div>
-      </div>
-
-      <div id="scale-settings" *ngIf="selectedSettingLink === 'scales'">
+      } @else if (selectedSettingLink === 'scales') {
         <mep-scales-settings></mep-scales-settings>
-      </div>
-
-      <ng-container *ngIf="selectedSettingLink === 'canvasSettings.customSymbolPoints'">
+      } @else if (selectedSettingLink === 'canvasSettings.customSymbolPoints') {
         <mep-symbol-points-overview></mep-symbol-points-overview>
-      </ng-container>
-
-      <div id="styles-settings" *ngIf="selectedSettingLink === 'canvasSettings.stylesSettings'">
+      } @else if (selectedSettingLink === 'canvasSettings.stylesSettings') {
         <mep-styles-overview></mep-styles-overview>
-      </div>
-
-      <div id="layer-templates-settings" *ngIf="selectedSettingLink === 'canvasSettings.layerTemplatesSettings'">
-        <mep-layer-templates class="layer-templates"></mep-layer-templates>
-      </div>
-      <div
-        id="keyboardShortcuts-settings"
-        *ngIf="selectedSettingLink === 'keyboardShortcutsSettings.keyboardShortcuts'"
-      >
+      } @else if (selectedSettingLink === 'canvasSettings.layerTemplatesSettings') {
+        <div id="layer-templates-settings">
+          <mep-layer-templates class="layer-templates"></mep-layer-templates>
+        </div>
+      } @else if (selectedSettingLink === 'keyboardShortcutsSettings.keyboardShortcuts') {
         <mep-keyboard-shortcuts-management
           (saveKeyboardShortcuts)="onSaveKeyboardShortcuts($event)"
         ></mep-keyboard-shortcuts-management>
-      </div>
-
-      <div id="performance-settings" *ngIf="selectedSettingLink === 'performanceSettings.performance'">
+      } @else if (selectedSettingLink === 'performanceSettings.performance') {
         <mep-performance-settings
           [performanceSettingsViewModel]="performanceSettingsData"
           (performanceSettingsChanged)="onPerformanceSettingsChanged($event)"
         >
         </mep-performance-settings>
-      </div>
+      }
     </div>
   </div>
 </div>

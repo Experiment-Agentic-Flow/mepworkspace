@@ -220,20 +220,20 @@ describe('QuantityTakeoffService', () => {
     expect(request.request.body).toEqual(newTakeoffItem);
   });
   it('should make a service call to delete takeoff item', () => {
-    const takeoffItem = [{
+    const takeoffItem = {
       id: Guid.create().toString(),
       estimateId: '1',
       itemDescription: 'item desc',
       itemType: QuantityTakeoffItemType.other,
       properties:[]
-    }] as QuantityTakeoffItem[];
+    } as QuantityTakeoffItem;
   
     const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
   
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
   
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    service.deleteTakeoffItems(takeoffItem).subscribe();
+    service.deleteTakeoffItem(takeoffItem).subscribe();
   
     const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem`);
     expect(request.request.method).toEqual('DELETE');

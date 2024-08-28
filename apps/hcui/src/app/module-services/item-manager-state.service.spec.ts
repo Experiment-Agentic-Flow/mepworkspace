@@ -6,14 +6,15 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { of, EMPTY } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { ContentViewTypeService } from '../services/content-view-type.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ItemManagerStateService', () => {
   const mepAuthenticateFacadeStub = <any>{ token$: EMPTY };
 
-  const licenseFacade = {
+  const featureFlagsApi = {
     featureFlagData$: of({}),
     license$: of({}),
   };
@@ -42,7 +43,7 @@ describe('ItemManagerStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         ItemManagerStateService,
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: ContentProviderFactory, useValue: {} },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
@@ -56,7 +57,7 @@ describe('ItemManagerStateService', () => {
   describe('importLists$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_ImportFavourites: value } });
+        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_ImportFavourites: value } });
         const subject = TestBed.inject(ItemManagerStateService);
         expect(subject.importFavourites$).toBeObservable(hot('a', { a: value }));
       })
@@ -66,7 +67,7 @@ describe('ItemManagerStateService', () => {
   describe('improveFavoritesFeatureEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_ImproveFavorites: value } });
+        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_ImproveFavorites: value } });
         const subject = TestBed.inject(ItemManagerStateService);
         expect(subject.improveFavoritesFeatureEnabled$).toBeObservable(hot('a', { a: value }));
       })
@@ -76,7 +77,7 @@ describe('ItemManagerStateService', () => {
   describe('hvacFeatureEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_HVAC: value } });
+        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_HVAC: value } });
         const subject = TestBed.inject(ItemManagerStateService);
         expect(subject.hvacFeatureEnabled$).toBeObservable(hot('a', { a: value }));
       })

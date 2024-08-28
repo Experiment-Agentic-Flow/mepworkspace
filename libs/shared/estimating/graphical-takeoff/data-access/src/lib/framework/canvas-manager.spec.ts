@@ -16,13 +16,8 @@ import {
   RevisedImageConfig,
   SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationQuantityProcessor,
-  AnnotationsConstants,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -129,7 +124,6 @@ describe('CanvasManager', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let annotationToolsHandler: AnnotationToolsHandler;
-  let autocountFacade: AutocountFacade;
   let calculate: Calculate;
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasManager: CanvasManager;
@@ -178,9 +172,6 @@ describe('CanvasManager', () => {
 
     annotationToolsHandler = MockService(AnnotationToolsHandler);
     spyOnAllFunctions(annotationToolsHandler);
-
-    autocountFacade = MockService(AutocountFacade);
-    spyOnAllFunctions(autocountFacade);
 
     canvasBackgroundManager = MockService(CanvasBackgroundManager);
     spyOnAllFunctions(canvasBackgroundManager);
@@ -344,7 +335,6 @@ describe('CanvasManager', () => {
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
-        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: Calculate, useValue: calculate },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
@@ -387,12 +377,12 @@ describe('CanvasManager', () => {
 
   function buildDocs(length) {
     const annotationDocuments = [
-      { type: 'circle', id: 0 },
-      { type: 'line', id: 1 },
-      { type: 'circle', id: 2 },
-      { type: 'line', id: 3 },
-      { type: 'circle', id: 4 },
-      { type: 'line', id: 5 },
+      { type: 'circle', id: 0, order: 1 },
+      { type: 'line', id: 1, order: 2 },
+      { type: 'circle', id: 2, order: 3 },
+      { type: 'line', id: 3, order: 4 },
+      { type: 'circle', id: 4, order: 5 },
+      { type: 'line', id: 5, order: 6 },
     ] as any as Annotation[];
     if (length) {
       annotationDocuments.length = length;
@@ -420,7 +410,6 @@ describe('CanvasManager', () => {
         annotationQuantityProcessor,
         annotationSplitProcessor,
         annotationToolsHandler,
-        autocountFacade,
         calculate,
         canvasBackgroundManager,
         canvasStyleMapper,
@@ -697,7 +686,7 @@ describe('CanvasManager', () => {
     it('should do nothing, if next takeoff step is NOT link to estimating', () => {
       const command = {
         tool: {
-          name: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          name: AnnotationGroupType.lengthTakeoff,
         },
       } as CanvasCommand;
       spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
@@ -716,7 +705,7 @@ describe('CanvasManager', () => {
     it('should set takeoff tool from next takeoff command, if next takeoff step is link to estimating', () => {
       const command = {
         tool: {
-          name: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          name: AnnotationGroupType.lengthTakeoff,
         },
       } as CanvasCommand;
       spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
@@ -746,7 +735,7 @@ describe('CanvasManager', () => {
     });
 
     it('should set next takeoff before changing tool', () => {
-      const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
+      const command = { tool: { name: AnnotationGroupType.lengthTakeoff } } as CanvasCommand;
       canvasManager.setTakeoffTool(command, 'test-takeoff-id');
 
       expect(activeCanvasService.setNextTakeoff).toHaveBeenCalledBefore(canvasManager.changeTool as jasmine.Spy);
@@ -754,7 +743,7 @@ describe('CanvasManager', () => {
         takeoffId: 'test-takeoff-id',
         command: {
           tool: {
-            name: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            name: AnnotationGroupType.lengthTakeoff,
           },
         },
         isLinkToEstimatingStep: false,
@@ -773,7 +762,7 @@ describe('CanvasManager', () => {
       } as MultiPageRunInfo);
       spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
 
-      const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
+      const command = { tool: { name: AnnotationGroupType.lengthTakeoff } } as CanvasCommand;
       canvasManager.changeTool(command);
 
       const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
@@ -790,7 +779,7 @@ describe('CanvasManager', () => {
       } as MultiPageRunInfo);
       spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(false);
 
-      const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
+      const command = { tool: { name: AnnotationGroupType.lengthTakeoff } } as CanvasCommand;
       canvasManager.changeTool(command);
 
       const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
@@ -805,7 +794,7 @@ describe('CanvasManager', () => {
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(null);
       spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
 
-      const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
+      const command = { tool: { name: AnnotationGroupType.lengthTakeoff } } as CanvasCommand;
       canvasManager.changeTool(command);
 
       const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
@@ -822,7 +811,7 @@ describe('CanvasManager', () => {
       });
       spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
 
-      const command = { tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine } } as CanvasCommand;
+      const command = { tool: { name: AnnotationGroupType.lengthTakeoff } } as CanvasCommand;
       canvasManager.changeTool(command);
 
       const setTool = (ActiveTool.setTool as jasmine.Spy).calls.mostRecent().args[0];
@@ -844,13 +833,13 @@ describe('CanvasManager', () => {
         takeoffId: 'test-takeoff-id',
         command: {
           tool: {
-            name: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            name: AnnotationGroupType.lengthTakeoff,
           },
         },
       } as NextTakeoff);
 
       const command = {
-        tool: { name: AnnotationsConstants.GROUP_TYPE.connectedLine, takeoffId: null },
+        tool: { name: AnnotationGroupType.lengthTakeoff, takeoffId: null },
       } as CanvasCommand;
       canvasManager.changeTool(command);
 
@@ -934,7 +923,7 @@ describe('CanvasManager', () => {
       };
       const options = {
         groupId: 'searchId',
-        groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+        groupType: MiscFabricGroupType.secondarySearchAreaRectangle,
         stroke: '#ffa500',
         vertexStroke: '#ffa500',
       };
@@ -989,7 +978,7 @@ describe('CanvasManager', () => {
       };
       const options = {
         groupId: 'searchId',
-        groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+        groupType: MiscFabricGroupType.secondarySearchAreaRectangle,
         stroke: '#ffa500',
         vertexStroke: '#ffa500',
       };
@@ -1178,7 +1167,7 @@ describe('CanvasManager', () => {
 
   describe('enlivenObjects', () => {
     it('it should enliven annotation objects', () => {
-      const annotationObject = { objects: buildDocs(2) as Annotation[] };
+      const annotationObject = { objects: buildDocs(2) as (Annotation & { order: number })[] };
       const result = canvasManager.enlivenObjects(annotationObject.objects);
 
       const fromObject0 = spies.fabric.util.getKlass[buildDocs(2)[0].type].fromObject.calls.all();
@@ -3546,7 +3535,7 @@ describe('CanvasManager', () => {
             symbolPointId: 'id1',
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
-            groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
+            groupType: AnnotationGroupType.autoCountTakeoff,
             ordinal: 4,
             version: 1,
             left: coords.x,
@@ -3585,7 +3574,7 @@ describe('CanvasManager', () => {
             symbolPointId: 'id1',
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
-            groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
+            groupType: AnnotationGroupType.autoCountTakeoff,
             ordinal: 4,
             version: 1,
             left: coords.x,
@@ -3629,7 +3618,7 @@ describe('CanvasManager', () => {
             symbolPointId: 'id1',
             searchId: resultsToDraw.searchId,
             groupId: resultsToDraw.searchId,
-            groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
+            groupType: AnnotationGroupType.autoCountTakeoff,
             ordinal: 4,
             version: 1,
             left: coords.x,
@@ -3914,8 +3903,8 @@ describe('CanvasManager', () => {
   describe('getExistingCounts', () => {
     it('should return list with counts ', () => {
       const annotations = <any>[
-        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, width: 100, height: 100 },
-        { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, width: 150, height: 150 },
+        { id: '11', groupType: AnnotationGroupType.manualCountTakeoff, width: 100, height: 100 },
+        { id: '12', groupType: AnnotationGroupType.autoCountTakeoff, width: 150, height: 150 },
       ];
 
       const coords = {
@@ -3949,8 +3938,8 @@ describe('CanvasManager', () => {
 
     it('should convert to integer the width and height of the annotation', () => {
       const annotations = <any>[
-        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, width: 100.5, height: 100.5 },
-        { id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, width: 150.5, height: 150.5 },
+        { id: '11', groupType: AnnotationGroupType.manualCountTakeoff, width: 100.5, height: 100.5 },
+        { id: '12', groupType: AnnotationGroupType.autoCountTakeoff, width: 150.5, height: 150.5 },
       ];
 
       const coords = {
@@ -5104,7 +5093,7 @@ describe('CanvasManager', () => {
           type: AnnotationType.polygonWorkspace,
           sendToBack: jasmine.createSpy() as any,
         },
-      ] as (Annotation & fabric.Object)[];
+      ] as (Annotation & fabric.Object & { order: number })[];
 
       activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
         .createSpy('waitDrawingLoadedForAnnotations')

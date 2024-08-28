@@ -24,6 +24,7 @@ import * as LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
+import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -68,6 +69,7 @@ const keys = [
   STYLES_FEATURE_KEY,
   PROJECTS_FEATURE_KEY,
   LAYERS_FEATURE_KEY,
+  FEATURE_FLAGS_FEATURE_KEY
 ];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {

@@ -4,12 +4,12 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { of } from 'rxjs';
 import { TakeoffOrchestratorDataAccessStateService } from './takeoff-orchestrator-data-access-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('TakeoffOrchestratorDataAccessStateService', () => {
-  const licenseFacadeStub = <any>{};
+  const featureFlagsApiStub = <any>{};
 
   const estimatesFacadeStub = <any>{
     selectedEstimateId$: of('123456'),
@@ -31,7 +31,7 @@ describe('TakeoffOrchestratorDataAccessStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorDataAccessStateService,
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
@@ -101,8 +101,8 @@ describe('TakeoffOrchestratorDataAccessStateService', () => {
   });
 
   it('should set "featureAutomaticFittings$" to value from license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureAutomaticFittings$ = of(true);
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    featureFlagsApi.featureAutomaticFittings$ = of(true);
 
     const emits = [];
     const subject = TestBed.inject(TakeoffOrchestratorDataAccessStateService);

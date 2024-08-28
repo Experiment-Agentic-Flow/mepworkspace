@@ -1,4 +1,4 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CANVAS_CALLBACK_NAME,
   ManualAlignStep,
@@ -66,7 +66,7 @@ describe('ManualDrawingAlignTool', () => {
       ActiveMode.isPanning = false;
       expect(tool.isActive()).toBe(false);
 
-      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
+      ActiveTool.tool.name = AnnotationGroupType.manualCountTakeoff;
       ActiveMode.mode.name = MODES.select;
       ActiveMode.isPanning = false;
       expect(tool.isActive()).toBe(false);
@@ -256,7 +256,7 @@ describe('ManualDrawingAlignTool', () => {
           isExternal: external,
           groupId: '',
         });
-        expect( ActiveRun.run.length).toEqual(0);
+        expect(ActiveRun.run.length).toEqual(0);
       });
     });
   });

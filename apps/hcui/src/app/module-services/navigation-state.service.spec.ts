@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { cold } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -11,6 +11,7 @@ import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { menuType } from '../menu/menu-type';
 import { NavigationStateService } from './navigation-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {
@@ -24,9 +25,9 @@ describe('NavigationStateService', () => {
         },
         { provide: CustomerFacade, useFactory: () => MockService(CustomerFacade, { customer$: EMPTY }) },
         {
-          provide: LicenseFacade,
+          provide: FeatureFlagsApi,
           useFactory: () =>
-            MockService(LicenseFacade, {
+            MockService(FeatureFlagsApi, {
               featureMCAALabor$: EMPTY,
               featureLMP$: EMPTY,
               featureFlagData$: EMPTY,
@@ -91,8 +92,8 @@ describe('NavigationStateService', () => {
     { featureLMP: false, region: 'US', showMyTrimbleAccountMenuLink: true },
   ].forEach(({ featureLMP, region, showMyTrimbleAccountMenuLink }) => {
     it(`should set showMyTrimbleAccountMenuLink to ${showMyTrimbleAccountMenuLink} when featureLMP is ${featureLMP} and region is ${region}`, () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureLMP$ = cold('a', { a: featureLMP });
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.featureLMP$ = cold('a', { a: featureLMP });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.applicationSettings$ = cold('a', {
         a: { region } as any,
@@ -111,9 +112,9 @@ describe('NavigationStateService', () => {
     { featureLMP: false, uri: environment.myTrimbleURI, isEmsv4: true },
   ].forEach(({ featureLMP, uri, isEmsv4 }) => {
     it(`should set myTrimbleAccountURI to ${uri} when featureLMP is ${featureLMP} and isEmsv4 is ${isEmsv4}`, () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureLMP$ = cold('a', { a: featureLMP });
-      licenseFacade.isEmsV4$ = of(isEmsv4);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.featureLMP$ = cold('a', { a: featureLMP });
+      featureFlagsApi.isEmsV4$ = of(isEmsv4);
 
       const subject = TestBed.inject(NavigationStateService);
 

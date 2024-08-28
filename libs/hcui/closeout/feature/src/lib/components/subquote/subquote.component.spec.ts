@@ -1,7 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { SubquoteComponent } from './subquote.component';
-import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 import { DxNumberBoxModule } from 'devextreme-angular';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -28,7 +27,7 @@ describe('SubquoteComponent', () => {
       TestBed.configureTestingModule({
         imports: [
           FormsModule, 
-          DxNumberBoxModule, 
+          MockModule(DxNumberBoxModule), 
           TranslocoTestingModule.forRoot({
             langs: { en: {} },
             translocoConfig: {

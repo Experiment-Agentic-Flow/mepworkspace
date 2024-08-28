@@ -2,9 +2,7 @@ import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -16,7 +14,6 @@ export class SharedAnnotationsDataAccessStateService extends StateService {
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private licenseFacade: LicenseFacade,
     private notifyDetachedWindowService: NotifyDetachedWindowService
   ) {
     super();

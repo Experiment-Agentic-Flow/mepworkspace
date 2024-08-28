@@ -12,6 +12,7 @@ import {
   IMPORT_SCHEDULE_FACADE_TOKEN
 } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-import-schedule',
@@ -38,7 +39,7 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   private selectedFileName$: Observable<string>;
   private selectedFileNameSub: Subscription;
 
-  constructor(@Inject(IMPORT_SCHEDULE_FACADE_TOKEN) private importScheduleFacade: IImportScheduleFacade) {}
+  constructor(@Inject(IMPORT_SCHEDULE_FACADE_TOKEN) private importScheduleFacade: IImportScheduleFacade, private acrylicSurfaceService: AcrylicSurfaceService) {}
 
   ngOnInit(): void {
     this.data.buttonName = GlobalConstants.ImportButton;
@@ -107,6 +108,7 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
 
   closeWindow() {
     this.close.emit();
+    this.acrylicSurfaceService.hide();
   }
 
   importSchedule() {

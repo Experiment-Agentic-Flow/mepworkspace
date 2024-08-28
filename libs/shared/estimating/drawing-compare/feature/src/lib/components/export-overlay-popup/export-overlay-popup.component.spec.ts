@@ -9,10 +9,13 @@ import { MockDirective, MockService } from 'ng-mocks';
 import { ExportOverlayPopupComponent } from './export-overlay-popup.component';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedEstimatingGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+
 
 describe('ExportOverlayDialogComponent', () => {
   let component: ExportOverlayPopupComponent;
   let fixture: ComponentFixture<ExportOverlayPopupComponent>;
+
 
   beforeEach(async () => {
 
@@ -37,9 +40,11 @@ describe('ExportOverlayDialogComponent', () => {
         DxPopupTestDoubleComponent,
         DxTemplateTestDoubleDirective,
         MockDirective(SpinnerDirective),
+
       ],
       providers: [
         { provide: SharedEstimatingGraphicalTakeoffFeatureApi, useFactory: () => sharedEstimatingGraphicalTakeoffFeatureApiStub },
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
       ],
     }).compileComponents();
 

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingFileUploaderComponent } from './drawing-file-uploader.component';
 import { DxFileUploaderComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
 
 describe('DrawingFileUploaderComponent', () => {
   let component: DrawingFileUploaderComponent;
@@ -8,7 +9,7 @@ describe('DrawingFileUploaderComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DrawingFileUploaderComponent, DxFileUploaderComponent],
+      declarations: [DrawingFileUploaderComponent, MockComponent(DxFileUploaderComponent)],
     }).compileComponents();
 
     fixture = undefined;

@@ -1,26 +1,17 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { AssemblyItem, AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { Observable, of, take } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
-import { StateService } from '@hcworkspace/takeoff/estimate/data-access';
-
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyTakeoffService {
-  private isAssemblyItemsEnhancementsEnabled: boolean;
-
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private httpClient: HttpClient,
-    private stateService: StateService
-  ) {
-    this.stateService.featureAssemblyItemsEnhancements$.pipe(take(1)).subscribe((isAssemblyItemsEnhancementsEnabled) => {
-      this.isAssemblyItemsEnhancementsEnabled = isAssemblyItemsEnhancementsEnabled;
-    });
-  }
+  ) { }
 
   getAssemblyContents(estimateId: string, assemblyLineItemId: string) {
     return this.httpClient.get<EstimateLineItem[]>(
@@ -77,12 +68,11 @@ export class AssemblyTakeoffService {
           measureType: child.measureType,
           priceQuantity: child.priceQuantity ?? 0,
           laborQuantity: child.laborQuantity ?? 0,
-          //Set assembly properties only when CT_AssemblyItemsEnhancements is enabled
-          assemblyProperties: this.isAssemblyItemsEnhancementsEnabled ? {
+          assemblyProperties:  {
             itemFrequency: child.frequency,
             itemQuantity: child.quantity,
             calculationBase: child.calculationBase
-          } : undefined
+          }
         })),
     };
 

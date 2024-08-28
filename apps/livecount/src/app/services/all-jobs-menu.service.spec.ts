@@ -3,11 +3,11 @@ import { MockService } from 'ng-mocks';
 import { MenuDefinition } from '../menu/menu-definition';
 import { AllJobsMenuService } from './all-jobs-menu.service';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { of } from 'rxjs';
 
 describe('AllJobsMenuService', () => {
-  let licenseApi: LicenseApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   const menuDefinitionStub = {
     allJobs() {
@@ -16,13 +16,13 @@ describe('AllJobsMenuService', () => {
   };
 
   beforeEach(() => {
-    licenseApi = MockService(LicenseApi);
-    licenseApi.getFeatureFlagStatus = () => of(false);
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.getFeatureFlagStatus = () => of(false);
 
     TestBed.configureTestingModule({
       providers: [
         AllJobsMenuService,
-        { provide: LicenseApi, useValue: licenseApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
       ],
     });
@@ -42,7 +42,7 @@ describe('AllJobsMenuService', () => {
   });
 
   it('should return allJobs when have FF', () => {
-    licenseApi.getFeatureFlagStatus = () => of(true);
+    featureFlagsApi.getFeatureFlagStatus = () => of(true);
     const subject = TestBed.inject(AllJobsMenuService);
 
     const emissions = [];

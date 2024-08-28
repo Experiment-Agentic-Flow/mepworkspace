@@ -18,11 +18,15 @@ import {
   getConduitConnectors,
   getJunctionBoxConnectors,
   getUserCustomContentConnectors,
+  getDeviceEquipmentConnectors,
   applyChangesForLineGraphics,
   applyCreateServiceTypeChanges,
   applyDeleteServiceTypeChanges,
   convertKickHandAndMachineBendStringToSysqueSizeRangeVM,
   convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString,
+  convertIntARGBToRGBHex,
+  convertRGBHexToIntARGB,
+  convertRGBAStringToIntARGB
 } from './family-information.utils';
 import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
 import {
@@ -386,6 +390,81 @@ describe('Family Information Utils', () => {
     expect(getUserCustomContentConnectors()).toEqual(expectedOutput);
   });
 
+  it('should return device equipment connectors', () => {
+    // Arrange
+    const expectedOutput = [
+      {
+        connector: 'Male Threads',
+        connectsTo: 'Female Threads',
+        notation: 100
+      },
+      {
+        connector: 'Female Threads',
+        connectsTo: 'Male Threads',
+        notation: 101
+      },
+      {
+        connector: 'Compression Male',
+        connectsTo: 'Compression Female',
+        notation: 102
+      },
+      {
+        connector: 'Compression Female',
+        connectsTo: 'Compression Male',
+        notation: 103
+      },
+      {
+        connector: 'PVC Plain',
+        connectsTo: 'PVC Socket',
+        notation: 104
+      },
+      {
+        connector: 'PVC Socket',
+        connectsTo: 'PVC Plain',
+        notation: 105
+      },
+      {
+        connector: 'Plain',
+        connectsTo: 'Bell',
+        notation: 106
+      },
+      {
+        connector: 'Bell',
+        connectsTo: 'Plain',
+        notation: 107
+      },
+      {
+        connector: 'Knockout Male',
+        connectsTo: 'Knockout Female',
+        notation: 108
+      },
+      {
+        connector: 'Knockout Female',
+        connectsTo: 'Knockout Male',
+        notation: 109
+      },
+      {
+        connector: 'Plain End',
+        connectsTo: 'Female End',
+        notation: 200
+    
+      },
+      {
+        connector: 'Female End',
+        connectsTo: 'Plain End',
+        notation: 201
+      },
+      {
+        connector: 'Flanged End',
+        connectsTo: 'Flanged End',
+        notation: 202
+      }
+    ] as connectorDescription[];
+
+    // Act & Assert
+    expect(getDeviceEquipmentConnectors()).toEqual(expectedOutput);
+  });
+
   it('should convert a feet to mm', () => {
     // Arrange
     const input = 1;
@@ -474,5 +553,32 @@ describe('Family Information Utils', () => {
     // Assert
     expect(item.serviceTypes.filter(x => x.ServiceName)).not.toContain('ServiceType');
     expect(wasDeleted).toBe(true);
+  });
+
+  it('should convert int ARGB to RGB hex', () => {
+    // Arrange
+    const input = 255;
+    const expectedOutput = '#0000FF';
+
+    // Act & Assert
+    expect(convertIntARGBToRGBHex(input)).toEqual(expectedOutput);
+  });
+
+  it('should convert RGB hex to int ARGB', () => {
+    // Arrange
+    const input = '#0000FF';
+    const expectedOutput = -16776961;
+
+    // Act & Assert
+    expect(convertRGBHexToIntARGB(input)).toEqual(expectedOutput);
+  });
+
+  it('should convert RGBA string to int ARGB', () => {
+    // Arrange
+    const input = 'rgba(0, 0, 255, 1)';
+    const expectedOutput = -16776961;
+
+    // Act & Assert
+    expect(convertRGBAStringToIntARGB(input)).toEqual(expectedOutput);
   });
 });

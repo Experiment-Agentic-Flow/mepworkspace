@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
-import { CircuitProtectionDeviceType, DeviceUseCase, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigationService';
+import { CircuitProtectionDeviceType, DefaultRegulation, DeviceUseCase, ProtectiveDevice, Regulation } from '../../../../../data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { loader } from '../transloco.scope';
 
 @Component({
@@ -32,6 +32,10 @@ export class DeviceComponent implements OnInit {
   @Input({ required: false }) useCase: DeviceUseCase | null | undefined;
   @Input({ required: false }) ocpdHasRcd: boolean | undefined;
   @Input({ required: false }) ocpdHasAfdd: boolean | undefined;
+  @Input({ required: false }) regulation: Regulation | undefined;
+
+  @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
+  @Output() removeDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
 
   isDeviceAdded: boolean;
 
@@ -52,6 +56,9 @@ export class DeviceComponent implements OnInit {
 
   ngOnInit(): void {
     this.isDeviceAdded = this.device !== null;
+    if (this.regulation === undefined) {
+      this.regulation = DefaultRegulation;
+    }
   }
 
   showDevice(): boolean {
@@ -60,6 +67,13 @@ export class DeviceComponent implements OnInit {
 
   switchClickOnOff(onOff: boolean): void {
     this.isDeviceAdded = onOff;
+
+    if (onOff) {
+      this.addDevice.emit(this.deviceType);
+    }
+    else {
+      this.removeDevice.emit(this.deviceType);
+    }
   }
 
   isCheckedOnOff(): boolean {
@@ -145,7 +159,7 @@ export class DeviceComponent implements OnInit {
   changeDevice(): void {
     this.navigationService.deviceType = this.deviceType;
     this.navigationService.deviceUseCase = this.useCase === undefined ? null : this.useCase;
-    this.router.navigate(['/pd/selector']);
+    this.router.navigate(['/pd/selector'], { queryParams: { reg: this.regulation } });
     this.navigationService.selectedDevice = this.device;
   }
 }
