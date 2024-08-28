@@ -1,21 +1,158 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductDetailsComponent } from './product-details.component';
+import { MockComponent, MockService } from 'ng-mocks';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { EMPTY, of } from 'rxjs';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
 
 describe('PurchaseListItemDetailsComponent', () => {
   let component: ProductDetailsComponent;
   let fixture: ComponentFixture<ProductDetailsComponent>;
 
+  const mockProjects: ProcurementProject[] = [
+    {
+      id: '1',
+      projectName: 'Westminster Building',
+      managerName: 'Tom Green',
+      formattedAddress: '123 A St. Beverly Hills, CA 90210',
+      createdAt: new Date('01 July 2001').toDateString(),
+      startDate: new Date('17 July 2001').toDateString(),
+    },
+  ];
+
+  const mockPurchaseLists: PurchaseList[] = [
+    {
+      id: '1',
+      name: 'Office Supplies',
+      updatedAt: '2024-07-25T10:00:00Z',
+      ownerName: 'Alice Johnson',
+      itemCount: 15,
+      description: 'A collection of office supplies including pens, notepads, and staplers.',
+    },
+    {
+      id: '2',
+      name: 'Kitchen Appliances',
+      updatedAt: '2024-07-25T11:00:00Z',
+      ownerName: 'Bob Smith',
+      itemCount: 8,
+      description: 'Various kitchen appliances like a blender, toaster, and coffee maker.',
+    },
+  ];
+
   beforeEach(async () => {
+    const formBuilder: FormBuilder = new FormBuilder();
+
+    const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
+      selectedPurchaseList$: EMPTY,
+      selectedProject$: EMPTY,
+      projectBreadcrumbs$: EMPTY,
+      selectedPresetListsIndustry$: EMPTY,
+      presetListsIndustries$: EMPTY,
+      setProjectBreadcrumbs: jest.fn(),
+      projectBreadcrumbsChanged: jest.fn(),
+      setSelectedProduct: jest.fn,
+      allUserProjectsItems$: EMPTY,
+      selectedProduct$: of(MOCK_PURCHASE_LIST_ITEMS[0]),
+    });
+
     await TestBed.configureTestingModule({
-      declarations: [ProductDetailsComponent],
+      imports: [FormsModule, ReactiveFormsModule, MepSpinnerDirectiveStub, NgSelectModule],
+      declarations: [ProductDetailsComponent, MockComponent(MepBreadcrumbComponent)],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        { provide: FormBuilder, useFactory: () => formBuilder },
+        {
+          provide: SxmobileProjectsFacade,
+          useFactory: () => projectsFacadeStub,
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductDetailsComponent);
     component = fixture.componentInstance;
+
     fixture.detectChanges();
   });
 
   it('should create', () => {
+    const fixture = TestBed.createComponent(ProductDetailsComponent);
+    const component = fixture.componentInstance;
+    component.form = new FormBuilder().group({});
+    fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  describe('OnInit block', () => {
+    it('should set spinner to false on allUserProjectsItems$ patch', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.allUserProjectsItems$ = of(mockProjects as ProcurementProject[]);
+
+      component.ngOnInit();
+      projectsFacade.allUserProjectsItems$.subscribe(() => {
+        expect(component.showSpinner).toEqual(false);
+      });
+    });
+
+    it('should set breadcrumbs on init', () => {
+      const setBreadcrumbsSpy = jest.spyOn(component, 'setBreadcrumbs');
+      component.ngOnInit();
+      expect(setBreadcrumbsSpy).toHaveBeenCalled();
+    });
+
+    it('should set selected project', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      jest.spyOn(projectsFacade, 'projectBreadcrumbsChanged');
+      jest.spyOn(component, 'setBreadcrumbs');
+
+      projectsFacade.selectedProject$ = of(mockProjects[0]);
+
+      component.setBreadcrumbs();
+
+      projectsFacade.selectedProject$.subscribe((project) => {
+        expect(component.selectedProject).toEqual(project);
+      });
+    });
+
+    it('should set selectedPurchaseList when selectedPurchaseList$ emits', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.selectedPurchaseList$ = of(mockPurchaseLists[0]);
+
+      component.ngOnInit();
+
+      projectsFacade.selectedPurchaseList$.subscribe((res) => {
+        expect(component.selectedPurchaseList).toEqual(res);
+      });
+    });
+  });
+
+  it('should add item to quick list', () => {
+    component.addToQuickList();
+    expect(component.addedToQuickList).toBeTruthy();
+  });
+
+  it('should remove item from quick list', () => {
+    component.removeFromQuickList();
+    expect(component.addedToQuickList).toBeFalsy();
+  });
+
+  it('should change breadcrumbs', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    jest.spyOn(projectsFacade, 'projectBreadcrumbsChanged');
+
+    fixture.componentInstance.onBreadcrumbChange(2);
+
+    expect(projectsFacade.projectBreadcrumbsChanged).toHaveBeenCalled();
   });
 });
