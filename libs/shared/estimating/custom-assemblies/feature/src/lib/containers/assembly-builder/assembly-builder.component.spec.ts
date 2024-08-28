@@ -23,8 +23,8 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { StoreModule } from '@ngrx/store';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
-import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
-import { ListApi } from '@hcworkspace/shared/content/list-management/api';
+import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
@@ -32,7 +32,7 @@ describe('AssemblyBuilderComponent', () => {
   let assembliesFacade: AssembliesFacade;
   let stateService: StateService;
   let mepDialogService: MepDialogService;
-  let listApiMock: ListApi;
+  let contentListManagementApiMock: ContentListManagementApi;
 
   const router: Router = <any>{
     navigate() { },
@@ -69,7 +69,7 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.selectedList$ = of({ id: '', isSeeded: false, } as ContentList);
     assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
 
-    listApiMock = MockService(ListApiService, {
+    contentListManagementApiMock = MockService(ContentListManagementApiService, {
       lists$: of([]),
     });
 
@@ -117,7 +117,7 @@ describe('AssemblyBuilderComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
-        { provide: ListApiService,  useValue: listApiMock },
+        { provide: ContentListManagementApiService,  useValue: contentListManagementApiMock },
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyBuilderComponent, {
@@ -371,8 +371,8 @@ describe('AssemblyBuilderComponent', () => {
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedList$ = of(selectedList);
-      const listApi = TestBed.inject(ListApiService)
-      listApi.lists$ = of(lists);
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService)
+      contentListManagementApi.lists$ = of(lists);
 
       initComponent();
       component.setupBreadCrumbs();
@@ -390,8 +390,8 @@ describe('AssemblyBuilderComponent', () => {
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedList$ = of(selectedList);
-      const listApi = TestBed.inject(ListApiService)
-      listApi.lists$ = of(lists);
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService)
+      contentListManagementApi.lists$ = of(lists);
 
       initComponent();
       component.setupBreadCrumbs();
@@ -407,8 +407,8 @@ describe('AssemblyBuilderComponent', () => {
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedList$ = of(selectedList);
-      const listApi = TestBed.inject(ListApiService)
-      listApi.lists$ = of(lists);
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService)
+      contentListManagementApi.lists$ = of(lists);
 
       initComponent();
       component.setupBreadCrumbs();

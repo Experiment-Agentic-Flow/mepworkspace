@@ -20,8 +20,8 @@ import { AssemblyDetailsComponent } from '../../components/assembly-details/asse
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { featureScopeFactory } from '../../transloco.scope';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { ListApi } from '@hcworkspace/shared/content/list-management/api';
-import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
+import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 
 @Component({
   selector: 'mep-assembly-builder',
@@ -45,7 +45,7 @@ import { ListApiService } from '@hcworkspace/shared/content/list-management/data
       useFactory: featureScopeFactory,
       multi: true,
     },
-    { provide: ListApi, useExisting: ListApiService },
+    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
   ]
 })
 export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponentDeactivate {
@@ -76,7 +76,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     private toastService: ToastService,
     private mepDialogService: MepDialogService,
     private translocoService: TranslocoService,
-    private listApi: ListApi
+    private contentListManagementApi: ContentListManagementApi
   ) {
     this.stateService.selectedCustomerId$
       .pipe(take(1))
@@ -188,7 +188,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   setupBreadCrumbs() {
-    combineLatest([this.assembliesFacade.selectedList$, this.listApi.lists$])
+    combineLatest([this.assembliesFacade.selectedList$, this.contentListManagementApi.lists$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([selectedList, lists]) => {
 

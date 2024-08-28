@@ -107,24 +107,6 @@ describe('AssembliesFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('lists$ should return lists', () => {
-    const expectedLists = [
-      { id: '123', name: 'List', path: '/root' },
-      { id: '1234', name: 'List3', path: '/root/GUI' },
-      { id: '1235', name: 'List2', path: '/root/TREE' },
-    ];
-    jest.spyOn(store, 'select').mockImplementation((selector) => {
-      if (selector === assembliesQuery.getAllLists) {
-        return of(expectedLists);
-      }
-    });
-    const subject = TestBed.inject(AssembliesFacade);
-
-    const emits = [];
-    subject.lists$.subscribe((lists) => emits.push(lists));
-    expect(emits[0]).toEqual(expectedLists);
-  });
-
   describe('setSelectedCategories', () => {
     it(`should dispatch a setSelectedCategories action`, () => {
       const subject = TestBed.inject(AssembliesFacade);

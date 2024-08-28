@@ -79,9 +79,9 @@ import {
   SharedLegacyUtilsCommonModule,
 } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
-import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
-import { ListApi } from '@hcworkspace/shared/content/list-management/api';
+import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
 
 if (environment.production) {
@@ -177,7 +177,7 @@ bootstrapApplication(AppComponent, {
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
-    { provide: ListApi, useExisting: ListApiService },
+    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
     { provide: CONTENT_LIST_ITEM_RESOLVER, useValue:{} }
   ],
 }).catch((err) => console.error(err));

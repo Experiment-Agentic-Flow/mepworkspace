@@ -8,8 +8,8 @@ import { ContentList, ReplaceAssemblyRequest, SplitterConfig } from '@hcworkspac
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
-import { ListApi } from '@hcworkspace/shared/content/list-management/api';
-import { ListApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
+import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Subject } from 'rxjs';
 
 @Component({
@@ -30,7 +30,7 @@ import { Subject } from 'rxjs';
       useFactory: featureScopeFactory,
       multi: true,
     },
-    { provide: ListApi, useExisting: ListApiService },
+    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
   ],
 })
 export class AssembliesComponent {
@@ -45,7 +45,7 @@ export class AssembliesComponent {
 
   constructor(
     private assembliesFacade: AssembliesFacade,
-    private listApi: ListApi
+    private contentListManagementApi: ContentListManagementApi
   ) {
     this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
@@ -57,7 +57,7 @@ export class AssembliesComponent {
         )
         .subscribe((selectedAssembly) => (this.selectedAssemblyId = selectedAssembly.id));
 
-      this.listApi.selectedList$.subscribe((list) => {
+      this.contentListManagementApi.selectedList$.subscribe((list) => {
         this.assembliesFacade.selectedListChanged(list);
         this.selectedList = list;
       });
