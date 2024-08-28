@@ -8,6 +8,7 @@ import { map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { LibraryTakeoffDataAccessStateService } from '../application-services/state.service';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import * as LibraryTakeoffQuery from './library-takeoff.selectors';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable()
 export class LibraryTakeoffEffects {
@@ -106,9 +107,9 @@ export class LibraryTakeoffEffects {
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
       map((action) => {
-        const hasCustomLabor = action.content.customLabor != null;
+        const useCustomLabor = action.content.customLabor != null && action.content.laborType === LaborUnits.TrimbleLabor;
         return CoreTakeoffAction.laborLoaded({
-          labor: hasCustomLabor ? action.content.customLabor : action.content.laborHours,
+          labor: useCustomLabor ? action.content.customLabor : action.content.laborHours,
           laborQuantity: action.content.laborQuantity,
           laborValues: action.content.laborValues,
         })
@@ -135,6 +136,7 @@ export class LibraryTakeoffEffects {
           discountMultiplier: state.discountMultiplier,
           unitPrice: state.unitPrice,
           laborOrigin: state.laborOrigin,
+          laborType: state.laborType,
           customLabor: state.customLabor,
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });

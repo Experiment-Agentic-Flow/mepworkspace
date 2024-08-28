@@ -2,6 +2,7 @@ import { PriceOrigin } from './price-origin.enum';
 import { AssemblyType, Catalog, ItemMeasureType, CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { LaborOrigin, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { WbsMetadata } from '@hcworkspace/hcui/wbs/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 export interface Metadata {
   customerId?: Date;
@@ -58,6 +59,7 @@ export interface EstimateLineItem {
   workBreakdown3?: string;
   workBreakdown4?: string;
   laborOrigin?: LaborOrigin;
+  laborType?: LaborUnits;
   customLabor?: number;
 }
 

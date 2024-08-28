@@ -3,6 +3,7 @@ import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 export const LIBRARY_TAKEOFF_FEATURE_KEY = 'libraryTakeoff';
 
@@ -18,6 +19,7 @@ export interface LibraryTakeoffState {
   discountMultiplier: number;
   unitPrice: number;
   laborOrigin: LaborOrigin;
+  laborType: LaborUnits;
   customLabor: number;
 }
 
@@ -33,6 +35,7 @@ export const initialState: LibraryTakeoffState = {
   discountMultiplier: 1,
   unitPrice: 0,
   laborOrigin: null,
+  laborType: null,
   customLabor: 0,
 };
 
