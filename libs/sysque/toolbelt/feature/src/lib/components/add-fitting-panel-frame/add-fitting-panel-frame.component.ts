@@ -344,21 +344,19 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public checkForDuplicateItems(): void {
-    let duplicateItemLists: PastedItemsInfo[] = [];
     this.facade
       .checkForDuplicateItems(this.copiedItemList)
       .pipe(take(1))
       .subscribe((response) => {
-        duplicateItemLists = response;
+        let filteredList = response.filter((item) => item.isDuplicate);
+        if (response.length > 0 && filteredList.length > 0) {
+          this.onPasteEventLogic(response.filter((item) => !item.isDuplicate));
+          this.warningMsg = "'" + this.addFittingState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
+          this.showDuplicateError.emit(filteredList);
+        } else {
+          this.onPasteEventLogic(this.copiedItemList);
+        }
       });
-    let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
-    if (duplicateItemLists.length > 0 && filteredList.length > 0) {
-      this.onPasteEventLogic(duplicateItemLists.filter((item) => !item.isDuplicate));
-      this.warningMsg = "'" + this.addFittingState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
-      this.showDuplicateError.emit(filteredList);
-    } else {
-      this.onPasteEventLogic(this.copiedItemList);
-    }
   }
 
   public onPasteEventLogic(copiedItems: PastedItemsInfo[]): void {
@@ -545,7 +543,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() && !localStorage.getItem('ManageModeOperations')) {
           this.storageEventListenerForCategories(event.key);
         }
         break;
@@ -572,7 +570,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   private storageEventListenerForCategories(key: string): void {
     // Handle category changes
     if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
-      this.storageEventRenameCategory();
+      this.addFittingState.selectedCategory = this.addFittingState.categoryList[0].tabName;
     } else if (key === GlobalConstants.CATEGORY_DELETED_SUCCESS) {
       this.storageEventDeleteCategory();
     }
@@ -585,19 +583,6 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
       value: this.addFittingState.selectedCategory,
       event: 'event from storage event listener',
     });
-  }
-
-  /**
-   * Handles storage event for category renaming
-   */
-  private storageEventRenameCategory(): void {
-    // When a category is renamed, the selected category should be updated
-    for (let i = 0; i < this.tempCategories.length; i++) {
-      if (this.tempCategories[i].tabName !== this.addFittingState.categoryList[i].tabName) {
-        this.addFittingState.selectedCategory = this.addFittingState.categoryList[i].tabName;
-        break;
-      }
-    }
   }
 
   /**

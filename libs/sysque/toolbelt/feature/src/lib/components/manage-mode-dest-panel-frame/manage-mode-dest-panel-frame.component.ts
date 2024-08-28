@@ -51,11 +51,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   public systemInfo$: Observable<SystemInfo[]>;
   public state: SysqueElectricalState = new SysqueElectricalState();
   public system: string = '';
-  public menuItems: any[] = [
-    { label: GlobalConstants.CreateSystem, disabled: false },
-    { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
-    { label: GlobalConstants.DeleteSystem, disabled: this.system === '' },
-  ];
   public isContextMenuVisible: boolean = this.system != '';
   public destinationMenuItems: any[] = [{ text: 'Paste' }];
   public fittingList: Item[];
@@ -86,11 +81,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
       this.state = state;
       this.updateData();
     });
-    this.menuItems = [
-      { label: GlobalConstants.CreateSystem, disabled: false },
-      { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
-      { label: GlobalConstants.DeleteSystem, disabled: this.system === '' },
-    ];
     this.IsCopyCategory = false;
     this.updateData();
   }
@@ -254,25 +244,23 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public checkForDuplicateItems(): void {
-    let duplicateItemLists: PastedItemsInfo[];
     this.facade
       .checkForDuplicateItemsInDestination(this.copiedItemList)
-      .pipe(takeUntil(this.closed$))
+      .pipe(take(1))
       .subscribe((response) => {
-        duplicateItemLists = response;
+        let filteredList = response.filter((item) => item.isDuplicate);
+        if (response.length > 0 && filteredList.length > 0) {
+          this.warningMsg = "'" + this.sourceState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
+          this.IsCopyCategory
+            ? this.facade.updateLocalStorage(GlobalConstants.CopyCategory, {
+                status: 'true',
+                destSystem: this.state.selectedSystem,
+              })
+            : this.showDuplicateError.emit(response);
+        } else {
+          this.onPasteEventLogic(this.copiedItemList);
+        }
       });
-    let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
-    if (duplicateItemLists.length > 0 && filteredList.length > 0) {
-      this.warningMsg = "'" + this.sourceState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
-      this.IsCopyCategory
-        ? this.facade.updateLocalStorage(GlobalConstants.CopyCategory, {
-            status: 'true',
-            destSystem: this.state.selectedSystem,
-          })
-        : this.showDuplicateError.emit(duplicateItemLists);
-    } else {
-      this.onPasteEventLogic(this.copiedItemList);
-    }
   }
 
   public onRightClick(e: MouseEvent): void {
@@ -285,15 +273,12 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
     this.categoryList$ = of([]);
     this.state.selectedSystem = e.value;
     this.sysqueStateService.updateDestProperty('selectedSystem', e.value);
-    this.menuItems[1].disabled = this.system === '';
-    this.menuItems[2].disabled = this.system === '';
 
     this.initializeSystem(e.value);
     this.systemInfo$ = of(this.state.systemList);
 
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
 
-    this.updateMenuItems();
     this.retrieveCategories(e.value as string);
     this.setDefaultCategoryAndFittingList();
   }
@@ -308,11 +293,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
     this.system = selectedSystem;
     this.state.selectedSystem = selectedSystem;
     this.updateState();
-  }
-
-  private updateMenuItems(): void {
-    this.menuItems[1].disabled = this.system === '';
-    this.menuItems[2].disabled = this.system === '';
   }
 
   private retrieveCategories(selectedSystem: string): void {
@@ -396,7 +376,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   public checkForDuplicateItemsForCopyCategory(): void {
     this.facade
       .checkForDuplicateItemsInDestForCopyCategory(this.copiedItemList)
-      .pipe(takeUntil(this.closed$))
+      .pipe(take(1))
       .subscribe((result) => {
         if (result) {
           this.facade.updateLocalStorage(GlobalConstants.CopyCategory, {

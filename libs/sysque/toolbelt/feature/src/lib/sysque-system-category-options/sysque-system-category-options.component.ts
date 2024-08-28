@@ -17,6 +17,7 @@ import { CategoryOptionsReturnCodes } from '../models/category-options-return-co
 import { CableTrayConduitBase } from '../../../../../shared/ui/src/lib/enums/cable-tray-conduit-base';
 import { ActivatedRoute } from '@angular/router';
 import { SysQueCategoryOperationsResult, SysQueSystemsOperationsResult } from '../models/sysque-systems-operations';
+import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-system-category-options',
@@ -58,7 +59,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
 
   constructor(
     @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade,
-    private route: ActivatedRoute
+    private route: ActivatedRoute, private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
   /**
@@ -417,6 +418,10 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   public closeWindow(): void {
     this.systemCategoryOptionsFacade.closeWindow();
     this.close.emit();
+    if(localStorage.getItem('ShowAcrylicSurface')){
+      this.acrylicSurfaceService.hide();
+      localStorage.removeItem('ShowAcrylicSurface');
+    }
   }
 }
 

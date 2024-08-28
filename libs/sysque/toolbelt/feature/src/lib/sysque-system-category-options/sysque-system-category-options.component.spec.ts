@@ -15,7 +15,6 @@ import {
   SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN,
 } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
 import { of } from 'rxjs';
-import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../constants/global-constants';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
@@ -26,14 +25,15 @@ import { SysqueFrameModule } from '../../../../../shared/ui/src/lib/components/s
 import { SysqueAlertModule } from '../../../../../shared/ui/src/lib/components/sysque-alert';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SysQueCategoryOperationsResult, SysQueSystemsOperationsResult } from '../models/sysque-systems-operations';
+import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 
 describe('SysqueSystemCategoryOptionsComponent', () => {
   let component: SysqueSystemCategoryOptionsComponent;
   let fixture: ComponentFixture<SysqueSystemCategoryOptionsComponent>;
+  let mockAcrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
   let mockActivatedRoute;
   const buttonLabel = 'button label';
   let systemFacade: ISystemCategoryOptionsFacade;
-  const localStorage = <LocalStorageService>{};
   systemFacade = {} as ISystemCategoryOptionsFacade;
   systemFacade.requestSystemOptions = jest.fn().mockReturnValue(of('test'));
   systemFacade.getSystemState = jest.fn().mockReturnValue('test');
@@ -43,10 +43,12 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   systemFacade.requestCategoryOptions = jest.fn().mockReturnValue(of('test'));
 
   beforeEach(async () => {
-    localStorage.getStorage = jest.fn().mockReturnValue('test');
     mockActivatedRoute = {
       data: of({ isCreateDialog: true, isSystemOperation: true }),
     };
+    mockAcrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
     await TestBed.configureTestingModule({
       declarations: [SysqueSystemCategoryOptionsComponent],
       imports: [
@@ -58,12 +60,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
         MockModule(DxSelectBoxModule),
       ],     
        providers: [
-        {
-          provide: LocalStorageService,
-          useValue: localStorage,
-        },
         { provide: SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN, useValue: systemFacade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        { provide: AcrylicSurfaceService, useValue: mockAcrylicSurfaceService }
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -74,6 +73,14 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     const data = new SystemOptions();
     data.buttonLabel = buttonLabel;
     component.data = data;
+    Object.defineProperty(window, 'localStorage', {
+      value: {
+        removeItem: jest.fn(),
+        setItem: jest.fn(),
+        getItem: jest.fn()
+      },
+      writable: true,
+    });
     fixture.detectChanges();
   });
 
@@ -83,6 +90,28 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should handle category creation scenario', () => {
+    jest.spyOn(localStorage, 'removeItem');
+    jest.spyOn(localStorage, 'setItem');
+    component.data.buttonLabel = GlobalConstants.CreateButton;
+
+    component.notifyForUpdateCategoryList();
+
+    expect(localStorage.removeItem).toHaveBeenCalled();
+    expect(localStorage.setItem).toHaveBeenCalled();
+  });
+
+  it('should handle category renamed scenario', () => {
+    jest.spyOn(localStorage, 'removeItem');
+    jest.spyOn(localStorage, 'setItem');
+    component.data.buttonLabel = 'SomeOtherButtonLabel';
+
+    component.notifyForUpdateCategoryList();
+
+    expect(localStorage.removeItem).toHaveBeenCalledWith(GlobalConstants.CATEGORY_RENAMED_SUCCESS);
+    expect(localStorage.setItem).toHaveBeenCalledWith(GlobalConstants.CATEGORY_RENAMED_SUCCESS, 'true');
   });
 
   it('should set buttonLabel and componentTitle for create system operation', () => {
@@ -135,16 +164,27 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     expect(component.componentTitle).toEqual(GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG);
   });
 
-  it('should close the window and emit close event when closeWindow is called', () => {
-    // Arrange
-    jest.spyOn(systemFacade, 'closeWindow').mockReturnValue();
-    jest.spyOn(component.close, 'emit');
+  it('should call systemCategoryOptionsFacade.closeWindow', () => {
+    const spy = jest.spyOn(systemFacade, 'closeWindow');
+    jest.spyOn(localStorage, 'getItem').mockReturnValue('false');
+    component.closeWindow();
+    expect(spy).toHaveBeenCalled();
+  });
 
-    // Act
+  it('should emit close event', () => {
+    const emitSpy = jest.spyOn(component.close, 'emit');
+    jest.spyOn(localStorage, 'getItem').mockReturnValue('false');
+    component.closeWindow();
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it('should hide acrylic surface and remove ShowAcrylicSurface from localStorage if present', () => {
+    jest.spyOn(localStorage, 'getItem').mockReturnValue('true');
+
     component.closeWindow();
 
-    // Assert
-    expect(component.close.emit).toHaveBeenCalled();
+    expect(mockAcrylicSurfaceService.hide).toHaveBeenCalled();
+    expect(localStorage.removeItem).toHaveBeenCalledWith('ShowAcrylicSurface');
   });
 
   it('should disable create button and show alert if system name does not start with a letter', () => {

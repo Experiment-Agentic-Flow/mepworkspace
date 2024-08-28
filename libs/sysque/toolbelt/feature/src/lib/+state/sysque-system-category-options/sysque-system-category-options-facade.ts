@@ -13,7 +13,6 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysQueCategoryOperationsResult, SysQueSystemsOperationsResult } from '../../models/sysque-systems-operations';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-import { SysQueStateService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -22,7 +21,7 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   constructor(
     private localStorageService: LocalStorageService,
     public store: Store,
-    public backendService: BackendService
+    public backendService: BackendService,
   ) {}
 
   public requestSystemOptions(
