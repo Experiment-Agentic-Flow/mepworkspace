@@ -942,7 +942,7 @@ describe('TakeoffItemGridComponent', () => {
     expect(emitterSpy).toHaveBeenCalledWith('1');
   });
 
-  it('On Cell click it should do nothing, if the select filed does not have annotation linked', () => {
+  it('On Cell click it should emit clearSelectedAnnotation, if the select filed does not have annotation linked', () => {
     createComponent();
     let emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
     let gridConfig = TestBed.inject(TakeoffItemGridConfig);
