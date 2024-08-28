@@ -22,12 +22,15 @@ import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-l
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TrimbleContentExplorerHelperService } from 'libs/shared/estimating/item-library/feature/src/lib/services/trimble-content-explorer-helper.service';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesContentProvider implements ContentProvider<Assembly> {
   providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
   private laborUnits: LaborUnits;
   private readonly trimbleContentExplorerApi = inject(TrimbleContentExplorerApi);
+  private readonly trimbleContentExplorerHelperService = inject(TrimbleContentExplorerHelperService);
 
   constructor(
     private assemblySearchService: AssemblySearchService,
@@ -41,7 +44,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
     const itemDetails$ = this.assemblySearchService.getAssemblyDetails(assemblyId);
     return itemDetails$.pipe(
       withLatestFrom(this.featureFlagsApi.featureTopazUserPricing$),
-      switchMap(([assembly, featureTopazUserPricing]:[LengthCountAssemblyDetail, boolean]) => {
+      switchMap(([assembly, featureTopazUserPricing]: [LengthCountAssemblyDetail, boolean]) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType as AssemblyType,
           itemId: assembly.assemblyId,
@@ -87,12 +90,14 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
             break;
           }
         }
-        return featureTopazUserPricing? this.setChildrenCustomProperties(item.children).then((updatedChildren) => {
-          return {
-            ...item,
-            children: updatedChildren,
-          };
-        }) : Promise.resolve(item);
+        return featureTopazUserPricing
+          ? this.setChildrenCustomProperties(item.children).then((updatedChildren) => {
+              return {
+                ...item,
+                children: updatedChildren,
+              };
+            })
+          : Promise.resolve(item);
       })
     );
   }
@@ -112,16 +117,14 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
 
           const data: ContentItem[] = children.map((item) => {
             const contentItemWithExtendedData = contentItemsWithExtendedDataMap.get(item.itemId);
-            if (contentItemWithExtendedData) {
-              item.priceOrigin = PriceOrigin.CompanyDefined;
-              const { discountMultiplier, netPrice } = contentItemWithExtendedData.itemProps;
-              if (discountMultiplier) {
-                item.discountMultiplier = discountMultiplier;
-              }
-              if (netPrice) {
-                item.netPrice = netPrice;
-              }
-            }
+            const extendedDiscoveryItem = this.trimbleContentExplorerHelperService.calculateCustomProperties(
+              item as unknown as DiscoveryItem,
+              contentItemWithExtendedData
+            );
+
+            item.netPrice = extendedDiscoveryItem.netPrice;
+            item.discountMultiplier = extendedDiscoveryItem.discountMultiplier;
+            item.priceOrigin = extendedDiscoveryItem.isCompanyDefined ? PriceOrigin.CompanyDefined : null;
 
             return item;
           });
