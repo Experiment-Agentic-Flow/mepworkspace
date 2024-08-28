@@ -1,1 +1,1 @@
-export * from './list.api';
+export * from './content-list-management-api';
