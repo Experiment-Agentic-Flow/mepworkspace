@@ -3,32 +3,23 @@ import { ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
-import {
-  TOPAZ_COMPONENT_PROVIDER_KEY,
-  TopazComponentProvider,
-} from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { CtuiContentProvidersFeatureModule } from '../../ctui-content-providers-feature.module';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-
 
 @Injectable({ providedIn: CtuiContentProvidersFeatureModule })
 export class DiscoveryUKContentProvider implements ContentProvider {
   providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
   contentSearchConfig: ContentSearchProviderConfig;
 
-  constructor(
-    private discoverySearchService: DiscoverySearchService,
-    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
-    private applicationSettingsApi: ApplicationSettingsApi,
-  ) {
-    this.topazComponentSearchConfigFactory
-      .getSearchConfig(TopazComponentProvider.UK, LaborUnits.TrimbleLabor, this.applicationSettingsApi.region())
-      .subscribe((config) => {
-        this.contentSearchConfig = config;
-      });
+  constructor(private discoverySearchService: DiscoverySearchService) {}
+
+  initializeContentSearchProviderConfig(config$: Observable<ContentSearchProviderConfig>): void {
+    config$.subscribe((config) => {
+      this.contentSearchConfig = config;
+    });
   }
 
   getContentDetails(itemId: string) {
