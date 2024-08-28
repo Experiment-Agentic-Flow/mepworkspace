@@ -13,7 +13,6 @@ import { WorksharingService } from '../../../../utils/src/lib/sysque-worksharing
 import { ProcessingService } from '../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 import { DockableMessagesService } from '../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
-import { BackendService } from '../../../../utils/src/lib/sysque-backend/backend.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 
@@ -42,6 +41,7 @@ describe('DockableReceiveController', () => {
     setProcessingExtendTrimError: jest.fn(),
     setProcessingConduitRunsBendAngleError: jest.fn(),
     setProcessingConduitRunsAngleError: jest.fn(),
+    setProcessingTakeOffFittings: jest.fn(),
     setSystemsInfo: jest.fn(),
   });
 
@@ -56,22 +56,17 @@ describe('DockableReceiveController', () => {
     setCodeCheckingExceedingMaximumAngle: jest.fn(),
     setWireFillSpecInformationNotAvailable: jest.fn(),
     setCommentsOrConduitIdMissing: jest.fn(),
+    setConduitFillExceeds40PercentCheckingOrNotError: jest.fn(),
     setUpdatingExtendedData: jest.fn()
   });
 
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
 
-  let backendService: BackendService = <BackendService>(<unknown>{
-    messageHandler: {
-      sendRequestAsync: jest.fn().mockResolvedValue(undefined),
-    },
-  });
-
   beforeEach(() => {
     acrylicSurfaceService = {
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
-    controller = new DockableReceiveController(localStorageService, worksharingService, processingService, dockableMessagesService, backendService, acrylicSurfaceService);
+    controller = new DockableReceiveController(localStorageService, worksharingService, processingService, dockableMessagesService, acrylicSurfaceService);
   });
 
   it('should update the element selection status in local storage', () => {
@@ -83,7 +78,7 @@ describe('DockableReceiveController', () => {
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
   });
 
-  it('should transform and set systems info correctly', async () => {
+  it('should transform and set systems info correctly', () => {
     const systemsList = [
       {
         Id: '1',
@@ -111,7 +106,6 @@ describe('DockableReceiveController', () => {
     controller.GetSystemsList(systemsList);
 
     expect(processingService.setSystemsInfo).toHaveBeenCalledWith(expectedTransformedList);
-    expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith('ShowDockable');
   });
 
   it('should update the dockable panel data response and fitting count in local storage', () => {
@@ -187,6 +181,15 @@ describe('DockableReceiveController', () => {
     const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
 
     controller.UserCustomContentFamilyInformationResult(response);
+
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  });
+
+  it('should update the family information response in local storage', () => {
+    const response = {} as FamilyInformationItem;
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    controller.HangerSpecificationFamilyInformationResult(response);
 
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   });
@@ -313,6 +316,12 @@ describe('DockableReceiveController', () => {
     expect(spy).toHaveBeenCalledWith(3, 9);
   });
 
+  it('should call setProcessingTakeOffFittings when ProcessingTakeOffFittings is called', () => {
+    const spy = jest.spyOn(processingService, 'setProcessingTakeOffFittings');
+    controller.ProcessingTakeOffFittings(3);
+    expect(spy).toHaveBeenCalledWith(3);
+  });
+
   it('should call setInvalidSelection when InvalidSelection is called', () => {
     const spy = jest.spyOn(dockableMessagesService, 'setInvalidSelection');
     controller.InvalidSelection();
@@ -371,6 +380,12 @@ describe('DockableReceiveController', () => {
     const spy = jest.spyOn(dockableMessagesService, 'setCodeCheckingExceedingMaximumAngle');
     controller.CodeCheckingExceedingMaximumAngle(true, 90, 30);
     expect(spy).toHaveBeenCalledWith(true, 90, 30);
+  });
+
+  it('should call setConduitFillExceeds40PercentCheckingOrNotError when ConduitFillExceeds40PercentCheckingOrNotError is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setConduitFillExceeds40PercentCheckingOrNotError');
+    controller.ConduitFillExceeds40PercentCheckingOrNotError(true, false);
+    expect(spy).toHaveBeenCalledWith(true, false);
   });
 
   it('should call hide on acrylicSurfaceService when CloseAction is called', () => {

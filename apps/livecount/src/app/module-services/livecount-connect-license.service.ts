@@ -6,7 +6,6 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { Observable, firstValueFrom, from, of } from 'rxjs';
 import { catchError, filter, map, switchMap, take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class LivecountConnectLicenseService {
@@ -34,39 +33,31 @@ export class LivecountConnectLicenseService {
     })
   );
 
-  enableTrimbleConnectProjects$ = this.featureFlagsApi.featureFlagData$.pipe(
-    switchMap((data) => {
-      if (data.LC_TrimbleConnectProjects_OptOut) {
-        return of(false);
+  enableTrimbleConnectProjects$ = this.hasNamedLicense$.pipe(
+    switchMap((hasNamedLicense) => {
+      if (hasNamedLicense) {
+        return this.hasConnectLicense();
       }
 
-      return this.hasNamedLicense$.pipe(
-        switchMap((hasNamedLicense) => {
-          if (hasNamedLicense) {
-            return this.hasConnectLicense();
+      return this.hasValidPooledLicense$.pipe(
+        switchMap((hasValidPooledLicense) => {
+          if (!hasValidPooledLicense) {
+            return of(false);
           }
 
-          return this.hasValidPooledLicense$.pipe(
-            switchMap((hasValidPooledLicense) => {
-              if (!hasValidPooledLicense) {
-                return of(false);
-              }
-
-              return this.hasConnectLicense();
-            })
-          );
+          return this.hasConnectLicense();
         })
       );
     })
   );
+
   private _hasConnectLicense: boolean;
   private _hasConnectLicensePromise: Promise<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private projectsFacade: ProjectsFacade,
-    private featureFlagsApi: FeatureFlagsApi,
+    private projectsFacade: ProjectsFacade
   ) {}
 
   private hasConnectLicense(): Observable<boolean> {

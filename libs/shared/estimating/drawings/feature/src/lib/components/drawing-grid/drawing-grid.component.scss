@@ -8,13 +8,10 @@
   }
 }
 
-:host #drawings-container {
-  height: calc(100vh - 52px);
-  width: calc(100% - 1px); //needed to remove a scroolbar that appears when hovering over the edge of the table header
-  ::ng-deep .dx-datagrid-header-panel {
-    border: 1px solid $col_gray_half;
-    border-bottom: none;
-  }
+#drawings-container {
+  height: 100%;
+  background-color: white;
+
   ::ng-deep .dx-datagrid-rowsview tr.dx-master-detail-row > td.dx-master-detail-cell {
     padding: 0px !important;
   }
@@ -203,8 +200,7 @@
     display: none;
   }
   ::ng-deep .dx-fileuploader-wrapper {
-    padding: 0 0 10px 0;
-    background-color: $col_white;
+    padding: 0;
   }
   ::ng-deep .dx-fileuploader-file-container {
     padding: 0 10px;
@@ -351,7 +347,10 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: $font-size-20;
-    font-family: Open Sans, Arial, sans-serif;
+    font-family:
+      Open Sans,
+      Arial,
+      sans-serif;
     color: $col_trimble_gray;
     padding: 0 10px;
     display: flex;
