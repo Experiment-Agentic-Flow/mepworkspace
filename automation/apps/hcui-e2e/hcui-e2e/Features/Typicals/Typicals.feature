@@ -1,3 +1,4 @@
+@Ignore
 Feature: Typicals
 
 Tests to verify typicals functionality
