@@ -137,11 +137,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   typicalsNameUniqueValidator(control: AbstractControl) {
-    if (!control.value) {
-      return of(null);
-    } else {
-      return this.typicalExists ? of({ notUniqueName: true }) : of(null);
-    }
+    return this.typicalExists ? of({ notUniqueName: true }) : of(null);
   }
 
   ngOnChanges(): void {
