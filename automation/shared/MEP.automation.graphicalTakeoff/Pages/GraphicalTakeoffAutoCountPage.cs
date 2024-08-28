@@ -31,7 +31,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byClickDrawAndContinueButton = By.Id("autoCountSearchResultDrawAndContinueButton");
     private By _byCloseAutoCountResultsDialogButton = By.Id("autoCountSearchResultCloseButton");
     private By _byConfidenceSlider = By.XPath("//dx-slider[@id='createSearchConfidence']//div[@class='dx-widget dx-slider-handle']");
-    private By _byCreateSearchButtonModalAutoCount = By.Id("createSearchButton");
+    private By _byCreatePrimarySearchButton = By.Id("createPrimarySearchButton");
+    private By _byCreateSecondarySearchButton = By.Id("createSecondarySearchButton");
+    private By _byRerunSearchButton = By.Id("rerunSearchButton");
+    private By _byRepeatSearchButton = By.Id("repeatSearchButton");
     private By _byCreateSearchNameAutoCount = By.Id("createSearchNameInput");
     private By _byCustomRotationEndSlider = By.CssSelector("[aria-label='Till']");
     private By _byCustomRotationStartSlider = By.CssSelector("[aria-label='From']");
@@ -81,7 +84,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickCloseAutoCountSidePanelButton() => ActionsHelper.Click(_byClickCloseAutoCountSidePanelButton, 1);
 
-    public void ClickCreateSearchButtonModalAutoCount() => ActionsHelper.Click(_byCreateSearchButtonModalAutoCount);
+    public void ClickCreatePrimarySearchButton() => ActionsHelper.Click(_byCreatePrimarySearchButton);
+
+    public void ClickCreateSecondarySearchButton() => ActionsHelper.Click(_byCreateSecondarySearchButton);
+
+    public void ClickRerunSearchButton() => ActionsHelper.Click(_byRerunSearchButton);
 
     public void ClickDeleteAutoCountButton()
     {
@@ -157,7 +164,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
       }
     }
 
-    public void ClickRepeatSearchButton() => ActionsHelper.Click(_byCreateSearchButtonModalAutoCount, index: 1);
+    public void ClickRepeatSearchButton() => ActionsHelper.Click(_byRepeatSearchButton);
 
     public void ClickRepeatSearchCheckbox(int index) => ActionsHelper.Click(_byRepeatSearchCheckBox, index: index);
 

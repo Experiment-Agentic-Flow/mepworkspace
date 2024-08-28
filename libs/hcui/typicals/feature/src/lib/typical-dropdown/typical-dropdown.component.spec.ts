@@ -2,12 +2,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TypicalDropdownComponent } from './typical-dropdown.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
 
 describe('TypicalDropdownComponent', () => {
   let component: TypicalDropdownComponent;
   let fixture: ComponentFixture<TypicalDropdownComponent>;
 
   beforeEach(async () => {
+    const typicalsServiceStub = {
+      getDataSourceConfiguration() {},
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         TypicalDropdownComponent,
@@ -18,7 +23,10 @@ describe('TypicalDropdownComponent', () => {
             defaultLang: 'en',
           },
         }),
-      ]
+      ],
+      providers: [
+        { provide: TypicalsService, useFactory: () => typicalsServiceStub },
+      ],
     })
     .compileComponents();
     
@@ -43,5 +51,14 @@ describe('TypicalDropdownComponent', () => {
     jest.spyOn(component.dropDownButton.instance, 'close');
     component.itemClick();
     expect(component.dropDownButton.instance.close).toHaveBeenCalled();
+  });
+
+  it('should call getDataSourceConfiguration when dropdownButtonClick is called', () => {
+    const typicalService: TypicalsService = TestBed.inject(TypicalsService);
+    const getDataSourceConfigurationSpy = jest.spyOn(typicalService, 'getDataSourceConfiguration');
+
+    component.dropdownButtonClick();
+
+    expect(getDataSourceConfigurationSpy).toHaveBeenCalled();
   });
 });

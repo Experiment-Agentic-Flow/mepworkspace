@@ -1,7 +1,11 @@
 import { Injectable } from '@angular/core';
-import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { FabricObjectWith, FabricWorkspaceAnnotation, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  FabricObjectWith,
+  FabricWorkspaceAnnotation,
+  MiscFabricGroupType,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import groupBy from 'lodash/groupBy';
 import sortBy from 'lodash/sortBy';
@@ -13,7 +17,10 @@ import Selector from './selector';
   providedIn: 'root',
 })
 export default class WorkspaceUtil {
-  constructor(private annotationObjectInfo: AnnotationObjectInfo, private calculate: Calculate) {}
+  constructor(
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private calculate: Calculate
+  ) {}
 
   getDetailScale(object: any): {
     detailScaleMultiplier?: number;
@@ -139,7 +146,7 @@ export default class WorkspaceUtil {
       let length = annotations.length;
 
       const annotationsToCheck =
-        annotation.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine && length > 1
+        annotation.groupType === AnnotationGroupType.lengthTakeoff && length > 1
           ? [annotation, annotations[length - 1]] // connectedLine is in workspace if start and end points are both in the workspace (see MEPLE-3985)
           : annotations;
       isInside = annotationsToCheck.every((ann) => {
@@ -159,24 +166,24 @@ export default class WorkspaceUtil {
 
       if (
         annotation.type === 'line' &&
-        (annotation.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
-          annotation.groupType === AnnotationsConstants.GROUP_TYPE.dimensionLine)
+        (annotation.groupType === AnnotationGroupType.lengthTakeoff ||
+          annotation.groupType === AnnotationGroupType.dimension)
       ) {
         const lineLengths = Calculate.getScaledLineLengths(annotation);
         annotation.length = lineLengths.length;
         annotation.rawLength = lineLengths.rawLength;
       } else if (
-        annotation.groupType === AnnotationsConstants.GROUP_TYPE.areaAnnotation ||
-        annotation.groupType === AnnotationsConstants.GROUP_TYPE.connectedPolygon
+        annotation.groupType === AnnotationGroupType.areaTakeoff ||
+        annotation.groupType === AnnotationGroupType.polygon
       ) {
         this.calculate.setAndRenderPolygonArea(annotation, false);
         this.calculate.setAndRenderPolygonPerimeter(annotation, false);
       } else if (
-        annotation.groupType === AnnotationsConstants.GROUP_TYPE.rectangle ||
-        annotation.groupType === AnnotationsConstants.GROUP_TYPE.rectangleWorkspace
+        annotation.groupType === AnnotationGroupType.rectangle ||
+        annotation.groupType === AnnotationGroupType.rectangularWorkspace
       ) {
         Calculate.setRectangleDimensions(annotation, annotation.width, annotation.height);
-      } else if (annotation.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
+      } else if (annotation.groupType === AnnotationGroupType.circle) {
         Calculate.setCircleDimensions(annotation, annotation.radius);
       }
 
@@ -196,7 +203,7 @@ export default class WorkspaceUtil {
 
   private getWorkspacePoints(workspace: any) {
     let workspacePoints = [],
-      isRectangleWorkspace = workspace.groupType === AnnotationsConstants.GROUP_TYPE.rectangleWorkspace;
+      isRectangleWorkspace = workspace.groupType === AnnotationGroupType.rectangularWorkspace;
 
     if (workspace.points) {
       workspacePoints = workspace.points;

@@ -13,7 +13,7 @@
 
   <div class="s-container" [ngStyle]="{ 'width.px': '100%', 'height.px': '100%' }">
     <div class="s-pannel-tools">
-      <sysque-electrical-toolbelt
+      <sysque-electrical-toolbelt class="h-100"
         (emitProcessEnable)="emitProcessEnable($event)"
         (emitShiftElementReturnCode)="emitShiftElementReturnCode($event)"
         (emitRotateElementReturnCode)="emitRotateElementReturnCode($event)"
@@ -119,7 +119,7 @@
       </dx-dialog>
     </div>
 
-    <div *ngIf="msgPopupVisible" class="loading-overlay">
+    <div *ngIf="isMsgPopupVisible" class="loading-overlay">
       <dx-dialog>
         <div class="dialog-content">
           <p class="dialog-title">{{ dialogTitle }}</p>

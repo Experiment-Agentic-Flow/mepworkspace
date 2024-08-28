@@ -33,6 +33,9 @@ export interface IAddFamilyInformationFacade {
   getJunctionBoxConnectors(): connectorDescription[];
   getUserCustomContentConnectors(): connectorDescription[];
   getDeviceEquipmentConnectors(): connectorDescription[];
+  convertIntARGBToRGBHex(argb: number): string;
+  convertRGBHexToIntARGB(hex: string): number | null;
+  convertRGBAStringToIntARGB(color: string): number;
   saveFamilyInformationInXml(item: IFamilyInformationItem): void;
   windowResize(height: number): void;
   sendClosePopupAction(): void;

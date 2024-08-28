@@ -18,7 +18,8 @@
     "estimatedTimeRemaining": "Estimated remaining time: {{estimatedTime}} minutes",
     "errorUploading": "Error uploading. Please try again",
     "errorProcessing": "Error processing the file",
-    "multiUserError": "The process to import items has already been started by another user"
+    "importSuccess": "Data has been successfully imported",
+    "dataAlreadyExtractedError": "The same database cannot be imported twice"
   },
   "columns": {
     "description": {

@@ -159,4 +159,26 @@ describe('SymbolPoints Reducer', () => {
       expect(result.selectedCompanySymbolPointIds).toEqual([createdSymbolPoint.id]);
     });
   });
+
+  describe('deleteCompanySymbolPointsSuccess', () => {
+    it('should delete symbolPoints', () => {
+      const state: SymbolPointsState = {
+        ...initialState,
+        allSymbolPoints: [
+          { id: '1', name: 'test 1', tags: [], url: 'https://test.url', fileType: 'svg' },
+          { id: '2', name: 'test 2', tags: [], url: 'https://test.url', fileType: 'svg' },
+          { id: '3', name: 'test 3', tags: [], url: 'https://test.url', fileType: 'svg' },
+        ] as SymbolPoint[],
+        selectedCompanySymbolPointIds: ['1', '3'],
+      };
+
+      const action = SymbolPointsActions.deleteCompanySymbolPointsSuccess({ symbolPointIds: ['1', '3'] });
+
+      const result: SymbolPointsState = reducer(state, action);
+
+      expect(result).toBeDefined();
+      expect(result.allSymbolPoints).toEqual([state.allSymbolPoints[1]]);
+      expect(result.selectedCompanySymbolPointIds).toEqual([]);
+    });
+  });
 });

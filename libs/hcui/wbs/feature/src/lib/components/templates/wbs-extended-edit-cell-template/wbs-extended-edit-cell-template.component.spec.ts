@@ -30,13 +30,11 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-      ],
+      providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }],
       declarations: [WbsExtendedEditCellTemplateComponent, MockDirective(DxTemplateDirective)],
     }).compileComponents();
   });
@@ -167,7 +165,7 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
         },
         setValue: () => {},
       };
-      const setValueSpy = spyOn(cellInfo, 'setValue');
+      const setValueSpy = jest.spyOn(cellInfo, 'setValue');
 
       component.onItemSelected(testData.event, cellInfo);
 
