@@ -34,6 +34,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCreatePrimarySearchButton = By.Id("createPrimarySearchButton");
     private By _byCreateSecondarySearchButton = By.Id("createSecondarySearchButton");
     private By _byRerunSearchButton = By.Id("rerunSearchButton");
+    private By _byOpenRepeatSearchDialogButton = By.Id("openRepeatSearchDialogButton");
     private By _byRepeatSearchButton = By.Id("repeatSearchButton");
     private By _byCreateSearchNameAutoCount = By.Id("createSearchNameInput");
     private By _byCustomRotationEndSlider = By.CssSelector("[aria-label='Till']");
@@ -46,7 +47,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byEditSearchButton = By.Id("autoCountSearchResultEditSearchButton");
     private By _byIntervalSlider = By.Id("createSearchCustomRotationInterval");
     private By _byItemToSelectInRotationOptionDropdown = By.ClassName("ng-option-label");
-    private By _byLaunchRepeatSearchButton = By.Id("repeatSearchButton");
     private By _byNewSearchAutoCountButton = By.Id("newSearchButton");
     private By _byPrimarySearchResultRow = By.CssSelector("[class='dx-item dx-accordion-item dx-accordion-item-closed']");
     private By _byRepeatSearchCheckBox = By.CssSelector("[class=\"theme-checkbox-label\"]");
@@ -122,7 +122,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickEditSearchButton() => ActionsHelper.Click(_byEditSearchButton);
 
-    public void ClickLaunchRepeatSearchButton() => ActionsHelper.Click(_byLaunchRepeatSearchButton);
+    public void ClickOpenRepeatSearchDialogButton() => ActionsHelper.Click(_byOpenRepeatSearchDialogButton);
 
     public void ClickNewSearchAutoCountButton() => ActionsHelper.Click(_byNewSearchAutoCountButton);
 
