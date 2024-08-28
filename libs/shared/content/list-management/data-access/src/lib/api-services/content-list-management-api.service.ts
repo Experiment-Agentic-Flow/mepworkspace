@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api'
+import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListFacade } from '../+state/list/content-list.facade';
 
