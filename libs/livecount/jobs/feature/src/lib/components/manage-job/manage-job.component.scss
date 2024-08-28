@@ -23,9 +23,9 @@
     right: 25px;
     top: 109px !important;
   }
-  
+
   .status-container {
-    margin-bottom: 16px;
+    margin-bottom: $spacing-03;
   }
 
   .item-container {
@@ -43,42 +43,42 @@
   }
 
   .None-status {
-    background-color: #cbcdd6 !important;
+    background-color: $col_neutral_gray_1 !important;
     width: 53px;
     .dx-texteditor-input {
-      color: #252a2e !important;
+      color: $col_trimble_brand_neutral_gray !important;
     }
   }
 
   .InProgress-status {
-    background-color: #fbad26 !important;
+    background-color: $col_yellow !important;
     width: 89px;
     .dx-texteditor-input {
-      color: #252a2e !important;
+      color: $col_trimble_brand_neutral_gray !important;
     }
   }
 
   .ReadyForEstimating-status {
-    background-color: #0063a3 !important;
+    background-color: $col_blue !important;
     width: 147px;
     .dx-texteditor-input {
-      color: #ffffff !important;
+      color: $col_neutral_white !important;
     }
   }
 
   .Completed-status {
-    background-color: #006638 !important;
+    background-color: $col_green_dark !important;
     width: 87px;
     .dx-texteditor-input {
-      color: #ffffff !important;
+      color: $col_neutral_white !important;
     }
   }
   #statusDropDown {
     .dx-dropdowneditor-field-template-wrapper {
       align-items: center;
-      padding: 8px;
+      padding: $spacing-02;
     }
-  
+
     .dx-dropdowneditor-button {
       background-color: transparent;
       &.dx-state-hover {
@@ -87,18 +87,18 @@
     }
   }
 
-  #statusDropDown, #statusList{
+  #statusDropDown,
+  #statusList {
     .dx-texteditor-container {
       align-items: center;
     }
     .dx-texteditor-input {
-      font-weight: 700;
+      font-weight: $font-weight-bold;
       cursor: pointer;
       align-items: center;
     }
-  }  
+  }
 }
-
 
 footer {
   display: flex;
