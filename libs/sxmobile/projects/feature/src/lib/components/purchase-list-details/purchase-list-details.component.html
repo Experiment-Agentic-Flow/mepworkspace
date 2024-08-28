@@ -78,15 +78,23 @@
           'd-flex':!cardView,
           'flex-row':!cardView
         }">
-        <div class="card-image-wrapper" [ngClass]="{ 'd-flex':!cardView }">
-          <img [src]="'/assets/images/placeholders/'+ item.img + '.png'"
+        <div class="card-image-wrapper" [ngClass]="{ 'd-flex':!cardView }" (click)="navigateToDetails(item)">
+          <img [src]="'/assets/images/placeholders/'+ item.thumbnail + '.png'"
                [ngClass]="{ 'w-100':!cardView }"
                class="card-image">
         </div>
-        <div class="card-text-wrapper">
-          <div class="card-title">{{ item.title }}</div>
-          <div class="card-manufacturer">{{ item.manufacturer }}</div>
-          <div class="card-catalog-code">{{ item.catalogCode }}</div>
+        <div class="card-text-wrapper"
+             (click)="navigateToDetails(item)"
+             [ngClass]="{'card-text-wrapper-expanded': item.addedToQuickList}">
+          <div class="card-title">{{ item.productName }}</div>
+          <div class="card-manufacturer">
+            <span>Manufacturer: </span>
+            {{ item.manufacturerName }}
+          </div>
+          <div class="card-catalog-code">
+            <span>Catalog Code: </span>
+            {{ item.manufacturerCatalogCode }}
+          </div>
         </div>
         <div class="quick-list-btn-wrapper" *ngIf="!cardView">
           <dx-button
