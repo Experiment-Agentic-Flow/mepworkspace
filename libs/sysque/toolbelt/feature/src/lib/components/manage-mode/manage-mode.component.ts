@@ -38,7 +38,7 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   public showDialog = false;
   public alertType = AlertType.Warning;
   public pasteItemInfoList: PastedItemsInfo[] = [];
-  public duplicateItemList: PastedItemsInfo[];
+  public duplicateItemList: PastedItemsInfo[] = [];
   public duplicateListIndex = 0;
   public itemName: string = '';
   public currentItem: Item;
