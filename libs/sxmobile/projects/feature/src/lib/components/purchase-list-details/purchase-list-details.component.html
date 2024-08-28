@@ -65,7 +65,6 @@
     [navOnClick]="true"
     class="custom-card purchase-list-item"
     [isHeaderHidden]="true"
-    (click)="navigateToDetails(item)"
     *ngFor="let item of purchaseListItems; let i = index"
     [ngClass]="{
       'purchase-list-item-card-view':cardView,
@@ -79,12 +78,12 @@
           'd-flex':!cardView,
           'flex-row':!cardView
         }">
-        <div class="card-image-wrapper" [ngClass]="{ 'd-flex':!cardView }">
+        <div class="card-image-wrapper" [ngClass]="{ 'd-flex':!cardView }" (click)="navigateToDetails(item)">
           <img [src]="'/assets/images/placeholders/'+ item.thumbnail + '.png'"
                [ngClass]="{ 'w-100':!cardView }"
                class="card-image">
         </div>
-        <div class="card-text-wrapper">
+        <div class="card-text-wrapper" (click)="navigateToDetails(item)">
           <div class="card-title">{{ item.productName }}</div>
           <div class="card-manufacturer">{{ item.manufacturerName }}</div>
           <div class="card-catalog-code">{{ item.manufacturerCatalogCode }}</div>
