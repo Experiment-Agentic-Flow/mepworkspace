@@ -45,11 +45,6 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
   styleUrls: ['./add-fitting-panel-frame.component.scss'],
 })
 export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
-  public isPanelSystem = true;
-  public system: string = '';
-  public menuItems: any[];
-  public categoryMenuItems: any[];
-  public isContextMenuVisible: boolean = this.system != '';
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() fittingList$: Observable<Item[]>;
   @Input() showAddFittingBtn: boolean;
@@ -59,6 +54,11 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   @Output() showDuplicateError: EventEmitter<PastedItemsInfo[]> = new EventEmitter<PastedItemsInfo[]>();
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
+  public isPanelSystem = true;
+  public system: string = '';
+  public menuItems: any[];
+  public categoryMenuItems: any[];
+  public isContextMenuVisible: boolean = this.system != '';
   public tooltipItems: TooltipItem[] = [];
   public selectedCategory: string;
   public addFittingState = new SysqueElectricalState();
@@ -77,6 +77,8 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public srcSelectedCategory: string;
   public destSelectedSystem: string;
   public destSelectedCategory: string;
+  public tempCategories: TabDescription[] = [];
+  public tempSystemList: SystemInfo[] = [];
   private readonly closed$ = new Subject<void>();
 
   constructor(
@@ -97,6 +99,8 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
       this.addFittingState = state;
       this.updateData();
     });
+    this.tempCategories = this.addFittingState.categoryList;
+    this.tempSystemList = this.addFittingState.systemList;
     this.updateData();
     this.updateCopyPasteValues();
   }
@@ -112,23 +116,23 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.system = this.addFittingState.selectedSystem;
     this.selectedCategory = this.addFittingState.selectedCategory;
     this.fittingList = this.addFittingState.fittingList;
-  
+
     const isSystemEmpty = this.system === '';
     const isCategoryElectrical = this.electricalCategoryNames.includes(this.selectedCategory.toLocaleLowerCase());
-  
+
     this.menuItems = [
       { label: GlobalConstants.CreateSystem, disabled: false },
       { label: GlobalConstants.RenameSystem, disabled: isSystemEmpty },
       { label: GlobalConstants.DeleteSystem, disabled: isSystemEmpty },
     ];
-  
+
     this.categoryMenuItems = [
       { label: GlobalConstants.CreateCategory, disabled: false },
       { label: GlobalConstants.RenameCategory, disabled: isCategoryElectrical },
       { label: GlobalConstants.DeleteCategory, disabled: isCategoryElectrical },
     ];
-  
-    this.emitStateChanges();  
+
+    this.emitStateChanges();
     this.cdr.detectChanges();
   }
 
@@ -141,18 +145,18 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public onValueChanged(e: any): void {
     const { value, event } = e;
     if (value === undefined || event === undefined) return;
-  
+
     this.clearFittingsAndCategories();
     this.sysqueStateService.updateProperty('selectedSystem', value);
-  
-    [1, 2].forEach(index => this.menuItems[index].disabled = this.system === '');
-  
+
+    [1, 2].forEach((index) => (this.menuItems[index].disabled = this.system === ''));
+
     const isElectricalCategory = this.electricalCategoryNames.includes(
       this.addFittingState.selectedCategory.toLocaleLowerCase()
     );
 
-    [1, 2].forEach(index => this.categoryMenuItems[index].disabled = isElectricalCategory);
-  
+    [1, 2].forEach((index) => (this.categoryMenuItems[index].disabled = isElectricalCategory));
+
     this.retrieveCategories(value as string);
     this.setDefaultCategoryAndFittingList();
   }
@@ -168,6 +172,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   private clearFittingsAndCategories(): void {
     this.fittingList$ = of([]);
     this.fittingList = [];
+    this.categoryList$ = of([]);
   }
 
   public updateCopyPasteValues(): void {
@@ -180,58 +185,59 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public setDefaultCategoryAndFittingList(): void {
-  this.categoryList$.pipe(
-    first(),
-    switchMap((categories) => {
-      if (categories && categories.length > 0) {
-        this.selectedCategory = categories[0].tabName;
-        this.sysqueStateService.updateProperty('selectedCategory', this.selectedCategory);
-      }
-      return this.facade.getFittings(this.addFittingState.selectedSystem, this.selectedCategory);
-    }),
-    catchError(error => {
-      console.error('Error fetching fittings:', error);
-      return [];
-    }),
-    takeUntil(this.closed$)
-    ).subscribe((data) => {
-      const fittingList = data.map((item) => {
-        return {
-          ...item,
-          tooltipItems: this.facade.getTooltipItemInfo(item, this.selectedCategory),
-        };
+    this.categoryList$
+      .pipe(
+        first(),
+        switchMap((categories) => {
+          if (categories && categories.length > 0) {
+            this.selectedCategory = categories[0].tabName;
+            this.sysqueStateService.updateProperty('selectedCategory', this.selectedCategory);
+          }
+          return this.facade.getFittings(this.addFittingState.selectedSystem, this.selectedCategory);
+        }),
+        catchError((error) => {
+          console.error('Error fetching fittings:', error);
+          return [];
+        }),
+        take(1)
+      )
+      .subscribe((data) => {
+        const fittingList = data.map((item) => {
+          return {
+            ...item,
+            tooltipItems: this.facade.getTooltipItemInfo(item, this.selectedCategory),
+          };
+        });
+        this.sysqueStateService.updateProperty('fittingList', fittingList);
+        this.fittingList = fittingList;
+        this.updateState();
       });
-      this.sysqueStateService.updateProperty('fittingList', fittingList);
-      this.fittingList = fittingList;
-      this.updateState();
-    });
   }
 
   public updateState(): void {
     this.sysqueStateService.setElectricalState(this.addFittingState);
   }
 
-  public onCategoryChanged({ value }: { value: any, event?: any }): void {
+  public onCategoryChanged({ value }: { value: any; event?: any }): void {
     if (value === undefined) return;
-  
+
     this.fittingList = [];
     this.fittingList$ = this.facade.notifyGetFittingsListAction(this.addFittingState.selectedSystem, value);
-  
+
     this.fittingList$.pipe(take(1)).subscribe({
-      next: response => {
+      next: (response) => {
         this.sysqueStateService.updateProperty('fittingList', response);
         this.fittingList = response;
+        this.sysqueStateService.updateProperty('selectedCategory', value);
+
+        const isElectricalCategory = this.electricalCategoryNames.includes(value.toLocaleLowerCase());
+        this.categoryMenuItems[1].disabled = isElectricalCategory;
+        this.categoryMenuItems[2].disabled = isElectricalCategory;
+
+        this.updateState();
       },
-      error: error => console.error('Error fetching fittings list:', error)
+      error: (error) => console.error('Error fetching fittings list:', error),
     });
-  
-    this.sysqueStateService.updateProperty('selectedCategory', value);
-  
-    const isElectricalCategory = this.electricalCategoryNames.includes(value.toLocaleLowerCase());
-    this.categoryMenuItems[1].disabled = isElectricalCategory;
-    this.categoryMenuItems[2].disabled = isElectricalCategory;
-  
-    this.updateState();
   }
 
   //#region Copy-Paste logic
@@ -319,9 +325,11 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
         return true;
       }
     });
-    
-    const isSrcClearance = this.addFittingState.systemList.find(x => x.name === this.srcSelectedSystem)?.isClearance;
-    const isDestClearance = this.addFittingState.systemList.find(x => x.name === this.destSelectedSystem)?.isClearance;
+
+    const isSrcClearance = this.addFittingState.systemList.find((x) => x.name === this.srcSelectedSystem)?.isClearance;
+    const isDestClearance = this.addFittingState.systemList.find(
+      (x) => x.name === this.destSelectedSystem
+    )?.isClearance;
 
     if (isSrcClearance !== isDestClearance) {
       this.warningMsg = GlobalConstants.ClearanceSystemTypeMisMatch;
@@ -336,18 +344,19 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public checkForDuplicateItems(): void {
-    let duplicateItemLists: PastedItemsInfo[];
-    this.facade.checkForDuplicateItems(this.copiedItemList).pipe(takeUntil(this.closed$)).subscribe((response) => {
-      duplicateItemLists = response;
-    });
-    let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
-    if (duplicateItemLists.length > 0 && filteredList.length > 0) {
-      this.onPasteEventLogic(duplicateItemLists.filter((item) => !item.isDuplicate));
-      this.warningMsg = "'" + this.addFittingState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
-      this.showDuplicateError.emit(filteredList);
-    } else {
-      this.onPasteEventLogic(this.copiedItemList);
-    }
+    this.facade
+      .checkForDuplicateItems(this.copiedItemList)
+      .pipe(take(1))
+      .subscribe((response) => {
+        let filteredList = response.filter((item) => item.isDuplicate);
+        if (response.length > 0 && filteredList.length > 0) {
+          this.onPasteEventLogic(response.filter((item) => !item.isDuplicate));
+          this.warningMsg = "'" + this.addFittingState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
+          this.showDuplicateError.emit(filteredList);
+        } else {
+          this.onPasteEventLogic(this.copiedItemList);
+        }
+      });
   }
 
   public onPasteEventLogic(copiedItems: PastedItemsInfo[]): void {
@@ -534,7 +543,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() && !localStorage.getItem('ManageModeOperations')) {
           this.storageEventListenerForCategories(event.key);
         }
         break;
@@ -559,38 +568,21 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
    * @param key - key to identify the storage event
    */
   private storageEventListenerForCategories(key: string): void {
-    let categoryList: TabDescription[];
-    this.categoryList$.pipe(take(1)).subscribe((response) => {
-      categoryList = response;
-    });
-
-    this.retrieveCategories(this.addFittingState.selectedSystem);
-
     // Handle category changes
     if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
-      this.storageEventRenameCategory(categoryList);
+      this.addFittingState.selectedCategory = this.addFittingState.categoryList[0].tabName;
     } else if (key === GlobalConstants.CATEGORY_DELETED_SUCCESS) {
       this.storageEventDeleteCategory();
     }
+
+    this.selectedCategory = this.addFittingState.selectedCategory;
+    this.tempCategories = this.addFittingState.categoryList;
 
     // Update state
     this.onCategoryChanged({
       value: this.addFittingState.selectedCategory,
       event: 'event from storage event listener',
     });
-  }
-
-  /**
-   * Handles storage event for category renaming
-   */
-  private storageEventRenameCategory(categoryList: TabDescription[]): void {
-    // When a category is renamed, the selected category should be updated
-    for (let i = 0; i < categoryList.length; i++) {
-      if (categoryList[i].tabName !== this.addFittingState.categoryList[i].tabName) {
-        this.addFittingState.selectedCategory = this.addFittingState.categoryList[i].tabName;
-        break;
-      }
-    }
   }
 
   /**
@@ -609,14 +601,9 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
    * Handle the events for Create System
    */
   private storageEventCreateSystem(): void {
-    this.updateSystemsList();
-
     // Select the newly created system
     this.addFittingState.selectedSystem =
       this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name;
-
-    // Update the state
-    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.addFittingState);
 
     // Update the state
     this.onValueChanged({
@@ -629,22 +616,15 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
    * Handle the events for Rename System
    */
   private storageEventRenameSystem(): void {
-    let systemsList: SystemInfo[] = [];
-    this.systemInfo$.pipe(take(1)).subscribe((response) => {
-      systemsList = response;
-    });
-    this.updateSystemsList();
-
     // Select the renamed system
-    for (let index = 0; index < systemsList.length; index++) {
-      if (systemsList[index].name !== this.addFittingState.systemList[index].name) {
+    for (let index = 0; index < this.tempSystemList.length; index++) {
+      if (this.tempSystemList[index].name !== this.addFittingState.systemList[index].name) {
         this.addFittingState.selectedSystem = this.addFittingState.systemList[index].name;
         break;
       }
     }
 
-    // Update the state
-    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.addFittingState);
+    this.tempSystemList = this.addFittingState.systemList;
 
     // Update the state
     this.onValueChanged({
@@ -657,33 +637,26 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
    * Handle the events for Delete System
    */
   private storageEventDeleteSystem(): void {
-    let systemsList: SystemInfo[] = [];
-    this.systemInfo$.pipe(take(1)).subscribe((response) => {
-      systemsList = response;
-    });
-    this.updateSystemsList();
-
     // Select the first system in the list if the deleted system was the first one
     // Otherwise, select the system that was before the deleted one
-    if (systemsList[0].name !== this.addFittingState.systemList[0].name) {
+    if (this.tempSystemList[0].name !== this.addFittingState.systemList[0].name) {
       this.addFittingState.selectedSystem = this.addFittingState.systemList[0].name;
     } else if (
-      systemsList[systemsList.length - 1].name !==
+      this.tempSystemList[this.tempSystemList.length - 1].name !==
       this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name
     ) {
       this.addFittingState.selectedSystem =
         this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name;
     } else {
-      for (let index = 1; index < systemsList.length; index++) {
-        if (systemsList[index].name !== this.addFittingState.systemList[index].name) {
+      for (let index = 1; index < this.tempSystemList.length; index++) {
+        if (this.tempSystemList[index].name !== this.addFittingState.systemList[index].name) {
           this.addFittingState.selectedSystem = this.addFittingState.systemList[index - 1].name;
           break;
         }
       }
     }
 
-    // Update the state
-    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.addFittingState);
+    this.tempSystemList = this.addFittingState.systemList;
 
     // Update the state
     this.onValueChanged({

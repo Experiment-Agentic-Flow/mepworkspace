@@ -11,11 +11,13 @@ import {
   ISystemCategoryOptionsFacade,
 } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
 import { GlobalConstants } from '../constants/global-constants';
-import { Observable, of, Subject, takeUntil } from 'rxjs';
+import { Observable, of, Subject, take, takeUntil } from 'rxjs';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
 import { CableTrayConduitBase } from '../../../../../shared/ui/src/lib/enums/cable-tray-conduit-base';
 import { ActivatedRoute } from '@angular/router';
+import { SysQueCategoryOperationsResult, SysQueSystemsOperationsResult } from '../models/sysque-systems-operations';
+import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-system-category-options',
@@ -35,12 +37,11 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   public alertMessage: string;
   public alertType: string;
   public alertName: string;
-  public alertHeightSystem = 330;
-  public alertHeightCategory = 283;
-  public nonAlertHeightSystem = 277;
-  public nonAlertHeightCategory = 223;
-  public contentHeight: number;
-  public showOrNotShow = false;
+  public alertHeightSystem = 310;
+  public alertHeightCategory = 260;
+  public nonAlertHeightSystem = 240;
+  public nonAlertHeightCategory = 200;
+  public isAlertOn = false;
   public showClose = false;
   public selectedCategory: string;
   public result: Observable<SystemOptionsReturnCodes>;
@@ -58,7 +59,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
 
   constructor(
     @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade,
-    private route: ActivatedRoute
+    private route: ActivatedRoute, private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
   /**
@@ -92,10 +93,8 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     if (this.windowType === GlobalConstants.Category) {
       this.shown = true;
       this.textboxPlaceHolder = GlobalConstants.CategoryName;
-      this.contentHeight = 83;
     } else {
       this.textboxPlaceHolder = GlobalConstants.SystemName;
-      this.contentHeight = 117;
     }
 
     this.validateApply();
@@ -184,13 +183,11 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     let height;
     if (this.windowType === 'Category') {
       height = this.alertHeightCategory;
-      this.contentHeight = 153;
     } else {
       height = this.alertHeightSystem;
-      this.contentHeight = 197;
     }
     this.systemCategoryOptionsFacade.windowResize(height);
-    this.showOrNotShow = true;
+    this.isAlertOn = true;
     this.showAlertInput();
   }
 
@@ -233,7 +230,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
    */
   public hideAlert(): void {
     this.setNonAlertHeight();
-    this.showOrNotShow = false;
+    this.isAlertOn = false;
     this.showClose = false;
     this.alertType = '';
     this.alertMessage = '';
@@ -246,10 +243,8 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     let height;
     if (this.windowType === GlobalConstants.Category) {
       height = this.nonAlertHeightCategory;
-      this.contentHeight = 83;
     } else {
       height = this.nonAlertHeightSystem;
-      this.contentHeight = 117;
     }
     this.systemCategoryOptionsFacade.windowResize(height);
   }
@@ -282,16 +277,15 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   public createSystem(): void {
     // Handle the system options request
     this.requestSystemOptions()
-      .pipe(takeUntil(this.closed$))
+      .pipe(take(1))
       .subscribe((result) => {
-        switch (result) {
+        switch (result.returnCode) {
           case SystemOptionsReturnCodes.SystemExists:
             this.showAlertMessage(this.windowType + GlobalConstants.NameAlreadyExists);
             break;
           case SystemOptionsReturnCodes.Success:
-            this.systemCategoryOptionsFacade.updateSystemInfo(this.systemName);
+            this.systemCategoryOptionsFacade.updateSystemInfo(result.systems);
             this.notifyForUpdateSystemList();
-
             this.closeWindow();
             break;
           case SystemOptionsReturnCodes.Failed:
@@ -307,11 +301,11 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   public createCategory(): void {
     // Handle the category options request
     this.requestCategoryOptions()
-      .pipe(takeUntil(this.closed$))
+      .pipe(take(1))
       .subscribe((result) => {
-        switch (result) {
+        switch (result.returnCode) {
           case CategoryOptionsReturnCodes.Success: {
-            this.systemCategoryOptionsFacade.updateSystemInfo(this.systemName);
+            this.systemCategoryOptionsFacade.updateStateService(result.categories);
             this.notifyForUpdateCategoryList();
             this.closeWindow();
             break;
@@ -365,7 +359,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
    * Request the system options needed for the operation
    * @returns - The system options return codes
    */
-  public requestSystemOptions(): Observable<SystemOptionsReturnCodes> {
+  public requestSystemOptions(): Observable<SysQueSystemsOperationsResult> {
     // Get and call the appropriate request based on the dialog type
     switch (this.data.buttonLabel) {
       case GlobalConstants.CreateButton:
@@ -394,10 +388,13 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
    * Request the category options needed for the operation
    * @returns - The category options return codes
    */
-  public requestCategoryOptions(): Observable<CategoryOptionsReturnCodes> {
+  public requestCategoryOptions(): Observable<SysQueCategoryOperationsResult> {
     // If the category name is a cable tray or conduit base, show an alert
     if (this.cableTrayConduitBase.includes(this.systemOrCategoryName.toLowerCase())) {
-      return of(CategoryOptionsReturnCodes.GenericTab);
+      const result = new SysQueCategoryOperationsResult();
+      result.returnCode = CategoryOptionsReturnCodes.GenericTab;
+      result.categories = null;
+      return of(result);
     }
 
     // Get the appropriate request name based on the dialog type
@@ -421,6 +418,10 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   public closeWindow(): void {
     this.systemCategoryOptionsFacade.closeWindow();
     this.close.emit();
+    if(localStorage.getItem('ShowAcrylicSurface')){
+      this.acrylicSurfaceService.hide();
+      localStorage.removeItem('ShowAcrylicSurface');
+    }
   }
 }
 
