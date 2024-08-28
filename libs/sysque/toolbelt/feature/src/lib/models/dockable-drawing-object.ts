@@ -2,6 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { SysqueNumberBoxVM } from "../../../../../shared/ui/src/lib/models/sysque-number-box-vm";
+
 export class DockableDrawingObject {
   systemSelected!: string;
   categorySelected!: string;
@@ -13,4 +15,5 @@ export class DockableDrawingObject {
   isSysQueConnectOn?: boolean;
   isHangerNeeded?: boolean;
   isCutIn?: boolean;
+  cableTrayNumberText?: SysqueNumberBoxVM[]=[];
 }

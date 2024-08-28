@@ -13,19 +13,21 @@ import { ProcessingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-pro
 import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
-import { from } from 'rxjs';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 
 export class DockableReceiveController {
-  constructor(private localStorageService: LocalStorageService, private worksharingService: WorksharingService,
-    private processingService: ProcessingService, private dockableMessagesService: DockableMessagesService, private backendService: BackendService,
+  constructor(
+    private localStorageService: LocalStorageService,
+    private worksharingService: WorksharingService,
+    private processingService: ProcessingService,
+    private dockableMessagesService: DockableMessagesService,
     private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
   public GetSystemsList(systemsList: SystemInfo[] | any): void {
     const systemList: SystemInfo[] = (systemsList as SystemInfo[]).map((item) => {
       const transformedItem = {};
-      Object.keys(item).forEach(key => {
+      Object.keys(item).forEach((key) => {
         const newKey = key.charAt(0).toLowerCase() + key.slice(1);
         transformedItem[newKey] = item[key];
       });
@@ -40,9 +42,7 @@ export class DockableReceiveController {
       } as SystemInfo;
     });
     this.processingService.setSystemsInfo(systemList);
-    from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync('ShowDockable'));
   }
-
 
   public UpdateSelectionChangesStatus(response: boolean): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
@@ -81,6 +81,10 @@ export class DockableReceiveController {
   }
 
   public UserCustomContentFamilyInformationResult(response: FamilyInformationItem): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  }
+
+  public HangerSpecificationFamilyInformationResult(response: FamilyInformationItem): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
@@ -164,6 +168,10 @@ export class DockableReceiveController {
     this.processingService.setProcessingFabConduitsConnectivity(totalCount);
   }
 
+  public ProcessingTakeOffFittings(totalCount: number): void {
+    this.processingService.setProcessingTakeOffFittings(totalCount);
+  }
+  
   public SelectionMismatchCableTray(): void {
     this.dockableMessagesService.setSelectionMismatchCodeChecking(true);
   }
@@ -200,7 +208,7 @@ export class DockableReceiveController {
     this.dockableMessagesService.setUpdatingNominalSizeStatus(totalCount);
   }
 
-  public UpdatingExtendedData (totalCount: number): void {
+  public UpdatingExtendedData(totalCount: number): void {
     this.dockableMessagesService.setUpdatingExtendedData(totalCount);
   }
 
@@ -212,13 +220,15 @@ export class DockableReceiveController {
     this.dockableMessagesService.setCommentsOrConduitIdMissing(true);
   }
 
+  public ConduitFillExceeds40PercentCheckingOrNotError(isExceeded: boolean, isNecMaximumFill: boolean): void {
+    this.dockableMessagesService.setConduitFillExceeds40PercentCheckingOrNotError(isExceeded,isNecMaximumFill);
+  }
+
   public CloseAction(): void {
     this.acrylicSurfaceService.hide();
   }
 
-  
   public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
   }
-
 }
