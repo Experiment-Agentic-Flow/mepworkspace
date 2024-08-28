@@ -1,12 +1,17 @@
 import { Component, Directive, Input } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-//import { MEPCellNotificationOptions, MEPExtensionMethods } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MEPExtensionMethods } from '../../extensions/extension-methods';
-import { amberCellNotificationOption, greenCellNotificationOption } from '../../options/mep-cell-notification-options';
 import { CommonCellTemplatesComponent } from './common-cell-templates.component';
+
+import { validateDevExtremeLicense } from 'devextreme-validator';
+import { By } from '@angular/platform-browser';
+import { amberCellNotificationOption, MEPCellNotificationOptions } from '../../options/mep-cell-notification-options';
+import { before } from 'node:test';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -23,27 +28,39 @@ class WrapperComponent {
   isGroupingApplied: boolean;
 }
 
+let notificationOption = null;
+@Directive({
+  selector: '[mepCellNotification]',
+  exportAs: 'mepCellNotification',
+})
+export class MEPCellNotificationDirective {
+  @Input() set notificationOption(value: MEPCellNotificationOptions) {
+    notificationOption = value;
+  }
+}
+
 describe('CommonCellTemplatesComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
-            },
-            preloadLangs: true,
-          }),
-          TranslocoLocaleModule,
-        ],
-        providers: [
-          provideTranslocoLocale(),
-        ],
-        declarations: [WrapperComponent, CommonCellTemplatesComponent]
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    notificationOption = null;
+
+    TestBed.configureTestingModule({
+      imports: [
+        DxDataGridModule,
+        DxTemplateModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+          preloadLangs: true,
+        }),
+        TranslocoLocaleModule,
+      ],
+      providers: [provideTranslocoLocale()],
+      declarations: [WrapperComponent, CommonCellTemplatesComponent, MEPCellNotificationDirective],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -669,5 +686,46 @@ describe('CommonCellTemplatesComponent', () => {
       const cellTemplate = fixture.debugElement.nativeElement.querySelector('img');
       expect(cellTemplate.src).toContain('thumbnailImage.png');
     }));
+  });
+
+  [
+    { cellTemplateName: 'defaultCell' },
+    { cellTemplateName: 'precisionOneCell' },
+    { cellTemplateName: 'precisionTwoCell' },
+    { cellTemplateName: 'precisionThreeCell' },
+  ].forEach((testCase) => {
+    describe(`${testCase.cellTemplateName} notifications`, () => {
+      let fixture;
+      let component;
+      beforeEach(() => {
+        fixture = TestBed.createComponent(WrapperComponent);
+        component = fixture.componentInstance;
+        component.dataSource = [{ field: 'value' }];
+        component.columns = [
+          {
+            dataField: 'field',
+            cellTemplate: testCase.cellTemplateName,
+          },
+        ];
+      });
+      it('should show the specified cell notification when notification options are provided', async () => {
+        component.extensionMethods = { showCellNotification: () => amberCellNotificationOption };
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        const cellTemplateB = fixture.debugElement.nativeElement.querySelector(
+          '.dx-template-wrapper'
+        ) as HTMLDivElement;
+        expect(cellTemplateB.hasAttribute('mepCellNotification')).toBeTrue();
+        expect(notificationOption).toEqual(amberCellNotificationOption);
+      });
+
+      it('should NOT show cell notification when notification options are not provided', async () => {
+        component.extensionMethods = { showCellNotification: () => {} };
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(notificationOption).toBeUndefined();
+      });
+    });
   });
 });

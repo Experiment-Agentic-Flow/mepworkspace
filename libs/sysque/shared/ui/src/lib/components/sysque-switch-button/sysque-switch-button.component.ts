@@ -30,6 +30,7 @@ export class SysqueToggleButtonComponent implements OnInit {
   }
 
   public onSwitchClick(item: SysqueSwitchButtonVM): void {
+    this.buttonInfo.enabled = !this.buttonInfo.enabled;
     this.switchClicked.emit(item);
   }
 }

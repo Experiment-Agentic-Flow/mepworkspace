@@ -6,17 +6,16 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-eslint/builder:lint",
+      "executor": "@nx/jest:jest",
       "options": {
         "lintFilePatterns": ["libs/hcui/wbs/feature/**/*.ts", "libs/hcui/wbs/feature/**/*.html"]
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/wbs/feature/src/test.ts",
         "tsConfig": "libs/hcui/wbs/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/wbs/feature/karma.conf.js"
+        "jestConfig": "libs/hcui/wbs/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-wbs-feature"]
     }

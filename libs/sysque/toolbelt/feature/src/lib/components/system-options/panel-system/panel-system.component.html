@@ -2,7 +2,7 @@
   <div class="p-container">
     <div class="panel-name" #panelContainer
    >
-      <dx-select-box #panelBoxContainer style="width: 250px;" [dataSource]="panelsList" displayExpr="panelName" placeholder="A Panel Name"
+      <dx-select-box #panelBoxContainer style="width: 150px;" [dataSource]="panelsList" displayExpr="panelName" placeholder="A Panel Name"
         (onValueChanged)="onPanelValueChanged($event)" itemTemplate="item">
         <div *dxTemplate="let data of 'item'">
           <span>

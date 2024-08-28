@@ -16,10 +16,11 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
-  const licenseFacadeStub = <any>{
+  const featureFlagsApi = <any>{
     featureFlagData$: of(),
   };
 
@@ -104,7 +105,7 @@ describe('SharedAnnotationStateService', () => {
       ],
       providers: [
         SharedAnnotationStateService,
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
@@ -167,8 +168,8 @@ describe('SharedAnnotationStateService', () => {
   describe('enableAddersElevation$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
+        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
       })

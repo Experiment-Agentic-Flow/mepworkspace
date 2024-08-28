@@ -37,7 +37,7 @@ export interface IFeatureToggle {
   SX_DistributorPortal: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
-  LiveCount_TakeoffManager: boolean;
+  LC_3dQuantityTakeoff: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
@@ -45,7 +45,6 @@ export interface IFeatureToggle {
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
   TruEst_LC_BatchDrawingVersioning: boolean;
-  CT_AssemblyItemsEnhancements: boolean;
   TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
@@ -97,11 +96,9 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_SearchItemForBoms: boolean;
   SX_MyBomsGrid: boolean;
   SX_NewQuoteOrderUI: boolean;
-  LC_TrimbleConnectProjects_OptOut: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
-  LiveCount_Models: boolean;
-  LiveCount_TakeoffManager: boolean;
+  LC_3dQuantityTakeoff: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
@@ -110,7 +107,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
   TruEst_LC_BatchDrawingVersioning: boolean;
-  CT_AssemblyItemsEnhancements: boolean;
   TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
@@ -119,6 +115,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_Typicals: boolean;
   TruEst_LC_RealignDrawings: boolean;
   LC_AllJobsPage: boolean;
+  TruEst_DEV_CreateEstimateIssue: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -164,11 +161,9 @@ export const initialFeatureData: FeatureToggleData = {
   SX_SearchItemForBoms: false,
   SX_MyBomsGrid: false,
   SX_NewQuoteOrderUI: false,
-  LC_TrimbleConnectProjects_OptOut: false,
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_LC_OrganizeDrawings: false,
-  LiveCount_Models: false,
-  LiveCount_TakeoffManager: false,
+  LC_3dQuantityTakeoff: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_Hvac_Dynamic_Forms: false,
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: false,
@@ -177,7 +172,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_RecommendedProducts: false,
   TruEst_DEV_ShowSourceName: false,
   TruEst_LC_BatchDrawingVersioning: false,
-  CT_AssemblyItemsEnhancements: false,
   TruEst_DEV_QuotationbyAreaReport: false,
   TruEst_DEV_MigrateLegacyItems: false,
   TruEst_Calculations_State_Machine: false,
@@ -186,4 +180,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_Typicals: false,
   TruEst_LC_RealignDrawings: false,
   LC_AllJobsPage: false,
+  TruEst_DEV_CreateEstimateIssue: false,
 };

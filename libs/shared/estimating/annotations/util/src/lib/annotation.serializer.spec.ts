@@ -345,6 +345,7 @@ describe('AnnotationSerializer', () => {
       })[];
       const spyGroupObjects = jest.spyOn(annotationSerializer, 'groupObjects').mockReturnValue({
         annotations: mockCanvasObjects,
+        order: 1,
       });
 
       const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup<Annotation>(
@@ -361,6 +362,7 @@ describe('AnnotationSerializer', () => {
         estimateLineItemId: 'takeoffId',
         annotations: mockCanvasObjects,
         multiPageId: 'multiPageId',
+        order: 1,
         subJobId: null,
         totalIsoLength: null,
       } as AnnotationGroup);
@@ -382,6 +384,7 @@ describe('AnnotationSerializer', () => {
       mockCanvasObjects[1].rawShape = JSON.stringify({ totalIsoLength: 20 });
       const spyGroupObjects = jest.spyOn(annotationSerializer, 'groupObjects').mockReturnValue({
         annotations: mockCanvasObjects,
+        order: 1,
       });
 
       const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup<Annotation>(
@@ -398,6 +401,7 @@ describe('AnnotationSerializer', () => {
         estimateLineItemId: 'takeoffId',
         annotations: mockCanvasObjects,
         multiPageId: 'multiPageId',
+        order: 1,
         subJobId: 'subJobId',
         totalIsoLength: 20,
       } as AnnotationGroup);
@@ -416,9 +420,9 @@ describe('AnnotationSerializer', () => {
       const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (UngroupedAnnotation & {
         rawShape: string;
       })[];
-      //mockCanvasObjects[1].rawShape = ;
       const spyGroupObjects = jest.spyOn(annotationSerializer, 'groupObjects').mockReturnValue({
         annotations: mockCanvasObjects,
+        order: 1,
       });
 
       const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup<Annotation>(
@@ -435,6 +439,7 @@ describe('AnnotationSerializer', () => {
         estimateLineItemId: 'takeoffId',
         annotations: mockCanvasObjects,
         multiPageId: 'multiPageId',
+        order: 1,
         subJobId: 'subJobId',
         totalIsoLength: undefined,
       } as AnnotationGroup);
@@ -465,6 +470,7 @@ describe('AnnotationSerializer', () => {
         estimateLineItemId: null,
         annotations: [],
         user: { id: 'asdf1', name: 'pirithous' },
+        order: 1,
       } as AnnotationGroup;
 
       const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup<Annotation>(
@@ -491,6 +497,7 @@ describe('AnnotationSerializer', () => {
         id: 'foo42',
         takeoffId: 'takeoffId',
         isIsometric: true,
+        order: 1,
       } as UngroupedAnnotation;
       const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (UngroupedAnnotation & {
         rawShape: string;
@@ -510,6 +517,7 @@ describe('AnnotationSerializer', () => {
         estimateLineItemId: null,
         annotations: [],
         user: { id: 'asdf1', name: 'pirithous' },
+        order: 1,
       } as AnnotationGroup;
 
       const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup<Annotation>(

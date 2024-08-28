@@ -5,7 +5,6 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable({
   providedIn: 'root',

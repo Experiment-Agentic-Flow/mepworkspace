@@ -8,26 +8,21 @@ import { ApplyPanelDataState } from './panel-data-reducer';
 import { TestBed } from '@angular/core/testing';
 import {
   ChangeApplyPanelDialogSize,
-  InitializeCircuitData,
-  InitializePanelData,
   InitializeProjectData,
 } from './panel-data-actions';
 import {
   selectApplyPanelDataState,
-  selectCircuitList,
-  selectPanelList,
   selectProjectList,
 } from './panel-data-selector';
 import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
-import { of } from 'rxjs';
 import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/panel-data.service';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { CircuitList } from '../../models/paneldata-info';
 
 describe('PanelDataFacade', () => {
   let facade: PanelDataFacade;
   let store: MockStore<ApplyPanelDataState>;
-  const panelService = <PanelDataService>{};
   const localStorage = <LocalStorageService>{};
   let state: ApplyPanelDataState;
   let messageService: ReceiveMessageHandler;
@@ -38,19 +33,29 @@ describe('PanelDataFacade', () => {
     validSelection: PanelCircuitDataReturnCodes.ValidSelection,
     height: 0,
   };
+  let panelServiceMock = <PanelDataService>(<unknown>{
+    OnCloseWindow: jest.fn().mockReturnValue(true),
+    getPanelData: jest.fn().mockResolvedValue(['Panel 1', 'Panel 2', 'Panel 3']),
+    getCircuitData: jest.fn().mockResolvedValue([
+      { circuitName: 'Circuit 1', isSelected: true },
+      { circuitName: 'Circuit 2', isSelected: false },
+      { circuitName: 'Circuit 3', isSelected: true },
+    ]),
+  });
 
   beforeEach(() => {
-    panelService.OnCloseWindow = jest.fn(() => of(true));
-    panelService.OnCloseWindow = jest.fn(() => of(true));
     localStorage.getStorage = jest.fn().mockReturnValue('test');
     localStorage.updateStorage = jest.fn();
     TestBed.configureTestingModule({
-      imports: [],
-      providers: [PanelDataFacade, provideMockStore({ initialState })],
+      providers: [
+        PanelDataFacade,
+        provideMockStore({ initialState }),
+        { provide: PanelDataService, useValue: panelServiceMock },
+      ],
     });
     store = TestBed.inject(MockStore);
     messageService = TestBed.inject(ReceiveMessageHandler);
-    facade = new PanelDataFacade(store, panelService, messageService, localStorage);
+    facade = new PanelDataFacade(store, panelServiceMock, messageService, localStorage);
 
     state = {
       projectList: [],
@@ -71,26 +76,32 @@ describe('PanelDataFacade', () => {
     expect(selectSpy).toHaveBeenCalled();
   });
 
-  it('should get panel data', () => {
-    const projectName = 'test';
-    const isPanelData = true;
-    const dispatch = jest.spyOn(store, 'dispatch');
-    const selectSpy = jest.spyOn(store, 'select');
-    store.select(selectPanelList());
-    facade.getPanelData(projectName, true);
-    expect(dispatch).toHaveBeenCalledWith(InitializePanelData({ projectName: projectName, initialize: isPanelData }));
-    expect(selectSpy).toHaveBeenCalled();
+  it('should get panel data', async () => {
+    const projectName = 'testProject';
+    const initialize = true;
+    const mockData = ['Panel 1', 'Panel 2', 'Panel 3'];
+
+    const result = await facade.getPanelData(projectName, initialize);
+
+    expect(result).toEqual(mockData);
+    expect(panelServiceMock.getPanelData).toHaveBeenCalledWith(projectName, initialize);
+  
   });
 
-  it('should get circuit data', () => {
-    const projectName = 'test';
-    const panelName = 'test1';
-    const dispatch = jest.spyOn(store, 'dispatch');
-    const selectSpy = jest.spyOn(store, 'select');
-    store.select(selectCircuitList(projectName, panelName));
-    facade.getCircuitData(projectName, panelName);
-    expect(dispatch).toHaveBeenCalledWith(InitializeCircuitData({ projectName: projectName, panelName: panelName }));
-    expect(selectSpy).toHaveBeenCalled();
+  it('should get circuit data', async () => {
+    const projectName = 'testProject';
+    const panelName = 'testPanel';
+    const mockData: CircuitList[] = [
+      { circuitName: 'Circuit 1', isSelected: true },
+      { circuitName: 'Circuit 2', isSelected: false },
+      { circuitName: 'Circuit 3', isSelected: true },
+    ];
+
+    const result = await facade.getCircuitData(projectName, panelName);
+
+    expect(result).toEqual(mockData);
+    expect(panelServiceMock.getCircuitData).toHaveBeenCalledWith(projectName, panelName);
+ 
   });
 
   it('should validate the selection', () => {

@@ -18,6 +18,7 @@ import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/oper
 import { environment } from '../../../environments/environment';
 import * as OrchestrationActions from '../orchestration.actions';
 import { ROUTE_PATHS } from './../../app.constants';
+import {FeatureFlagsActions} from '@hcworkspace/shared/feature-flags/data-access';
 
 @Injectable()
 export class LoginEffects {
@@ -40,7 +41,7 @@ export class LoginEffects {
 
   applicationSettingsError$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActions.loadFeatureFlagsFailure, applicationSettingsFailure),
+      ofType(FeatureFlagsActions.loadFeatureFlagsFailure, applicationSettingsFailure),
       switchMap(() => [updateApplicationSettingsLoading({ isApplicationSettingsPending: false })]),
       tap(() => this.router.navigate(['apiError']))
     )
@@ -95,7 +96,7 @@ export class LoginEffects {
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
       mergeMap(() => [
-        LicenseActions.loadInitialFeatureFlags(),
+        FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
         new RequestLoadUserSettings(),
         loadScales(),
         LayersActions.initializeLayersForest(),

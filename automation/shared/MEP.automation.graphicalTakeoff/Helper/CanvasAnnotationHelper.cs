@@ -65,6 +65,12 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), xyCoords[0], xyCoords[1]).SendKeys(Keys.Delete).Perform();
     }
 
+    public void DeleteAnnotationWithDelete(PointCoords point)
+    {
+      _actions.Reset();
+      _actions.MoveToElementFromTopLeft(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), point.X, point.Y).SendKeys(Keys.Delete).Perform();
+    }
+
     public void DeleteAnnotationWithShiftDelete(int[] xyCoords)
     {
       _actions.Reset();

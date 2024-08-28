@@ -4,6 +4,8 @@ import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { NgModule } from '@angular/core';
 import * as fromTypicals from './+state/typicals.reducer';
+import { TypicalsApiService } from './api-services/typicals-api.service';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 
 @NgModule({
   imports: [
@@ -13,5 +15,6 @@ import * as fromTypicals from './+state/typicals.reducer';
     }),
     EffectsModule.forFeature([TypicalsEffects]),
   ],
+  providers: [{ provide: TypicalsApi, useExisting: TypicalsApiService }],
 })
 export class HcuiTypicalsDataAccessModule {}

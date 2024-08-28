@@ -99,7 +99,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          _drawingsHelper.SetSingleScaleMultipleDrawings(14);
+          _drawingsHelper.SetSingleScaleMultipleDrawings(26);
           break;
 
         case "Metric (centimeters, meters)":
@@ -314,7 +314,6 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
     [When(@"the estimator draws a multi page linked length annotation across two different drawings on default layer with default style")]
     public void WhenTheEstimatorDrawsAMultiPageLinkedLengthAnnotationAcrossTwoDifferentDrawingsOnDefaultLayerWithDefaultStyle()
     {
-
       PointCoords[] xyPointCoords1 = {
         new(85, 85),
         new(200, 85)

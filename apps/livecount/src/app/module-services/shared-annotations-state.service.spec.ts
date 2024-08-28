@@ -10,7 +10,6 @@ import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-a
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -20,6 +19,7 @@ import { NotificationsHandler } from '../+state/notifications/notifications.hand
 import { environment } from '../../environments/environment';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SharedAnnotationStateService', () => {
   const drawingsService = {
@@ -44,8 +44,8 @@ describe('SharedAnnotationStateService', () => {
     const layersFacade = MockService(LayersFacade);
     layersFacade.setActiveLayer = () => {};
 
-    const licenseFacade = MockService(LicenseFacade);
-    licenseFacade.featureFlagData$ = of();
+    const featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.featureFlagData$ = of();
 
     notificationsHandler = MockService(NotificationsHandler);
     spyOnAllFunctions(notificationsHandler);
@@ -71,7 +71,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: DrawingsFacade, useValue: drawingFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: LayersFacade, useValue: layersFacade },
-        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: NotificationsHandler, useValue: notificationsHandler },
         { provide: ScalesFacade, useValue: scalesFacade },
@@ -140,8 +140,8 @@ describe('SharedAnnotationStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         environment.features.addersElevation = false;
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
+        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
+        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
       })
@@ -163,8 +163,8 @@ describe('SharedAnnotationStateService', () => {
   describe('featureShowSourceName$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_DEV_ShowSourceName: value } });
+        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
+        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_DEV_ShowSourceName: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.featureShowSourceName$).toBeObservable(hot('a', { a: value }));
       })

@@ -24,6 +24,7 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
+import { RedirectFeatureFlagGuard } from './services/guards/redirectfeatureflag.guard';
 import { CustomerSelectionGuard } from './services/guards/customer-selection.guard';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { ProjectGuard } from './services/guards/project.guard';
@@ -134,18 +135,19 @@ const routes: Routes = [
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuModels'],
-      featureFlagGuard: { name: 'LiveCount_Models', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
+      featureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
     },
   },
   {
     path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
     loadChildren: () =>
       import('@hcworkspace/livecount/graphical-takeoff/feature').then((m) => m.LivecountGraphicalTakeoffFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, RedirectFeatureFlagGuard],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuGraphicalTakeoff'],
+      redirectFeatureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.QUANTITY_TAKEOFF, useDefaultRedirect: false },
     },
   },
   {
@@ -157,7 +159,7 @@ const routes: Routes = [
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuQuantityTakeoff'],
-      featureFlagGuard: { name: 'LiveCount_TakeoffManager', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
+      featureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
     },
   },
   {
@@ -169,7 +171,7 @@ const routes: Routes = [
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuQuantityTakeoff'],
-      featureFlagGuard: { name: 'LiveCount_TakeoffManager', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
+      featureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
     },
   },
   {

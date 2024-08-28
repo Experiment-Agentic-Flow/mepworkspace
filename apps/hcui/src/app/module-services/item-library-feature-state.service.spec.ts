@@ -1,21 +1,21 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TrimbleContentExplorerSearchConfigFactory } from '../services/factories/trimble-content-explorer-search-config.factory';
 import { ItemLibraryFeatureStateService } from './item-library-feature-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ItemLibraryFeatureStateService', () => {
   let trimbleContentExplorerSearchConfigFactory = MockService(TrimbleContentExplorerSearchConfigFactory);
 
   beforeEach(() => {
-    const licenseFacadeStub = MockService(LicenseFacade, {
+    const featureFlagsApiStub = MockService(FeatureFlagsApi, {
       featureMigrateLegacyItems$: EMPTY,
     });
     spyOnAllFunctions(trimbleContentExplorerSearchConfigFactory);
 
     TestBed.configureTestingModule({
-      providers: [ItemLibraryFeatureStateService, { provide: LicenseFacade, useFactory: () => licenseFacadeStub }, { provide: TrimbleContentExplorerSearchConfigFactory, useValue: trimbleContentExplorerSearchConfigFactory }],
+      providers: [ItemLibraryFeatureStateService, { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub }, { provide: TrimbleContentExplorerSearchConfigFactory, useValue: trimbleContentExplorerSearchConfigFactory }],
     });
   });
 
@@ -28,8 +28,8 @@ describe('ItemLibraryFeatureStateService', () => {
     it(`should ${
       featureMigrateLegacyItems ? '' : 'not'
     } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${featureMigrateLegacyItems}`, () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureMigrateLegacyItems$ = of(featureMigrateLegacyItems);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.featureMigrateLegacyItems$ = of(featureMigrateLegacyItems);
 
       const emits = [];
       const subject = TestBed.inject(ItemLibraryFeatureStateService);

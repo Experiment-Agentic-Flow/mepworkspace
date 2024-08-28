@@ -34,6 +34,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.elementGrid.dxGrid?.instance.getScrollable()?.scrollTo({ left: value });
   }
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
+  @Output() elementUpdated: EventEmitter<string> = new EventEmitter();
   isRowSelected: boolean;
 
   constructor(
@@ -112,15 +113,19 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.remoteOperations = true;
     this.gridOptions.dataSource = this.buildStore();
-    this.gridOptions.trimValues = true;
+    this.gridOptions.editing.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.gridConfig.loadItemTypeCellLookupData,
-      takeoffQuantityCellLookupData: this.gridConfig.takeoffQuantityCellLookupData,
       customCellDisplayValue: this.gridConfig.getCustomCellDisplayValue,
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
     this.gridOptions.onContentReady = (e) => this.onContentReady(e);
+    this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
+  }
+
+  private onRowUpdated(e): void {
+    this.elementUpdated.emit(e.key);
   }
 
   private buildStore() {

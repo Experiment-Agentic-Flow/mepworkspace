@@ -15,6 +15,7 @@ import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { PricingStatusService } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -45,7 +46,8 @@ export class ProcurementProjectsStateService extends StateService {
     private distributorPricingFacade: DistributorPricingFacade,
     private projectsFacade: ProjectsFacade,
     private ordersFacade: OrdersFacade,
-    private pricingService: PricingStatusService
+    private pricingService: PricingStatusService,
+    private featureFlagsApi: FeatureFlagsApi,
   ) {
     super();
 
@@ -57,13 +59,13 @@ export class ProcurementProjectsStateService extends StateService {
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
     this.isCreateOrdersSuccess$ = this.ordersFacade.isCreateOrdersSuccess$;
     this.isCreateOrdersFailure$ = this.ordersFacade.isCreateOrdersFailure$;
-    this.isDigitalOrdersEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
+    this.isDigitalOrdersEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
     this.orderSummaries$ = this.ordersFacade.orderSummaries$;
-    this.isCreateBomEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_CreateBOM));
+    this.isCreateBomEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_CreateBOM));
     this.projectInfo$ = this.ordersFacade.projectInfo$;
     this.isProjectAddressVisible$ = of(environment.features.isProjectAddressVisible);
     this.address$ = this.projectsFacade.address$;
-    this.isSendToERPEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
+    this.isSendToERPEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
   }
 
   loadOrderSummaries(projectId: string, pageNumber: number, pageSize: number) {

@@ -22,6 +22,7 @@ import { ProcurementProjectsStateService } from './procurement-projects-state.se
 import { PricingStatusService } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('Service: ProjectsSharedStateService', () => {
   const mockOrderSummary1 = {
@@ -88,6 +89,10 @@ describe('Service: ProjectsSharedStateService', () => {
       }),
       featureFlagData$: of({ SX_DEV_SendERP: true }),
     };
+
+    const featureFlagsApi = <any>{
+      featureFlagData$: of({ SX_DEV_SendERP: true }),
+    };
     const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
       loadRelationships() {},
       relationships$: EMPTY,
@@ -126,6 +131,7 @@ describe('Service: ProjectsSharedStateService', () => {
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: PricingStatusService, useFactory: () => pricingStatusServiceStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
       ],
     });
   });
@@ -241,8 +247,8 @@ describe('Service: ProjectsSharedStateService', () => {
   describe('isSendToERPEnabled$', () => {
     it('should provide true when SX_DEV_SendERP is true', () => {
       const procurementProjectsStateService = TestBed.inject(ProcurementProjectsStateService);
-      const licenseFacadeStub = TestBed.inject(LicenseFacade);
-      licenseFacadeStub.featureFlagData$ = of(<any>{ SX_DEV_SendERP: true });
+      const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApiStub.featureFlagData$ = of(<any>{ SX_DEV_SendERP: true });
       procurementProjectsStateService.isSendToERPEnabled$.subscribe((data) => {
         expect(data).toBeTruthy();
       });
@@ -319,8 +325,8 @@ describe('Service: ProjectsSharedStateService', () => {
   describe('isDigitalOrdersEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { SX_DEV_Digital_Orders: value } });
+        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
+        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { SX_DEV_Digital_Orders: value } });
         const subject = TestBed.inject(ProcurementProjectsStateService);
         expect(subject.isDigitalOrdersEnabled$).toBeObservable(hot('a', { a: value }));
       })
@@ -384,8 +390,8 @@ describe('Service: ProjectsSharedStateService', () => {
   describe('isCreateBomEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { SX_DEV_CreateBOM: value } });
+        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
+        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { SX_DEV_CreateBOM: value } });
         const subject = TestBed.inject(ProcurementProjectsStateService);
         expect(subject.isCreateBomEnabled$).toBeObservable(hot('a', { a: value }));
       })

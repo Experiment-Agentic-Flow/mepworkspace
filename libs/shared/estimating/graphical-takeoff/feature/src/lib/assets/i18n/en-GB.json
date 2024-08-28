@@ -5,6 +5,10 @@
     "linkButton": "Link",
     "cancelButton": "Cancel"
   },
+  "drawingNewVersion": {
+    "toastContent": "This drawing was recently versioned. Would you like to compare it to the previous version and adjust your takeoff?",
+    "compareButton": "Compare"
+  },
   "drawings": {
     "manualRenameDrawing": "Manual Rename",
     "autoRenameDrawing": "Auto Rename",
@@ -30,6 +34,6 @@
     "addImageWithoutConnectMessage": "In order to add images to the drawing you need to associate this job with a Trimble Connect project."
   },
   "saveOverlayModal": {
-    "title": "Save Overlay"   
+    "title": "Save Overlay"
   }
 }

@@ -3,7 +3,6 @@ import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BehaviorSubject, Observable, Subject, combineLatest, map, takeUntil } from 'rxjs';
 import {
-  EstimateLineItemSummaryService,
   ManufacturerPriceUpdateFacade,
   ManufacturerPriceUpdateService,
   ManufacturerPriceUpdateStatus,
@@ -17,7 +16,6 @@ import {
   createToolbarItem,
   defaultCustomButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -27,6 +25,7 @@ import { MepProgressDialogComponent } from '@hcworkspace/shared/user-interface/m
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DxFileUploaderComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-summary',
@@ -55,19 +54,19 @@ export class SummaryComponent implements CanComponentDeactivate {
     private summaryFacade: SummaryFacade,
     private dialogService: MepDialogService,
     private stateService: StateService,
-    private licenseFacade: LicenseFacade,
     private translocoService: TranslocoService,
     private dialog: DialogService,
     private procurementService: ProcurementService,
     private toastService: MepToastService,
     private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
-    private manufacturerPriceUpdateService: ManufacturerPriceUpdateService
+    private manufacturerPriceUpdateService: ManufacturerPriceUpdateService,
+    private featureFlagsApi: FeatureFlagsApi 
   ) {
     combineLatest([
       this.stateService.selectedEstimate$,
-      this.licenseFacade.featureProcurement$,
-      this.licenseFacade.featureTruEstDevTopazPriceUpdateMock$,
-      this.licenseFacade.featureCalculationsStateMachine$,
+      this.featureFlagsApi.featureProcurement$,
+      this.featureFlagsApi.featureTruEstDevTopazPriceUpdateMock$,
+      this.featureFlagsApi.featureCalculationsStateMachine$,
     ])
       .pipe(takeUntilDestroyed())
       .subscribe(

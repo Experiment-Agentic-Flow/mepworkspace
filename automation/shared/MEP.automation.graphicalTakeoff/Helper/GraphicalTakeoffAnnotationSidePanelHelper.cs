@@ -87,11 +87,40 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
     }
 
+    public void SetDimensionLineColorOrange()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickDimensionLineColorPicker();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickColorOrange();
+      _waitHelper.PowerNap("large");
+    }
+
     public void SetFillColorPink()
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickFillColorPicker();
       _graphicalTakeoffAnnotationSidePanelPage.ClickColorPink();
       _waitHelper.PowerNap("large");
+    }
+
+    public void SetHighlighterColorBlue()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickHighlighterColorPicker();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickColorBlue();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetHighlighterWidth(string highlighterWidth)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(highlighterWidth);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetLinePattern(string linePattern)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickLinePatternDropdown();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificLinePatternInDropdown(linePattern);
+      Thread.Sleep(2000);
     }
 
     public void SetOutlineColorPurple()
@@ -104,7 +133,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void SetPointSize(string pointSize)
     {
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysPointSizeField(pointSize);
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _waitHelper.PowerNap("large");
     }
@@ -145,19 +174,23 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
     }
 
+    public void SetStrokeWidth(string strokeWidth)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(strokeWidth);
+      _waitHelper.PowerNap("xlarge");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("xlarge");
+    }
+
     public void UpdateCanvasStyleProperties(string pointSize, string linePattern, string strokeWidth)
     {
       // the thread sleeps are needed to allow the canvas to update the style properties of the annotation
       // and have them reflected in the side panel to be retained on the save
       // TO DO : find a way to remove the thread sleeps
 
-      _graphicalTakeoffAnnotationSidePanelPage.SendKeysPointSizeField(pointSize);
-      Thread.Sleep(2000);
-      _graphicalTakeoffAnnotationSidePanelPage.ClickLinePatternDropdown();
-      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificLinePatternInDropdown(linePattern);
-      Thread.Sleep(2000);
-      _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(strokeWidth);
-      Thread.Sleep(2000);
+      SetPointSize(pointSize);
+      SetLinePattern(linePattern);
+      SetStrokeWidth(strokeWidth);
     }
 
     public void UpdatePointStyleAnnotationProperties()

@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
 import { Menu } from '@grapecity/wijmo.input';
 import {
-  GroupRow, FlexGrid, Row, SelectionMode, KeyAction, CellType, FormatItemEventArgs, CellRangeEventArgs
+  FlexGrid, Row, SelectionMode, KeyAction, CellType, FormatItemEventArgs, CellRangeEventArgs
 } from '@grapecity/wijmo.grid';
 
 import { Subject, Subscription } from 'rxjs';
@@ -11,7 +11,7 @@ import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view/view-row';
 import { ContextMenuCommand, TwineContextMenu } from './view/twine-context-menu';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UserAppDataViewModel, UserAppSettingsGridSettings, UserDataModelValue } from 'libs/ecui/shared/components/src/models/user-app-data-model';
-import { ColumnInfo, DataEntryMode, FieldUtils, nameof, TranslationLanguageChanged, FocusHelper, FormatParse, DataType, FieldPath } from '@hcworkspace/ecui/utils-common';
+import { ColumnInfo, DataEntryMode, TranslationLanguageChanged, FocusHelper, FormatParse, DataType, FieldPath } from '@hcworkspace/ecui/utils-common';
 import { ViewState } from './view/view-state';
 import { SpreadsheetHelper, IPrintExportFunctors } from './spreadsheet-helper';
 import { PrintOptionComponent } from './print-option/print-option.component';
@@ -35,7 +35,6 @@ import { SpreadsheetRowCellCommandNames } from './spreadsheet-command/spreadshee
 import { InputUtils } from '../common/input-utils';
 import { ToolbarHelper } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/helpers/ToolbarHelper';
 import { BannerService } from '../banner/banner-service';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateItemCommandNames } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/services/estimateitem-commandnames";
 import { GridOptions, RowHeight } from './grid-options-popup.component';
 import { UnitCustomEditor } from "./unit-editor/unit-editor.component";
@@ -175,7 +174,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     private commandRouter: CommandRouter,
     private commandInfo: CommandInfo,
     private clipboard: SpreadsheetClipboard,
-    private licenseFacade: LicenseFacade,
     //private modalAdapters: ModalAdapter[],
     private bannerService: BannerService,
     private stateService: StateService,

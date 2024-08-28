@@ -8,6 +8,10 @@ import { EMPTY, of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import DataSource from 'devextreme/data/data_source';
+import { By } from '@angular/platform-browser';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('TypicalItemsGridComponent', () => {
   let component: TypicalItemsGridComponent;
@@ -66,15 +70,16 @@ describe('TypicalItemsGridComponent', () => {
     };
 
     const hcuiEstimateApiStub = {
-      estimateWbsTreeList$: EMPTY
+      estimateWbsTreeList$: EMPTY,
     };
 
     const estimateTakeoffApiStub = {
-      selectedItems$: of([])
+      selectedItems$: of([]),
     };
 
     TestBed.configureTestingModule({
       imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -236,7 +241,7 @@ describe('TypicalItemsGridComponent', () => {
             nodeName: 'Area 7',
           },
         ];
-  
+
         const estimateWbsTrees: WorkBreakdownTree[] = [
           <WorkBreakdownTree>{
             id: testCase.treeId,
@@ -244,26 +249,26 @@ describe('TypicalItemsGridComponent', () => {
             color: testCase.color,
           },
         ];
-  
+
         const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
         columnDefinitions.wbsColumns = [{ dataField: testCase.dataField }];
         columnDefinitions.length = { dataField: 'length' };
         columnDefinitions.count = { dataField: 'count' };
-  
+
         const hcuiEstimateApi = TestBed.inject(HcuiEstimatesApi);
         hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
-  
+
         const fixture = TestBed.createComponent(TypicalItemsGridComponent);
         const component = fixture.componentInstance;
         component.wbsTreeActiveNodesDictionary[testCase.name] = wbsNodes;
         fixture.detectChanges();
-  
+
         const result = component.loadWbsLookUpData({ column: { dataField: testCase.dataField } });
-  
+
         expect(result).toEqual({ wbsNodes: wbsNodes, color: testCase.color });
       })
     );
-  
+
     it('loadWbsLookUpData() should return an empty list for wbsNodes if there are no active nodes for specified category', () => {
       const treeName = 'Work Breakdown';
       const treeId = '1231321';
@@ -275,25 +280,129 @@ describe('TypicalItemsGridComponent', () => {
           color: color,
         },
       ];
-  
+
       const dataField = 'workBreakdown1';
-  
+
       const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
       columnDefinitions.wbsColumns = [{ dataField: dataField }];
       columnDefinitions.length = { dataField: 'length' };
       columnDefinitions.count = { dataField: 'count' };
-  
+
       const hcuiEstimateApi = TestBed.inject(HcuiEstimatesApi);
       hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
-  
+
       const fixture = TestBed.createComponent(TypicalItemsGridComponent);
       const component = fixture.componentInstance;
       component.wbsTreeActiveNodesDictionary[treeName] = null;
       fixture.detectChanges();
-  
+
       const result = component.loadWbsLookUpData({ column: { dataField: dataField } });
-  
+
       expect(result).toEqual({ wbsNodes: [], color: color });
     });
+  });
+
+  it('should set specific configuration to the grid', () => {
+    const fixture = TestBed.createComponent(TypicalItemsGridComponent);
+    const component = fixture.componentInstance;
+
+    component.dataSource = new DataSource({
+      store: {
+        type: 'array',
+        key: 'id',
+        data: [
+          <any>{ id: '1', catalogNumber: 'test1' },
+          <any>{ id: '2', catalogNumber: 'test2' },
+          <any>{ id: '3', catalogNumber: 'test3' },
+        ],
+      },
+    });
+    fixture.detectChanges();
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    expect(mepGrid).toBeTruthy();
+    expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+    expect(mepGrid.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+    expect(mepGrid.gridOptions.scrolling.mode).toEqual('virtual');
+    expect(mepGrid.gridOptions.onSelectionChanged).toBeDefined();
+    expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
+    expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
+    expect(mepGrid.gridOptions.selection.selectAllMode).toEqual('page');
+    expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
+    expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('none');
+  });
+
+  describe('delete typical items button', () => {
+    it('should be disabled if no rows are selected', () => {
+      const fixture = TestBed.createComponent(TypicalItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      let buttonIsDisabled = false;
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ });
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toBeTruthy();
+    });
+
+    it('should enable if a row is selected', () => {
+      const fixture = TestBed.createComponent(TypicalItemsGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ id: '1', catalogNumber: 'test1' }, <any>{ id: '2', catalogNumber: 'test2' }],
+        },
+      });
+      fixture.detectChanges();
+
+      let buttonIsDisabled = true;
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toBeFalsy();
+    });
+  });
+
+  it('should remove the row when delete icon is clicked', async() => {
+    const fixture = TestBed.createComponent(TypicalItemsGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = new DataSource({
+      store: {
+        type: 'array',
+        key: 'id',
+        data: [
+          <any>{ id: '1', catalogNumber: "test1" },
+          <any>{ id: '2', catalogNumber: "test2" },
+          <any>{ id: '3', catalogNumber: "test3" },
+        ],
+      },
+    });
+    fixture.detectChanges();
+
+    component.mepGrid.dxGrid = <any>{
+      instance: <any>{
+        getSelectedRowKeys: jest.fn().mockReturnValue(['2']),
+        getDataSource: jest.fn().mockImplementation(() => ({
+          store: jest.fn().mockReturnValue({
+            remove: jest.fn(),
+          }),
+        })),
+      },
+    };
+
+    component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '2' }] });
+    fixture.detectChanges();
+
+    const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+    item.itemClicked(undefined);
+    fixture.detectChanges();
+
+    expect(component.mepGrid.dxGrid.instance.getSelectedRowKeys).toHaveBeenCalled();
   });
 });

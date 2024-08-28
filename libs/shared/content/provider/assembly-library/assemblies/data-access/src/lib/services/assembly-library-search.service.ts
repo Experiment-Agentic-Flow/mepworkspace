@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { LengthCountAssemblyComponent, LengthCountAssemblyDetail, AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
@@ -14,14 +14,15 @@ import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { AssembliesApi } from '../../../../api/src';
-import { AssemblyItemSourceType } from '../models/assembly-item-source-type';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../flags';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyLibrarySearchService {
-  private featureAssemblyItemsEnhancements: boolean = false;
+  private featureFlagMultipleLaborColumns = false;
 
   constructor(
     @Inject(LIST_MANAGER_BASE_URI) private listManagementBaseURI,
@@ -29,11 +30,13 @@ export class AssemblyLibrarySearchService {
     private httpClient: HttpClient,
     private discoverySearchService: DiscoverySearchService,
     private contentListManagerService: ContentListManagementService,
-    private assembliesApi: AssembliesApi
+    private featureFlagsApi: FeatureFlagsApi,
+
   ) {
-    this.assembliesApi.featureAssemblyItemsEnhancements$.subscribe((value) => {
-      this.featureAssemblyItemsEnhancements = value;
-    });
+
+    this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed()).subscribe(featureFlagMultipleLabor => {
+      this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
+    })
   }
 
   getAssembliesByKeywordSearch(
@@ -91,7 +94,6 @@ export class AssemblyLibrarySearchService {
           };
           return emptyResponse;
         }
-        const index = (pageNumber - 1) * pageSize;
         const searchResponse: AssemblyLibrarySearchResponse = {
           totalItems: assembly.totalItems,
           items: assembly.items.map((item) => this.mapItemToAssembly(item)),
@@ -136,51 +138,40 @@ export class AssemblyLibrarySearchService {
 
   // given an assembly, reload it components as discoveryItems and remap
   loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
-    if (this.featureAssemblyItemsEnhancements) {
-      // topaz items list
-      const topazItems = assembly.items.filter(item => item.source.toLowerCase() === AssemblyItemSourceType.Topaz);
-      const topazItemIds = topazItems.map((item) => item.sourceId);
+    // topaz items list
+    const topazItems = assembly.items.filter(item => item.source.toLowerCase() === AssemblyItemSourceType.Topaz);
+    const topazItemIds = topazItems.map((item) => item.sourceId);
 
-      // items from content list manager 
-      const contentListItems = assembly.items.filter(item => item.source.toLowerCase() === AssemblyItemSourceType.ContentListManager);
-      const contentListItemIds = contentListItems && contentListItems.length > 0 ? contentListItems.map((item) => item.sourceId) : [];
+    // items from content list manager 
+    const contentListItems = assembly.items.filter(item => item.source.toLowerCase() === AssemblyItemSourceType.ContentListManager);
+    const contentListItemIds = contentListItems && contentListItems.length > 0 ? contentListItems.map((item) => item.sourceId) : [];
 
-      let topazObs = of([]);
-      if (topazItemIds.length && topazItemIds.length > 0) {
-        topazObs = this.discoverySearchService.getMultipleItemsDetails(topazItemIds).pipe(
-          map((topazItemsResponse) => {
-            if (!topazItemsResponse || topazItemsResponse.length === 0) {
-              return [];
-            }
-            return this.mapTopazItemDetailsToAssemblyComponents(topazItemsResponse, topazItems);
-          })
-        );
-      }
-
-      let contentListObs = of([]);
-      if (contentListItemIds && contentListItemIds.length > 0) {
-        contentListObs = this.contentListManagerService.getItemsByIds(contentListItemIds).pipe(
-          map((itemsResponse) => {
-            if (!itemsResponse || itemsResponse.missingCount === itemsResponse.requestedCount || itemsResponse.items.length === 0) {
-              return [];
-            }
-            return this.mapContentItemDetailsToAssemblyComponents(itemsResponse.items, contentListItems);
-          }));
-      }
-      return forkJoin([topazObs, contentListObs]).pipe(map(([topazItems, contentListItems]) => {
-        assembly.items = [...topazItems, ...contentListItems];
-        return assembly;
-      }));
-
-    } else {
-      const itemsList = assembly.items.map((item) => item.sourceId);
-      return this.discoverySearchService.getMultipleItemsDetails(itemsList).pipe(
-        map((items) => {
-          assembly.items = this.mapTopazItemDetailsToAssemblyComponents(items, assembly.items);
-          return assembly;
+    let topazObs = of([]);
+    if (topazItemIds.length && topazItemIds.length > 0) {
+      topazObs = this.discoverySearchService.getMultipleItemsDetails(topazItemIds).pipe(
+        map((topazItemsResponse) => {
+          if (!topazItemsResponse || topazItemsResponse.length === 0) {
+            return [];
+          }
+          return this.mapTopazItemDetailsToAssemblyComponents(topazItemsResponse, topazItems);
         })
       );
     }
+
+    let contentListObs = of([]);
+    if (contentListItemIds && contentListItemIds.length > 0) {
+      contentListObs = this.contentListManagerService.getItemsByIds(contentListItemIds).pipe(
+        map((itemsResponse) => {
+          if (!itemsResponse || itemsResponse.missingCount === itemsResponse.requestedCount || itemsResponse.items.length === 0) {
+            return [];
+          }
+          return this.mapContentItemDetailsToAssemblyComponents(itemsResponse.items, contentListItems);
+        }));
+    }
+    return forkJoin([topazObs, contentListObs]).pipe(map(([topazItems, contentListItems]) => {
+      assembly.items = [...topazItems, ...contentListItems];
+      return assembly;
+    }));
   }
 
   mapTopazItemDetailsToAssemblyComponents(
@@ -194,17 +185,13 @@ export class AssemblyLibrarySearchService {
 
       let lengthCountAssemblyComponent = discoveryItemMapper.mapFromDiscoveryItemResponse(
         disoveryItems.find((x) => x.componentId === component.sourceId),
-        component,
-        this.featureAssemblyItemsEnhancements
+        component
       );
-      
-      //TODO HON-27391 - Removed after enabling CT_AssemblyItemsEnhancements 
-      //Temporary fix until assemblyItem is updated to use calculationBase
+
+      //HON-27770 - Temporary fix until assemblyItem is updated to use calculationBase
       //Overwrite calculationType with calculationBase retrived the assembly item
-      if (this.featureAssemblyItemsEnhancements) {
-        lengthCountAssemblyComponent.calculationType = (component as any).calculationBase;
-        lengthCountAssemblyComponent.catalog = Catalog.TopazComponent;
-      }
+      lengthCountAssemblyComponent.calculationType = (component as any).calculationBase;
+      lengthCountAssemblyComponent.catalog = Catalog.TopazComponent;
       return lengthCountAssemblyComponent;
     });
   }
@@ -220,9 +207,7 @@ export class AssemblyLibrarySearchService {
         contentListItems.find((x) => x.id === component.sourceId),
         component
       );
-
-      //TODO HON-27391 - Removed after enabling CT_AssemblyItemsEnhancements 
-      //Temporary fix until assemblyItem is updated to use calculationBase
+      //HON-27770 - Temporary fix until assemblyItem is updated to use calculationBase
       //Overwrite calculationType with calculationBase retrived the assembly item
       lengthCountAssemblyComponent.calculationType = (component as any).calculationBase;
 
@@ -254,9 +239,17 @@ export class AssemblyLibrarySearchService {
         <any>{
           value: contentListItem.itemProps.laborHours,
           uomQuantity: contentListItem.itemProps.laborQuantity,
-          laborValues: contentListItem.itemProps.laborValues,
+          laborValues: this.featureFlagMultipleLaborColumns ?
+            {
+              laborHours: contentListItem.itemProps.laborHours,
+              labor2Hours: contentListItem.itemProps.labor2Hours,
+              labor3Hours: contentListItem.itemProps.labor3Hours,
+              necaNormal: contentListItem.itemProps.necaNormal,
+              necaDifficult: contentListItem.itemProps.necaDifficult,
+              necaVeryDifficult: contentListItem.itemProps.necaVeryDifficult,
+            } : undefined
         },
-        catalog: Catalog.ItemLibrary,
+      catalog: Catalog.ItemLibrary,
     } as LengthCountAssemblyComponent;
   }
 

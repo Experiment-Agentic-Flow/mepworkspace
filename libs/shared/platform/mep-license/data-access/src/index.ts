@@ -9,3 +9,4 @@ export * from './lib/config/mep-license.config';
 export * from './lib/services/license.service';
 export * from './lib/shared-mep-license-data-access.module';
 export * from './lib/product.model';
+export * from './lib/api-services/license-api.service';

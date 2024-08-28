@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
@@ -9,6 +9,7 @@ import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from './../menu/menu-config-factory';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -25,12 +26,12 @@ export class NavigationStateService implements StateService {
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade,
-    private licenseFacade: LicenseFacade,
+    private featureFlagsApi: FeatureFlagsApi,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private menuConfigFactory: MenuConfigFactory,
     private navigationFacade: NavigationFacade
   ) {
-    const featureFlagData$ = licenseFacade.featureFlagData$;
+    const featureFlagData$ = featureFlagsApi.featureFlagData$;
     const environmentFeatures = environment.features;
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
@@ -38,11 +39,11 @@ export class NavigationStateService implements StateService {
     this.companyName$ = this.customerFacade.customer$.pipe(map((customer) => customer?.accountName));
 
     this.showMyTrimbleAccountMenuLink$ = combineLatest([
-      this.licenseFacade.featureLMP$,
+      this.featureFlagsApi.featureLMP$,
       this.applicationSettingsFacade.applicationSettings$,
     ]).pipe(map(([featureLMP, companySettings]) => !(featureLMP && companySettings.region === 'UK')));
 
-    this.myTrimbleAccountURI$ = combineLatest([this.licenseFacade.featureLMP$, this.licenseFacade.isEmsV4$]).pipe(
+    this.myTrimbleAccountURI$ = combineLatest([this.featureFlagsApi.featureLMP$, this.featureFlagsApi.isEmsV4$]).pipe(
       map(([featureLMP, isEmsV4]) => {
         let myTrimbleURI = featureLMP ? environment.lmpURI : environment.ampURI;
         if (isEmsV4) {

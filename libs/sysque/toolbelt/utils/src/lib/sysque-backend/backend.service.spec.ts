@@ -443,7 +443,7 @@ describe('BackendService', () => {
       .spyOn(service.messageHandler, 'sendRequestAsync')
       .mockReturnValue(Promise.resolve(FittingDefaultReturnCodes.SetAsDefault));
 
-    const result = await firstValueFrom(service.setRemoveDefaultFitting(menuItemProperties, isDefault));
+    const result = await firstValueFrom(of(service.setRemoveDefaultFitting(menuItemProperties, isDefault)));
 
     expect(spy).toHaveBeenCalledWith('SetRemoveDefaultFitting', [menuItemProperties, isDefault]);
     expect(result).toBe(FittingDefaultReturnCodes.SetAsDefault);
@@ -459,7 +459,7 @@ describe('BackendService', () => {
       .spyOn(service.messageHandler, 'sendRequestAsync')
       .mockReturnValue(Promise.resolve(FittingEnableDisableReturnCodes.Enable));
 
-    const result = await firstValueFrom(service.enableDisableFitting(menuItemProperties));
+    const result = await firstValueFrom(of(service.enableDisableFitting(menuItemProperties)));
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.EnableDisableFitting, [menuItemProperties]);
     expect(result).toBe(FittingEnableDisableReturnCodes.Enable);

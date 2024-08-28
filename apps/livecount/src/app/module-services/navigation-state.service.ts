@@ -10,6 +10,7 @@ import { Observable, combineLatest, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from './../menu/menu-config-factory';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -29,7 +30,8 @@ export class NavigationStateService implements StateService {
     private licenseFacade: LicenseFacade,
     private menuConfigFactory: MenuConfigFactory,
     private navigationFacade: NavigationFacade,
-    private estimateFacade: EstimatesFacade
+    private estimateFacade: EstimatesFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = this.mepAuthenticationFacade.hasIdToken$;
@@ -38,7 +40,7 @@ export class NavigationStateService implements StateService {
 
     this.showMyTrimbleAccountMenuLink$ = of(Boolean(environment.lmpURI));
 
-    this.myTrimbleAccountURI$ = combineLatest([this.licenseFacade.isEmsV4$, this.licenseFacade.license$]).pipe(
+    this.myTrimbleAccountURI$ = combineLatest([this.featureFlagsApi.isEmsV4$, this.licenseFacade.license$]).pipe(
       filter(([isEmsV4, license]) => license != null),
       map(([isEmsV4, license]) => {
         let myTrimbleURI = environment.lmpURI;

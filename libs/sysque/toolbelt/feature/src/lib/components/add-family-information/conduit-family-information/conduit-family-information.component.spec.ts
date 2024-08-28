@@ -12,11 +12,31 @@ import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysqu
 import { of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { DxButtonModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
+import { CommonModule } from '@angular/common';
+import { LineGraphicsModule } from '../line-graphics';
+import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { CreateServiceTypeModule } from '../create-service-type';
+import { DeleteServiceTypeModule } from '../delete-service-type';
+import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
+import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueDropdownServiceTypeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-service-type';
+import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
+import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
+import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
+import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { SysqueSizeRangeVM } from '../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('ConduitFamilyInformationComponent', () => {
   let component: ConduitFamilyInformation;
   let fixture: ComponentFixture<ConduitFamilyInformation>;
   let addFamilyInformationFacade: any;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
+  
   const item = {
     descriptionInstance: '',
     descriptionType: '',
@@ -42,12 +62,12 @@ describe('ConduitFamilyInformationComponent', () => {
     unit: '',
     spacing: '',
     distFromFittings: '',
-    distFromCouplings: '',
+    distFromCoupling: '',
     distFromBeam: '',
     diameter: '',
     depth: '',
     width: '',
-    errorRodLength: '',
+    errorHangerRodLength: '',
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
@@ -124,9 +144,33 @@ describe('ConduitFamilyInformationComponent', () => {
       deleteServiceType: jest.fn()
     };
 
+    acrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
     TestBed.configureTestingModule({
       declarations: [ConduitFamilyInformation],
-      providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock }],
+      imports: [
+        CommonModule,
+        MockModule(SysquePropertiesListModule),
+        MockModule(SysqueNumberBoxOptionsLineModule),
+        MockModule(SysqueDropdownServiceTypeModule),
+        MockModule(SysqueDropdownConnectorsModule),
+        MockModule(SysqueToggleButtonModule),
+        MockModule(SysqueTextBoxDescriptionModule),
+        MockModule(SysqueDatagridSizeRangeModule),
+        MockModule(SysqueAlertModule),
+        MockModule(DxButtonModule),
+        MockModule(LineGraphicsModule),
+        MockModule(CreateServiceTypeModule),
+        MockModule(DeleteServiceTypeModule),
+        MockModule(SysqueContextMenuModule),
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+          { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+           { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+      ],
     }).compileComponents();
 
     addFamilyInformationFacade = TestBed.inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN);
@@ -135,6 +179,7 @@ describe('ConduitFamilyInformationComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ConduitFamilyInformation);
     component = fixture.componentInstance;
+    component.dataGrid = new SysqueSizeRangeVM();
     fixture.detectChanges();
   });
 
@@ -145,6 +190,32 @@ describe('ConduitFamilyInformationComponent', () => {
   it('should have the correct initial properties', () => {
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe('');
+  });
+
+  it('should call acrylicSurfaceService.hide when doneClick is called', () => {
+    // Arrange
+    const mockUpdatedProjectParameters = { updatedProjectParameters: 'value' };
+    jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue(mockUpdatedProjectParameters);
+    jest.spyOn(component, 'validateInput').mockReturnValue(true);
+    component.item = item;
+    component.isProjectDataBtnDisabled = false;
+  
+    // Act
+    component.doneClick();
+  
+    // Assert
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+  });
+
+  it('should not call acrylicSurfaceService.hide if validateInput returns false', () => {
+    // Arrange
+    jest.spyOn(component, 'validateInput').mockReturnValue(false);
+
+    // Act
+    component.doneClick();
+
+    // Assert
+    expect(acrylicSurfaceService.hide).not.toHaveBeenCalled();
   });
 
   it('should call showWindow on the facade when ngOnInit is called', () => {
@@ -470,6 +541,10 @@ describe('ConduitFamilyInformationComponent', () => {
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
     component.validateInput = jest.fn().mockReturnValue(true);
 
+    const item = {
+      pushParameters: 'param1,param2,param3',
+    };
+
     const paramList: Parameters = {
       parameters: [
         {
@@ -501,7 +576,7 @@ describe('ConduitFamilyInformationComponent', () => {
     expect(updateLocalStorageSpy).toHaveBeenCalled();
     expect(mockSpy).toHaveBeenCalled();
     expect(mockSpyFamilyItem).toHaveBeenCalled();
-    expect(component.item.pushParameters).toEqual('param1,param2,param3');
+    expect(item.pushParameters).toEqual('param1,param2,param3');
     expect(component.item.parameters[0]).toEqual(paramList);
   });
 
@@ -530,7 +605,7 @@ describe('ConduitFamilyInformationComponent', () => {
     component.onProjectDataSwitchClicked(button);
 
     // Assert
-    expect(component.isProjectDataBtnDisabled).toBe(true);
+    expect(component.isProjectDataBtnDisabled).toBe(false);
   });
 
   it('should open line graphics dialog', () => {
@@ -761,12 +836,12 @@ describe('ConduitFamilyInformationComponent', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,

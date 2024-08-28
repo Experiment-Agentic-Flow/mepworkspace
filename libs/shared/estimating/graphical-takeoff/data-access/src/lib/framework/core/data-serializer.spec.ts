@@ -9,7 +9,6 @@ import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationSerializer,
-  AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
@@ -528,7 +527,7 @@ describe('DataSerializer', () => {
 
   describe('updateAndSaveCollidingObjects', () => {
     it('should update the annotations inside workspace', () => {
-      const workspace = { groupType: AnnotationsConstants.GROUP_TYPE.rectangle };
+      const workspace = { groupType: AnnotationGroupType.rectangle };
       const collidingObjects = [
         { type: AnnotationType.line },
         { type: AnnotationType.circle },
@@ -586,7 +585,7 @@ describe('DataSerializer', () => {
     });
 
     it('should return if no annotations inside workspace', () => {
-      const workspace = { groupType: AnnotationsConstants.GROUP_TYPE.rectangle };
+      const workspace = { groupType: AnnotationGroupType.rectangle };
       const collidingObjects = null;
       const objectsToSave = null;
       (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue(collidingObjects);
@@ -607,7 +606,7 @@ describe('DataSerializer', () => {
     });
 
     it('should return if objects in nullify state', () => {
-      const workspace = { groupType: AnnotationsConstants.GROUP_TYPE.rectangle };
+      const workspace = { groupType: AnnotationGroupType.rectangle };
       const collidingObjects = [
         { type: AnnotationType.line },
         { type: AnnotationType.circle },
@@ -626,7 +625,7 @@ describe('DataSerializer', () => {
     });
 
     it('should return if no objects to save', () => {
-      const workspace = { groupType: AnnotationsConstants.GROUP_TYPE.rectangle };
+      const workspace = { groupType: AnnotationGroupType.rectangle };
       const collidingObjects = [
         { type: AnnotationType.line },
         { type: AnnotationType.circle },

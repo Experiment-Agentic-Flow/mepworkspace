@@ -23,7 +23,6 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 })
 export class EstimateLineItemService {
   auditTrailDataSource: DataSource;
-  isAssemblyItemsEnhancementsEnabled: boolean;
 
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
@@ -34,11 +33,7 @@ export class EstimateLineItemService {
     private store: Store<EstimateTakeoffPartialState>,
     private stateService: StateService,
     private assemblyCalculationService: AssemblyCalculationService,
-  ) {
-    this.stateService.featureAssemblyItemsEnhancements$.pipe(take(1)).subscribe((isAssemblyItemsEnhancementsEnabled) => {
-      this.isAssemblyItemsEnhancementsEnabled = isAssemblyItemsEnhancementsEnabled;
-    });
-  }
+  ) { }
 
   createAssembly(assembly: EstimateLineItem) {
     return this.httpClient.post<EstimateLineItem>(
@@ -84,12 +79,11 @@ export class EstimateLineItemService {
         measureType: child.measureType,
         priceQuantity: child.priceQuantity,
         laborQuantity: child.laborQuantity,
-        //Set assembly properties only when CT_AssemblyItemsEnhancements is enabled
-        assemblyProperties: this.isAssemblyItemsEnhancementsEnabled ? {
+        assemblyProperties: {
           itemFrequency: child.assemblyProperties.itemFrequency,
           itemQuantity: child.assemblyProperties.itemQuantity,
           calculationBase: child.assemblyProperties.calculationBase
-        } : undefined
+        } 
       })),
     };
 

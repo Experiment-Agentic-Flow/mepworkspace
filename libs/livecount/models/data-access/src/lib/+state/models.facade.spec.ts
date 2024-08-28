@@ -119,7 +119,8 @@ describe('ModelsFacade', () => {
         itemTypes: ['other', 'beam', 'column'],
         modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
         groupProperties: ['Class,Tekla Common'],
-        quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
+        quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}],
+        isMetricJob: true
       };
       subject.addModel(model);
       const action = dispatchSpy.calls.first().args[0];
@@ -145,7 +146,8 @@ describe('ModelsFacade', () => {
         itemTypes: ['other', 'beam', 'column'],
         modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
         groupProperties: ['Class,Tekla Common'],
-        quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
+        quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}],
+        isMetricJob: true
       };
       subject.updateModel(model);
       const action = dispatchSpy.calls.first().args[0];

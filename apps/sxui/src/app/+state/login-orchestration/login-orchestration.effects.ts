@@ -13,6 +13,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { DistributorService } from "@hcworkspace/sxui/manage-contractors/data-access";
 import { of } from "rxjs";
+import {FeatureFlagsActions} from '@hcworkspace/shared/feature-flags/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -63,13 +64,13 @@ export class LoginOrchestrationEffects {
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
-      map(() => LicenseActions.loadInitialFeatureFlags())
+      map(() => FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }))
     )
   );
 
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActions.loadInitialFeatureFlagsSuccess),
+      ofType(FeatureFlagsActions.loadInitialFeatureFlagsSuccess),
       map(() => ApplicationSettingsActionTypes.loadApplicationSettings())
     )
   );
@@ -91,7 +92,7 @@ export class LoginOrchestrationEffects {
           ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
         ),
         mergeMap((action) => [
-          LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
+          FeatureFlagsActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region, applicationSpecificFeatureFlags: null }),
           ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         ]),
 
