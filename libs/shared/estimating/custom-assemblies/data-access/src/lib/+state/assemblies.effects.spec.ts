@@ -791,63 +791,7 @@ describe('AssembliesEffects', () => {
       });
     });
   });
-
-  // describe('addExpandedListKey$', () => {
-  //   it('should dispatch an action to loadListsSuccess after success retrieving lists', () => {
-  //     const serviceStub = TestBed.inject(ContentListManagerService);
-  //     const subject = TestBed.inject(AssembliesEffects);
-  //     const listsResponse = of([
-  //       {
-  //         id: '123',
-  //         description: 'List',
-  //       },
-  //       {
-  //         id: '1234',
-  //         description: 'List1',
-  //       },
-  //     ] as ContentList[]);
-
-  //     const listServiceResponse = cold('a', { a: listsResponse });
-  //     const serviceSpy = jest.spyOn(serviceStub, 'loadLists').mockReturnValue(listServiceResponse);
-  //     actions$ = hot('-a', {
-  //       a: AssembliesActions.addExpandedListKey({
-  //         categories: mockCategories,
-  //         listKey: '123',
-  //       }),
-  //     });
-
-  //     expect(subject.addExpandedListKey$).toSatisfyOnFlush(() => {
-  //       expect(subject.addExpandedListKey$).toBeObservable(
-  //         hot('-a', { a: AssembliesActions.loadListsSuccess({ lists: <any>listsResponse }) })
-  //       );
-  //       expect(serviceSpy).toHaveBeenCalled();
-  //     });
-  //   });
-
-  //   it('should dispatch an action to loadListsFailure when there has been error retrieving lists', () => {
-  //     const serviceStub = TestBed.inject(ContentListManagerService);
-  //     const subject = TestBed.inject(AssembliesEffects);
-  //     const errorResponse = new HttpErrorResponse({
-  //       error: '404 error',
-  //       status: 404,
-  //       statusText: 'Not Found',
-  //     });
-
-  //     const listServiceResponse = cold('#', null, errorResponse);
-  //     jest.spyOn(serviceStub, 'loadLists').mockReturnValue(listServiceResponse);
-  //     actions$ = hot('-a', {
-  //       a: AssembliesActions.addExpandedListKey({
-  //         categories: mockCategories,
-  //         listKey: '123',
-  //       }),
-  //     });
-
-  //     expect(subject.addExpandedListKey$).toBeObservable(
-  //       hot('-a', { a: AssembliesActions.loadListsFailure({ error: errorResponse }) })
-  //     );
-  //   });
-  // });
-
+  
   describe('saveAssemblyEditAssembly$', () => {
     it('should dispatch saveAssemblyEditAssemblySucces after succesfully editing the assembly', () => {
       const selectedAssembly = { id: '456', description: 'Assembly' } as Assembly;
