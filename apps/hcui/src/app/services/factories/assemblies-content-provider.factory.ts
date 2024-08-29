@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DiscoveryNAContentProvider, DiscoveryUKContentProvider } from '@hcworkspace/ctui/content-providers/feature';
+import { DiscoveryContentProvider } from '@hcworkspace/ctui/content-providers/feature';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
@@ -18,8 +18,7 @@ export class AssembliesContentProviderFactory {
 
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
-    private discoveryNAProvider: DiscoveryNAContentProvider,
-    private discoveryUKProvider: DiscoveryUKContentProvider,
+    private discoveryProvider: DiscoveryContentProvider,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
     private trimbleLibrarySearchConfigFactory: TrimbleLibrarySearchConfigFactory,
     private applicationSettingsApi: ApplicationSettingsApi
@@ -31,29 +30,20 @@ export class AssembliesContentProviderFactory {
       take(1),
       map(([isUKLicense, isFeatureTopazUserPricing]) => {
         const contentProviders: ContentProvider[] = [];
+
         const factory = isFeatureTopazUserPricing
           ? this.trimbleLibrarySearchConfigFactory
           : this.topazComponentSearchConfigFactory;
 
-        if (isUKLicense) {
-          this.discoveryUKProvider.initializeContentSearchProviderConfig(
-            factory.getSearchConfig(
-              TopazComponentProvider.UK,
-              LaborUnits.TrimbleLabor,
-              this.applicationSettingsApi.region()
-            )
-          );
-          contentProviders.push(this.discoveryUKProvider);
-        } else {
-          this.discoveryNAProvider.initializeContentSearchProviderConfig(
-            factory.getSearchConfig(
-              TopazComponentProvider.NA,
-              LaborUnits.TrimbleLabor,
-              this.applicationSettingsApi.region()
-            )
-          );
-          contentProviders.push(this.discoveryNAProvider);
-        }
+        this.discoveryProvider.initializeContentSearchProviderConfig(
+          factory.getSearchConfig(
+            isUKLicense ? TopazComponentProvider.UK : TopazComponentProvider.NA,
+            LaborUnits.TrimbleLabor,
+            this.applicationSettingsApi.region()
+          )
+        );
+
+        contentProviders.push(this.discoveryProvider);
         return contentProviders;
       })
     );
