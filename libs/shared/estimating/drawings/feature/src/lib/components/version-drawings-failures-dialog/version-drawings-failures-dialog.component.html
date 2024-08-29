@@ -1,0 +1,29 @@
+<div id="versionDrawingsDialogContainer" *transloco="let t; read: 'drawingsFeature'">
+  <dx-popup
+    [width]="600"
+    [height]="280"
+    [showTitle]="false"
+    [dragEnabled]="false"
+    [shading]="true"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="true"
+    [visible]="isVisible"    
+  >
+    <div *dxTemplate="let data of 'content'">
+      <div id="progress-modal">
+        <div id="progress-section">
+          <div id="progress-modal-title">{{ t('batchDrawingVersioning.drawingVersioning') }}</div>
+          
+        </div>
+        <div id="progress-modal-buttons">
+          <button id="version-drawings-cancel" class="theme-button-outline" (click)="onCloseClicked()">
+            {{ t('batchDrawingVersioning.cancel') }}
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </dx-popup>
+</div>
+
+
