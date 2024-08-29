@@ -91,7 +91,7 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       DrawUnlinkedAreaOnLayerStyle("default");
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Polygon", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedArea", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
