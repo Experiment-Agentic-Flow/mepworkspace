@@ -28,10 +28,17 @@ export class TypicalsService {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals', typicalData);
   }
 
+  checkIsExistingTypical(typicalData: { estimateId: string; name: string }): Observable<boolean> {
+    return this.httpClient.get<boolean>(
+      `${this.estimateLineItemURI}/typicals/exists` +
+        `?name=${typicalData.name}` +
+        `&estimateId=${typicalData.estimateId}`
+    );
+  }
   getDataSourceConfiguration(dataSource: any) {
     let loadUrl: string;
     loadUrl = `${this.estimateLineItemURI}/v2/estimatelineitem/records`;
-    
+
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: async (method: any, options: any) => {
