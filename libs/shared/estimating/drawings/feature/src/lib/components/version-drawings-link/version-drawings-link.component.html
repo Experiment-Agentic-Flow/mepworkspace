@@ -50,10 +50,16 @@
 
 
   <mep-version-drawings-progress-dialog 
-    [isVisible]="inProgressModelVisible"
+    [isVisible]="inProgressDialogVisible"
     (cancelClicked)="onCancelDrawingVersioning()"
     >
   </mep-version-drawings-progress-dialog>
+
+  <mep-version-drawings-failures-dialog 
+    [isVisible]="failuresDialogVisible"
+    (closeClicked)="onCloseFailuresDialog()"
+    >
+  </mep-version-drawings-failures-dialog>
 </div>
 
 

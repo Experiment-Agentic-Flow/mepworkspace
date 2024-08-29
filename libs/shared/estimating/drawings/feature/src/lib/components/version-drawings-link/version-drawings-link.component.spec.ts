@@ -110,22 +110,22 @@ describe('VersionDrawingsLinkComponent', () => {
   describe('copyAnnotationsToNewVersions', () => {
     it('should set the inProgressModelVisible to true ', () => {
       createComponent();
-      component.inProgressModelVisible = false;
+      component.inProgressDialogVisible = false;
 
       component.copyAnnotationsToNewVersions();
 
-      expect(component.inProgressModelVisible).toEqual(true);
+      expect(component.inProgressDialogVisible).toEqual(true);
     });
   });
 
   describe('onCancelDrawingVersioning', () => {
     it('should set the inProgressModelVisible to false ', () => {
       createComponent();
-      component.inProgressModelVisible = true;
+      component.inProgressDialogVisible = true;
 
       component.onCancelDrawingVersioning();
 
-      expect(component.inProgressModelVisible).toEqual(false);
+      expect(component.inProgressDialogVisible).toEqual(false);
     });
   });
 

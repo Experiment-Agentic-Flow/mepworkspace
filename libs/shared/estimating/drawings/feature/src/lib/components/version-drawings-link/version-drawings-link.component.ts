@@ -21,7 +21,8 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   availableNewDrawings: ExtendedDrawing[];
   allCurrentDrawings: Drawing[];
   availableCurrentDrawings: Drawing[];
-  inProgressModelVisible = false;
+  inProgressDialogVisible = false;
+  failuresDialogVisible = false;
 
   constructor(
     private drawingsFacade: DrawingsFacade,) {
@@ -112,11 +113,22 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   }
 
   copyAnnotationsToNewVersions() {
-    this.inProgressModelVisible = true;
+    this.inProgressDialogVisible = true;
+
+    //This is test code to simulate the batch drawing starting and then finishing
+    setTimeout(() => {      
+      this.inProgressDialogVisible = false;
+      this.failuresDialogVisible = true;
+    }, 5000);
+
   }
 
   onCancelDrawingVersioning(){
-    this.inProgressModelVisible = false;
+    this.inProgressDialogVisible = false;
+  }
+
+  onCloseFailuresDialog(){
+    this.failuresDialogVisible = false;
   }
 
   ngOnDestroy() {
