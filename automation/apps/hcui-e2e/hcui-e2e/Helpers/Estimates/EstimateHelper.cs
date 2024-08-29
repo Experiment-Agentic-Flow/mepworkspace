@@ -212,10 +212,14 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.SelectStatus(createEstimateData.Status);
       createEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(createEstimateData.BidDateTime);
-      if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec")
+      if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec" || regionIndustry == "USPro")
       {
         _estimatePopUpPage.SelectLaborUnits(createEstimateData.LaborUnits);
         _estimatePopUpPage.SelectMeasurementUnits(createEstimateData.MeasurementUnits);
+      }
+      if (regionIndustry == "USPro")
+      {
+        _estimatePopUpPage.SelectIndustry("Electrical");
       }
     }
 

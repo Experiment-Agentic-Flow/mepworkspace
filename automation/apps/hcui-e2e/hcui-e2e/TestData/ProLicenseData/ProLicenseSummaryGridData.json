@@ -1,0 +1,90 @@
+[
+  // 0
+  // *********************** Assembly ***********************
+  {
+    "ItemType": "Sleeve Positioner",
+    "CatalogNumber": "740",
+    "ItemDescription": "Pipe Sleeve Positioner For 5/16\" Wall Pipe",
+    "Size": "No Size",
+    "Manufacturer": "ERICO",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "6.00",
+    "Price": "126.66",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "126.66",
+    "Labor": "4.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "7.59",
+    "TotalLabor": "0.240",
+    "Notification": ""
+  },
+
+  // 1
+  // *********************** Assembly ***********************
+  {
+    "ItemType": "Miscellaneous Hangers",
+    "CatalogNumber": "740",
+    "ItemDescription": "Pipe Sleeve Positioner For 5/16\" Wall Pipe",
+    "Size": "No Size",
+    "Manufacturer": "ERICO",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "2.00",
+    "Price": "126.66",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "126.66",
+    "Labor": "4.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "2.53",
+    "TotalLabor": "0.080",
+    "Notification": ""
+  },
+
+  // 2
+  // *********************** Assembly ***********************
+  {
+    "ItemType": "Miscellaneous Hangers",
+    "CatalogNumber": "740",
+    "ItemDescription": "Pipe Sleeve Positioner For 5/16\" Wall Pipe",
+    "Size": "No Size",
+    "Manufacturer": "ERICO",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "4.00",
+    "Price": "126.66",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "126.66",
+    "Labor": "4.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "5.06",
+    "TotalLabor": "0.160",
+    "Notification": ""
+  },
+
+  // 3
+  // *********************** Assembly ***********************
+  {
+    "ItemType": "ItemType123",
+    "CatalogNumber": "740",
+    "ItemDescription": "AssemblyNameHCUI",
+    "Size": "Size123",
+    "Manufacturer": "Manufacturer123",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "2.00",
+    "Price": "1.23",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "1.23",
+    "Labor": "1.230",
+    "PriceUnit": "1.23",
+    "LaborUnit": "1.23",
+    "TotalPrice": "2.00",
+    "TotalLabor": "2.000",
+    "Notification": "",
+    "Material": "Material123"
+  }
+]
