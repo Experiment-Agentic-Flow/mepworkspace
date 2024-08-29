@@ -110,7 +110,6 @@ export class OrchestrationEffects {
     )
   );
 
-
   updateCustomerForDrawingsOfEstimateSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(updateCustomerForDrawingsOfEstimateSuccess),
