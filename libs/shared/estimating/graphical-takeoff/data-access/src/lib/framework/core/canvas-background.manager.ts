@@ -2,7 +2,7 @@ import { Injectable, NgZone } from '@angular/core';
 import { PNG_CONVERSION_DPI, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { PdfLoader, RenderViewport } from '@hcworkspace/shared/utilities/pdf';
 import { fabric } from 'fabric';
-import isEqual from 'lodash/isEqual';
+import { isEqual } from 'lodash';
 import { Observable, Subject, combineLatest, firstValueFrom, of } from 'rxjs';
 import { debounceTime, takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';

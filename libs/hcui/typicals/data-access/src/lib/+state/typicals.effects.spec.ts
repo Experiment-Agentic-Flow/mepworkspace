@@ -18,6 +18,7 @@ describe('TypicalsEffects', () => {
 
   let typicalsServiceStub: TypicalsService = <any>{
     createTypical() {},
+    checkIsExistingTypical() {},
   };
 
   let toastServiceStub: MepToastService = <any>{
@@ -95,5 +96,21 @@ describe('TypicalsEffects', () => {
 
     expect(toastService.success).toHaveBeenCalled();
     expect(resultData[0]).not.toBeNull();
+  });
+
+  it('should call checkIsExistingTypical() method and dispatch isExistingTypical action', () => {
+    actions$ = of(TypicalsActions.checkIsExistingTypical);
+
+    const typicalsServiceStub = TestBed.inject(TypicalsService);
+    const serviceSpy = jest.spyOn(typicalsServiceStub, 'checkIsExistingTypical').mockReturnValue(of(true));
+
+    const effects = TestBed.inject(TypicalsEffects);
+
+    const resultData: any = [];
+
+    effects.checkIsExistingTypical$.subscribe((result) => resultData.push(result));
+
+    expect(serviceSpy).toHaveBeenCalledTimes(1);
+    expect(resultData[0]).toEqual(TypicalsActions.isExistingTypical({ typicalItemExists: true }));
   });
 });

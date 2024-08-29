@@ -15,7 +15,6 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -23,8 +22,6 @@ import { Message, MultiWindowService } from 'ngx-multi-window';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-
-const { GROUP_TYPE } = AnnotationsConstants;
 
 //Note: This component used as template child of existing annotation properties
 @Component({

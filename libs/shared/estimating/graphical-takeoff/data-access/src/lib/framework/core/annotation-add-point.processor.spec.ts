@@ -6,7 +6,7 @@ import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
 import Connection from './connection';
 import DataSerializer from './data-serializer';
 import Utilities from './utilities';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import {
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,

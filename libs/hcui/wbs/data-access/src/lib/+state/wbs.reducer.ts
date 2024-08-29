@@ -1,6 +1,6 @@
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as WbsActions from './wbs.actions';
@@ -40,7 +40,7 @@ export const initialState: WbsState = {
   additionalTreesToCreate: [],
   isWbsUpdateInProgress: false,
   defaultNodeCopies: [],
-  selectedCategory: undefined
+  selectedCategory: undefined,
 };
 
 export const reducer = createReducer(
@@ -103,7 +103,7 @@ export const reducer = createReducer(
       ...state,
       activeNodes: [...state.activeNodes, action.node],
       deletedNodes: state.deletedNodes.filter((node) => node.id !== reactivatedNodeByCategory?.id),
-      lastCreatedNode: action.node
+      lastCreatedNode: action.node,
     };
   }),
   on(WbsActions.wbsError, WbsActions.bulkUpdateNodesFailure, (state) => ({
@@ -193,10 +193,10 @@ export const reducer = createReducer(
     };
   }),
   on(WbsActions.categorySelected, (state, action) => {
-    return{
+    return {
       ...state,
-      selectedCategory: action.category
-    }
+      selectedCategory: action.category,
+    };
   })
 );
 
