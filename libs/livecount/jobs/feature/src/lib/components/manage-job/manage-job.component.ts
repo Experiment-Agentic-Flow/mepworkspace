@@ -17,7 +17,7 @@ import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/esti
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@ngneat/transloco';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { take, takeWhile } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 

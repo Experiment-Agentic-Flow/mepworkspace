@@ -1,14 +1,15 @@
 import { Location } from '@angular/common';
 import { Component, Inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
-  ApplicationSettings,
-  DiscriminatorIndustry
-} from '@hcworkspace/shared/application-settings/model';
+  ApplicationSettingsConfig,
+  ApplicationSettingsConfigService,
+  ApplicationSettingsFacade,
+} from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
-import * as cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 
@@ -28,7 +29,7 @@ export class RegionSelectionComponent implements OnInit {
     regionSettings: null,
     isEditMode: false,
     selectedIndustries: [],
-    estimationSettings: null
+    estimationSettings: null,
   };
 
   mousedownEvent = new Event('mousedown');
@@ -54,7 +55,7 @@ export class RegionSelectionComponent implements OnInit {
     private activatedRoute: ActivatedRoute,
     private location: Location,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
-    @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig,
+    @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
@@ -108,26 +109,39 @@ export class RegionSelectionComponent implements OnInit {
 
   initRegions() {
     this.regionKeys.map((region) => {
-      return this.translocoService.selectTranslate(`${region}`, {}, this.translationScope).pipe(
-        map((localizedTranslation) => ({ region: region, localisedRegion: localizedTranslation } as { region: string; localisedRegion: string })),
-        take(1),
-      ).subscribe((translationMap) => {
-        this.regions.push(translationMap);
-        this.regions.sort((a, b) => a.localisedRegion.localeCompare(b.localisedRegion));
-      })
-    })
+      return this.translocoService
+        .selectTranslate(`${region}`, {}, this.translationScope)
+        .pipe(
+          map(
+            (localizedTranslation) =>
+              ({ region: region, localisedRegion: localizedTranslation }) as { region: string; localisedRegion: string }
+          ),
+          take(1)
+        )
+        .subscribe((translationMap) => {
+          this.regions.push(translationMap);
+          this.regions.sort((a, b) => a.localisedRegion.localeCompare(b.localisedRegion));
+        });
+    });
   }
 
   initIndustries(isHvacEnabled: boolean) {
     for (const industry in DiscriminatorIndustry) {
       if (industry !== DiscriminatorIndustry.HVAC || isHvacEnabled) {
-        this.translocoService.selectTranslate(`${industry.toLowerCase()}`, {}, this.translationScope).pipe(
-          map((localizedTranslation) => ({ industry: industry as DiscriminatorIndustry, localisedIndustry: localizedTranslation, checked: false })),
-          take(1),
-        ).subscribe((translationMap) => {
-          translationMap.checked = this.applicationSettingsModel.selectedIndustries.includes(translationMap.industry);
-          this.industries.push(translationMap);
-        });
+        this.translocoService
+          .selectTranslate(`${industry.toLowerCase()}`, {}, this.translationScope)
+          .pipe(
+            map((localizedTranslation) => ({
+              industry: industry as DiscriminatorIndustry,
+              localisedIndustry: localizedTranslation,
+              checked: false,
+            })),
+            take(1)
+          )
+          .subscribe((translationMap) => {
+            translationMap.checked = this.applicationSettingsModel.selectedIndustries.includes(translationMap.industry);
+            this.industries.push(translationMap);
+          });
       }
     }
   }

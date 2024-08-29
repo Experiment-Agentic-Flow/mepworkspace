@@ -4,7 +4,7 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { Guid } from 'guid-typescript';
 import { Observable, Observer, filter, map, raceWith, take } from 'rxjs';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 @Injectable()
 export class WbsTagsService {

@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   AutocountContext,
@@ -12,8 +12,6 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  CANVAS_OBJECT_GROUP_TYPE,
-  CANVAS_OBJECT_TYPE,
   ConnectableLine,
   ConnectedObject,
   FabricDecoration,
@@ -203,7 +201,7 @@ describe('Utilities', () => {
     it('should set area and perimeter for circle', () => {
       const circle = Object.assign(
         AnnotationsHelper.generateAnnotationObjects_circles(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.circle,
+          groupType: AnnotationGroupType.circle,
         })[0],
         { area: 15.483, length: 26.894 }
       );
@@ -237,7 +235,7 @@ describe('Utilities', () => {
     it('should set area and perimeter for rectangle', () => {
       const rectangle = Object.assign(
         AnnotationsHelper.generateAnnotationObject({
-          groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
+          groupType: AnnotationGroupType.rectangle,
         }),
         { area: 15.483, length: 26.894 }
       );
@@ -272,7 +270,7 @@ describe('Utilities', () => {
     it(`should not display area and perimeter for circle if drawing scale = ${ScaleType.NoScale}`, () => {
       const circle = Object.assign(
         AnnotationsHelper.generateAnnotationObjects_circles(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.circle,
+          groupType: AnnotationGroupType.circle,
         })[0],
         { area: 15.483, length: 26.894 }
       );
@@ -292,7 +290,7 @@ describe('Utilities', () => {
     it(`should not display area and perimeter for rectangle if drawing scale = ${ScaleType.NoScale}`, () => {
       const rectangle = Object.assign(
         AnnotationsHelper.generateAnnotationObject({
-          groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
+          groupType: AnnotationGroupType.rectangle,
         }),
         { area: 15.483, length: 26.894 }
       );
@@ -312,7 +310,7 @@ describe('Utilities', () => {
     it('should not set area and perimeter for circle if area or length is null or undefined', () => {
       const circle = Object.assign(
         AnnotationsHelper.generateAnnotationObjects_circles(1, {
-          groupType: AnnotationsConstants.GROUP_TYPE.circle,
+          groupType: AnnotationGroupType.circle,
         })[0],
         { area: null, length: null }
       );
@@ -333,7 +331,7 @@ describe('Utilities', () => {
     it('should not set area and perimeter for rectangle if area or length is null or undefined', () => {
       const rectangle = Object.assign(
         AnnotationsHelper.generateAnnotationObject({
-          groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
+          groupType: AnnotationGroupType.rectangle,
         }),
         { area: null, length: null }
       );
@@ -363,7 +361,7 @@ describe('Utilities', () => {
       const rectangle = {
         id: 'id',
         groupId: 'groupId',
-        groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+        groupType: MiscFabricGroupType.secondarySearchAreaRectangle,
       } as any;
 
       spyOn(Selector, 'getObjectGroup').and.returnValue([rectangle]);
@@ -386,7 +384,7 @@ describe('Utilities', () => {
   describe('setObjectSelectionBehavior()', () => {
     it(`should set behavior for unlocked circle`, () => {
       const object = {
-        groupType: AnnotationsConstants.GROUP_TYPE.circle,
+        groupType: AnnotationGroupType.circle,
         type: 'circle',
         set: jasmine.createSpy('object.set'),
         locked: false,
@@ -407,7 +405,7 @@ describe('Utilities', () => {
 
     it(`should set behavior for locked circle`, () => {
       const object = {
-        groupType: AnnotationsConstants.GROUP_TYPE.circle,
+        groupType: AnnotationGroupType.circle,
         type: 'circle',
         set: jasmine.createSpy('object.set'),
         locked: true,
@@ -427,9 +425,9 @@ describe('Utilities', () => {
     });
 
     [
-      AnnotationsConstants.GROUP_TYPE.connectedLine,
-      AnnotationsConstants.GROUP_TYPE.highlighterLine,
-      AnnotationsConstants.GROUP_TYPE.arrow,
+      AnnotationGroupType.lengthTakeoff,
+      AnnotationGroupType.lineHighlighter,
+      AnnotationGroupType.arrow,
       MiscFabricGroupType.scaleCalibration,
     ].forEach((groupType) => {
       it(`should set behavior for unlocked circle from ${groupType}`, () => {
@@ -454,7 +452,7 @@ describe('Utilities', () => {
       });
     });
 
-    [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults].forEach((groupType) => {
+    [AnnotationGroupType.manualCountTakeoff, AnnotationGroupType.autoCountTakeoff].forEach((groupType) => {
       it(`should set behavior for unlocked circle from ${groupType}`, () => {
         const object = {
           type: 'circle',
@@ -477,34 +475,32 @@ describe('Utilities', () => {
       });
     });
 
-    [
-      AnnotationsConstants.GROUP_TYPE.connectedLine,
-      AnnotationsConstants.GROUP_TYPE.highlighterLine,
-      AnnotationsConstants.GROUP_TYPE.arrow,
-    ].forEach((groupType) => {
-      it(`should set behavior for locked circle from ${groupType}`, () => {
-        const object = {
-          type: 'circle',
-          groupType: groupType,
-          set: jasmine.createSpy('object.set'),
-          locked: true,
-        } as any;
+    [AnnotationGroupType.lengthTakeoff, AnnotationGroupType.lineHighlighter, AnnotationGroupType.arrow].forEach(
+      (groupType) => {
+        it(`should set behavior for locked circle from ${groupType}`, () => {
+          const object = {
+            type: 'circle',
+            groupType: groupType,
+            set: jasmine.createSpy('object.set'),
+            locked: true,
+          } as any;
 
-        utilities.setObjectSelectionBehavior(object);
+          utilities.setObjectSelectionBehavior(object);
 
-        expect(object.selectable).toBe(true);
-        expect(object.hasBorders).toBe(true);
-        expect(object.hasControls).toBe(false);
-        expect(object.hasRotatingPoint).toBe(false);
-        expect(object.lockMovementX).toBe(true);
-        expect(object.lockMovementX).toBe(true);
-        expect(object.lockRotation).toBe(true);
-        expect(object.lockScalingX).toBe(true);
-        expect(object.lockScalingY).toBe(true);
-      });
-    });
+          expect(object.selectable).toBe(true);
+          expect(object.hasBorders).toBe(true);
+          expect(object.hasControls).toBe(false);
+          expect(object.hasRotatingPoint).toBe(false);
+          expect(object.lockMovementX).toBe(true);
+          expect(object.lockMovementX).toBe(true);
+          expect(object.lockRotation).toBe(true);
+          expect(object.lockScalingX).toBe(true);
+          expect(object.lockScalingY).toBe(true);
+        });
+      }
+    );
 
-    [AnnotationsConstants.GROUP_TYPE.pointGroup, AnnotationsConstants.GROUP_TYPE.searchResults].forEach((groupType) => {
+    [AnnotationGroupType.manualCountTakeoff, AnnotationGroupType.autoCountTakeoff].forEach((groupType) => {
       it(`should set behavior for locked circle from ${groupType}`, () => {
         const object = {
           type: 'circle',
@@ -530,7 +526,7 @@ describe('Utilities', () => {
     it('should set behavior for unlocked linked view', () => {
       const object = {
         type: AnnotationType.linkedView,
-        groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
+        groupType: AnnotationGroupType.linkedView,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
@@ -551,7 +547,7 @@ describe('Utilities', () => {
     it('should set behavior for locked linked view', () => {
       const object = {
         type: AnnotationType.linkedView,
-        groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
+        groupType: AnnotationGroupType.linkedView,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
@@ -572,7 +568,7 @@ describe('Utilities', () => {
     it('should set behavior for locked linked view', () => {
       const object = {
         type: AnnotationType.linkedView,
-        groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
+        groupType: AnnotationGroupType.linkedView,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
@@ -592,8 +588,8 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked rectangle', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.rect,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.rectangle,
+        type: AnnotationType.rectangle,
+        groupType: AnnotationGroupType.rectangle,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
@@ -630,8 +626,8 @@ describe('Utilities', () => {
 
     it('should set behavior for locked rectangle', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.rect,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.rectangle,
+        type: AnnotationType.rectangle,
+        groupType: AnnotationGroupType.rectangle,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
@@ -649,8 +645,8 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked triangle', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.triangle,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+        type: AnnotationType.triangle,
+        groupType: AnnotationGroupType.arrow,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
@@ -670,8 +666,8 @@ describe('Utilities', () => {
 
     it('should set behavior for locked triangle', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.triangle,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+        type: AnnotationType.triangle,
+        groupType: AnnotationGroupType.arrow,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
@@ -691,8 +687,8 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked line', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.line,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+        type: AnnotationType.line,
+        groupType: AnnotationGroupType.arrow,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
@@ -712,8 +708,8 @@ describe('Utilities', () => {
 
     it('should set behavior for locked line', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.line,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+        type: AnnotationType.line,
+        groupType: AnnotationGroupType.arrow,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
@@ -733,8 +729,8 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked path', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.path,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighter,
+        type: AnnotationType.path,
+        groupType: AnnotationGroupType.freehandHighlighter,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
@@ -750,8 +746,8 @@ describe('Utilities', () => {
 
     it('should set behavior for locked path', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.path,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighter,
+        type: AnnotationType.path,
+        groupType: AnnotationGroupType.freehandHighlighter,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
@@ -767,8 +763,8 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked sticky note', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.stickyNote,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.stickyNote,
+        type: AnnotationType.note,
+        groupType: AnnotationGroupType.note,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
@@ -786,8 +782,8 @@ describe('Utilities', () => {
 
     it('should set behavior for locked sticky note', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.stickyNote,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.stickyNote,
+        type: AnnotationType.note,
+        groupType: AnnotationGroupType.note,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
@@ -805,8 +801,8 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked rectangle workspace', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.rectangleWorkspace,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+        type: AnnotationType.rectangularWorkspace,
+        groupType: AnnotationGroupType.rectangularWorkspace,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
@@ -825,8 +821,8 @@ describe('Utilities', () => {
 
     it('should set behavior for locked rectangle workspace', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.rectangleWorkspace,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+        type: AnnotationType.rectangularWorkspace,
+        groupType: AnnotationGroupType.rectangularWorkspace,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
@@ -845,8 +841,8 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked polygon workspace', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.polygonWorkspace,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace,
+        type: AnnotationType.polygonWorkspace,
+        groupType: AnnotationGroupType.polygonWorkspace,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
@@ -865,8 +861,8 @@ describe('Utilities', () => {
 
     it('should set behavior for locked polygon workspace', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.polygonWorkspace,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace,
+        type: AnnotationType.polygonWorkspace,
+        groupType: AnnotationGroupType.polygonWorkspace,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
@@ -885,8 +881,8 @@ describe('Utilities', () => {
 
     it('should set behavior for unlocked polygon', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.polygon,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.connectedPolygon,
+        type: AnnotationType.polygon,
+        groupType: AnnotationGroupType.polygon,
         set: jasmine.createSpy('object.set'),
         locked: false,
       } as any;
@@ -905,8 +901,8 @@ describe('Utilities', () => {
 
     it('should set behavior for locked polygon', () => {
       const object = {
-        type: CANVAS_OBJECT_TYPE.polygon,
-        groupType: CANVAS_OBJECT_GROUP_TYPE.connectedPolygon,
+        type: AnnotationType.polygon,
+        groupType: AnnotationGroupType.polygon,
         set: jasmine.createSpy('object.set'),
         locked: true,
       } as any;
@@ -977,8 +973,8 @@ describe('Utilities', () => {
 
     it('should NOT set object borderColor and borderScaleFactor properties with the values from user settings, even if toggle is active, for circles in highlighter line', () => {
       const object = {
-        type: AnnotationsConstants.TYPE.circle,
-        groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        type: AnnotationType.circle,
+        groupType: AnnotationGroupType.lineHighlighter,
         set: jasmine.createSpy('object.set').and.callFake(function (props) {
           return Object.assign(this, props);
         }),

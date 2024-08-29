@@ -1,4 +1,4 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -7,21 +7,20 @@ import { of } from 'rxjs';
 import { TakeoffSearchComponent } from './takeoff-search.component';
 
 describe('TakeoffSearchComponent', () => {
-  beforeEach(waitForAsync(() => {
-
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [TakeoffSearchComponent, MockComponent(ContentSearchComponent)],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffSearchComponent);
@@ -46,7 +45,9 @@ describe('TakeoffSearchComponent', () => {
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       fixture.detectChanges();
 
-      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('coreTakeoffFeature.takeoffSearch.addTakeoffButton');
+      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual(
+        'coreTakeoffFeature.takeoffSearch.addTakeoffButton'
+      );
     });
   });
 
@@ -72,7 +73,7 @@ describe('TakeoffSearchComponent', () => {
 
       fixture.componentInstance.onContentSearchReady(options as any);
 
-      expect(takeoffClickedSpy).toHaveBeenCalledWith({ providerKey: 'provider-key', item: { id: 'item-id' }});
+      expect(takeoffClickedSpy).toHaveBeenCalledWith({ providerKey: 'provider-key', item: { id: 'item-id' } });
     });
   });
 });

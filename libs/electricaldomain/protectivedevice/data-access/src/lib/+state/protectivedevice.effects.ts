@@ -240,4 +240,22 @@ export class ProtectivedeviceEffects {
       })
     )
   );
+
+  getCombinationOptionsForConductor$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProtectivedeviceActions.getCombinationOptionsForConductor),
+      switchMap((action) => {
+        return this.protectivedeviceService$.getCombinationOptionsForConductor(action.projectId, action.conductorId).pipe(
+          map((response: DeviceCombinationEntity) => {
+            return ProtectivedeviceActions.getCombinationOptionsForConductorSuccess({ deviceCombinationEntity: response });
+          }),
+          catchError((error) => {
+            console.log(error);
+            alert(error.message);
+            return of(ProtectivedeviceActions.getCombinationOptionsForConductorFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 }

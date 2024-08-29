@@ -13,7 +13,7 @@ import {
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import {
   AnnotationActionsUnion,
   annotationsError,
@@ -335,14 +335,14 @@ export function annotationsReducer(
               savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
             }
 
-            annotationGroups[existingIndex] = saveObject.annotationGroup as AnnotationGroup;
+            annotationGroups[existingIndex] = saveObject.annotationGroup;
           }
         } else {
           if (saveObject.crudOperation === CrudOperation.delete) {
             deletedGroupIds.push(saveObject.annotationGroup.id);
           } else {
             // if save
-            annotationGroups.push(saveObject.annotationGroup as AnnotationGroup);
+            annotationGroups.push(saveObject.annotationGroup);
             savedGroupIds.push(saveObject.annotationGroup.id);
             if (saveObject.annotationGroup.estimateLineItemId) {
               savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
@@ -390,16 +390,16 @@ export function annotationsReducer(
 
         if (existingIndex > -1) {
           const replaced = annotationGroups[existingIndex];
-          replacedAnnotationGroups.push(replaced as AnnotationGroup);
+          replacedAnnotationGroups.push(replaced);
           savedGroupIds.push(saveObject.annotationGroup.id);
 
-          annotationGroups[existingIndex] = saveObject.annotationGroup as AnnotationGroup;
+          annotationGroups[existingIndex] = saveObject.annotationGroup;
         } else {
           savedGroupIds.push(saveObject.annotationGroup.id);
 
           //Only show linked view annotations for the current drawing
           if (saveObject.annotationGroup.drawingId === state.drawingId) {
-            annotationGroups.push(saveObject.annotationGroup as AnnotationGroup);
+            annotationGroups.push(saveObject.annotationGroup);
           }
         }
       });
@@ -854,7 +854,7 @@ export function annotationsReducer(
             return;
           }
 
-          const annotationGroupClone = cloneDeep(annotationGroup);
+          const annotationGroupClone = cloneDeep(annotationGroup) as AnnotationGroup<TakeoffAnnotation>;
           annotationGroupClone.estimateLineItemId = null;
           annotationGroupClone.description = null;
 
@@ -883,7 +883,7 @@ export function annotationsReducer(
         (annotationGroup) => annotationGroup.id === action.annotationGroupId
       );
 
-      const linkedAnnotationGroupClone: AnnotationGroup<TakeoffAnnotation> = cloneDeep(linkedAnnotationGroup);
+      const linkedAnnotationGroupClone = cloneDeep(linkedAnnotationGroup) as AnnotationGroup<TakeoffAnnotation>;
       linkedAnnotationGroupClone.estimateLineItemId = action.estimateLineItemId;
       linkedAnnotationGroupClone.description = action.itemDescription;
 

@@ -24,6 +24,7 @@ export class ProcessingService {
   private processingConduitRunsAngleErrorSubject: BehaviorSubject<number[]> = new BehaviorSubject<number[]>([0, 0]);
   private systemsInfoSubject: BehaviorSubject<SystemInfo[]> = new BehaviorSubject<SystemInfo[]>([]);
   private processingFabConduitsConnectivitySubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
+  private processingTakeOffFittingsSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
 
   public initializeProcessing$: Observable<boolean> = this.initializeProcessingSubject.asObservable();
   public processingWorksharingNoAccess$: Observable<boolean> = this.processingWorksharingNoAccessSubject.asObservable();
@@ -37,6 +38,7 @@ export class ProcessingService {
   public processingConduitRunsBendAngleError$: Observable<boolean> = this.processingConduitRunsBendAngleErrorSubject.asObservable();
   public processingConduitRunsAngleError$: Observable<number[]> = this.processingConduitRunsAngleErrorSubject.asObservable();
   public processingFabConduitsConnectivity$: Observable<number> = this.processingFabConduitsConnectivitySubject.asObservable();
+  public processingTakeOffFittings$: Observable<number> = this.processingTakeOffFittingsSubject.asObservable();
   public systemsInfo$: Observable<SystemInfo[]> = this.systemsInfoSubject.asObservable();
 
   public setSystemsInfo(value: SystemInfo[]): void {
@@ -143,5 +145,12 @@ export class ProcessingService {
     return this.processingFabConduitsConnectivitySubject.getValue();
   }
 
+  public setProcessingTakeOffFittings(value: number): void {
+    this.processingTakeOffFittingsSubject.next(value);    
+  }
+
+  public getProcessingTakeOffFittings(): number {
+    return this.processingTakeOffFittingsSubject.getValue();
+  }
   
 }

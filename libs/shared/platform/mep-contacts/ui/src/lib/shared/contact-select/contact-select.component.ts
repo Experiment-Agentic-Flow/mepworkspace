@@ -3,7 +3,7 @@ import { AbstractControl, FormBuilder, FormControl, FormGroup, FormGroupDirectiv
 import { Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 
 @Component({
@@ -43,25 +43,25 @@ export class ContactSelectComponent implements OnInit {
       map((data) => cloneDeep(data).sort((a, b) => this.compareContacts(a, b)))
     );
     this.contactSelectForm = this.formBuilder.group({
-      selectedContactsFormControl: new FormControl([], [
-        this.chipsValidator.bind(this),
-        this.customRequiredValidator.bind(this),
-      ]),
+      selectedContactsFormControl: new FormControl(
+        [],
+        [this.chipsValidator.bind(this), this.customRequiredValidator.bind(this)]
+      ),
     });
   }
 
   onAddTag(event: KeyboardEvent) {
     const inputValue = (event.target as HTMLInputElement).value.trim();
-  
+
     if ((event.key === ',' || event.key === 'Enter') && inputValue !== '') {
       event.preventDefault();
-  
-      const newItem = inputValue.split(',').map(item => item.trim());
-      const newContact = newItem.map((item) => ({ id: item, email: item } as Contact));
-  
+
+      const newItem = inputValue.split(',').map((item) => item.trim());
+      const newContact = newItem.map((item) => ({ id: item, email: item }) as Contact);
+
       this.selectedContacts = this.selectedContacts.concat(newContact);
       this.contactSelectForm.get('selectedContactsFormControl').setValue(this.selectedContacts);
-  
+
       this.onSelectionChanged(this.selectedContacts);
       (event.target as HTMLInputElement).value = '';
     }
@@ -72,7 +72,12 @@ export class ContactSelectComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes.isRequired && !changes.isRequired.firstChange && !changes.isRequired.currentValue && this.formDirective.touched) {
+    if (
+      changes.isRequired &&
+      !changes.isRequired.firstChange &&
+      !changes.isRequired.currentValue &&
+      this.formDirective.touched
+    ) {
       this.validateSelectedContacts();
     }
   }
@@ -147,7 +152,7 @@ export class ContactSelectComponent implements OnInit {
       this.selectedContactsChange.emit(event);
     }
 
-    if(event.length === 0) {
+    if (event.length === 0) {
       this.selectedContacts = [];
     }
   }
@@ -197,7 +202,7 @@ export class ContactSelectComponent implements OnInit {
   }
 
   onContactOnTheFlyCreated(contact) {
-    const contactsFromControl = (this.contactSelectForm.get('selectedContactsFormControl').value) as Contact[];
+    const contactsFromControl = this.contactSelectForm.get('selectedContactsFormControl').value as Contact[];
     const selectedContacts = [...contactsFromControl, contact];
     this.contactSelectForm.setValue({ selectedContactsFormControl: selectedContacts });
     this.selectedContactsChange.emit(selectedContacts);

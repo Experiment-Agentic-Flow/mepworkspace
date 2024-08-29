@@ -20,6 +20,7 @@ import { TakeoffElementGridComponent } from './quantity-takeoff-element-grid.com
 import { StateService } from '../../../application-services/state.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config';
 
 describe('TakeoffElementGridComponent', () => {
   let component: TakeoffElementGridComponent;
@@ -293,17 +294,18 @@ describe('TakeoffElementGridComponent', () => {
       expect(emitterSpy).toHaveBeenCalledWith('1');
     });
 
-    it('should emit empty string when the selected takeoff id is undefined on cell click', () => {
+    it('should emit clearSelectedAnnotation when the selected takeoff id is undefined on cell click', () => {
       createComponent();
       fixture.detectChanges();
 
       const emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
+      let gridConfig = TestBed.inject(TakeoffItemGridConfig);
 
       component.onCellClick({
         column: { name: 'count' },
         data: { count: { annotationId: '1234' } },
       } as any);
-      expect(emitterSpy).toHaveBeenCalledWith('');
+      expect(emitterSpy).toHaveBeenCalledWith(gridConfig.clearSelectedAnnotation);
     });
   });
 

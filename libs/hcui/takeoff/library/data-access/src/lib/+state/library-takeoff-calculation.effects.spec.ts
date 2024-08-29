@@ -1,13 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  CoreTakeoffBroadcast,
-  CoreTakeoffFacade,
-  CoreTakeoffAction
-} from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffBroadcast, CoreTakeoffFacade, CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
 import { of, ReplaySubject } from 'rxjs';
 import { LibraryTakeoffCalculationEffects } from './library-takeoff-calculation.effects';

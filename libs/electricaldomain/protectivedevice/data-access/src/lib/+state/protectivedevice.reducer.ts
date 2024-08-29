@@ -86,7 +86,15 @@ const reducer = createReducer(
     loaded: true,
     currentlySelectedDeviceData: getDeviceResponse
   })),
-  on(ProtectivedeviceActions.getCurrentlySelectedDeviceFailure, (state, { error }) => ({ ...state, error, loaded: true }))
+  on(ProtectivedeviceActions.getCurrentlySelectedDeviceFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(ProtectivedeviceActions.getCombinationOptionsForConductor, (state) => ({ ...state, loaded: false, error: null })),
+  on(ProtectivedeviceActions.getCombinationOptionsForConductorSuccess, (state, { deviceCombinationEntity }) => ({
+    ...state,
+    loaded: true,
+    deviceCombinationEntity: deviceCombinationEntity
+  })),
+  on(ProtectivedeviceActions.getCombinationOptionsForConductorFailure, (state, { error }) => ({ ...state, error, loaded: true }))
 
 );
 
