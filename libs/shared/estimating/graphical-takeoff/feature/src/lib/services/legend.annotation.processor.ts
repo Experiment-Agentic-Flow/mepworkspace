@@ -5,7 +5,7 @@ import {
   LengthTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import sortBy from 'lodash/sortBy';
+import { sortBy } from 'lodash';
 
 type AnnotationValidForLegend = UngroupedAnnotation<LengthTakeoffAnnotation | CountTakeoffAnnotation>;
 

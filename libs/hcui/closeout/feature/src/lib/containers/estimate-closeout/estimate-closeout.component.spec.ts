@@ -4,7 +4,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { of } from 'rxjs';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 import { EstimateCloseoutComponent } from './estimate-closeout.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -378,11 +378,11 @@ describe('EstimateCloseoutComponent', () => {
     expect(container).toBeDefined();
   });
 
-  describe("TruEst_DEV_QuotationbyAreaReport", () => {
+  describe('TruEst_DEV_QuotationbyAreaReport', () => {
     [true, false].forEach((hasQuotationbyAreaReportEnabled) => {
       it(`should set hasQuotationbyAreaReportEnabled to ${hasQuotationbyAreaReportEnabled} based on TruEst_DEV_QuotationbyAreaReport`, () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        featureFlagsApi.featureFlagData$ = of ({
+        featureFlagsApi.featureFlagData$ = of({
           TruEst_DEV_QuotationbyAreaReport: hasQuotationbyAreaReportEnabled,
         } as FeatureFlagsData.FeatureToggleData);
 
@@ -406,5 +406,4 @@ describe('EstimateCloseoutComponent', () => {
 
     expect(routerSpy).toHaveBeenCalledWith('/reports');
   });
-
 });

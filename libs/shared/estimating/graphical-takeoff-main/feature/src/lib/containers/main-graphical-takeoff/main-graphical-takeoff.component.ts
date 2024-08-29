@@ -28,6 +28,7 @@ import {
   AnnotationGroupType,
   DetachedMessage,
   DrawingCompareConfig,
+  LinkedViewAnnotation,
   MeasurementReportRequest,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -517,7 +518,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
 
         this.drawingCompareApi.toggleNewVersionOverlay(false);
-        this.newVersionToast = (this.activeDrawing?.status == StatusType.NewVersion);
+        this.newVersionToast = this.activeDrawing?.status == StatusType.NewVersion;
       });
 
     this.estimatesApi.selectedEstimateId$
@@ -1142,9 +1143,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
       case CANVAS_CALLBACK_NAME.linkedViewPointPlaced:
-        const existingGroup = this.annotationGroups.find((g) => g.id === event.data.linkData[0].groupId);
+        const existingGroup = this.annotationGroups.find(
+          (g) => g.id === event.data.linkData[0].groupId
+        ) as AnnotationGroup<LinkedViewAnnotation>;
         this.linkedViewService.linkAdded(
-          this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+          this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup<LinkedViewAnnotation>(
             event.data.linkData,
             this.activeDrawing.id,
             this.selectedEstimateId,

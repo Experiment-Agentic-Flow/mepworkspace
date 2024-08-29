@@ -1,12 +1,17 @@
-import { AssemblyTakeoffPartialState, AssemblyTakeoffState, ASSEMBLY_TAKEOFF_FEATURE_KEY, initialState } from './assembly-takeoff.reducer';
+import {
+  AssemblyTakeoffPartialState,
+  AssemblyTakeoffState,
+  ASSEMBLY_TAKEOFF_FEATURE_KEY,
+  initialState,
+} from './assembly-takeoff.reducer';
 import * as AssemblyTakeoffSelectors from './assembly-takeoff.selectors';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('Assembly Takeoff Selectors', () => {
   let storeState: AssemblyTakeoffPartialState;
   let featureState: AssemblyTakeoffState;
-  
+
   beforeEach(() => {
     featureState = cloneDeep(initialState);
     storeState = { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: featureState };
@@ -42,7 +47,7 @@ describe('Assembly Takeoff Selectors', () => {
 
   describe('getAssemblyItems', () => {
     it('should return the assembly items', () => {
-      const items = <any>[{ itemId: 1}, { itemId: 2}];
+      const items = <any>[{ itemId: 1 }, { itemId: 2 }];
       featureState.assemblyItems = items;
       const result = AssemblyTakeoffSelectors.getAssemblyItems(storeState);
 

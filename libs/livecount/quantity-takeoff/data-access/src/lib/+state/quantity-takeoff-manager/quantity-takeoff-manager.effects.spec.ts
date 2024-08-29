@@ -6,7 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jasmine-marbles';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject, of, throwError } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
@@ -27,7 +27,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       updatedItemType: undefined,
       isTakeoffManagerLoaded: false,
       isTakeoffItemDeleted: undefined,
-    });
+    } as any);
     actions$ = new ReplaySubject(1);
 
     const quantityTakeoffServiceStub = MockService(QuantityTakeoffService);
@@ -71,8 +71,8 @@ describe('QuantityTakeoffManagerEffects', () => {
     it('should remove data from store and make a service call to delete takeoff item', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits = [];
-          let service = TestBed.inject(QuantityTakeoffService);
-          spyOn(service, 'deleteTakeoffItem').and.returnValue(of(['item1', 'item2']));
+      let service = TestBed.inject(QuantityTakeoffService);
+      spyOn(service, 'deleteTakeoffItem').and.returnValue(of(['item1', 'item2']));
 
       const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
       spyOn(store, 'select').and.callFake((selector) => {
@@ -84,7 +84,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       effect.deleteTakeoffItem$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.itemDelete);
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.itemDeleteSuccess({annotationTakeoffIds: ['item1', 'item2']}));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.itemDeleteSuccess({ annotationTakeoffIds: ['item1', 'item2'] }));
     });
 
     it('should emit error on failure', () => {

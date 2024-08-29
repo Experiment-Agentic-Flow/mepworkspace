@@ -19,7 +19,7 @@
     "errorUploading": "Erreur de téléchargement. Veuillez réessayer",
     "errorProcessing": "Erreur de traitement du fichier",
     "importSuccess": "Les données ont été importées avec succès",
-    "multiUserError": "Le processus d'importation d'articles a déjà été lancé par un autre utilisateur"
+    "dataAlreadyExtractedError": "La même base de données ne peut pas être importée deux fois"
   },
   "columns": {
     "description": {
@@ -65,6 +65,10 @@
       "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
       "netPriceGreater": "Le prix net doit être compris entre 0,00 et 99999,00",
       "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus"
+    },
+    "errors": {
+      "unableLoadData": "<b>Impossible de charger les données</b>",
+      "connectToServer": "Nous n'arrivons pas à nous connecter au serveur. Veuillez réessayer."
     }
   }
 }

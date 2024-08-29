@@ -1,5 +1,5 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import * as CoreTakeoffAction from '../core-takeoff.actions';
 import * as TakeoffMeasureAction from './takeoff-measure.actions';
 import { TakeoffMeasureState, initialMeasureState, takeoffMeasureReducer } from './takeoff-measure.reducer';

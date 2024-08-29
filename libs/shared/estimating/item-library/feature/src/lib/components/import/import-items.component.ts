@@ -41,8 +41,8 @@ export class ImportItemsComponent {
     this.errorMessageKey = toSignal(
       this.importItemFacade.importStatus$.pipe(
         map((status) => {
-          if (status === ImportItemsStatus.multiUserImportFailed) {
-            return 'multiUserError';
+          if (status === ImportItemsStatus.dataAlreadyExtracted) {
+            return 'dataAlreadyExtractedError';
           }
           return this.isFileProcessing() ? 'errorProcessing' : 'errorUploading';
         })

@@ -16,4 +16,7 @@ export interface ContentListItem {
 
   /** Set of additional properties relating to the item */
   itemProps: any;
+
+  /** Set of sanitized properties relating to the item. Populated for imported data only */
+  sanitizedProps?: any;
 }
