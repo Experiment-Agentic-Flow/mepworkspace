@@ -6,6 +6,11 @@
   padding-bottom: 30px;
 }
 
+::ng-deep .dx-tabpanel-tabs-position-top .dx-tabs-wrapper {
+  background: transparent !important;
+  width: 280px !important;
+}
+
 ::ng-deep .dx-tabpanel-tabs {
   padding-left: 600px;
   display: flex;
