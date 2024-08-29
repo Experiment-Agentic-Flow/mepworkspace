@@ -10,9 +10,8 @@ import { map } from 'rxjs/operators';
 import { CtuiContentProvidersFeatureModule } from '../../ctui-content-providers-feature.module';
 
 @Injectable({ providedIn: CtuiContentProvidersFeatureModule })
-export class DiscoveryNAContentProvider implements ContentProvider {
+export class DiscoveryContentProvider implements ContentProvider {
   providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
-  providerName = 'Trade Service';
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(private discoverySearchService: DiscoverySearchService) {}

@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { DiscoveryNAContentProvider, DiscoveryUKContentProvider } from '@hcworkspace/ctui/content-providers/feature';
+import { DiscoveryContentProvider } from '@hcworkspace/ctui/content-providers/feature';
 import { Catalog, Region } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
@@ -19,8 +19,7 @@ import { ContentProviderFactory } from './content-provider.factory';
 
 fdescribe('ContentProviderFactory', () => {
   let featureFlagsFacade: FeatureFlagsFacade;
-  let discoveryUKContentProviderStub: DiscoveryUKContentProvider;
-  let discoveryNAContentProviderStub: DiscoveryNAContentProvider;
+  let discoveryContentProviderStub: DiscoveryContentProvider;
   let itemLibraryContentProvider: ItemLibraryContentProvider;
   let applicationSettingsApi: ApplicationSettingsApi;
   let topazComponentSearchConfigFactory: ComponentSearchConfigFactory;
@@ -30,10 +29,7 @@ fdescribe('ContentProviderFactory', () => {
   } as TopazComponentSearchConfig;
 
   beforeEach(() => {
-    discoveryNAContentProviderStub = MockService(DiscoveryNAContentProvider, {
-      initializeContentSearchProviderConfig: () => {},
-    });
-    discoveryUKContentProviderStub = MockService(DiscoveryUKContentProvider, {
+    discoveryContentProviderStub = MockService(DiscoveryContentProvider, {
       initializeContentSearchProviderConfig: () => {},
     });
     itemLibraryContentProvider = MockService(ItemLibraryContentProvider, { providerKey: Catalog.ItemLibrary });
@@ -51,8 +47,7 @@ fdescribe('ContentProviderFactory', () => {
       providers: [
         ContentProviderFactory,
         { provide: FeatureFlagsFacade, useValue: featureFlagsFacade },
-        { provide: DiscoveryNAContentProvider, useValue: discoveryNAContentProviderStub },
-        { provide: DiscoveryUKContentProvider, useValue: discoveryUKContentProviderStub },
+        { provide: DiscoveryContentProvider, useValue: discoveryContentProviderStub },
         { provide: ItemLibraryContentProvider, useValue: itemLibraryContentProvider },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: ComponentSearchConfigFactory, useValue: topazComponentSearchConfigFactory },
@@ -65,10 +60,10 @@ fdescribe('ContentProviderFactory', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should return the NA Discovery provider when UK license is not used and Item library provider', (done) => {
-    discoveryNAContentProviderStub.providerKey = Catalog.TopazNaElectrical;
+  it('should have called provider initialization with searchConfig for NA and return the NA Discovery provider when UK license is not used and Item library provider', (done) => {
+    discoveryContentProviderStub.providerKey = Catalog.TopazNaElectrical;
     const initializeContentSearchProviderConfigSpy = jest.spyOn(
-      discoveryNAContentProviderStub,
+      discoveryContentProviderStub,
       'initializeContentSearchProviderConfig'
     );
     const expectedSearchConfig$ = of(topazSearchConfig);
@@ -89,14 +84,14 @@ fdescribe('ContentProviderFactory', () => {
       done();
     });
 
-    expect(providers).toEqual([discoveryNAContentProviderStub, itemLibraryContentProvider]);
+    expect(providers).toEqual([discoveryContentProviderStub, itemLibraryContentProvider]);
     expect(initializeContentSearchProviderConfigSpy).toHaveBeenCalledWith(expectedSearchConfig$);
   });
 
-  it('should return the UK Discovery provider when UK license is used and Item library provider', (done) => {
-    discoveryUKContentProviderStub.providerKey = Catalog.TopazUK;
+  it('should have called provider initialization with searchConfig for UK and return the UK Discovery provider when UK license is used and Item library provider', (done) => {
+    discoveryContentProviderStub.providerKey = Catalog.TopazUK;
     const initializeContentSearchProviderConfigSpy = jest.spyOn(
-      discoveryUKContentProviderStub,
+      discoveryContentProviderStub,
       'initializeContentSearchProviderConfig'
     );
     const expectedSearchConfig$ = of(topazSearchConfig);
@@ -117,7 +112,7 @@ fdescribe('ContentProviderFactory', () => {
       done();
     });
 
-    expect(providers).toEqual([discoveryUKContentProviderStub, itemLibraryContentProvider]);
+    expect(providers).toEqual([discoveryContentProviderStub, itemLibraryContentProvider]);
     expect(initializeContentSearchProviderConfigSpy).toHaveBeenCalledWith(expectedSearchConfig$);
   });
 });

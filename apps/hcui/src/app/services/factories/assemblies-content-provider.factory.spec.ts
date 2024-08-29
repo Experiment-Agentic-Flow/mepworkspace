@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { DiscoveryNAContentProvider, DiscoveryUKContentProvider } from '@hcworkspace/ctui/content-providers/feature';
+import { DiscoveryContentProvider } from '@hcworkspace/ctui/content-providers/feature';
 import { Catalog, Region } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
@@ -23,8 +23,7 @@ import { AssembliesContentProviderFactory } from './assemblies-content-provider.
 describe('AssembliesContentProviderFactory', () => {
   let featureFlagsApi;
   let applicationSettingsApi: ApplicationSettingsApi;
-  let discoveryUKContentProviderStub: DiscoveryUKContentProvider;
-  let discoveryNAContentProviderStub: DiscoveryNAContentProvider;
+  let discoveryContentProviderStub: DiscoveryContentProvider;
   const trimbleLibrarySearchConfig = {
     providerKey: 'TopazComponent',
     searchAdapter: {} as TrimbleLibrarySearchAdapter,
@@ -37,10 +36,7 @@ describe('AssembliesContentProviderFactory', () => {
   let trimbleLibraryComponentSearchConfigFactory: TrimbleLibrarySearchConfigFactory;
 
   beforeEach(() => {
-    discoveryNAContentProviderStub = MockService(DiscoveryNAContentProvider, {
-      initializeContentSearchProviderConfig: () => {},
-    });
-    discoveryUKContentProviderStub = MockService(DiscoveryUKContentProvider, {
+    discoveryContentProviderStub = MockService(DiscoveryContentProvider, {
       initializeContentSearchProviderConfig: () => {},
     });
 
@@ -59,8 +55,7 @@ describe('AssembliesContentProviderFactory', () => {
       providers: [
         AssembliesContentProviderFactory,
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: DiscoveryNAContentProvider, useValue: discoveryNAContentProviderStub },
-        { provide: DiscoveryUKContentProvider, useValue: discoveryUKContentProviderStub },
+        { provide: DiscoveryContentProvider, useValue: discoveryContentProviderStub },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: ComponentSearchConfigFactory, useValue: topazComponentSearchConfigFactory },
         { provide: TrimbleLibrarySearchConfigFactory, useValue: trimbleLibraryComponentSearchConfigFactory },
@@ -73,10 +68,10 @@ describe('AssembliesContentProviderFactory', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should return the UK Discovery provider when UK license is used and use trimble library search config factory when featureTopazUserPricing is true', (done) => {
-    discoveryUKContentProviderStub.providerKey = Catalog.TopazUK;
+  it('should return Discovery provider and have called search config factory with UK provider when UK license is used and should use trimble library search config factory when featureTopazUserPricing is true', (done) => {
+    discoveryContentProviderStub.providerKey = Catalog.TopazUK;
     const initializeContentSearchProviderConfigSpy = spyOn(
-      discoveryUKContentProviderStub,
+      discoveryContentProviderStub,
       'initializeContentSearchProviderConfig'
     );
     const expectedTrimbleLibrarySearchConfig$ = of(trimbleLibrarySearchConfig);
@@ -95,7 +90,7 @@ describe('AssembliesContentProviderFactory', () => {
       done();
     });
 
-    expect(provider).toEqual([discoveryUKContentProviderStub]);
+    expect(provider).toEqual([discoveryContentProviderStub]);
     expect(trimbleLibraryComponentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(
       TopazComponentProvider.UK,
       LaborUnits.TrimbleLabor,
@@ -104,10 +99,10 @@ describe('AssembliesContentProviderFactory', () => {
     expect(initializeContentSearchProviderConfigSpy).toHaveBeenCalledWith(expectedTrimbleLibrarySearchConfig$);
   });
 
-  it('should return the UK Discovery provider when UK license is used and use topaz search config factory when featureTopazUserPricing is false', (done) => {
-    discoveryUKContentProviderStub.providerKey = Catalog.TopazUK;
+  it('should return Discovery provider and have called search config factory with UK provider when UK license is used and should use topaz search config factory when featureTopazUserPricing is false', (done) => {
+    discoveryContentProviderStub.providerKey = Catalog.TopazUK;
     const initializeContentSearchProviderConfigSpy = spyOn(
-      discoveryUKContentProviderStub,
+      discoveryContentProviderStub,
       'initializeContentSearchProviderConfig'
     );
     const expectedSearchConfig$ = of(topazSearchConfig);
@@ -126,7 +121,7 @@ describe('AssembliesContentProviderFactory', () => {
       done();
     });
 
-    expect(provider).toEqual([discoveryUKContentProviderStub]);
+    expect(provider).toEqual([discoveryContentProviderStub]);
     expect(topazComponentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(
       TopazComponentProvider.UK,
       LaborUnits.TrimbleLabor,
@@ -135,10 +130,10 @@ describe('AssembliesContentProviderFactory', () => {
     expect(initializeContentSearchProviderConfigSpy).toHaveBeenCalledWith(expectedSearchConfig$);
   });
 
-  it('should return the NA Discovery provider when UK license is not used and use trimble library search config factory when featureTopazUserPricing is true', (done) => {
-    discoveryNAContentProviderStub.providerKey = Catalog.TopazNaElectrical;
+  it('should return Discovery provider and have called search config factory with NA provider when UK license is not used and should use trimble library search config factory when featureTopazUserPricing is true', (done) => {
+    discoveryContentProviderStub.providerKey = Catalog.TopazNaElectrical;
     const initializeContentSearchProviderConfigSpy = spyOn(
-      discoveryNAContentProviderStub,
+      discoveryContentProviderStub,
       'initializeContentSearchProviderConfig'
     );
     const expectedTrimbleLibrarySearchConfig$ = of(trimbleLibrarySearchConfig);
@@ -157,7 +152,7 @@ describe('AssembliesContentProviderFactory', () => {
       done();
     });
 
-    expect(provider).toEqual([discoveryNAContentProviderStub]);
+    expect(provider).toEqual([discoveryContentProviderStub]);
     expect(trimbleLibraryComponentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(
       TopazComponentProvider.NA,
       LaborUnits.TrimbleLabor,
@@ -166,10 +161,10 @@ describe('AssembliesContentProviderFactory', () => {
     expect(initializeContentSearchProviderConfigSpy).toHaveBeenCalledWith(expectedTrimbleLibrarySearchConfig$);
   });
 
-  it('should return the UK Discovery provider when UK license is used and use topaz search config factory when featureTopazUserPricing is false', (done) => {
-    discoveryNAContentProviderStub.providerKey = Catalog.TopazNaElectrical;
+  it('should return Discovery provider and have called search config factory with NA provider when UK license is not used and should use topaz search config factory when featureTopazUserPricing is false', (done) => {
+    discoveryContentProviderStub.providerKey = Catalog.TopazNaElectrical;
     const initializeContentSearchProviderConfigSpy = spyOn(
-      discoveryNAContentProviderStub,
+      discoveryContentProviderStub,
       'initializeContentSearchProviderConfig'
     );
     const expectedSearchConfig$ = of(topazSearchConfig);
@@ -188,7 +183,7 @@ describe('AssembliesContentProviderFactory', () => {
       done();
     });
 
-    expect(provider).toEqual([discoveryNAContentProviderStub]);
+    expect(provider).toEqual([discoveryContentProviderStub]);
     expect(topazComponentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(
       TopazComponentProvider.NA,
       LaborUnits.TrimbleLabor,
