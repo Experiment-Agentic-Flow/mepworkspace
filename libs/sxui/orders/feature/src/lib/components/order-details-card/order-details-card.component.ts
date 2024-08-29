@@ -1,23 +1,22 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from "@angular/core";
-import { OrderLineResponse, OrderResponse, OrderStatusEnum, ProgressStatusEnum } from "@hcworkspace/sxui/orders/model";
-import { filter, take, takeUntil } from "rxjs/operators";
-import { RelationshipResponse } from "@hcworkspace/shared/content/distributor/management/model";
-import { Subject } from "rxjs";
-import { DatePipe, SlicePipe } from "@angular/common";
-import { TranslocoService } from "@ngneat/transloco";
-import { OrderStatusService } from "../../services/order-status.service";
-import { AbstractControl, FormBuilder, FormGroup } from "@angular/forms";
-import cloneDeep from 'lodash/cloneDeep';
-import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from '@angular/core';
+import { OrderLineResponse, OrderResponse, OrderStatusEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { filter, take, takeUntil } from 'rxjs/operators';
+import { RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import { Subject } from 'rxjs';
+import { DatePipe, SlicePipe } from '@angular/common';
+import { TranslocoService } from '@ngneat/transloco';
+import { OrderStatusService } from '../../services/order-status.service';
+import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
+import { cloneDeep } from 'lodash';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
   selector: 'mep-sxui-order-details-card',
   templateUrl: './order-details-card.component.html',
   styleUrls: ['./order-details-card.component.scss'],
-  providers: [DatePipe, SlicePipe]
+  providers: [DatePipe, SlicePipe],
 })
 export class OrderDetailsCardComponent implements OnInit, OnChanges {
-
   @Input() order: OrderResponse = <OrderResponse>{};
   @Input() isSubmitted: boolean;
   @Input() isOrdered: boolean;
@@ -51,18 +50,20 @@ export class OrderDetailsCardComponent implements OnInit, OnChanges {
     return this.orderForm?.get('glCode');
   }
 
-  constructor(private datePipe: DatePipe,
-              private translocoService: TranslocoService,
-              private orderStatusService: OrderStatusService,
-              private ordersFacade: OrdersFacade,
-              private slicePipe: SlicePipe,
-              private formBuilder: FormBuilder) {
+  constructor(
+    private datePipe: DatePipe,
+    private translocoService: TranslocoService,
+    private orderStatusService: OrderStatusService,
+    private ordersFacade: OrdersFacade,
+    private slicePipe: SlicePipe,
+    private formBuilder: FormBuilder
+  ) {
     this.setupOrderForm();
   }
 
   ngOnInit() {
     this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((_) => {
-      this.glCodeControl.disable({ emitEvent: false })
+      this.glCodeControl.disable({ emitEvent: false });
     });
   }
 
@@ -116,16 +117,16 @@ export class OrderDetailsCardComponent implements OnInit, OnChanges {
   private onOrderChange() {
     this.checkOrderRequiredByDate(this.order);
     this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
-    const status = this.orderStatuses.find(s => s.key === this.order.status.value);
+    const status = this.orderStatuses.find((s) => s.key === this.order.status.value);
     this.orderForm.patchValue(
-        {
-          status: status,
-          glCode: this.order.erpSync.glCode,
-        },
-        { emitEvent: false }
+      {
+        status: status,
+        glCode: this.order.erpSync.glCode,
+      },
+      { emitEvent: false }
     );
 
-    if(this.order.erpSync.status && this.order.erpSync.status?.value !== ProgressStatusEnum.Failed) {
+    if (this.order.erpSync.status && this.order.erpSync.status?.value !== ProgressStatusEnum.Failed) {
       this.orderWasSync = true;
     }
     this.showMore = this.showMoreVisible();
@@ -159,9 +160,9 @@ export class OrderDetailsCardComponent implements OnInit, OnChanges {
         address.city,
         address.stateProvince,
         address.postalCode,
-        address.country
+        address.country,
       ];
-      return items.every(item => !item) ? '--' : items.filter(item => item).join(' ');
+      return items.every((item) => !item) ? '--' : items.filter((item) => item).join(' ');
     }
     return '--';
   }

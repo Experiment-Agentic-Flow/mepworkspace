@@ -3,7 +3,7 @@ import { estimatesQuery, ESTIMATES_FEATURE_KEY } from '@hcworkspace/shared/estim
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { HcuiEstimatesState } from './estimates.reducer';
 import { WBS_CATEGORIES_COLORS } from '@hcworkspace/hcui/wbs/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 const getEstimatesState = createFeatureSelector<HcuiEstimatesState>(ESTIMATES_FEATURE_KEY);
 
@@ -17,7 +17,7 @@ const getWbsTreeList = createSelector(
 
     const clonedTreeList = cloneDeep(selectedEstimateWbsTreeList);
     //map the color of the wbs category by wbs tree name
-    clonedTreeList.forEach(wbsTree => {
+    clonedTreeList.forEach((wbsTree) => {
       wbsTree.color = WBS_CATEGORIES_COLORS[wbsTree.name];
     });
 
@@ -42,5 +42,5 @@ export const hcuiEstimatesQuery = {
   getPendingEstimateMode,
   getCreateEstimateInformation,
   getIsOnManageEstimate,
-  getEstimateToCreate
+  getEstimateToCreate,
 };

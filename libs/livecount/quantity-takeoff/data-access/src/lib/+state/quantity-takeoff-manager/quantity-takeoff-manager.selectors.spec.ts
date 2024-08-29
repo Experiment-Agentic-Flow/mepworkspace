@@ -6,7 +6,7 @@ import {
   getQuantityTakeoffState,
 } from '../quantity-takeoff.reducer';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import {
   QuantityTakeoffManagerState,
   initialTakeoffManagerState,

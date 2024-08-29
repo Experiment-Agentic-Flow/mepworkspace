@@ -13,8 +13,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
-import groupBy from 'lodash/groupBy';
-import sortBy from 'lodash/sortBy';
+import { groupBy, sortBy } from 'lodash';
 import { ClipboardRulesService } from './clipboard.rules.service';
 
 @Injectable({
@@ -172,8 +171,8 @@ export class AnnotationClipboard {
         clonedObj.type === 'activeSelection'
           ? clonedObj // e.g. pointGroup
           : clonedObjects.length === 1
-          ? clonedObjects[0] // e.g. polygon
-          : new fabric.ActiveSelection(clonedObjects, { canvas }); // e.g. connectedLine (only its circles)
+            ? clonedObjects[0] // e.g. polygon
+            : new fabric.ActiveSelection(clonedObjects, { canvas }); // e.g. connectedLine (only its circles)
 
       // e.g. adder/elevation decorations are not cloned
       this.canvasManager.bindObjectDecorations(clonedObjects);

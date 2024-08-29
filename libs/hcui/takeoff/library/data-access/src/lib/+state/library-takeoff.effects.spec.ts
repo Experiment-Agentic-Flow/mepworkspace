@@ -5,7 +5,7 @@ import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/dat
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import * as cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject, of } from 'rxjs';
 import { LibraryTakeoffDataAccessStateService } from '../application-services/state.service';

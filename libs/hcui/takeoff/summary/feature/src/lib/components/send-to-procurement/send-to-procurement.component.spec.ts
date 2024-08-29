@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
@@ -20,7 +20,7 @@ describe('SendToProcurementComponent', () => {
     data: { selectProjectInput: '' },
   };
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const projectsFacadeStub = <any>{
       selectedProject$: EMPTY,
     };
@@ -44,7 +44,7 @@ describe('SendToProcurementComponent', () => {
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SendToProcurementComponent);
