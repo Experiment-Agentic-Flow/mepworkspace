@@ -18,7 +18,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { format } from 'date-fns';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { EMPTY, Subject, combineLatest, of } from 'rxjs';
 import { catchError, concatMap, filter, map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
@@ -584,9 +584,9 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       ofType(AnnotationActions.linkAnnotationGroup),
       withLatestFrom(this.annotationsFacade.annotationGroups$),
       concatMap(([action, annotationGroups]) => {
-        const group: AnnotationGroup<TakeoffAnnotation> = cloneDeep(
+        const group = cloneDeep(
           annotationGroups.find((g) => g.id === action.groupId)
-        );
+        ) as AnnotationGroup<TakeoffAnnotation>;
         if (!group) {
           return of(AnnotationActions.annotationsError());
         }
