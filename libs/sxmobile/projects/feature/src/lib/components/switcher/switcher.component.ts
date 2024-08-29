@@ -1,5 +1,5 @@
-import { Component, EventEmitter, HostListener, Input, OnChanges, OnInit, Output, SimpleChanges } from "@angular/core";
-import { DeviceWidth } from "../../assets/constants/device-width.constants";
+import { Component, EventEmitter, HostListener, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { DeviceWidth } from '../../assets/constants/device-width.constants';
 
 @Component({
   selector: 'mep-switcher',
@@ -21,23 +21,31 @@ export class SwitcherComponent implements OnInit {
   fullButtonSize = false;
   private imagesPath = '/assets/images/';
 
-  get firstBtnImgSrc() {
+  get firstBtnIcon() {
     return (
-      this.imagesPath +
       (this.prefix ? this.prefix + '-' : '') +
       this.activeBtn.toLowerCase() +
       '-' +
       (this.dropdownOpen ? 'white' : 'black') +
-      '.svg'
+      ' switcher-icon'
     );
   }
 
-  get secondBtnImgSrc() {
+  get secondBtnIcon() {
     return (
-      this.imagesPath +
       (this.prefix ? this.prefix + '-' : '') +
       (this.activeBtn !== this.firstBtn ? this.firstBtn : this.secondBtn).toLowerCase() +
-      '-black.svg'
+      '-black' +
+      ' switcher-icon'
+    );
+  }
+
+  get chevronIcon() {
+    return (
+      'chevron-icon ' +
+      'chevron-down-' +
+      (this.dropdownOpen ? 'white' : 'black') +
+      (this.dropdownOpen ? ' chevron-icon-up' : '')
     );
   }
 
