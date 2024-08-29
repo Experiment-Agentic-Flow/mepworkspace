@@ -3,15 +3,12 @@ import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
-import { TOPAZ_COMPONENT_PROVIDER_KEY, TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DiscoveryUKContentProvider } from './discovery-uk-content-provider';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { signal } from '@angular/core';
-import { Region } from '@hcworkspace/shared/application-settings/model';
 
 describe('Discovery Uk Content Provider', () => {
   beforeEach(() => {
@@ -20,20 +17,11 @@ describe('Discovery Uk Content Provider', () => {
         return EMPTY;
       },
     });
-    const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => EMPTY });
-
-    const applicationSettingsApi = MockService(ApplicationSettingsApi, {
-      region: signal('US' as Region)
-    });
-
     TestBed.configureTestingModule({
-      imports: [
-      ],
+      imports: [],
       providers: [
         DiscoveryUKContentProvider,
-        { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
-        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
       ],
     });
   });
@@ -50,18 +38,14 @@ describe('Discovery Uk Content Provider', () => {
     expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
   });
 
-  it('should provide UK search configuration', () => {
-    const expectedConfig = { provider: 'uk' } as any;
-    const configFactory = TestBed.inject(ComponentSearchConfigFactory);
-    const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-
-    jest.spyOn(configFactory, 'getSearchConfig').mockReturnValue(of(expectedConfig));
-    jest.spyOn(applicationSettingsApi, 'region').mockReturnValue('UK' as Region)
+  it('should subscribe and set search configuration', () => {
+    const expectedConfig = { providerKey: 'TopazComponent' } as ContentSearchProviderConfig;
+    const expectedConfig$ = of(expectedConfig);
 
     const subject = TestBed.inject(DiscoveryUKContentProvider);
+    subject.initializeContentSearchProviderConfig(expectedConfig$);
 
     expect(subject.contentSearchConfig).toEqual(expectedConfig);
-    expect(configFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.UK, LaborUnits.TrimbleLabor, 'UK' as Region);
   });
 
   describe('Content Details', () => {
@@ -70,22 +54,21 @@ describe('Discovery Uk Content Provider', () => {
       { measureType: 'Length', measureTypeEnum: ItemMeasureType.Length },
     ].forEach((measureType) => {
       it(`should return the correctly mapped content item with measure type ${measureType.measureType}`, () => {
-
         const searchService = TestBed.inject(DiscoverySearchService);
         jest.spyOn(searchService, 'getItemDetails').mockReturnValue(of(<DiscoveryItemResponse>{}));
         jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue(<DiscoveryItem>{
-            catalogNumber: 'catalog-number-1',
-            id: 'id-1',
-            itemDescription: 'item-description-1',
-            itemType: 'item-type-1',
-            laborHours: 10,
-            laborQuantity: 100,
-            manufacturerName: 'manufacturer-name-1',
-            measureType: measureType.measureType,
-            priceQuantity: 100,
-            size: 'size-1',
-            unitPrice: 1000,
-          });
+          catalogNumber: 'catalog-number-1',
+          id: 'id-1',
+          itemDescription: 'item-description-1',
+          itemType: 'item-type-1',
+          laborHours: 10,
+          laborQuantity: 100,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: measureType.measureType,
+          priceQuantity: 100,
+          size: 'size-1',
+          unitPrice: 1000,
+        });
         const subject = TestBed.inject(DiscoveryUKContentProvider);
 
         let item: ContentItem;
@@ -105,7 +88,10 @@ describe('Discovery Uk Content Provider', () => {
           size: 'size-1',
           unitPrice: 1000,
         });
-        expect(discoveryItemMapper.mapToDiscoveryItem).toHaveBeenCalledWith(expect.any(Object), LaborUnits.TrimbleLabor);
+        expect(discoveryItemMapper.mapToDiscoveryItem).toHaveBeenCalledWith(
+          expect.any(Object),
+          LaborUnits.TrimbleLabor
+        );
       });
     });
   });
