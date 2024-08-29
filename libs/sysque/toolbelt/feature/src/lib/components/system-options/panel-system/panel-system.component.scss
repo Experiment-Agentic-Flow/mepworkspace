@@ -23,7 +23,7 @@
     display: inline-flex;
 }
 
-.p-container{
+.p-container {
     align-self: stretch;
     height: 32px;
     justify-content: flex-start;
@@ -31,10 +31,9 @@
     gap: 13px;
     display: inline-flex;
     margin-right: 5px;
-    margin-bottom: 15px;
 }
 
-.p-system{
+.p-system {
     display: flex;
     flex-direction: column
 }
