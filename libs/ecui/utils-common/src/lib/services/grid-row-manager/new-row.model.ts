@@ -1,5 +1,5 @@
-import { Guid } from "guid-typescript";
-import * as _ from 'lodash';
+import { Guid } from 'guid-typescript';
+import { cloneDeep } from 'lodash';
 
 /**
  * Class used to handle internal state for the new row within the grid row manager service
@@ -15,7 +15,7 @@ export class NewRowModel<T> {
        **/
       isRequired: boolean;
       hasPassedRequiredValidation: boolean;
-    }
+    };
   } = {};
 
   constructor(defaultData: T) {
@@ -32,8 +32,8 @@ export class NewRowModel<T> {
     this.reset();
 
     this.isAutoEditRequired = addInEditMode;
-    const item = _.cloneDeep(this.defaultData);
-    item.id = Guid.create().toString(); // could we set a local id instead??
+    const item = cloneDeep(this.defaultData);
+    item['id'] = Guid.create().toString(); // could we set a local id instead??
     item['inserted'] = true;
     this.key = item;
 
@@ -44,7 +44,7 @@ export class NewRowModel<T> {
     this.key = undefined;
     this.isAutoEditRequired = true;
     for (const columnIndex in this.columnInfo) {
-      if (this.columnInfo[columnIndex]){
+      if (this.columnInfo[columnIndex]) {
         this.columnInfo[columnIndex].hasPassedRequiredValidation = false;
       }
     }

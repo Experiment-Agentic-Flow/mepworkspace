@@ -1,7 +1,7 @@
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { Guid } from 'guid-typescript';
 import { AssemblyMember } from './assemblyMember';
-import * as cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 export class AssemblyDto {
   static constraints = {
@@ -9,7 +9,7 @@ export class AssemblyDto {
     code: { minLength: 0, maxLength: 30 },
     note: { minLength: 0, maxLength: undefined },
     itemDescription: { maxLength: 300 },
-    fileName: { maxLength: 165 }
+    fileName: { maxLength: 165 },
   };
   id: string;
   libraryId: string;
@@ -25,7 +25,7 @@ export class AssemblyDto {
   imageId: string;
   imageName: string;
   partNumber: string;
-  originalId:string;
+  originalId: string;
   isDeleted: boolean;
   static clone(assembly: AssemblyDto): AssemblyDto {
     let newAssembly = new AssemblyDto();
@@ -33,7 +33,7 @@ export class AssemblyDto {
     newAssembly.id = undefined;
     newAssembly.originalId = assembly.id;
     if (assembly.members) {
-      newAssembly.members = assembly.members.map(m => {
+      newAssembly.members = assembly.members.map((m) => {
         const newAssemblyMember = new AssemblyMember();
         Object.assign(newAssemblyMember, m);
         newAssemblyMember.id = Guid.create().toString();
@@ -42,7 +42,7 @@ export class AssemblyDto {
     }
 
     if (assembly.variables) {
-      newAssembly.variables = assembly.variables.map(v => {
+      newAssembly.variables = assembly.variables.map((v) => {
         const newAssemblyVariable = new Variable();
         Object.assign(newAssemblyVariable, v);
         newAssemblyVariable.id = Guid.create().toString();

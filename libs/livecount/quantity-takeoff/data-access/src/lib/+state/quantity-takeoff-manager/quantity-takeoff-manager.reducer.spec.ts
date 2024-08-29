@@ -3,7 +3,7 @@ import {
   initialTakeoffManagerState,
   quantityTakeoffManagerReducer,
 } from './quantity-takeoff-manager.reducer';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
@@ -81,7 +81,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
   describe('itemDelete', () => {
     it('should set isTakeoffItemDeleted true', () => {
       const annotationTakeoffIds = ['item1', 'item2'];
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.itemDeleteSuccess({annotationTakeoffIds}));
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.itemDeleteSuccess({ annotationTakeoffIds })
+      );
 
       expect(result.annotationTakeoffIds).toEqual(annotationTakeoffIds);
     });

@@ -11,7 +11,10 @@
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
+    "ItemType": "Diecast Aluminum Device Box",
     "Labor": "0.500",
+    "Manufacturer": "Crouse-Hinds",
+    "Material": "Aluminium",
     "MeasureType": "Count Based",
     "NetPrice": "2,547.01",
     "NoData": "Your Audit Trail is Currently Empty",
@@ -925,6 +928,33 @@
     "TotalLabor": "0.170",
     "TotalPrice": "95.50",
     "Area": "Area 1"
+  },
+  // NA Electrical Length based material = Copper trade service item
+  {
+    "SearchString": "2708-42-00",
+    "CatalogNumber": "2708-42-00",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "AL 2708-42-00 AC-Lite Cable PE",
+    "ItemType": "AC-90 Cable",
+    "Labor": "20.400",
+    "Manufacturer": "AFC Cable Systems",
+    "Material": "Copper",
+    "MeasureType": "Length Based",
+    "NetPrice": "2,762.00",
+    "NoData": "Your Audit Trail is Currently Empty",
+    "Origin": "Manual",
+    "Price": "2,762.00",
+    "LaborUnit": "1,000",
+    "PriceUnit": "1,000",
+    "Quantity": "10.00",
+    "Size": "#10/3C",
+    "Source": "Trade Service",
+    "TotalLabor": "0.204",
+    "TotalPrice": "27.62",
+    "Area": "Area 1",
+    "Supplier": "",
+    "QuoteRequest": ""
   }
 
 ]
