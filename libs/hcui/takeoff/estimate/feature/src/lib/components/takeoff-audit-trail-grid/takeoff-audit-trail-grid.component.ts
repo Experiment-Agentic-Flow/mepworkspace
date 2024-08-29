@@ -195,16 +195,30 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultEditToolbarItem,
         id: 'editAssembly',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length == 0 || !rows[0].isAssembly)),
-        tooltipText$: this.selectedRows
+        disableItem$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
-              rows.length == 0 || !rows[0].isAssembly
-                ? this.translocoService.translate('estimateTakeoffFeature.disabledEditAssemblyButtonTooltip')
-                : this.translocoService.translate('estimateTakeoffFeature.editAssemblyButtonTooltip')
+              this.isTypicalsEnabled
+                ? rows.length === 0 || (!rows[0].isAssembly && rows[0].catalog !== 'Typical')
+                : rows.length === 0 || !rows[0].isAssembly
             )
           ),
+        tooltipText$: this.selectedRows.asObservable().pipe(
+          map((rows) => {
+            if (this.isTypicalsEnabled) {
+              if (rows.length == 0 || (!rows[0].isAssembly && rows[0].catalog !== 'Typical'))
+                return this.translocoService.translate(
+                  'estimateTakeoffFeature.disabledEditAssemblyOrTypicalButtonTooltip'
+                );
+              else return this.translocoService.translate('estimateTakeoffFeature.editAssemblyOrTypicalButtonTooltip');
+            } else if (rows.length == 0 || !rows[0].isAssembly)
+              return this.translocoService.translate('estimateTakeoffFeature.disabledEditAssemblyButtonTooltip');
+            else {
+              return this.translocoService.translate('estimateTakeoffFeature.editAssemblyButtonTooltip');
+            }
+          })
+        ),
         itemClicked: (action: MEPToolbarItem) => {
           const selectedAssembly = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
 

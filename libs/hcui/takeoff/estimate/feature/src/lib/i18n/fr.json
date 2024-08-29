@@ -29,6 +29,8 @@
   "disabledLinkButtonTooltip": "Pour associer un article à une annotation, sélectionnez un article non associé",
   "editAssemblyButtonTooltip": "Modifier le assemblage",
   "disabledEditAssemblyButtonTooltip": "Pour modifier un assemblage, sélectionnez une ligne",
+  "editAssemblyOrTypicalButtonTooltip": "Modifier l'assemblage ou le typique",
+  "disabledEditAssemblyOrTypicalButtonTooltip": "Pour modifier un assemblage ou un typique, sélectionnez un assemblage ou un typique",
   "typicalsButtonTooltip": "Ajouter de(s) article(s) à un type",
   "disabledTypicalsButtonTooltip": "Pour ajouter des articles à un nouveau type ou à un type existant, sélectionnez une ou plusieurs lignes",
   "createNewTypicals": "Créer un nouveau type",
