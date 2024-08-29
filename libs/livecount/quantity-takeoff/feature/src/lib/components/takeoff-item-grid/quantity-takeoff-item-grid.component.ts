@@ -510,12 +510,16 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   onAddTakeoffItemOrElementClick(isTakeoffElementButtonClick?: boolean) {
     //on Add Item Click, deselect the annotation selected
-    this.selectedTakeoffId.emit('');
+    this.selectedTakeoffId.emit(this.gridConfig.clearSelectedAnnotation);
     if (isTakeoffElementButtonClick) {
       this.addTakeoff.emit({ isTakeoffElementButtonClick: true });
     } else {
       this.addTakeoff.emit();
     }
+  }
+
+  selectedElementTakeoffId(takeoffId: string) {
+    this.selectedTakeoffId.emit(takeoffId);
   }
 
   onCellClick = (event: CellClickEvent) => {
@@ -526,8 +530,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
       if (data) {
         let cellData = data[column];
-        //emitted empty string in order to deselect the selected annotation on clicking away from the cell
-        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? '');
+        //emitted 'clearSelectedAnnotation' string in order to deselect the selected annotation on clicking away from the cell
+        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? this.gridConfig.clearSelectedAnnotation);
       }
     }
   };
@@ -775,11 +779,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       useInnerHTML: true,
     });
 
-    dialogOptions.message = !!this.selectedRow.parentId ? this.translocoService.translate(
-      featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage'
-    ) : this.translocoService.translate(
-      featureScopeName + '.deleteTakeoff.deleteTakeoffMessage'
-    );
+    dialogOptions.message = !!this.selectedRow.parentId
+      ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage')
+      : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage');
 
     const deleteDialog = this.dialogService.customDialog(dialogOptions);
 
