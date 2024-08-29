@@ -1,9 +1,9 @@
 import { Injectable } from "@angular/core";
 import { Objects3DIdentifier } from "../models/objects-3D-Identifier";
 import { Store } from "@ngrx/store";
-import { QuantityTakeoffApi } from "libs/livecount/quantity-takeoff/api/src/quantity-takeoff-api";
 import { Observable } from "rxjs";
 import * as quantityTakeoffManagerQuery from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.selectors';
+import { QuantityTakeoffApi } from "@hcworkspace/livecount/quantity-takeoff/api";
 
 @Injectable({
     providedIn: 'root',

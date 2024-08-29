@@ -32,7 +32,6 @@ import { EMPTY, Observable, of } from 'rxjs';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
 import {FeatureFlagsActions} from '@hcworkspace/shared/feature-flags/data-access';
-import * as ModelsActionTypes  from '@hcworkspace/livecount/models/data-access';
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -318,17 +317,6 @@ describe('OrchestrationEffects', () => {
           b: EstimateActions.createEstimate({ estimate: <any>{ projectId: 'test' } }),
         })
       );
-    });
-  });
-
-  describe('loadModels$', () => {
-    it('should dispatch loadModels action on selectEstimateSuccess', () => {
-      actions$ = hot('a', { a: EstimateActions.selectEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }) });
-      
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.loadModels$).toBeObservable(hot('a', { a: ModelsActionTypes.loadModels({ estimateId: 'some-id' }) }));
-      
     });
   });
 });

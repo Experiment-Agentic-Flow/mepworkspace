@@ -7,7 +7,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { QuantityTakeoffApi } from 'livecount/quantity-takeoff/api';
+import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 
 describe('ConnectViewerComponent', () => {
   let component: ConnectViewerComponent;
