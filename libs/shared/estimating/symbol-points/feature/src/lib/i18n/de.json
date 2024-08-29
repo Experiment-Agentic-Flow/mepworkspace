@@ -19,5 +19,6 @@
   "noCompanySymbolsAddedMessage": "No company symbols have been added",
   "createCustomSymbolsFromTakeoffPageMessage": "You can create custom symbols from the Takeoff page.",
   "deleteSymbolPointsConfirmationMessage": "Company Symbols are global. This action will delete the selected symbol points for all users and replace them with generic circle points on the drawings they are being used on.<br/><br/>Are you sure you wish to delete? This cannot be undone.",
-  "deleteSymbols": "Delete Symbols"
+  "deleteSymbols": "Delete Symbols",
+  "delete": "Delete"
 }
