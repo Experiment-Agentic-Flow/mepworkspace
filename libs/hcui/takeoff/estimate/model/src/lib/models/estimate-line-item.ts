@@ -60,7 +60,6 @@ export interface EstimateLineItem {
   workBreakdown4?: string;
   laborOrigin?: LaborOrigin;
   laborType?: LaborUnits;
-  customLabor?: number;
 }
 
 export interface AssemblyProperties {

@@ -36,7 +36,6 @@ export const mapToEstimateLineItem = (
     quantity: takeoff.measureType === ItemMeasureType.Count ? takeoff.count : takeoff.length,
     unitPrice: estimateLineItem.priceOrigin === PriceOrigin.CompanyDefined ? estimateLineItem.unitPrice: takeoff.pricing.price,
     priceOrigin: estimateLineItem.priceOrigin,
-    customLabor: estimateLineItem.laborOrigin === LaborOrigin.CompanyDefined ? estimateLineItem.customLabor : takeoff.labor.labor,
     laborType: estimateLineItem.laborType,
     laborOrigin: estimateLineItem.laborOrigin,
   };
