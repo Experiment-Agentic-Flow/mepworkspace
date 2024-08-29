@@ -8,8 +8,8 @@ import { MockService } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import * as ModelsActions from '@hcworkspace/livecount/models/data-access';
-import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+
 describe('ModelsResolver', () => {
   let subject: ModelsResolver;
   let actions$: Observable<any> = <any>{};
@@ -37,7 +37,9 @@ describe('ModelsResolver', () => {
       selectedProject$: of(<any>{ id: 'projectId' }),
       customerId$: of('customerId'),
     });
+
     spyOnAllFunctions(stateService);
+
     TestBed.configureTestingModule({
       providers: [
         ModelsResolver,
@@ -54,7 +56,7 @@ describe('ModelsResolver', () => {
     expect(subject).toBeTruthy();
   });
   
-  it('should load all models', fakeAsync(() => {
+  it('should load models if not loaded', fakeAsync(() => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
     const modelsLoadedMock = modelsLoaded({ models: [] });
     actions$ = hot('(a)', { a: modelsLoadedMock });
@@ -66,7 +68,43 @@ describe('ModelsResolver', () => {
     const route: ActivatedRouteSnapshot = <any>{};
     subject.resolve(route, <any>{}).subscribe((result) => {
       expect(modelsFacade.loadModels).toHaveBeenCalledWith('estimateId');
-      done();
+    });
+  }));
+
+  it('should load models if models length is 0', fakeAsync(() => {
+    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    const modelsLoadedMock = modelsLoaded({ models: [] });
+    actions$ = hot('(a)', { a: modelsLoadedMock });
+    const modelsFacade = TestBed.inject(ModelsFacade);
+
+    modelsFacade.modelsLoaded$ = of(true);
+    spyOn(modelsFacade,'loadModels');
+
+    const selectedEstimate$ = new BehaviorSubject(<Estimate>{ id: 'estimateId' });
+    stateService.selectedEstimate$ = selectedEstimate$;
+
+    const route: ActivatedRouteSnapshot = <any>{};
+    subject.resolve(route, <any>{}).subscribe((result) => {
+      expect(modelsFacade.loadModels).toHaveBeenCalledWith('estimateId');
+    });
+  }));
+
+  it('should load models if estimateId does not match', fakeAsync(() => {
+    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    const modelsLoadedMock = modelsLoaded({ models: [] });
+    actions$ = hot('(a)', { a: modelsLoadedMock });
+    const modelsFacade = TestBed.inject(ModelsFacade);
+
+    modelsFacade.modelsLoaded$ = of(true);
+    modelsFacade.models$ = of([<any>{ estimateId: 'otherEstimateId' }]);
+    spyOn(modelsFacade,'loadModels');
+
+    const selectedEstimate$ = new BehaviorSubject(<Estimate>{ id: 'estimateId' });
+    stateService.selectedEstimate$ = selectedEstimate$;
+
+    const route: ActivatedRouteSnapshot = <any>{};
+    subject.resolve(route, <any>{}).subscribe((result) => {
+      expect(modelsFacade.loadModels).toHaveBeenCalledWith('estimateId');
     });
   }));
 
@@ -83,6 +121,7 @@ describe('ModelsResolver', () => {
     const expected$ = hot('#', null, loadError);
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
   });
+
   it('should NOT perform any redirects when the router state has specified not to wait for the resolver', () => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{
       extras: { state: { waitForResolver: false } },
@@ -99,7 +138,4 @@ describe('ModelsResolver', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 });
-function done() {
-  throw new Error('Function not implemented.');
-}
 

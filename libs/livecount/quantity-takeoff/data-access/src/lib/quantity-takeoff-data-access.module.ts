@@ -11,7 +11,7 @@ import { QuantityTakeoffManagerEffects } from './+state/quantity-takeoff-manager
 import { QuantityTakeoffEffects } from './+state/quantity-takeoff.effects';
 import { QuantityTakeoffManagerFacade } from './+state/quantity-takeoff-manager/quantity-takeoff-manager.facade';
 import { QuantityTakeoffApiService } from './api-services/quantity-takeoff-api.service';
-import { QuantityTakeoffApi } from 'libs/livecount/quantity-takeoff/api/src/quantity-takeoff-api';
+import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 
 @NgModule({
   imports: [
