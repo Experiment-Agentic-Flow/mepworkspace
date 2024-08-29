@@ -11,6 +11,8 @@ import {
   Authorize,
   ClearToken,
   DeleteLicense,
+  DeleteSession,
+  DeleteSessionError,
   GetSession,
   GetSessionError,
   Login,
@@ -19,6 +21,7 @@ import {
   LogoutSuccess,
   MepAuthenticateActionTypes,
   SessionAcquired,
+  SessionDeleted,
   SetToken,
   TokenRefreshFailed,
   TokenRefreshSuccess,
@@ -92,6 +95,19 @@ export class MepAuthenticateEffects {
         onError: (action: GetSession, error) => new GetSessionError(error),
       })
     )
+  );
+
+  deleteSession$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepAuthenticateActionTypes.DeleteSession),
+      withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+      switchMap(([action, sessionToken]) => {
+        return this.mepCredentialService.deleteSession(sessionToken.accessToken).pipe(
+          map(() => new SessionDeleted()),
+          catchError((err) => of(new DeleteSessionError()))
+        )    
+      })
+    )    
   );
 
   authorize$ = createEffect(() =>
