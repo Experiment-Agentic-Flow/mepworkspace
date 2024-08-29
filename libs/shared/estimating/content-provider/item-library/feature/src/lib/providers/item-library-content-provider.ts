@@ -13,6 +13,7 @@ import { FeatureFlags } from '../utils/flags';
 import { LaborHelperService } from '../utils/labor-helper.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibraryContentProvider implements ContentProvider {
@@ -37,7 +38,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
       withLatestFrom(this.estimateApi.selectedEstimate$),
       map(([itemLibraryItem, selectedEstimate]) => {
         // when featureFlagMultipleLaborColumns is true we should use labor unit from selected estimate, otherwise if it is false we should use the default one 
-        const labourHoursValue = this.laborHelperService.getCustomItemLaborValueFromItemProps(itemLibraryItem.itemProps, selectedEstimate.laborUnits, !this.featureFlagMultipleLaborColumns);
+        const labourHoursValue = this.laborHelperService.getCustomItemLaborValueFromItemProps(itemLibraryItem.itemProps, !!selectedEstimate ? selectedEstimate.laborUnits : LaborUnits.TrimbleLabor, !this.featureFlagMultipleLaborColumns);
         const item = {
           itemDescription: itemLibraryItem.description,
           size: itemLibraryItem.itemProps.size,

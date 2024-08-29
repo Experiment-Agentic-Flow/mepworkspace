@@ -1,6 +1,7 @@
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
+using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
@@ -215,6 +216,17 @@ namespace hcui_e2e.Helpers.Summary
       }
     }
 
+    public void VerifyMultipleRowsInTheSummaryGridWithMaterialGrouping(List<EstimateLineItemData> summaryGridDataList)
+    {
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _summaryPage.WaitForSummaryFooterDataToBeVisible();
+      for (int index = 0; index < summaryGridDataList.Count; index++)
+      {
+        _assertHelper.AssertSummaryGridWithMaterialGrouping(summaryGridDataList[index], index);
+      }
+    }
+
     public void VerifySummaryFooterPriceAndLabor(string totalLaborInFooter, string totalPriceInFooter, bool scroll)
     {
       _waitHelper.PowerNap("large");
@@ -315,7 +327,14 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickColumnGrouping();
     }
 
-    public void VerifySummaryAfterSupplierPriced(EstimateLineItemData summaryGridDataList, ToastMessage toastMessage, EstimateLineItemData userNotification, bool alternates = true, bool scrollRequired = false)
+    //Since we are encountering inconsistent results when the same item is supplier-priced in the Dev environment compared to the Stg environment, we are handling dev and stg data separately until this issue is resolved.
+    public void VerifySummaryAfterSupplierPriced(
+    EstimateLineItemData summaryGridDataListForDevEnv,
+    EstimateLineItemData summaryGridDataListForStgEnv,
+    ToastMessage toastMessage,
+    EstimateLineItemData userNotification,
+    bool alternates = true,
+    bool scrollRequired = false)
     {
       _summaryPage.VerifyGreenToastMessage(toastMessage.Message);
       _summaryPage.WaitForGreenToastMessageToBeInVisible();
@@ -324,7 +343,15 @@ namespace hcui_e2e.Helpers.Summary
       {
         _summaryPage.IsAlternativeIconVisible();
       }
-      _assertHelper.AssertHelper_SummaryGrid(summaryGridDataList, 0, scrollRequired);
+      string baseUrl = ConfigurationHelper.EnvironmentConfiguration.BaseUrl;
+      if (baseUrl.Contains("dev-hcui") || baseUrl.Contains("http://localhost:4200"))
+      {
+        _assertHelper.AssertHelper_SummaryGrid(summaryGridDataListForDevEnv, 0, scrollRequired);
+      }
+      else if (baseUrl.Contains("stg-hcui"))
+      {
+        _assertHelper.AssertHelper_SummaryGrid(summaryGridDataListForStgEnv, 0, scrollRequired);
+      }
       _projectHelper.DeleteAllProjects();
     }
   }

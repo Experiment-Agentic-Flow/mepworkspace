@@ -33,6 +33,7 @@
       max-width: 57vw;
       overflow: hidden;
       text-overflow: ellipsis;
+      padding-right: 10px;
     }
   }
 
@@ -40,4 +41,9 @@
     display: flex;
     height: 19px;
   }
+}
+
+.breadcrumbs-container {
+  padding: 16px 24px 0 24px;
+  background-color: $col_neutral_white;
 }

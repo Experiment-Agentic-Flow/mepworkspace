@@ -46,7 +46,7 @@ import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/ap
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -79,7 +79,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -87,6 +87,7 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -149,6 +150,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       );
     })
   );
+
+  newVersionToast: boolean;
+  newVersionConfig = {
+    id: 'drawingNewVersion',
+    type: 'snack-feature',
+    okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.drawingNewVersion.compareButton'),
+    icon: 'stars',
+  } as FeatureSnackbarConfig;
 
   isDrawingCompareListDialogVisible = false;
   revisedDrawingForCompare: Drawing;
@@ -356,7 +365,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
-    private drawingViewsApi: DrawingViewsApi
+    private drawingViewsApi: DrawingViewsApi,
+    private drawingCompareApi: DrawingCompareApi
   ) {
     effect(() => {
       const context = this.symbolPointsFacade.activeContext();
@@ -505,6 +515,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         if (!this.activeDrawing.isDigitalDrawing) {
           this.closeLeftCanvasPanel();
         }
+
+        this.drawingCompareApi.toggleNewVersionOverlay(false);
+        this.newVersionToast = (this.activeDrawing?.status == StatusType.NewVersion);
       });
 
     this.estimatesApi.selectedEstimateId$
@@ -821,6 +834,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     if (command.id === 'canvasDrawingCompare' && !command.state) {
       this.isDrawingComparePanelOpen = true;
+      this.newVersionToast = false;
     }
   }
 
@@ -834,6 +848,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => {
         this.isDrawingComparePanelOpen = false;
+        this.drawingCompareApi.toggleNewVersionOverlay(false);
         this.isDrawingCompareListDialogVisible = true;
       });
   }
@@ -841,7 +856,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCompareDrawingClicked() {
     this.showDrawingCompareDrawingListDialog();
   }
- 
+
   onFilterSelected(show: boolean) {
     if (!show) {
       this.closeLeftCanvasPanel();
@@ -1574,5 +1589,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onManageSymbolPointsCancelled() {
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
+  }
+
+  onNewVersionOverlayCompare() {
+    const command = { ...this.toolsProvider.drawingCompare };
+    this.onToolSelected(command);
+    this.drawingCompareApi.toggleNewVersionOverlay(true);
+  }
+
+  closeContext() {
+    this.newVersionToast = false;
   }
 }

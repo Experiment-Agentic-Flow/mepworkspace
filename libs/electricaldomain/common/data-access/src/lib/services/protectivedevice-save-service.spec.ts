@@ -14,8 +14,8 @@ describe('ProtectivedeviceSaveService', () => {
     });
 
     it('should emitSaveProtectionEvent', () => {
-        let spy = jest.spyOn(service.saveProtectionEvent, 'emit');
+        let saveProtectionEventSpy = jest.spyOn(service.saveProtectionEvent, 'emit');
         service.emitSaveProtectionEvent();
-        expect(spy).toHaveBeenCalled();
+        expect(saveProtectionEventSpy).toHaveBeenCalled();
     });
 });

@@ -61,7 +61,6 @@ export class ConduitSettingsSpoolTagComponent implements OnInit, OnDestroy {
   public ngOnInit(): void {
     //retrieve data from xml file
     this.spoolDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME);
-    console.log('Elevation Tag Data', this.spoolDataFromXml);
 
     //retrieve selection data from local storage
     this.conduitSettingsSpoolDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME);

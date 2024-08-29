@@ -6,7 +6,8 @@ import { SxmobileProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProjectsActions from './projects.actions';
-import { ProcurementProject, PurchaseList } from "@hcworkspace/sxmobile/projects/model";
+import { ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -76,9 +77,9 @@ describe('ProjectsFacade', () => {
     const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
     const subject = TestBed.inject(SxmobileProjectsFacade);
-    subject.refreshProjects();
+    subject.resetProjects();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(ProjectsActions.refreshProjects());
+    expect(dispatchSpy).toHaveBeenCalledWith(ProjectsActions.resetProjects());
   });
 
   describe('setProjectBreadcrumbs', () => {
@@ -176,7 +177,18 @@ describe('ProjectsFacade', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
       projectsFacade.setSelectedPurchaseList(mockPurchaseLists[0]);
 
-      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setSelectedPurchaseList({ purchaseList: mockPurchaseLists[0] }));
+      expect(store.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.setSelectedPurchaseList({ purchaseList: mockPurchaseLists[0] })
+      );
+    });
+  });
+
+  describe('setSelectedProduct', () => {
+    it('should dispatch a setSelectedProduct action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.setSelectedProduct(MOCK_PURCHASE_LIST_ITEMS[0]);
+
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setSelectedProduct({ product: MOCK_PURCHASE_LIST_ITEMS[0] }));
     });
   });
 });

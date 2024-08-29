@@ -5,7 +5,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
-import { ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -18,9 +18,15 @@ export class SxmobileProjectsFacade {
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
   selectedPurchaseList$ = this.store.select(projectsQuery.getSelectedPurchaseList);
+  presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
+  selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
+  selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
   isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
+  isLoadProjectsCalled$ = this.actions$.pipe(ofType(ProjectsActions.loadProjects));
+  isLoadProjectsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsSuccess));
+  isLoadProjectsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsFailure));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -43,8 +49,8 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.loadProjects({ pageNumber, pageSize }));
   }
 
-  refreshProjects() {
-    this.store.dispatch(ProjectsActions.refreshProjects());
+  resetProjects() {
+    this.store.dispatch(ProjectsActions.resetProjects());
   }
 
   refreshPresetLists() {
@@ -67,7 +73,15 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.setSelectedProject({ project }));
   }
 
+  setSelectedProduct(product: ProductItem): void {
+    this.store.dispatch(ProjectsActions.setSelectedProduct({ product }));
+  }
+
   setSelectedPurchaseList(purchaseList: PurchaseList): void {
     this.store.dispatch(ProjectsActions.setSelectedPurchaseList({ purchaseList }));
+  }
+
+  changeSelectedIndustry(selectedPresetListsIndustry: string) {
+    this.store.dispatch(ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry }));
   }
 }

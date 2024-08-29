@@ -244,7 +244,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
   onKeyDown(e) {
     if (e.which === Constants.KEY_CODES.Enter) {
       this.endRun({ continueRun: false, notify: false });
-    } else if (DisconnectUtils.isDisconnectActive()) {
+    } else if (this.lineInProgress && DisconnectUtils.isDisconnectActive()) {
       //disconnected Run
       this.lineInProgress.counted = false;
       this.lineInProgress.length = 0;

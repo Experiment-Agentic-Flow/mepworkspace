@@ -1,4 +1,5 @@
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -269,13 +270,13 @@ describe('WorkspaceUtil', () => {
   describe('updateAnnotationsScale()', () => {
     beforeEach(() => {
       spyOn(Calculate, 'getScaleMultiplier').and.returnValue(23.489);
-      (calculate.setAndRenderPolygonArea as jasmine.Spy);
-      (calculate.setAndRenderPolygonPerimeter as jasmine.Spy);
+      calculate.setAndRenderPolygonArea as jasmine.Spy;
+      calculate.setAndRenderPolygonPerimeter as jasmine.Spy;
       spyOn(Calculate, 'setRectangleDimensions');
       spyOn(Calculate, 'setCircleDimensions');
     });
 
-    it(`should set dimensions for '${AnnotationsConstants.GROUP_TYPE.connectedLine}' and '${AnnotationsConstants.GROUP_TYPE.dimensionLine}'`, () => {
+    it(`should set dimensions for '${AnnotationGroupType.lengthTakeoff}' and '${AnnotationGroupType.dimension}'`, () => {
       spyOn(Calculate, 'getScaledLineLengths').and.returnValue({ length: 4.123, rawLength: 5.789 });
 
       const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(2);
@@ -294,7 +295,7 @@ describe('WorkspaceUtil', () => {
       const dimensions = [
         AnnotationsHelper.generateAnnotationObject({
           type: 'line',
-          groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+          groupType: AnnotationGroupType.dimension,
         }),
       ];
       const updatedDimensions = workspaceUtil.updateAnnotationsScale(dimensions, {});
@@ -310,7 +311,7 @@ describe('WorkspaceUtil', () => {
       expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({});
     });
 
-    it(`should set dimensions for '${AnnotationsConstants.GROUP_TYPE.connectedPolygon}' and '${AnnotationsConstants.GROUP_TYPE.areaAnnotation}'`, () => {
+    it(`should set dimensions for '${AnnotationGroupType.polygon}' and '${AnnotationGroupType.areaTakeoff}'`, () => {
       const polygon = AnnotationsHelper.generateConnectedPolygon();
       const updatedPolygons = workspaceUtil.updateAnnotationsScale([polygon], {});
 
@@ -320,7 +321,7 @@ describe('WorkspaceUtil', () => {
       });
 
       const areaAnnotation = AnnotationsHelper.generateAnnotationObject({
-        groupType: AnnotationsConstants.GROUP_TYPE.areaAnnotation,
+        groupType: AnnotationGroupType.areaTakeoff,
       });
       const updatedAreas = workspaceUtil.updateAnnotationsScale([areaAnnotation], {});
 
@@ -332,9 +333,9 @@ describe('WorkspaceUtil', () => {
       expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({});
     });
 
-    it(`should set dimensions for '${AnnotationsConstants.GROUP_TYPE.rectangle}' and '${AnnotationsConstants.GROUP_TYPE.rectangleWorkspace}'`, () => {
+    it(`should set dimensions for '${AnnotationGroupType.rectangle}' and '${AnnotationGroupType.rectangularWorkspace}'`, () => {
       const rectangle = AnnotationsHelper.generateAnnotationObject({
-        groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
+        groupType: AnnotationGroupType.rectangle,
       });
       const updatedRectangles = workspaceUtil.updateAnnotationsScale([rectangle], {});
 
@@ -356,9 +357,9 @@ describe('WorkspaceUtil', () => {
       expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({});
     });
 
-    it(`should set dimensions for '${AnnotationsConstants.GROUP_TYPE.circle}'`, () => {
+    it(`should set dimensions for '${AnnotationGroupType.circle}'`, () => {
       const circles = AnnotationsHelper.generateAnnotationObjects_circles(2, {
-        groupType: AnnotationsConstants.GROUP_TYPE.circle,
+        groupType: AnnotationGroupType.circle,
       });
       const updatedCircles = workspaceUtil.updateAnnotationsScale(circles, {});
 
