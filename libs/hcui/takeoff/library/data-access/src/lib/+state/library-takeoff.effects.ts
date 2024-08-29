@@ -137,7 +137,6 @@ export class LibraryTakeoffEffects {
           unitPrice: state.unitPrice,
           laborOrigin: state.laborOrigin,
           laborType: state.laborType,
-          customLabor: state.customLabor,
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })

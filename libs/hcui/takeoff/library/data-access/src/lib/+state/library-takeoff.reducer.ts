@@ -20,7 +20,6 @@ export interface LibraryTakeoffState {
   unitPrice: number;
   laborOrigin: LaborOrigin;
   laborType: LaborUnits;
-  customLabor: number;
 }
 
 export const initialState: LibraryTakeoffState = {
@@ -36,7 +35,6 @@ export const initialState: LibraryTakeoffState = {
   unitPrice: 0,
   laborOrigin: null,
   laborType: null,
-  customLabor: 0,
 };
 
 export interface LibraryTakeoffPartialState {
@@ -77,7 +75,6 @@ export const libraryTakeoffReducer = createReducer(
       priceOrigin: action.content.priceOrigin,
       unitPrice: action.content.unitPrice,
       laborOrigin: action.content.laborOrigin,
-      customLabor: action.content.customLabor,
     };
   }),
   on(LibraryTakeoffAction.sizeSelected, (state, action) => ({
