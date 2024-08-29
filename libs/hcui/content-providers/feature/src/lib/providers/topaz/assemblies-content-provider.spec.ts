@@ -223,7 +223,7 @@ describe('AssembliesContentProvider', () => {
           of({
             assemblyId: '42336',
             name: '100A 480V SERVICE',
-            components: <any>[
+            components: [
               {
                 productName: 'Test1',
                 componentId: '99',
@@ -233,8 +233,7 @@ describe('AssembliesContentProvider', () => {
         );
         spyOn(trimbleContentExplorerApi, 'getExtendedData');
         featureFlagsApi.featureTopazUserPricing$ = of(true);
-
-        const emits = [];
+        
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
           expect(trimbleContentExplorerApi.getExtendedData).toHaveBeenCalledWith(['99']);
           done();
@@ -248,7 +247,7 @@ describe('AssembliesContentProvider', () => {
           of({
             assemblyId: '42336',
             name: '100A 480V SERVICE',
-            components: <any>[
+            components: [
               {
                 productName: 'Test1',
                 componentId: '99',
@@ -258,8 +257,7 @@ describe('AssembliesContentProvider', () => {
         );
         spyOn(trimbleContentExplorerApi, 'getExtendedData');
         featureFlagsApi.featureTopazUserPricing$ = of(false);
-
-        const emits = [];
+        
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
           expect(trimbleContentExplorerApi.getExtendedData).not.toHaveBeenCalled();
           done();
@@ -281,7 +279,7 @@ describe('AssembliesContentProvider', () => {
             of({
               assemblyId: '42336',
               name: '100A 480V SERVICE',
-              components: <any>[
+              components: [
                 {
                   productName: 'Test1',
                   componentId: '99',
@@ -311,7 +309,7 @@ describe('AssembliesContentProvider', () => {
           const assemblyDetails: LengthCountAssemblyDetail = <any>{
             assemblyId: '42336',
             name: '100A 480V SERVICE',
-            components: <any>[
+            components: [
               {
                 componentName: componentName,
               },
@@ -340,7 +338,7 @@ describe('AssembliesContentProvider', () => {
           const assemblyDetails: LengthCountAssemblyDetail = <any>{
             assemblyId: '42336',
             name: '100A 480V SERVICE',
-            components: <any>[
+            components: [
               {
                 componentName: '16mm',
               },
