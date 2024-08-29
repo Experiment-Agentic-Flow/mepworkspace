@@ -3,6 +3,7 @@ import { ActiveTakeoff, TakeoffLabor, TakeoffPricing } from '@hcworkspace/hcui/t
 import { EstimateLineItem, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { mapToEstimateLineItem } from './estimate-line-item.mapper';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('Estimate Line Item Mapper', () => {
   it('should return an item if the selected type is count based', () => {
@@ -418,17 +419,15 @@ describe('Estimate Line Item Mapper', () => {
         labor: <TakeoffLabor>{},
       };
 
-      const drawing = <any>{
+      const drawing = <Drawing>{
         id: 'draw_123',
         name: 'Test Drawing',
       };
 
-      const partialLineItem = <any>{
+      const partialLineItem = {
         children: [
           {
             id: 'Child_1234',
-            assemblyItemFrequency: 1,
-            assemblyItemQuantity: 1.1,
             catalog: 'Assemblies',
             catalogNumber: 'AC-STL-14/2-SOL-90D',
             isAssembly: false,
@@ -450,7 +449,7 @@ describe('Estimate Line Item Mapper', () => {
             discountMultiplier: 5,
           },
         ],
-      };
+      } as Partial<EstimateLineItem>;
 
       expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
         expect.objectContaining({
@@ -458,8 +457,6 @@ describe('Estimate Line Item Mapper', () => {
           children: [
             expect.objectContaining({
               id: 'Child_1234',
-              assemblyItemFrequency: 1,
-              assemblyItemQuantity: 1.1,
               catalog: 'Assemblies',
               catalogNumber: 'AC-STL-14/2-SOL-90D',
               discountMultiplier: 5,

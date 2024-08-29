@@ -13,9 +13,7 @@ export const mapToEstimateLineItem = (
   const item = {
     catalog: estimateLineItem.catalog,
     catalogNumber: takeoff.catalogNumber,
-    children: estimateLineItem.children
-      ? mapChildEstimateLineItems(drawing, estimateId, estimateLineItem, takeoff)
-      : null,
+    children: estimateLineItem.children ? mapChildEstimateLineItems(drawing, estimateId, estimateLineItem) : null,
     discountMultiplier: estimateLineItem.discountMultiplier == null ? 1 : estimateLineItem.discountMultiplier,
     drawingId: drawing ? drawing.id : estimateId,
     estimateId: estimateId,
@@ -45,9 +43,8 @@ export const mapToEstimateLineItem = (
 
 const mapChildEstimateLineItems = (
   drawing: Drawing,
-  estimateId,
-  estimateLineItem,
-  takeoff: ActiveTakeoff
+  estimateId: string,
+  estimateLineItem: Partial<EstimateLineItem>
 ): EstimateLineItem[] => {
   return estimateLineItem.children.map((childItem: EstimateLineItem) => {
     const child = {
