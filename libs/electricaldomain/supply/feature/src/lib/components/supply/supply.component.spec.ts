@@ -1,16 +1,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockService } from 'ng-mocks';
-import { SupplyComponent } from './supply.component';
-import { SupplyEntity, SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
-import { provideMockStore } from '@ngrx/store/testing';
-import { RouterModule } from '@angular/router';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { RouterModule } from '@angular/router';
+import { SupplyEntity, SupplyFacade, SupplyState, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
+import { Store } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
+import * as SupplyActions from '../../../../../data-access/src/lib/+state/supply.actions';
+import { SupplyComponent } from './supply.component';
+import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
+
+interface TestSchema {
+  supply: SupplyState;
+}
 
 describe('SupplyComponent', () => {
   let component: SupplyComponent;
   let fixture: ComponentFixture<SupplyComponent>;
   let supplyFacade: SupplyFacade;
+  let store: Store<TestSchema>;
+  let saveService: ProtectivedeviceSaveService;
 
   beforeEach(async () => {
     supplyFacade = MockService(SupplyFacade);
@@ -34,10 +43,27 @@ describe('SupplyComponent', () => {
 
     fixture = TestBed.createComponent(SupplyComponent);
     component = fixture.componentInstance;
+    store = TestBed.inject(Store);
+    saveService = TestBed.inject(ProtectivedeviceSaveService)
+
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(true).toBeTruthy();
+  });
+
+  it('saveSupply -> should dispatch updateSupply action and call emitSaveProtectionEvent', () => {
+    const projectId = 'projectId';
+    const supplyId = 'supplyId';
+    const supply = {} as ViewSupply;
+
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    const emitSaveProtectionEventSpy = jest.spyOn(saveService, 'emitSaveProtectionEvent');
+
+    component.saveSupply(projectId, supplyId, supply);
+
+    expect(dispatchSpy).toHaveBeenCalledWith(SupplyActions.updateSupply({ projectId, supplyId, viewSupply: supply }));
+    expect(emitSaveProtectionEventSpy).toHaveBeenCalled();
   });
 });

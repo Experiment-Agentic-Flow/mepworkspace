@@ -35,7 +35,8 @@ import {
   SysQueGaugeDialogCreator,
   KickHandAndMachineBendFamilyInformationDialogCreator,
   UserCustomContentFamilyInformationDialogCreator,
-  DeviceEquipmentFamilyInformationDialogCreator
+  DeviceEquipmentFamilyInformationDialogCreator,
+  HangerSpecificationFamilyInformationDialogCreator
 } from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
@@ -81,6 +82,7 @@ describe('PopupDialogCreator', () => {
   let fittingPrioritizationDialogCreator: FittingPrioritizationDialogCreator;
   let sysQueGaugeDialogCreator: SysQueGaugeDialogCreator;
   let deviceEquipmentFamilyInformationDialogCreator: DeviceEquipmentFamilyInformationDialogCreator;
+  let hangerSpecificationFamilyInformationDialogCreator: HangerSpecificationFamilyInformationDialogCreator;
 
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
@@ -106,6 +108,7 @@ describe('PopupDialogCreator', () => {
     kickHandAndMachineBendFamilyInformationDialogCreator = new KickHandAndMachineBendFamilyInformationDialogCreator();
     userCustomContentInformationDialogCreator = new UserCustomContentFamilyInformationDialogCreator();
     deviceEquipmentFamilyInformationDialogCreator = new DeviceEquipmentFamilyInformationDialogCreator();
+    handAndMachineBendFamilyInformationDialogCreator = new HandAndMachineBendFamilyInformationDialogCreator();
     projectDataDialogCreator = new ProjectDataDialogCreator();
     importSystemsDialogCreator = new ImportSystemsDialogCreator();
     duplicateSystemDialogCreator = new DuplicateSystemCategoryDialogCreator();
@@ -231,6 +234,11 @@ describe('PopupDialogCreator', () => {
   it('should create an instance of Device Equipment Family Information Dialog', () => {
     deviceEquipmentFamilyInformationDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(DeviceEquipmentFamilyInformation);
+  });
+
+  it('should create an instance of Hanger Specification Family Information Dialog', () => {
+    handAndMachineBendFamilyInformationDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(HandAndMachineBendFamilyInformation);
   });
 
   it('should set the correct properties for SysquePopupConfig', () => {

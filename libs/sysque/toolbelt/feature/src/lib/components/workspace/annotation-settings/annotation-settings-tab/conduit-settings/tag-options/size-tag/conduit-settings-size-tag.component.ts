@@ -63,7 +63,6 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
   public ngOnInit(): void {
     //retrieve data from xml file
     this.sizeDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME);
-    console.log('Size Tag Data', this.sizeDataFromXml);
 
     //retrieve selection data from local storage
     this.conduitSettingsSizeDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME);

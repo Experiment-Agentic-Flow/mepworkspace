@@ -10,6 +10,7 @@ export enum MiscFabricGroupType {
   manualDrawingAlign = 'manualDrawingAlign',
   autocountMissedSymbol = 'missingSymbol',
   patternSearchBox = 'patternSearchBox',
+  secondarySearchAreaRectangle = 'secondarySearchAreaRectangle',
   polygonCircle = 'polygonCircle',
   polygonWorkspaceCircle = 'polygonWorkspaceCircle',
   reviewCircle = 'reviewCircle',

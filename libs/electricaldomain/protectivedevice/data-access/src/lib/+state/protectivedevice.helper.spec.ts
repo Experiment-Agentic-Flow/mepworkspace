@@ -4,7 +4,6 @@ import { ProtectivedeviceState } from './protectivedevice.reducer';
 
 describe('updateCurrentStateProtectiveDevice', () => {
     it('should update the current state for the specified device key', () => {
-        
         const emptyProtectiveDevice = {} as ProtectiveDevice;
         const initialState: ProtectivedeviceState = {
             loaded: false,

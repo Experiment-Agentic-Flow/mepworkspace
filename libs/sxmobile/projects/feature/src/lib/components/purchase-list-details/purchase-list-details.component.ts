@@ -1,13 +1,16 @@
-import { Component, HostListener, OnDestroy, OnInit } from "@angular/core";
-import { Urls } from "@hcworkspace/sxmobile/projects/feature";
-import { Observable, Subject, takeUntil } from "rxjs";
-import { Breadcrumb } from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
-import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
-import { Router } from "@angular/router";
-import { PurchaseList } from "@hcworkspace/sxmobile/projects/model";
-import { ToggleConfigItem } from "../toggle-button/toggle-config-item";
-import { ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
-import { DeviceWidth } from "../../assets/constants/device-width.constants";
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { Observable, Subject, takeUntil } from 'rxjs';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
+import { DeviceWidth } from '../../assets/constants/device-width.constants';
+import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
+import { Router } from '@angular/router';
+import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants';
+import { PURCHASE_LIST_DROPDOWN_BUTTONS } from '../../assets/constants/purchase-list-dropdown-buttons.contants';
+import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -15,7 +18,6 @@ import { DeviceWidth } from "../../assets/constants/device-width.constants";
   styleUrl: './purchase-list-details.component.scss',
 })
 export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
-
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
   toggleConfigs: ToggleConfigItem[] = [
@@ -44,55 +46,21 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   ];
   innerWidth: number;
   toggleVisible = false;
-  purchaseListItems = [
-    {
-      img: 'yellow',
-      title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
-      manufacturer: 'Manufacturer: Cooper Building...',
-      catalogCode: 'Catalog Code: THW-300-YEL-37S...',
-      addedToQuickList: false,
-      amount: 0
-    },
-    {
-      img: 'brown',
-      title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
-      manufacturer: 'Manufacturer: Cooper Building...',
-      catalogCode: 'Catalog Code: THW-300-BRN-37S...',
-      addedToQuickList: false,
-      amount: 0
-    },
-    {
-      img: 'silver',
-      title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
-      manufacturer: 'Manufacturer: Cooper Building...',
-      catalogCode: 'Catalog Code: THW-300-GRY-37S...',
-      addedToQuickList: false,
-      amount: 0
-    },
-    {
-      img: 'red',
-      title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
-      manufacturer: 'Manufacturer: Cooper Building...',
-      catalogCode: 'Catalog Code: THW-300-RED-37S...',
-      addedToQuickList: false,
-      amount: 0
-    },
-    {
-      img: 'green',
-      title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
-      manufacturer: 'Manufacturer: Cooper Building...',
-      catalogCode: 'Catalog Code: THW-300-GRN-37S...',
-      addedToQuickList: false,
-      amount: 0
-    },
-  ];
+  purchaseListItems: ProductItem[] = MOCK_PURCHASE_LIST_ITEMS;
   cardView = true;
   selectedProject: ProcurementProject;
   showSpinner: boolean;
   selectedPurchaseList: PurchaseList;
+  industrySwitcherVisible = false;
+  selectedIndustry: string;
+  productsVisible = true;
+  filterButtons = FILTER_BUTTONS;
+  dropdownButtons = PURCHASE_LIST_DROPDOWN_BUTTONS;
 
-  constructor(private projectsFacade: SxmobileProjectsFacade,
-              private router: Router) {}
+  constructor(
+    private projectsFacade: SxmobileProjectsFacade,
+    private router: Router
+  ) {}
 
   ngOnInit() {
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
@@ -101,12 +69,12 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       this.selectedPurchaseList = selectedPurchaseList;
     });
     this.setBreadcrumbs();
+    this.setIndustry();
   }
 
   setBreadcrumbs() {
     this.showSpinner = true;
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
-
       this.selectedProject = project;
 
       this.projectsFacade.setProjectBreadcrumbs([
@@ -127,7 +95,19 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
         },
       ]);
       this.showSpinner = false;
+    });
+  }
 
+  setIndustry() {
+    this.projectsFacade.selectedPresetListsIndustry$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((industry: string) => {
+        this.selectedIndustry = industry;
+      });
+    this.projectsFacade.presetListsIndustries$.pipe(takeUntil(this.unsubscribe$)).subscribe((industries: string[]) => {
+      if (industries?.length > 1) {
+        this.industrySwitcherVisible = true;
+      }
     });
   }
 
@@ -135,8 +115,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.projectsFacade.projectBreadcrumbsChanged($event);
   }
 
-  sortDirectionChanged($event: boolean) {
-  }
+  sortDirectionChanged($event: string) {}
 
   handleToggleChange($event: string) {
     this.cardView = $event === this.toggleConfigs[0].btnId;
@@ -162,8 +141,34 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.purchaseListItems[i].amount = 0;
   }
 
+  handleIndustryChange($event: string) {
+    this.projectsFacade.changeSelectedIndustry($event);
+  }
+
+  industryFirstBtn() {
+    return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
+  }
+
+  industrySecondBtn() {
+    return this.selectedIndustry === DistributorIndustry.P ? DistributorIndustry.E : DistributorIndustry.P;
+  }
+
+  handleFilterButtonClick(button) {
+    button.active = !button.active;
+    // todo: temp functionality, will be replaced once api ready for products filtering
+    // In case there are no matched products for users selected criteria, user should see empty screen
+    const someItemsActive = this.filterButtons?.some((item) => item.active);
+    this.productsVisible = !someItemsActive;
+  }
+
+  navigateToDetails(item: ProductItem): void {
+    this.projectsFacade.setSelectedProduct(item);
+    this.router.navigate([
+      `projects/${this.selectedProject.id}/purchaselist/${this.selectedPurchaseList.id}/${item.id}`,
+    ]);
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
-
 }
