@@ -14,7 +14,7 @@
     [showCloseButton]="false"
     [hideOnOutsideClick]="false"
     [tabIndex]="-1"
-    title="{{ t('typicals.manageTypicals.createNewTypicals') }}"
+    title="{{ isEditTypicals ? t('typicals.manageTypicals.createNewTypicals') : t('typicals.manageTypicals.editTypicals') }}"
     [wrapperAttr]="{ class: 'manage-typicals-dialog' }"
     (onHiding)="onPopupHiding($event)"
   >
@@ -70,7 +70,7 @@
         [disabled]="isDisabledSaveButton"
         (click)="createTypicals()"
       >
-        {{ t('typicals.manageTypicals.create') }}
+        {{ isEditTypicals ? t('typicals.manageTypicals.create') : t('typicals.manageTypicals.save')}}
       </button>
     </dxi-toolbar-item>
   </dx-popup>

@@ -1,7 +1,9 @@
 ﻿{
   "manageTypicals": {
     "createNewTypicals": "Create Typical",
+    "editTypicals": "Edit Typical",
     "create": "Create",
+    "save": "Save",
     "cancel": "Cancel",
     "closeButtonTooltip": "Close",
     "typicalsNameLabel": "Name"
@@ -22,7 +24,7 @@
       "quantity": "Quantity",
       "tagsQuantity": "Quantity must be a number greater than or equal to 0"
     },
-    "createTypicalSucces": "Typical successfully saved"
+    "createTypicalSuccess": "Typical successfully saved"
   },
   "typicalItems": {
     "items": "Items",
