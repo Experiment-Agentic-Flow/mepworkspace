@@ -1,9 +1,9 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { map, takeWhile } from "rxjs/operators";
+import { map, takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { CloseoutFacade, UpdatablePropertyNamesBreakdown } from '@hcworkspace/hcui/closeout/data-access';
@@ -12,7 +12,7 @@ import { Breakdown, BreakdownPayloadModel, NewSystemBreakdownViewModel } from '@
 @Component({
   selector: 'mep-breaksystem',
   templateUrl: './breaksystem.component.html',
-  styleUrls: ['./breaksystem.component.scss']
+  styleUrls: ['./breaksystem.component.scss'],
 })
 export class BreaksystemComponent implements OnInit, OnDestroy {
   @Output() systemBreakdownsChanged: EventEmitter<Breakdown[]> = new EventEmitter();
@@ -26,43 +26,50 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
   systemBreakColumnWidths = {
     en: { name: 150, initialHours: 90, systemFactor: 95, adjHours: 120, globalAdjHours: 130, totalHours: 130 },
     de: { name: 150, initialHours: 111, systemFactor: 94, adjHours: 145, globalAdjHours: 144, totalHours: 150 },
-    fr: { name: 150, initialHours: 107, systemFactor: 112, adjHours: 156, globalAdjHours: 133, totalHours: 171 }
-  }
+    fr: { name: 150, initialHours: 107, systemFactor: 112, adjHours: 156, globalAdjHours: 133, totalHours: 171 },
+  };
   systemAdjHours: string;
   globalAdjHours: string;
 
-  constructor(private closeoutFacade: CloseoutFacade, private translocoLocaleService: TranslocoLocaleService) { }
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private translocoLocaleService: TranslocoLocaleService
+  ) {}
 
   ngOnInit() {
     this.currentColumnWidths = this.determineColumnWidths();
 
     this.dataSource$ = this.closeoutFacade.breakdown$.pipe(
-      map(data => new DataSource({
-        store: new ArrayStore({
-          data: data.systemBreakdowns.map(systemBreakdownItem => new NewSystemBreakdownViewModel(systemBreakdownItem)),
-          key: this.keyFieldName,
-          onUpdating: (key, update) => this.dataSourceUpdating(key, update)
-        })
-      }))
+      map(
+        (data) =>
+          new DataSource({
+            store: new ArrayStore({
+              data: data.systemBreakdowns.map(
+                (systemBreakdownItem) => new NewSystemBreakdownViewModel(systemBreakdownItem)
+              ),
+              key: this.keyFieldName,
+              onUpdating: (key, update) => this.dataSourceUpdating(key, update),
+            }),
+          })
+      )
     );
 
-    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data => {
+    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
       this.updatedBreakdownPayload = cloneDeep(data);
     });
-
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<Breakdown, UpdatablePropertyNamesBreakdown>>) {
-    const breakdownListIndex = this.updatedBreakdownPayload.systemBreakdowns.findIndex(x => x.id === key);
+    const breakdownListIndex = this.updatedBreakdownPayload.systemBreakdowns.findIndex((x) => x.id === key);
     this.updatedBreakdownPayload.systemBreakdowns[breakdownListIndex].factor = update.factor;
     this.systemBreakdownsChanged.emit(this.updatedBreakdownPayload.systemBreakdowns);
   }
 
   onEditorPreparing(e) {
-    if (e.dataField === "factor" && e.parentType === "dataRow") {
+    if (e.dataField === 'factor' && e.parentType === 'dataRow') {
       e.editorOptions.onFocusIn = function (args) {
         args.element.querySelector('.dx-texteditor-input').select();
-      }
+      };
     }
   }
 
@@ -74,13 +81,12 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
     const language = this._getBrowserCultureLang().toLowerCase();
     let dashIndex = language.indexOf('-');
 
-    let baseLang = dashIndex == -1 ? language : language.substr(0,dashIndex);
+    let baseLang = dashIndex == -1 ? language : language.substr(0, dashIndex);
     let currentLangWidths = this.systemBreakColumnWidths[baseLang]; // grab "base" language without regional specifcs at this point
 
-    if(currentLangWidths == null || currentLangWidths == undefined) {
+    if (currentLangWidths == null || currentLangWidths == undefined) {
       currentLangWidths = this.systemBreakColumnWidths.en; // english default
     }
     return currentLangWidths;
   }
-
 }

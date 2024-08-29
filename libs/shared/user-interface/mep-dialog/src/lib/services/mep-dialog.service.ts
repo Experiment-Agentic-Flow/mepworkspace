@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DialogService } from '@ngneat/dialog';
 import { TranslocoService } from '@ngneat/transloco';
-import * as cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 import {

@@ -43,5 +43,20 @@
     &-text {
       margin-left: 8px;
     }
+
+    .dropdown-checkbox {
+      display: inline-flex;
+      vertical-align: text-bottom;
+    }
+
+    .dropdown-checkbox-icon {
+      width: 18px;
+      height: 18px;
+      border: 1px solid $col_gray_4;
+    }
+
+    .dropdown-checkbox-icon-checked {
+      border: 0;
+    }
   }
 }

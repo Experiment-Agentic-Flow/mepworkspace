@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { Subject } from 'rxjs';
 import { filter, first, takeUntil } from 'rxjs/operators';
 
@@ -20,7 +20,10 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   mousedownEvent = new Event('mousedown');
   unsubscribe$ = new Subject<void>();
 
-  constructor(private customerFacade: CustomerFacade, private licenseFacade: LicenseFacade) {
+  constructor(
+    private customerFacade: CustomerFacade,
+    private licenseFacade: LicenseFacade
+  ) {
     this.onValueChanged = this.onValueChanged.bind(this);
 
     this.customerFacade.allCustomer$

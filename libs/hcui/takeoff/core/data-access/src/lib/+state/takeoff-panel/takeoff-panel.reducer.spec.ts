@@ -1,4 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import * as CoreTakeoffAction from '../core-takeoff.actions';
 import * as TakeoffPanelAction from './takeoff-panel.actions';
 import { TakeoffPanelState, initialPanelState, takeoffPanelReducer } from './takeoff-panel.reducer';

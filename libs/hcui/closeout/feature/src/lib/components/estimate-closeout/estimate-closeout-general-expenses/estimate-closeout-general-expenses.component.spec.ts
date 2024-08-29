@@ -4,7 +4,7 @@ import { CloseoutFacade, GeneralExpensePayloadModel } from '@hcworkspace/hcui/cl
 import { Observable, of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { EstimateCloseoutGeneralExpensesComponent } from './estimate-closeout-general-expenses.component';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { Component, Input } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 

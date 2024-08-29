@@ -4,6 +4,7 @@ describe('Typicals Selectors', () => {
   let storeState: {
     typicals: {
       isTypicalSuccessfullyCreated: boolean;
+      isExistingTypical: boolean;
     };
   };
 
@@ -11,6 +12,7 @@ describe('Typicals Selectors', () => {
     storeState = {
       typicals: {
         isTypicalSuccessfullyCreated: false,
+        isExistingTypical: true
       },
     };
   });
@@ -19,5 +21,11 @@ describe('Typicals Selectors', () => {
     const result = typicalsQuery.getIsTypicalSuccessfullyCreated(storeState);
 
     expect(result).toEqual(false);
+  });
+
+  it('getIsExistingTypical should return isExistingTypical', () => {
+    const result = typicalsQuery.getIsExistingTypical(storeState);
+
+    expect(result).toEqual(true);
   });
 });
