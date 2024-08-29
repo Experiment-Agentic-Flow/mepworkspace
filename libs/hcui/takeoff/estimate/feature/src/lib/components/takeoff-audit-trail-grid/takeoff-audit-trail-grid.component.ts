@@ -220,16 +220,20 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          const selectedAssembly = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
+          const selectedItem = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
 
-          this.canEditAssembly(selectedAssembly.estimateId, selectedAssembly.id).subscribe((canEdit) => {
-            if (canEdit) {
-              this.editSelectedRowClicked.emit(selectedAssembly);
-              this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedAssembly);
-            } else {
-              this.showCannotEditAssemblyMessage.next(true);
-            }
-          });
+          if (selectedItem.catalog === 'Typical') {
+            this.openTypicalsMenu();
+          } else {
+            this.canEditAssembly(selectedItem.estimateId, selectedItem.id).subscribe((canEdit) => {
+              if (canEdit) {
+                this.editSelectedRowClicked.emit(selectedItem);
+                this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedItem);
+              } else {
+                this.showCannotEditAssemblyMessage.next(true);
+              }
+            });
+          }
         },
         visible: true,
       },
