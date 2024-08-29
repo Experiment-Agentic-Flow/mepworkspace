@@ -1,4 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import {
   CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY,
   CustomItemsTakeoffPartialState,

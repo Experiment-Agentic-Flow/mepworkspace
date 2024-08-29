@@ -176,7 +176,7 @@ describe('ImportItemsComponent', () => {
 
     it('should NOT show drop zone error when an invalid file format was uploaded and the import is cancelled', () => {
       initComponent();
-      
+
       const cancelImportButton = fixture.debugElement.query(By.css('.buttons-area #cancel'))
         .nativeElement as HTMLButtonElement;
       cancelImportButton.click();
@@ -499,16 +499,16 @@ describe('ImportItemsComponent', () => {
         expect(errorTextDiv.innerHTML).toContain('itemLibrary.importItems.errorProcessing');
       });
 
-      it('should show a multi user import error message when a multi user import error occurs', () => {
+      it('should show a data already extracted error message when an error occurs during data extraction', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
         importItemsFacade.selectedFile$ = of({ file: {}, hasError: true } as any);
-        importItemsFacade.importStatus$ = of(ImportItemsStatus.multiUserImportFailed);
+        importItemsFacade.importStatus$ = of(ImportItemsStatus.dataAlreadyExtracted);
         initComponent();
 
         const errorTextDiv = fixture.debugElement.query(By.css(`[data-test-text='errorText']`))
           .nativeElement as HTMLDivElement;
 
-        expect(errorTextDiv.innerHTML).toEqual('itemLibrary.importItems.multiUserError');
+        expect(errorTextDiv.innerHTML).toEqual('itemLibrary.importItems.dataAlreadyExtractedError');
 
       });
 

@@ -24,4 +24,17 @@ describe('Typicals Actions', () => {
 
     expect(action.type).toBe('[Typicals] Reset Typical Created');
   });
+
+  it('should create an action to check if a typical exists', () => {
+    const typicalData = { estimateId: '111', name: 'room1' };
+    const action = TypicalsActions.checkIsExistingTypical({ typicalData });
+
+    expect(action.type).toBe('[Typicals] Check Is Existing Typical');
+  });
+
+  it('should create an action to signal if a typical exists or not', () => {
+    const action = TypicalsActions.isExistingTypical ({ typicalItemExists: true });
+
+    expect(action.type).toBe('[Typicals] Is Existing Typical');
+  });
 });

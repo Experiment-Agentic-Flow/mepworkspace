@@ -37,6 +37,7 @@ namespace hcui_e2e.Pages.Summary
     private By _byLaborTotal = By.CssSelector("[data-test-field='laborTotal']");
     private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
     private By _byManufacturerGroupHeader = By.CssSelector("[data-test-group-header='manufacturer']");
+    private By _byMaterialGroupHeader = By.CssSelector("[data-test-group-header='componentProperties.material']");
     private By _byMissingLaborViewButton = By.Id("missingLaborViewBtn");
     private By _byMissingPriceViewButton = By.Id("missingPriceViewBtn");
     private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
@@ -241,6 +242,12 @@ namespace hcui_e2e.Pages.Summary
     public string ReturnTextForManufacturerFilter(int i)
     {
       string text = ActionsHelper.ReturnText(_byManufacturerGroupHeader, index: i).Trim();
+      return text;
+    }
+
+    public string ReturnTextForMaterialFilter(int i)
+    {
+      string text = ActionsHelper.ReturnText(_byMaterialGroupHeader, index: i).Trim();
       return text;
     }
 

@@ -3,7 +3,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { takeUntil } from 'rxjs/operators';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { Subject, take } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
@@ -28,10 +28,9 @@ export class SelectEstimateComponent implements OnInit {
     private translocoService: TranslocoService,
     private estimateStateService: StateService
   ) {}
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
-  ngOnChanges(){
+  ngOnChanges() {
     this.getAllEstimatesAndUserId();
 
     this.setDataFromPreviousSelectedEstimateOnCreate();

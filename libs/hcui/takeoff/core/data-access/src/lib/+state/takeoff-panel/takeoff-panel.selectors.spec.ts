@@ -1,4 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { CORE_TAKEOFF_FEATURE_KEY, CoreTakeoffPartialState } from '../core-takeoff.reducer';
 import { TakeoffPanelState, initialPanelState } from './takeoff-panel.reducer';
 import * as TakeoffPanelQuery from './takeoff-panel.selectors';

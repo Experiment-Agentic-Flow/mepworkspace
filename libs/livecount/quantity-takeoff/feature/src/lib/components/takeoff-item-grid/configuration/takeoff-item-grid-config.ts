@@ -36,6 +36,7 @@ export class TakeoffItemGridConfig {
   jobModelProperties: string[];
   columnsToShow: string[] = [];
   selectedEstimateMeasurementSystem: MeasurementSystem;
+  clearSelectedAnnotation: string = 'clearSelectedAnnotation';
 
   validEditOperations = [
     ValidEditOperations.filtering,

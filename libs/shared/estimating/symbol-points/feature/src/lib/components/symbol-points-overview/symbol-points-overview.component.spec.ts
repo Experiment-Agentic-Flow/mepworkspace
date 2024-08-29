@@ -4,13 +4,13 @@ import { Region } from '@hcworkspace/shared/application-settings/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPoint, SymbolPointLevel } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, firstValueFrom, of } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.services';
 import { SymbolPointData, SymbolPointsOverviewComponent } from './symbol-points-overview.component';
 
@@ -19,8 +19,11 @@ describe('SymbolPointsOverviewComponent', () => {
   let fixture: ComponentFixture<SymbolPointsOverviewComponent>;
   let symbolPointsFacade: SymbolPointsFacade;
   let stateService: StateService;
+  let mepDialogService: MepDialogService;
 
   beforeEach(() => {
+    mepDialogService = MockService(MepDialogService);
+
     symbolPointsFacade = MockService(SymbolPointsFacade, {
       allSymbolPoints$: of([]),
       allSelectedSymbolPointIds$: of([]),
@@ -33,7 +36,7 @@ describe('SymbolPointsOverviewComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         MockModule(FormsModule),
-        TranslocoLocaleModule,
+        DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -41,10 +44,10 @@ describe('SymbolPointsOverviewComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DevextremeTestDoublesModule,
       ],
       declarations: [SymbolPointsOverviewComponent, MockComponent(MEPGridComponent)],
       providers: [
+        { provide: MepDialogService, useValue: mepDialogService },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
         { provide: StateService, useValue: stateService },
       ],
@@ -166,6 +169,153 @@ describe('SymbolPointsOverviewComponent', () => {
       const enabledColumn = gridOptions.columns.find((column) => column.dataField === 'enabled');
 
       expect([true, false, true, false].sort(enabledColumn.sortingMethod)).toEqual([true, true, false, false]);
+    });
+
+    it('gridOptions.selection.selectionValueChanged() method should call its handler', async () => {
+      createComponent();
+      jest.spyOn(component, 'onHeaderCheckboxSelectionValueChanged').mockImplementation(() => {});
+
+      const gridOptions = await firstValueFrom(component.gridOptions$);
+
+      gridOptions.selection.selectionValueChanged({ value: false });
+      expect(component.onHeaderCheckboxSelectionValueChanged).toHaveBeenCalledWith({ value: false });
+    });
+
+    it('gridOptions.onSelectionChanged method should call its handler', async () => {
+      createComponent();
+
+      jest.spyOn(component, 'onRowSelectionChanged').mockImplementation(() => {});
+
+      const gridOptions = await firstValueFrom(component.gridOptions$);
+
+      gridOptions.onSelectionChanged({ selectedRowKeys: [] } as any);
+      expect(component.onRowSelectionChanged).toHaveBeenCalledWith({ selectedRowKeys: [] });
+    });
+  });
+
+  describe('deleteSymbolPoints', () => {
+    it('should not display confirmation modal window if are not selected symbol point', () => {
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
+
+      createComponent();
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getSelectedRowKeys: jest.fn().mockReturnValue([]),
+          },
+        },
+      } as any;
+      component.deleteSymbolPoints();
+
+      expect(mepDialogService.customDialog).not.toHaveBeenCalled();
+    });
+
+    it('should display confirmation modal window if are selected symbol point', () => {
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
+
+      createComponent();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getSelectedRowKeys: jest.fn().mockReturnValue([{ id: 'id_1' }, { id: 'id_2' }]),
+          },
+        },
+      } as any;
+
+      component.deleteSymbolPoints();
+
+      expect(mepDialogService.customDialog).toHaveBeenCalledWith({
+        dialogHeight: 'auto',
+        dialogMinHeight: '120px',
+        dialogWidth: '480px',
+        isCloseDisabled: false,
+        message: 'symbolPoints.deleteSymbolPointsConfirmationMessage',
+        primaryButtonText: 'symbolPoints.deleteSymbols',
+        secondaryButtonText: 'symbolPoints.cancelButton',
+        title: 'symbolPoints.deleteSymbols',
+        useInnerHTML: true,
+        wrapperClass: 'delete-symbol-points-dialog',
+      });
+    });
+
+    it('should delete selected symbol points', () => {
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+      jest.spyOn(symbolPointsFacade, 'deleteCompanySymbolPoints');
+
+      createComponent();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getSelectedRowKeys: jest.fn().mockReturnValue([{ id: 'id_1' }, { id: 'id_2' }]),
+            deselectAll: jest.fn(),
+          },
+        },
+      } as any;
+
+      component.deleteSymbolPoints();
+
+      expect(symbolPointsFacade.deleteCompanySymbolPoints).toHaveBeenCalledWith(['id_1', 'id_2']);
+      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('onHeaderCheckboxSelectionValueChanged', () => {
+    it('should select all rows when selectAllChecked is true', () => {
+      createComponent();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            selectAll: jest.fn(),
+            deselectAll: jest.fn(),
+          },
+        },
+      } as any;
+
+      component.onHeaderCheckboxSelectionValueChanged({ value: true });
+
+      expect(component.mepGrid.dxGrid.instance.selectAll).toHaveBeenCalled();
+    });
+
+    it('should deselect all rows when selectAllChecked is false', () => {
+      createComponent();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            selectAll: jest.fn(),
+            deselectAll: jest.fn(),
+          },
+        },
+      } as any;
+
+      component.onHeaderCheckboxSelectionValueChanged({ value: false });
+
+      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('onRowSelectionChanged', () => {
+    it('should disable delete button when no row is selected', () => {
+      createComponent();
+
+      component.disableDeleteButton$.next(false);
+
+      component.onRowSelectionChanged({ selectedRowKeys: [] });
+
+      expect(component.disableDeleteButton$.value).toBe(true);
+    });
+
+    it('should enable delete button when at least one row is selected', () => {
+      createComponent();
+
+      component.disableDeleteButton$.next(true);
+
+      component.onRowSelectionChanged({ selectedRowKeys: [{ id: 'id_1' }] });
+
+      expect(component.disableDeleteButton$.value).toBe(false);
     });
   });
 });

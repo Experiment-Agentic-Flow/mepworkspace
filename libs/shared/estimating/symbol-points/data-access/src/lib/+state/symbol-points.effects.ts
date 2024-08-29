@@ -122,6 +122,26 @@ export class SymbolPointsEffects {
     )
   );
 
+  deleteCompanySymbolPoints$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SymbolPointsActions.deleteCompanySymbolPoints),
+      switchMap((action) => {
+        return this.symbolPointsService.deleteSymbolPoints(action.symbolPointIds).pipe(
+          map((deleteResponse) => {
+            if (deleteResponse.data) {
+              return SymbolPointsActions.deleteCompanySymbolPointsSuccess({ symbolPointIds: action.symbolPointIds });
+            } else {
+              return SymbolPointsActions.deleteCompanySymbolPointsFailure();
+            }
+          }),
+          catchError((error) => {
+            return of(SymbolPointsActions.deleteCompanySymbolPointsFailure());
+          })
+        );
+      })
+    )
+  );
+
   constructor(
     private actions$: Actions,
     private customerFacade: CustomerFacade,

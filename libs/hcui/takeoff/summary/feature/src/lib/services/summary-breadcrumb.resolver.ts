@@ -4,12 +4,9 @@ import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { TRANSLOCO_SCOPE, TranslocoService, ProviderScope } from '@ngneat/transloco';
 import { combineLatest, zip } from 'rxjs';
 import { map, switchMap, take } from 'rxjs/operators';
-import {
-  MainPageBreadcrumbResolver,
-  EstimateNameBreadcrumbResolver,
-} from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { MainPageBreadcrumbResolver, EstimateNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { featureScopeName } from '../transloco.scope';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 @Injectable({
   providedIn: 'any',
