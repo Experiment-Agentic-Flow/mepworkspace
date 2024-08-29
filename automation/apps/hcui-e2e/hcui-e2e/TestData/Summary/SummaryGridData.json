@@ -846,5 +846,37 @@
     "TotalPrice": "4.89",
     "TotalLabor": "0.720",
     "Notification": "Net Price set by Supplier Pricing"
+  },
+  //  Summary Group by Material - Value as Aluminum
+  {
+    "Material": "Aluminum",
+    "TotalPrice": "254.70",
+    "TotalLabor": "5.000",
+    "TotalPriceInFooter": "$282.32",
+    "TotalLaborInFooter": "5.204"
+  },
+  // Summary Group by Material - Value as Copper
+  {
+    "Material": "Copper",
+    "TotalPrice": "27.62",
+    "TotalLabor": "0.204",
+    "TotalPriceInFooter": "$282.32",
+    "TotalLaborInFooter": "5.204"
+  },
+  //  Summary Group by Material Graphical - Value as Aluminum
+  {
+    "Material": "Aluminum",
+    "TotalPrice": "50.94",
+    "TotalLabor": "1.000",
+    "TotalPriceInFooter": "$76.53",
+    "TotalLaborInFooter": "1.250"
+  },
+  // Summary Group by Material Graphical - Value as Copper
+  {
+    "Material": "Copper",
+    "TotalPrice": "25.59",
+    "TotalLabor": "0.250",
+    "TotalPriceInFooter": "$76.53",
+    "TotalLaborInFooter": "1.250"
   }
 ]

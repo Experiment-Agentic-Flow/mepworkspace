@@ -96,8 +96,8 @@ namespace hcui_e2e.Helpers.Common
     private string quantity = "  10  ";
     private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
-    PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
-    PointCoords[] singlePointCoordsSelection = { new(407, 400) };
+    private PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
+    private PointCoords[] singlePointCoordsSelection = { new(407, 400) };
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
@@ -105,6 +105,7 @@ namespace hcui_e2e.Helpers.Common
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/GeneralExpenses.json"));
     private List<CloseoutLineItemData> rentalEquipmentDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/RentalEquipment.json"));
     private List<CloseoutLineItemData> subcontractorDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/SubContractors.json"));
+    private List<EstimateLineItemData> tradeserviceItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
 
     public CommonHelper(
       AuditTrailPage auditTrailPage, MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper,
@@ -203,7 +204,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsTillNECANormalTakeOffWithoutDrawings()
     {
       SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1",0);
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -214,7 +215,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsTillNECADifficultTakeOffWithoutDrawings()
     {
       SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1",0);
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -225,7 +226,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsTillNECAVeryDifficultTakeOffWithoutDrawings()
     {
       SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1",0);
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -237,7 +238,7 @@ namespace hcui_e2e.Helpers.Common
     {
       _userSettingsHelper.UpdateMCAAToken();
       SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1",0);
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -248,7 +249,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsTillTakeOffWithDrawings()
     {
       SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1",0);
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -259,7 +260,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsTillTakeOffWithoutDrawings()
     {
       SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1",0);
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -994,6 +995,16 @@ namespace hcui_e2e.Helpers.Common
       _hcuiDrawingHelper.ClickScaleDropdownSelectScale(0, scale.oneEighthToOne);
     }
 
+    public void CommonStepsToTakeoffTwoTradeserviceitemsInGraphical()
+    {
+      CommonStepsToTakeoffACountBasedTradeServiceItemInGraphical();
+      _contentSearchPage.EnterDataInContentSourceSearchTextbox(tradeserviceItemDataList[41].CatalogNumber);
+      _contentSearchPage.ClickSearchButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      TakeOffLibraryContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
     public void CommonStepsToUploadASinglePageDrawingAndSetScale()
     {
       _lcuiDrawingHelper.UploadAnyDrawing(canvasDrawing.singlePageDrawing, FileExtension.Png);
@@ -1206,12 +1217,13 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToCreateCompanyWBSProjectAndEstimate()
     {
       SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag("Area 1",0);
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateEstimate();
     }
+
     public void CommonStepsToNavigateToEstimateWBS()
     {
       _projectHelper.CreateProject("ProjectTest", null, true);
