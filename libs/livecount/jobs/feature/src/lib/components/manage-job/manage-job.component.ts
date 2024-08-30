@@ -13,7 +13,7 @@ import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/fo
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateStatus, MeasurementSystem, NONE } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@ngneat/transloco';
@@ -56,6 +56,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     const region = this.applicationSettingsApi.region();
     return region === 'US' || region === 'CA';
   });
+  statusOptions: { id: EstimateStatus; name: string }[];
+  selectedStatusId: EstimateStatus;
 
   constructor(
     private applicationSettingsApi: ApplicationSettingsApi,
@@ -73,6 +75,12 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       name: this.translocoService.translateObject('mepEstimates.createNewProject'),
       isCreateNewProjectOption: true,
     };
+    this.statusOptions = [
+      { id: 'None', name: this.translocoService.translate('mepEstimates.status.none') },
+      { id: 'InProgress', name: this.translocoService.translate('mepEstimates.status.inProgress') },
+      { id: 'ReadyForEstimating', name: this.translocoService.translate('mepEstimates.status.readyForEstimating') },
+      { id: 'Completed', name: this.translocoService.translate('mepEstimates.status.completed') },
+    ];
   }
 
   ngOnInit(): void {
@@ -97,6 +105,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       .subscribe((isTrimbleConnectProjectsFeatureEnabled) => {
         this.isNoProjectSelected = isTrimbleConnectProjectsFeatureEnabled && this.projectId === NO_PROJECT;
       });
+
+    this.setDefaultStatus();
   }
 
   ngOnDestroy(): void {
@@ -108,6 +118,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.close.emit(true);
     this.jobForm.reset();
     this.currentIndustry = null;
+    this.setDefaultStatus();
   }
 
   onShowing() {
@@ -128,6 +139,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       job.projectId = this.selectedProjectId;
       job.industry = this.currentIndustry.type;
       job.version = 2;
+      job.status = this.selectedStatusId;
 
       if (this.isNoProjectSelected) {
         this.storeSelectedIndustry();
@@ -185,6 +197,13 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       const selectedProject = this.projects.find((item) => item.id === this.selectedProjectId);
       this.selectedProject = selectedProject;
     }
+    this.setDefaultStatus();
+  }
+
+  private setDefaultStatus() {
+    this.selectedStatusId = this.statusOptions.filter(
+      (status) => status.id.localeCompare(NONE, undefined, { sensitivity: 'accent' }) === 0
+    )[0].id;
   }
 
   onSelectionChanged(event) {
