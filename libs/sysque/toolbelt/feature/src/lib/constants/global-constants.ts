@@ -77,6 +77,7 @@ export class GlobalConstants {
   public static REORDERED_FITTINGS_SUCCESS = 'reorderedFittingsSuccess';
   public static LINE_GRAPHICS_SUCCESS = 'lineGraphicsSuccess';
   public static SHOW_LINKED_PROJECT_MESSAGE = 'TetheredConfigurationApplied';
+  public static CURRENT_DEST_STATE = 'currentDestState';
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE = 'manageModeDestinationSystemState';

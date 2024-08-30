@@ -161,10 +161,22 @@ export class ManageModeComponent implements OnInit, OnDestroy {
     if (this.pasteItemInfoList.length > 0) {
       this.copyPasteService.setDuplicateItemsList(this.pasteItemInfoList);
       this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, true);
+
+      const item = this.copyPasteService.getUniqueCopiedItemsList();
+      if (item.length > 0) {
+        item.forEach((item) => {
+          this.duplicateItemList.push(item);
+        });
+      }
+
+      this.facade.executePasteItemsAction(this.duplicateItemList);
     }
     this.duplicateItemList = null;
     this.duplicateListIndex = 0;
     this.replaceAll = false;
+    if (localStorage.getItem('ManageModeOperations')) {
+      this.child.updateStatus();
+    }
   }
 
   public getAlertInfo(): void {

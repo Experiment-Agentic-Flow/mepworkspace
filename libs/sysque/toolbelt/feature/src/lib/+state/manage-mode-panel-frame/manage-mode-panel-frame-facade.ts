@@ -29,6 +29,15 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     private stateManager: SystemStateManager
   ) {}
 
+  public geCurrentLocalStorage(): SysqueElectricalState {
+    return this.localStorageService.getStorage(GlobalConstants.CURRENT_DEST_STATE);
+  }
+
+  public setCurrentManageModeDestinationState(state: SysqueElectricalState): void {
+    this.localStorageService.updateStorage(GlobalConstants.CURRENT_DEST_STATE, state);
+    this.stateManager.setManageModeDestinationState(state);
+  }
+
   public logicToExecuteForCopyCategory(isReplace: boolean): void {
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForCopyCategory, [isReplace]);
   }
@@ -53,10 +62,8 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
-  public checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]> {
-    return from<Promise<PastedItemsInfo[]>>(
-      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItems, [items])
-    );
+  public checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): Promise<PastedItemsInfo[]> {
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItems, [items]);
   }
 
   public selectSystemsForDestination(): Observable<SystemInfo[]> {

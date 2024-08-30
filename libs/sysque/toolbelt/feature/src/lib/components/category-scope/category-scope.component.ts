@@ -238,7 +238,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   private contextMenuDrawingOption(optionClicked: { parentId: string; text: string }, item: Item): boolean {
-    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    this.dockedState = this.categoryFacade.getDockedState();
 
     let dockableDrawingObjectProperties: DockableDrawingObject = {
       systemSelected: this.dockedState.selectedSystem,
@@ -279,6 +279,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public onContextMenuItemClick($event, item: Item, i: number): void {
     const itemClicked = $event.itemData;
+    this.dockedState = this.categoryFacade.getDockedState();
+    this.selectedCategory = this.dockedState.selectedCategory;
     if (this.contextMenuDrawingOption(itemClicked, item)) {
       return;
     }
@@ -301,6 +303,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       }
       case GlobalConstants.Copy: {
         this.setStyle(item);
+        this.updateManageDestForCopyFittings();
         this.copiedItemListChanged.emit(item);
         break;
       }
@@ -332,7 +335,15 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public updateManageDest(): void {
     if (this.key === GlobalConstants.ManageSrcKey) {
-      this.categoryFacade.getLocalStorageUpdateForManageDest();
+      this.dockedState = this.categoryFacade.getDockedState();
+      this.dockedState.fittingList = this.fittingList;
+      this.categoryFacade.getLocalStorageUpdateForManageDest(this.dockedState);
+    }
+  }
+
+  public updateManageDestForCopyFittings(): void {
+    if (this.key === GlobalConstants.ManageSrcKey) {
+      this.categoryFacade.updateManageDestForCopyFittingList(this.dockedState);
     }
   }
 
@@ -393,7 +404,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   //#region Set/Remove default & enable/disable logic
 
-  public async setRemoveDefaultLogic($event, item: Item, i: number): Promise< void> {
+  public async setRemoveDefaultLogic($event, item: Item, i: number): Promise<void> {
     if (!item.name || !this.selectedCategory || !this.selectedSystem) {
       this.caseErrorDefault();
       return;
@@ -404,7 +415,10 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       itemName: item.name,
     };
     const isDefault = $event.itemData.text.toLowerCase() === GlobalConstants.SetAsDefault;
-    let result: FittingDefaultReturnCodes = await this.categoryFacade.setRemoveDefaultFitting(menuItemProperties, isDefault)
+    let result: FittingDefaultReturnCodes = await this.categoryFacade.setRemoveDefaultFitting(
+      menuItemProperties,
+      isDefault
+    );
     switch (result) {
       case FittingDefaultReturnCodes.SetAsDefault:
       case FittingDefaultReturnCodes.RemoveAsDefault: {
@@ -432,6 +446,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public async updateItemsList(): Promise<void> {
+    this.dockedState = this.categoryFacade.getDockedState();
     this.fittingList = await this.categoryFacade.getFittings(this.selectedSystem, this.selectedCategory);
     for (let index = 0; index < this.fittingList.length; index++) {
       this.fittingList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(
@@ -439,6 +454,9 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         this.defaultCategory
       );
     }
+    this.dockedState.fittingList = this.fittingList;
+    this.categoryFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    this.updateManageDest();
   }
 
   public caseNotAvailableDefault(itemName: string): void {
@@ -478,7 +496,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       categoryName: this.selectedCategory,
       systemName: this.selectedSystem,
       itemName: item.name,
-    };    
+    };
     let result: FittingEnableDisableReturnCodes = await this.categoryFacade.enableDisableFitting(menuItemProperties);
     switch (result) {
       case FittingEnableDisableReturnCodes.Enable:
@@ -547,10 +565,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public replaceItems(itemIdList: string[]): void {
+    let state = this.categoryFacade.getSrcState();
     itemIdList.forEach((element) => {
       const displayPosition = element.split('_')[1];
-      this.fittingList.find((item) => item.displayPosition === displayPosition).isCopyState = false;
+      state.fittingList.find((item) => item.displayPosition === displayPosition).isCopyState = false;
     });
+
+    this.categoryFacade.setSrcState(state);
     this.copyPasteService.setCopiedItemsName([]);
   }
 
@@ -673,7 +694,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       }
     }
   }
-  
+
   public tooltipMouseLeave(e: any, i: number): void {
     if (
       e?.relatedTarget?.classList?.contains('dx-overlay-content') ||
@@ -692,18 +713,17 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       this.cdr.detectChanges();
     }
   }
-  
+
   public tooltipContainerMouseEnter(): void {
     if (this.tooltipTimeout) {
       clearTimeout(this.tooltipTimeout);
     }
   }
-  
+
   public tooltipContainerMouseLeave(): void {
     this.hoveredItemIndex = null;
     this.cdr.detectChanges();
   }
-  
 
   public getTooltipInputData(item: Item, key: string): ITooltip {
     return {

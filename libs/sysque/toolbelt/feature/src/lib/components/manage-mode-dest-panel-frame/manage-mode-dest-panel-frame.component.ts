@@ -66,6 +66,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   public IsCopyCategory = false;
   public isHangerSetUp = false;
   private readonly closed$ = new Subject<void>();
+  public copiedItems: Item[] = [];
+  public duplicateItemLists: PastedItemsInfo[] = [];
+  public uniqueItemList: PastedItemsInfo[] = [];
 
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
@@ -80,9 +83,10 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
     this.sysqueStateService.manageDest$.pipe(takeUntil(this.closed$)).subscribe((state) => {
       this.state = state;
       this.updateData();
-    });
+     });
     this.IsCopyCategory = false;
     this.updateData();
+    this.facade.setCurrentManageModeDestinationState(this.state);
   }
 
   private updateData(): void {
@@ -141,8 +145,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   public onPasteEventLogic(copiedItems: PastedItemsInfo[]): void {
     this.facade.executePasteItemsAction(copiedItems);
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
-    this.updateStatus();
     this.resetItemStyle(null, false);
+    this.updateStatus();
   }
 
   public executeCopyCategoryLogic(isReplaceAll: boolean): void {
@@ -156,14 +160,21 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
     this.fittingList$ = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
     this.fittingList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
       this.fittingList = response;
+      this.sysqueStateService.updateDestProperty('fittingList', this.fittingList);
+      let currentState = this.facade.geCurrentLocalStorage();
+      currentState.fittingList = this.fittingList;
+      this.facade.updateLocalStorage(GlobalConstants.CURRENT_DEST_STATE, currentState);
     });
-    this.copyPasteService.setCopiedItemsName([]);
-    this.copyPasteService.setCopiedItemsList([]);
-    this.copyPasteService.setDuplicateItemsList([]);
+   
+    this.cd.detectChanges();
   }
 
   public resetItemStyle(item: Item, isCancel: boolean): void {
     this.categoryScope.resetStyle(item, isCancel);
+    this.copyPasteService.setCopiedItemsName([]);
+    this.copyPasteService.setCopiedItemsList([]);
+    this.copyPasteService.setDuplicateItemsList([]);
+    this.copyPasteService.setUniqueCopiedItemsList([]);
   }
 
   public validatePasteScenario(destState: SysqueElectricalState, sourceState: SysqueElectricalState): boolean {
@@ -243,27 +254,34 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
     });
   }
 
-  public checkForDuplicateItems(): void {
-    this.facade
-      .checkForDuplicateItemsInDestination(this.copiedItemList)
-      .pipe(take(1))
-      .subscribe((response) => {
-        let filteredList = response.filter((item) => item.isDuplicate);
-        if (response.length > 0 && filteredList.length > 0) {
-          this.warningMsg = "'" + this.sourceState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
-          this.IsCopyCategory
-            ? this.facade.updateLocalStorage(GlobalConstants.CopyCategory, {
-                status: 'true',
-                destSystem: this.state.selectedSystem,
-              })
-            : this.showDuplicateError.emit(response);
-        } else {
-          this.onPasteEventLogic(this.copiedItemList);
-        }
-      });
+  public async checkForDuplicateItems(): Promise<void> {
+    let filteredList: PastedItemsInfo[] = [];
+    this.uniqueItemList = [];
+    this.duplicateItemLists = await this.facade.checkForDuplicateItemsInDestination(this.copiedItemList);
+    if (this.duplicateItemLists.length > 0) {
+      filteredList = this.duplicateItemLists?.filter((item) => item.isDuplicate);
+      this.uniqueItemList = this.duplicateItemLists?.filter((item) => item.isDuplicate === false);
+      this.copyPasteService.setUniqueCopiedItemsList(this.uniqueItemList);
+    }
+
+    if (filteredList.length > 0) {
+      this.warningMsg = "'" + this.sourceState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
+      this.IsCopyCategory
+        ? this.facade.updateLocalStorage(GlobalConstants.CopyCategory, {
+            status: 'true',
+            destSystem: this.state.selectedSystem,
+          })
+        : this.showDuplicateError.emit(this.duplicateItemLists);
+    } else {
+      this.onPasteEventLogic(this.copiedItemList);
+    }
   }
 
   public onRightClick(e: MouseEvent): void {
+    this.copiedItems = [];
+    this.copyPasteService.copiedItemsList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+      this.copiedItems.push(...data);
+    });
     e.preventDefault();
   }
 
@@ -349,6 +367,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
 
   public updateState(): void {
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
+     
+      this.facade.updateLocalStorage(GlobalConstants.CURRENT_DEST_STATE, this.state);
   }
 
   public validateCopyCategory(): void {
@@ -387,5 +407,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
           this.executeCopyCategoryLogic(result);
         }
       });
-  }
+      
+  }  
 }
