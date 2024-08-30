@@ -13,9 +13,7 @@
     {{ config.text }}:
     {{ selectedItemsText }}
   </span>
-  <img [src]="'/assets/images/chevron-down-'+ (dropdownOpen ? 'white' : 'black') +'.svg'"
-       class="chevron-icon"
-       [ngClass]="{'chevron-icon-up': dropdownOpen}"/>
+  <span [class]="chevronIcon"></span>
 </dx-button>
 <div class="checkbox-dropdown-items-wrapper" *ngIf="dropdownOpen">
   <div class="checkbox-dropdown-item"
