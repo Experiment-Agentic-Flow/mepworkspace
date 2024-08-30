@@ -36,10 +36,12 @@ export interface IManageModePanelFrameFacade {
   getFittings(systemName: string, categoryName: string): Observable<Item[]>;
   getLocalStorageUpdate(): Observable<string>;
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
-  checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]>;
+  checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): Promise<PastedItemsInfo[]>;
   checkForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): Observable<boolean>;
   logicToExecuteForCopyCategory(isReplace: boolean): void;
   getLocalStorageForDuplicateKeyStatus(): boolean;
+  geCurrentLocalStorage(): SysqueElectricalState;
+  setCurrentManageModeDestinationState(state: SysqueElectricalState): void
 }
 
 export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>(

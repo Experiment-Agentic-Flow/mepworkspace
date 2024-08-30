@@ -67,6 +67,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
   }
 
   public updateLocalStorage(key: string, value: any): void {
+    this.sysqueStateService.setElectricalState(value);
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
@@ -95,8 +96,43 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     return this.backendService.setRemoveDefaultFitting(menuItemFitting, isDefault);
   }
 
-  public getLocalStorageUpdateForManageDest(): void {
-    this.localStorageService.localStorageUpdate$.next(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
+  public getLocalStorageUpdateForManageDest(state : SysqueElectricalState): void { 
+    this.getManageDestState(state); 
+    this.setSrcState(state);
+  }
+  
+  public updateManageDestForCopyFittingList(state : SysqueElectricalState): void {
+    let currentManageDestSubject = this.localStorageService.getStorage(GlobalConstants.CURRENT_DEST_STATE);
+    if (currentManageDestSubject !== null && state.selectedSystem === currentManageDestSubject?.selectedSystem) {
+      currentManageDestSubject.fittingList.forEach((fitting) => {
+        fitting.isCopyState = false;
+      });
+      this.sysqueStateService.setManageDestState(currentManageDestSubject);
+    }
+  }
+
+  public getSrcState(): SysqueElectricalState {
+    return this.sysqueStateService.getManageSrcState();
+  }
+
+  public  setSrcState(srcState : SysqueElectricalState): void {
+    let currentManageSrcSubject = this.sysqueStateService.getManageSrcState();
+    if (currentManageSrcSubject !== null && srcState.selectedSystem !== currentManageSrcSubject?.selectedSystem) {
+      //this.sysqueStateService.setManageSrcState(currentManageSrcSubject);
+    } else {
+      //this.updateLocalStorage(GlobalConstants.CURRENT_SRC_STATE, srcState);
+      this.sysqueStateService.setManageSrcState(srcState);
+    }
+  }
+
+  public getDockedState(): SysqueElectricalState {
+    
+    if(this.sysqueStateService.getElectricalState().length === undefined) {
+      return this.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    }
+    else{
+      return this.sysqueStateService.getElectricalState();
+    }   
   }
 
   public enableDisableFitting(menuItemFitting: MenuItemProperties): Promise<FittingEnableDisableReturnCodes> {
@@ -210,6 +246,17 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
               break;
       default:
         break;
+    }
+  }
+
+  private getManageDestState(state: SysqueElectricalState) {
+    let currentManageDestSubject = this.sysqueStateService.getManageDestState();
+    if (currentManageDestSubject !== null && state.selectedSystem !== currentManageDestSubject?.selectedSystem) {
+     // this.sysqueStateService.setManageDestState(currentManageDestSubject);
+    } else {
+     // this.updateLocalStorage(GlobalConstants.CURRENT_DEST_STATE, state);
+      this.sysqueStateService.setManageDestState(state);
+      this.updateLocalStorage(GlobalConstants.CURRENT_DEST_STATE, state);
     }
   }
 }

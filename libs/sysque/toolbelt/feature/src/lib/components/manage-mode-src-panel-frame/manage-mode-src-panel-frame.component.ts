@@ -146,13 +146,11 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public updateCopiedItemList(e: Item): void {
-    this.copyPasteService.copiedItemsList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
-      this.selectedItems = data;
-      if (!this.selectedItems.includes(e)) {
-        this.selectedItems.push(e);
-      }
+    this.selectedItems = this.copyPasteService.getCopiedItemsList();
+    if (!this.selectedItems.includes(e)) {
+      this.selectedItems.push(e);
       this.copyPasteService.setCopiedItemsList(this.selectedItems);
-    });
+    }
   }
 
   public onRightClick(e: MouseEvent): void {
@@ -346,12 +344,18 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() && localStorage.getItem('ManageModeOperations')) {
+        if (
+          event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          localStorage.getItem('ManageModeOperations')
+        ) {
           this.storageEventListenerForCategories(event.key);
         }
         break;
       case GlobalConstants.CanExecutePasteLogic:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+        if (
+          event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          localStorage.getItem('ManageModeOperations')
+        ) {
           this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
         }
         break;
@@ -438,7 +442,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     if (this.tempSystemList[0].name !== this.state.systemList[0].name) {
       this.state.selectedSystem = this.state.systemList[0].name;
     } else if (
-      this.tempSystemList[this.tempSystemList.length - 1].name !== this.state.systemList[this.state.systemList.length - 1].name
+      this.tempSystemList[this.tempSystemList.length - 1].name !==
+      this.state.systemList[this.state.systemList.length - 1].name
     ) {
       this.state.selectedSystem = this.state.systemList[this.state.systemList.length - 1].name;
     } else {
@@ -483,5 +488,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
 
   public updateState(): void {
     this.sysqueStateService.setManageSrcState(this.state);
+    this.cd.detectChanges();
   }
 }

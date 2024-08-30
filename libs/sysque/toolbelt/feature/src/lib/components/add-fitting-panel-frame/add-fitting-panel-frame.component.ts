@@ -79,6 +79,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public destSelectedCategory: string;
   public tempCategories: TabDescription[] = [];
   public tempSystemList: SystemInfo[] = [];
+  public copiedItems: Item[] = [];
   private readonly closed$ = new Subject<void>();
 
   constructor(
@@ -249,6 +250,9 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
       (e.target as Element).tagName.toLowerCase() !== 'img'
     ) {
       this.showRightClickMenu = true;
+      this.copyPasteService.copiedItemsList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+        this.copiedItems.push(...data);
+      });
       e.preventDefault();
     } else {
       this.showRightClickMenu = false;
@@ -343,23 +347,24 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     return selectedCategory ? selectedCategory.isCustomContent.toLowerCase() : '';
   }
 
-  public checkForDuplicateItems(): void {
-    this.facade
-      .checkForDuplicateItems(this.copiedItemList)
-      .pipe(take(1))
-      .subscribe((response) => {
-        let filteredList = response.filter((item) => item.isDuplicate);
-        if (response.length > 0 && filteredList.length > 0) {
-          this.onPasteEventLogic(response.filter((item) => !item.isDuplicate));
-          this.warningMsg = "'" + this.addFittingState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
-          this.showDuplicateError.emit(filteredList);
-        } else {
-          this.onPasteEventLogic(this.copiedItemList);
-        }
-      });
+  public async checkForDuplicateItems(): Promise<void> {
+    let duplicateItemLists: PastedItemsInfo[] = [];
+    let filteredList: PastedItemsInfo[] = [];
+    duplicateItemLists = await this.facade.checkForDuplicateItems(this.copiedItemList);
+    if (duplicateItemLists.length > 0) {
+      filteredList = duplicateItemLists?.filter((item) => item.isDuplicate);
+    }
+    if (filteredList.length > 0) {
+      this.onPasteEventLogic(duplicateItemLists.filter((item) => !item.isDuplicate));
+      this.warningMsg = "'" + this.addFittingState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
+      this.showDuplicateError.emit(filteredList);
+    } else {
+      this.onPasteEventLogic(this.copiedItemList);
+    }
   }
 
   public onPasteEventLogic(copiedItems: PastedItemsInfo[]): void {
+    // if(copiedItems.length === 0) return;
     this.facade.executePasteItemsAction(copiedItems);
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
@@ -543,12 +548,18 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() && !localStorage.getItem('ManageModeOperations')) {
+        if (
+          event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          !localStorage.getItem('ManageModeOperations')
+        ) {
           this.storageEventListenerForCategories(event.key);
         }
         break;
       case GlobalConstants.CanExecutePasteLogic:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+        if (
+          event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          !localStorage.getItem('ManageModeOperations')
+        ) {
           this.copyPasteService.duplicateItemList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
             this.copiedItemList = data;
           });

@@ -612,6 +612,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         this.showAlertWindow(event);
         break;
       case GlobalConstants.ADD_FITTING_MODE_CLICKED:
+        this.dockedState.fittingList.forEach((item) => {
+          item.isCopyState = false;
+        });
         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
         break;
       case GlobalConstants.CanExecutePasteLogic:
