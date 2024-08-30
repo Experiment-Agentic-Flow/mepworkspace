@@ -7,10 +7,8 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { AppComponent } from './app.component';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { searchRoutes } from '@hcworkspace/vendorweb3d/search/feature';
 import { homePageRoutes } from '@hcworkspace/vendorweb3d/homepage/feature';
 
@@ -18,7 +16,7 @@ const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: '', component: AppComponent, canActivate: [MepAuthenticateGuard] },
+  { path: '', redirectTo: 'homePage', pathMatch: 'full' },
   {
     path: 'logout',
     component: LogoutComponent,
@@ -39,12 +37,12 @@ const routes: Routes = [
   },
   {
     path: 'homePage',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [MepAuthenticateGuard],
     children: [...homePageRoutes],
   },
   {
     path: 'search',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [MepAuthenticateGuard],
     children: [...searchRoutes],
   },
 ];
