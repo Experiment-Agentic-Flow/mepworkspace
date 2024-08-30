@@ -8,7 +8,7 @@ import {
   ResultsToDraw,
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { AUTOCOUNT_FEATURE_KEY, AutocountPartialState, initialState } from './autocount.reducer';
 import {
   areAllUncountedMatchesSelected,

@@ -1,5 +1,5 @@
 import { createReducer, on } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import {
   LaborPayloadModel,
   EquipmentPayloadModel,
@@ -50,8 +50,8 @@ export interface CloseoutState {
   isBusy: boolean; // used for mep spinner
   lineItemSystemBreakdowns: LaborHoursBreakdown[];
   lineItemTotalLaborAndPrice: {
-    totalPrice: number,
-    totalLabor: number,
+    totalPrice: number;
+    totalLabor: number;
   };
   lineItemBreakdowns: {
     drawingBreakdowns: LaborHoursBreakdown[];
@@ -97,12 +97,12 @@ export const initialCloseoutState: CloseoutState = {
   lineItemSystemBreakdowns: [],
   lineItemBreakdowns: {
     drawingBreakdowns: [],
-    wbsBreakdowns: []
+    wbsBreakdowns: [],
   },
   lineItemTotalLaborAndPrice: {
     totalPrice: 0,
     totalLabor: 0,
-  }
+  },
 };
 
 export class PricedItemCopy {
@@ -218,7 +218,7 @@ const reducer = createReducer(
       overhead: action.data.overhead,
       markup: action.data.markup,
       total: action.data.total,
-    }
+    };
 
     return {
       ...state,
@@ -405,16 +405,13 @@ const reducer = createReducer(
       ...state,
       lineItemTotalLaborAndPrice: {
         totalLabor: action.totalLabor,
-        totalPrice: action.totalPrice
-      }
+        totalPrice: action.totalPrice,
+      },
     };
-  }),
+  })
 );
 
-export function closeoutReducer(
-  state: CloseoutState = initialCloseoutState,
-  action: any
-): CloseoutState {
+export function closeoutReducer(state: CloseoutState = initialCloseoutState, action: any): CloseoutState {
   switch (action.type) {
     case CloseoutActions.CloseoutActionTypes.LaborStarted: {
       const tmpLabor = { ...state.labor };
@@ -627,7 +624,6 @@ export function closeoutReducer(
     }
 
     case CloseoutActions.CloseoutActionTypes.RentalEquipmentUpdated: {
-
       const finalPricing = cloneDeep(state.finalPricing);
 
       finalPricing.footerProjectTotal = action.payload.projectTotal;
@@ -840,8 +836,8 @@ export function closeoutReducer(
         ...state,
         lineItemBreakdowns: {
           drawingBreakdowns: action.breakdowns.drawingBreakdowns,
-          wbsBreakdowns: action.breakdowns.wbsBreakdowns
-        }
+          wbsBreakdowns: action.breakdowns.wbsBreakdowns,
+        },
       };
       break;
     }

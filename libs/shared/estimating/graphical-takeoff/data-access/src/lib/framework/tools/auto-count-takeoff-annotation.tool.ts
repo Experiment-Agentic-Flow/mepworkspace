@@ -3,8 +3,7 @@ import {
   CANVAS_CALLBACK_NAME,
   FabricAutoCountTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import last from 'lodash/last';
-import sortBy from 'lodash/sortBy';
+import { last, sortBy } from 'lodash';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
