@@ -54,12 +54,6 @@ export class CheckboxDropdownComponent implements OnDestroy {
 
   handleItemClick(item) {
     item.active = !item.active;
-    if (this.allItemsNotActive) {
-      this.config.items = this.config.items.map((item) => {
-        item.active = true;
-        return item;
-      });
-    }
     this.selectionChange.emit(this.activeItems);
   }
 
