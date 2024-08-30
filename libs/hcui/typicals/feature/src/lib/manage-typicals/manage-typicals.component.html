@@ -14,9 +14,10 @@
     [showCloseButton]="false"
     [hideOnOutsideClick]="false"
     [tabIndex]="-1"
-    title="{{ isEditTypicals ? t('typicals.manageTypicals.createNewTypicals') : t('typicals.manageTypicals.editTypicals') }}"
+    title="{{ isEditTypicals ? t('typicals.manageTypicals.editTypicals') : t('typicals.manageTypicals.createNewTypicals') }}"
     [wrapperAttr]="{ class: 'manage-typicals-dialog' }"
     (onHiding)="onPopupHiding($event)"
+    (onShowing)="onShowing()"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeManageTypicalsPopUp" type="button" class="btn close-icon-holder" (click)="closePopUp()">
@@ -77,7 +78,7 @@
         type="submit"
         [disabled]="isDisabledSaveButton"
       >
-        {{ isEditTypicals ? t('typicals.manageTypicals.create') : t('typicals.manageTypicals.save')}}
+        {{ isEditTypicals ? t('typicals.manageTypicals.save') : t('typicals.manageTypicals.create') }}
       </button>
     </dxi-toolbar-item>
   </dx-popup>

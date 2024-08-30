@@ -31,7 +31,7 @@ import { catchError, filter, map, take, takeUntil, takeWhile } from 'rxjs/operat
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 
-import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -200,14 +200,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .pipe(
             map((rows) =>
               this.isTypicalsEnabled
-                ? rows.length === 0 || (!rows[0].isAssembly && rows[0].catalog !== 'Typical')
+                ? rows.length === 0 || (!rows[0].isAssembly && rows[0].catalog !== Catalog.Typical)
                 : rows.length === 0 || !rows[0].isAssembly
             )
           ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
             if (this.isTypicalsEnabled) {
-              if (rows.length == 0 || (!rows[0].isAssembly && rows[0].catalog !== 'Typical'))
+              if (rows.length == 0 || (!rows[0].isAssembly && rows[0].catalog !== Catalog.Typical))
                 return this.translocoService.translate(
                   'estimateTakeoffFeature.disabledEditAssemblyOrTypicalButtonTooltip'
                 );
@@ -222,8 +222,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           const selectedItem = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
 
-          if (selectedItem.catalog === 'Typical') {
-            this.openTypicalsMenu();
+          if (selectedItem.catalog === Catalog.Typical) {
+            this.openEditTypicalsDialog(selectedItem);
           } else {
             this.canEditAssembly(selectedItem.estimateId, selectedItem.id).subscribe((canEdit) => {
               if (canEdit) {
@@ -607,7 +607,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.showAttachments.emit(selectedRowsData[0]);
   }
 
-  openTypicalsMenu() {
+  openCreateTypicalsDialog() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
@@ -616,6 +616,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
+  }
+
+  openEditTypicalsDialog(selectedTypical: { id: any; itemDescription: any; }) {
+    this.estimateTakeoffFacade.setSelectedItems([]);
+    this.estimateTakeoffFacade.setSelectedTypical({id: selectedTypical.id, name: selectedTypical.itemDescription});
+
+    // Navigating to the named outlet
+    this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }], { queryParams: { isEditTypicals: true } });
   }
 
   onEditorPreparing(e) {
