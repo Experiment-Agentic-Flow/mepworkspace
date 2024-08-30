@@ -93,7 +93,7 @@ export class ToolbeltEffects {
       ofType(UpdateSystemInfo),
       concatMap(() =>
         this.dataInitializerService
-          .UpdateSystemInfo()
+          .updateSystemInfo()
           .pipe(map((data) => UpdateSystemInfoSuccess({ systemInfo: data })))
       )
     );

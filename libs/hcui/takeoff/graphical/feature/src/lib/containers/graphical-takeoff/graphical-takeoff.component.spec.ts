@@ -7,6 +7,7 @@ import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff
 import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
@@ -21,7 +22,9 @@ import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/est
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -46,17 +49,12 @@ import { TakeoffContainerComponent, TakeoffReplaceItemComponent } from '@hcworks
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
+import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
-import { is } from 'date-fns/locale';
-import { link } from 'fs';
-import test from 'node:test';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -77,6 +75,7 @@ describe('GraphicalTakeoffComponent', () => {
   let takeoffPanelFacade: TakeoffPanelFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
+  let annotationsApi: AnnotationsApi;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -239,6 +238,10 @@ describe('GraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(takeoffOrchestratorApi);
 
+    annotationsApi = MockService(AnnotationsApi, {
+      deleteLinkedGroupConfirmed$: new BehaviorSubject(null as AnnotationGroup),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -281,6 +284,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: ToolsProvider, useValue: toolsProvider },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
+        { provide: AnnotationsApi, useValue: annotationsApi },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -780,31 +784,51 @@ describe('GraphicalTakeoffComponent', () => {
 
     [
       { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
-      { scaleId: 'scaleId',  isDigitalDrawing: false, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
+      { scaleId: 'scaleId', isDigitalDrawing: false, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
       { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.notStarted, expectedResult: false },
       { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.notStarted, expectedResult: true },
-      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: true },
-      { scaleId: 'scaleId',  isDigitalDrawing: false, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: true },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: true,
+        linkingProgress: LinkedViewStep.secondLinkAdded,
+        expectedResult: true,
+      },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: false,
+        linkingProgress: LinkedViewStep.secondLinkAdded,
+        expectedResult: true,
+      },
       { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: false },
       { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.secondLinkAdded, expectedResult: true },
       { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      { scaleId: 'scaleId',  isDigitalDrawing: false, linkingProgress: LinkedViewStep.started, expectedResult: false },
+      { scaleId: 'scaleId', isDigitalDrawing: false, linkingProgress: LinkedViewStep.started, expectedResult: false },
       { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.started, expectedResult: false },
       { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.started, expectedResult: false },
-      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
-      { scaleId: 'scaleId',  isDigitalDrawing: false, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: true,
+        linkingProgress: LinkedViewStep.firstLinkAdded,
+        expectedResult: false,
+      },
+      {
+        scaleId: 'scaleId',
+        isDigitalDrawing: false,
+        linkingProgress: LinkedViewStep.firstLinkAdded,
+        expectedResult: false,
+      },
       { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
       { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
     ].forEach((testCase) => {
-      it(`should ${testCase.expectedResult ? "open and enable": "close and disable" } the bottom panel when is scale is set is ${ !!testCase.scaleId } 
+      it(`should ${testCase.expectedResult ? 'open and enable' : 'close and disable'} the bottom panel when is scale is set is ${!!testCase.scaleId} 
         and is digital drawing is ${testCase.isDigitalDrawing} and linkingProgress is ${testCase.linkingProgress}`, () => {
         const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
         stateService.selectedDrawing$ = selectedDrawingSubject;
         linkedViewService.linkingProgress$ = new BehaviorSubject(testCase.linkingProgress);
 
         createComponent();
-        spyOn(component,'openAndEnableBottomPanel').and.returnValue();
-        spyOn(component,'closeAndDisableBottomPanel').and.returnValue();
+        spyOn(component, 'openAndEnableBottomPanel').and.returnValue();
+        spyOn(component, 'closeAndDisableBottomPanel').and.returnValue();
 
         const drawing = {
           id: 'id',
@@ -818,12 +842,10 @@ describe('GraphicalTakeoffComponent', () => {
         if (testCase.expectedResult) {
           expect(component.openAndEnableBottomPanel).toHaveBeenCalled();
           expect(component.closeAndDisableBottomPanel).not.toHaveBeenCalled();
-        }
-        else{
+        } else {
           expect(component.openAndEnableBottomPanel).not.toHaveBeenCalled();
           expect(component.closeAndDisableBottomPanel).toHaveBeenCalled();
         }
-      
       });
     });
   });
@@ -848,26 +870,32 @@ describe('GraphicalTakeoffComponent', () => {
         const linkedGroupToSave1 = {
           id: 'linked-group-to-save-id-1',
           estimateLineItemId: 'takeoff-to-save-id-1',
+          estimateId: 'estimate-id',
         } as AnnotationGroup;
         const linkedGroupToDelete1 = {
           id: 'linked-group-to-delete-id-1',
           estimateLineItemId: 'takeoff-to-delete-id-1',
+          estimateId: 'estimate-id',
         } as AnnotationGroup;
         const linkedGroupToSave2 = {
           id: 'linked-group-to-save-id-2',
           estimateLineItemId: 'takeoff-to-save-id-2',
+          estimateId: 'estimate-id',
         } as AnnotationGroup;
         const linkedGroupToDelete2 = {
           id: 'linked-group-to-delete-id-2',
           estimateLineItemId: 'takeoff-to-delete-id-2',
+          estimateId: 'estimate-id',
         } as AnnotationGroup;
         const unlinkedGroupToSave = {
           id: 'unlinked-group-to-save-id-1',
           estimateLineItemId: undefined,
+          estimateId: 'estimate-id',
         } as AnnotationGroup;
         const unlinkedGroupToDelete = {
           id: 'unlinked-group-to-delete-id-1',
           estimateLineItemId: undefined,
+          estimateId: 'estimate-id',
         } as AnnotationGroup;
 
         (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.callFake(
@@ -920,7 +948,6 @@ describe('GraphicalTakeoffComponent', () => {
         // ACT
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
-        component.selectedEstimateId = 'estimate-id';
         component.onCanvasCallback({
           name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
           data,
@@ -1260,8 +1287,8 @@ describe('GraphicalTakeoffComponent', () => {
       const drawingConfig = {
         originalDrawing: { id: 'abc123' },
         revisedDrawing: { id: 'def456' },
-        realignMode: false
-      } as DrawingCompareConfig
+        realignMode: false,
+      } as DrawingCompareConfig;
 
       spyOn(component, 'onToggleSpinner');
 
@@ -1282,8 +1309,8 @@ describe('GraphicalTakeoffComponent', () => {
       const drawingConfig = {
         originalDrawing: { id: 'abc123' },
         revisedDrawing: { id: 'def456' },
-        realignMode: true
-      } as DrawingCompareConfig
+        realignMode: true,
+      } as DrawingCompareConfig;
 
       spyOn(component, 'onToggleSpinner');
 
@@ -1493,39 +1520,36 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.userId).toEqual('userId1');
   });
 
-  it('should call startDeleteTakeoff and start the spinner on onCanvasAnnotationsDeleted', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const expectedEstimateId = 'est_id1';
-    stateService.selectedEstimateId$ = of(expectedEstimateId);
-    const startDeleteTakeoffSpy = spyOn(stateService, 'startDeleteTakeoff');
+  describe('deleteLinkedGroupConfirmed$', () => {
+    it('should call startDeleteTakeoff on stateService when deleteLinkedGroupConfirmed$ is emitted', () => {
+      const annotationGroupToDelete = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
 
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
-    const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
-    fixture.detectChanges();
+      const deleteLinkedGroupConfirmed$ =
+        annotationsApi.deleteLinkedGroupConfirmed$ as BehaviorSubject<AnnotationGroup>;
 
-    const expectedItemId = 'eli_id1';
-    const expectedAnnotationGroupIdToDelete = 'aG_id1';
-    component.onCanvasAnnotationsDeleted({
-      itemId: expectedItemId,
-      itemDescription: null,
-      takeoffIdsToDelete: [expectedItemId],
-      annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete,
+      spyOn(stateService, 'startDeleteTakeoff');
+
+      createComponent();
+
+      deleteLinkedGroupConfirmed$.next(annotationGroupToDelete);
+
+      expect(stateService.startDeleteTakeoff).toHaveBeenCalledOnceWith({
+        estimateLineItemId: annotationGroupToDelete.estimateLineItemId,
+        annotationGroupId: annotationGroupToDelete.id,
+        estimateId: annotationGroupToDelete.estimateId,
+      });
     });
-
-    expect(startDeleteTakeoffSpy).toHaveBeenCalledOnceWith({
-      estimateLineItemId: expectedItemId,
-      estimateId: expectedEstimateId,
-      annotationGroupId: expectedAnnotationGroupIdToDelete,
-    });
-    expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(true);
   });
 
   it('should call createTakeoffHubConnection with the selectedEstimateId and userId', () => {
     const selectedEstimateId = 'estimate112';
     const userId = 'userId1';
     stateService.selectedEstimateId$ = of(selectedEstimateId);
-    stateService.userId$ = of(userId);    
+    stateService.userId$ = of(userId);
 
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     fixture.detectChanges();
@@ -1955,9 +1979,9 @@ describe('GraphicalTakeoffComponent', () => {
       { linkedViewStep: LinkedViewStep.started, expectedResults: [true, false] },
       { linkedViewStep: LinkedViewStep.firstLinkAdded, expectedResults: [true, false] },
       { linkedViewStep: LinkedViewStep.secondLinkAdded, expectedResults: [false, true] },
-      { linkedViewStep: LinkedViewStep.notStarted, expectedResults: [false , true] },
+      { linkedViewStep: LinkedViewStep.notStarted, expectedResults: [false, true] },
     ].forEach((testCase) => {
-      it(`should ${testCase.expectedResults[0] ? "close and disable": "open and enable" } the bottom panel when the LinkedView is ${testCase.linkedViewStep}`, () => {
+      it(`should ${testCase.expectedResults[0] ? 'close and disable' : 'open and enable'} the bottom panel when the LinkedView is ${testCase.linkedViewStep}`, () => {
         const linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
         linkedViewService.linkingProgress$ = linkingProgress$;
 

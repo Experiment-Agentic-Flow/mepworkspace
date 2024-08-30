@@ -6,11 +6,43 @@ import { SxmobileProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProjectsActions from './projects.actions';
+import { ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
   let store: MockStore<ProjectsPartialState>;
   let projectsFacade: SxmobileProjectsFacade;
+
+  const mockProjects: ProcurementProject[] = [
+    {
+      id: '1',
+      projectName: 'Westminster Building',
+      managerName: 'Tom Green',
+      formattedAddress: '123 A St. Beverly Hills, CA 90210',
+      createdAt: new Date('01 July 2001').toDateString(),
+      startDate: new Date('17 July 2001').toDateString(),
+    },
+    {
+      id: '2',
+      projectName: 'Children’s Hospital #223',
+      managerName: 'Tom Green',
+      formattedAddress: '123 Hospital ln., Cambridge, AL, 89098',
+      createdAt: new Date('01 July 2001').toDateString(),
+      startDate: new Date('17 July 2001').toDateString(),
+    },
+  ];
+
+  const mockPurchaseLists: PurchaseList[] = [
+    {
+      id: '1',
+      name: 'Office Supplies',
+      updatedAt: '2024-07-25T10:00:00Z',
+      ownerName: 'Alice Johnson',
+      itemCount: 15,
+      description: 'A collection of office supplies including pens, notepads, and staplers.',
+    },
+  ];
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -45,9 +77,9 @@ describe('ProjectsFacade', () => {
     const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
     const subject = TestBed.inject(SxmobileProjectsFacade);
-    subject.refreshProjects();
+    subject.resetProjects();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(ProjectsActions.refreshProjects());
+    expect(dispatchSpy).toHaveBeenCalledWith(ProjectsActions.resetProjects());
   });
 
   describe('setProjectBreadcrumbs', () => {
@@ -128,6 +160,35 @@ describe('ProjectsFacade', () => {
       projectsFacade.loadPurchaseLists(1, 1);
 
       expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.loadPurchaseLists({ pageNumber: 1, pageSize: 1 }));
+    });
+  });
+
+  describe('setSelectedProject', () => {
+    it('should dispatch a setSelectedProject action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.setSelectedProject(mockProjects[0]);
+
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setSelectedProject({ project: mockProjects[0] }));
+    });
+  });
+
+  describe('setSelectedPurchaseList', () => {
+    it('should dispatch a setSelectedPurchaseList action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.setSelectedPurchaseList(mockPurchaseLists[0]);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.setSelectedPurchaseList({ purchaseList: mockPurchaseLists[0] })
+      );
+    });
+  });
+
+  describe('setSelectedProduct', () => {
+    it('should dispatch a setSelectedProduct action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.setSelectedProduct(MOCK_PURCHASE_LIST_ITEMS[0]);
+
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setSelectedProduct({ product: MOCK_PURCHASE_LIST_ITEMS[0] }));
     });
   });
 });

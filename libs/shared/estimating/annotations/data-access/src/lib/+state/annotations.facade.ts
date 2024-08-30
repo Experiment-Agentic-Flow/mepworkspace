@@ -12,18 +12,14 @@ import {
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationQuantityProcessor,
-  AnnotationsConstants,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Store } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
-import { Observable, combineLatest, of } from 'rxjs';
+import { cloneDeep } from 'lodash';
+import { Observable, combineLatest, firstValueFrom, of } from 'rxjs';
 import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsPartialState } from './annotations.reducer';
@@ -91,6 +87,7 @@ export class AnnotationsFacade {
   isAnnotationScaleUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationScaleUpdated);
   annotationGroupType$ = this.store.select(this.annotationsSelectors.getAnnotationGroupType);
   currentAdderOrElevationValue$ = this.store.select(this.annotationsSelectors.getCurrentAdderOrElevationValue);
+  promptDeleteLinkedGroupId$ = this.store.select(this.annotationsSelectors.getPromptDeleteLinkedGroupId);
 
   annotationLength$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroup).pipe(
     map((annotationGroup) => {
@@ -143,7 +140,7 @@ export class AnnotationsFacade {
 
   selectedAnnotationSegmentsCount$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroup).pipe(
     map((annotationGroup) => {
-      if (annotationGroup?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
+      if (annotationGroup?.annotations[0].groupType === AnnotationGroupType.lengthTakeoff) {
         const { countedSegments, totalSegments } = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
         return { countedSegments, totalCount: totalSegments };
       }
@@ -450,5 +447,22 @@ export class AnnotationsFacade {
 
   setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection) {
     this.store.dispatch(AnnotationActions.setOrderAndSaveAnnotationGroups(groupIds, orderDirection));
+  }
+
+  promptDeleteLinkedGroup(annotationGroupId: string) {
+    this.store.dispatch(AnnotationActions.promptDeleteLinkedGroupId(annotationGroupId));
+  }
+
+  cancelDeleteLinkedGroup() {
+    this.store.dispatch(AnnotationActions.deleteLinkedGroupCancelled());
+  }
+
+  async confirmDeleteLinkedGroup() {
+    const annotationGroups = await firstValueFrom(this.annotationGroups$);
+    const annotationGroupIdToDelete = await firstValueFrom(this.promptDeleteLinkedGroupId$);
+
+    const annotationGroupToDelete = annotationGroups.find((group) => group.id === annotationGroupIdToDelete);
+
+    this.store.dispatch(AnnotationActions.deleteLinkedGroupConfirmed(annotationGroupToDelete));
   }
 }

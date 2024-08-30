@@ -1,0 +1,11 @@
+mep-toggle-button {
+  ::ng-deep {
+    .toggle-label {
+      display: none;
+    }
+
+    #toggle {
+      margin: 0;
+    }
+  }
+}

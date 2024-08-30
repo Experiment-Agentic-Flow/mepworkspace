@@ -4,7 +4,11 @@
     "create": "Create",
     "cancel": "Cancel",
     "closeButtonTooltip": "Close",
-    "typicalsNameLabel": "Name"
+    "typicalsNameLabel": "Name",
+    "validationMessage": {
+      "typicalsNameRequired": "Typical name is required",
+      "typicalsNameUnique": "Typical name must be unique"
+    }
   },
   "workBreakdown": {
     "workBreakdownQuantity": "Work Breakdown and Quantity",
@@ -82,5 +86,7 @@
     },
     "deleteButtonTooltip": "Delete",
     "disabledDeleteButtonTooltip": "To delete item(s), select one or more rows"
-  }
+  },
+  "createTypical":"Create New Typical",
+  "addToExistingTypical":"Add to Existing Typical"
 }

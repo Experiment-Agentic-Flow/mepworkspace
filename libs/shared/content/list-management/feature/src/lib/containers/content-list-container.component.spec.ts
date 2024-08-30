@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListFacade, ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ListItemOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AngularSplitModule } from 'angular-split';
@@ -9,6 +9,7 @@ import { AddListItemComponent } from '../components/add-list-item/add-list-item.
 import { ContentListItemsGridComponent } from '../components/content-list-items-grid/content-list-items-grid.component';
 import { ContentListTreeComponent } from '../components/content-list-tree/content-list-tree.component';
 import { ContentListContainerComponent } from './content-list-container.component';
+import { EventEmitter } from '@angular/core';
 
 describe('ContentListContainerComponent', () => {
   let component: ContentListContainerComponent;
@@ -16,6 +17,7 @@ describe('ContentListContainerComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const scopeService = MockService(ScopeService);
+    const contentListFacade = MockService(ContentListFacade);
     TestBed.configureTestingModule({
       imports: [MockModule(AngularSplitModule)],
       declarations: [
@@ -24,7 +26,10 @@ describe('ContentListContainerComponent', () => {
         MockComponent(ContentListTreeComponent),
         MockComponent(ContentListItemsGridComponent),
       ],
-      providers: [{ provide: ScopeService, useFactory: () => scopeService }],
+      providers: [
+        { provide: ScopeService, useFactory: () => scopeService },
+        { provide: ContentListFacade, useFactory: () => contentListFacade },
+      ],
     }).compileComponents();
   }));
 
@@ -32,6 +37,7 @@ describe('ContentListContainerComponent', () => {
     fixture = TestBed.createComponent(ContentListContainerComponent);
     component = fixture.componentInstance;
     component.options = createContentListOptions({
+      refresh: new EventEmitter(),
       listItemOptions: {
         columnOptions: [{ caption: 'caption', dataField: 'dataField' }],
       },
@@ -133,6 +139,19 @@ describe('ContentListContainerComponent', () => {
       // Assert
       contentListTreeComponent = listTreeQuery();
       expect(contentListTreeComponent.isSelectionChangeDisabled).toEqual(false);
+    });
+
+    it('should refresh the content list tree when the refresh event is emitted', () => {
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      jest.spyOn(contentListFacade, 'loadLists');
+      setupFixture();
+
+      // Act
+      fixture.detectChanges();                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        
+      component.options.refresh.emit();
+
+      // Assert
+      expect(contentListFacade.loadLists).toHaveBeenCalled();
     });
   });
 

@@ -1,12 +1,15 @@
 import { Component, Directive, Input } from '@angular/core';
-import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import {
-  greenCellNotificationOption,
   MEPCellNotificationOptions,
   MEPExtensionMethods,
+  greenCellNotificationOption,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
+import { validateDevExtremeLicense } from 'devextreme-validator';
 import { SummaryNotficationCellTemplateComponent } from './summary-notification-cell-template.component';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -40,13 +43,13 @@ export class MEPCellNotificationDirective {
 }
 
 describe('SummaryNotficationCellTemplate', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     notificationOption = undefined;
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [WrapperComponent, SummaryNotficationCellTemplateComponent, MEPCellNotificationDirective],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

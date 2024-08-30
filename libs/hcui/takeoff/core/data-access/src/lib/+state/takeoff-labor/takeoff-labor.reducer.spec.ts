@@ -4,7 +4,7 @@ import * as TakeoffMeasureAction from '../takeoff-measure/takeoff-measure.action
 import * as TakeoffLaborAction from '../takeoff-labor/takeoff-labor.actions';
 import { TakeoffLaborState, initialLaborState, takeoffLaborReducer } from './takeoff-labor.reducer';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 describe('TakeoffLaborReducer', () => {
   let state: TakeoffLaborState;
@@ -63,18 +63,27 @@ describe('TakeoffLaborReducer', () => {
     it('should set the loaded labor details and initialize the total as 0', () => {
       const result = takeoffLaborReducer(
         state,
-        CoreTakeoffAction.laborLoaded({ labor: 1, laborQuantity: 100, laborValues: {
-          [LaborUnits.NECANormal]: 5.0,
-          [LaborUnits.NECADifficult]: 6.0,
-          [LaborUnits.NECAVeryDifficult]: 7.0
-        }})
+        CoreTakeoffAction.laborLoaded({
+          labor: 1,
+          laborQuantity: 100,
+          laborValues: {
+            [LaborUnits.NECANormal]: 5.0,
+            [LaborUnits.NECADifficult]: 6.0,
+            [LaborUnits.NECAVeryDifficult]: 7.0,
+          },
+        })
       );
 
-      expect(result).toEqual({ labor: 1, laborQuantity: 100, laborTotal: 0, laborValues: {
-        [LaborUnits.NECANormal]: 5.0,
-        [LaborUnits.NECADifficult]: 6.0,
-        [LaborUnits.NECAVeryDifficult]: 7.0
-      } });
+      expect(result).toEqual({
+        labor: 1,
+        laborQuantity: 100,
+        laborTotal: 0,
+        laborValues: {
+          [LaborUnits.NECANormal]: 5.0,
+          [LaborUnits.NECADifficult]: 6.0,
+          [LaborUnits.NECAVeryDifficult]: 7.0,
+        },
+      });
 
       const result2 = takeoffLaborReducer(
         state,
@@ -107,7 +116,7 @@ describe('TakeoffLaborReducer', () => {
         })
       );
 
-      expect(result).toEqual({ labor: 1, laborQuantity: 100, laborTotal: 10, laborValues: {}});
+      expect(result).toEqual({ labor: 1, laborQuantity: 100, laborTotal: 10, laborValues: {} });
 
       const result2 = takeoffLaborReducer(
         state,

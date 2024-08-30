@@ -6,11 +6,12 @@
   align-items: flex-start;
   gap: 5px;
   display: flex;
-  padding: 15px !important;
+  padding: .5rem !important;
   padding-left: 12px;
   padding-top: 5px;
   flex: 1;
   height: 100vh;
+  overflow: auto;
 
   .button.style-borderless {
     background-color: var(--modus-btn-text-primary-bg, transparent);
@@ -294,7 +295,6 @@
 
   .apply-container {
     display: flex;
-    flex-direction: column;
     width: auto;
   }
 }

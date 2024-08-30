@@ -1,4 +1,3 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -13,6 +12,7 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ArrowAnnotationTool } from './arrow-annotation.tool';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('ArrowLineTool', () => {
   let tool: ArrowAnnotationTool;
@@ -92,7 +92,7 @@ describe('ArrowLineTool', () => {
     tool.initialize(canvas);
 
     ActiveMode.mode.name = MODES.select;
-    ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.arrow;
+    ActiveTool.tool.name = AnnotationGroupType.arrow;
     ActiveMode.isPanning = false;
   });
 
@@ -112,7 +112,7 @@ describe('ArrowLineTool', () => {
     });
 
     it('should return true if tool name is arrowLine and mode is select', () => {
-      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.arrow;
+      ActiveTool.tool.name = AnnotationGroupType.arrow;
       ActiveMode.mode.name = MODES.select;
       const result = tool.isActive();
 

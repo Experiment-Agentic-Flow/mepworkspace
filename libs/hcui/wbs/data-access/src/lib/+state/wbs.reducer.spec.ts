@@ -1,9 +1,9 @@
-import { initialState, wbsReducer, WbsState } from './wbs.reducer';
-import * as WbsActions from './wbs.actions';
-import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { WbsReferenceData } from '../models/wbsReferenceData';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { WbsReferenceData } from '../models/wbsReferenceData';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
+import * as WbsActions from './wbs.actions';
+import { initialState, wbsReducer, WbsState } from './wbs.reducer';
 
 describe('Wbs Reducer', () => {
   it('should set customerForest with forestId and the additionalTreesToCreate on createCustomerForestWbsSuccess', () => {
@@ -277,9 +277,17 @@ describe('Wbs Reducer', () => {
   });
 
   it('createAdditionalTreesForForest action should set the existing customer trees', () => {
-    const expectedCustomerTrees = [{ forestId: 'id', id: 'tree123' } as WbsTreeResponse, { forestId: 'id', id: 'tree321' } as WbsTreeResponse];
+    const expectedCustomerTrees = [
+      { forestId: 'id', id: 'tree123' } as WbsTreeResponse,
+      { forestId: 'id', id: 'tree321' } as WbsTreeResponse,
+    ];
     const initialState: WbsState = <any>{ customerTrees: [{ forestId: 'id', id: 'tree' }] };
-    const action = WbsActions.createAdditionalTreesForForest({ forestId: 'id', referenceTreeIdNameList: [], customerId: '1', existingTrees: expectedCustomerTrees });
+    const action = WbsActions.createAdditionalTreesForForest({
+      forestId: 'id',
+      referenceTreeIdNameList: [],
+      customerId: '1',
+      existingTrees: expectedCustomerTrees,
+    });
 
     const newState = wbsReducer(initialState, action);
 
@@ -287,9 +295,16 @@ describe('Wbs Reducer', () => {
   });
 
   it('createAdditionalTreesForForest action should keep the value from state when there is no existing customer trees in payload', () => {
-    const expectedCustomerTrees = [{ forestId: 'id', id: 'tree123' } as WbsTreeResponse, { forestId: 'id', id: 'tree321' } as WbsTreeResponse];
+    const expectedCustomerTrees = [
+      { forestId: 'id', id: 'tree123' } as WbsTreeResponse,
+      { forestId: 'id', id: 'tree321' } as WbsTreeResponse,
+    ];
     const initialState: WbsState = <any>{ customerTrees: expectedCustomerTrees };
-    const action = WbsActions.createAdditionalTreesForForest({ forestId: 'id', referenceTreeIdNameList: [], customerId: '1' });
+    const action = WbsActions.createAdditionalTreesForForest({
+      forestId: 'id',
+      referenceTreeIdNameList: [],
+      customerId: '1',
+    });
 
     const newState = wbsReducer(initialState, action);
 
@@ -466,10 +481,21 @@ describe('Wbs Reducer', () => {
         },
       ];
 
+      const oldActiveNodes: WbsNode[] = [
+        {
+          id: '1',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 2',
+          deleted: false,
+          isDefaultNodeCopy: false,
+        },
+      ];
+
       const expectedDefaultNodeCopies: WbsNode[] = [...oldDefaultNodeCopies, nodesToUpdate[0]];
 
       const initialState: WbsState = <any>{
-        activeNodes: [],
+        activeNodes: oldActiveNodes,
         deletedNodes: [],
         defaultNodeCopies: oldDefaultNodeCopies,
       };
@@ -579,11 +605,21 @@ describe('Wbs Reducer', () => {
           isDefaultNodeCopy: true,
         },
       ];
+      const oldActiveNodes: WbsNode[] = [
+        {
+          id: '1',
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: 'Area 2',
+          deleted: false,
+          isDefaultNodeCopy: false,
+        },
+      ];
 
       const expectedDefaultNodeCopies: WbsNode[] = [...oldDefaultNodeCopies, nodesToUpdate[0]];
 
       const initialState: WbsState = <any>{
-        activeNodes: [],
+        activeNodes: oldActiveNodes,
         deletedNodes: [],
         defaultNodeCopies: oldDefaultNodeCopies,
       };
@@ -613,7 +649,13 @@ describe('Wbs Reducer', () => {
     const initialState: WbsState = {
       selectedCategory: null,
     } as any;
-    const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'forestId', industry: DiscriminatorIndustry.Electrical };
+    const expectedSelectedCategory = {
+      id: '1',
+      name: 'Area',
+      treeName: 'wbs3',
+      forestId: 'forestId',
+      industry: DiscriminatorIndustry.Electrical,
+    };
 
     const action = WbsActions.categorySelected({ category: expectedSelectedCategory });
     const newState = wbsReducer(initialState, action);

@@ -163,10 +163,13 @@
   </dx-popup>
 </div>
 
-<div *dxTemplate="let action of 'customHtmlAction'">
+<div *dxTemplate="let action of 'customHtmlAction'" #customHtmlAction>
   <div *ngIf="!(action.hideItem$ | async)" id="{{ action.id }}" data-test="customHtmlAction">
     <ng-container [ngTemplateOutlet]="action.htmlTemplateRef"></ng-container>
   </div>
+
+  <ng-container
+    *ngTemplateOutlet="tooltipContent; context: { action: action, target: customHtmlAction }"></ng-container>
 </div>
 
 <div *dxTemplate="let action of 'dropDownButtonAction'" id="dropDownButtonContainer">

@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
 import { ContractorsListGridComponent } from './contractors-list-grid.component';
@@ -198,12 +198,12 @@ describe('ContractorsListGridComponent', () => {
           }
         }),
         HttpClientTestingModule,
-        DxTemplateModule,
-        DxDrawerModule,
-        DxPopupModule,
-        DxDropDownBoxModule,
-        DxButtonModule,
-        DxDataGridModule
+        MockModule(DxTemplateModule),
+        MockModule(DxDrawerModule),
+        MockModule(DxPopupModule),
+        MockModule(DxDropDownBoxModule),
+        MockModule(DxButtonModule),
+        MockModule(DxDataGridModule)
       ],
       declarations: [
         ContractorsListGridComponent,

@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { filter, map, mergeMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';

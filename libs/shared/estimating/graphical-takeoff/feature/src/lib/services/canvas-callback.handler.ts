@@ -170,7 +170,7 @@ export class CanvasCallbackHandler implements OnDestroy {
       activeDrawingId
     );
 
-    if (annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup as AnnotationGroup))) {
+    if (annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup))) {
       dataHandlerOptions.saveLinkedAnnotationGroupsCallBack?.(annotationGroupSaveObjects);
     } else if (annotationGroupSaveObjects.length > 0) {
       this.annotationsFacade.saveAnnotationGroupsByAction(annotationGroupSaveObjects);

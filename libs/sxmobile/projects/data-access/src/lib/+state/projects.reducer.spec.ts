@@ -3,6 +3,7 @@ import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import { PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [
@@ -110,6 +111,8 @@ describe('Projects Reducer', () => {
     pageSize: 10,
   };
 
+  const mockProductItem = MOCK_PURCHASE_LIST_ITEMS[0];
+
   it('should return the initial state', () => {
     const action = {} as Action;
     const result = projectsReducer(
@@ -140,6 +143,10 @@ describe('Projects Reducer', () => {
           pageSize: null,
         },
         selectedProject: null,
+        selectedPurchaseList: null,
+        presetListsIndustries: [],
+        selectedPresetListsIndustry: null,
+        selectedProduct: null,
       },
       action
     );
@@ -270,8 +277,8 @@ describe('Projects Reducer', () => {
   });
 
   describe('Refresh Projects', () => {
-    it('should clear list of projects when refresh action was called', () => {
-      const action = ProjectsActions.refreshProjects();
+    it('should clear list of projects when reset action was called', () => {
+      const action = ProjectsActions.resetProjects();
 
       const result = projectsReducer(
         <SxmobileProjectsState>{
@@ -311,6 +318,51 @@ describe('Projects Reducer', () => {
       );
 
       expect(result.purchaseLists).toEqual(initialState.purchaseLists);
+    });
+  });
+
+  describe('setSelectedProject', () => {
+    it('should set Selected Project', () => {
+      const action = ProjectsActions.setSelectedProject({ project: mockProjects[0] });
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          selectedProject: mockProjects[0],
+        },
+        action
+      );
+
+      expect(result.selectedProject).toEqual(mockProjects[0]);
+    });
+  });
+
+  describe('setSelectedPurchaseList', () => {
+    it('should set Purchase List', () => {
+      const action = ProjectsActions.setSelectedPurchaseList({ purchaseList: mockPurchaseLists[0] });
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          selectedPurchaseList: mockPurchaseLists[0],
+        },
+        action
+      );
+
+      expect(result.selectedPurchaseList).toEqual(mockPurchaseLists[0]);
+    });
+  });
+
+  describe('setSelectedProduct', () => {
+    it('should set selected product', () => {
+      const action = ProjectsActions.setSelectedProduct({ product: mockProductItem });
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          selectedProduct: mockProductItem,
+        },
+        action
+      );
+
+      expect(result.selectedProduct).toEqual(mockProductItem);
     });
   });
 });

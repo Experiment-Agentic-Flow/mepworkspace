@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -21,7 +20,7 @@ import {
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Pass, PassType } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
@@ -73,8 +72,6 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       return 'sqft';
     },
   };
-
-  const { GROUP_TYPE } = AnnotationsConstants;
 
   beforeEach(async () => {
     stateService = MockService(StateService);
@@ -187,8 +184,8 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   describe('selectedAnnotationGroup$', () => {
     [
       null,
-      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup,
-      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }] } as AnnotationGroup,
+      { annotations: [{ groupType: AnnotationGroupType.linkedView }] } as AnnotationGroup,
+      { annotations: [{ groupType: AnnotationGroupType.dimension }] } as AnnotationGroup,
     ].forEach((annotationGroup) =>
       it(`should return selected annotation value and toggle annotation details panel`, () => {
         stateService.selectedAnnotationGroup$ = of(annotationGroup);

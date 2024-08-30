@@ -1,6 +1,6 @@
 import { LayerNode, LayerTemplate, LayerTreeResponse } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import * as LayersActions from './layers.actions';
 
 export const LAYERS_FEATURE_KEY = 'layers';

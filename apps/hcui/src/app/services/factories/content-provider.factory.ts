@@ -14,6 +14,7 @@ import {
   DiscoveryUKMechanicalContentProvider,
   FavoritesContentProvider,
   RecommendedItemsContentProvider,
+  TrimbleLibraryContentProvider,
   WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -63,6 +64,7 @@ export class ContentProviderFactory {
     private recommendedItemsContentProvider: RecommendedItemsContentProvider,
     private assembliesContentProvider: AssembliesContentProvider,
     private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider,
+    private trimbleLibraryContentProvider: TrimbleLibraryContentProvider,
     private featureFlagsApi: FeatureFlagsApi
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
@@ -77,11 +79,17 @@ export class ContentProviderFactory {
 
     this.libraryTakeoffProviders$ = combineLatest([
       this.featureFlagsApi.isUkLicenseFlag$,
+      this.featureFlagsApi.featureTopazUserPricing$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {
-        return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
+      map(([isUKLicense, featureTopazUserPricing, selectedEstimate]: [boolean, boolean, Estimate]) => {
+        //add existing content providers when we are without FF
+        if (!featureTopazUserPricing) {
+          return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
+        } else {
+          return this.getLibraryContentProviders();
+        }
       })
     );
 
@@ -116,7 +124,7 @@ export class ContentProviderFactory {
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {
+      map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {       
         return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
       })
     );
@@ -130,6 +138,13 @@ export class ContentProviderFactory {
         return this.getContentProviders(isUKLicense, selectedEstimate.industry);
       })
     );
+  }
+
+  private getLibraryContentProviders(): ContentProvider[] {
+    const contentProviders: ContentProvider[] = [];
+    contentProviders.push(this.trimbleLibraryContentProvider);
+    contentProviders.push(this.itemLibraryProvider);
+    return contentProviders;
   }
 
   private getContentProviders(isUKLicense: boolean, industry: DiscriminatorIndustry, includeAssemblies = true) {

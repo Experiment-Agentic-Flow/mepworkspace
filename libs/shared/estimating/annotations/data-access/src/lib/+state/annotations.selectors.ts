@@ -1,3 +1,4 @@
+import { Injectable, inject } from '@angular/core';
 import {
   Annotation,
   AnnotationFilterState,
@@ -13,7 +14,6 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { ANNOTATIONS_FEATURE_KEY, AnnotationsState } from './annotations.reducer';
-import { Injectable, inject } from '@angular/core';
 
 @Injectable({
   providedIn: 'root',
@@ -57,22 +57,22 @@ export class AnnotationsSelectors {
     (persistent, pending, drawingId) => {
       const allAnnotationGroups = [...persistent];
 
-    const pendingForDrawing = pending.filter((group) => group.drawingId === drawingId);
+      const pendingForDrawing = pending.filter((group) => group.drawingId === drawingId);
       if (pendingForDrawing.length > 0) {
         allAnnotationGroups.push(...pendingForDrawing);
       }
 
-    return allAnnotationGroups.sort((a, b) => a.order - b.order);
-  }
-);
+      return allAnnotationGroups.sort((a, b) => a.order - b.order);
+    }
+  );
 
-readonly getMaxOrder = createSelector(this.getAnnotationGroups, (annotationGroups) => {
-  return annotationGroups[annotationGroups.length - 1]?.order || 0;
-});
+  readonly getMaxOrder = createSelector(this.getAnnotationGroups, (annotationGroups) => {
+    return annotationGroups[annotationGroups.length - 1]?.order || 0;
+  });
 
-readonly getMinOrder = createSelector(this.getAnnotationGroups, (annotationGroups) => {
-  return annotationGroups[0]?.order || 0;
-});
+  readonly getMinOrder = createSelector(this.getAnnotationGroups, (annotationGroups) => {
+    return annotationGroups[0]?.order || 0;
+  });
 
   readonly getAnnotationsSaved = createSelector(this.getAnnotationsState, (state: AnnotationsState) => {
     return state.annotationsSaved;
@@ -81,6 +81,11 @@ readonly getMinOrder = createSelector(this.getAnnotationGroups, (annotationGroup
   readonly getAnnotationsDeleted = createSelector(this.getAnnotationsState, (state) => {
     return state.annotationsDeleted;
   });
+
+  readonly getPromptDeleteLinkedGroupId = createSelector(
+    this.getAnnotationsState,
+    (state: AnnotationsState) => state.promptDeleteLinkedGroupId
+  );
 
   readonly getIsAnnotationGroupUpdated = createSelector(
     this.getAnnotationsState,

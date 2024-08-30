@@ -1,4 +1,4 @@
-import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { SymbolPoint, SymbolPointCompanySetting } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { createAction, props } from '@ngrx/store';
 
 export enum SymbolPointsActionTypes {
@@ -10,13 +10,19 @@ export enum SymbolPointsActionTypes {
   loadCompanySettingsSuccess = '[Symbol Points] Load Company Settings Success',
   loadCompanySettingsFailure = '[Symbol Points] Load Company Settings Failure',
 
-  saveCompanySelectedSymbolPointIds = '[Symbol Points] Save Company Selected Symbol Points Ids',
-  saveCompanySelectedSymbolPointIdsSuccess = '[Symbol Points] Save Company Selected Symbol Points Ids Success',
-  saveCompanySelectedSymbolPointIdsFailure = '[Symbol Points] Save Company Selected Symbol Points Ids Failure',
+  saveCompanySettings = '[Symbol Points] Save Company Settings',
+  saveCompanySettingsSuccess = '[Symbol Points] Save Company Settings Success',
+  saveCompanySettingsFailure = '[Symbol Points] Save Company Settings Failure',
+
+  toggleCompanySelectedSymbolPoint = '[Symbol Points] Toggle Company Selected Symbol Point',
 
   createCustomCompanySymbolPoint = '[Symbol Points] Create Custom Company Symbol Point',
   createCustomCompanySymbolPointSuccess = '[Symbol Points] Create Custom Company Symbol Point Success',
   createCustomCompanySymbolPointFailure = '[Symbol Points] Create Custom Company Symbol Point Failure',
+
+  deleteCompanySymbolPoints = '[Symbol Points] Delete Company Symbol Points',
+  deleteCompanySymbolPointsSuccess = '[Symbol Points] Delete Company Symbol Points Success',
+  deleteCompanySymbolPointsFailure = '[Symbol Points] Delete Company Symbol Points Failure',
 }
 
 export const loadSymbolPoints = createAction(SymbolPointsActionTypes.loadAllSymbolPoints);
@@ -28,31 +34,24 @@ export const loadSymbolPointsSuccess = createAction(
 
 export const loadSymbolPointsFailure = createAction(SymbolPointsActionTypes.loadAllSymbolPointsFailure);
 
-export const loadCompanySelectedSymbolPointIds = createAction(
-  SymbolPointsActionTypes.loadCompanySettings
-);
+export const loadCompanySettings = createAction(SymbolPointsActionTypes.loadCompanySettings);
 
-export const loadCompanySelectedSymbolPointIdsSuccess = createAction(
+export const loadCompanySettingsSuccess = createAction(
   SymbolPointsActionTypes.loadCompanySettingsSuccess,
-  props<{ chosenSymbolPointIds: string[]; chosenDefaultSymbolPointIds: string[] }>()
+  props<SymbolPointCompanySetting>()
 );
 
-export const loadCompanySelectedSymbolPointIdsFailure = createAction(
-  SymbolPointsActionTypes.loadCompanySettingsFailure
-);
+export const loadCompanySettingsFailure = createAction(SymbolPointsActionTypes.loadCompanySettingsFailure);
 
-export const saveCompanySelectedSymbolPointIds = createAction(
-  SymbolPointsActionTypes.saveCompanySelectedSymbolPointIds,
-  props<{ chosenSymbolPointIds: string[]; areDefaultSymbolPointIds: boolean }>()
-);
+export const saveCompanySettings = createAction(SymbolPointsActionTypes.saveCompanySettings);
 
-export const saveCompanySelectedSymbolPointIdsSuccess = createAction(
-  SymbolPointsActionTypes.saveCompanySelectedSymbolPointIdsSuccess,
-  props<{ chosenSymbolPointIds: string[]; chosenDefaultSymbolPointIds: string[] }>()
-);
+export const saveCompanySettingsSuccess = createAction(SymbolPointsActionTypes.saveCompanySettingsSuccess);
 
-export const saveCompanySelectedSymbolPointIdsFailure = createAction(
-  SymbolPointsActionTypes.saveCompanySelectedSymbolPointIdsFailure
+export const saveCompanySettingsFailure = createAction(SymbolPointsActionTypes.saveCompanySettingsFailure);
+
+export const toggleCompanySelectedSymbolPoint = createAction(
+  SymbolPointsActionTypes.toggleCompanySelectedSymbolPoint,
+  props<{ symbolPointId: string; selected: boolean }>()
 );
 
 export const createCustomCompanySymbolPoint = createAction(
@@ -69,3 +68,14 @@ export const createCustomCompanySymbolPointFailure = createAction(
   SymbolPointsActionTypes.createCustomCompanySymbolPointFailure
 );
 
+export const deleteCompanySymbolPoints = createAction(
+  SymbolPointsActionTypes.deleteCompanySymbolPoints,
+  props<{ symbolPointIds: string[] }>()
+);
+
+export const deleteCompanySymbolPointsSuccess = createAction(
+  SymbolPointsActionTypes.deleteCompanySymbolPointsSuccess,
+  props<{ symbolPointIds: string[] }>()
+);
+
+export const deleteCompanySymbolPointsFailure = createAction(SymbolPointsActionTypes.deleteCompanySymbolPointsFailure);

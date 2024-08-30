@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
   PerformanceLevels,
@@ -11,7 +11,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
   templateUrl: './performance-settings.component.html',
   styleUrls: ['./performance-settings.component.scss'],
 })
-export class PerformanceSettingsComponent implements OnInit, OnChanges {
+export class PerformanceSettingsComponent implements OnChanges {
   performanceSettingsForm: FormGroup;
   @Input() performanceSettingsViewModel: PerformanceSettings;
   @Output() performanceSettingsChanged = new EventEmitter<{ value: { performanceSettings: PerformanceSettings } }>();
@@ -30,8 +30,6 @@ export class PerformanceSettingsComponent implements OnInit, OnChanges {
   }
 
   constructor(public formBuilder: FormBuilder) {}
-
-  ngOnInit(): void {}
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.performanceSettingsViewModel?.currentValue) {

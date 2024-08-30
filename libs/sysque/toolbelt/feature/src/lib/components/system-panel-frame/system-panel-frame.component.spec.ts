@@ -8,7 +8,7 @@ import {
   SYSTEM_PANEL_FRAME_FACADE_TOKEN,
 } from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 import { SystemPanelFrameComponent } from './system-panel-frame.component';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
@@ -26,6 +26,7 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
+import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 
 describe('SystemPanelFrameComponent', () => {
   let event: StorageEvent;
@@ -33,6 +34,7 @@ describe('SystemPanelFrameComponent', () => {
   let fixture: ComponentFixture<SystemPanelFrameComponent>;
   let facade: ISystemPanelFrameFacade;
   let copyPasteService = new SysQueCopyPasteService();
+  let processingService: ProcessingService;
   copyPasteService.setCopiedItemsList = jest.fn();
   copyPasteService.copiedItemsList$ = of([]);
   let ngZone: NgZone;
@@ -96,12 +98,12 @@ describe('SystemPanelFrameComponent', () => {
     unit: '',
     spacing: '',
     distFromFittings: '',
-    distFromCouplings: '',
+    distFromCoupling: '',
     distFromBeam: '',
     diameter: '',
     depth: '',
     width: '',
-    errorRodLength: '',
+    errorHangerRodLength: '',
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
@@ -145,12 +147,12 @@ describe('SystemPanelFrameComponent', () => {
     unit: '',
     spacing: '',
     distFromFittings: '',
-    distFromCouplings: '',
+    distFromCoupling: '',
     distFromBeam: '',
     diameter: '',
     depth: '',
     width: '',
-    errorRodLength: '',
+    errorHangerRodLength: '',
     errorHangerColor: '',
     rodDiameter: '',
     noOverride: false,
@@ -611,12 +613,12 @@ describe('SystemPanelFrameComponent', () => {
           unit: '',
           spacing: '',
           distFromFittings: '',
-          distFromCouplings: '',
+          distFromCoupling: '',
           distFromBeam: '',
           diameter: '',
           depth: '',
           width: '',
-          errorRodLength: '',
+          errorHangerRodLength: '',
           errorHangerColor: '',
           rodDiameter: '',
           noOverride: false,
@@ -640,11 +642,16 @@ describe('SystemPanelFrameComponent', () => {
         updateLocalStorage: jest.fn(),
         sendPopupRoutingAction: jest.fn(),
         getFittings: jest.fn().mockReturnValue(of([])),
+        getSystems: jest.fn()
       } as unknown as ISystemPanelFrameFacade;
 
-      component = new SystemPanelFrameComponent(facade, copyPasteService, ngZone, cd, acrylicSurfaceService);
-    });
+      processingService = {
+        systemsInfo$: of([{ id: '1', name: 'System1' }])
+      } as unknown as ProcessingService;
 
+      component = new SystemPanelFrameComponent(facade, copyPasteService, processingService, ngZone, cd, acrylicSurfaceService);
+    });
+    
     it('should have the manage-mode class when in manage mode', () => {
       fixture.componentInstance.manageMode = true;
       fixture.detectChanges();
@@ -766,15 +773,13 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should handle storage event and reset dock state to initial state', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.CONFIGURATION_LOCATION,
-      newValue: JSON.stringify({ system: 'test' }),
+      key: GlobalConstants.CONFIGURATION_LOCATION
     });
-    const spy = jest.spyOn(component, 'clearFittingsAndCategories');
 
     component.storageEventListener(event);
 
-    expect(spy).toHaveBeenCalled();
-    expect(component.showAddFittingBtn).toBeNull();
+    expect(component.showAddFittingBtn).toBeFalsy();
+    expect(component.showApplyBtn).toBeFalsy();
   });
 
   it('should update the dockedState when the event key is GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY', () => {

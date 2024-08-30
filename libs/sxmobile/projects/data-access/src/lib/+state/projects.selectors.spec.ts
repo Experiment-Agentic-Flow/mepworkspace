@@ -1,6 +1,8 @@
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
 import { getProjectsState, projectsQuery } from './projects.selectors';
 import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
+import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
 
 describe('Projects Selectors', () => {
   let storeState: {
@@ -54,14 +56,20 @@ describe('Projects Selectors', () => {
     },
   ];
 
+  const mockProductItem = MOCK_PURCHASE_LIST_ITEMS[0];
+
   beforeEach(() => {
     storeState = {
       projects: {
         projectBreadcrumbs: [],
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
         purchaseLists: { items: mockPurchaseLists } as Paginated<PurchaseList>,
+        presetListsIndustries: [DistributorIndustry.E, DistributorIndustry.P],
+        selectedPresetListsIndustry: DistributorIndustry.E,
         presetLists: { items: mockPresetLists } as Paginated<PresetList>,
-        selectedProject: undefined,
+        selectedProject: mockProjects[0],
+        selectedPurchaseList: mockPurchaseLists[0],
+        selectedProduct: mockProductItem,
       },
     };
   });
@@ -72,8 +80,12 @@ describe('Projects Selectors', () => {
         projectBreadcrumbs: [],
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
         purchaseLists: { items: mockPurchaseLists } as Paginated<PurchaseList>,
+        presetListsIndustries: [DistributorIndustry.E, DistributorIndustry.P],
+        selectedPresetListsIndustry: DistributorIndustry.E,
         presetLists: { items: mockPresetLists } as Paginated<PresetList>,
         selectedProject: undefined,
+        selectedPurchaseList: undefined,
+        selectedProduct: mockProductItem,
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
@@ -126,5 +138,20 @@ describe('Projects Selectors', () => {
   it('getPurchaseListItems should return the current purchase list items', () => {
     const result = projectsQuery.getPurchaseListItems(storeState);
     expect(result).toEqual(mockPurchaseLists);
+  });
+
+  it('getSelectedProject should return the selected project', () => {
+    const result = projectsQuery.getSelectedProject(storeState);
+    expect(result).toEqual(mockProjects[0]);
+  });
+
+  it('getSelectedPurchaseList should return the selected Purchase List', () => {
+    const result = projectsQuery.getSelectedPurchaseList(storeState);
+    expect(result).toEqual(mockPurchaseLists[0]);
+  });
+
+  it('getSelectedProduct should return the selected product', () => {
+    const result = projectsQuery.getSelectedProduct(storeState);
+    expect(result).toEqual(mockProductItem);
   });
 });

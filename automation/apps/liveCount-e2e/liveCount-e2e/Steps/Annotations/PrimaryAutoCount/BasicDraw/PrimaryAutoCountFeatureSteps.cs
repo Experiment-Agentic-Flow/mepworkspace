@@ -335,7 +335,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(searchArea2);
       _graphicalTakeoffAutoCountHelper.SetAutoCountSearchParameters(_ninetyRotation70Confidence.primaryAutoCountSearchName, sliderConfidence.seventyPercent, rotationOption.ninetyDegreeRotation);
-      _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
+      _graphicalTakeoffAutoCountPage.ClickCreatePrimarySearchButton();
     }
 
     private void CreatePrimaryAutoCount(string searchNameAutoCount, int confidenceSliderValue, string rotationOption, int intervalSliderValue = 0)

@@ -11,6 +11,7 @@ import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-i
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { Router } from '@angular/router';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -29,6 +30,9 @@ describe('PurchaseListsComponent', () => {
     allPresetListItems$: EMPTY,
     isLoadPurchaseListsFailure$: EMPTY,
     selectedProject$: EMPTY,
+    isLoadProjectsCalled$: EMPTY,
+    isLoadProjectsSuccess$: EMPTY,
+    isLoadProjectsFailure$: EMPTY,
   });
   const mockSelectProject = {
     id: '1',
@@ -154,6 +158,7 @@ describe('PurchaseListsComponent', () => {
       ]);
 
       fixture = TestBed.createComponent(PurchaseListsComponent);
+      fixture.componentInstance.showSpinner = false;
 
       fixture.detectChanges();
 
@@ -246,7 +251,6 @@ describe('PurchaseListsComponent', () => {
         expect(res).toEqual(mockSelectProject);
         expect(component.selectedProject).toEqual(mockSelectProject);
 
-        expect(component.showSpinner).toBe(true);
         expect(projectsFacade.setProjectBreadcrumbs).toHaveBeenCalledWith(
           {
             id: 'projects',
@@ -261,5 +265,46 @@ describe('PurchaseListsComponent', () => {
         );
       });
     });
+
+    it('should subscribe on isLoadProjectsCalled$ and set showSpinner to true', () => {
+      jest.spyOn(component, 'handleProjectChange');
+      projectsFacade.isLoadProjectsCalled$ = of();
+
+      component.ngOnInit();
+      projectsFacade.isLoadProjectsCalled$.subscribe(() => {
+        expect(component.showSpinner).toEqual(true);
+      });
+    });
+
+    it('should subscribe on isLoadProjectsSuccess$ and set showSpinner to false', () => {
+      jest.spyOn(component, 'handleProjectChange');
+      projectsFacade.isLoadProjectsSuccess$ = of();
+
+      component.ngOnInit();
+      projectsFacade.isLoadProjectsCalled$.subscribe(() => {
+        expect(component.showSpinner).toEqual(false);
+      });
+    });
+
+    it('should subscribe on isLoadProjectsFailure$ and set showSpinner to false', () => {
+      jest.spyOn(component, 'handleProjectChange');
+      projectsFacade.isLoadProjectsFailure$ = of();
+
+      component.ngOnInit();
+      projectsFacade.isLoadProjectsFailure$.subscribe(() => {
+        expect(component.showSpinner).toEqual(false);
+      });
+    });
+  });
+
+  it('should navigate to selected purchase list', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
+
+    component.selectedProject = mockSelectProject;
+
+    component.handlePurchaseItemClick({ id: 'id' } as PurchaseList);
+
+    expect(routerSpy).toHaveBeenCalledWith(['projects/1/purchaselist/id']);
   });
 });

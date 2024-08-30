@@ -12,9 +12,8 @@ import { DrawingRename } from '@hcworkspace/shared/estimating/auto-rename/model'
 import { DrawingsRenameReviewGridColumnDefinition } from './configuration/drawings-rename-review-grid-column-definition';
 import { DrawingsRenameReviewGridConfig } from './configuration/drawings-rename-review-grid.config';
 import { DrawingsRenameReviewGridExtensionMethods } from './configuration/drawing-rename-review-grid-extension-methods';
-import * as cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-
 
 @Component({
   selector: 'mep-drawings-rename-review-grid',
@@ -35,7 +34,7 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
   constructor(
     private gridConfig: DrawingsRenameReviewGridConfig,
     private drawingsRenameReviewPopupFacade: DrawingsRenameReviewPopupFacade,
-    private drawingsApi: DrawingsApi,
+    private drawingsApi: DrawingsApi
   ) {}
 
   ngOnInit(): void {

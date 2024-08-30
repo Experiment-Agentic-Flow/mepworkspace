@@ -1,0 +1,103 @@
+import { TestBed } from '@angular/core/testing';
+import {
+  ColumnFactory,
+  ComponentSearchConfigFactory,
+  TopazComponentSearchConfig,
+} from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
+import {
+  TOPAZ_COMPONENT_PROVIDER_KEY,
+  TopazComponentProvider,
+} from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { TrimbleLibrarySearchAdapterFactory } from '@hcworkspace/shared/estimating/content-provider/trimble-library/data-access';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { TrimbleLibrarySearchConfig } from './trimble-library-search-config';
+import { TrimbleLibrarySearchConfigFactory } from './trimble-library-search-config.factory';
+
+describe('TrimbleLibrarySearchConfigFactory', () => {
+  let searchAdapterFactory: TrimbleLibrarySearchAdapterFactory;
+  let componentSearchConfigFactory: ComponentSearchConfigFactory;
+
+  beforeEach(() => {
+    const contentExplorerApi = MockService(TrimbleContentExplorerApi);
+    searchAdapterFactory = MockService(TrimbleLibrarySearchAdapterFactory);
+    componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, {
+      getSearchConfig: () => of({} as TopazComponentSearchConfig),
+    });
+    componentSearchConfigFactory.columnFactory = MockService(ColumnFactory, {
+      getColumns: () => of([{ dataField: 'column-a', caption: '' }]),
+    });
+
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        TrimbleLibrarySearchConfigFactory,
+        { provide: TrimbleLibrarySearchAdapterFactory, useFactory: () => searchAdapterFactory },
+        { provide: ComponentSearchConfigFactory, useValue: componentSearchConfigFactory },
+        { provide: TrimbleContentExplorerApi, useValue: contentExplorerApi },
+      ],
+    });
+  });
+
+  it('should be created', () => {
+    const factory = TestBed.inject(TrimbleLibrarySearchConfigFactory);
+    expect(factory).toBeTruthy();
+  });
+
+  it('should return configuration with the provider key', () => {
+    let searchConfig: TrimbleLibrarySearchConfig;
+    const subject = TestBed.inject(TrimbleLibrarySearchConfigFactory);
+    subject
+      .getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor)
+      .subscribe((result) => (searchConfig = result));
+
+    expect(searchConfig.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
+  });
+
+  it(`should return configuration with discovery search config translated provider name`, () => {
+    const expectedProviderName = 'expectedTrimbleLibrary';
+    jest
+      .spyOn(componentSearchConfigFactory, 'getSearchConfig')
+      .mockReturnValue(of({ providerName: expectedProviderName } as TopazComponentSearchConfig));
+
+    let searchConfig: TrimbleLibrarySearchConfig;
+    const subject = TestBed.inject(TrimbleLibrarySearchConfigFactory);
+    subject
+      .getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor)
+      .subscribe((result) => (searchConfig = result));
+
+    expect(searchConfig.providerName).toEqual(expectedProviderName);
+  });
+
+  it(`should return configuration with search adapter based on componentSearchConfig adapter`, () => {
+    const expectedAdapter = {};
+    jest
+      .spyOn(componentSearchConfigFactory, 'getSearchConfig')
+      .mockReturnValue(of({ searchAdapter: expectedAdapter } as TopazComponentSearchConfig));
+
+    jest.spyOn(searchAdapterFactory, 'createTrimbleLibrarySearchAdapter');
+
+    let searchConfig: TrimbleLibrarySearchConfig;
+    const subject = TestBed.inject(TrimbleLibrarySearchConfigFactory);
+    subject
+      .getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor)
+      .subscribe((result) => (searchConfig = result));
+
+    expect(searchAdapterFactory.createTrimbleLibrarySearchAdapter).toHaveBeenNthCalledWith(1, expectedAdapter);
+  });
+
+  it(`should return configuration with columns from componentSearchConfig`, () => {
+    const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+    jest.spyOn(componentSearchConfigFactory.columnFactory, 'getColumns').mockReturnValue(of(expectedColumns));
+
+    let searchConfig: TrimbleLibrarySearchConfig;
+    const subject = TestBed.inject(TrimbleLibrarySearchConfigFactory);
+    subject
+      .getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor)
+      .subscribe((result) => (searchConfig = result));
+
+    expect(searchConfig.columns).toEqual(expectedColumns);
+  });
+});

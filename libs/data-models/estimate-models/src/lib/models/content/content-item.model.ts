@@ -1,4 +1,4 @@
-import { Catalog } from '../catalog';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyType } from './assembly-type.enum';
 import { CalculationBaseType } from './calculation-base-type.enum';
 import { ContentItemSize } from './content-item-size.model';
@@ -24,6 +24,9 @@ export interface ContentItem<T = any> {
   size: string;
   availableSizes?: ContentItemSize[];
   unitPrice: number;
+  priceOrigin?: PriceOrigin;
+  netPrice?: number;
+  discountMultiplier?: number;
   quantity?: number;
   totalQuantity?: number;
   laborValues?: {};

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { GetDeviceRequest, GetFilteredRequest } from './protectivedevice.models';
 import * as ProtectivedeviceSelectors from './protectivedevice.selectors';
@@ -27,6 +27,11 @@ export class ProtectivedeviceFacade {
 
   getCombinationOptions(projectId: string, ownerId: string, locationId: string): void {
     this.store.dispatch(ProtectivedeviceActions.getCombinationOptions({ projectId, ownerId, locationId }));
+    this.navigationService.action = NavigationServiceAction.Cancel;
+  }
+
+  applyCombinationChanges(projectId: string, ownerId: string, locationId: string): void {
+    this.store.dispatch(ProtectivedeviceActions.applyCombinationChanges({ projectId, ownerId, locationId }));
   }
 
   changeDevice(projectId: string, ownerId: string, locationId: string,
@@ -39,14 +44,25 @@ export class ProtectivedeviceFacade {
     this.store.dispatch(ProtectivedeviceActions.addDevice({ projectId, ownerId, locationId, deviceType }));
   }
 
+  removeDevice(deviceType: CircuitProtectionDeviceType): void {
+    this.navigationService.action = NavigationServiceAction.Remove;
+    this.store.dispatch(ProtectivedeviceActions.removeDevice({ deviceType }));
+  }
+
   getCurrentlySelectedDevice(getDeviceRequest: GetDeviceRequest): void {
     this.store.dispatch(ProtectivedeviceActions.getCurrentlySelectedDevice({ getDeviceRequest }));
+  }
+
+  getCombinationOptionsForConductor(projectId: string, cableId: string): void {
+    this.store.dispatch(ProtectivedeviceActions.getCombinationOptionsForConductor({ projectId, conductorId: cableId }));
+    this.navigationService.action = NavigationServiceAction.Cancel;
   }
 
   handleNavigationAction(projectId: string, ownerId: string, locationId: string): void {
     switch (this.navigationService.action) {
       case NavigationServiceAction.Cancel:
       case NavigationServiceAction.Add:
+      case NavigationServiceAction.Remove:
         return;
       case NavigationServiceAction.Select:
         this.changeDevice(projectId, ownerId, locationId,
@@ -54,7 +70,6 @@ export class ProtectivedeviceFacade {
         break;
       default:
         this.getCombinationOptions(projectId, ownerId, locationId);
-        this.navigationService.action = NavigationServiceAction.Cancel;
         break;
     }
   }

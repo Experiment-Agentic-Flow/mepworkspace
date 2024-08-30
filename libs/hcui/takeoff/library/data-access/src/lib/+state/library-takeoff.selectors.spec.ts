@@ -10,7 +10,7 @@ import {
   getContentCatalog,
   getSelectedSizePriceLabor,
 } from './library-takeoff.selectors';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 describe('Library Takeoff Selectors', () => {
   let storeState: LibraryTakeoffPartialState;
@@ -63,7 +63,7 @@ describe('Library Takeoff Selectors', () => {
 
       const result = getSelectedSizePriceLabor(storeState);
 
-      expect(result).toEqual({ size: 'size-b', unitPrice: 3, laborHours: 4});
+      expect(result).toEqual({ size: 'size-b', unitPrice: 3, laborHours: 4 });
     });
   });
 });
