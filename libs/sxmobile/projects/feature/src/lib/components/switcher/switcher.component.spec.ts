@@ -93,49 +93,49 @@ describe('SwitcherComponent', () => {
   });
 
   describe('SwitcherComponent Image Source Getters', () => {
-    it('should return correct firstBtnImgSrc when dropdown is open', () => {
+    it('should return correct firstBtnIcon when dropdown is open', () => {
       component.dropdownOpen = true;
       component.activeBtn = DistributorIndustry.E;
       component.prefix = 'test';
-      expect(component.firstBtnImgSrc).toBe('/assets/images/test-electrical-white.svg');
+      expect(component.firstBtnIcon).toBe('test-electrical-white switcher-icon');
     });
 
-    it('should return correct firstBtnImgSrc when dropdown is closed', () => {
+    it('should return correct firstBtnIcon when dropdown is closed', () => {
       component.dropdownOpen = false;
       component.activeBtn = DistributorIndustry.E;
       component.prefix = 'test';
-      expect(component.firstBtnImgSrc).toBe('/assets/images/test-electrical-black.svg');
+      expect(component.firstBtnIcon).toBe('test-electrical-black switcher-icon');
     });
 
-    it('should return correct firstBtnImgSrc without prefix', () => {
+    it('should return correct firstBtnIcon without prefix', () => {
       component.dropdownOpen = false;
       component.activeBtn = DistributorIndustry.E;
       component.prefix = '';
-      expect(component.firstBtnImgSrc).toBe('/assets/images/electrical-black.svg');
+      expect(component.firstBtnIcon).toBe('electrical-black switcher-icon');
     });
 
-    it('should return correct secondBtnImgSrc when activeBtn is firstBtn', () => {
+    it('should return correct secondBtnIcon when activeBtn is firstBtn', () => {
       component.activeBtn = DistributorIndustry.E;
       component.firstBtn = DistributorIndustry.E;
       component.secondBtn = DistributorIndustry.P;
       component.prefix = 'test';
-      expect(component.secondBtnImgSrc).toBe('/assets/images/test-plumbing-black.svg');
+      expect(component.secondBtnIcon).toBe('test-plumbing-black switcher-icon');
     });
 
-    it('should return correct secondBtnImgSrc when activeBtn is secondBtn', () => {
+    it('should return correct secondBtnIcon when activeBtn is secondBtn', () => {
       component.activeBtn = DistributorIndustry.P;
       component.firstBtn = DistributorIndustry.E;
       component.secondBtn = DistributorIndustry.P;
       component.prefix = 'test';
-      expect(component.secondBtnImgSrc).toBe('/assets/images/test-electrical-black.svg');
+      expect(component.secondBtnIcon).toBe('test-electrical-black switcher-icon');
     });
 
-    it('should return correct secondBtnImgSrc without prefix', () => {
+    it('should return correct secondBtnIcon without prefix', () => {
       component.activeBtn = DistributorIndustry.P;
       component.firstBtn = DistributorIndustry.E;
       component.secondBtn = DistributorIndustry.P;
       component.prefix = '';
-      expect(component.secondBtnImgSrc).toBe('/assets/images/electrical-black.svg');
+      expect(component.secondBtnIcon).toBe('electrical-black switcher-icon');
     });
   });
 });
