@@ -22,10 +22,6 @@
     text-transform: capitalize;
   }
 
-  .mobile-btn-outlined {
-    padding: 0 9px 0 10px;
-  }
-
   .toggle-dropdown {
     background-color: $col_trimble_blue;
 
@@ -46,7 +42,22 @@
     position: absolute;
     left: 0;
     top: 49px;
+    background-color: $col_neutral_white;
   }
 
+  .switcher-icon, .chevron-icon {
+    width: 24px;
+    height: 24px;
+    background-repeat: no-repeat;
+  }
+
+  .full-button-size {
+    width: fit-content;
+    padding: 0 12px;
+
+    .button-content {
+      justify-content: space-between;
+    }
+  }
 }
 
