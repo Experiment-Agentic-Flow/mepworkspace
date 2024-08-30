@@ -31,7 +31,7 @@
       [checked]="isClearance" checked label="Cable Tray Clearance"> </modus-checkbox>
   </div>
 
-  <div class="direction-container" *ngIf="isClearance">
+  <div class="direction-container mt-1" *ngIf="isClearance">
     <modus-text-input label="Left" placeholder="" (focusout)="onFocusOutEvent($event,leftInputValue.label)"
       inputmode="numeric" #leftInputValue class="direction-input-width"></modus-text-input>
 
@@ -48,7 +48,7 @@
     </modus-text-input>
   </div>
 
-  <div class="apply-container">
+  <div class="apply-container mt-2">
     <dx-button class="button-apply apply-section" text="Apply to Selection" (onClick)="applySelection()"
       [disabled]="disableApplyBtn"></dx-button>
   </div>

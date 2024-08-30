@@ -23,6 +23,15 @@ export class CheckboxDropdownComponent implements OnDestroy {
     }
   }
 
+  get chevronIcon() {
+    return (
+      'chevron-icon ' +
+      'chevron-down-' +
+      (this.dropdownOpen ? 'white' : 'black') +
+      (this.dropdownOpen ? ' chevron-icon-up' : '')
+    );
+  }
+
   get selectedItemsText() {
     return this.allItemsActive || this.allItemsNotActive
       ? 'All'
@@ -45,12 +54,6 @@ export class CheckboxDropdownComponent implements OnDestroy {
 
   handleItemClick(item) {
     item.active = !item.active;
-    if (this.allItemsNotActive) {
-      this.config.items = this.config.items.map((item) => {
-        item.active = true;
-        return item;
-      });
-    }
     this.selectionChange.emit(this.activeItems);
   }
 
