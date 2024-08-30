@@ -1,6 +1,6 @@
 import { Guid } from 'guid-typescript';
 import { DxDataGridComponent } from 'devextreme-angular';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 /**
  * Class used to handle internal state for the new row within the grid row manager service
@@ -19,7 +19,10 @@ export class NewRowModel<T> {
     };
   } = {};
 
-  constructor(defaultData: T, private grid: DxDataGridComponent) {
+  constructor(
+    defaultData: T,
+    private grid: DxDataGridComponent
+  ) {
     this.reset();
     this.defaultData = defaultData;
   }
@@ -33,7 +36,7 @@ export class NewRowModel<T> {
 
     this.isAutoEditRequired = addInEditMode;
     const item = cloneDeep(this.defaultData);
-    item.id = Guid.create().toString(); // could we set a local id instead??
+    item['id'] = Guid.create().toString(); // could we set a local id instead??
     item['inserted'] = true;
     this.key = item;
 

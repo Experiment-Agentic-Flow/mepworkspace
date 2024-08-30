@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManageTypicalsComponent } from './manage-typicals.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Router } from '@angular/router';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -18,8 +18,10 @@ describe('ManageTypicalsComponent', () => {
 
     const typicalsFacadeStub = {
       isTypicalSuccessfullyCreated$: of(false),
+      isExistingTypical$: of(false),
       createTypical() {},
       resetTypicalCreated() {},
+      isExistingTypical() {}
     };
 
     const estimatesApiStub = {
@@ -106,12 +108,72 @@ describe('ManageTypicalsComponent', () => {
     });
   });
 
-  describe('createTypicals', () => {
-    it('should call createTypical from typicals facade', () => {
+  describe('manageTypicalsForm', () => {
+    it('should return null if cannot find typicals name', () => {
+      component.manageTypicalsForm = new FormBuilder().group({});
+      expect(component.typicalName).toBeNull();
+    });
+
+    test.each([[''], [' '], [null], [undefined]])
+      (
+        'typicalName should show error when typical name is empty, empty with space, null or undefined and create button is clicked',
+        (typicalName) => {
+          component.typicalName.setValue(typicalName);
+          component.isOnSubmit = true;
+          component.ngOnInit();
+
+          expect(component.typicalName.errors).toBeDefined();
+          expect(component.typicalName.errors.required).toBeDefined();
+          expect(component.showErrorForWhitespaceInvalidTypicalsName).toBe(true);
+        }
+      );
+
+    it('typicalName should show error when name already exists and create button is clicked', () => {
+      component.typicalName.errors.notUniqueName = true;
+      component.isOnSubmit = true;
+
+      expect(component.showErrorForUniqueTypicalsName).toBe(true);
+    });
+
+    it('should set notUniqueName error when typical arealdy exists', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.isExistingTypical$ = of(true);
+      const notUniqueNamespy = jest.spyOn(component.typicalName, 'setErrors');
+      component.ngOnInit();
+
+      expect(notUniqueNamespy).toHaveBeenCalledWith({ notUniqueName: true });
+    });
+
+    it('should FAIL validation when the typical name is reported as not being unique', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.isExistingTypical$ = of(true);
+
+      component.ngOnInit();
+      component.typicalName.setValue('typical name');
+
+      expect(component.typicalName.errors).not.toBeNull();
+      expect(component.typicalName.errors.notUniqueName).toBe(true);
+    });
+
+    it('should not have notUniqueName set to true id typical name control does not have value', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.isExistingTypical$ = of(false);
+
+      component.ngOnInit();
+      component.typicalName.setValue('');
+
+      expect(component.typicalName.errors).not.toBeNull();
+      expect(component.typicalName.errors.required).toBe(true);
+      expect(component.typicalName.errors.notUniqueName).toBeUndefined();
+    });
+  });
+
+  describe('onSubmit', () => {
+    it('should call createTypical from typicals facade when typical name not exists', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
       const createTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
 
-      component.createTypicals();
+      component.ngOnInit();
 
       expect(createTypicalSpy).toHaveBeenCalledTimes(1);
       expect(createTypicalSpy).toHaveBeenCalledWith({
@@ -121,13 +183,27 @@ describe('ManageTypicalsComponent', () => {
     });
 
     it('should show spinner', () => {
-      component.createTypicals();
+      component.ngOnInit();
 
       const result = [];
       component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
         result.push(isSpinnerVisible);
       });
       expect(result[0]).toEqual(true);
+    });
+
+    it('should call isExistingTypical from typicals facade when form is valid', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const isExistingTypicalSpy = jest.spyOn(typicalsFacade, 'isExistingTypical');
+      component.typicalName.setValue('typicalName');
+
+      component.onSubmit();
+
+      expect(isExistingTypicalSpy).toHaveBeenCalledTimes(1);
+      expect(isExistingTypicalSpy).toHaveBeenCalledWith({
+        estimateId: component.estimateId,
+        name: component.manageTypicalsForm.get('typicalsName').value,
+      });
     });
   });
 

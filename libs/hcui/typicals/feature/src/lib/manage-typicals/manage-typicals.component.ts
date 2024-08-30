@@ -15,12 +15,13 @@ import { featureScopeFactory } from '../transloco.scope';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
-import { Observable, Subject, of, takeUntil } from 'rxjs';
+import { Observable, Subject, filter, of, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 
 @Component({
   selector: 'manage-typicals',
@@ -36,6 +37,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
     ReactiveFormsModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
+    NgxTrimDirectiveModule,
     TypicalsWorkBreakdownQuantityComponent,
     TypicalItemsComponent,
   ],
@@ -62,10 +64,28 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   errorKey: string = null;
   isSpinnerVisible$: Observable<boolean>;
   isDisabledSaveButton = false;
-  manageTypicalsForm: FormGroup;
+  manageTypicalsForm: FormGroup = new FormGroup({});
   estimateId: string;
+  trimOption: string;
+  typicalExists: boolean;
 
-  constructor(private router: Router, private typicalsFacade: TypicalsFacade, private estimatesApi: EstimatesApi) {
+  get typicalName() {
+    return this.manageTypicalsForm.get('typicalsName') || null;
+  }
+
+  public get showErrorForWhitespaceInvalidTypicalsName() {
+    return !this.typicalName.valid && this.typicalName.errors?.required && this.isOnSubmit;
+  }
+
+  public get showErrorForUniqueTypicalsName() {
+    return this.typicalName.errors?.notUniqueName && this.isOnSubmit;
+  }
+
+  constructor(
+    private router: Router,
+    private typicalsFacade: TypicalsFacade,
+    private estimatesApi: EstimatesApi
+  ) {
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.estimateId = selectedEstimateId;
     });
@@ -73,8 +93,37 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
 
   ngOnInit(): void {
     this.isSpinnerVisible$ = of(false);
+
+    this.typicalsFacade.isExistingTypical$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((typicalExist) => typicalExist != null)
+      )
+      .subscribe((typicalExists) => {
+        this.typicalExists = typicalExists;
+
+        if (!typicalExists) {
+          this.isSpinnerVisible$ = of(true);
+          const createTypicalRequest = {
+            estimateId: this.estimateId,
+            name: this.typicalName?.value,
+          };
+          this.typicalsFacade.createTypical(createTypicalRequest);
+        } else {
+          this.typicalName?.setErrors({ notUniqueName: true });
+        }
+      });
+
     this.manageTypicalsForm = new FormGroup({
-      typicalsName: new FormControl(''),
+      typicalsName: new FormControl('', {
+        validators: Validators.required,
+        asyncValidators: this.typicalsNameUniqueValidator.bind(this),
+        updateOn: 'submit',
+      }),
+    });
+
+    this.manageTypicalsForm.controls.typicalsName.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.manageTypicalsForm.controls.typicalsName.clearAsyncValidators();
     });
 
     this.typicalsFacade.isTypicalSuccessfullyCreated$
@@ -85,6 +134,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
           this.closePopUp();
         }
       });
+  }
+
+  typicalsNameUniqueValidator(control: AbstractControl) {
+    return this.typicalExists ? of({ notUniqueName: true }) : of(null);
   }
 
   ngOnChanges(): void {
@@ -114,10 +167,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
     this.errorKey = null;
   }
 
-  createTypicals() {
-    this.isSpinnerVisible$ = of(true);
-    const typicalsName = this.manageTypicalsForm.get('typicalsName').value;
-    const createTypicalRequest = { estimateId: this.estimateId, name: typicalsName };
-    this.typicalsFacade.createTypical(createTypicalRequest);
+  onSubmit(): void {
+    this.isOnSubmit = true;
+    if (this.manageTypicalsForm.valid) {
+      this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
+    }
   }
 }

@@ -17,5 +17,6 @@ public enum SummaryGridColumns
   priceTotal,
   laborTotal,
   footerTotalPrice,
-  footerTotalLabor
+  footerTotalLabor,
+  material
 }

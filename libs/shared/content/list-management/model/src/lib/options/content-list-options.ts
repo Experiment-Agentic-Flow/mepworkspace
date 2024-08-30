@@ -1,6 +1,6 @@
 import { EventEmitter, signal } from '@angular/core';
 import { ListItemOptions } from './list-item-options';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 /**
  * Options for configuration of the content list management feature
