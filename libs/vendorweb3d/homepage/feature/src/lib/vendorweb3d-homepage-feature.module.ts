@@ -18,7 +18,7 @@ export const homePageRoutes: Route[] = [
   {
     path: '',
     canActivate: [MepAuthenticateGuard],
-    component: HomePageComponent,
+    component: HomePageComponent
   },
 ];
 @NgModule({

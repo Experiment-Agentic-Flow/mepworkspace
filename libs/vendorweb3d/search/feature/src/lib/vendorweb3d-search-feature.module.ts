@@ -17,7 +17,8 @@ import { SearchComponent } from './containers/search/search.component';
 export const searchRoutes: Route[] = [
   {
     path: '',
-    component: SearchComponent,
+    canActivate: [MepAuthenticateGuard],
+    component: SearchComponent
   },
 ];
 @NgModule({
