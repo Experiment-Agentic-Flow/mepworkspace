@@ -213,6 +213,8 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public string ReturnTextForEstimateAssembliesModifiedDate() => ActionsHelper.ReturnText(_byFirstDataRowEstimateAssembliesModifiedDate);
 
+    public string ReturnTextFrom5Drilldown() => ActionsHelper.ReturnText(_bySelectRow5Drilldown);
+
     public void SelectAssemblySource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllAssemblySourcesDisplayed, contentSource);
 
     public void SelectContentSource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllContentSourcesDisplayed, contentSource);

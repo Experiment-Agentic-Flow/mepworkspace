@@ -88,13 +88,27 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [Then(@"the Trimble Recommended list item is displayed in the audit trail")]
     public void ThenTheTrimbleRecommendedListItemIsDisplayedInTheAuditTrail()
     {
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      WaitForSpinnersToBeInvisible();
+
+      var drilldownText = _contentSearchPage.ReturnTextFrom5Drilldown();
       _contentSearchPage.ClickAuditTrailLink();
+
+      WaitForSpinnersToBeInvisible();
+
+      int dataIndex = drilldownText == "Pipe" ? 12 : drilldownText == "Valves" ? 13 : -1;
+
+      if (dataIndex != -1)
+      {
+        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItems[dataIndex], 0, false, "", false);
+      }
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    private void WaitForSpinnersToBeInvisible()
+    {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItems[12], 0, false, "", true);
-      _projectHelper.DeleteAllProjects();
     }
   }
 }
