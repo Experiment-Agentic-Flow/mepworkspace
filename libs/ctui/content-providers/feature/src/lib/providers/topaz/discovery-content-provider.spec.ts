@@ -8,7 +8,7 @@ import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/con
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { DiscoveryNAContentProvider } from './discovery-na-content-provider';
+import { DiscoveryContentProvider } from './discovery-content-provider';
 
 describe('Discovery NA Content Provider', () => {
   beforeEach(() => {
@@ -20,20 +20,20 @@ describe('Discovery NA Content Provider', () => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        DiscoveryNAContentProvider,
+        DiscoveryContentProvider,
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
       ],
     });
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(DiscoveryNAContentProvider);
+    const subject = TestBed.inject(DiscoveryContentProvider);
 
     expect(subject).toBeDefined();
   });
 
   it('should declare the provider key', () => {
-    const subject = TestBed.inject(DiscoveryNAContentProvider);
+    const subject = TestBed.inject(DiscoveryContentProvider);
 
     expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
   });
@@ -42,7 +42,7 @@ describe('Discovery NA Content Provider', () => {
     const expectedConfig = { providerKey: 'TopazComponent' } as ContentSearchProviderConfig;
     const expectedConfig$ = of(expectedConfig);
 
-    const subject = TestBed.inject(DiscoveryNAContentProvider);
+    const subject = TestBed.inject(DiscoveryContentProvider);
     subject.initializeContentSearchProviderConfig(expectedConfig$);
 
     expect(subject.contentSearchConfig).toEqual(expectedConfig);
@@ -69,7 +69,7 @@ describe('Discovery NA Content Provider', () => {
           size: 'size-1',
           unitPrice: 1000,
         });
-        const subject = TestBed.inject(DiscoveryNAContentProvider);
+        const subject = TestBed.inject(DiscoveryContentProvider);
 
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
