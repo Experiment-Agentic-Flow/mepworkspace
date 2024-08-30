@@ -157,7 +157,6 @@ describe('AssembliesGridComponent', () => {
         },
       ];
 
-
       contentListManagementApi.lists$ = of(lists);
       initializeComponent();
 

@@ -40,8 +40,6 @@ describe('AssemblyDetailsGridComponent', () => {
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.selectedList$ = of({ id: '', description: '' } as ContentList);
     assembliesFacade.assemblyItems$ = new Subject<AssemblyItemUi[]>();
-    
-   
 
     await TestBed.configureTestingModule({
       imports: [AssemblyDetailsGridComponent],
