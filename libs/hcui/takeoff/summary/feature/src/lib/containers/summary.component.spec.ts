@@ -1,30 +1,30 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
-  StateService,
-  SummaryFacade,
-  ProcurementService,
-  ManufacturerPriceUpdateStatus,
   ManufacturerPriceUpdateFacade,
   ManufacturerPriceUpdateService,
+  ManufacturerPriceUpdateStatus,
+  ProcurementService,
+  StateService,
+  SummaryFacade,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DxFileUploaderComponent, DxFileUploaderModule } from 'devextreme-angular';
+import { Guid } from 'guid-typescript';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryComponent } from './summary.component';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { DxFileUploaderComponent, DxFileUploaderModule } from 'devextreme-angular';
-import { Guid } from 'guid-typescript';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SummaryComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const stateServiceStub = MockService(StateService, {
       selectedEstimate$: EMPTY,
     });
@@ -64,7 +64,7 @@ describe('SummaryComponent', () => {
       },
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       declarations: [SummaryComponent, MockComponent(SummaryGridComponent), MockComponent(MepToolbarComponent)],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -80,7 +80,7 @@ describe('SummaryComponent', () => {
       ],
       imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule, MockModule(DxFileUploaderModule)],
     }).compileComponents();
-  }));
+  });
 
   it('should display the summary grid component', () => {
     const fixture = TestBed.createComponent(SummaryComponent);

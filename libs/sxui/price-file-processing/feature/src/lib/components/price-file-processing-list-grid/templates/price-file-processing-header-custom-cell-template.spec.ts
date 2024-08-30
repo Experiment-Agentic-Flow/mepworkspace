@@ -3,6 +3,9 @@ import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxTemplateModule } from 'devextreme-angular';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { PriceFileProcessingHeaderCustomCellTemplateComponent } from './price-file-processing-header-custom-cell-template';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">

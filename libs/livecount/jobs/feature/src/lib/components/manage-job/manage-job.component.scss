@@ -23,6 +23,81 @@
     right: 25px;
     top: 109px !important;
   }
+
+  .status-container {
+    margin-bottom: $spacing-03;
+  }
+
+  .item-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .status {
+    border-radius: 4px;
+    height: 24px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .None-status {
+    background-color: $col_neutral_gray_1 !important;
+    width: 53px;
+    .dx-texteditor-input {
+      color: $col_trimble_brand_neutral_gray !important;
+    }
+  }
+
+  .InProgress-status {
+    background-color: $col_yellow !important;
+    width: 89px;
+    .dx-texteditor-input {
+      color: $col_trimble_brand_neutral_gray !important;
+    }
+  }
+
+  .ReadyForEstimating-status {
+    background-color: $col_blue !important;
+    width: 147px;
+    .dx-texteditor-input {
+      color: $col_neutral_white !important;
+    }
+  }
+
+  .Completed-status {
+    background-color: $col_green_dark !important;
+    width: 87px;
+    .dx-texteditor-input {
+      color: $col_neutral_white !important;
+    }
+  }
+  #statusDropDown {
+    .dx-dropdowneditor-field-template-wrapper {
+      align-items: center;
+      padding: $spacing-02;
+    }
+
+    .dx-dropdowneditor-button {
+      background-color: transparent;
+      &.dx-state-hover {
+        background-color: transparent;
+      }
+    }
+  }
+
+  #statusDropDown,
+  #statusList {
+    .dx-texteditor-container {
+      align-items: center;
+    }
+    .dx-texteditor-input {
+      font-weight: $font-weight-bold;
+      cursor: pointer;
+      align-items: center;
+    }
+  }
 }
 
 footer {

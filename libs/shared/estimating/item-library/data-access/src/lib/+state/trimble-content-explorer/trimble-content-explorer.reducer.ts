@@ -38,7 +38,7 @@ const reducer = createReducer(
   })),
   on(TrimbleContentExplorerActions.getExtendedDataFailure, (state) => ({
     ...state,
-    extendedData: [],
+    extendedData: null,
   })),
   on(TrimbleContentExplorerActions.createExtendedDataItemSuccess, (state, action) => ({
     ...state,
@@ -65,18 +65,7 @@ export function updateProperty(
   itemProps: Partial<TrimbleContentProps>
 ): TrimbleContentListItem {
   let updatedItem = { ...item, itemProps: { ...item.itemProps } };
-  if (itemProps.customLabor !== undefined) {
-    updatedItem.itemProps.customLabor = itemProps.customLabor;
-    updatedItem.itemProps.customLaborManuallyChanged = itemProps.customLaborManuallyChanged;
-  }
-  if (itemProps.discountMultiplier !== undefined) {
-    updatedItem.itemProps.discountMultiplier = itemProps.discountMultiplier;
-    updatedItem.itemProps.discountMultiplierManuallyChanged = itemProps.discountMultiplierManuallyChanged;
-  }
-  if (itemProps.netPrice !== undefined) {
-    updatedItem.itemProps.netPrice = itemProps.netPrice;
-    updatedItem.itemProps.netPriceManuallyChanged = itemProps.netPriceManuallyChanged;
-  }
+  updatedItem.itemProps = itemProps;
 
   return updatedItem;
 }

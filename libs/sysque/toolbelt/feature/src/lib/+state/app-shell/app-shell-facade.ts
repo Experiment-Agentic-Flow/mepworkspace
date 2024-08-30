@@ -10,22 +10,19 @@ import {
   CheckInvalidShortcuts,
   InitializeHangerSpecifications,
   InitializeRootPath,
-  InitializeSystemInfo,
   InitializeToolbeltAccordionGroups,
   ShowSysquePopupAction,
   sendPopupRoutingAction,
   setAddFittingModeAction,
 } from '../toolbelt.actions';
-import { Observable, forkJoin, from, of } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import { showAddFittingResultPanelAction } from '../curate-search/curate-search-actions';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
-import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { ToolGroup } from '../../models/tool-item-group';
 import {
   selectAddFittingMode,
   selectInvalidShortcut,
   selectSysquePopup,
-  selectSystemInfo,
   selectToolBeltItems,
 } from '../tool-belt.selector';
 import { selectShowAddFittingResultPanel } from '../curate-search/curate-search-selector';
@@ -85,10 +82,6 @@ export class AppShellFacade implements IAppShellFacade {
     return this.store.select(selectAddFittingMode);
   }
 
-  public selectSystemInfo(): Observable<SystemInfo[]> {
-    return this.store.select(selectSystemInfo);
-  }
-
   public selectToolBeltItems(): Observable<ToolGroup[]> {
     return this.store.select(selectToolBeltItems);
   }
@@ -109,7 +102,6 @@ export class AppShellFacade implements IAppShellFacade {
   public initializeData(): void {
     const data = [
       of(this.InitializeToolbeltAccordionGroups()),
-      of(this.InitializeSystemInfo()),
       of(this.InitializeHangerSpecifications()),
       of(this.InitializeRootPath()),
     ];
@@ -118,10 +110,6 @@ export class AppShellFacade implements IAppShellFacade {
 
   public InitializeToolbeltAccordionGroups(): void {
     this.store.dispatch(InitializeToolbeltAccordionGroups());
-  }
-
-  public InitializeSystemInfo(): void {
-    this.store.dispatch(InitializeSystemInfo());
   }
 
   public InitializeHangerSpecifications(): void {

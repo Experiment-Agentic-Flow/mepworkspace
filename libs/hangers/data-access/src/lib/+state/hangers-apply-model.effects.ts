@@ -27,7 +27,7 @@ export class HangersApplyModelEffects {
       withLatestFrom(this.store$.select((store) => store.hangers)),
       map(() => {
         this.clientController.applyModel();
-        return this.store$.dispatch(HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true }));
+        return HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true });
       })
     )
   );
@@ -37,27 +37,25 @@ export class HangersApplyModelEffects {
       ofType(HangersApplyModelActions.PollApplyModel),
       withLatestFrom(this.store$.select((store) => store.hangers)),
       map(() => {
-        this.clientController.getTransferStatus().subscribe((transferStatus) =>
-        {
-          switch (transferStatus.returnCode) {
-            case ReturnCodes.Succeeded:
-              return this.store$.dispatch(HangersApplyModelActions.ApplyModelSuccess());
-            case ReturnCodes.Failed:
-              return this.store$.dispatch(HangersApplyModelActions.ApplyModelFailed());
-            case ReturnCodes.InProgress:
-            default:
-              setTimeout(
-                () =>
-                  this.store$.dispatch(
-                    HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true })
-                  ),
-                this.interval
-              );
-              break;
-          }
+        this.clientController.getTransferStatus().subscribe((returnCode) => {
+        switch (returnCode.returnCode) {
+          case ReturnCodes.Succeeded:
+            return HangersApplyModelActions.ApplyModelSuccess();
+          case ReturnCodes.Failed:
+            return HangersApplyModelActions.ApplyModelFailed();
+          case ReturnCodes.InProgress:
+          default:
+            setTimeout(
+              () =>
+                this.store$.dispatch(
+                  HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true })
+                ),
+              this.interval
+            );
+            break;
+        }});
 
-          return this.store$.dispatch(HangersApplyModelActions.ApplyModelIgnore());
-        });
+        return HangersApplyModelActions.ApplyModelIgnore();
       })
     )
   );
@@ -66,7 +64,7 @@ export class HangersApplyModelEffects {
     this.action$.pipe(
       ofType(HangersApplyModelActions.ApplyModelSuccess),
       map(() => {
-        return this.store$.dispatch(HangersApplyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false }));
+        return HangersApplyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false });
       })
     )
   );
@@ -75,7 +73,7 @@ export class HangersApplyModelEffects {
     this.action$.pipe(
       ofType(HangersApplyModelActions.ApplyModelFailed),
       map(() => {
-        return this.store$.dispatch(HangersApplyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false }));
+        return HangersApplyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false });
       })
     )
   );

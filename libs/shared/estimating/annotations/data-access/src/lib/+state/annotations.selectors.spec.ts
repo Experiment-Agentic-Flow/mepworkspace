@@ -56,6 +56,7 @@ describe('AnnotationsSelectors', () => {
         currentAdderOrElevationValue: 37.25,
         isAutoAlignComplete: false,
         isDrawingAlignError: false,
+        promptDeleteLinkedGroupId: '',
         filterTakeoffIds: [],
         baseFilters: {} as AnnotationFilterState,
       },
@@ -2012,6 +2013,23 @@ describe('AnnotationsSelectors', () => {
 
       result = annotationsSelectors.getSelectionFromExternal(state);
       expect(result).toBe(true);
+    });
+  });
+
+  describe('getPromptDeleteLinkedGroupId', () => {
+    it('should return promptDeleteLinkedGroupId value', () => {
+      let result = annotationsSelectors.getPromptDeleteLinkedGroupId(state);
+      expect(result).toBe('');
+
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          promptDeleteLinkedGroupId: 'test-id',
+        },
+      };
+
+      result = annotationsSelectors.getPromptDeleteLinkedGroupId(state);
+      expect(result).toBe('test-id');
     });
   });
 });

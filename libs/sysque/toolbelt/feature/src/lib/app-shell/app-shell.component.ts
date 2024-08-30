@@ -51,7 +51,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public alertName = '';
   public toolBeltItems$: Observable<ToolGroup[]>;
   public config: SysquePopupConfig = null;
-  public msgPopupVisible: boolean = false;
+  public isMsgPopupVisible: boolean = false;
   public selectSysquePopup$: any;
   public isLoading = false;
   public areMissing = false;
@@ -69,6 +69,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public confirmationButton = '';
   public disapprovalButton = '';
   public isDisapprovalButtonDisabled = true;
+  public isTetherConfiguration = false;
 
   //#region Copy/Paste members
 
@@ -101,6 +102,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public isProcessingConduitRunsBendAngleError = false;
   public isProcessingConduitRunsAngleError = false;
   public isMaximumAngleExceeded = false;
+  public isNecMaximumFill = false;
   public maxAngle = 0;
   public bendAngle = 0;
 
@@ -117,7 +119,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public isCodeCheckingExceedingMaximumAngle = false;
   public isWireFillSpecInformationNotAvailable = false;
   public isCommentsOrConduitIdMissing = false;
-
+  public isConduitFillExceeds40PercentCheckingOrNotError = false;
   //#endregion
 
   //#region popup dialog and progress bar members
@@ -175,10 +177,13 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.isProcessingConduitRunsAngleError ||
       this.isSelectionMismatchCableTray ||
       this.isSelectionMismatchConduits ||
+      this.isSelectionMismatchEquipment ||
+      this.isFamilyNotExists ||
       this.isSpecificationMissing ||
       this.isCodeCheckingExceedingMaximumAngle ||
       this.isWireFillSpecInformationNotAvailable ||
-      this.isCommentsOrConduitIdMissing
+      this.isCommentsOrConduitIdMissing ||
+      this.isConduitFillExceeds40PercentCheckingOrNotError
     );
   }
 
@@ -213,6 +218,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
     if (this.isSelectionMismatchConduits) {
       return GlobalConstants.SELECTION_MISMATCH_CONDUITS;
     }
+    if (this.isSelectionMismatchEquipment) {
+      return GlobalConstants.SELECTION_MISMATCH_EQUIPMENT;
+    }
+    if (this.isFamilyNotExists) {
+      return GlobalConstants.FAMILY_NOT_EXISTS;
+    }
     if (this.isSpecificationMissing) {
       return GlobalConstants.SPECIFICATION_MISSING;
     }
@@ -224,6 +235,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
     if (this.isCommentsOrConduitIdMissing) {
       return GlobalConstants.COMMENTS_OR_CONDUIT_ID_MISSING;
+    }
+    if(this.isConduitFillExceeds40PercentCheckingOrNotError) {
+      return GlobalConstants.CONDUITFILL_EXCEEDING_40PERCENT_CHECKING;
     }
   }
 
@@ -405,7 +419,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public okClick(): void {
-    this.msgPopupVisible = false;
+    this.isMsgPopupVisible = false;
     this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
     this.dialogTitle = '';
@@ -450,6 +464,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
       case GlobalConstants.SELECTION_MISMATCH_CONDUITS:
         this.dockableMessagesService.setSelectionMismatchConduits(false);
         break;
+      case GlobalConstants.FAMILY_NOT_EXISTS:
+        this.dockableMessagesService.setFamilyNotExists(false);
+        break;
+      case GlobalConstants.SELECTION_MISMATCH_EQUIPMENT:
+        this.dockableMessagesService.setSelectionMismatchEquipment(false);
+        break;
       case GlobalConstants.SPECIFICATION_MISSING:
         this.dockableMessagesService.setSpecificationMissing(false);
         break;
@@ -462,21 +482,33 @@ export class AppShellComponent implements OnInit, OnDestroy {
       case GlobalConstants.COMMENTS_OR_CONDUIT_ID_MISSING:
         this.dockableMessagesService.setCommentsOrConduitIdMissing(false);
         break;
+      case GlobalConstants.CONDUITFILL_EXCEEDING_40PERCENT_CHECKING:
+        this.dockableMessagesService.setConduitFillExceeds40PercentCheckingOrNotError(false,false);
+        break;
     }
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    this.msgPopupVisible = false;
+    this.isMsgPopupVisible = false;
     if (JSON.parse(event.newValue) === '') {
       return;
     }
+
+    if (event.key === GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE) {
+      this.isTetherConfiguration = true;
+      this.popupDialogTitle = GlobalConstants.TetherConfigurationTitle;
+      this.popupDialogBody = GlobalConstants.TetherConfigurationText;
+      this.cd.detectChanges();
+    }
+
     if (event.key === GlobalConstants.MSG_TITLE || event.key === GlobalConstants.MSG_CONTENT) {
       this.dialogTitle = this.facade.getStorage(GlobalConstants.MSG_TITLE) as string;
       this.dialogBody = this.facade.getStorage(GlobalConstants.MSG_CONTENT) as string;
       if (this.dialogTitle && this.dialogBody) {
-        this.msgPopupVisible = true;
+        this.isMsgPopupVisible = true;
       }
     }
+
     if (event.key === GlobalConstants.DuplicateItemsUpdate) {
       const response = JSON.parse(event.newValue);
       if (response) {
@@ -489,12 +521,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
       }
       const response: SysQueGaugeReturnCodes = JSON.parse(event.newValue);
       if (response === SysQueGaugeReturnCodes.ResetAll) {
-        var existingFittings = this.facade.getExistingFittings();
+        let existingFittings = this.facade.getExistingFittings();
         if (existingFittings !== null && existingFittings.length !== 0) {
-          var dockState = this.facade.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
+          let dockState = this.facade.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
           this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
           dockState.fittingList = [];
-          for (var i = 0; i < existingFittings.length; i++) {
+          for (let i = 0; i < existingFittings.length; i++) {
             dockState.fittingList.push(existingFittings[i]);
           }
 
@@ -614,6 +646,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   //#endregion
 
+  public onOkClickTetherConfiguration(){
+    if(!this.isTetherConfiguration){
+      this.okClickPopupMessage(this.getPopupMessageType());
+    }
+    this.isTetherConfiguration = false;
+    localStorage.removeItem(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE);
+    this.cd.detectChanges();
+  }
+
   private initializeSubscriptions(): void {
     this.worksharingService.worksharingSyncNecessary$
       .pipe(takeUntil(this.closed$))
@@ -678,7 +719,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
     this.dockableMessagesService.specificationMissing$
       .pipe(takeUntil(this.closed$))
-      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SpecificationMissing'));
+          .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SpecificationMissing'));
+
+    this.dockableMessagesService.selectionMismatchEquipment$
+       .pipe(takeUntil(this.closed$))
+       .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SelectionMismatchEquipment'));
+
+    this.dockableMessagesService.familyNotExists$
+        .pipe(takeUntil(this.closed$))
+        .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'FamilyNotExists'));
 
     this.dockableMessagesService.wireFillSpecInformationNotAvailable$
       .pipe(takeUntil(this.closed$))
@@ -688,6 +737,20 @@ export class AppShellComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.closed$))
       .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'CommentsOrConduitIdMissing'));
 
+      this.dockableMessagesService.conduitFillExceeds40PercentCheckingOrNotError$
+      .pipe(takeUntil(this.closed$))
+      .subscribe(([isExceeded, isNecMaximumFill]) => {
+        this.isMaximumAngleExceeded = isExceeded;
+        this.isNecMaximumFill = isNecMaximumFill;
+
+        if(this.isMaximumAngleExceeded || this.isNecMaximumFill){
+          this.setPopupDialogTitleAndBody(true, 'ConduitFillExceeds40PercentCheckingOrNotError');
+        }
+        else {
+          this.setPopupDialogTitleAndBody(false, 'ConduitFillExceeds40PercentCheckingOrNotError');
+        }
+      });
+      
     this.worksharingService.worksharingInProgress$.pipe(takeUntil(this.closed$)).subscribe((value) => {
       this.isWorksharingSyncInProgress = value;
       if (value) {
@@ -816,6 +879,30 @@ export class AppShellComponent implements OnInit, OnDestroy {
       }
       this.cd.detectChanges();
     });
+
+    this.processingService.processingFabConduitsConnectivity$ .pipe(takeUntil(this.closed$)).subscribe((value) => {
+      this.isProgressBarVisible = value !== 0;
+      if (this.isProgressBarVisible) {
+        this.progressBarBody =  value + ' ' + GlobalConstants.ProcessingFabConduitsConnectivityBody;
+        this.progressBarTitle = GlobalConstants.ProcessingTitle;
+      } else {
+        this.progressBarBody = '';
+        this.progressBarTitle = '';
+      }
+      this.cd.detectChanges();
+      });
+
+      this.processingService.processingTakeOffFittings$ .pipe(takeUntil(this.closed$)).subscribe((value) => {
+        this.isProgressBarVisible = value !== 0;
+        if (this.isProgressBarVisible) {
+          this.progressBarBody =  value + ' ' + GlobalConstants.ProcessingFittings;
+          this.progressBarTitle = GlobalConstants.ProcessingTitle;
+        } else {
+          this.progressBarBody = '';
+          this.progressBarTitle = '';
+        }
+        this.cd.detectChanges();
+        });
   }
 
   private setPopupDialogTitleAndBody(
@@ -828,13 +915,16 @@ export class AppShellComponent implements OnInit, OnDestroy {
       | 'ExtendTrimError'
       | 'SelectionMismatchConduits'
       | 'SelectionMismatchCableTray'
+      | 'FamilyNotExists'
       | 'InvalidSelection'
+      | 'SelectionMismatchEquipment'
       | 'SpecificationMissing'
       | 'CodeCheckingExceedingMaximumAngle'
       | 'WireFillSpecInformationNotAvailable'
       | 'CommentsOrConduitIdMissing'
       | 'ConduitRunsBendAngleError'
       | 'ConduitRunsAngleError'
+      | "ConduitFillExceeds40PercentCheckingOrNotError"
   ): void {
     let titleKey = '';
     let bodyKey = '';
@@ -919,6 +1009,16 @@ export class AppShellComponent implements OnInit, OnDestroy {
           bodyKey = 'SelectionMismatchConduitsBody';
           this.isSelectionMismatchConduits = true;
           break;
+        case GlobalConstants.FAMILY_NOT_EXISTS:
+          titleKey = 'FamilyNotExistsTitle';
+          bodyKey = 'FamilyNotExistsBody';
+          this.isFamilyNotExists = true;
+          break;
+        case GlobalConstants.SELECTION_MISMATCH_EQUIPMENT:
+          titleKey = 'SelectionMismatchCableTrayTitle';
+          bodyKey = 'SelectionMismatchEquipmentBody';
+          this.isSelectionMismatchEquipment = true;
+          break;
         case GlobalConstants.SPECIFICATION_MISSING:
           titleKey = 'SpecificationMissingTitle';
           bodyKey = 'SpecificationMissingBody';
@@ -934,6 +1034,21 @@ export class AppShellComponent implements OnInit, OnDestroy {
           bodyKey = 'CommentsOrConduitIdMissingBody';
           this.isCommentsOrConduitIdMissing = true;
           break;
+        case GlobalConstants.CONDUITFILL_EXCEEDING_40PERCENT_CHECKING:
+          this.popupDialogTitle = GlobalConstants.ConduitFillExceeds40PercentCheckingOrNotErrorTitle;
+
+          if (this.isMaximumAngleExceeded && this.isNecMaximumFill) {
+            this.popupDialogBody = GlobalConstants.ConduitFillExceedsNecMAximumFillBody;
+          } else if(this.isMaximumAngleExceeded) {
+            this.popupDialogBody = GlobalConstants.ConduitFillExceeds40PercentCheckingErrorBody;
+          }
+          else {
+            this.popupDialogBody = GlobalConstants.ConduitFillNotExceeds40PercentCheckingErrorBody;
+          }
+
+          this.cd.detectChanges();
+          this.isConduitFillExceeds40PercentCheckingOrNotError = true;
+          return;
       }
     } else {
       this.isProcessingNoAccess = false;
@@ -952,6 +1067,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.isCodeCheckingExceedingMaximumAngle = false;
       this.isWireFillSpecInformationNotAvailable = false;
       this.isCommentsOrConduitIdMissing = false;
+      this.isConduitFillExceeds40PercentCheckingOrNotError = false;
     }
 
     this.popupDialogTitle = value ? GlobalConstants[titleKey] : '';
@@ -962,6 +1078,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
   private getFaceBasedAlertInfo(): void {
     this.dialogTitle = GlobalConstants.TitleForSysQueConnect;
     this.dialogBody = GlobalConstants.BodyForSysQueConnect;
-    this.msgPopupVisible = true;
+    this.isMsgPopupVisible = true;
   }
 }

@@ -19,6 +19,7 @@ import {
   CanvasAlertComponent,
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
+  DeleteTakeOffPopupComponent,
   QuantityPopupComponent,
   ScaleChangeNotificationPopUpComponent,
   ScalesService,
@@ -46,6 +47,7 @@ import {
   PatternSearchArea,
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import {
   CompareDrawingsListComponent,
   DrawingCompareSidePanelComponent,
@@ -56,7 +58,12 @@ import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/ap
 import { LinkedViewStep, View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent, RenameDrawingPopupComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { Drawing, DrawingOverlay, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  Drawing,
+  DrawingOverlay,
+  RenameDrawingContext,
+  StatusType,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -107,7 +114,10 @@ import {
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import {
+  SharedUserInterfaceMepSnackbarModule,
+  SnackbarComponent,
+} from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -118,14 +128,6 @@ import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => {}),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
 
 function spyOnAllFunctions(obj: any) {
   Object.keys(obj).forEach((key) => {
@@ -148,6 +150,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let canvasManager: CanvasManager;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let drawingsApi: DrawingsApi;
+  let drawingCompareApi: DrawingCompareApi;
   let estimatesApi: EstimatesApi;
   let exportService: ExportService;
   let featureFlagsApi: FeatureFlagsApi;
@@ -196,6 +199,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsApi = MockService(AnnotationsApi, {
       currentAdderOrElevationValue$: of(null),
       updateCurrentAdderOrElevationValue(value) {},
+      promptDeleteLinkedGroup(groupId: string) {},
       get filteredAnnotationGroups$() {
         return of([]);
       },
@@ -356,6 +360,11 @@ describe('MainGraphicalTakeoffComponent', () => {
       setRenameDrawingContext: jest.fn(),
     });
 
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      showNewVersionOverlay$: EMPTY,
+      toggleNewVersionOverlay: () => {},
+    });
+
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
@@ -430,6 +439,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(SymbolPointCreateComponent),
         MockComponent(AddImageComponent),
         MockComponent(AutoCountContainerComponent),
+        MockComponent(DeleteTakeOffPopupComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -442,6 +452,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MultiWindowModule,
         SharedLegacyUiModule,
         RouterTestingModule,
+        SharedUserInterfaceMepSnackbarModule,
       ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
@@ -472,6 +483,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AutocountApi, useValue: autocountApi },
         { provide: DrawingViewsApi, useValue: drawingViewsApi },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
       ],
     }).compileComponents();
   });
@@ -953,17 +965,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('currentOverlayChanged', () => {
-    it('Should set currentDrawingOverlay to the overlay passed in ', () => {
-      createComponent();
-      component.currentDrawingOverlay = null;
-
-      component.currentOverlayChanged(<any>{ id: '123' });
-
-      expect(component.currentDrawingOverlay).toEqual(<any>{ id: '123' });
-    });
-  });
-
   describe('onLinkedViewNextBtnClicked', () => {
     it('Should resume the linked view process ', () => {
       createComponent().onLinkedViewNextBtnClicked();
@@ -1322,6 +1323,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
           expect(component.showDrawingCompareDrawingListDialog).not.toHaveBeenCalled();
           expect(component.isDrawingComparePanelOpen).toEqual(true);
+          expect(component.newVersionToast).toEqual(false);
         });
       });
 
@@ -1766,6 +1768,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.activeDrawing.id = 'a1';
         component.isDrawingCompareListDialogVisible = false;
         component.isDrawingComparePanelOpen = true;
+        jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
 
         component.showDrawingCompareDrawingListDialog();
         fixture.detectChanges();
@@ -1773,6 +1776,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.isDrawingCompareListDialogVisible).toBe(true);
         expect(component.isDrawingComparePanelOpen).toBe(false);
         expect(component.isDrawingComparePanelOpen).toBe(false);
+        expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
       });
 
       it('should NOT open the popup if fetching drawings with annotations fails', () => {
@@ -2267,55 +2271,33 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       describe('deleteLinkedAnnotationGroupCallback', () => {
-        it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
+        it('should call promptDeleteLinkedGroup if linked annotations can be deleted', () => {
           const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
           createComponent();
           jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(true as any);
-          component.takeoffIdToDelete = null;
-          component.isDeleteTakeoffDialogVisible = false;
+          jest.spyOn(annotationsApi, 'promptDeleteLinkedGroup');
 
           component.onNotifyUser({} as CanvasCallback);
           const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
 
           options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
 
-          expect(component.takeoffIdToDelete).toBe('123456');
-          expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+          expect(annotationsApi.promptDeleteLinkedGroup).toHaveBeenCalledWith('test-groupId');
         });
 
         it('should show warning toast when linked annotations cannot be deleted ', () => {
           const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
           createComponent();
           jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(false as any);
-          component.isDeleteTakeoffDialogVisible = false;
+          jest.spyOn(annotationsApi, 'promptDeleteLinkedGroup');
 
           component.onNotifyUser({} as CanvasCallback);
           const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
 
           options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
 
-          expect(component.isDeleteTakeoffDialogVisible).toBe(false);
           expect(toastService.warning).toHaveBeenCalledWith('cannotDeleteTakeoffToast');
-        });
-
-        it('should set takeoffIdsToDelete with all takeoffId from annotation group of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
-          const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
-          const groups = <any>[{ id: '676', annotations: [{ takeoffId: '123' }, { takeoffId: '456' }] }];
-          jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(true as any);
-
-          createComponent();
-          component.annotationGroups = groups;
-          component.takeoffIdToDelete = null;
-          component.takeoffIdsToDelete = [];
-          component.isDeleteTakeoffDialogVisible = false;
-
-          component.onNotifyUser({} as CanvasCallback);
-          const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
-          options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123', groupId: '676' });
-
-          expect(component.takeoffIdToDelete).toBe('123');
-          expect(component.takeoffIdsToDelete).toEqual(['123', '456']);
-          expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+          expect(annotationsApi.promptDeleteLinkedGroup).not.toHaveBeenCalled();
         });
       });
     });
@@ -3095,86 +3077,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(canvasManager.cancelMerge).toHaveBeenCalled();
       expect(canvasManager.cancelSplit).toHaveBeenCalled();
-    });
-  });
-
-  describe('delete button clicked', () => {
-    it('should call deleteTakeoff with the estimateLineItemId when delete is clicked', fakeAsync(() => {
-      createComponent();
-      component.takeoffIdToDelete = '123456';
-      component.isDeleteTakeoffDialogVisible = true;
-      fixture.detectChanges();
-      const buttonElement = fixture.debugElement.query(By.css('#buttonDeleteAnnotations'));
-
-      jest.spyOn(component.canvasAnnotationsDeleted, 'emit');
-
-      buttonElement.triggerEventHandler('click', null);
-      flush();
-
-      expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalled();
-    }));
-  });
-
-  describe('hideDeleteTakeoffDialog', () => {
-    it('should set isDeleteTakeoffDialogVisible to false', () => {
-      createComponent();
-      component.isDeleteTakeoffDialogVisible = true;
-      component.hideDeleteTakeoffDialog();
-      expect(component.isDeleteTakeoffDialogVisible).toBe(false);
-    });
-
-    it('should reset the takeoff id to delete', () => {
-      createComponent();
-      component.takeoffIdToDelete = 'test-takeoff-id';
-      component.hideDeleteTakeoffDialog();
-      expect(component.takeoffIdToDelete).toBeFalsy();
-    });
-  });
-
-  describe('deleteTakeoff()', () => {
-    it('should emit canvasAnnotationsDeleted with takeoff id to delete and annotationGroupIdToDelete', () => {
-      const expectedAnnotationGroupIdToDelete = 'annotationGroup_id1';
-      const expectedTakeoffIdToDelete = '123';
-      createComponent();
-      component.takeoffIdToDelete = expectedTakeoffIdToDelete;
-      component.annotationGroupIdToDelete = expectedAnnotationGroupIdToDelete;
-      const canvasAnnotationsDeletedSpy = jest.spyOn(component.canvasAnnotationsDeleted, 'emit');
-
-      component.deleteTakeoff();
-
-      expect(canvasAnnotationsDeletedSpy).toHaveBeenCalledWith({
-        itemId: expectedTakeoffIdToDelete,
-        itemDescription: null,
-        annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete,
-      });
-    });
-
-    it('should reset the takeoff id to delete, takeoff ids to delete and annotationGroupIdToDelete', () => {
-      createComponent();
-      component.takeoffIdToDelete = '123';
-      component.takeoffIdsToDelete = ['123', '456'];
-
-      component.deleteTakeoff();
-      expect(component.takeoffIdToDelete).toBeFalsy();
-      expect(component.takeoffIdsToDelete).toEqual([]);
-      expect(component.annotationGroupIdToDelete).toBeNull();
-    });
-
-    it('should emit canvasAnnotationsDeleted with itemId and takeoffIdsToDelete to delete', () => {
-      createComponent();
-      component.takeoffIdToDelete = '123';
-      component.takeoffIdsToDelete = ['123', '456'];
-      jest.spyOn(component.canvasAnnotationsDeleted, 'emit');
-
-      component.deleteTakeoff();
-      fixture.detectChanges();
-
-      expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith({
-        itemId: '123',
-        itemDescription: null,
-        takeoffIdsToDelete: ['123', '456'],
-        annotationGroupIdToDelete: null,
-      });
     });
   });
 
@@ -4161,20 +4063,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onCloseCurrentOverlay', () => {
-    it('should set currentDrawingOverlay to null and call SavedOverlaysService', () => {
-      const overlaysService = TestBed.inject(SavedOverlaysService);
-      jest.spyOn(overlaysService, 'closeOverlayClicked');
-      createComponent();
-      component.currentDrawingOverlay = <any>{ id: 'test' };
-
-      component.onCloseCurrentOverlay();
-
-      expect(component.currentDrawingOverlay).toBeNull();
-      expect(overlaysService.closeOverlayClicked).toHaveBeenCalled();
-    });
-  });
-
   describe('Custom Symbol Points', () => {
     describe('patternSearchAreaCallBack', () => {
       it('should define custom symbol point with pdf path if supported', () => {
@@ -4406,6 +4294,63 @@ describe('MainGraphicalTakeoffComponent', () => {
         commandArgs: false,
       });
       expect(component.isDrawingComparePanelOpen).toBe(false);
+    });
+  });
+
+  describe('onNewVersionOverlayCompare', () => {
+    it('should call onToolSelected, open the drawing compare panel, and toggle the new version overlay', () => {
+      createComponent();
+      const command = { ...toolsProvider.drawingCompare };
+
+      jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
+      jest.spyOn(component, 'onToolSelected');
+
+      component.onNewVersionOverlayCompare();
+
+      expect(component.onToolSelected).toHaveBeenCalledWith(command);
+      expect(component.isDrawingComparePanelOpen).toBe(true);
+      expect(component.newVersionToast).toEqual(false);
+      expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('New version toast', () => {
+    it('should show when activeDrawing status is new version', () => {
+      drawingsApi.selectedDrawing$ = of({
+        id: '1234',
+        isDigitalDrawing: true,
+        status: StatusType.NewVersion,
+      } as Drawing);
+
+      createComponent();
+
+      expect(component.newVersionToast).toEqual(true);
+      const snackbarElement = fixture.debugElement.query(By.css('#newVersionSnackbar'));
+      expect(snackbarElement).toBeTruthy();
+    });
+
+    it('should NOT show when activeDrawing status is not new version', () => {
+      drawingsApi.selectedDrawing$ = of({
+        id: '1234',
+        isDigitalDrawing: true,
+        status: StatusType.InProgress,
+      } as Drawing);
+
+      createComponent();
+
+      expect(component.newVersionToast).toEqual(false);
+      const snackbarElement = fixture.debugElement.query(By.css('#newVersionSnackbar'));
+      expect(snackbarElement).toBeFalsy();
+    });
+
+    it('should close when closeContext is selected', () => {
+      createComponent();
+
+      component.closeContext();
+
+      expect(component.newVersionToast).toEqual(false);
+      const snackbarElement = fixture.debugElement.query(By.css('#newVersionSnackbar'));
+      expect(snackbarElement).toBeFalsy();
     });
   });
 });

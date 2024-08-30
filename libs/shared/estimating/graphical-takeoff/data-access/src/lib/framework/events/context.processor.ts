@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { FabricObjectWith, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
@@ -10,7 +10,6 @@ import ActiveTool from '../+state/active-tool';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { MODES } from '../config/constants';
 import Selector from '../core/selector';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
 
@@ -74,16 +73,16 @@ export class ContextProcessor {
     }
 
     switch (contextInfo.runType) {
-      case GROUP_TYPE.highlighterLine:
-      case GROUP_TYPE.connectedLine:
+      case AnnotationGroupType.lineHighlighter:
+      case AnnotationGroupType.lengthTakeoff:
         return contextInfo.runLength >= 3;
-      case GROUP_TYPE.highlighter:
-      case GROUP_TYPE.pointGroup:
-      case GROUP_TYPE.searchResults:
+      case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.manualCountTakeoff:
+      case AnnotationGroupType.autoCountTakeoff:
         return contextInfo.runLength >= 1;
-      case GROUP_TYPE.polygonWorkspace:
-      case GROUP_TYPE.connectedPolygon:
-      case GROUP_TYPE.areaAnnotation:
+      case AnnotationGroupType.polygonWorkspace:
+      case AnnotationGroupType.polygon:
+      case AnnotationGroupType.areaTakeoff:
         return true;
 
       default:
@@ -97,9 +96,9 @@ export class ContextProcessor {
     }
 
     switch (contextInfo.runType) {
-      case GROUP_TYPE.connectedLine:
+      case AnnotationGroupType.lengthTakeoff:
         return true;
-      case GROUP_TYPE.pointGroup:
+      case AnnotationGroupType.manualCountTakeoff:
       default:
         return false;
     }
@@ -111,9 +110,9 @@ export class ContextProcessor {
     }
 
     switch (contextInfo.runType) {
-      case GROUP_TYPE.connectedLine:
+      case AnnotationGroupType.lengthTakeoff:
         return contextInfo.runLength >= 3;
-      case GROUP_TYPE.pointGroup:
+      case AnnotationGroupType.manualCountTakeoff:
         return contextInfo.runLength > 0;
       default:
         return false;
@@ -141,14 +140,14 @@ export class ContextProcessor {
     }
 
     switch (contextInfo.runType) {
-      case GROUP_TYPE.connectedLine:
-      case GROUP_TYPE.pointGroup:
-      case GROUP_TYPE.polygonWorkspace:
-      case GROUP_TYPE.connectedPolygon:
-      case GROUP_TYPE.areaAnnotation:
-      case GROUP_TYPE.highlighterLine:
-      case GROUP_TYPE.highlighter:
-      case GROUP_TYPE.searchResults:
+      case AnnotationGroupType.lengthTakeoff:
+      case AnnotationGroupType.manualCountTakeoff:
+      case AnnotationGroupType.polygonWorkspace:
+      case AnnotationGroupType.polygon:
+      case AnnotationGroupType.areaTakeoff:
+      case AnnotationGroupType.lineHighlighter:
+      case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.autoCountTakeoff:
       case MiscFabricGroupType.manualDrawingAlign:
         return true;
       default:
@@ -162,8 +161,8 @@ export class ContextProcessor {
     }
 
     switch (contextInfo.runType) {
-      case GROUP_TYPE.connectedLine:
-      case GROUP_TYPE.pointGroup:
+      case AnnotationGroupType.lengthTakeoff:
+      case AnnotationGroupType.manualCountTakeoff:
       case MiscFabricGroupType.manualDrawingAlign:
         return true;
       default:
@@ -188,7 +187,7 @@ export class ContextProcessor {
 
     switch (selectedObject.groupType) {
       case MiscFabricGroupType.legend:
-      case GROUP_TYPE.linkedView:
+      case AnnotationGroupType.linkedView:
         return false;
       default:
         return true;
@@ -258,7 +257,7 @@ export class ContextProcessor {
       !activeRun &&
       !isLinkToEstimatingStep &&
       Boolean(selectedObject) &&
-      selectedObject.groupType !== GROUP_TYPE.linkedView
+      selectedObject.groupType !== AnnotationGroupType.linkedView
     );
   }
 

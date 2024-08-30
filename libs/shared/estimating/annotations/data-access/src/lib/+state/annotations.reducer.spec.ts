@@ -3393,6 +3393,25 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('promptDeleteLinkedGroupId', () => {
+    it('should set promptDeleteLinkedGroupId if it is not already set', () => {
+      const action = annotationsActions.promptDeleteLinkedGroupId('groupId');
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.promptDeleteLinkedGroupId).toBe('groupId');
+    });
+  });
+
+  describe('deletedLinkedGroupConfirmed', () => {
+    it('should reset promptDeleteLinkedGroupId when delete is confirmed', () => {
+      const action = annotationsActions.deleteLinkedGroupConfirmed({ id: 'groupId' } as AnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(
+        { ...initialState, promptDeleteLinkedGroupId: 'groupId' },
+        action
+      );
+      expect(result.promptDeleteLinkedGroupId).toBeNull();
+    });
+  });
+
   describe('updateAnnotationFilterCategories', () => {
     it('should set the annotation filter', () => {
       const state = deepFreeze({

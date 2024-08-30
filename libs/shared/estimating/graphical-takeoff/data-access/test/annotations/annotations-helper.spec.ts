@@ -1,4 +1,4 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   FabricLengthTakeoffAnnotation,
   MiscFabricGroupType,
@@ -367,7 +367,7 @@ export default class AnnotationsHelper {
   static generatePolygonWorkspace() {
     return Object.assign(AnnotationsHelper.generateAnnotationObject(), {
       type: 'polygonWorkspace',
-      groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+      groupType: AnnotationGroupType.polygonWorkspace,
       groupId: 'polygonWorkspace_GroupId',
       selectable: true,
       left: 550,
@@ -392,8 +392,8 @@ export default class AnnotationsHelper {
   static generateRectangleWorkspace() {
     return AnnotationsHelper.generateAnnotationObject(
       Object.assign({
-        type: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-        groupType: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+        type: AnnotationType.rectangularWorkspace,
+        groupType: AnnotationGroupType.rectangularWorkspace,
         height: 100,
         width: 100,
         aCoords: {

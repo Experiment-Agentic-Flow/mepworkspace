@@ -6,8 +6,6 @@ import { Injectable } from '@angular/core';
 export class LocalStorageService {
   private readonly KEY_PREFIX = 'mep.';
 
-  constructor() {}
-
   get<T>(key: string) {
     const stringValue = window.localStorage.getItem(this.buildKey(key));
     try {

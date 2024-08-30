@@ -7,7 +7,7 @@ import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ng
 import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
 import { ProtectionComponent } from '../../../../../../common/components/protection/src/lib/protection/protection.component';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { loader } from '../../transloco.scope';
@@ -61,5 +61,9 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
 
   onAddDevice(deviceType: CircuitProtectionDeviceType): void {
     this.protectivedeviceFacade.addDevice(this.projectId, this.ownerId, this.locationId, deviceType);
+  }
+
+  onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
+    this.protectivedeviceFacade.removeDevice(deviceType);
   }
 }

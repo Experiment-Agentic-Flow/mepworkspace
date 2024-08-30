@@ -149,7 +149,7 @@
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Count": "10.00",
-    "Length": "0.00",
+    "Length": "",
     "TotalLabor": "1.350",
     "Size": "3/4",
     "Source": "Trade Service",

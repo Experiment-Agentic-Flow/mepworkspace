@@ -1367,6 +1367,49 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('promptDeleteLinkedGroup', () => {
+    it('should dispatch an action to prompt delete linked group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.promptDeleteLinkedGroup('groupId');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.promptDeleteLinkedGroupId('groupId'));
+    });
+  });
+
+  describe('deleteLinkedGroupCancelled', () => {
+    it('should dispatch an action to cancel delete linked group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.cancelDeleteLinkedGroup();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.deleteLinkedGroupCancelled());
+    });
+  });
+
+  describe('deletedLinkedGroupConfirmed', () => {
+    it('should dispatch an action to delete the linked group', async () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const annotationGroups = [{ id: 'group1' }, { id: 'group2' }] as AnnotationGroup[];
+      const annotationGroupIdToDelete = 'group1';
+      const annotationGroupToDelete = { id: 'group1' } as AnnotationGroup;
+
+      subject.annotationGroups$ = of(annotationGroups);
+      subject.promptDeleteLinkedGroupId$ = of(annotationGroupIdToDelete);
+
+      await subject.confirmDeleteLinkedGroup();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.deleteLinkedGroupConfirmed(annotationGroupToDelete));
+    });
+  });
+
   describe('updateFilterTakeoffIds', () => {
     it('should dispatch an action to update the filter takeoff ids', () => {
       const storeStub = TestBed.inject(Store);

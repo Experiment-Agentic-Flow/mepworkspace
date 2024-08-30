@@ -4,13 +4,18 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableTrayElevationTagComponent } from './cable-tray-elevation-tag.component';
-import { GlobalConstants } from "../../../../../../../constants/global-constants";
-import { FormsModule } from '@angular/forms';
-import { DxButtonModule } from 'devextreme-angular';
-import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
-import { Guid } from 'guid-typescript';
+import { GlobalConstants } from '../../../../../../../constants/global-constants';
+import { ANNOTATION_SETTINGS_FACADE_TOKEN } from '../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 import { of } from 'rxjs';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { SysqueDropdownOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-dropdown-options-line';
+import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueRadioButtonOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-radio-button-options-line';
+import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-check-box-options-line';
+import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
+import { MockModule } from 'ng-mocks';
 
 describe('CableTrayElevationTagComponent', () => {
   let component: CableTrayElevationTagComponent;
@@ -34,16 +39,22 @@ describe('CableTrayElevationTagComponent', () => {
     setFittingTagPathValueToStorage: jest.fn(),
     getTagLocationPath: jest.fn().mockReturnValue(of('test')),
     getTagsStateFromStorageByTabName: jest.fn(),
-    loadImageByTabAndState: jest.fn()
+    loadImageByTabAndState: jest.fn(),
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CableTrayElevationTagComponent],
-      imports: [FormsModule, DxButtonModule],
-      providers: [
-        { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }
-      ]
+      imports: [
+        CommonModule,
+        MockModule(SysqueDropdownOptionsLineModule),
+        MockModule(SysqueNumberBoxOptionsLineModule),
+        MockModule(SysqueRadioButtonOptionsLineModule),
+        MockModule(SysqueCheckBoxOptionsLineModule),
+        MockModule(SysqueLocationOptionsLineModule),
+      ],
+      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableTrayElevationTagComponent);
@@ -109,7 +120,7 @@ describe('CableTrayElevationTagComponent', () => {
   it('should have a value occurrenceItems', () => {
     expect(component.occurrenceItems).toEqual([
       { label: GlobalConstants.AT_ELEVATION_CHANGE, isChecked: true },
-      { label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE, isChecked: true }
+      { label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE, isChecked: true },
     ]);
   });
 
@@ -117,7 +128,7 @@ describe('CableTrayElevationTagComponent', () => {
     expect(component.propertiesItems).toEqual([
       { label: GlobalConstants.SHOW_LEADER, isChecked: true },
       { label: GlobalConstants.HORIZONTAL_TEXT, isChecked: true },
-      { label: GlobalConstants.SHOW_BORDER, isChecked: true }
+      { label: GlobalConstants.SHOW_BORDER, isChecked: true },
     ]);
   });
 
@@ -173,7 +184,7 @@ describe('CableTrayElevationTagComponent', () => {
     // Assert
     expect(component.offsetItems).toEqual([
       { label: GlobalConstants.X_OFFSET, value: parseInt(xmlAnnotation.xOffset), isMetric: true },
-      { label: GlobalConstants.Y_OFFSET, value: parseInt(xmlAnnotation.yOffset), isMetric: true }
+      { label: GlobalConstants.Y_OFFSET, value: parseInt(xmlAnnotation.yOffset), isMetric: true },
     ]);
   });
 
@@ -184,7 +195,7 @@ describe('CableTrayElevationTagComponent', () => {
     // Assert
     expect(component.occurrenceItems).toEqual([
       { label: GlobalConstants.AT_ELEVATION_CHANGE, isChecked: true },
-      { label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE, isChecked: true }
+      { label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE, isChecked: true },
     ]);
   });
 
@@ -196,7 +207,7 @@ describe('CableTrayElevationTagComponent', () => {
     expect(component.propertiesItems).toEqual([
       { label: GlobalConstants.SHOW_LEADER, isChecked: true },
       { label: GlobalConstants.HORIZONTAL_TEXT, isChecked: true },
-      { label: GlobalConstants.SHOW_BORDER, isChecked: true }
+      { label: GlobalConstants.SHOW_BORDER, isChecked: true },
     ]);
   });
 
@@ -206,7 +217,7 @@ describe('CableTrayElevationTagComponent', () => {
 
     // Assert
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true }
+      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true },
     ]);
   });
 
@@ -319,5 +330,4 @@ describe('CableTrayElevationTagComponent', () => {
     // Assert
     expect(component.ngOnDestroy).toHaveBeenCalled();
   });
-
 });

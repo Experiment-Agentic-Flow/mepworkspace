@@ -4,7 +4,11 @@
     "create": "Créer",
     "cancel": "Annuler",
     "closeButtonTooltip": "Fermer",
-    "typicalsNameLabel": "Nom"
+    "typicalsNameLabel": "Nom",
+    "validationMessage": {
+      "typicalsNameRequired": "Le nom typique est requis",
+      "typicalsNameUnique": "Le nom typique doit être unique"
+    }
   },
   "workBreakdown": {
     "workBreakdownQuantity": "Subdivision et quantité",
@@ -82,5 +86,7 @@
       },
     "deleteButtonTooltip": "Supprimer",
     "disabledDeleteButtonTooltip": "Pour supprimer une ou plusieurs articles, sélectionnez une ou plusieurs lignes"
-  }
+  },
+  "createTypical":"Créer un nouveau typique",
+  "addToExistingTypical":"Ajouter à la liste existante typique"
 }

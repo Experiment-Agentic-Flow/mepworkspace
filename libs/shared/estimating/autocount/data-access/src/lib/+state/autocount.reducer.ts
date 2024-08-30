@@ -9,7 +9,7 @@ import {
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import {
   closeContext,
   commitPendingMissedSymbols,

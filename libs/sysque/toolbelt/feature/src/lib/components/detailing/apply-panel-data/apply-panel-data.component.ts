@@ -218,7 +218,7 @@ export class ApplyPanelDataComponent implements OnInit {
 
   public async getPanelData(initialize: boolean): Promise<void> {
     this.panel = '';    
-    this.panelList = (await this.panelDataFacade.getPanelData(this.project, initialize)) as string[];
+    this.panelList = await this.panelDataFacade.getPanelData(this.project, initialize);
 
     if (this.isPanelNameValid() && initialize) {
       this.setActivePanel();
@@ -248,7 +248,7 @@ export class ApplyPanelDataComponent implements OnInit {
   public async getCircuitData(): Promise<void> {
     this.isWarning = false;
     if (this.isProjectAndPanelValid()) {
-      this.circuitList = (await this.panelDataFacade.getCircuitData(this.project, this.panel)) as CircuitList[];
+      this.circuitList = await this.panelDataFacade.getCircuitData(this.project, this.panel);
       this.updateCircuitCheckAndButtonStatus();
     }
   }

@@ -6,12 +6,17 @@ import {
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxScrollViewModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
+import {
+  DxButtonModule,
+  DxScrollViewModule,
+  DxSelectBoxModule,
+  DxTooltipModule,
+  DxCheckBoxModule,
+} from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -23,6 +28,13 @@ import { ProjectDetailsComponent } from './components/project-details/project-de
 import { PurchaseListItemComponent } from './components/purchase-list-item/purchase-list-item.component';
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { ProjectListsResolverService } from './services/project-lists-resolver.service';
+import { PurchaseListDetailsComponent } from './components/purchase-list-details/purchase-list-details.component';
+import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
+import { CounterButtonComponent } from './components/counter-button/counter-button.component';
+import { SwitcherComponent } from './components/switcher/switcher.component';
+import { CheckboxDropdownComponent } from './components/checkbox-dropdown/checkbox-dropdown.component';
+import { ProductDetailsComponent } from './components/product-details/product-details.component';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 export const projectRoutes: Route[] = [
   {
@@ -36,6 +48,16 @@ export const projectRoutes: Route[] = [
     component: PurchaseListsComponent,
     resolve: { data: ProjectListsResolverService },
   },
+  {
+    path: ':projectId/purchaselist/:listId',
+    pathMatch: 'full',
+    component: PurchaseListDetailsComponent,
+  },
+  {
+    path: ':projectId/purchaselist/:listId/:productId',
+    pathMatch: 'full',
+    component: ProductDetailsComponent,
+  },
 ];
 @NgModule({
   imports: [
@@ -43,7 +65,6 @@ export const projectRoutes: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule,
     RouterModule.forChild(projectRoutes),
-    SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedMepAuthenticateDataAccessModule,
     SharedLegacyUiModule,
@@ -56,6 +77,9 @@ export const projectRoutes: Route[] = [
     SharedUserInterfaceMepSpinnerModule,
     TranslocoDirective,
     SharedUserInterfaceMepCardModule,
+    DxButtonModule,
+    DxCheckBoxModule,
+    NgSelectModule,
   ],
   declarations: [
     ProjectsComponent,
@@ -63,8 +87,21 @@ export const projectRoutes: Route[] = [
     PurchaseListsComponent,
     ProjectDetailsComponent,
     PurchaseListItemComponent,
+    PurchaseListDetailsComponent,
+    ToggleButtonComponent,
+    CounterButtonComponent,
+    SwitcherComponent,
+    CheckboxDropdownComponent,
+    ProductDetailsComponent,
   ],
-  exports: [ProjectsComponent, PurchaseListsComponent],
+  exports: [
+    ProjectsComponent,
+    PurchaseListsComponent,
+    ToggleButtonComponent,
+    CounterButtonComponent,
+    SwitcherComponent,
+    CheckboxDropdownComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

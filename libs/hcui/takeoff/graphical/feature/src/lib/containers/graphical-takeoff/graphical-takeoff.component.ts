@@ -6,6 +6,7 @@ import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
@@ -37,7 +38,7 @@ import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
@@ -90,6 +91,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
 
   constructor(
+    private annotationsApi: AnnotationsApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsFacade: AnnotationsFacade,
     private autocountFacade: AutocountFacade,
@@ -127,6 +129,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
           this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
         }
+      });
+
+    this.annotationsApi.deleteLinkedGroupConfirmed$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((annotationGroupToDelete) => annotationGroupToDelete != null)
+      )
+      .subscribe((annotationGroupToDelete) => {
+        this.deleteLinkedAnnotationGroup(annotationGroupToDelete);
       });
   }
 
@@ -382,8 +393,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.takeoffPanelFacade.takeoffPanelCancelled();
         }
 
-        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && 
-        (linkingProgress === LinkedViewStep.notStarted || linkingProgress === LinkedViewStep.secondLinkAdded)) {
+        if (
+          (this.isScaleSet || !selectedDrawing.isDigitalDrawing) &&
+          (linkingProgress === LinkedViewStep.notStarted || linkingProgress === LinkedViewStep.secondLinkAdded)
+        ) {
           this.openAndEnableBottomPanel();
         } else {
           this.closeAndDisableBottomPanel();
@@ -486,9 +499,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private saveLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
-    const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup as AnnotationGroup);
+    const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
     this.updateLineItemAnnotationGroup({
-      annotationGroup: annotationGroup as AnnotationGroup,
+      annotationGroup,
       countedCount: qty.countedCount,
       countedLength: qty.countedLength,
       idsToDelete: [],
@@ -496,25 +509,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private deleteLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
-    this.onCanvasAnnotationsDeleted({
-      annotationGroupIdToDelete: annotationGroup.id,
-      itemDescription: annotationGroup.description,
-      itemId: annotationGroup.estimateLineItemId,
-      takeoffIdsToDelete: [],
+    this.stateService.startDeleteTakeoff({
+      estimateLineItemId: annotationGroup.estimateLineItemId,
+      annotationGroupId: annotationGroup.id,
+      estimateId: annotationGroup.estimateId,
     });
+    this.onToggleSpinner(true);
   }
 
   get isNoDrawing() {
     return !this.activeDrawing?.isDigitalDrawing;
-  }
-
-  onCanvasAnnotationsDeleted({ itemId, itemDescription, takeoffIdsToDelete, annotationGroupIdToDelete }) {
-    this.stateService.startDeleteTakeoff({
-      estimateLineItemId: itemId,
-      annotationGroupId: annotationGroupIdToDelete,
-      estimateId: this.selectedEstimateId,
-    });
-    this.onToggleSpinner(true);
   }
 
   onScaleChanged = (scaleData) =>
@@ -683,7 +687,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.linkedViewService.linkingProgress$?.pipe(takeUntil(this.unsubscribe$)).subscribe((linkingProgress) => {
       switch (linkingProgress) {
         case LinkedViewStep.notStarted:
-        case LinkedViewStep.secondLinkAdded:    
+        case LinkedViewStep.secondLinkAdded:
           this.openAndEnableBottomPanel();
           break;
         case LinkedViewStep.started:

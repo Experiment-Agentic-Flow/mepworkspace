@@ -42,7 +42,7 @@ describe('DataInitializerService', () => {
   });
 
   it('should UpdateSystemInfo', () => {
-    service.UpdateSystemInfo().subscribe((data) => {
+    service.updateSystemInfo().subscribe((data) => {
       expect(data).toEqual([]);
     });
   });

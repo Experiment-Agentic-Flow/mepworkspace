@@ -8,9 +8,10 @@ import {
   OrderLineResponse,
   ProgressStatusEnum,
   ErpSync,
-  Paginated} from '@hcworkspace/sxui/orders/model';
+  Paginated,
+} from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 import * as OrdersActions from './orders.actions';
 
@@ -35,7 +36,7 @@ export const initialState: OrdersState = {
   orderSummaries: undefined,
   orderLines: undefined,
   ordersBreadcrumbs: [],
-  projectInfo: undefined
+  projectInfo: undefined,
 };
 
 const ordersReducer = createReducer(
@@ -49,8 +50,10 @@ const ordersReducer = createReducer(
       ...order,
       erpSync: {
         ...order.erpSync,
-        status: { value: ProgressStatusEnum.InProgress }, syncDateTime: new Date('0001-01-01')
-      } as ErpSync },
+        status: { value: ProgressStatusEnum.InProgress },
+        syncDateTime: new Date('0001-01-01'),
+      } as ErpSync,
+    },
   })),
   on(OrdersActions.deleteOrderSuccess, (state, { id }) => ({
     ...state,
@@ -60,26 +63,26 @@ const ordersReducer = createReducer(
   })),
   on(OrdersActions.deleteOrderLine, (state, action) => ({
     ...state,
-    orderLines: { items: state.orderLines.items.filter((orderLine) => orderLine.id !== action.orderLineId) } as Paginated<OrderLineResponse>
+    orderLines: {
+      items: state.orderLines.items.filter((orderLine) => orderLine.id !== action.orderLineId),
+    } as Paginated<OrderLineResponse>,
   })),
   on(OrdersActions.loadOrder, (state) => ({ ...state, order: undefined, orderLines: undefined })),
   on(OrdersActions.loadOrderSuccess, (state, { orderResponse, orderLineResponse }) => ({
     ...state,
     order: orderResponse,
-    orderLines: orderLineResponse
+    orderLines: orderLineResponse,
   })),
   on(OrdersActions.refreshOrderSummaries, (state) => ({
     ...state,
-    orderSummaries: undefined
+    orderSummaries: undefined,
   })),
   on(OrdersActions.loadOrderSummariesSuccess, (state, action) => ({
     ...state,
     orderSummaries: {
       ...action.orderSummaries,
-      items: [
-        ...(action.orderSummaries?.items || [])
-      ]
-    }
+      items: [...(action.orderSummaries?.items || [])],
+    },
   })),
   on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalCost }) => {
     const orderLines: Paginated<OrderLineResponse> = cloneDeep(state.orderLines);
@@ -117,28 +120,29 @@ const ordersReducer = createReducer(
     orderLine.resolution = resolution;
     return {
       ...state,
-      orderLines
-    }
+      orderLines,
+    };
   }),
   on(OrdersActions.saveOrderSuccess, (state) => {
     const cloneOrderLines = cloneDeep(state.orderLines);
     const orderLines = cloneOrderLines.items.filter((orderLine) => !orderLine.isDeleted);
     return {
       ...state,
-      orderLines: { items: orderLines } as Paginated<OrderLineResponse>
+      orderLines: { items: orderLines } as Paginated<OrderLineResponse>,
     };
   }),
   on(OrdersActions.sendOrderSuccess, (state) => {
-    const status = state.order.status.value === OrderStatusEnum.Draft ? OrderStatusEnum.Submitted : state.order.status.value;
+    const status =
+      state.order.status.value === OrderStatusEnum.Draft ? OrderStatusEnum.Submitted : state.order.status.value;
     const cloneOrderLines = cloneDeep(state.orderLines);
     const orderLines = cloneOrderLines.items.filter((orderLine) => !orderLine.isDeleted);
     return {
       ...state,
       order: {
         ...state.order,
-        status: {value: status},
+        status: { value: status },
       },
-      orderLines: { items: orderLines } as Paginated<OrderLineResponse>
+      orderLines: { items: orderLines } as Paginated<OrderLineResponse>,
     };
   }),
   on(OrdersActions.refreshStatus, (state) => {
@@ -161,15 +165,12 @@ const ordersReducer = createReducer(
     const isAlreadyLast = state.ordersBreadcrumbs[state.ordersBreadcrumbs.length - 1]?.id === orderBreadcrumb.id;
     return {
       ...state,
-      ordersBreadcrumbs: isAlreadyLast ? state.ordersBreadcrumbs :
-    [
-      ...state.ordersBreadcrumbs,
-      orderBreadcrumb
-    ]}
+      ordersBreadcrumbs: isAlreadyLast ? state.ordersBreadcrumbs : [...state.ordersBreadcrumbs, orderBreadcrumb],
+    };
   }),
   on(OrdersActions.ordersBreadcrumbsChanged, (state, { index }) => ({
-      ...state,
-      ordersBreadcrumbs: state.ordersBreadcrumbs.slice(0, index + 1)
+    ...state,
+    ordersBreadcrumbs: state.ordersBreadcrumbs.slice(0, index + 1),
   })),
   on(OrdersActions.confirmOrderSuccess, (state) => {
     return {
@@ -194,9 +195,9 @@ const ordersReducer = createReducer(
       ...state,
       orderLines: {
         ...state.orderLines,
-        items: orderLines
-      } as Paginated<OrderLineResponse>
-    }
+        items: orderLines,
+      } as Paginated<OrderLineResponse>,
+    };
   }),
   on(OrdersActions.loadProjectInfo, (state, action) => ({
     ...state,

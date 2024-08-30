@@ -1,7 +1,8 @@
 import { Component, getDebugNode } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { AlternateItemsFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { ItemInfoComponent } from '@hcworkspace/shared/user-interface/mep-item-info';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   DxDataGridModule,
   DxPopupComponent,
@@ -9,17 +10,10 @@ import {
   DxTemplateModule,
   DxTooltipModule,
 } from 'devextreme-angular';
-import { SummaryDescriptionCellTemplateComponent } from './summary-description-template.component';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import {
-  AlternateItemsFacade,
-  EstimateLineItemSummaryService,
-  ReplacedItemDetail,
-  StateService,
-} from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { ItemInfoComponent } from '@hcworkspace/shared/user-interface/mep-item-info';
 import { PositionConfig } from 'devextreme/animation/position';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { SummaryDescriptionCellTemplateComponent } from './summary-description-template.component';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -37,12 +31,12 @@ class WrapperComponent {
 }
 
 describe('SummaryDescriptionCellTemplateComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const alternateItemsFacadeStub = MockService(AlternateItemsFacade, {
       selectedReplacedItemDetail$: EMPTY,
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         DxDataGridModule,
         DxTemplateModule,
@@ -59,7 +53,7 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
       declarations: [WrapperComponent, SummaryDescriptionCellTemplateComponent, MockComponent(ItemInfoComponent)],
       providers: [{ provide: AlternateItemsFacade, useFactory: () => alternateItemsFacadeStub }],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

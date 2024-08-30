@@ -1,7 +1,9 @@
 <div id="createSearchContainer" *transloco="let t; read: 'autoCount.search'">
   <div id="createSearchLeftSide">
     <h2>{{ t('autoCountLabel') }}</h2>
-    <h3 *ngIf="!isEditSearch" id="createSearchLabel">{{ t(isSecondary() ? 'secondarySearchLabel' : 'primarySearchLabel') }}</h3>
+    <h3 *ngIf="!isEditSearch" id="createSearchLabel">
+      {{ t(isSecondary() ? 'secondarySearchLabel' : 'primarySearchLabel') }}
+    </h3>
     <h3 *ngIf="isEditSearch" id="editSearchLabel">{{ t('editPrimarySearchLabel') }}</h3>
 
     <div class="form-group">
@@ -125,9 +127,19 @@
       <button id="createSearchCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">
         {{ t('cancelButton') }}
       </button>
-      <button id="createSearchButton" type="submit" class="theme-button-primary" (click)="search()">
-        {{ isEditSearch ? t('rerunButton') : t('searchButton') }}
-      </button>
+      @if (isEditSearch) {
+        <button id="rerunSearchButton" type="submit" class="theme-button-primary" (click)="rerunSearch()">
+          {{ t('rerunButton') }}
+        </button>
+      } @else if (isSecondary()) {
+        <button id="createSecondarySearchButton" type="submit" class="theme-button-primary" (click)="createSearch()">
+          {{ t('searchButton') }}
+        </button>
+      } @else {
+        <button id="createPrimarySearchButton" type="submit" class="theme-button-primary" (click)="createSearch()">
+          {{ t('searchButton') }}
+        </button>
+      }
     </div>
   </div>
 
@@ -138,10 +150,17 @@
     <div id="createSearchGraphicalElement">
       <img id="createSearchGraphicalElementImage" [src]="imgDataURL" />
     </div>
-    <div class="dialog-buttons" *ngIf="!isEditSearch">
-      <button id="createSearchEditSelectionButton" type="button" class="theme-button-outline" (click)="editSelection()">
-        {{ t('editSelection') }}
-      </button>
-    </div>
+    @if (!isEditSearch) {
+      <div class="dialog-buttons">
+        <button
+          id="createSearchEditSelectionButton"
+          type="button"
+          class="theme-button-outline"
+          (click)="editSelection()"
+        >
+          {{ t('editSelection') }}
+        </button>
+      </div>
+    }
   </div>
 </div>

@@ -3,6 +3,7 @@ import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BaseModalData, BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -38,7 +39,8 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private activeCanvasService: ActiveCanvasService,
     private translation: TranslocoService,
-    private titleBarService: TitleBarService
+    private titleBarService: TitleBarService,
+    private annotationsApi: AnnotationsApi
   ) {
     this.stateService.selectedEstimate$
       .pipe(
@@ -47,6 +49,15 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe((selectedEstimate) => {
         this.titleBarService.setTitleBarItem({ id: '', name: selectedEstimate.name });
+      });
+
+    this.annotationsApi.deleteLinkedGroupConfirmed$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((annotationGroupToDelete) => {
+        let randomGuid = Guid.create().toString();
+        let unlinkItemId = `${annotationGroupToDelete.id}_${randomGuid}`;
+        this.unlinkDetails = { itemId: unlinkItemId, annotationGroupId: this.selectedAnnotationGroup.id };
+        this.stateService.deleteAnnotationGroupById(this.selectedAnnotationGroup.id);
       });
   }
 
@@ -178,15 +189,6 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onSelectedAnnotationGroup(selectedAnnotationGroup: AnnotationGroup) {
     if (selectedAnnotationGroup) {
       this.selectedAnnotationGroup = selectedAnnotationGroup;
-    }
-  }
-
-  onCanvasAnnotationsDeleted({ itemId }) {
-    if (itemId) {
-      let randomGuid = Guid.create().toString();
-      let unlinkItemId = `${itemId}_${randomGuid}`;
-      this.unlinkDetails = { itemId: unlinkItemId, annotationGroupId: this.selectedAnnotationGroup.id };
-      this.stateService.deleteAnnotationGroupById(this.selectedAnnotationGroup.id);
     }
   }
 }
