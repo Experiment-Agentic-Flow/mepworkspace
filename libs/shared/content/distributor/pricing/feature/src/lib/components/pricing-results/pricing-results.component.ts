@@ -214,7 +214,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     });
     const distributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
 
-    if (distributor.isPriceExists && distributor.distributorTotalPrice === cell.data.lowestPrice) {
+    if (distributor && distributor.isPriceExists && distributor.distributorTotalPrice === cell.data.lowestPrice) {
       notification.visible = true;
       notification.tooltip = this.translocoService.translateObject('distributorPricing.priceResultsGrid.lowestPrice');
     }
