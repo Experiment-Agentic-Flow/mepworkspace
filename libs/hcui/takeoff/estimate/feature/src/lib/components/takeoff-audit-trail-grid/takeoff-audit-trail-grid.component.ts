@@ -159,6 +159,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       loadWbsLookUpData: this.loadWbsLookUpData,
     });
 
+    this.gridOptions.onEditingStart = this.onEditingStart;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
@@ -600,6 +601,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
   }
 
+  //Prevent the user from editing the typicals cells
+  onEditingStart(event) {
+    if (event.data.catalog === 'Typical') {
+      event.cancel = true;
+      event.component.cancelEditData();
+    }
+  }
+
   onEditorPreparing(e) {
     if (e.dataField === 'discountMultiplier' && e.row?.data.unitPrice === 0) {
       e.component.cancelEditData();
@@ -624,11 +633,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const wbsColumn = this.auditTrailGridColumnDefinition.workBreakdownExtendedColumns.find(
       (col) => col.name === cell.column.name
     );
+    const isTypicalData = cell.data.catalog === 'Typical';
+
 
     if (cell.column.name === wbsColumn?.name) {
       return {
         wbsNodes: activeCategoryNodes,
         color: categoryColor,
+        isReadOnly: isTypicalData,
       };
     }
   };
@@ -678,6 +690,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const currentLineItem: EstimateLineItem = cellData.data;
     const columnName = cellData.column.name;
     const isWithAnnotation = !!currentLineItem.annotationGroupId;
+    const isTypicalData = currentLineItem.catalog === 'Typical';
 
     switch (columnName) {
       case 'count': {
@@ -710,7 +723,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       }
     }
 
-    isReadOnlyCell = isReadOnlyCell || isWithAnnotation;
+    isReadOnlyCell = isReadOnlyCell || isWithAnnotation || isTypicalData;
     const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
 
     return [quantityToDisplay, isReadOnlyCell, showAnnotation];
