@@ -20,13 +20,17 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
     private By _byBaseDropdown = By.CssSelector("[class='dx-dropdowneditor-icon']");
     private By _byBaseValue = By.CssSelector("[class='dx-item-content dx-list-item-content']");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
+    private By _byCustomLibraryCatalogNumber = By.CssSelector("[data-test-field='itemProps.catalogNumber']");
     private By _byClearAssemblyNameButton = By.Id("assemblyNameClearBtn");
     private By _byClearQuantityButton = By.CssSelector("[class='dx-icon dx-icon-clear']");
     private By _byCloseAssemblyButton = By.Id("closeAssemblyButton");
     private By _byCloseDialogAssemblyButton = By.Id("closePanelContainer");
     private By _byContentSearchInput = By.Id("contentSearchInput");
+    private By _byContentSource = By.CssSelector("[class='ng-option-label']");
     private By _byDeleteContainer = By.Id("deleteContainer");
-    private By _byDeleteItemButton = By.Id("deleteAssemblyItemButton");   
+    private By _byDeleteItemButton = By.Id("deleteAssemblyItemButton");
+    private By _byDeleteItemButtonDisabled = By.Id("deleteAssemblyItemButton");
+    private By _byDropdownArrow = By.Id("content-sources");
     private By _byHowOften = By.CssSelector("[data-test-field='frequency']");    
     private By _byHowOftenDisabled = By.CssSelector("[class='read-only-cell dx-cell-focus-disabled']");
     private By _byHowOftenInputSelected = By.CssSelector(".dx-texteditor-input");    
@@ -38,14 +42,12 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
     private By _bySearchItemButton = By.Id("btnSearch");
     private By _byStayButton = By.Id("modalCancel");
     private By _byTooltipDeleteAssemblyItemButton = By.CssSelector(".dx-popup-content-scrollable .dx-template-wrapper");
-
-    private By _byDeleteItemButtonDisabled = By.Id("deleteAssemblyItemButton");
-
+    private By _byXButton = By.CssSelector("[class='ticons ticons-content_close']");
 
     #endregion By Locators
 
     #region Methods
-
+        
     public void ClearAssemblyName()
     {
       ClickAssemblyNameInput();
@@ -53,9 +55,13 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
       ClickClearAssemblyNameButton();
     }
 
-    public void ClickBaseValue(int index) => ActionsHelper.Click(_byBaseValue, index);
+    public void ClearHowOftenfield() => ActionsHelper.Clear(_byHowOftenInputSelected);
+
+    public void ClearHowManyfield() => ActionsHelper.Clear(_byHowManyInputSelected);
 
     public void ClickAddItem() => ActionsHelper.Click(_byAddItemButton);
+
+    public void ClickAddItemByIndex(int index) => ActionsHelper.Click(_byAddItemButton, index);
 
     public void ClickAssemblyItem() => ActionsHelper.Click(_byAssemblyItem);
 
@@ -65,13 +71,9 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
 
     public void ClickBaseDropDown() => ActionsHelper.Click(_byBaseDropdown);
 
+    public void ClickBaseValue(int index) => ActionsHelper.Click(_byBaseValue, index);
+
     public void ClickClearAssemblyNameButton() => ActionsHelper.Click(_byClearAssemblyNameButton);
-
-    public void ClickHowOftenInput(int index) => ActionsHelper.Click(_byHowOften, index);
-
-    public void ClearHowOftenfield() => ActionsHelper.Clear(_byHowOftenInputSelected);
-
-    public void ClearHowManyfield() => ActionsHelper.Clear(_byHowManyInputSelected);
 
     public void ClickCloseAssembly() => ActionsHelper.Click(_byCloseAssemblyButton);
 
@@ -79,7 +81,13 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
 
     public void ClickContentSearchInput() => ActionsHelper.Click(_byContentSearchInput);
 
+    public void ClickContentSearchInputByIndex(int index) => ActionsHelper.Click(_byContentSearchInput, index);
+
     public void ClickDeleteItemButton() => ActionsHelper.Click(_byDeleteItemButton);
+
+    public void ClickDropdownArrow() => ActionsHelper.Click(_byDropdownArrow);
+
+    public void ClickHowOftenInput(int index) => ActionsHelper.Click(_byHowOften, index);
 
     public void ClickItemRow(int index) => ActionsHelper.Click(_byItemRow, index);
 
@@ -91,7 +99,11 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
 
     public void ClickSearchItem() => ActionsHelper.Click(_bySearchItemButton);
 
+    public void ClickSearchItemByIndex(int index) => ActionsHelper.Click(_bySearchItemButton, index);
+
     public void ClickStayButton() => ActionsHelper.Click(_byStayButton);
+
+    public void ClickXButton(int index) => ActionsHelper.Click(_byXButton, index);
 
     public void InsertAssemblyName(string assemblyName)
     {
@@ -111,11 +123,10 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
 
     public int ReturnNumberOfItemsFromAssembly() => ActionsHelper.ReturnCount(_byAssemblyItem);
 
-    //public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyNameInput);
-
     public string ReturnTextForBase(int index) => ActionsHelper.ReturnText(_byBase, index);
 
     public string ReturnTextForHowMany(int index) => ActionsHelper.ReturnText(_byHowManyInput, index);
+
     public string ReturnTextForHowOften(int index) => ActionsHelper.ReturnText(_byHowOften, index);
 
     public string ReturnTextForTooltipDeleteAssemblyItemButton(int index) => ActionsHelper.ReturnText(_byTooltipDeleteAssemblyItemButton, index);
@@ -124,13 +135,23 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
 
     public void SearchItem(string itemName)
     {
-      WaitHelper.WaitUntilUrlContains("assembly-builder");
       ClickContentSearchInput();
       ActionsHelper.SendKeys(_byContentSearchInput, itemName);
       ClickSearchItem();
     }
 
+    public void SearchItemByIndex(string itemName, int index)
+    {
+      ClickContentSearchInputByIndex(index);
+      ActionsHelper.SendKeys(_byContentSearchInput, itemName, index);
+      ClickSearchItemByIndex(index);
+    }
+
     public void SelectItemByCatalogNumber(string catalogNumber) => ActionsHelper.ClickOnEqualText(_byCatalogNumber, catalogNumber);
+
+    public void SelectContentSource(string source) => ActionsHelper.ClickOnEqualText(_byContentSource, source);
+
+    public void SelectItemByCustomLibraryCatalogNumber(string catalogNumber) => ActionsHelper.ClickOnEqualText(_byCustomLibraryCatalogNumber, catalogNumber);
 
     #endregion Methods
   }
