@@ -17,7 +17,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';
 
-fdescribe('ContentProviderFactory', () => {
+describe('ContentProviderFactory', () => {
   let featureFlagsFacade: FeatureFlagsFacade;
   let discoveryContentProviderStub: DiscoveryContentProvider;
   let itemLibraryContentProvider: ItemLibraryContentProvider;
