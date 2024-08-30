@@ -7,11 +7,14 @@
         font-size: 5px !important;
         font-weight: 50;
         line-height: 3px;
+        margin: 5px 0;
+        .shift-container {
+            padding-top: 5px;
+        }
     }
     display: flex;
     flex-direction: column;
     justify-content: center;
-    margin-bottom: 5px;
 
     .label-title {
         margin-top: 5px;
