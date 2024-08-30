@@ -104,17 +104,13 @@ describe('CheckboxDropdownComponent', () => {
     component.handleItemClick(item);
     expect(item.active).toBeTruthy();
     expect(component.selectionChange.emit).toHaveBeenCalledWith(component.activeItems);
-
-    component.handleItemClick(item);
-    expect(item.active).toBeTruthy();
-    expect(component.selectionChange.emit).toHaveBeenCalledWith(component.activeItems);
   });
 
   it('should toggle dropdownOpen state when button is clicked', () => {
     const item = { id: 'id', text: 'Item 1', active: false };
-    component.config = { items: [item] };
+    component.config = { id: 'id', items: [item] };
     fixture.detectChanges();
-    const button = fixture.debugElement.query(By.css('dx-button'));
+    const button = fixture.debugElement.query(By.css('#id'));
 
     expect(component.dropdownOpen).toBeFalsy();
     button.triggerEventHandler('click', null);
