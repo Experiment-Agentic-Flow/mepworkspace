@@ -1,7 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { DiscoveryContentProvider } from '@hcworkspace/ctui/content-providers/feature';
-import { Catalog, Region } from '@hcworkspace/data-models/estimate-models';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import {
@@ -18,12 +17,11 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { AssembliesContentProviderFactory } from './assemblies-content-provider.factory';
+import { AssembliesSearchConfigFactory } from './assemblies-search-config.factory';
 
-describe('AssembliesContentProviderFactory', () => {
+describe('AssembliesSearchConfigFactory', () => {
   let featureFlagsApi;
   let applicationSettingsApi: ApplicationSettingsApi;
-  let discoveryContentProviderStub: DiscoveryContentProvider;
   const trimbleLibrarySearchConfig = {
     providerKey: 'TopazComponent',
     searchAdapter: {} as TrimbleLibrarySearchAdapter,
@@ -36,26 +34,19 @@ describe('AssembliesContentProviderFactory', () => {
   let trimbleLibraryComponentSearchConfigFactory: TrimbleLibrarySearchConfigFactory;
 
   beforeEach(() => {
-    discoveryContentProviderStub = MockService(DiscoveryContentProvider, {
-      initializeContentSearchProviderConfig: () => {},
-    });
-
     featureFlagsApi = {
       isUkLicenseFlag$: EMPTY,
       featureTopazUserPricing$: EMPTY,
     };
     topazComponentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
-    trimbleLibraryComponentSearchConfigFactory = MockService(TrimbleLibrarySearchConfigFactory, {
-      getSearchConfig: () => of(trimbleLibrarySearchConfig),
-    });
+    trimbleLibraryComponentSearchConfigFactory = MockService(TrimbleLibrarySearchConfigFactory);
     applicationSettingsApi = MockService(ApplicationSettingsApi, {
       region: signal('US' as Region),
     });
     TestBed.configureTestingModule({
       providers: [
-        AssembliesContentProviderFactory,
+        AssembliesSearchConfigFactory,
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: DiscoveryContentProvider, useValue: discoveryContentProviderStub },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: ComponentSearchConfigFactory, useValue: topazComponentSearchConfigFactory },
         { provide: TrimbleLibrarySearchConfigFactory, useValue: trimbleLibraryComponentSearchConfigFactory },
@@ -64,131 +55,99 @@ describe('AssembliesContentProviderFactory', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(AssembliesContentProviderFactory);
+    const subject = TestBed.inject(AssembliesSearchConfigFactory);
     expect(subject).toBeTruthy();
   });
 
-  it('should return Discovery provider and have called search config factory with UK provider when UK license is used and should use trimble library search config factory when featureTopazUserPricing is true', (done) => {
-    discoveryContentProviderStub.providerKey = Catalog.TopazUK;
-    const initializeContentSearchProviderConfigSpy = spyOn(
-      discoveryContentProviderStub,
-      'initializeContentSearchProviderConfig'
-    );
-    const expectedTrimbleLibrarySearchConfig$ = of(trimbleLibrarySearchConfig);
-
+  it('should provide Trimble Library search configuration for UK when UK license is used and featureTopazUserPricing is true', (done) => {
     featureFlagsApi.isUkLicenseFlag$ = of(true);
     featureFlagsApi.featureTopazUserPricing$ = of(true);
     spyOn(applicationSettingsApi, 'region').and.returnValue('UK' as Region);
     spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
       .withArgs(TopazComponentProvider.UK, LaborUnits.TrimbleLabor, 'UK')
-      .and.returnValue(expectedTrimbleLibrarySearchConfig$);
-    const subject = TestBed.inject(AssembliesContentProviderFactory);
+      .and.returnValue(of(trimbleLibrarySearchConfig));
+    const subject = TestBed.inject(AssembliesSearchConfigFactory);
 
-    let provider;
-    subject.contentProviders$.subscribe((p) => {
-      provider = p;
+    let config;
+    subject.getSearchConfigs().subscribe((result) => {
+      config = result;
       done();
     });
 
-    expect(provider).toEqual([discoveryContentProviderStub]);
+    expect(config).toEqual([trimbleLibrarySearchConfig]);
     expect(trimbleLibraryComponentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(
       TopazComponentProvider.UK,
       LaborUnits.TrimbleLabor,
       'UK'
     );
-    expect(initializeContentSearchProviderConfigSpy).toHaveBeenCalledWith(expectedTrimbleLibrarySearchConfig$);
   });
 
-  it('should return Discovery provider and have called search config factory with UK provider when UK license is used and should use topaz search config factory when featureTopazUserPricing is false', (done) => {
-    discoveryContentProviderStub.providerKey = Catalog.TopazUK;
-    const initializeContentSearchProviderConfigSpy = spyOn(
-      discoveryContentProviderStub,
-      'initializeContentSearchProviderConfig'
-    );
-    const expectedSearchConfig$ = of(topazSearchConfig);
-
+  it('should provide Topaz search configuration for UK when UK license is used and featureTopazUserPricing is false', (done) => {
     featureFlagsApi.isUkLicenseFlag$ = of(true);
     featureFlagsApi.featureTopazUserPricing$ = of(false);
     spyOn(applicationSettingsApi, 'region').and.returnValue('UK' as Region);
     spyOn(topazComponentSearchConfigFactory, 'getSearchConfig')
       .withArgs(TopazComponentProvider.UK, LaborUnits.TrimbleLabor, 'UK')
-      .and.returnValue(expectedSearchConfig$);
-    const subject = TestBed.inject(AssembliesContentProviderFactory);
+      .and.returnValue(of(topazSearchConfig));
+    const subject = TestBed.inject(AssembliesSearchConfigFactory);
 
-    let provider;
-    subject.contentProviders$.subscribe((p) => {
-      provider = p;
+    let config;
+    subject.getSearchConfigs().subscribe((result) => {
+      config = result;
       done();
     });
 
-    expect(provider).toEqual([discoveryContentProviderStub]);
+    expect(config).toEqual([topazSearchConfig]);
     expect(topazComponentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(
       TopazComponentProvider.UK,
       LaborUnits.TrimbleLabor,
       'UK'
     );
-    expect(initializeContentSearchProviderConfigSpy).toHaveBeenCalledWith(expectedSearchConfig$);
   });
 
-  it('should return Discovery provider and have called search config factory with NA provider when UK license is not used and should use trimble library search config factory when featureTopazUserPricing is true', (done) => {
-    discoveryContentProviderStub.providerKey = Catalog.TopazNaElectrical;
-    const initializeContentSearchProviderConfigSpy = spyOn(
-      discoveryContentProviderStub,
-      'initializeContentSearchProviderConfig'
-    );
-    const expectedTrimbleLibrarySearchConfig$ = of(trimbleLibrarySearchConfig);
-
+  it('should provide Trimble Library search configuration for NA when UK license is not used and featureTopazUserPricing is true', (done) => {
     featureFlagsApi.isUkLicenseFlag$ = of(false);
     featureFlagsApi.featureTopazUserPricing$ = of(true);
     spyOn(applicationSettingsApi, 'region').and.returnValue('US' as Region);
     spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
       .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, 'US')
-      .and.returnValue(expectedTrimbleLibrarySearchConfig$);
-    const subject = TestBed.inject(AssembliesContentProviderFactory);
+      .and.returnValue(of(trimbleLibrarySearchConfig));
+    const subject = TestBed.inject(AssembliesSearchConfigFactory);
 
-    let provider;
-    subject.contentProviders$.subscribe((p) => {
-      provider = p;
+    let config;
+    subject.getSearchConfigs().subscribe((result) => {
+      config = result;
       done();
     });
 
-    expect(provider).toEqual([discoveryContentProviderStub]);
+    expect(config).toEqual([trimbleLibrarySearchConfig]);
     expect(trimbleLibraryComponentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(
       TopazComponentProvider.NA,
       LaborUnits.TrimbleLabor,
       'US'
     );
-    expect(initializeContentSearchProviderConfigSpy).toHaveBeenCalledWith(expectedTrimbleLibrarySearchConfig$);
   });
 
-  it('should return Discovery provider and have called search config factory with NA provider when UK license is not used and should use topaz search config factory when featureTopazUserPricing is false', (done) => {
-    discoveryContentProviderStub.providerKey = Catalog.TopazNaElectrical;
-    const initializeContentSearchProviderConfigSpy = spyOn(
-      discoveryContentProviderStub,
-      'initializeContentSearchProviderConfig'
-    );
-    const expectedSearchConfig$ = of(topazSearchConfig);
-
+  it('should provide Topaz search configuration for NA when UK license is not used and featureTopazUserPricing is false', (done) => {
     featureFlagsApi.isUkLicenseFlag$ = of(false);
     featureFlagsApi.featureTopazUserPricing$ = of(false);
     spyOn(applicationSettingsApi, 'region').and.returnValue('US' as Region);
     spyOn(topazComponentSearchConfigFactory, 'getSearchConfig')
       .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, 'US')
-      .and.returnValue(expectedSearchConfig$);
-    const subject = TestBed.inject(AssembliesContentProviderFactory);
+      .and.returnValue(of(topazSearchConfig));
+    const subject = TestBed.inject(AssembliesSearchConfigFactory);
 
-    let provider;
-    subject.contentProviders$.subscribe((p) => {
-      provider = p;
+    let config;
+    subject.getSearchConfigs().subscribe((result) => {
+      config = result;
       done();
     });
 
-    expect(provider).toEqual([discoveryContentProviderStub]);
+    expect(config).toEqual([topazSearchConfig]);
     expect(topazComponentSearchConfigFactory.getSearchConfig).toHaveBeenCalledWith(
       TopazComponentProvider.NA,
       LaborUnits.TrimbleLabor,
       'US'
     );
-    expect(initializeContentSearchProviderConfigSpy).toHaveBeenCalledWith(expectedSearchConfig$);
   });
 });
