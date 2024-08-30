@@ -46,6 +46,11 @@
         "RegionIndustryId": "SXUSElec",
         "UserName": "nasupplierpricing@trimbleautomation.com",
         "Password": "SjWbPqBRHNX9z8JY4bwHswPW4JL0nrLN"
+      },
+      {
+        "RegionIndustryId": "USPro",
+        "UserName": "",
+        "Password": ""
       }
     ]
   }

@@ -1,12 +1,22 @@
-import { Component, EventEmitter, HostListener, Input, OnChanges, OnInit, Output, SimpleChanges } from "@angular/core";
-import { DeviceWidth } from "../../assets/constants/device-width.constants";
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostListener,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  Renderer2,
+} from '@angular/core';
+import { DeviceWidth } from '../../assets/constants/device-width.constants';
 
 @Component({
   selector: 'mep-switcher',
   templateUrl: './switcher.component.html',
   styleUrl: './switcher.component.scss',
 })
-export class SwitcherComponent implements OnInit {
+export class SwitcherComponent implements OnInit, OnDestroy {
   @Output() changed: EventEmitter<string> = new EventEmitter<string>();
   @Input() checkForScreenSize = true;
   @Input() firstBtn: string;
@@ -19,26 +29,49 @@ export class SwitcherComponent implements OnInit {
   dropdownOpen = false;
   innerWidth: number;
   fullButtonSize = false;
-  private imagesPath = '/assets/images/';
+  private documentClickListener: () => void;
 
-  get firstBtnImgSrc() {
+  get firstBtnIcon() {
     return (
-      this.imagesPath +
       (this.prefix ? this.prefix + '-' : '') +
       this.activeBtn.toLowerCase() +
       '-' +
       (this.dropdownOpen ? 'white' : 'black') +
-      '.svg'
+      ' switcher-icon'
     );
   }
 
-  get secondBtnImgSrc() {
+  get secondBtnIcon() {
     return (
-      this.imagesPath +
       (this.prefix ? this.prefix + '-' : '') +
       (this.activeBtn !== this.firstBtn ? this.firstBtn : this.secondBtn).toLowerCase() +
-      '-black.svg'
+      '-black' +
+      ' switcher-icon'
     );
+  }
+
+  get chevronIcon() {
+    return (
+      'chevron-icon ' +
+      'chevron-down-' +
+      (this.dropdownOpen ? 'white' : 'black') +
+      (this.dropdownOpen ? ' chevron-icon-up' : '')
+    );
+  }
+
+  constructor(
+    private el: ElementRef,
+    private renderer: Renderer2
+  ) {
+    this.documentClickListener = this.renderer.listen('document', 'click', (event: MouseEvent) => {
+      this.onClickOutside(event);
+    });
+  }
+
+  onClickOutside(event: MouseEvent) {
+    if (this.dropdownOpen && !this.el.nativeElement.contains(event.target)) {
+      this.dropdownOpen = false;
+    }
   }
 
   ngOnInit() {
@@ -64,5 +97,12 @@ export class SwitcherComponent implements OnInit {
 
   isFullButtonSize() {
     return this.checkForScreenSize && this.innerWidth > DeviceWidth.mobileMaxWidth;
+  }
+
+  ngOnDestroy() {
+    // Call the function to remove the event listener
+    if (this.documentClickListener) {
+      this.documentClickListener();
+    }
   }
 }
