@@ -1,6 +1,6 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { CORE_TAKEOFF_FEATURE_KEY, CoreTakeoffPartialState, CoreTakeoffState } from './core-takeoff.reducer';
 import { getCoreTakeoffState, getTakeoff, getTakeoffIdState } from './core-takeoff.selectors';
 import { initialDetailState } from './takeoff-detail/takeoff-detail.reducer';
@@ -22,7 +22,7 @@ describe('Core Takeoff Selectors', () => {
       labor: { ...initialLaborState },
       pricing: { ...initialPricingState },
       takeoffPanel: { ...initialPanelState },
-    });
+    } as CoreTakeoffState);
 
     storeState = {
       [CORE_TAKEOFF_FEATURE_KEY]: featureState,
@@ -69,12 +69,12 @@ describe('Core Takeoff Selectors', () => {
         length: 0,
         measureType: ItemMeasureType.Count,
         isLinked: true,
-        isLengthAndCount: false
+        isLengthAndCount: false,
       };
       featureState.mode = { value: TakeoffMode.Add };
-      featureState.labor = { labor: 1, laborQuantity: 100, laborTotal: 1, laborValues: {}};
+      featureState.labor = { labor: 1, laborQuantity: 100, laborTotal: 1, laborValues: {} };
       featureState.pricing = { price: 100, priceQuantity: 1, priceTotal: 100 };
-      featureState.takeoffPanel = { isTakeoffPanelBusy: false, isTakeoffPanelOpen: false  };
+      featureState.takeoffPanel = { isTakeoffPanelBusy: false, isTakeoffPanelOpen: false };
 
       const expectedTakeoff: ActiveTakeoff = {
         id: featureState.id.value,
@@ -91,7 +91,7 @@ describe('Core Takeoff Selectors', () => {
         pricing: featureState.pricing,
         mode: featureState.mode.value,
         isLinked: featureState.measure.isLinked,
-        isLengthAndCount: featureState.measure.isLengthAndCount
+        isLengthAndCount: featureState.measure.isLengthAndCount,
       } as any;
 
       const result = getTakeoff(storeState);

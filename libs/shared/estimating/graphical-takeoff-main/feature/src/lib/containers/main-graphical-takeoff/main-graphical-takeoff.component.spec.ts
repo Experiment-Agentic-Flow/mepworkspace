@@ -47,6 +47,7 @@ import {
   PatternSearchArea,
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import {
   CompareDrawingsListComponent,
   DrawingCompareSidePanelComponent,
@@ -57,7 +58,12 @@ import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/ap
 import { LinkedViewStep, View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent, RenameDrawingPopupComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { Drawing, DrawingOverlay, RenameDrawingContext, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  Drawing,
+  DrawingOverlay,
+  RenameDrawingContext,
+  StatusType,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -108,7 +114,10 @@ import {
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { SharedUserInterfaceMepSnackbarModule, SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import {
+  SharedUserInterfaceMepSnackbarModule,
+  SnackbarComponent,
+} from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -119,15 +128,6 @@ import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-
-jest.mock('lodash/cloneDeep', () => {
-  return {
-    __esModule: true,
-    default: jest.fn(() => {}),
-    cloneDeep: jest.fn((options) => options),
-  };
-});
 
 function spyOnAllFunctions(obj: any) {
   Object.keys(obj).forEach((key) => {
@@ -4300,7 +4300,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onNewVersionOverlayCompare', () => {
     it('should call onToolSelected, open the drawing compare panel, and toggle the new version overlay', () => {
       createComponent();
-      const command = {...toolsProvider.drawingCompare};
+      const command = { ...toolsProvider.drawingCompare };
 
       jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
       jest.spyOn(component, 'onToolSelected');
@@ -4319,7 +4319,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       drawingsApi.selectedDrawing$ = of({
         id: '1234',
         isDigitalDrawing: true,
-        status: StatusType.NewVersion
+        status: StatusType.NewVersion,
       } as Drawing);
 
       createComponent();
@@ -4333,7 +4333,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       drawingsApi.selectedDrawing$ = of({
         id: '1234',
         isDigitalDrawing: true,
-        status: StatusType.InProgress
+        status: StatusType.InProgress,
       } as Drawing);
 
       createComponent();

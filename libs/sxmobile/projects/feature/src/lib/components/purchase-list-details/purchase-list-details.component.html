@@ -36,19 +36,18 @@
   </div>
   <div class="filter-buttons d-flex">
     <div class="filter-button" *ngFor="let btn of filterButtons">
-      <dx-button
+      <div
         [id]="btn.id"
-        stylingMode="outlined"
         class="mobile-btn-outlined quick-list-btn"
-        height="48px"
-        type="default"
         (click)="handleFilterButtonClick(btn)"
         [ngClass]="{'filter-button-active':btn.active}"
       >
-        <span [ngClass]="{'filter-button-active-text':btn.active}">
-          {{ btn.text }}
-        </span>
-      </dx-button>
+        <div class="button-content">
+          <span [ngClass]="{'filter-button-active-text':btn.active}">
+            {{ btn.text }}
+          </span>
+        </div>
+      </div>
     </div>
   </div>
   <div class="filter-buttons d-flex">
