@@ -6,7 +6,7 @@ import { CloseoutStateService } from '../../application-services/closeout-state.
 import { combineLatest } from 'rxjs';
 import { NavigationEnd, Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { diff } from 'deep-object-diff';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
@@ -63,8 +63,11 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
 
-    this.featureFlagsApi.featureFlagData$.pipe(take(1)).subscribe(
-      featureFlags => this.hasQuotationbyAreaReportEnabled = featureFlags.TruEst_DEV_QuotationbyAreaReport);
+    this.featureFlagsApi.featureFlagData$
+      .pipe(take(1))
+      .subscribe(
+        (featureFlags) => (this.hasQuotationbyAreaReportEnabled = featureFlags.TruEst_DEV_QuotationbyAreaReport)
+      );
   }
 
   ngOnInit(): void {
@@ -74,10 +77,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
       this.closeoutFacade.loadLaborDetailFromLineItem(selectedEstimateId);
     });
 
-    combineLatest([
-      this.closeoutFacade.lineItemTotalLaborAndTotalPrice$,
-      this.closeoutFacade.lineItemBreakdowns$
-    ])
+    combineLatest([this.closeoutFacade.lineItemTotalLaborAndTotalPrice$, this.closeoutFacade.lineItemBreakdowns$])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([lineItemTotalLaborAndTotalPrice, lineItemBreakdowns]) => {
         let totalLabor = lineItemTotalLaborAndTotalPrice.totalLabor ?? 0;
@@ -98,10 +98,8 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         this.closeoutFacade.loadBreakdownUsingLineItemData(lineItemPayload, this.selectedEstimateId);
       });
 
-    this.stateService.selectedEstimate$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((estimate) => {
-        this.selectedEstimate = estimate;
+    this.stateService.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((estimate) => {
+      this.selectedEstimate = estimate;
     });
 
     this.isBusy$ = this.closeoutFacade.isBusy$;
@@ -121,7 +119,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     this.stateService.exportEstimate(this.selectedEstimate);
   }
 
-  generateQuotation(){
+  generateQuotation() {
     this.router.navigateByUrl('/reports');
   }
 

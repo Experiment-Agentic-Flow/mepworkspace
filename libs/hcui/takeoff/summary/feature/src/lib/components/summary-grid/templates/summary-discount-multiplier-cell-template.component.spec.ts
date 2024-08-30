@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -31,8 +31,8 @@ class WrapperComponent {
 }
 
 describe('SummaryDiscountMultiplierCellTemplateComponent', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
         DxDataGridModule,
         DxTemplateModule,
@@ -48,7 +48,7 @@ describe('SummaryDiscountMultiplierCellTemplateComponent', () => {
       declarations: [WrapperComponent, SummaryDiscountMultiplierCellTemplateComponent],
       providers: [provideTranslocoLocale()],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);

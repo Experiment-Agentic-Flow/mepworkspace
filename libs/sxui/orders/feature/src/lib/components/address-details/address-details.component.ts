@@ -1,15 +1,14 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from "@angular/core";
-import { AbstractControl, FormBuilder, FormGroup, Validators } from "@angular/forms";
-import { OrderResponse, PhaseTypeEnum } from "@hcworkspace/sxui/orders/model";
-import { Observable, of, Subject } from "rxjs";
-import { Contact } from "@hcworkspace/shared/platform/mep-contacts/model";
-import { filter, map, takeUntil } from "rxjs/operators";
-import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
-import { ContactSelectComponent } from "@hcworkspace/shared-platform-mep-contacts-ui";
-import { StateService } from "@hcworkspace/sxui/orders/feature";
-import { CivicAddress } from "@hcworkspace/shared/user-interface/mep-civic-address";
-import isEqual from 'lodash.isequal';
-import cloneDeep from 'lodash/cloneDeep';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
+import { CivicAddress } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { StateService } from '@hcworkspace/sxui/orders/feature';
+import { OrderResponse, PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
+import { cloneDeep, isEqual } from 'lodash';
+import { Observable, Subject, of } from 'rxjs';
+import { filter, map, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-address-details',
@@ -17,7 +16,6 @@ import cloneDeep from 'lodash/cloneDeep';
   styleUrls: ['./address-details.component.scss'],
 })
 export class AddressDetailsComponent implements OnInit {
-
   deliveryMethods = ['Delivery', 'Pickup'];
   addressForm: FormGroup;
   isSendSubmitted = false;
@@ -69,32 +67,37 @@ export class AddressDetailsComponent implements OnInit {
     return this.addressForm?.get('billingAddress');
   }
 
-  constructor(private formBuilder: FormBuilder,
-              private ordersFacade: OrdersFacade,
-              private stateService: StateService,) {
-  }
+  constructor(
+    private formBuilder: FormBuilder,
+    private ordersFacade: OrdersFacade,
+    private stateService: StateService
+  ) {}
 
   ngOnInit() {
     this.setupAddressForm();
     this.orderContacts$ = this.ordersFacade.order$.pipe(
       filter((order) => !!order),
-      map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({id: email, email: email})) : []))
+      map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
     );
 
     this.allContacts$ = this.stateService.contacts$.pipe(
-      map(response => response?.items.filter(contact => !this.contactEmailsControl.value?.includes(contact.email))),
-      map(filteredContacts => filteredContacts ? filteredContacts.map(contact => ({
-        id: contact.id,
-        email: contact.email
-      })) : [])
+      map((response) => response?.items.filter((contact) => !this.contactEmailsControl.value?.includes(contact.email))),
+      map((filteredContacts) =>
+        filteredContacts
+          ? filteredContacts.map((contact) => ({
+              id: contact.id,
+              email: contact.email,
+            }))
+          : []
+      )
     );
 
     this.ordersFacade.order$
       .pipe(
-        filter(order => !!order),
+        filter((order) => !!order),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(order => {
+      .subscribe((order) => {
         this.checkOrderRequiredByDate(this.order);
 
         this.addressesAreEqual();
@@ -106,15 +109,14 @@ export class AddressDetailsComponent implements OnInit {
             requiredByDate: this.order.requiredByDate,
             internalNotes: this.order.internalNotes,
             glCode: this.order.erpSync.glCode,
-            deliveryMethod: this.order.deliveryMethod
+            deliveryMethod: this.order.deliveryMethod,
           },
-          {emitEvent: false}
+          { emitEvent: false }
         );
 
         if (this.order.internalNotes) {
           this.internalNotesVisible = true;
         }
-
       });
   }
 
@@ -182,14 +184,14 @@ export class AddressDetailsComponent implements OnInit {
   requiredValidator(control: AbstractControl) {
     const value = control?.value;
     const isEmpty = !value || (typeof value === 'string' && value.trim() === '');
-    return isEmpty ? {required: true} : null;
+    return isEmpty ? { required: true } : null;
   }
 
   requiredDateValidator(control: AbstractControl) {
     const value = control?.value;
     const isEmpty = !value || (typeof value === 'string' && value.trim() === '');
     if (isEmpty && this.isRequiredByDateValidationEnabled()) {
-      return {required: true};
+      return { required: true };
     }
     return null;
   }
@@ -199,7 +201,7 @@ export class AddressDetailsComponent implements OnInit {
     const isFutureDate = value < new Date();
 
     if (isFutureDate === true && this.isRequiredByDateValidationEnabled()) {
-      return {futureDate: true};
+      return { futureDate: true };
     }
 
     return null;
@@ -222,7 +224,11 @@ export class AddressDetailsComponent implements OnInit {
   }
 
   requiredByDateIsNotInFuture(): boolean {
-    return this.requiredByDateControl?.errors?.futureDate && !this.requiredByDateControl?.errors?.required && (this.isSendSubmitted || this.isSyncSubmitted)
+    return (
+      this.requiredByDateControl?.errors?.futureDate &&
+      !this.requiredByDateControl?.errors?.required &&
+      (this.isSendSubmitted || this.isSyncSubmitted)
+    );
   }
 
   onSelectedContactsChange(contacts) {
@@ -238,7 +244,7 @@ export class AddressDetailsComponent implements OnInit {
     const isEmpty = value.length === 0;
 
     if (this.isSendSubmitted && isEmpty && !this.contactSelectComponent?.validateSelectedContacts()) {
-      return {required: true};
+      return { required: true };
     }
 
     if (this.contactSelectComponent) {
@@ -271,9 +277,9 @@ export class AddressDetailsComponent implements OnInit {
         address.city,
         address.stateProvince,
         address.postalCode,
-        address.country
+        address.country,
       ];
-      fullAddress = items.every(item => !item) ? null : items.filter(item => item).join(' ');
+      fullAddress = items.every((item) => !item) ? null : items.filter((item) => item).join(' ');
     }
     return fullAddress;
   }
@@ -286,5 +292,4 @@ export class AddressDetailsComponent implements OnInit {
     this.sameAddressIsCheck = event.value;
     this.sameAddressEvent.emit(event.value);
   }
-
 }

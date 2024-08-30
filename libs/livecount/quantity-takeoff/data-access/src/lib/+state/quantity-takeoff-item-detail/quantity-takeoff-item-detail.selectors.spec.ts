@@ -4,7 +4,7 @@ import {
   QuantityTakeoffState,
 } from '../quantity-takeoff.reducer';
 import * as TakeoffItemDetailsQuery from './quantity-takeoff-item-detail.selectors';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { QuantityTakeoffItemDetailsState, initialDetailState } from './quantity-takeoff-item-detail.reducer';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 

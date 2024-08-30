@@ -18,7 +18,7 @@ import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projec
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -105,9 +105,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.featureFlags = featureFlagData;
     });
 
-    this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)).subscribe(featureFlagMultipleLabor => {
-      this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
-    })
+    this.featureFlagsApi
+      .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns)
+      .pipe(take(1))
+      .subscribe((featureFlagMultipleLabor) => {
+        this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
+      });
 
     this.featureFlagsApi
       .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_CreateEstimateIssue)
@@ -450,7 +453,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
           generateNewProject: generateNewProject,
           projectInfo: projectInfo,
           templateEstimateId: this.selectedTemplateEstimateInfo?.id,
-          customerForest: this.customerForest
+          customerForest: this.customerForest,
         });
       } else {
         this.estimateFacade.createEstimateJob(

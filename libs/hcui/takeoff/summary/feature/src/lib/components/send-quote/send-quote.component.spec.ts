@@ -1,17 +1,15 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component, Directive, Input, forwardRef } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AbstractControl, FormBuilder, FormsModule, NG_ASYNC_VALIDATORS, NgForm } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
+import { StateService, SummaryFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
+import { TranslocoModule, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockDirective } from 'ng-mocks';
+import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { of } from 'rxjs';
 import { SendQuoteComponent } from './send-quote.component';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { FormsModule, NgForm, NG_ASYNC_VALIDATORS, AbstractControl, FormBuilder } from '@angular/forms';
-import { Directive, forwardRef, Input, Component } from '@angular/core';
-import { TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { SummaryFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { FeatureToggleDirective } from 'ngx-feature-toggle';
-import { MockDirective } from 'ng-mocks';
-import { RouterTestingModule } from '@angular/router/testing';
-import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 
 @Directive({
   selector: '[mepUniqueQuoteName]',
@@ -81,8 +79,8 @@ describe('SendQuoteComponent', () => {
     saveContact(contact) {},
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       declarations: [
         SendQuoteComponent,
         UniqueQuoteNameValidatorStubDirective,
@@ -109,7 +107,7 @@ describe('SendQuoteComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     const sendQuoteModel = {
