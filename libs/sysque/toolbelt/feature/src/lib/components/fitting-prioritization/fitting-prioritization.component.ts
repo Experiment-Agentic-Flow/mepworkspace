@@ -162,7 +162,6 @@ export class FittingPrioritizationComponent implements OnInit {
       return;
     }
 
-
     // Get the start and end index of the dragged item
     const startIndex = e.fromIndex;
     const endIndex = e.toIndex;
