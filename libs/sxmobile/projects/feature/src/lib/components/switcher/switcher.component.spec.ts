@@ -1,21 +1,31 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SwitcherComponent } from './switcher.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef, Renderer2 } from '@angular/core';
 import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
 
 describe('SwitcherComponent', () => {
   let component: SwitcherComponent;
   let fixture: ComponentFixture<SwitcherComponent>;
+  let renderer: Renderer2;
+  let mockElementRef: ElementRef;
 
   beforeEach(async () => {
+    mockElementRef = new ElementRef(document.createElement('div'));
+
     await TestBed.configureTestingModule({
       declarations: [SwitcherComponent],
+      providers: [
+        Renderer2,
+        { provide: ElementRef, useValue: mockElementRef },
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SwitcherComponent);
+    renderer = fixture.componentRef.injector.get(Renderer2);
+    jest.spyOn(renderer, 'listen').mockImplementation(() => jest.fn());
     component = fixture.componentInstance;
     component.firstBtn = DistributorIndustry.E;
     component.secondBtn = DistributorIndustry.P;
@@ -136,6 +146,50 @@ describe('SwitcherComponent', () => {
       component.secondBtn = DistributorIndustry.P;
       component.prefix = '';
       expect(component.secondBtnIcon).toBe('electrical-black switcher-icon');
+    });
+  });
+
+  describe('Click outside', () => {
+
+    it('should call onClickOutside when a document click occurs outside the component', () => {
+      jest.spyOn(component, 'onClickOutside');
+      component.dropdownOpen = true;
+
+      const outsideEvent = new MouseEvent('click', {
+        bubbles: true,
+      });
+
+      document.dispatchEvent(outsideEvent);
+      fixture.detectChanges();
+
+      expect(component.onClickOutside).toHaveBeenCalled();
+    });
+
+    it('should close the dropdown when clicking outside', () => {
+      component.dropdownOpen = true;
+
+      const outsideEvent = new MouseEvent('click', {
+        bubbles: true,
+      });
+
+      document.dispatchEvent(outsideEvent);
+      fixture.detectChanges();
+
+      expect(component.dropdownOpen).toBe(false);
+    });
+
+    it('should not close the dropdown when clicking inside', () => {
+      component.dropdownOpen = true;
+
+      const insideEvent = new MouseEvent('click', {
+        bubbles: true,
+      });
+
+      const nativeElement = fixture.debugElement.nativeElement;
+      nativeElement.dispatchEvent(insideEvent);
+      fixture.detectChanges();
+
+      expect(component.dropdownOpen).toBe(true);
     });
   });
 });
