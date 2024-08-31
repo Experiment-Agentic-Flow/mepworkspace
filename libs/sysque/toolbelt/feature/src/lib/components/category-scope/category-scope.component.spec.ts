@@ -33,7 +33,13 @@ describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
   let fixture: ComponentFixture<CategoryScopeComponent>;
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
-  let cdr: ChangeDetectorRef;
+  const dockedState = {
+    selectedSystem: 'system',
+    selectedCategory: 'category',
+    onlyFittingProcess: false,
+    isHangerNeeded: false,
+    isSysQueConnectOn: false,
+  }; 
 
   const mockCategoryScopeFacade = {
     registerControllers: jest.fn(),
@@ -55,6 +61,10 @@ describe('CategoryScopeComponent', () => {
     createAddFamilyInformationBasedOnItemType: jest.fn().mockReturnValue([]),
     getLocalStorage: jest.fn(),
     getSysqueConnectState: jest.fn().mockReturnValue(true),
+    getDockedState: jest.fn().mockReturnValue(dockedState),
+    updateManageDestForCopyFittingList: jest.fn(),
+    getSrcState: jest.fn().mockReturnValue(dockedState),
+    setSrcState: jest.fn(),
     windowKey: {
       next: jest.fn(),
     },

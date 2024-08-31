@@ -135,10 +135,20 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     if (this.duplicateItemList.length > 0) {
       this.copyPasteService.setDuplicateItemsList(this.duplicateItemList);
       this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, true);
+
+      const item = this.copyPasteService.getUniqueCopiedItemsList();
+      if (item.length > 0) {
+        item.forEach((item) => {
+          this.duplicateItemList.push(item);
+        });
+      }
+
+      this.facade.executePasteItemsAction(this.duplicateItemList);
     }
     this.duplicateItemList = null;
     this.duplicateListIndex = 0;
     this.replaceAll = false;
+    this.child.updateStatus();
   }
 
   public getAlertInfo(): void {

@@ -68,7 +68,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   private readonly closed$ = new Subject<void>();
   public copiedItems: Item[] = [];
   public duplicateItemLists: PastedItemsInfo[] = [];
-  public uniqueItemList: PastedItemsInfo[] = [];
+ 
 
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
@@ -256,12 +256,12 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
 
   public async checkForDuplicateItems(): Promise<void> {
     let filteredList: PastedItemsInfo[] = [];
-    this.uniqueItemList = [];
+    let uniqueItemList: PastedItemsInfo[] = [];    
     this.duplicateItemLists = await this.facade.checkForDuplicateItemsInDestination(this.copiedItemList);
     if (this.duplicateItemLists.length > 0) {
       filteredList = this.duplicateItemLists?.filter((item) => item.isDuplicate);
-      this.uniqueItemList = this.duplicateItemLists?.filter((item) => item.isDuplicate === false);
-      this.copyPasteService.setUniqueCopiedItemsList(this.uniqueItemList);
+      uniqueItemList = this.duplicateItemLists?.filter((item) => item.isDuplicate === false);
+      this.copyPasteService.setUniqueCopiedItemsList(uniqueItemList);
     }
 
     if (filteredList.length > 0) {
@@ -271,7 +271,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
             status: 'true',
             destSystem: this.state.selectedSystem,
           })
-        : this.showDuplicateError.emit(this.duplicateItemLists);
+        : this.showDuplicateError.emit(filteredList);
     } else {
       this.onPasteEventLogic(this.copiedItemList);
     }

@@ -36,6 +36,7 @@ describe('SystemPanelFrameComponent', () => {
   let copyPasteService = new SysQueCopyPasteService();
   let processingService: ProcessingService;
   copyPasteService.setCopiedItemsList = jest.fn();
+  copyPasteService.setUniqueCopiedItemsList = jest.fn();
   copyPasteService.copiedItemsList$ = of([]);
   let ngZone: NgZone;
   let cd: ChangeDetectorRef;

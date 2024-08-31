@@ -93,6 +93,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     this.tempSystemList = this.state.systemList;
     this.clearFittingsAndCategories();
     this.copyPasteService.setCopiedItemsList([]);
+    this.copyPasteService.setUniqueCopiedItemsList([]);
     // Call initial updateData
     this.updateData();
   }
@@ -181,6 +182,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     this.copyPasteService.setCopiedItemsName([]);
     this.copyPasteService.setCopiedItemsList([]);
     this.copyPasteService.setDuplicateItemsList([]);
+    this.copyPasteService.setUniqueCopiedItemsList([]);
   }
 
   private retrieveCategories(selectedSystem: string): void {

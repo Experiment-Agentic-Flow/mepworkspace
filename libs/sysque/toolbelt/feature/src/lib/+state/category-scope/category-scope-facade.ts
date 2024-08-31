@@ -80,28 +80,30 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
   }
 
   public getFittings(systemName: string, categoryName: string): Promise<Item[]> {
-    return (
-      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
-        systemName,
-        categoryName,
-      ])
-    );
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+      systemName,
+      categoryName,
+    ]);
   }
 
   public getTooltipItemInfo(item: Item, category: string): TooltipItem[] {
     return new TooltipItemInfo().getTooltipItemInfo(item, category);
   }
 
-  public setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): Promise<FittingDefaultReturnCodes> {
+  public setRemoveDefaultFitting(
+    menuItemFitting: MenuItemProperties,
+    isDefault: boolean
+  ): Promise<FittingDefaultReturnCodes> {
     return this.backendService.setRemoveDefaultFitting(menuItemFitting, isDefault);
   }
 
-  public getLocalStorageUpdateForManageDest(state : SysqueElectricalState): void { 
-    this.getManageDestState(state); 
+  public getLocalStorageUpdateForManageDest(state: SysqueElectricalState): void {
+    this.getManageDestState(state);
+   // this.updateLocalStorage(GlobalConstants.CURRENT_DEST_STATE, state);
     this.setSrcState(state);
   }
-  
-  public updateManageDestForCopyFittingList(state : SysqueElectricalState): void {
+
+  public updateManageDestForCopyFittingList(state: SysqueElectricalState): void {
     let currentManageDestSubject = this.localStorageService.getStorage(GlobalConstants.CURRENT_DEST_STATE);
     if (currentManageDestSubject !== null && state.selectedSystem === currentManageDestSubject?.selectedSystem) {
       currentManageDestSubject.fittingList.forEach((fitting) => {
@@ -115,24 +117,17 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     return this.sysqueStateService.getManageSrcState();
   }
 
-  public  setSrcState(srcState : SysqueElectricalState): void {
-    let currentManageSrcSubject = this.sysqueStateService.getManageSrcState();
-    if (currentManageSrcSubject !== null && srcState.selectedSystem !== currentManageSrcSubject?.selectedSystem) {
-      //this.sysqueStateService.setManageSrcState(currentManageSrcSubject);
-    } else {
-      //this.updateLocalStorage(GlobalConstants.CURRENT_SRC_STATE, srcState);
-      this.sysqueStateService.setManageSrcState(srcState);
-    }
+  public setSrcState(srcState: SysqueElectricalState): void {
+    this.sysqueStateService.setManageSrcState(srcState);
   }
 
   public getDockedState(): SysqueElectricalState {
-    
-    if(this.sysqueStateService.getElectricalState().length === undefined) {
+    const state = this.sysqueStateService.getElectricalState();
+    if (state.selectedSystem === undefined && state.selectedCategory === undefined) {
       return this.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    }
-    else{
+    } else {
       return this.sysqueStateService.getElectricalState();
-    }   
+    }
   }
 
   public enableDisableFitting(menuItemFitting: MenuItemProperties): Promise<FittingEnableDisableReturnCodes> {
@@ -194,56 +189,56 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
           })
         );
         break;
-        case AddFamilyInformationTypeDialog.FieldFabDialog:
-          createDialog(sysquePopupConfig, GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG);
-          this.store.dispatch(
-            sendPopupRoutingAction({
-              route: GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG,
-              width: sysquePopupConfig.width,
-              height: sysquePopupConfig.height,
-            })
-          );
-          break;
-        case AddFamilyInformationTypeDialog.HandAndMachineBendFamilyInformationDialog:
-          createDialog(sysquePopupConfig, GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
-          this.store.dispatch(
-            sendPopupRoutingAction({
-              route: GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
-              width: sysquePopupConfig.width,
-              height: sysquePopupConfig.height,
-            })
-          );
-          break;
-        case AddFamilyInformationTypeDialog.KickHandAndMachineBendFamilyInformationDialog:
-          createDialog(sysquePopupConfig, GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
-          this.store.dispatch(
-            sendPopupRoutingAction({
-              route: GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
-              width: sysquePopupConfig.width,
-              height: sysquePopupConfig.height,
-            })
-          );
-          break;
-          case AddFamilyInformationTypeDialog.UserCustomContentDialog:
-            createDialog(sysquePopupConfig, GlobalConstants.USER_CUSTOM_CONTENT_FAMILY_INFORMATION_DIALOG);
-            this.store.dispatch(
-              sendPopupRoutingAction({
-                route: GlobalConstants.USER_CUSTOM_CONTENT_FAMILY_INFORMATION_DIALOG,
-                width: sysquePopupConfig.width,
-                height: sysquePopupConfig.height,
-              })
-            );
-            break;
-            case AddFamilyInformationTypeDialog.HangerSpecificationDialog:
-              createDialog(sysquePopupConfig, GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG);
-              this.store.dispatch(
-                sendPopupRoutingAction({
-                  route: GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG,
-                  width: sysquePopupConfig.width,
-                  height: sysquePopupConfig.height,
-                })
-              );
-              break;
+      case AddFamilyInformationTypeDialog.FieldFabDialog:
+        createDialog(sysquePopupConfig, GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height,
+          })
+        );
+        break;
+      case AddFamilyInformationTypeDialog.HandAndMachineBendFamilyInformationDialog:
+        createDialog(sysquePopupConfig, GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height,
+          })
+        );
+        break;
+      case AddFamilyInformationTypeDialog.KickHandAndMachineBendFamilyInformationDialog:
+        createDialog(sysquePopupConfig, GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height,
+          })
+        );
+        break;
+      case AddFamilyInformationTypeDialog.UserCustomContentDialog:
+        createDialog(sysquePopupConfig, GlobalConstants.USER_CUSTOM_CONTENT_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.USER_CUSTOM_CONTENT_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height,
+          })
+        );
+        break;
+      case AddFamilyInformationTypeDialog.HangerSpecificationDialog:
+        createDialog(sysquePopupConfig, GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height,
+          })
+        );
+        break;
       default:
         break;
     }
@@ -254,9 +249,9 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     if (currentManageDestSubject !== null && state.selectedSystem !== currentManageDestSubject?.selectedSystem) {
      // this.sysqueStateService.setManageDestState(currentManageDestSubject);
     } else {
-     // this.updateLocalStorage(GlobalConstants.CURRENT_DEST_STATE, state);
       this.sysqueStateService.setManageDestState(state);
       this.updateLocalStorage(GlobalConstants.CURRENT_DEST_STATE, state);
     }
   }
 }
+
