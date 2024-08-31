@@ -73,6 +73,7 @@ describe('ManageModeComponent', () => {
   beforeEach(async () => {
     facade = {
       updateLocalStorage: jest.fn(),
+      executePasteItemsAction: jest.fn(),
     };
     await TestBed.configureTestingModule({
       declarations: [ManageModeComponent],
@@ -285,7 +286,7 @@ describe('ManageModeComponent', () => {
     component.pasteItemInfoList = [mockItem1, mockItem2];
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
     const spy = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
-
+    jest.spyOn(facade, 'executePasteItemsAction');
     // Act
     component.executePasteLogic();
 
@@ -491,6 +492,7 @@ describe('ManageModeComponent', () => {
       },
     ];
     const executePasteLogicSpy = jest.spyOn(component, 'executePasteLogic');
+    jest.spyOn(facade, 'executePasteItemsAction');
     // Act
     component.updateItemsOnReplaceAllCheck();
 

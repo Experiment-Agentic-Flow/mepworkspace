@@ -1104,7 +1104,7 @@ describe('AddFittingPanelFrameComponent', () => {
       expect(itemInfo.category).toBe('Category1');
     });
   });
-  it('should check if fitting already exists in destination', () => {
+  it('should check if fitting already exists in destination', async() => {
     const replaceResponse: PastedItemsInfo[] = [
       {
         isCancel: false,
@@ -1135,9 +1135,9 @@ describe('AddFittingPanelFrameComponent', () => {
     const emitSpy = jest.spyOn(component.showDuplicateError, 'emit');
   
     jest.spyOn(mockFacade, 'notifyGetFittingsListAction').mockReturnValue(of([]));
-    jest.spyOn(mockFacade, 'checkForDuplicateItems').mockReturnValue(of(replaceResponse));
+    jest.spyOn(mockFacade, 'checkForDuplicateItems').mockReturnValue(Promise.resolve(replaceResponse));
     component.copiedItemInfo = new PastedItemsInfo();
-    component.checkForDuplicateItems();
+    await component.checkForDuplicateItems();
     expect(component.warningMsg).toBe("'Test Name'already exists. Do you want to replace?");
     expect(emitSpy).toHaveBeenCalledWith(replaceResponse);
   });

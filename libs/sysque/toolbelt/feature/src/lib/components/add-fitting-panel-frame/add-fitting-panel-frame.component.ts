@@ -183,6 +183,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.copyPasteService.setCopiedItemsName([]);
     this.copyPasteService.setCopiedItemsList([]);
     this.copyPasteService.setDuplicateItemsList([]);
+    this.copyPasteService.setUniqueCopiedItemsList([]);
   }
 
   public setDefaultCategoryAndFittingList(): void {
@@ -300,8 +301,8 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public validatePasteScenario(): boolean {
-    const ifDestCategoryIsCustomContent = this.checkIfCustomContent(this.destSelectedSystem);
-    const ifSrcCategoryIsCustomContent = this.checkIfCustomContent(this.srcSelectedSystem);
+    const ifDestCategoryIsCustomContent = this.checkIfCustomContent(this.destSelectedCategory);
+    const ifSrcCategoryIsCustomContent = this.checkIfCustomContent(this.srcSelectedCategory);
     if (this.destSelectedSystem === this.srcSelectedSystem) {
       this.warningMsg = GlobalConstants.BothSelectedSystemSame;
       return false;
@@ -350,13 +351,14 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public async checkForDuplicateItems(): Promise<void> {
     let duplicateItemLists: PastedItemsInfo[] = [];
     let filteredList: PastedItemsInfo[] = [];
+    let uniqueItemList: PastedItemsInfo[] = [];
     duplicateItemLists = await this.facade.checkForDuplicateItems(this.copiedItemList);
     if (duplicateItemLists.length > 0) {
       filteredList = duplicateItemLists?.filter((item) => item.isDuplicate);
+      uniqueItemList = duplicateItemLists?.filter((item) => item.isDuplicate === false);
+      this.copyPasteService.setUniqueCopiedItemsList(uniqueItemList);
     }
     if (filteredList.length > 0) {
-      this.onPasteEventLogic(duplicateItemLists.filter((item) => !item.isDuplicate));
-      this.warningMsg = "'" + this.addFittingState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
       this.showDuplicateError.emit(filteredList);
     } else {
       this.onPasteEventLogic(this.copiedItemList);
@@ -364,7 +366,6 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public onPasteEventLogic(copiedItems: PastedItemsInfo[]): void {
-    // if(copiedItems.length === 0) return;
     this.facade.executePasteItemsAction(copiedItems);
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
@@ -374,6 +375,11 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public updateStatus(): void {
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.categoryList$ = of(this.addFittingState.categoryList);
+    this.fittingList$ = this.facade.getFittings(this.addFittingState.selectedSystem, this.addFittingState.selectedCategory);
+    this.fittingList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
+      this.fittingList = response;
+      this.sysqueStateService.updateProperty('fittingList', this.fittingList);
+    });
     this.selectedItems = [];
     this.onCategoryChanged({
       value: this.addFittingState.selectedCategory,
