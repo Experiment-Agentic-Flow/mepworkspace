@@ -40,6 +40,7 @@ describe('AddFittingPopupComponent', () => {
   let copyPasteService = new SysQueCopyPasteService();
   copyPasteService.setDuplicateItemsList = jest.fn();
   facade.updateLocalStorage = jest.fn();
+  facade.executePasteItemsAction = jest.fn();
 
   const item1: Item = {
     descriptionInstance: 'Test Description',
@@ -460,7 +461,8 @@ describe('AddFittingPopupComponent', () => {
     };
     component.duplicateItemList = [mockItem1, mockItem2];
     const spy = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
-
+    jest.spyOn(facade, 'executePasteItemsAction');
+    
     // Act
     component.executePasteLogic();
 
@@ -535,6 +537,7 @@ describe('AddFittingPopupComponent', () => {
     ];
     component.replaceAll = true;
     const updateItemsOnReplaceAllCheckSpy = jest.spyOn(component, 'updateItemsOnReplaceAllCheck');
+    jest.spyOn(facade, 'executePasteItemsAction');
 
     // Act
     component.onReplaceClick();
@@ -664,6 +667,7 @@ describe('AddFittingPopupComponent', () => {
       },
     ];
     const executePasteLogicSpy = jest.spyOn(component, 'executePasteLogic');
+    jest.spyOn(facade, 'executePasteItemsAction');
 
     // Act
     component.updateItemsOnReplaceAllCheck();

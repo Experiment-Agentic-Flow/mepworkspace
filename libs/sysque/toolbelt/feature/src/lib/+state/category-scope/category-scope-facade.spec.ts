@@ -28,6 +28,7 @@ describe('CategoryScopeFacade', () => {
     setManageSrcState : jest.fn(),
     setManageDestState : jest.fn(),
     setElectricalState : jest.fn(),
+    getManageDestState : jest.fn(),
   });
 
   const fittingList: Item = {

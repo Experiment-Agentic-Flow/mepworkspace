@@ -123,7 +123,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
 
   public getDockedState(): SysqueElectricalState {
     const state = this.sysqueStateService.getElectricalState();
-    if (state.selectedSystem === undefined && state.selectedCategory === undefined) {
+    if (state.selectedSystem === undefined || state.selectedCategory === undefined || state.selectedSystem === '' || state.selectedCategory === '') {
       return this.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     } else {
       return this.sysqueStateService.getElectricalState();
