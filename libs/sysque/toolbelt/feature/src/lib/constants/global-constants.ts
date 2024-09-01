@@ -892,6 +892,7 @@ export class GlobalConstants {
   public static DockableKey = 'sp';
   public static AddFittingsKey = 'adf';
   public static ManageSrcKey = 'src';
+  public static ManageDestKey = 'dest';
 
   //#endregion
 

@@ -524,10 +524,12 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
     switch (event.key) {
       case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
+        if( !localStorage.getItem('ManageModeOperations')){
         const data = JSON.parse(event.newValue);
         this.sysqueStateService.setElectricalState(data);
         this.fittingList$ = of(this.addFittingState.fittingList);
-        this.cdr.detectChanges();
+        this.cdr.detectChanges();     
+        }
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {

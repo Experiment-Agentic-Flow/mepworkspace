@@ -344,6 +344,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public updateManageDestForCopyFittings(): void {
     if (this.key === GlobalConstants.ManageSrcKey) {
       this.categoryFacade.updateManageDestForCopyFittingList(this.dockedState);
+      this.categoryFacade.setSrcState(this.dockedState);
     }
   }
 
@@ -565,13 +566,20 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public replaceItems(itemIdList: string[]): void {
-    let state = this.categoryFacade.getSrcState();
-    itemIdList.forEach((element) => {
-      const displayPosition = element.split('_')[1];
-      state.fittingList.find((item) => item.displayPosition === displayPosition).isCopyState = false;
-    });
+    if (this.key === GlobalConstants.ManageDestKey) {
+      let state = this.categoryFacade.getSrcState();
+      itemIdList.forEach((element) => {
+        const displayPosition = element.split('_')[1];
+        state.fittingList.find((item) => item.displayPosition === displayPosition).isCopyState = false;
+      });
 
-    this.categoryFacade.setSrcState(state);
+      this.categoryFacade.setSrcState(state);
+    } else {
+      itemIdList.forEach((element) => {
+        const displayPosition = element.split('_')[1];
+        this.fittingList.find((item) => item.displayPosition === displayPosition).isCopyState = false;
+      });
+    }
     this.copyPasteService.setCopiedItemsName([]);
   }
 

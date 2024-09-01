@@ -36,9 +36,9 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   public showAlert = false;
   public replaceAll = false;
   public showDialog = false;
-  public alertType = AlertType.Warning;
+  public alertType = AlertType.Warning; 
   public pasteItemInfoList: PastedItemsInfo[] = [];
-  public duplicateItemList: PastedItemsInfo[] = [];
+  public duplicateItemList: PastedItemsInfo[];
   public duplicateListIndex = 0;
   public itemName: string = '';
   public currentItem: Item;
@@ -159,9 +159,6 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   public executePasteLogic(): void {
     this.pasteItemInfoList = this.pasteItemInfoList.filter((item) => !item.isCancel);
     if (this.pasteItemInfoList.length > 0) {
-      this.copyPasteService.setDuplicateItemsList(this.pasteItemInfoList);
-      this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, true);
-
       const item = this.copyPasteService.getUniqueCopiedItemsList();
       if (item.length > 0) {
         item.forEach((item) => {
@@ -170,6 +167,10 @@ export class ManageModeComponent implements OnInit, OnDestroy {
       }
 
       this.facade.executePasteItemsAction(this.duplicateItemList);
+    }
+    if (this.duplicateItemList.length > 0) {
+      this.copyPasteService.setDuplicateItemsList(this.duplicateItemList);
+      this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, true);
     }
     this.duplicateItemList = null;
     this.duplicateListIndex = 0;

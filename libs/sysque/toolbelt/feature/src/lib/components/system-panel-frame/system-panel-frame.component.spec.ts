@@ -1581,11 +1581,7 @@ describe('SystemPanelFrameComponent', () => {
 
     expect(result).toBeFalsy();
     expect(component.warningMsg).toBe(
-      GlobalConstants.FittingsBelogsTo +
-        component.srcSelectedCategory +
-        GlobalConstants.PleasePasteIn +
-        component.srcSelectedCategory +
-        "' tab."
+     GlobalConstants.CustomContentFitting
     );
   });
 

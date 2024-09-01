@@ -37,6 +37,7 @@ import { CircuitList } from '../../models/paneldata-info';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { DataInitializerService } from '../../../../../utils/src/lib/sysque-backend/data-initializer.service';
 
 describe('SystemPanelFrameFacade', () => {
   let store: MockStore;
@@ -49,7 +50,7 @@ describe('SystemPanelFrameFacade', () => {
     getLocalStorageUpdateForCopiedItems: jest.fn(),
     checkForDuplicateItems: jest.fn(),
     getAddFittingModeState: jest.fn(),
-    getDockedModeState: jest.fn()
+    getDockedModeState: jest.fn(),
   });
   let backendServiceMock = <BackendService>(<unknown>{
     downloadUnreferencedFamilies: jest.fn().mockReturnValue(true),
@@ -57,6 +58,12 @@ describe('SystemPanelFrameFacade', () => {
     messageHandler: {
       sendRequestAsync: jest.fn(),
     },
+  });
+
+  let dataInitializerService = <DataInitializerService>(<unknown>{
+    initializeWireList: jest.fn(),
+    checkPanelSystem: jest.fn().mockResolvedValue(true),
+    getCircuitList: jest.fn().mockResolvedValue([]),
   });
 
   const item: Item = {
@@ -117,6 +124,7 @@ describe('SystemPanelFrameFacade', () => {
         { provide: LocalStorageService, useValue: { updateDispatchLocalStorage: jest.fn(), getStorage: jest.fn() } },
         { provide: SystemStateManager, useValue: stateManager },
         { provide: BackendService, useValue: backendServiceMock },
+        { provide: DataInitializerService, useValue: dataInitializerService },
       ],
     });
 
@@ -539,6 +547,66 @@ describe('SystemPanelFrameFacade', () => {
         [pastedItemInfo]
       );
       expect(result).toEqual(fittingStatus);
+      done();
+    });
+  });
+
+  it('should return a promise of string array when getWireFillList is called', async () => {
+    const projectName = 'testProject';
+    const categoryName = 'testCategory';
+    const expectedWireFillList: string[] = ['Wire1', 'Wire2'];
+
+    jest.spyOn(dataInitializerService, 'initializeWireList').mockReturnValue(Promise.resolve(expectedWireFillList));
+
+    const wireFillList = await facade.getWireFillList(projectName, categoryName);
+
+    expect(dataInitializerService.initializeWireList).toHaveBeenCalledWith(projectName, categoryName);
+    expect(wireFillList).toEqual(expectedWireFillList);
+  });
+
+  it('should call dataInitializerService.checkPanelSystem with the correct systemName', () => {
+    const systemName = 'testSystem';
+    const spy = jest.spyOn(dataInitializerService, 'checkPanelSystem').mockReturnValue(Promise.resolve(true));
+
+    facade.getPanelType(systemName);
+
+    expect(spy).toHaveBeenCalledWith(systemName);
+  });
+
+  it('should return the result from dataInitializerService.checkPanelSystem', (done) => {
+    const systemName = 'testSystem';
+    const expectedResult = true;
+    jest.spyOn(dataInitializerService, 'checkPanelSystem').mockReturnValue(Promise.resolve(expectedResult));
+
+    facade.getPanelType(systemName).then((result) => {
+      expect(result).toBe(expectedResult);
+      done();
+    });
+  });
+
+  it('should return the circuit list for the given project and panel', (done) => {
+    const projectName = 'testProject';
+    const panelName = 'testPanel';
+    const circuitList = ['Circuit1', 'Circuit2'];
+    const spy = jest.spyOn(dataInitializerService, 'getCircuitList').mockResolvedValue(circuitList);
+
+    facade.getCircuitList(projectName, panelName).then((result) => {
+      expect(spy).toHaveBeenCalledWith(projectName, panelName);
+      expect(result).toEqual(circuitList);
+      done();
+    });
+  });
+
+  it('should select systems when selectSystems is called', (done) => {
+    const systems: SystemInfo[] = [
+      { id: 1, name: 'System1' },
+      { id: 2, name: 'System2' },
+    ] as unknown as SystemInfo[];
+    store.select = jest.fn().mockReturnValue(of(systems));
+
+    facade.selectSystems().subscribe((result) => {
+      expect(store.select).toHaveBeenCalled();
+      expect(result).toEqual(systems);
       done();
     });
   });
