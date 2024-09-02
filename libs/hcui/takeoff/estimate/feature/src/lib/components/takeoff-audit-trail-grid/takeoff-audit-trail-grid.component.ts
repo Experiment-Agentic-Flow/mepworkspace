@@ -31,7 +31,7 @@ import { catchError, filter, map, take, takeUntil, takeWhile } from 'rxjs/operat
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 
-import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -603,7 +603,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   //Prevent the user from editing the typicals cells
   onEditingStart(event) {
-    if (event.data.catalog === 'Typical') {
+    if (event.data.catalog === Catalog.Typical) {
       event.cancel = true;
       event.component.cancelEditData();
     }
@@ -633,7 +633,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const wbsColumn = this.auditTrailGridColumnDefinition.workBreakdownExtendedColumns.find(
       (col) => col.name === cell.column.name
     );
-    const isTypicalData = cell.data.catalog === 'Typical';
+    const isTypicalData = cell.data.catalog === Catalog.Typical;
 
 
     if (cell.column.name === wbsColumn?.name) {
@@ -690,7 +690,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const currentLineItem: EstimateLineItem = cellData.data;
     const columnName = cellData.column.name;
     const isWithAnnotation = !!currentLineItem.annotationGroupId;
-    const isTypicalData = currentLineItem.catalog === 'Typical';
+    const isTypicalData = currentLineItem.catalog === Catalog.Typical;
 
     switch (columnName) {
       case 'count': {
