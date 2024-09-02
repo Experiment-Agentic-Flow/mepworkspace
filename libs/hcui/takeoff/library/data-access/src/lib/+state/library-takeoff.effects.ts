@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -8,7 +9,6 @@ import { map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { LibraryTakeoffDataAccessStateService } from '../application-services/state.service';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import * as LibraryTakeoffQuery from './library-takeoff.selectors';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable()
 export class LibraryTakeoffEffects {
@@ -96,7 +96,7 @@ export class LibraryTakeoffEffects {
       map((action) => {
         const hasDiscountMultiplier = action.content.discountMultiplier != null;
         return CoreTakeoffAction.pricingLoaded({
-          price: hasDiscountMultiplier ? action.content.netPrice: action.content.unitPrice,
+          price: hasDiscountMultiplier ? action.content.netPrice : action.content.unitPrice,
           priceQuantity: action.content.priceQuantity,
         });
       })
@@ -107,12 +107,13 @@ export class LibraryTakeoffEffects {
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
       map((action) => {
-        const useCustomLabor = action.content.customLabor != null && action.content.laborType === LaborUnits.TrimbleLabor;
+        const useCustomLabor =
+          action.content.customLabor != null && action.content.laborType === LaborUnits.TrimbleLabor;
         return CoreTakeoffAction.laborLoaded({
           labor: useCustomLabor ? action.content.customLabor : action.content.laborHours,
           laborQuantity: action.content.laborQuantity,
           laborValues: action.content.laborValues,
-        })
+        });
       })
     )
   );

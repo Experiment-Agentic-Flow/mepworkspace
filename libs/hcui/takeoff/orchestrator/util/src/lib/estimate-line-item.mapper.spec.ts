@@ -1,8 +1,8 @@
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff, TakeoffLabor, TakeoffPricing } from '@hcworkspace/hcui/takeoff/core/model';
-import { EstimateLineItem, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
-import { mapToEstimateLineItem } from './estimate-line-item.mapper';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimateLineItem, LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { mapToEstimateLineItem } from './estimate-line-item.mapper';
 
 describe('Estimate Line Item Mapper', () => {
   it('should return an item if the selected type is count based', () => {
@@ -561,5 +561,77 @@ describe('Estimate Line Item Mapper', () => {
         })
       );
     });
+  });
+
+  it('should set the laborOrigin to estimateLineItem laborOrigin value', () => {
+    const activeTakeoff = <ActiveTakeoff>{
+      catalogNumber: 'catalog-number-1',
+      description: 'description',
+      itemId: 'item-id',
+      itemType: 'item-type',
+      manufacturer: 'manufacturer',
+      pricing: <TakeoffPricing>{
+        price: 3.89,
+        priceQuantity: 2.5,
+        priceTotal: 7.54,
+      },
+      labor: <TakeoffLabor>{
+        labor: 3,
+        laborQuantity: 5.4,
+        laborTotal: 22.5,
+      },
+      measureType: 'count',
+    };
+
+    const partialLineItem = {
+      catalog: Catalog.Custom,
+      id: 'Line_1234',
+      componentProperties: { installationType: 'installation-type' },
+      laborOrigin: LaborOrigin.CompanyDefined,
+    } as Partial<EstimateLineItem>;
+
+    expect(mapToEstimateLineItem(activeTakeoff, null, 'EST_1234', partialLineItem)).toEqual(
+      expect.objectContaining({
+        laborOrigin: LaborOrigin.CompanyDefined,
+        drawingId: 'EST_1234',
+        estimateId: 'EST_1234',
+      })
+    );
+  });
+
+  it('should set the laborType to estimateLineItem laborType value', () => {
+    const activeTakeoff = <ActiveTakeoff>{
+      catalogNumber: 'catalog-number-1',
+      description: 'description',
+      itemId: 'item-id',
+      itemType: 'item-type',
+      manufacturer: 'manufacturer',
+      pricing: <TakeoffPricing>{
+        price: 3.89,
+        priceQuantity: 2.5,
+        priceTotal: 7.54,
+      },
+      labor: <TakeoffLabor>{
+        labor: 3,
+        laborQuantity: 5.4,
+        laborTotal: 22.5,
+      },
+      measureType: 'count',
+    };
+
+    const partialLineItem = {
+      catalog: Catalog.Custom,
+      id: 'Line_1234',
+      componentProperties: { installationType: 'installation-type' },
+      laborType: LaborUnits.TrimbleLabor,
+    } as Partial<EstimateLineItem>;
+
+    expect(mapToEstimateLineItem(activeTakeoff, null, 'EST_1234', partialLineItem)).toEqual(
+      expect.objectContaining({
+        laborType: LaborUnits.TrimbleLabor,
+        drawingId: 'EST_1234',
+        estimateId: 'EST_1234',
+      })
+    );
   });
 });
