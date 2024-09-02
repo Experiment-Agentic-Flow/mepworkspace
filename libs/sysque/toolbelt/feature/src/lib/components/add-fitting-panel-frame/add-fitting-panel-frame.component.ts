@@ -314,7 +314,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     }
 
     this.getSelectedItemsDetails();
-    this.categories.filter((category) => {
+    this.categories.forEach((category) => {
       if (category.text == this.copiedItemInfo.category) {
         return true;
       }
