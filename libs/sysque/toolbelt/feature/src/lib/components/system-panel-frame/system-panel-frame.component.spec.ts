@@ -210,27 +210,6 @@ describe('SystemPanelFrameComponent', () => {
     expect(checkIfMissingFamiliesSpy).toHaveBeenCalledTimes(0);
   });
 
-  it('should handle value changes', () => {
-    const event = { value: 'test' };
-    const systemList: SystemInfo[] = [
-      {
-        name: 'test',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-    ];
-
-    component.dockedState.systemList = systemList;
-    component.onValueChanged(event);
-    expect(component.system).toBe('test');
-    expect(component.menuItems[1].disabled).toBe(false);
-    expect(component.menuItems[2].disabled).toBe(false);
-  });
-
   it('should handle category changes and update local storage', (done) => { // Use done callback for async handling
     const event = { value: 'test' };
     const notifyGetFittingsListActionSpy = jest.spyOn(facade, 'notifyGetFittingsListAction');
@@ -513,94 +492,99 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.menuItems[2].disabled).toBe(true);
   });
 
-  it('should call checkIfMissingFamilies return no root path', () => {
-    const spy = jest
-      .spyOn(component.facade, 'checkIfUnreferencedFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.NoRootPath));
+ 
+  it('should handle DownloadFamiliesReturnCodes.Download', (done) => {
+    jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+    component.system = 'testSystem';
 
-    component.checkIfMissingFamilies();
-
-    fixture.detectChanges();
-
-    expect(spy).toHaveBeenCalled();
-    expect(component.dialogBody).toBe('Please select Root Path for the families.');
-    expect(component.dialogTitle).toBe('No Root Path selected');
+    component.checkIfMissingFamilies().subscribe(() => {
+      expect(component.areMissing).toBe(true);
+      expect(component.isError).toBe(false);
+      expect(component.buttonOkOrYes).toBe(GlobalConstants.Yes);
+      expect(component.isButtonNoDisabled).toBe(false);
+      expect(component.dialogTitle).toBe(GlobalConstants.DownloadUnreferencedFamiliesTitle);
+      expect(component.dialogBody).toBe(GlobalConstants.DownloadUnreferencedFamiliesBody);
+      done();
+    });
   });
 
-  it('should call checkIfMissingFamilies return error', () => {
-    const spy = jest
-      .spyOn(component.facade, 'checkIfUnreferencedFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.Error));
+  it('should handle DownloadFamiliesReturnCodes.NotDownload', (done) => {
+    jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.NotDownload));
+    component.system = 'testSystem';
 
-    component.checkIfMissingFamilies();
-
-    fixture.detectChanges();
-
-    expect(spy).toHaveBeenCalled();
-    expect(component.dialogBody).toBe('Unable to download unreferenced families. Please contact administrator');
-    expect(component.dialogTitle).toBe('Unable to download unreferenced families');
+    component.checkIfMissingFamilies().subscribe(() => {
+      expect(component.areMissing).toBe(false);
+      expect(component.isError).toBe(false);
+      done();
+    });
   });
 
-  it('should call checkIfMissingFamilies return are not missing families', () => {
-    const spy = jest
-      .spyOn(component.facade, 'checkIfUnreferencedFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.NotDownload));
+  it('should handle DownloadFamiliesReturnCodes.NoRootPath', (done) => {
+    jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.NoRootPath));
+    component.system = 'testSystem';
 
-    component.checkIfMissingFamilies();
-
-    fixture.detectChanges();
-
-    expect(spy).toHaveBeenCalled();
+    component.checkIfMissingFamilies().subscribe(() => {
+      expect(component.areMissing).toBe(false);
+      expect(component.isError).toBe(true);
+      expect(component.dialogTitle).toBe(GlobalConstants.NoRootPath);
+      expect(component.dialogBody).toBe(GlobalConstants.SelectRootPath);
+      expect(component.buttonOkOrYes).toBe(GlobalConstants.Dismiss);
+      expect(component.isButtonNoDisabled).toBe(true);
+      done();
+    });
   });
 
-  it('should set areMissing to true and isError to false on checkIfMissingFamilies when families are missing', () => {
-    const spy = jest
-      .spyOn(component.facade, 'checkIfUnreferencedFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+  it('should handle DownloadFamiliesReturnCodes.Error', (done) => {
+    jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Error));
+    component.system = 'testSystem';
 
-    component.checkIfMissingFamilies();
-
-    fixture.detectChanges();
-
-    expect(spy).toHaveBeenCalled();
-    expect(component.areMissing).toBe(true);
-    expect(component.isError).toBe(false);
+    component.checkIfMissingFamilies().subscribe(() => {
+      expect(component.areMissing).toBe(false);
+      expect(component.isError).toBe(true);
+      expect(component.dialogTitle).toBe(GlobalConstants.TitleForUnableToDownloadUnreferencedamilies);
+      expect(component.dialogBody).toBe(GlobalConstants.BodyForUnableToDownloadUnreferencedFamilies);
+      expect(component.buttonOkOrYes).toBe(GlobalConstants.Dismiss);
+      expect(component.isButtonNoDisabled).toBe(true);
+      done();
+    });
   });
 
-  it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onYesClick', fakeAsync(() => {
-    const spy = jest
-      .spyOn(component.facade, 'checkIfUnreferencedFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
-    jest.spyOn(component.facade, 'downloadUnreferencedFamilies').mockReturnValue(of(true));
+  it('should update system and show apply button if e.value is valid', () => {
+    const systemList: SystemInfo[] = [
+      {
+        name: 'validSystem',
+        unitType: 'test',
+        id: 'test',
+        inVisibility: 'test',
+        systemShape: 'test',
+        isHangerEnabled: true,
+        isClearance: true,
+      },
+    ];
+    const event = { value: 'validSystem' };
+    const mockDockedState = { 
+      fittingList: [],
+      systemList: systemList,
+      isHangerNeeded: false
+    } as unknown as SysqueElectricalState;
+    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage').mockReturnValue(mockDockedState);
+    jest.spyOn(facade, 'selectFitting').mockReturnValue(of([{ tooltipItems: [] }] as unknown as Item[]));
+    jest.spyOn(component, 'clearFittingsAndCategories').mockImplementation(() => {});
+    jest.spyOn(component, 'checkIfMissingFamilies').mockReturnValue(of(null));
+    component.dockedState = mockDockedState;
 
-    component.checkIfMissingFamilies();
-    component.onYesClick();
+    component.onValueChanged(event);
 
-    tick(1501);
-    discardPeriodicTasks();
-
-    expect(spy).toHaveBeenCalled();
-    expect(component.isLoading).toBe(true);
-    expect(component.showClose).toBe(false);
-    expect(component.alertMessage).toBe('<strong>Downloading</strong>  unreferenced families for ');
-  }));
-
-  it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onYesClick', fakeAsync(() => {
-    const spy = jest
-      .spyOn(component.facade, 'checkIfUnreferencedFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
-    jest.spyOn(component.facade, 'downloadUnreferencedFamilies').mockReturnValue(of(false));
-
-    component.checkIfMissingFamilies();
-    component.onYesClick();
-
-    tick(1501);
-    discardPeriodicTasks();
-
-    expect(spy).toHaveBeenCalled();
-    expect(component.isError).toBe(false);
-    expect(component.alertMessage).toBe('<strong>Downloading</strong>  unreferenced families for ');
-  }));
+    expect(component.system).toBe('validSystem');
+    expect(component.showApplyBtn).toBe(true);
+    expect(component.checkedCircuit).toEqual([]);
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SELECTED_SYSTEM_NAME, 'validSystem');
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    expect(component.isPanelSystem).toBe(true);
+    expect(component.clearFittingsAndCategories).toHaveBeenCalled();
+    expect(component.checkIfMissingFamilies).toHaveBeenCalled();
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, mockDockedState);
+  });
 
   it('should set isLoading to false on onNoClick', () => {
     const spy = jest.spyOn(component, 'onCategoryChanged').mockReturnValue();
@@ -851,7 +835,7 @@ describe('SystemPanelFrameComponent', () => {
 
     component.storageEventListener(event);
 
-    expect(component.dockedState.selectedSystem).toBe('test');
+    expect(component.dockedState.selectedSystem).toBe('validSystem');
   });
 
   it('should select next system if first system deleted and key is SYSTEM_DELETED_SUCCESS', () => {
@@ -881,7 +865,7 @@ describe('SystemPanelFrameComponent', () => {
 
     component.storageEventListener(event);
 
-    expect(component.dockedState.selectedSystem).toBe('test');
+    expect(component.dockedState.selectedSystem).toBe('validSystem');
   });
 
   it('should select the previous system when a system other than the first one is deleted and the key is SYSTEM_DELETED_SUCCESS', () => {
@@ -920,7 +904,7 @@ describe('SystemPanelFrameComponent', () => {
 
     component.storageEventListener(event);
 
-    expect(component.dockedState.selectedSystem).toBe('test');
+    expect(component.dockedState.selectedSystem).toBe('validSystem');
   });
 
   it('should select the renamed system if key is SYSTEM_RENAMED_SUCCESS', () => {

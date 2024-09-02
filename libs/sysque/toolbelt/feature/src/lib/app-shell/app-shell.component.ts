@@ -419,6 +419,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public okClick(): void {
+    if(this.isAlertShown){
+      this.alertMessage = '';
+      this.isAlertShown = false;
+    }
+   
     this.isMsgPopupVisible = false;
     this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
@@ -557,11 +562,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.alertType = AlertType.Warning;
     this.showDialog = false;
     this.isAlertShown = true;
-
-    setTimeout(() => {
-      this.alertMessage = '';
-      this.isAlertShown = false;
-    }, 3000);
   }
 
   public onShowDuplicateError(event: PastedItemsInfo[]): void {
