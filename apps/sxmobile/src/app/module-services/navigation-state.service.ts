@@ -27,7 +27,9 @@ export class NavigationStateService implements StateService {
     '/eula/download',
     '/eula'
   ];
+  isEulaPage = false;
   projectId$ = new BehaviorSubject<string>('');
+  navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -50,7 +52,11 @@ export class NavigationStateService implements StateService {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe((event: NavigationEnd) => {
-        this.projectsDropdownVisible = this.projectsDropdownHiddenUrls.every(url => this.router.url !== url);
+        this.projectsDropdownVisible = this.projectsDropdownHiddenUrls.every((url) => this.router.url !== url);
+        this.isEulaPage = [this.projectsDropdownHiddenUrls[1], this.projectsDropdownHiddenUrls[2]].some(
+          (url) => this.router.url === url
+        );
+        this.setNavSettingsIcons();
       });
     this.breakpointObserver
       .observe(['(min-width: 768px)'])
@@ -75,17 +81,20 @@ export class NavigationStateService implements StateService {
     return `../assets/images/sxmobile-logo${this.tabletView ? '-full' : ''}.svg`;
   }
 
-  getNavSettingsIcons() {
+  setNavSettingsIcons() {
     const path = '../assets/images/';
-    return [
-      {
-        path: path + 'search.svg',
-        name: 'search',
-      },
-      {
-        path: path + 'shopping-cart_outline.svg',
-        name: 'cart',
-      },
-    ];
+    const search = {
+      path: path + 'search.svg',
+      name: 'search',
+    };
+    const quickList = {
+      path: path + 'quick-list-black.svg',
+      name: 'quick-list',
+    };
+    this.navSettingsIcons$.next(this.projectsDropdownVisible ? [search, quickList] : (this.isEulaPage ? [] : [search]));
+  }
+
+  getNavSettingsIcons() {
+    return this.navSettingsIcons$;
   }
 }
