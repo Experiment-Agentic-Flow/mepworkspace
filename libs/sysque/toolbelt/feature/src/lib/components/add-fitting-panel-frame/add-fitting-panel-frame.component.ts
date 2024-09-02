@@ -96,11 +96,9 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
     // Subscribe to electricalState changes
     this.sysqueStateService.electricalState$.pipe(takeUntil(this.closed$)).subscribe((state) => {
-      // if (!localStorage.getItem('ManageModeOperations')) {
-        this.addFittingState = state;
-        this.updateData();
-        this.tempSystemList = this.addFittingState.systemList;
-      // }
+      this.addFittingState = state;
+      this.updateData();
+      this.tempSystemList = this.addFittingState.systemList;
     });
     this.tempSystemList = this.addFittingState.systemList;
     this.clearFittingsAndCategories();
@@ -205,12 +203,11 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
         take(1)
       )
       .subscribe((data) => {
-        if(!data){
+        if (!data) {
           this.sysqueStateService.updateProperty('fittingList', []);
           this.fittingList = [];
           this.updateState();
-        }
-        else {
+        } else {
           const fittingList = data.map((item) => {
             return {
               ...item,
@@ -582,7 +579,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
    */
   private storageEventListenerForCategories(key: string): void {
     this.addFittingState = this.sysqueStateService.getElectricalState();
-    
+
     // Handle category changes
     if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
       this.addFittingState.selectedCategory = this.addFittingState.categoryList[0].tabName;
@@ -616,7 +613,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
    */
   private storageEventCreateSystem(): void {
     this.addFittingState = this.sysqueStateService.getElectricalState();
-    
+
     // Select the newly created system
     this.addFittingState.selectedSystem =
       this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name;
@@ -633,7 +630,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
    */
   private storageEventRenameSystem(): void {
     this.addFittingState = this.sysqueStateService.getElectricalState();
-    
+
     // Select the renamed system
     for (let index = 0; index < this.tempSystemList.length; index++) {
       if (this.tempSystemList[index].name !== this.addFittingState.systemList[index].name) {
@@ -656,7 +653,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
    */
   private storageEventDeleteSystem(): void {
     this.addFittingState = this.sysqueStateService.getElectricalState();
-    
+
     // Select the first system in the list if the deleted system was the first one
     // Otherwise, select the system that was before the deleted one
     if (this.tempSystemList[0].name !== this.addFittingState.systemList[0].name) {
