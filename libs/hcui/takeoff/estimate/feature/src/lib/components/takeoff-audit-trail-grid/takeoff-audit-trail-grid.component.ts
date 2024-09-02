@@ -614,6 +614,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const selectedItems = cloneDeep(selectedRowsData);
     this.estimateTakeoffFacade.setSelectedItems(selectedItems);
 
+
     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
   }
