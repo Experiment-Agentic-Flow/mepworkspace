@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimateLineItem, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
@@ -13,9 +16,6 @@ import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { LibraryTakeoffEffects } from './library-takeoff.effects';
 import { LibraryTakeoffState, initialState } from './library-takeoff.reducer';
 import * as LibraryTakeoffQuery from './library-takeoff.selectors';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('LibraryTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -367,6 +367,68 @@ describe('LibraryTakeoffEffects', () => {
         })
       );
     });
+
+    it('should map content details loaded action into takeoff labor loaded action using custom labor if custom labor is defined and laborType is TrimbleLabor', () => {
+      const contentDetails = {
+        laborHours: 1.123,
+        laborQuantity: 100,
+        laborValues: {
+          [LaborUnits.NECANormal]: 5.0,
+          [LaborUnits.NECADifficult]: 6.0,
+          [LaborUnits.NECAVeryDifficult]: 7.0,
+        },
+        customLabor: 1.562,
+        laborType: LaborUnits.TrimbleLabor,
+      };
+      actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
+
+      const emits = [];
+      effect.laborDetails$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.laborLoaded({
+          labor: 1.562,
+          laborQuantity: 100,
+          laborValues: {
+            [LaborUnits.NECANormal]: 5.0,
+            [LaborUnits.NECADifficult]: 6.0,
+            [LaborUnits.NECAVeryDifficult]: 7.0,
+          },
+        })
+      );
+    });
+
+    it('should map content details loaded action into takeoff labor loaded action using topaz labor if custom labor is defined and laborType is not TrimbleLabor', () => {
+      const contentDetails = {
+        laborHours: 1.123,
+        laborQuantity: 100,
+        laborValues: {
+          [LaborUnits.NECANormal]: 5.0,
+          [LaborUnits.NECADifficult]: 6.0,
+          [LaborUnits.NECAVeryDifficult]: 7.0,
+        },
+        customLabor: 1.562,
+        laborType: LaborUnits.MCAALabor,
+      };
+      actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
+      const effect = TestBed.inject(LibraryTakeoffEffects);
+
+      const emits = [];
+      effect.laborDetails$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        CoreTakeoffAction.laborLoaded({
+          labor: 1.123,
+          laborQuantity: 100,
+          laborValues: {
+            [LaborUnits.NECANormal]: 5.0,
+            [LaborUnits.NECADifficult]: 6.0,
+            [LaborUnits.NECAVeryDifficult]: 7.0,
+          },
+        })
+      );
+    });
   });
 
   describe('generateLineItem$', () => {
@@ -383,6 +445,8 @@ describe('LibraryTakeoffEffects', () => {
         priceOrigin: PriceOrigin.CompanyDefined,
         discountMultiplier: 0.5,
         unitPrice: 1.23,
+        laborOrigin: LaborOrigin.Trimble,
+        laborType: LaborUnits.TrimbleLabor,
       } as LibraryTakeoffState;
 
       const storeMock = TestBed.inject(MockStore);
@@ -407,6 +471,8 @@ describe('LibraryTakeoffEffects', () => {
         priceOrigin: PriceOrigin.CompanyDefined,
         discountMultiplier: 0.5,
         unitPrice: 1.23,
+        laborOrigin: LaborOrigin.Trimble,
+        laborType: LaborUnits.TrimbleLabor,
       };
 
       expect(emits[0]).toEqual(

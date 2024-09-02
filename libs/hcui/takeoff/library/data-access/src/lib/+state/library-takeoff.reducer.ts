@@ -1,9 +1,9 @@
-import { createReducer, on } from '@ngrx/store';
-import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
-import { cloneDeep } from 'lodash';
-import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { createReducer, on } from '@ngrx/store';
+import { cloneDeep } from 'lodash';
+import * as LibraryTakeoffAction from './library-takeoff.actions';
 
 export const LIBRARY_TAKEOFF_FEATURE_KEY = 'libraryTakeoff';
 

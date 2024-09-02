@@ -1,8 +1,8 @@
-import { PriceOrigin } from './price-origin.enum';
-import { AssemblyType, Catalog, ItemMeasureType, CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
-import { LaborOrigin, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { WbsMetadata } from '@hcworkspace/hcui/wbs/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborOrigin, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { PriceOrigin } from './price-origin.enum';
 
 export interface Metadata {
   customerId?: Date;

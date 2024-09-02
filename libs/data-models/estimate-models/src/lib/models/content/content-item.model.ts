@@ -1,9 +1,9 @@
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyType } from './assembly-type.enum';
 import { CalculationBaseType } from './calculation-base-type.enum';
 import { ContentItemSize } from './content-item-size.model';
 import { ItemMeasureType } from './item-measure-type.enum';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 export interface ContentItem<T = any> {
   assemblyType?: AssemblyType;
