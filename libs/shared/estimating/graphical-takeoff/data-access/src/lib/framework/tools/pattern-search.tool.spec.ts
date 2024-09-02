@@ -1,4 +1,4 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -19,6 +19,7 @@ import Utilities from '../core/utilities';
 import { PatternUtils } from '../core/utilities.pattern';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { PatternSearchTool } from './pattern-search.tool';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('PatternSearchTool', () => {
   let patternSearchTool: PatternSearchTool;
@@ -71,7 +72,7 @@ describe('PatternSearchTool', () => {
         tr: { x: 1066.15, y: -6.589999999999922 },
       },
       type: 'rect',
-      groupType: AnnotationsConstants.GROUP_TYPE.rectangle,
+      groupType: AnnotationGroupType.rectangle,
       width: 28.249553259265213,
       height: 52.58332685882988,
       left: 20,
@@ -169,7 +170,7 @@ describe('PatternSearchTool', () => {
       const canvasObjects = [
         {
           id: 'someObjectId',
-          groupType: 'secondarySearchAreaRectangle',
+          groupType: MiscFabricGroupType.secondarySearchAreaRectangle,
           aCoords: {
             bl: { x: -225.33999999999997, y: -348.37999999999994 },
             br: { x: -150.29999999999998, y: -348.37999999999994 },
@@ -217,7 +218,7 @@ describe('PatternSearchTool', () => {
       const canvasObjects = [
         {
           id: 'someObjectId',
-          groupType: 'secondarySearchAreaRectangle',
+          groupType: MiscFabricGroupType.secondarySearchAreaRectangle,
           aCoords: {
             bl: { x: 210.8800173310355, y: -543.7386898087259 },
             br: { x: 263.94131019127406, y: -596.7999826689645 },
@@ -265,7 +266,7 @@ describe('PatternSearchTool', () => {
       const canvasObjects = [
         {
           id: 'someObjectId',
-          groupType: 'secondarySearchAreaRectangle',
+          groupType: MiscFabricGroupType.secondarySearchAreaRectangle,
           aCoords: {
             bl: { x: 317.45, y: -113.51000000000002 },
             br: { x: 326.55, y: -113.51000000000002 },

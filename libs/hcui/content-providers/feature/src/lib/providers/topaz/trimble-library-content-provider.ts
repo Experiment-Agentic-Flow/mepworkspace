@@ -43,7 +43,7 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
           take(1)
         )
         .subscribe((extendedData) => {
-          var extendedDiscoveryItem = this.trimbleContentExplorerHelperService.calculateCustomProperties(
+          const extendedDiscoveryItem = this.trimbleContentExplorerHelperService.calculateCustomProperties(
             contentItem as unknown as DiscoveryItem,
             extendedData[0]
           );

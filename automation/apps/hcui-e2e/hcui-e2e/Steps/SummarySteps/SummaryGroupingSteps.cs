@@ -77,6 +77,22 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[44].TotalLaborInFooter, summaryDataList[44].TotalPriceInFooter, false);
     }
 
+    [Then(@"the summary grid grouping is displayed with Material")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithMaterial()
+    {
+      var _materialBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[60], summaryDataList[61] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithMaterialGrouping(_materialBasedGroupedItems);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[60].TotalLaborInFooter, summaryDataList[61].TotalPriceInFooter, false);
+    }
+
+    [Then(@"the summary grid grouping is displayed with Material for Graphical")]
+    public void ThenTheSummaryGridGroupingIsDisplayedWithMaterialForGraphical()
+    {
+      var _materialBasedGroupedItems = new List<EstimateLineItemData>() { summaryDataList[62], summaryDataList[63] };
+      _summaryHelper.VerifyMultipleRowsInTheSummaryGridWithMaterialGrouping(_materialBasedGroupedItems);
+      _summaryHelper.VerifySummaryFooterPriceAndLabor(summaryDataList[62].TotalLaborInFooter, summaryDataList[63].TotalPriceInFooter, false);
+    }
+
     [Then(@"the summary grid grouping is displayed with Manufacturer")]
     public void ThenTheSummaryGridGroupingIsDisplayedWithManufacturer()
     {
@@ -156,10 +172,23 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.groupItemsBy("Manufacturer");
     }
 
+    [When(@"the estimator group by Material")]
+    public void WhenTheEstimatorGroupByMaterial()
+    {
+      _summaryHelper.groupItemsBy("Material");
+    }
+
     [When(@"the estimator clear the applied group by Manufacturer")]
     public void WhenTheEstimatorClearTheAppliedGroupByManufacturer()
     {
       WhenTheEstimatorGroupByManufacturer();
+      _summaryHelper.clearAppliedGroup();
+    }
+
+    [When(@"the estimator clear the applied group by Material")]
+    public void WhenTheEstimatorClearTheAppliedGroupByMaterial()
+    {
+      WhenTheEstimatorGroupByMaterial();
       _summaryHelper.clearAppliedGroup();
     }
 

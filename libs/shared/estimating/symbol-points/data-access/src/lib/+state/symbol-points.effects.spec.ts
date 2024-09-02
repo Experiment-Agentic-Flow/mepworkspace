@@ -315,6 +315,60 @@ describe('SymbolPointsEffects', () => {
     });
   });
 
+  describe('deleteCompanySymbolPoints$', () => {
+    it('should dispatch deleteCompanySymbolPointsSuccess when server returns true', () => {
+      actions$ = hot('a', {
+        a: SymbolPointsActions.deleteCompanySymbolPoints({ symbolPointIds: ['1', '2'] }),
+      });
+
+      spyOn(symbolPointsService, 'deleteSymbolPoints').and.returnValue(
+        of({ status: 'success', message: 'message', data: true })
+      );
+
+      effects = TestBed.inject(SymbolPointsEffects);
+
+      expect(effects.deleteCompanySymbolPoints$).toBeObservable(
+        hot('a', {
+          a: SymbolPointsActions.deleteCompanySymbolPointsSuccess({ symbolPointIds: ['1', '2'] }),
+        })
+      );
+    });
+
+    it('should dispatch deleteCompanySymbolPointsFailure when server returns false', () => {
+      actions$ = hot('a', {
+        a: SymbolPointsActions.deleteCompanySymbolPoints({ symbolPointIds: ['1', '2'] }),
+      });
+
+      spyOn(symbolPointsService, 'deleteSymbolPoints').and.returnValue(
+        of({ status: 'success', message: 'message', data: false })
+      );
+
+      effects = TestBed.inject(SymbolPointsEffects);
+
+      expect(effects.deleteCompanySymbolPoints$).toBeObservable(
+        hot('a', {
+          a: SymbolPointsActions.deleteCompanySymbolPointsFailure(),
+        })
+      );
+    });
+
+    it('should dispatch deleteCompanySymbolPointsFailure when server returns error', () => {
+      actions$ = hot('a', {
+        a: SymbolPointsActions.deleteCompanySymbolPoints({ symbolPointIds: ['1', '2'] }),
+      });
+
+      spyOn(symbolPointsService, 'deleteSymbolPoints').and.returnValue(throwError(''));
+
+      effects = TestBed.inject(SymbolPointsEffects);
+
+      expect(effects.deleteCompanySymbolPoints$).toBeObservable(
+        hot('a', {
+          a: SymbolPointsActions.deleteCompanySymbolPointsFailure(),
+        })
+      );
+    });
+  });
+
   describe('constructor', () => {
     it('should not dispatch any actions when customerSelected$ emits false', () => {
       effects = TestBed.inject(SymbolPointsEffects);

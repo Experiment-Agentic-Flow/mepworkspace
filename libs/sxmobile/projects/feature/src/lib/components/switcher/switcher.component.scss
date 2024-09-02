@@ -14,12 +14,12 @@
   position: relative;
   background-color: $col_neutral_white;
 
-  span::first-letter {
-    text-transform: capitalize;
+  dx-button:last-child {
+    background-color: $col_neutral_white !important;
   }
 
-  .mobile-btn-outlined {
-    padding: 0 9px 0 10px;
+  span::first-letter {
+    text-transform: capitalize;
   }
 
   .toggle-dropdown {
@@ -42,7 +42,22 @@
     position: absolute;
     left: 0;
     top: 49px;
+    background-color: $col_neutral_white;
   }
 
+  .switcher-icon, .chevron-icon {
+    width: 24px;
+    height: 24px;
+    background-repeat: no-repeat;
+  }
+
+  .full-button-size {
+    width: fit-content;
+    padding: 0 12px;
+
+    .button-content {
+      justify-content: space-between;
+    }
+  }
 }
 

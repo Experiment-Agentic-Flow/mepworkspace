@@ -1,6 +1,6 @@
 import { DrawingsSelection, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import isEqual from 'lodash/isEqual';
+import { isEqual } from 'lodash';
 import { setCurrentDrawingsSelection } from './drawings.actions';
 
 export const UNSYNCED_DRAWINGS_FEATURE_KEY = 'unSyncedDrawings';

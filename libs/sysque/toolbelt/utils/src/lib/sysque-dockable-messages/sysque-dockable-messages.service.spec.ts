@@ -103,6 +103,17 @@ describe('DockableMessagesService', () => {
         expect(result).toEqual(false);
     });
 
+    it('should set and get ConduitFillExceeds40PercentCheckingOrNotError', () => {
+        expect(service).toBeTruthy();
+        service.setConduitFillExceeds40PercentCheckingOrNotError(true,true);
+        let result = service.getConduitFillExceeds40PercentCheckingOrNotError();
+        expect(result).toEqual([true,true]);
+
+        service.setConduitFillExceeds40PercentCheckingOrNotError(false,false);
+        result = service.getConduitFillExceeds40PercentCheckingOrNotError();
+        expect(result).toEqual([false,false]);
+    });
+
     it('should set and get CodeCheckingExceedingMaximumAngle', () => {
         expect(service).toBeTruthy();
         service.setCodeCheckingExceedingMaximumAngle(true, 1, 2);

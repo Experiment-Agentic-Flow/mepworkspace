@@ -56,7 +56,7 @@ describe('TypicalsService', () => {
     expect(req.request.method).toEqual('POST');
   }));
 
-  it('should append token on header before making request', () => {
+  it('should append token on header before making request', async() => {
     const getStore = (options) => new CustomStore(options);
     const options = {
       key: 'id',
@@ -71,7 +71,7 @@ describe('TypicalsService', () => {
   
     typicalsService.getDataSourceConfiguration(null);
     const beforeSendOptions = { headers: <any>{} };
-    (AspNetData.createStore as jest.Mock).mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
+    await (AspNetData.createStore as jest.Mock).mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
   
     expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
   });
@@ -88,4 +88,21 @@ describe('TypicalsService', () => {
     expect(result).toBeDefined();
     expect(result.filter()).toEqual(expectedFilterOptions);
   });
+
+  it('should emit a true response when a typical exists', fakeAsync(() => {
+    const estimateLineItemURI = 'http://estimate-line-item.com';
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: TypicalsService = TestBed.inject(TypicalsService);
+    const typicalData = { estimateId: '1012', name: 'room1' };
+
+    let response = [];
+    subject.checkIsExistingTypical({ estimateId: typicalData.estimateId, name: typicalData.name }).subscribe((r) => response.push(r));
+
+    const req = httpTestingController.expectOne(`${estimateLineItemURI}/typicals/exists?name=${typicalData.name}&estimateId=${typicalData.estimateId}`);
+    req.flush(true);
+
+    expect(response[0]).toBeDefined();
+    expect(response[0]).toEqual(true);
+    expect(req.request.method).toEqual('GET');
+  }));
 });

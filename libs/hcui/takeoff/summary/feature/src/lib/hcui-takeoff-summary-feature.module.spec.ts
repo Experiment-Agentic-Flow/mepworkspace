@@ -1,14 +1,14 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
-import { HcuiTakeoffSummaryFeatureModule, summaryRoutes } from './hcui-takeoff-summary-feature.module';
+import { TestBed } from '@angular/core/testing';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { HcuiTakeoffSummaryFeatureModule, summaryRoutes } from './hcui-takeoff-summary-feature.module';
 
 describe('HcuiTakeoffSummaryFeatureModule', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       providers: [],
       imports: [HcuiTakeoffSummaryFeatureModule],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     expect(HcuiTakeoffSummaryFeatureModule).toBeDefined();

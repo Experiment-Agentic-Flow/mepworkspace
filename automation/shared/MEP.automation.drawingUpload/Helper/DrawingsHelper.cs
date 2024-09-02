@@ -113,11 +113,11 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _waitHelper.PowerNap();
       _drawingsPage.ClickSetMultipleDrawingScaleButton();
-      _waitHelper.PowerNap();
+      _waitHelper.PowerNap("medium");
       _drawingsPage.MoveToFlyoutScaleByIndex(index);
-      _waitHelper.PowerNap();
+      _waitHelper.PowerNap("large");
       _drawingsPage.ClickFlyoutScaleByIndex(index);
-      _waitHelper.PowerNap();
+      _waitHelper.PowerNap("medium");
     }
 
     public void UploadAnyDrawing(string drawingFileName, FileExtension fileExtension)
