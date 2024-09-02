@@ -1,19 +1,19 @@
 @import 'trimbleThemes/theme.scss';
 
-#progress-section{
+#header-section{
   display: flex;
-  flex-direction: column;
-  height: 184px;
+  flex-direction: column;  
+  padding: 0px 20px;
 }
 
-#progress-modal-title{
+#results-modal-title{
   font-size: $font-size-16;
   font-weight: $font-weight-semi-bold;
   line-height: 24px;
   text-align: left;
-  gap: 8px;
-  height: 24px  ;
-
+  gap: 16px;
+  height: 24px;
+  margin-bottom: 16px;
 }
 
 ::ng-deep .dx-popup-content.dx-popup-content-scrollable {
@@ -21,8 +21,40 @@
   padding-bottom: 0px;
 }
 
-::ng-deep .dx-overlay-content.dx-popup-normal.dx-resizable {
-  border-radius: 8px !important;
+#results-section{
+  padding: 0px 20px;
+  margin-top: 20px;
+}
+
+#success-section{
+  border-top: 1px solid $col_neutral_gray_1;
+  height: 40px;
+  border-bottom: 1px solid $col_neutral_gray_1;
+}
+
+
+::ng-deep #version-drawings-failures-dialog {
+
+  & .dx-overlay-content.dx-popup-normal.dx-resizable {
+    max-height: calc(100vh - 32px) !important;
+    border-radius: 8px !important;
+  }
+  & .dx-popup-content {
+    padding: 0px;
+  }
+  & .dx-popup-normal{
+    padding: 20px 0;
+  }
+  & .dx-popup-title.dx-toolbar .dx-toolbar-item:last-child{
+    padding-right: 10px;
+  }
+  * .dx-popup-title.dx-toolbar{
+    padding: 0px 20px;
+  }
+}
+  
+#failures-section{
+  min-height: 147px;
 }
 
 #progress-section-element{
@@ -33,10 +65,10 @@
   height: 144px;
 }
 
-#progress-modal {
+#results-modal {
   display: flex;
   flex-direction: column;
-  padding: 0px 4px;
+  padding: 0px;
   height: 100%;
 
   & .mep-spinner{
@@ -50,7 +82,16 @@
   }
 }
 
-#progress-modal-progress {
+#results-modal-description{
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular;
+  line-height: 21px;
+  text-align: left;
+  gap: 8px;
+  
+}
+
+#results-modal-progress {
   margin-top: 125px;
   font-family: Open Sans;
   font-size: $font-size-16;
@@ -61,14 +102,21 @@
   color: $col_trimble_brand_neutral_gray;
 }
 
-#progress-modal-buttons{
+#results-modal-buttons{
   z-index: 20000;
   text-align: right;
   margin-top: auto;
+  padding-right: 20px;
+  padding-top: 20px;  
+  border-top: $col_neutral_gray_0 1px solid;
 }
 
-#progress-section{
+#header-section{
   display: flex;
   flex-direction: column;
-  height: 184px;
+}
+
+#totals-section {
+  margin: 0px 20px; 
+  border-top: 1px solid $col_neutral_gray_2;
 }

@@ -119,7 +119,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     setTimeout(() => {      
       this.inProgressDialogVisible = false;
       this.failuresDialogVisible = true;
-    }, 5000);
+    }, 3000);
 
   }
 

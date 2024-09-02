@@ -1,29 +1,46 @@
-<div id="versionDrawingsDialogContainer" *transloco="let t; read: 'drawingsFeature'">
+<div id="versionDrawingsFailuresDialogContainer" *transloco="let t; read: 'drawingsFeature'">
   <dx-popup
+    [minHeight]="420"
+    [height]="'auto'"
     [width]="600"
-    [height]="280"
-    [showTitle]="false"
+    [showTitle]="true"
     [dragEnabled]="false"
     [shading]="true"
     [hideOnOutsideClick]="false"
     [showCloseButton]="true"
-    [visible]="isVisible"    
+    [visible]="isVisible"
+    [wrapperAttr]="{ id: 'version-drawings-failures-dialog' }"
+    title="{{ t('batchDrawingVersioning.drawingVersioning') }}"
   >
     <div *dxTemplate="let data of 'content'">
-      <div id="progress-modal">
-        <div id="progress-section">
-          <div id="progress-modal-title">{{ t('batchDrawingVersioning.drawingVersioning') }}</div>
-          
+      <div id="results-modal">
+        <div id="header-section">
+          <div id="results-modal-description">{{ t('batchDrawingVersioning.description') }}</div>
         </div>
-        <div id="progress-modal-buttons">
+        <div id="results-section">
+          <div id="success-section">
+           
+          </div>
+          <div id="failures-section" >
+            <div id="failures-header">
+              <span>x </span>
+              <span>Failures</span>
+              <span>3</span>
+            </div>
+            <div id="failure-details" *ngFor="let item of items" >
+             {{ item.text}}
+            </div>
+            
+          </div>
+        </div>
+        <div id="totals-section"></div>
+
+        <div id="results-modal-buttons">
           <button id="version-drawings-cancel" class="theme-button-outline" (click)="onCloseClicked()">
             {{ t('batchDrawingVersioning.cancel') }}
           </button>
         </div>
       </div>
-
     </div>
   </dx-popup>
 </div>
-
-
