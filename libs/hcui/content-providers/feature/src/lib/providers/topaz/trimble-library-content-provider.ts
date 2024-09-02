@@ -53,7 +53,8 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
           const priceOrigin = extendedDiscoveryItem.isPriceCompanyDefined ? PriceOrigin.CompanyDefined : null;
           const customLabor = extendedDiscoveryItem.customLabor;
           const laborType = laborUnit;
-          const laborOrigin = extendedDiscoveryItem.isLaborCompanyDefined ? LaborOrigin.CompanyDefined : null;
+          const isCompanyDefinedLabor = extendedDiscoveryItem.isLaborCompanyDefined && laborUnit === LaborUnits.TrimbleLabor;
+          const laborOrigin = isCompanyDefinedLabor ? LaborOrigin.CompanyDefined : null;
 
           const item: ContentItem = {
             ...contentItem,
