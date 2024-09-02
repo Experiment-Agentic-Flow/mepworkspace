@@ -491,8 +491,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       }
     } else {
       this.checkedCircuit.push(event);
-      const selectionExist = this.facade.getLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS);
-      this.disableApplyBtn = selectionExist === GlobalConstants.TRUE.toLocaleLowerCase() ? false : true;
+      const selectionExists: boolean = this.facade.getLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS);
+      this.disableApplyBtn = !selectionExists;
     }
     this.dockedState.checkBoxConfigs = this.checkedCircuit;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
@@ -915,12 +915,13 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     });
   }
 
-  public enableApplyBtn(newValue: string): void {
-    if (newValue == 'true' && this.checkedCircuit.length > 0) {
+  public enableApplyBtn(newValue: boolean): void {
+    if (newValue && this.checkedCircuit.length > 0) {
       this.disableApplyBtn = false;
     } else {
       this.disableApplyBtn = true;
     }
+    this.cd.detectChanges();
   }
 
   //#region Copy-Paste logic
