@@ -94,6 +94,12 @@
       "industry": "Secteur",
       "invalidCharactersInEstimateName":"Le nom n'est pas valide. Les caractères spéciaux /:* ?\"<>| ne sont pas autorisés lorsqu'un projet est créé avec le même nom."
     },
+    "status": {
+      "none": "Aucun",
+      "inProgress": "En cours",
+      "readyForEstimating": "Prêt pour l'estimation",
+      "completed": "Terminé"
+    },
     "industry": {
       "mechanical": "CVS",
       "electrical": "Électricité",

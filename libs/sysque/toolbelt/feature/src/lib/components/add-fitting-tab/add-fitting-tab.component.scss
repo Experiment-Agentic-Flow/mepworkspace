@@ -5,6 +5,12 @@
   padding-top: 18px; 
   padding-bottom: 30px;
 }
+
+::ng-deep .dx-tabpanel-tabs-position-top .dx-tabs-wrapper {
+  background: transparent !important;
+  width: 280px !important;
+}
+
 .add-fitt-h {
   color: rgba(0, 0, 0, 0.90);
   font-size: 20px;
