@@ -1,6 +1,6 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants';
 import { PURCHASE_LIST_DROPDOWN_BUTTONS } from '../../assets/constants/purchase-list-dropdown-buttons.contants';
 import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
+import { filter } from "rxjs/operators";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -70,6 +71,37 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     });
     this.setBreadcrumbs();
     this.setIndustry();
+    this.handleProductsAddedToQuickList();
+  }
+
+  handleProductsAddedToQuickList() {
+    combineLatest([this.projectsFacade.getQuickLists$, this.projectsFacade.selectedProject$])
+      .pipe(
+        filter(([quickLists, selectedProject]) => {
+          return quickLists !== undefined && selectedProject !== undefined && typeof quickLists.get === 'function'
+        }),
+        map(([quickLists, selectedProject]) => {
+          return quickLists.get(this.selectedProject?.id);
+        }),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(entries => {
+        this.purchaseListItems = this.purchaseListItems.map(item => {
+          if (entries) {
+            const itemExist = entries.find(product => product.id === item.id);
+            const addedToQuickList = itemExist ? itemExist.addedToQuickList : false;
+            return {
+              ...item,
+              addedToQuickList
+            };
+          } else {
+            return {
+              ...item,
+              addedToQuickList: false
+            };
+          }
+        });
+      });
   }
 
   setBreadcrumbs() {
@@ -131,14 +163,32 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     return this.innerWidth > DeviceWidth.mobileMaxWidth;
   }
 
-  addToQuickList(item, i) {
-    this.purchaseListItems[i].addedToQuickList = true;
-    this.purchaseListItems[i].amount = 1;
+  addToQuickList(productItem, i) {
+    this.purchaseListItems = this.purchaseListItems.map((item, index) => {
+      if (productItem.id === item.id) {
+        return {
+          ...item,
+          addedToQuickList: true,
+          amount: 1
+        };
+      }
+      return item;
+    });
+    this.projectsFacade.addToQuickList(this.selectedProject?.id, this.purchaseListItems[i]);
   }
 
-  removeFromQuickList(item, i) {
-    this.purchaseListItems[i].addedToQuickList = false;
-    this.purchaseListItems[i].amount = 0;
+  removeFromQuickList(productItem, i) {
+    this.purchaseListItems = this.purchaseListItems.map((item, index) => {
+      if (productItem.id === item.id) {
+        return {
+          ...item,
+          addedToQuickList: false,
+          amount: 0
+        };
+      }
+      return item;
+    });
+    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.purchaseListItems[i]);
   }
 
   handleIndustryChange($event: string) {
