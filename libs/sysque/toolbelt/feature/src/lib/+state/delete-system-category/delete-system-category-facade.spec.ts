@@ -10,6 +10,9 @@ import { Store } from '@ngrx/store';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { BackendService } from '../../../../../utils/src';
 import { CategoryOptionsReturnCodes } from '../../models/category-options-return-codes';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
+import { GlobalConstants } from '../../constants/global-constants';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 describe('DeleteSystemFacade', () => {
   let facade: DeleteSystemCategoryFacade;
@@ -17,7 +20,9 @@ describe('DeleteSystemFacade', () => {
   let backendService: BackendService;
   let store: Store;
 
-  localStorageService = {} as LocalStorageService;
+  localStorageService = {
+    updateDispatchLocalStorage: jest.fn()
+  } as unknown as LocalStorageService;
   backendService = {} as BackendService;
   backendService.messageHandler = {} as any;
   store = {} as Store;
@@ -50,33 +55,38 @@ describe('DeleteSystemFacade', () => {
     expect(sendRequestSpy).toHaveBeenCalledWith('ChangeHeight', [height]);
   });
 
-  it('should update system info', () => {
-    const systemName = 'testSystem';
-    store.select = jest.fn().mockReturnValue(of(['test']));
-    store.dispatch = jest.fn();
-    const data: SystemInfo[] = [
-      {
-        name: 'test1',
-        unitType: 'test2',
-        id: '1',
-        inVisibility: 'test3',
-        systemShape: 'test',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-      {
-        name: 'test3',
-        unitType: 'test2',
-        id: '2',
-        inVisibility: 'test3',
-        systemShape: 'test',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-    ];
-    const dispatch = jest.spyOn(store, 'dispatch');
-    facade.updateSystemInfo(systemName);
-    expect(dispatch).toHaveBeenCalled();
+  it('should update categoryList when categories is not null', () => {
+    const systems: SystemInfo[] = [];
+    const categories: TabDescription[] = [];
+    const state = { categoryList: [], systemList: [] } as unknown as SysqueElectricalState;
+
+    jest.spyOn(facade, 'getSystemState').mockReturnValue(state);
+
+    facade.updateSystemInfo(systems, categories);
+
+    expect(state.categoryList).toBe(categories);
+    expect(state.systemList).toEqual([]);
+    expect(localStorageService.updateDispatchLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      state
+    );
+  });
+
+  it('should update systemList when categories is null', () => {
+    const systems: SystemInfo[] = [];
+    const categories: TabDescription[] = null;
+    const state = { categoryList: [], systemList: [] } as unknown as SysqueElectricalState;
+
+    jest.spyOn(facade, 'getSystemState').mockReturnValue(state);
+
+    facade.updateSystemInfo(systems, categories);
+
+    expect(state.systemList).toBe(systems);
+    expect(state.categoryList).toEqual([]);
+    expect(localStorageService.updateDispatchLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      state
+    );
   });
 
   it('should get a localStorage item when getLocalStorageItem is called', () => {
