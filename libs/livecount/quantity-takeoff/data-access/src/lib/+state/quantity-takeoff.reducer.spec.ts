@@ -51,7 +51,6 @@ describe('TakeoffReducer', () => {
         const populatedState = generatePopulateState(state);
         const reducer = clearPanelRelatedFeatureState(quantityTakeoffReducer);
         const reducedState = reducer(populatedState, clearAction);
-
         expect(reducedState).toEqual(state);
       });
     });
@@ -78,6 +77,7 @@ describe('TakeoffReducer', () => {
       currentGridState: undefined,
       isGridEdited: false,
       annotationTakeoffIds: undefined,
+      objects3DToBeHighlighted: undefined,
     };
 
     return populatedState;
