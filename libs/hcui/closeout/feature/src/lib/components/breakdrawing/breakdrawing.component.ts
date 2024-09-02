@@ -12,7 +12,7 @@ import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
 import { distinct, filter, map, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
@@ -72,8 +72,8 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
             drawingBreakdown.name = physicalDrawing
               ? physicalDrawing.name
               : drawing
-              ? drawing.name
-              : this.translocoService.translate('estimateTakeoff.grid.noDrawing');
+                ? drawing.name
+                : this.translocoService.translate('estimateTakeoff.grid.noDrawing');
           });
           this.updatedBreakdownPayload = clonedData;
           breakdown = { ...this.updatedBreakdownPayload };
@@ -85,7 +85,7 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
               key: this.keyFieldName,
               onUpdating: (key, update) => this.dataSourceUpdating(key, update),
             }),
-          })
+          });
         }
       )
     );

@@ -3,7 +3,7 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile, take } from 'rxjs/operators';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
@@ -27,7 +27,10 @@ export class CrewrateComponent implements OnInit, OnDestroy {
   alive = true;
   isUkLicense: boolean;
 
-  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) {}
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private stateService: CloseoutStateService
+  ) {}
 
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);

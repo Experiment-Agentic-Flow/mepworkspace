@@ -3,20 +3,20 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { AnnotationAdderElevationComponent } from '../annotation-adder-elevation/annotation-adder-elevation.component';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 import { AnnotationDetailsComponent } from '../annotation-details/annotation-details.component';
 import { AnnotationStyleInputsComponent } from '../annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from '../annotation-style/annotation-style.component';
 import { AnnotationPropertiesComponent } from './annotation-properties.component';
-import { StateService } from '../../application-services/state.service';
 
 describe('AnnotationPropertiesComponent', () => {
   let component: AnnotationPropertiesComponent;
@@ -196,7 +196,7 @@ describe('AnnotationPropertiesComponent', () => {
         } as AnnotationGroup);
 
         createComponent();
-        jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');        
+        jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
         component.ngOnInit();
 
         const isOpen = await firstValueFrom(component.isOpen$);

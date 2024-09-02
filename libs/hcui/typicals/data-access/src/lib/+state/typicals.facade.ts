@@ -9,6 +9,7 @@ import { typicalsQuery } from './typicals.selectors';
 })
 export class TypicalsFacade {
   isTypicalSuccessfullyCreated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyCreated);
+  isExistingTypical$ = this.store.select(typicalsQuery.getIsExistingTypical);
 
   constructor(private store: Store<TypicalsPartialState>) {}
 
@@ -18,5 +19,9 @@ export class TypicalsFacade {
 
   resetTypicalCreated() {
     this.store.dispatch(TypicalsActions.resetTypicalCreated());
+  }
+
+  isExistingTypical(typicalData: { estimateId: string; name: string } ) {
+    this.store.dispatch(TypicalsActions.checkIsExistingTypical({typicalData}));
   }
 }

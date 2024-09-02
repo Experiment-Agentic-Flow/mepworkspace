@@ -32,7 +32,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
       _waitHelper.PowerNap("large");
       _webDriverManager.WebDriver.Navigate().Refresh();
       _assembliesPage.SelectFolderByIndex(index);
-      _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _assembliesPage.ClickCreateAssembly();
     }
 
@@ -90,7 +90,6 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
     {
       _assembliesPage.ClickDeleteButton();
       _assembliesPage.ClickCancelDeleteFolder();
-      _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
     }
 
     public void CancelEditingFolder(string folderNameEdited)
@@ -130,6 +129,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
       AddFolder(folderName);
       AddAssembly(index);
       _assemblyBuilderHelper.AddAssemblyName(assemblyName);
+      _assemblyBuilderHelper.AddItem(itemName);
       _assemblyBuilderHelper.AddItem(itemName);
       _assemblyBuilderHelper.SaveAssembly();
       _assemblyBuilderHelper.CloseAssembly();
@@ -199,7 +199,6 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
     {
       _assembliesPage.DragAndDropFolderIntoAnotherFolder();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
     }
 
     public void OpenAssembly()

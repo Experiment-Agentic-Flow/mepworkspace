@@ -184,6 +184,8 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void WaitForReplaceIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byReplaceIcon);
 
+    public void ClickOnMultipleLineItem(int index) => ActionsHelper.ClickMultipleRows(_byItemDescription, index);
+
     #endregion methods
   }
 }

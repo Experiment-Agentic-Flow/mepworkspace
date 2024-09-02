@@ -1,4 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 export interface MEPDialogOptions {
   title?: string;
@@ -11,6 +11,7 @@ export interface MEPDialogOptions {
   dialogMinHeight: string;
   dialogWidth: string;
   useInnerHTML?: boolean;
+  wrapperClass?: string;
 }
 
 export const defaultDialogOptions: MEPDialogOptions = {
@@ -60,4 +61,3 @@ export const defaultDiscardChangesConfirmationDialog: MEPDialogOptions = createD
   secondaryButtonText: 'cancelButton',
   dialogWidth: '350px',
 });
-

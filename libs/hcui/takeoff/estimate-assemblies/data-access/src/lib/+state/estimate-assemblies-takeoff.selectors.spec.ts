@@ -1,4 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import {
   ESTIMATE_ASSEMBLIES_TAKEOFF_FEATURE_KEY,
   EstimateAssembliesTakeoffPartialState,

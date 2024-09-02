@@ -139,8 +139,8 @@ describe('ImportItemsEffects', () => {
         action: ImportItemsActions.confirmingImportFailed(),
       },
       {
-        importStatus: ImportItemsStatus.multiUserImportFailed,
-        action: ImportItemsActions.multiUserImportFailed(),
+        importStatus: ImportItemsStatus.dataAlreadyExtracted,
+        action: ImportItemsActions.dataAlreadyExtracted(),
       },
     ].forEach((input) => {
       it(`should start hub, handle status updated event for ${input.importStatus}`, () => {

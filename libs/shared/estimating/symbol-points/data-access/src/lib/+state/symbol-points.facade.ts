@@ -27,4 +27,8 @@ export class SymbolPointsFacade {
   createCompanySymbolPoint(name: string, svgSymbolContent: string) {
     this.store.dispatch(symbolPointsActions.createCustomCompanySymbolPoint({ name, svgSymbolContent }));
   }
+
+  deleteCompanySymbolPoints(symbolPointIds: string[]) {
+    this.store.dispatch(symbolPointsActions.deleteCompanySymbolPoints({ symbolPointIds }));
+  }
 }

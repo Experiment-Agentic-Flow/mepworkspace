@@ -8,7 +8,7 @@ import {
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import isEqual from 'lodash/isEqual';
+import { isEqual } from 'lodash';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
@@ -122,17 +122,7 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     this.autoSelectNameInput = true;
   }
 
-  search() {
-    if (this.isEditSearch) {
-      this.rerunSearch();
-    } else {
-      this.createPatternSearch();
-    }
-
-    this.reset();
-  }
-
-  private rerunSearch(): void {
+  rerunSearch(): void {
     const options: RepeatSearchOptions = {
       minimumConfidence: this.selectedConfidence / 100,
       rotations: this.rotations,
@@ -143,9 +133,11 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       name: this.searchName,
     };
     this.autocountFacade.rerunSearch(repeatSearchSource, this.url, options);
+
+    this.reset();
   }
 
-  private createPatternSearch() {
+  createSearch() {
     const confidence = this.selectedConfidence / 100;
     // we keep a default delta for the cases when the element we primary searched is small, and the text near it is bigger
     const delta = Math.max(this.area.secondarySearchArea?.height ?? 0, this.area.secondarySearchArea?.width ?? 0, 50);
@@ -162,6 +154,8 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       points: this.searchInWorkspace && this.showSearchInWorkspace ? this.area.points : undefined,
       delta,
     });
+
+    this.reset();
   }
 
   cancel() {

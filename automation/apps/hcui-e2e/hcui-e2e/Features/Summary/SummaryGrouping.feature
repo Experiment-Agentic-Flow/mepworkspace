@@ -169,3 +169,35 @@ Examples:
 		| regionIndustry |
     | USElec         |
 
+
+  Scenario: Takeoff Trade Service items and apply Group By Material in a Fullscreen Estimate
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator navigate to summary page after takeoff two Trade Service item in Fullscreen Takeoff
+  When the estimator group by Material
+  Then the summary grid grouping is displayed with Material
+
+	Examples:
+		| regionIndustry |
+    | USElec         |
+
+
+  Scenario: Takeoff Trade Service items and apply Group By Material in a Graphical Estimate
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator navigate to summary page after takeoff two Trade Service item in Graphical Takeoff
+  When the estimator group by Material
+  Then the summary grid grouping is displayed with Material for Graphical
+
+	Examples:
+		| regionIndustry |
+    | USElec         |
+
+
+  Scenario: Clear the applied Group By Material in a Fullscreen Estimate
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator navigate to summary page after takeoff two Trade Service item in Fullscreen Takeoff
+  When the estimator clear the applied group by Material
+  Then the summary grid is displayed with no Material grouping header for Fullscreen
+
+	Examples:
+		| regionIndustry |
+    | USElec         |

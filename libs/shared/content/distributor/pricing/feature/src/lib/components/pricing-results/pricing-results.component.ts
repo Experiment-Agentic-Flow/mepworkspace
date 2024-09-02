@@ -28,7 +28,7 @@ import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interfa
 import { TranslocoService } from '@ngneat/transloco';
 import { NumberStyles, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'mep-pricing-results',
@@ -214,8 +214,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     });
     const distributor = cell.data.distributors.find((d) => d.distributorId === cell.column.dataField);
 
-    if (distributor.isPriceExists && distributor.distributorTotalPrice === cell.data.lowestPrice) {
-      notification.visible = true;
+    if (distributor && distributor.isPriceExists && distributor.distributorTotalPrice === cell.data.lowestPrice) {
+      notification.visible = true;   
       notification.tooltip = this.translocoService.translateObject('distributorPricing.priceResultsGrid.lowestPrice');
     }
     return notification;

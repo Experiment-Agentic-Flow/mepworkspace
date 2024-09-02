@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import {
+  AnnotationGroupType,
   DEFAULT_POINT_TEXT_BACKGROUND,
   DEFAULT_POINT_TEXT_COLOR,
   LATEST_ANNOTATION_VERSION,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   FabricLinkedViewAnnotation,
   FabricNoteAnnotation,
@@ -172,10 +172,7 @@ export class ObjectFactory {
     properties.top = top;
     properties.left = left;
     properties.stroke = properties.vertexStroke;
-    properties.label = this.getWorkspaceIndexedLabel(
-      properties.label,
-      AnnotationsConstants.GROUP_TYPE.rectangleWorkspace
-    );
+    properties.label = this.getWorkspaceIndexedLabel(properties.label, AnnotationGroupType.rectangularWorkspace);
 
     const rectangle = new fabric.RectangleWorkspace(properties);
     return rectangle as FabricRectangularWorkspaceAnnotation;
@@ -214,10 +211,7 @@ export class ObjectFactory {
 
   static buildPolygonWorkspace(options, points: [{ x: number; y: number }]) {
     const properties = this.buildPolygonProperties(options);
-    properties.label = this.getWorkspaceIndexedLabel(
-      properties.label,
-      AnnotationsConstants.GROUP_TYPE.polygonWorkspace
-    );
+    properties.label = this.getWorkspaceIndexedLabel(properties.label, AnnotationGroupType.polygonWorkspace);
 
     const polygonWorkspace = new fabric.PolygonWorkspace(points, properties);
     return polygonWorkspace as FabricPolygonWorkspaceAnnotation;

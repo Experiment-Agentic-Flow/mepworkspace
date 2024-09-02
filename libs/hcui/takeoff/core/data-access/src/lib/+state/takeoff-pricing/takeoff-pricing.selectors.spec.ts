@@ -1,7 +1,7 @@
 import { CORE_TAKEOFF_FEATURE_KEY, CoreTakeoffPartialState, CoreTakeoffState } from '../core-takeoff.reducer';
 import { TakeoffPricingState, initialPricingState } from './takeoff-pricing.reducer';
 import * as TakeoffPricingQuery from './takeoff-pricing.selectors';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 describe('Takeoff Pricing Selectors', () => {
   let storeState: CoreTakeoffPartialState;
