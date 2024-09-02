@@ -35,6 +35,11 @@ export const GetProjectsListSuccess = createAction(
   props<{ projectList: ProjectRecords[] }>()
 );
 
+export const updateCategories = createAction(
+  '[ToolBelt] Update categories',
+  props<{ categoryList: TabDescription[] }>()
+);
+
 export const UpdateSystemInfo = createAction(ToolbeltActionsNames.UpdateSystemInfo());
 
 export const UpdateSystemInfoSuccess = createAction(
