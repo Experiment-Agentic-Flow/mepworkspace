@@ -20,7 +20,9 @@ namespace hcui_e2e.Pages.WBS
     #endregion By locators
 
     #region methods
-    public void ClickCategory() => ActionsHelper.DoubleClick(_byCategories, index: 0);
+    public void ClickAreaCategory() => ActionsHelper.DoubleClick(_byCategories, index: 0);
+    public void ClickPhaseCategory() => ActionsHelper.DoubleClick(_byCategories, index: 1);
+    public void ClickSystemCategory() => ActionsHelper.DoubleClick(_byCategories, index: 2);
     public void ClickCreateTagButton() => ActionsHelper.Click(_byCreateTagButton);
     public void ClickDeleteTagIcon() => ActionsHelper.Click(_byDeleteTagIcon);
     public void ClickYesDeleteTagButton() => ActionsHelper.Click(_byYesDeleteTagButton);
@@ -38,7 +40,6 @@ namespace hcui_e2e.Pages.WBS
     public void WaitUntilCreateTagButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateTagButton);
     public void WaitUntilTagNameVisible() => WaitHelper.WaitUntilElementIsVisible(_byWbsTagName);
     public bool IsWbsTagDisplayed(string tagName) => ActionsHelper.IsElementDisplayed(By.CssSelector("div[title='" + tagName + "']"));
-
     #endregion methods
   }
 }

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { EstimatesApiService } from './estimates-api.service';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { estimatesQuery } from '../+state/estimates.selectors';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('EstimatesApiService', () => {
   beforeEach(() => {
@@ -59,6 +59,37 @@ describe('EstimatesApiService', () => {
 
       expect(emits[0]).toEqual({id: 'sub-job-id', name: 'sub-job-name'});
     });
+  });
+
+  describe('laborUnits$', () => {
+    [
+      { laborUnits: LaborUnits.TrimbleLabor, expectedLaborUnits: LaborUnits.TrimbleLabor },
+      { laborUnits: LaborUnits.MCAALabor, expectedLaborUnits: LaborUnits.MCAALabor },
+      { laborUnits: LaborUnits.UKLabour, expectedLaborUnits: LaborUnits.TrimbleLabor },
+      { laborUnits: LaborUnits.NECANormal, expectedLaborUnits: LaborUnits.NECANormal },
+      { laborUnits: LaborUnits.NECADifficult, expectedLaborUnits: LaborUnits.NECADifficult },
+      { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborUnits: LaborUnits.NECAVeryDifficult },      
+    ].forEach((testCase) => {
+      it('should provide the labor units of the currently selected estimate', () => {
+        const storeMock = TestBed.inject(MockStore);
+        const selectedEstimateExpected =
+          {
+            id: 'PRODUCT-AAA',
+            name: 'name',
+            laborUnits:  testCase.laborUnits,
+          } as Estimate;
+  
+        storeMock.overrideSelector(estimatesQuery.getSelectedEstimate,
+          selectedEstimateExpected);
+  
+        const subject = TestBed.inject(EstimatesApiService);
+        const emits = [];
+        subject.laborUnits$.subscribe((units) => emits.push(units));
+  
+        expect(emits).toEqual([testCase.expectedLaborUnits]);
+      });
+  
+    });  
   });
 
 });

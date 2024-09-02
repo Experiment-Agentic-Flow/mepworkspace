@@ -6,12 +6,23 @@
         #input
         type="text"
         [(ngModel)]="folderName"
-        [ngClass]="[isDisabledPath ? 'path-file-disabled' : 'path-file-enabled']"
-        [disabled]="isDisabledPath"
+        class="path-file"
       />
       <button class="icon-button" (click)="onFileSelected()">
         <img class="icon" src="assets/img/Save Search.png" alt="Save Search" />
       </button>
+    </div>
+    <div class="link-project-container">
+      <label class="link-project">{{ data.linkProject }}</label>
+      <div class="checkbox-container">
+        <input
+          type="checkbox"
+          id="configCheckbox"
+          #configCheckbox
+          [(ngModel)]="linkProject"
+          (change)="linkConfigurationToProject($event.target.checked)"
+        />
+      </div>
     </div>
     <div style="margin-top: 20px; width: 100%">
       <sysque-alert
@@ -31,14 +42,12 @@
       id="revert-button"
       class="revert-container"
       text="{{ data.revertName }}"
-      [disabled]="isDisabledButton"
       (onClick)="onRevertClick()"
     ></dx-button>
     <dx-button
       id="apply-button"
-      class="apply-container-enabled"
+      class="apply-container"
       text="{{ data.applyName }}"
-      [disabled]="isApplyDisabledButton"
       (onClick)="onApplyClick()"
     ></dx-button>
   </div>

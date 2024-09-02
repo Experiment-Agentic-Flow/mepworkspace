@@ -3,7 +3,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { Subject } from 'rxjs';
 import { skip, takeUntil, withLatestFrom } from 'rxjs/operators';
 
@@ -26,7 +26,10 @@ export class SetProjectComponent implements OnDestroy {
   selectedExistingProjectId = '';
   isSelectProjectButtonEnabled = false;
 
-  constructor(private projectsFacade: ProjectsFacade, private estimatesFacade: EstimatesFacade) {
+  constructor(
+    private projectsFacade: ProjectsFacade,
+    private estimatesFacade: EstimatesFacade
+  ) {
     this.projectsFacade.allUserProjects$.pipe(takeUntil(this.unsubscribe$)).subscribe((projects) => {
       this.existingProjects = this.filteredProjects = projects;
     });

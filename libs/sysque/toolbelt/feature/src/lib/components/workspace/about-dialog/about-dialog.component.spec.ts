@@ -1,6 +1,15 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { AboutDialogComponent } from './about-dialog.component';
+import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
+import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { CommonModule } from '@angular/common';
+import { DxButtonModule, DxTemplateModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ABOUT_DIALOG_FACADE_TOKEN, IAboutDialogFacade } from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
@@ -21,12 +30,14 @@ describe('AboutDialogComponent', () => {
   
     await TestBed.configureTestingModule({
       declarations: [AboutDialogComponent],
+      imports: [SysqueFrameModule, CommonModule, MockModule(DxTemplateModule), MockModule(DxButtonModule)],
       providers: [
-        { provide: ABOUT_DIALOG_FACADE_TOKEN, useValue: mockAboutDialogFacade },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+          { provide: ABOUT_DIALOG_FACADE_TOKEN, useValue: mockAboutDialogFacade },
+          { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
-  
+
     const fixture = TestBed.createComponent(AboutDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

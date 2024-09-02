@@ -1,5 +1,5 @@
+import { Component } from '@angular/core';
 import 'jest-preset-angular/setup-jest';
-import { Component, Injectable, NgModule } from '@angular/core';
 
 jest.mock('vectortracer', () => {
   return {
@@ -8,17 +8,6 @@ jest.mock('vectortracer', () => {
 });
 
 //
-
-class SymbolPointsFacade {
-  createCompanySymbolPoint() {}
-  saveCompanySelectedSymbolPointIds() {}
-}
-
-jest.mock('@hcworkspace/shared/estimating/symbol-points/data-access', () => {
-  return {
-    SymbolPointsFacade,
-  };
-});
 
 //
 

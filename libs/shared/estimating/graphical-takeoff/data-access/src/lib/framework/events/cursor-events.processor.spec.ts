@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CANVAS_CALLBACK_NAME,
   DecorationSpecialTypes,
@@ -8,7 +7,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { using } from 'jasmine-test-cases';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -215,7 +213,7 @@ describe('CursorEventsProcessor', () => {
 
     it('should invoke callback if mouse is over linkedView and run is not in progress', () => {
       ActiveRun.inProgress = false;
-      const target = { groupType: AnnotationsConstants.GROUP_TYPE.linkedView };
+      const target = { groupType: AnnotationGroupType.linkedView };
       const coords = new fabric.Point(mouseEvent.offsetX, mouseEvent.offsetY);
       const args = {
         name: CANVAS_CALLBACK_NAME.displayTooltipCallBack,
@@ -236,7 +234,7 @@ describe('CursorEventsProcessor', () => {
       ActiveRun.inProgress = true;
       const target = {
         specialType: DecorationSpecialTypes.linkDecoration,
-        groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
+        groupType: AnnotationGroupType.linkedView,
       };
       subject.onMouseOver(mouseEvent, target);
       expect(CallbackInvoker.invoke as jasmine.Spy).not.toHaveBeenCalled();

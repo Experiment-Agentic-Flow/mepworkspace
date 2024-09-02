@@ -3,6 +3,6 @@ import { TrimbleContentListItem } from '../../data-access/src/lib/models/trimble
 
 export abstract class TrimbleContentExplorerApi {
   abstract extendedData$: Observable<TrimbleContentListItem[]>;
-
+  abstract listId$: Observable<string>;
   abstract getExtendedData(topazIds: string[]): void;
 }

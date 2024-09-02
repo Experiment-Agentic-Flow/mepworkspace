@@ -231,6 +231,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
       PointCoords[] selectPolygonCoords = { new(150, 150) };
 
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _polygonHelper.DrawPolygonOnLayerStyle("custom");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);

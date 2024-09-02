@@ -88,7 +88,6 @@
           "devextreme",
           "devextreme-angular",
           "devextreme-aspnet-data-nojquery",
-          "lodash",
           "jquery",
           "flat",
           "rxjs/Rx",

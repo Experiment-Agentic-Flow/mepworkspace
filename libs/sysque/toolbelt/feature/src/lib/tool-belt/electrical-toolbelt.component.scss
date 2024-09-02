@@ -1,5 +1,6 @@
 @import '../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 .toolbelt-container {
+  height: 100%;
   @media screen and (max-height: 800px) {
     overflow: hidden;
     display: flex;
@@ -11,8 +12,10 @@
   background-color: #f3f3f3;
 
   .list-container {
+    overflow: auto;
     margin-top: 5px;
     background-color: #f3f3f3;
+    width: 170px;
   }
 
   .toolbelt-list-header {
@@ -53,7 +56,7 @@
 }
 
 .pop-up-menu {
-  left: 200px;
+  left: 170px;
   li {
     background: $col_background_gray;
   }
@@ -61,11 +64,6 @@
 
 .reporting-popup-menu {
   transform: translateY(-200px);
-}
-
-.list-group,
-.accordion {
-  min-width: 205px;
 }
 
 .list-group-item.list-item-left-control {
@@ -76,5 +74,19 @@
   margin: 0 10px;
   &:hover, &.selected {
     background: #E3E3E3
+  }
+}
+
+.item-label {
+  width: 100px;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+@media (min-height: 800px) {
+  .toolbelt-container {
+    .list-container {
+      height: calc(100% - 300px);
+    }
   }
 }

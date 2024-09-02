@@ -113,11 +113,10 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.remoteOperations = true;
     this.gridOptions.dataSource = this.buildStore();
-    this.gridOptions.trimValues = true;
+    this.gridOptions.editing.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.gridConfig.loadItemTypeCellLookupData,
-      takeoffQuantityCellLookupData: this.gridConfig.takeoffQuantityCellLookupData,
       customCellDisplayValue: this.gridConfig.getCustomCellDisplayValue,
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
@@ -128,7 +127,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   private onRowUpdated(e): void {
     this.elementUpdated.emit(e.key);
   }
-  
+
   private buildStore() {
     let dataSource = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId, this.id);
     return dataSource;
@@ -155,8 +154,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       this.isRowSelected = column === this.gridConfig.rowSelector;
       if (data) {
         let cellData = data[column];
-        //emitted empty string in order to deselect the selected annotation on clicking away from the cell
-        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? '');
+        //emitted 'clearSelectedAnnotation' string in order to deselect the selected annotation on clicking away from the cell
+        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? this.gridConfig.clearSelectedAnnotation);
       }
     }
   };

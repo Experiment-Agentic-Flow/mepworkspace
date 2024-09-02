@@ -1,5 +1,5 @@
 <div
-  style="margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100%"
+  style="margin: 0; padding: 0; display: flex; flex-direction: column;"
   [ngClass]="{
     's-panel-frame': true,
     'addFitting-mode': addFittingMode ? true : false,
@@ -12,7 +12,7 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      min-height: 96vh;
+      min-height: 98vh;
       width: -webkit-fill-available;
     "
   >
@@ -67,7 +67,7 @@
       *ngIf="showAddFittingBtn && !manageMode && !addFittingMode"
       [checked]="dockedState.isHangerNeeded"
       (checkboxClick)="onHangertValueChanged($event)"
-      class="modus-checkbox-r"
+      class="modus-checkbox-r hanger-check"
       checked
       [label]="hangerNeededLabel"
     ></modus-checkbox>
@@ -97,7 +97,7 @@
         [needToShow]="showClearance"
       ></sysque-cable-tray-system>
 
-      <div class="apply-container" *ngIf="isPanelSystem">
+      <div class="apply-container mt-2" *ngIf="isPanelSystem">
         <dx-button
           class="button-apply apply-section"
           [text]="applyToSelectionButton"

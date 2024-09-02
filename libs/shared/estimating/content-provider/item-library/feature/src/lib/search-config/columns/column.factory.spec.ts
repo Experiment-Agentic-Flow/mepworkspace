@@ -41,11 +41,19 @@ describe('ColumnFactory', () => {
     const expectedLabor1Columns = ColumnFactory.columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.LaborHours}` ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
     const expectedLabor2Columns = ColumnFactory.columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.Labor2Hours}` ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
     const expectedLabor3Columns = ColumnFactory.columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.Labor3Hours}` ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
+    const expectedNecaNormalColumns = ColumnFactory.columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.NECANormal}` ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
+    const expectedNecaDifficultColumns = ColumnFactory.columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.NECADifficult}` ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
+    const expectedNecaVeryDifficultColumns = ColumnFactory.columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.NECAVeryDifficult}` ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
     const expectedNoLaborColumns = expectedLabor1Columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.LaborHours}` ? { ...column, dataField: '', visible: true } : { ...column, caption: '' }));
 
-    [{ laborUnit: LaborUnits.TrimbleLabor, laborDataField: LaborCustomDataField.LaborHours, expectedColumn: expectedLabor1Columns },
-    { laborUnit: LaborUnits.Labor2, laborDataField: LaborCustomDataField.Labor2Hours, expectedColumn: expectedLabor2Columns },
-    { laborUnit: LaborUnits.Labor3, laborDataField: LaborCustomDataField.Labor3Hours, expectedColumn: expectedLabor3Columns }]
+    [
+      { laborUnit: LaborUnits.TrimbleLabor, laborDataField: LaborCustomDataField.LaborHours, expectedColumn: expectedLabor1Columns },
+      { laborUnit: LaborUnits.Labor2, laborDataField: LaborCustomDataField.Labor2Hours, expectedColumn: expectedLabor2Columns },
+      { laborUnit: LaborUnits.Labor3, laborDataField: LaborCustomDataField.Labor3Hours, expectedColumn: expectedLabor3Columns },
+      { laborUnit: LaborUnits.Labor3, laborDataField: LaborCustomDataField.NECANormal, expectedColumn: expectedNecaNormalColumns },
+      { laborUnit: LaborUnits.Labor3, laborDataField: LaborCustomDataField.NECADifficult, expectedColumn: expectedNecaDifficultColumns },
+      { laborUnit: LaborUnits.Labor3, laborDataField: LaborCustomDataField.NECAVeryDifficult, expectedColumn: expectedNecaVeryDifficultColumns },
+    ]
       .forEach((testCase) => {
         it(`should provide the correct column definition  - ${testCase.laborUnit}`, () => {
           const transloco = TestBed.inject(TranslocoService);
@@ -70,7 +78,7 @@ describe('ColumnFactory', () => {
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
-      subject.getColumns(LaborUnits.NECADifficult).subscribe((result) => (columns = result));
+      subject.getColumns(LaborUnits.UKLabour).subscribe((result) => (columns = result));
 
       expect(columns).toEqual(expect.arrayContaining(expectedNoLaborColumns));
     });

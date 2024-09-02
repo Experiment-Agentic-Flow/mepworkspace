@@ -1,21 +1,20 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { combineLatest, merge, Observable, of, Subject } from 'rxjs';
-import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
-import cloneDeep from 'lodash/cloneDeep';
+import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
+import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
+import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderResponse, OrderStatusEnum, PhaseTypeEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
-import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
-import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { OrderStatusService } from '../../services/order-status.service';
-import { StateService } from '../../application-services/state.service';
-import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import isEqual from 'lodash.isequal';
-import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
-import { RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
-import { DOCUMENT } from '@angular/common';
+import { cloneDeep, isEqual } from 'lodash';
+import { Observable, Subject, combineLatest, merge, of } from 'rxjs';
+import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import { OrderStatusService } from '../../services/order-status.service';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -115,7 +114,7 @@ export class OrderDetailsComponent implements OnInit {
     private orderStatusService: OrderStatusService,
     private stateService: StateService,
     private cdref: ChangeDetectorRef,
-    @Inject(DOCUMENT) private document: Document,
+    @Inject(DOCUMENT) private document: Document
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
   }
@@ -132,7 +131,7 @@ export class OrderDetailsComponent implements OnInit {
     let isOrderDetailFormValid = this.order.isDigital ? true : this.contactEmailsControl.valid;
     let areDeliveryDetailsValid = this.isBillingValid && this.isDeliveryValid && this.requiredByDateControl.valid;
 
-    if(!isOrderDetailFormValid || !areDeliveryDetailsValid) {
+    if (!isOrderDetailFormValid || !areDeliveryDetailsValid) {
       this.changeTab(areDeliveryDetailsValid, isOrderDetailFormValid);
     }
   }
@@ -146,8 +145,10 @@ export class OrderDetailsComponent implements OnInit {
     );
 
     this.allContacts$ = this.stateService.contacts$.pipe(
-      map(response => response?.items.filter(contact => !this.contactEmailsControl.value?.includes(contact.email))),
-      map(filteredContacts => filteredContacts ? filteredContacts.map(contact => ({ id: contact.id, email: contact.email })) : [])
+      map((response) => response?.items.filter((contact) => !this.contactEmailsControl.value?.includes(contact.email))),
+      map((filteredContacts) =>
+        filteredContacts ? filteredContacts.map((contact) => ({ id: contact.id, email: contact.email })) : []
+      )
     );
 
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
@@ -162,16 +163,15 @@ export class OrderDetailsComponent implements OnInit {
         this.addressesAreValid();
         this.addressesAreEqual();
 
-        if(this.order.erpSync.status && this.order.erpSync.status?.value !== ProgressStatusEnum.Failed) {
+        if (this.order.erpSync.status && this.order.erpSync.status?.value !== ProgressStatusEnum.Failed) {
           this.orderWasSync = true;
         }
 
         this.isOrderReadonly =
           this.order.isDigital &&
-          ( this.order.status.value === OrderStatusEnum.Submitted ||
+          (this.order.status.value === OrderStatusEnum.Submitted ||
             this.order.status.value === OrderStatusEnum.Resubmitted ||
-            this.order.status.value === OrderStatusEnum.ChangesPending
-          );
+            this.order.status.value === OrderStatusEnum.ChangesPending);
 
         this.disableOrderFields();
 
@@ -187,9 +187,9 @@ export class OrderDetailsComponent implements OnInit {
             internalNotes: this.order.internalNotes,
             glCode: this.order.erpSync.glCode,
             vendorCode: this.vendorCode,
-            erpJobCode:  this.erpJobCode,
+            erpJobCode: this.erpJobCode,
             supplier: this.order.supplierName,
-            deliveryMethod: this.order.deliveryMethod
+            deliveryMethod: this.order.deliveryMethod,
           },
           { emitEvent: false }
         );
@@ -199,10 +199,10 @@ export class OrderDetailsComponent implements OnInit {
           this.setupTabsCompleted = true;
         }
 
-        this.deliveryMethods=[
-            this.translocoService.translate('orders.delivery'),
-            this.translocoService.translate('orders.pickup')
-          ];
+        this.deliveryMethods = [
+          this.translocoService.translate('orders.delivery'),
+          this.translocoService.translate('orders.pickup'),
+        ];
       });
 
     const changeOrder$ = this.ordersFacade.order$.pipe(
@@ -219,10 +219,10 @@ export class OrderDetailsComponent implements OnInit {
       });
 
     this.ordersFacade.isLoadOrderSuccess$.pipe(take(1)).subscribe((response) => {
-        if(!this.supplierControl.value && this.isQuote && this.isDraft) {
-          this.statusControl.disable();
-          this.isStatusDisabled = true;
-        }
+      if (!this.supplierControl.value && this.isQuote && this.isDraft) {
+        this.statusControl.disable();
+        this.isStatusDisabled = true;
+      }
     });
   }
 
@@ -231,7 +231,9 @@ export class OrderDetailsComponent implements OnInit {
       {
         active: true,
         id: this.isQuote ? 'quoteDetailsTab' : 'orderDetailsTab',
-        label: this.isQuote ? this.translocoService.translate('orders.quoteDetailsTab') : this.translocoService.translate('orders.orderDetailsTab'),
+        label: this.isQuote
+          ? this.translocoService.translate('orders.quoteDetailsTab')
+          : this.translocoService.translate('orders.orderDetailsTab'),
       },
       {
         active: false,
@@ -242,7 +244,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   isDeliveryTabActive(): boolean {
-    return this.tabs.find(x => x.active).id === 'deliveryDetailsTab';
+    return this.tabs.find((x) => x.active).id === 'deliveryDetailsTab';
   }
 
   ngAfterContentChecked() {
@@ -272,16 +274,17 @@ export class OrderDetailsComponent implements OnInit {
     this.validateERPFields();
     this.syncOrderEvent.emit(true);
 
-    let isOrderDetailFormValid = this.erpJobCodeControl.valid && this.glCodeControl.valid && this.vendorCodeControl.valid;
+    let isOrderDetailFormValid =
+      this.erpJobCodeControl.valid && this.glCodeControl.valid && this.vendorCodeControl.valid;
     let isDeliveryEmpty = this.addressIsEmpty(this.order.delivery);
 
-    if(isDeliveryEmpty) {
+    if (isDeliveryEmpty) {
       this.isDeliveryValid = true;
     }
 
     let areDeliveryDetailsValid = this.isBillingValid && this.isDeliveryValid && this.requiredByDateControl.valid;
 
-    if(!isOrderDetailFormValid || !areDeliveryDetailsValid) {
+    if (!isOrderDetailFormValid || !areDeliveryDetailsValid) {
       this.changeTab(areDeliveryDetailsValid, isOrderDetailFormValid);
     }
 
@@ -289,22 +292,22 @@ export class OrderDetailsComponent implements OnInit {
     this.enableERPValidation = false;
   }
 
-  onDelete(){
+  onDelete() {
     this.deleteOrder.emit();
   }
 
   onTabChange(event: any) {
-    this.tabs.forEach(x => x.active = false);
-    this.tabs.find(x => x.id === event.detail).active = true;
+    this.tabs.forEach((x) => (x.active = false));
+    this.tabs.find((x) => x.id === event.detail).active = true;
 
     this.isDeliveryActive = this.isDeliveryTabActive();
   }
 
   onCivicAddressChanged(event: any, child: CivicAddressComponent) {
-    if(this.sameAddressIsCheck) {
+    if (this.sameAddressIsCheck) {
       this.order.billing = this.order.delivery = this.billingComponent.civicAddress;
     } else {
-      if(child === this.billingComponent) {
+      if (child === this.billingComponent) {
         this.order.billing = event.updatedCivicAddress;
       } else {
         this.order.delivery = event.updatedCivicAddress;
@@ -331,7 +334,7 @@ export class OrderDetailsComponent implements OnInit {
 
     let isDraftQuote = this.isDraft && this.isQuote;
 
-    switch(true) {
+    switch (true) {
       case event.value && isDraftQuote:
         this.statusControl.enable();
         this.isStatusDisabled = false;
@@ -397,7 +400,6 @@ export class OrderDetailsComponent implements OnInit {
     return null;
   }
 
-
   minDateValidator(control: AbstractControl) {
     const value = control?.value;
     const isFutureDate = value < new Date();
@@ -432,7 +434,7 @@ export class OrderDetailsComponent implements OnInit {
   onSameAddressCheckChange(event: { value: boolean }) {
     this.sameAddressIsCheck = event.value;
     this.sameAddressEvent.emit(event.value);
- }
+  }
 
   addressesAreEqual() {
     let isBillingEpmty = this.addressIsEmpty(this.order.billing);
@@ -446,20 +448,35 @@ export class OrderDetailsComponent implements OnInit {
     this.isDeliveryValid = this.addressIsValid(this.shippingComponent?.civicAddressForm);
   }
 
-  contactEmailHasValue(): boolean{
-    return ((this.order.contactEmails === null || this.order.contactEmails?.length === 0) && this.orderForm.get('isEmailToSupplier').value);
+  contactEmailHasValue(): boolean {
+    return (
+      (this.order.contactEmails === null || this.order.contactEmails?.length === 0) &&
+      this.orderForm.get('isEmailToSupplier').value
+    );
   }
 
-  requiredByDateIsNotInFuture(): boolean{
-    return this.orderForm.get('requiredByDate').errors?.futureDate && !this.orderForm.get('requiredByDate').errors?.required && (this.isSendSubmitted || this.isSyncSubmitted)
+  requiredByDateIsNotInFuture(): boolean {
+    return (
+      this.orderForm.get('requiredByDate').errors?.futureDate &&
+      !this.orderForm.get('requiredByDate').errors?.required &&
+      (this.isSendSubmitted || this.isSyncSubmitted)
+    );
   }
 
-  isRequiredByDateMissing(): boolean{
-    return (this.order.isDigital || (this.isDraft && this.orderForm.get('requiredByDate').errors?.required) || this.orderForm.get('isEmailToSupplier').value) && this.orderForm.get('requiredByDate').errors?.required
+  isRequiredByDateMissing(): boolean {
+    return (
+      (this.order.isDigital ||
+        (this.isDraft && this.orderForm.get('requiredByDate').errors?.required) ||
+        this.orderForm.get('isEmailToSupplier').value) &&
+      this.orderForm.get('requiredByDate').errors?.required
+    );
   }
 
-  supplierHasValue(): boolean{
-    return ((this.order.supplierName === null || this.order.supplierName?.length === 0) && this.orderForm.get('isEmailToSupplier').value);
+  supplierHasValue(): boolean {
+    return (
+      (this.order.supplierName === null || this.order.supplierName?.length === 0) &&
+      this.orderForm.get('isEmailToSupplier').value
+    );
   }
 
   ngOnDestroy() {
@@ -484,7 +501,7 @@ export class OrderDetailsComponent implements OnInit {
       erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
       internalNotes: null,
       supplier: [[], [this.requiredValidator.bind(this)]],
-      deliveryMethod: null
+      deliveryMethod: null,
     });
 
     this.orderForm.valueChanges
@@ -493,7 +510,8 @@ export class OrderDetailsComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        const supplierId = this.relationships.find(x => x.distributor.name === this.supplierControl.value)?.distributor.id;
+        const supplierId = this.relationships.find((x) => x.distributor.name === this.supplierControl.value)
+          ?.distributor.id;
 
         this.order.isEmailToSupplier = this.isEmailToSupplierControl.value;
         this.order.contactEmails = this.contactEmailsControl.value;
@@ -503,7 +521,7 @@ export class OrderDetailsComponent implements OnInit {
         this.order.supplierId = supplierId ?? this.order.supplierId;
         this.order.supplierName = this.supplierControl.value;
         this.order.deliveryMethod = this.deliveryMethodControl.value;
-        if(!this.order.isDigital) {
+        if (!this.order.isDigital) {
           this.order.status.value = this.statusControl.value;
         }
         this.detailsChanged.emit(this.order);
@@ -518,7 +536,7 @@ export class OrderDetailsComponent implements OnInit {
     });
   }
 
-  private setupToolbar(){
+  private setupToolbar() {
     this.ordersToolbarItems = [
       {
         ...defaultDeleteToolbarItem,
@@ -527,15 +545,19 @@ export class OrderDetailsComponent implements OnInit {
           filter((order) => !!order),
           map(
             (order) =>
-              (order.isDigital && (order.status.value === OrderStatusEnum.Resubmitted ||
-              order.status.value === OrderStatusEnum.ChangesPending ||  order.status.value === OrderStatusEnum.Submitted))
+              order.isDigital &&
+              (order.status.value === OrderStatusEnum.Resubmitted ||
+                order.status.value === OrderStatusEnum.ChangesPending ||
+                order.status.value === OrderStatusEnum.Submitted)
           )
         ),
-        tooltipText: this.translocoService.translate(this.isQuote? 'orders.deleteQuoteTooltip' : 'orders.deleteOrderTooltip'),
+        tooltipText: this.translocoService.translate(
+          this.isQuote ? 'orders.deleteQuoteTooltip' : 'orders.deleteOrderTooltip'
+        ),
         itemClicked: () => {
-          this.onDelete()
+          this.onDelete();
         },
-      }
+      },
     ];
   }
 
@@ -546,9 +568,9 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private validate() {
-      this.contactEmailsControl.updateValueAndValidity();
-      this.requiredByDateControl.updateValueAndValidity();
-      this.supplierControl.updateValueAndValidity();
+    this.contactEmailsControl.updateValueAndValidity();
+    this.requiredByDateControl.updateValueAndValidity();
+    this.supplierControl.updateValueAndValidity();
   }
 
   private isFormValidationEnabled() {
@@ -563,18 +585,18 @@ export class OrderDetailsComponent implements OnInit {
     const selectedTab = !isOrderDeliveryFormValid && isOrderDetailFormValid ? 1 : 0;
     const modusTabs = this.document.querySelector('modus-tabs')?.shadowRoot?.querySelector('.modus-tabs');
     (modusTabs?.children.item(selectedTab) as any)?.click();
-    this.tabs.forEach(x => x.active = false);
+    this.tabs.forEach((x) => (x.active = false));
     this.tabs[selectedTab].active = true;
   }
 
   // the requiredByDate comes with a min value from the server
   // we don't wnat to display that so we change the value to null
   private checkOrderRequiredByDate(order: OrderResponse) {
-    if(order.requiredByDate != null) {
+    if (order.requiredByDate != null) {
       var orderDate = new Date(this.order.requiredByDate).toISOString();
       var minDate = new Date('0001-01-01T00:00:00Z').toISOString();
 
-      if(orderDate === minDate){
+      if (orderDate === minDate) {
         order.requiredByDate = null;
       }
     }
@@ -585,7 +607,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private addressIsValid(civicAddressForm: FormGroup): boolean {
-    return civicAddressForm?.status === "DISABLED" || civicAddressForm?.status !== "INVALID";
+    return civicAddressForm?.status === 'DISABLED' || civicAddressForm?.status !== 'INVALID';
   }
 
   private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
@@ -593,7 +615,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private disableOrderFields() {
-    if(this.isOrderReadonly) {
+    if (this.isOrderReadonly) {
       this.requiredByDateControl.disable();
       this.glCodeControl.disable();
       this.vendorCodeControl.disable();
@@ -606,6 +628,6 @@ export class OrderDetailsComponent implements OnInit {
   updateTextOfTooltip(event: any) {
     const selectedItem = event.selectedItem;
 
-    this.tooltipText = selectedItem.name ? selectedItem.name : "";
+    this.tooltipText = selectedItem.name ? selectedItem.name : '';
   }
 }

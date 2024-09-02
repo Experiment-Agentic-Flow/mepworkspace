@@ -1,0 +1,74 @@
+@import 'trimbleThemes/theme.scss';
+
+#progress-section{
+  display: flex;
+  flex-direction: column;
+  height: 184px;
+}
+
+#progress-modal-title{
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  line-height: 24px;
+  text-align: left;
+  gap: 8px;
+  height: 24px  ;
+
+}
+
+::ng-deep .dx-popup-content.dx-popup-content-scrollable {
+  padding-top: 0px;
+  padding-bottom: 0px;
+}
+
+::ng-deep .dx-overlay-content.dx-popup-normal.dx-resizable {
+  border-radius: 8px !important;
+}
+
+#progress-section-element{
+  flex-direction: column;
+}
+
+#drawing-versioning-progress{
+  height: 144px;
+}
+
+#progress-modal {
+  display: flex;
+  flex-direction: column;
+  padding: 0px 4px;
+  height: 100%;
+
+  & .mep-spinner{
+    top: 40px !important;
+    height: 64px !important;
+    width: 64px !important;
+  }
+  & .mep-spinner-background{
+    background-color: none !important;
+    opacity: 0 !important;
+  }
+}
+
+#progress-modal-progress {
+  margin-top: 125px;
+  font-family: Open Sans;
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  line-height: 24px;
+  text-align: left;
+  text-align: center;
+  color: $col_trimble_brand_neutral_gray;
+}
+
+#progress-modal-buttons{
+  z-index: 20000;
+  text-align: right;
+  margin-top: auto;
+}
+
+#progress-section{
+  display: flex;
+  flex-direction: column;
+  height: 184px;
+}

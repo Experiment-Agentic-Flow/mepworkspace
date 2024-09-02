@@ -5,6 +5,9 @@ import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from 'devextreme-
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { AlternateDialogComponent } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">

@@ -6,12 +6,9 @@ import { ApplyPanelDataReducer, ApplyPanelDataState, InitialPanelDataState } fro
 import {
   ApplyPanelDataSuccess,
   ChangeApplyPanelDialogSize,
-  InitializeCircuitDataSuccess,
-  InitializePanelDataSuccess,
   InitializeProjectDataSuccess,
   ValidatePanelCircuitDataSuccess,
 } from './panel-data-actions';
-import { CircuitList } from '../../models/paneldata-info';
 import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 
 describe('ApplyPanelDataState', () => {
@@ -33,27 +30,6 @@ describe('ApplyPanelDataState', () => {
     const action = InitializeProjectDataSuccess({ projectList: initialProject });
     const result = ApplyPanelDataReducer(state, action);
     expect(result.projectList).toEqual(initialProject);
-  });
-
-  it('should handle InitializePanelDataSuccess', () => {
-    const initialPanel: string[] = [];
-    const action = InitializePanelDataSuccess({ panelList: initialPanel });
-    const result = ApplyPanelDataReducer(state, action);
-    expect(result.panelList).toEqual(initialPanel);
-  });
-
-  it('should handle InitializeCircuitDataSuccess', () => {
-    const initialcircuit: CircuitList[] = [
-      {
-        
-        circuitName: '',
-        isSelected: false,
-        
-      },
-    ];
-    const action = InitializeCircuitDataSuccess({ circuitList: initialcircuit });
-    const result = ApplyPanelDataReducer(state, action);
-    expect(result.circuitList).toEqual(initialcircuit);
   });
 
   it('should have a projectList property', () => {

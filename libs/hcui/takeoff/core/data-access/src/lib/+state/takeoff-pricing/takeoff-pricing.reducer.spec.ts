@@ -1,5 +1,5 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import * as CoreTakeoffAction from '../core-takeoff.actions';
 import * as TakeoffMeasureAction from '../takeoff-measure/takeoff-measure.actions';
 import * as PricingTakeoffAction from './takeoff-pricing.actions';
@@ -60,10 +60,7 @@ describe('TakeoffPricingReducer', () => {
 
   describe('takeoffPricingLoaded', () => {
     it('should set loaded pricing details and initalize the total as 0', () => {
-      const result = takeoffPricingReducer(
-        state,
-        CoreTakeoffAction.pricingLoaded({ price: 1, priceQuantity: 100 })
-      );
+      const result = takeoffPricingReducer(state, CoreTakeoffAction.pricingLoaded({ price: 1, priceQuantity: 100 }));
 
       expect(result).toEqual({ price: 1, priceQuantity: 100, priceTotal: 0 });
 
@@ -78,10 +75,7 @@ describe('TakeoffPricingReducer', () => {
 
   describe('takeoffContentLoading', () => {
     it('should reset the pricing state', () => {
-      const result = takeoffPricingReducer(
-        state,
-        CoreTakeoffAction.contentLoading({ catalog: '', itemId: '' })
-      );
+      const result = takeoffPricingReducer(state, CoreTakeoffAction.contentLoading({ catalog: '', itemId: '' }));
 
       expect(result).toEqual(initialPricingState);
     });
@@ -129,10 +123,7 @@ describe('TakeoffPricingReducer', () => {
 
   describe('priceQuantityUpdated', () => {
     it('should set the price state', () => {
-      const result = takeoffPricingReducer(
-        state,
-        PricingTakeoffAction.priceQuantityUpdated({ priceQuantity: 10 })
-      );
+      const result = takeoffPricingReducer(state, PricingTakeoffAction.priceQuantityUpdated({ priceQuantity: 10 }));
 
       expect(result.priceQuantity).toEqual(10);
     });

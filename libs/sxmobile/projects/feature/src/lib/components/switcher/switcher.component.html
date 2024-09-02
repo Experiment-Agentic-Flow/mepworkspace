@@ -1,0 +1,35 @@
+<div class="switcher-button-wrapper" [ngClass]="{'mobile-btn-size': !fullButtonSize}">
+  <div
+    id="switcherFirstBtn"
+    class="mobile-btn-outlined"
+    (click)="toggleDropdown()"
+    [ngClass]="{'toggle-dropdown': dropdownOpen, 'full-button-size': fullButtonSize}"
+  >
+    <div class="button-content">
+      <span [class]="firstBtnIcon"></span>
+      <span
+        *ngIf="fullButtonSize"
+        class="mobile-btn-outlined-text"
+        [ngClass]="{'toggle-dropdown-text': dropdownOpen}">
+      {{ activeBtn === firstBtn ? firstBtnTxt : secondBtnTxt }}
+    </span>
+      <span [class]="chevronIcon"></span>
+    </div>
+  </div>
+  <div
+    id="switcherSecondBtn"
+    class="mobile-btn-outlined"
+    (click)="handleValueChanges()"
+    [ngClass]="{'full-button-size': fullButtonSize}"
+    *ngIf="dropdownOpen"
+  >
+    <div class="button-content">
+      <span [class]="secondBtnIcon"></span>
+      <span
+        *ngIf="fullButtonSize"
+        class="mobile-btn-outlined-text">
+      {{ activeBtn !== firstBtn ? firstBtnTxt : secondBtnTxt }}
+    </span>
+    </div>
+  </div>
+</div>

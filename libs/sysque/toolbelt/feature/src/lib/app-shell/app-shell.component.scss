@@ -9,12 +9,10 @@
 .s-container {
   display: flex;
   background-color: hsl(0, 0%, 95%);
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: hidden;
   flex-direction: row;
   column-gap: 5px;
   white-space: nowrap;
-  min-width: 500px !important;
   height: 100vh;
   margin: 0;
   padding: 0;
@@ -22,15 +20,13 @@
 
 .v-line {
   border-right: 1px solid rgba(0, 0, 0, 0.08);
-  margin-top: 40px;
-  margin-bottom: 25px;
   order: 2;
 }
 
 .processing-surface {
   position: fixed;
   right: 0;
-  width: calc(100% - 220px);
+  width: calc(100% - 190px);
   height: 1372px;
   flex-shrink: 0;
   border-radius: 7px;
@@ -190,8 +186,6 @@ dx-dialog {
 .alert-bar {
   width: 95%;
   margin-left: 20px;
-  margin-bottom: 10px;
-  margin-top: 5px;
   background-color: hsl(0, 0%, 95%);
 }
 
