@@ -85,9 +85,12 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     localStorage.setItem('ManageModeOperations', 'true');
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.sysqueStateService.electricalState$.pipe(takeUntil(this.closed$)).subscribe((state) => {
-      this.state = state;
-      this.updateData();
-      this.sysqueStateService.setManageSrcState(this.state);
+      if (localStorage.getItem('ManageModeOperations')) {
+        this.state = state;
+        this.updateData();
+        this.tempSystemList = this.state.systemList;
+        this.sysqueStateService.setManageSrcState(this.state);
+      }
     });
 
     this.tempSystemList = this.state.systemList;
@@ -211,15 +214,22 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
         take(1)
       )
       .subscribe((data) => {
-        const fittingList = data.map((item) => {
-          return {
-            ...item,
-            tooltipItems: this.facade.getTooltipItemInfo(item, this.defaultCategory),
-          };
-        });
-        this.sysqueStateService.updateProperty('fittingList', fittingList);
-        this.fittingList = fittingList;
-        this.updateState();
+        if(!data){
+          this.sysqueStateService.updateProperty('fittingList', []);
+          this.fittingList = [];
+          this.updateState();
+        }
+        else {
+          const fittingList = data.map((item) => {
+            return {
+              ...item,
+              tooltipItems: this.facade.getTooltipItemInfo(item, this.defaultCategory),
+            };
+          });
+          this.sysqueStateService.updateProperty('fittingList', fittingList);
+          this.fittingList = fittingList;
+          this.updateState();
+        }
       });
   }
 
@@ -322,17 +332,26 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
         this.cd.detectChanges();
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+        if (
+          event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          localStorage.getItem('ManageModeOperations')
+        ) {
           this.storageEventCreateSystem();
         }
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+        if (
+          event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          localStorage.getItem('ManageModeOperations')
+        ) {
           this.storageEventDeleteSystem();
         }
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+        if (
+          event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          localStorage.getItem('ManageModeOperations')
+        ) {
           this.storageEventRenameSystem();
         }
         break;
