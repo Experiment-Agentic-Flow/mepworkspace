@@ -19,9 +19,12 @@ export class VersionDrawingsFailuresDialogComponent  {
   constructor() { }
   
 
-  onCloseClicked() {    
+  onCloseClicked(e) {    
     this.closeClicked.emit(false);
   }
 
+  retryFailedVersions(){
+
+  }
   
 }

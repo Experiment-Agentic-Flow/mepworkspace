@@ -1,6 +1,6 @@
 <div id="versionDrawingsFailuresDialogContainer" *transloco="let t; read: 'drawingsFeature'">
   <dx-popup
-    [minHeight]="420"
+    [minHeight]="200"
     [height]="'auto'"
     [width]="600"
     [showTitle]="true"
@@ -8,9 +8,10 @@
     [shading]="true"
     [hideOnOutsideClick]="false"
     [showCloseButton]="true"
-    [visible]="isVisible"
+    [(visible)]="isVisible"
     [wrapperAttr]="{ id: 'version-drawings-failures-dialog' }"
     title="{{ t('batchDrawingVersioning.drawingVersioning') }}"
+    (onHiding)="onCloseClicked($event)"
   >
     <div *dxTemplate="let data of 'content'">
       <div id="results-modal">
@@ -18,26 +19,27 @@
           <div id="results-modal-description">{{ t('batchDrawingVersioning.description') }}</div>
         </div>
         <div id="results-section">
-          <div id="success-section">
-           
-          </div>
           <div id="failures-section" >
             <div id="failures-header">
-              <span>x </span>
-              <span>Failures</span>
-              <span>3</span>
+              <i class="ticons ticons-cancel cancel-icon"></i>
+              <div id="failures-text" >{{ t('batchDrawingVersioning.failures') }}</div>
+              <div id="total-failures">{{ items.length }}</div>
             </div>
-            <div id="failure-details" *ngFor="let item of items" >
-             {{ item.text}}
+            <div id="failure-details">
+              <div id="failed-drawing-{{item.id}}" class="failed-drawing-name" *ngFor="let item of items">{{ item.text}}</div>
             </div>
-            
           </div>
         </div>
-        <div id="totals-section"></div>
-
         <div id="results-modal-buttons">
-          <button id="version-drawings-cancel" class="theme-button-outline" (click)="onCloseClicked()">
+          <button id="results-modal-cancel-button" class="theme-button-outline button-radius" (click)="onCloseClicked($event)">
             {{ t('batchDrawingVersioning.cancel') }}
+          </button>
+          <button
+            id="retry-failed-button"
+            class="theme-button-primary btn-primary button-radius"
+            (click)="retryFailedVersions()"
+          >
+            {{ t('batchDrawingVersioning.retryFailedVersions') }}
           </button>
         </div>
       </div>
