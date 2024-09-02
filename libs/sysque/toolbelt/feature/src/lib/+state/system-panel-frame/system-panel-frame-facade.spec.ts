@@ -14,6 +14,7 @@ import {
   updateIsHangerNeeded,
   updateIsClearance,
   GetConfigurationLocation,
+  InitializeSystemInfo,
 } from '../toolbelt.actions';
 import { Observable, of } from 'rxjs';
 import {
@@ -35,11 +36,21 @@ import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 import { CircuitList } from '../../models/paneldata-info';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
 describe('SystemPanelFrameFacade', () => {
   let store: MockStore;
   let facade: SystemPanelFrameFacade;
   let localStorageService: LocalStorageService;
+  let stateManager = <SystemStateManager>(<unknown>{
+    updateState: jest.fn(),
+    executePasteItemsAction: jest.fn(),
+    getReplaceItemsUpdate: jest.fn(),
+    getLocalStorageUpdateForCopiedItems: jest.fn(),
+    checkForDuplicateItems: jest.fn(),
+    getAddFittingModeState: jest.fn(),
+    getDockedModeState: jest.fn()
+  });
   let backendServiceMock = <BackendService>(<unknown>{
     downloadUnreferencedFamilies: jest.fn().mockReturnValue(true),
     checkIfUnreferencedFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
@@ -95,7 +106,7 @@ describe('SystemPanelFrameFacade', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
 
   beforeEach(() => {
@@ -104,16 +115,7 @@ describe('SystemPanelFrameFacade', () => {
         SystemPanelFrameFacade,
         provideMockStore(),
         { provide: LocalStorageService, useValue: { updateDispatchLocalStorage: jest.fn(), getStorage: jest.fn() } },
-        {
-          provide: SystemStateManager,
-          useValue: {
-            updateState: jest.fn(),
-            executePasteItemsAction: jest.fn(),
-            getReplaceItemsUpdate: jest.fn(),
-            getLocalStorageUpdateForCopiedItems: jest.fn(),
-            checkForDuplicateItems: jest.fn(),
-          },
-        },
+        { provide: SystemStateManager, useValue: stateManager },
         { provide: BackendService, useValue: backendServiceMock },
       ],
     });
@@ -123,6 +125,52 @@ describe('SystemPanelFrameFacade', () => {
     localStorageService = TestBed.inject(LocalStorageService);
     jest.spyOn(facade, 'getTooltipItemInfo');
     jest.spyOn(facade, 'applyPanelDataLogic');
+  });
+
+  it('should return the add fitting mode state', () => {
+    const spy = jest.spyOn(stateManager, 'getAddFittingModeState');
+
+    facade.getAddFittingState();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should return the docked mode state', () => {
+    const spy = jest.spyOn(stateManager, 'getDockedModeState');
+
+    facade.getDockedState();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should dispatch InitializeSystemInfo action', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+    facade.updateSystemList();
+
+    expect(spy).toHaveBeenCalledWith(InitializeSystemInfo());
+  });
+
+  it('should call backendService.messageHandler.sendRequestAsync with "GetSystems" and return an observable of SystemInfo[]', () => {
+    const systems: SystemInfo[] = [
+      { id: 1, name: 'System1' },
+      { id: 2, name: 'System2' },
+    ] as unknown as SystemInfo[];
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockResolvedValue(systems);
+
+    facade.getSystems();
+
+    expect(spy).toHaveBeenCalledWith('GetSystems');
+  });
+
+  it('should call localStorageService.getStorage with the correct key and return the value', () => {
+    const key = 'testKey';
+    const value = 'testValue';
+    const spy = jest.spyOn(localStorageService, 'getStorage').mockReturnValue(value);
+
+    const result = facade.getLocalStorage(key);
+
+    expect(spy).toHaveBeenCalledWith(key);
+    expect(result).toBe(value);
   });
 
   it('should dispatch getFittingsListAction when notifyGetFittingsListAction is called', () => {
@@ -241,7 +289,7 @@ describe('SystemPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
 
     const result = facade.getTooltipItemInfo(item, 'Conduit');
@@ -348,8 +396,8 @@ describe('SystemPanelFrameFacade', () => {
   it('should call backendService.downloadUnreferencedFamilies and return the result', (done) => {
     const system: string = 'testSystem';
     const spy = jest.spyOn(backendServiceMock, 'downloadUnreferencedFamilies').mockReturnValue(of(true));
-  
-    facade.downloadUnreferencedFamilies(system).subscribe(result => {
+
+    facade.downloadUnreferencedFamilies(system).subscribe((result) => {
       expect(spy).toHaveBeenCalled();
       expect(result).toBe(true);
       done();
@@ -361,8 +409,8 @@ describe('SystemPanelFrameFacade', () => {
     const spy = jest
       .spyOn(backendServiceMock, 'checkIfUnreferencedFamilies')
       .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
-  
-    facade.checkIfUnreferencedFamilies(system).subscribe(result => {
+
+    facade.checkIfUnreferencedFamilies(system).subscribe((result) => {
       expect(spy).toHaveBeenCalled();
       expect(result).toBe(DownloadFamiliesReturnCodes.Download);
       done();
@@ -416,18 +464,20 @@ describe('SystemPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
     const categoryName: string = 'category';
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockResult));
+    const spy = jest
+      .spyOn(backendServiceMock.messageHandler, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(mockResult));
 
     const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName);
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
 
-    expectedResult.subscribe(actualResult => {
+    expectedResult.subscribe((actualResult) => {
       expect(actualResult).toEqual(mockResult);
       done();
     });
@@ -480,13 +530,14 @@ describe('SystemPanelFrameFacade', () => {
     ];
     const fittingStatus: PastedItemsInfo[] = [];
     backendServiceMock.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(fittingStatus);
-  
+
     const resultObservable = facade.checkForDuplicateItems(pastedItemInfo);
-  
-    resultObservable.subscribe(result => {
-      expect(backendServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
-        pastedItemInfo,
-      ]);
+
+    resultObservable.subscribe((result) => {
+      expect(backendServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
+        GlobalConstants.CheckForDuplicateItems,
+        [pastedItemInfo]
+      );
       expect(result).toEqual(fittingStatus);
       done();
     });

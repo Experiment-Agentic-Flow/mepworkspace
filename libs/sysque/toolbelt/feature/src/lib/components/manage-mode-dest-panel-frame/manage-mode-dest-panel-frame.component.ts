@@ -17,8 +17,6 @@ import {
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, Subject, of, switchMap, take, takeUntil } from 'rxjs';
-import { SysquePopupConfig } from '../../models/sysque-popup-config';
-import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-item';
@@ -53,11 +51,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   public systemInfo$: Observable<SystemInfo[]>;
   public state: SysqueElectricalState = new SysqueElectricalState();
   public system: string = '';
-  public menuItems: any[] = [
-    { label: GlobalConstants.CreateSystem, disabled: false },
-    { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
-    { label: GlobalConstants.DeleteSystem, disabled: this.system === '' },
-  ];
   public isContextMenuVisible: boolean = this.system != '';
   public destinationMenuItems: any[] = [{ text: 'Paste' }];
   public fittingList: Item[];
@@ -84,16 +77,10 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   ) {}
 
   public ngOnInit(): void {
-    window.addEventListener('storage', this.storageEventListener.bind(this));
     this.sysqueStateService.manageDest$.pipe(takeUntil(this.closed$)).subscribe((state) => {
       this.state = state;
       this.updateData();
     });
-    this.menuItems = [
-      { label: GlobalConstants.CreateSystem, disabled: false },
-      { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
-      { label: GlobalConstants.DeleteSystem, disabled: this.system === '' },
-    ];
     this.IsCopyCategory = false;
     this.updateData();
   }
@@ -110,7 +97,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public ngOnDestroy(): void {
-    window.removeEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.closed$.next();
     this.closed$.complete();
   }
@@ -258,25 +244,23 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public checkForDuplicateItems(): void {
-    let duplicateItemLists: PastedItemsInfo[];
     this.facade
       .checkForDuplicateItemsInDestination(this.copiedItemList)
-      .pipe(takeUntil(this.closed$))
+      .pipe(take(1))
       .subscribe((response) => {
-        duplicateItemLists = response;
+        let filteredList = response.filter((item) => item.isDuplicate);
+        if (response.length > 0 && filteredList.length > 0) {
+          this.warningMsg = "'" + this.sourceState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
+          this.IsCopyCategory
+            ? this.facade.updateLocalStorage(GlobalConstants.CopyCategory, {
+                status: 'true',
+                destSystem: this.state.selectedSystem,
+              })
+            : this.showDuplicateError.emit(response);
+        } else {
+          this.onPasteEventLogic(this.copiedItemList);
+        }
       });
-    let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
-    if (duplicateItemLists.length > 0 && filteredList.length > 0) {
-      this.warningMsg = "'" + this.sourceState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
-      this.IsCopyCategory
-        ? this.facade.updateLocalStorage(GlobalConstants.CopyCategory, {
-            status: 'true',
-            destSystem: this.state.selectedSystem,
-          })
-        : this.showDuplicateError.emit(duplicateItemLists);
-    } else {
-      this.onPasteEventLogic(this.copiedItemList);
-    }
   }
 
   public onRightClick(e: MouseEvent): void {
@@ -289,15 +273,12 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
     this.categoryList$ = of([]);
     this.state.selectedSystem = e.value;
     this.sysqueStateService.updateDestProperty('selectedSystem', e.value);
-    this.menuItems[1].disabled = this.system === '';
-    this.menuItems[2].disabled = this.system === '';
 
     this.initializeSystem(e.value);
     this.systemInfo$ = of(this.state.systemList);
 
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
 
-    this.updateMenuItems();
     this.retrieveCategories(e.value as string);
     this.setDefaultCategoryAndFittingList();
   }
@@ -314,11 +295,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
     this.updateState();
   }
 
-  private updateMenuItems(): void {
-    this.menuItems[1].disabled = this.system === '';
-    this.menuItems[2].disabled = this.system === '';
-  }
-
   private retrieveCategories(selectedSystem: string): void {
     this.categoryList$ = this.facade.notifyGetCategoryListAction(selectedSystem);
     this.categoryList$.subscribe((categories) => {
@@ -328,27 +304,29 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public setDefaultCategoryAndFittingList(): void {
-    this.categoryList$.pipe(
-      take(1),
-      switchMap((categories) => {
-        if (categories && categories.length > 0) {
-          this.defaultCategory = categories[0].tabName;
-          this.sysqueStateService.updateDestProperty('selectedCategory', this.defaultCategory);
-        }
+    this.categoryList$
+      .pipe(
+        take(1),
+        switchMap((categories) => {
+          if (categories && categories.length > 0) {
+            this.defaultCategory = categories[0].tabName;
+            this.sysqueStateService.updateDestProperty('selectedCategory', this.defaultCategory);
+          }
 
-        return this.facade.getFittings(this.state.selectedSystem, this.defaultCategory);
-      }),
-      take(1)
-    ).subscribe((data) => {
-      const fittingList = [];
-      data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
-        fittingList.push(item);
+          return this.facade.getFittings(this.state.selectedSystem, this.defaultCategory);
+        }),
+        take(1)
+      )
+      .subscribe((data) => {
+        const fittingList = [];
+        data.forEach((item) => {
+          item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
+          fittingList.push(item);
+        });
+        this.sysqueStateService.updateDestProperty('fittingList', fittingList);
+        this.fittingList = fittingList;
+        this.updateState();
       });
-      this.sysqueStateService.updateDestProperty('fittingList', fittingList);
-      this.fittingList = fittingList;
-      this.updateState();
-    });
   }
 
   public onCategoryChanged(e: any): void {
@@ -365,304 +343,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
     this.state.selectedCategory = e.value;
     this.defaultCategory = e.value;
     this.updateState();
-  }
-
-  public handleContextMenuItem(item: string): void {
-    const scope = this.isSystemSource
-      ? GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE
-      : GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE;
-    this.facade.updateLocalStorage('scope', scope);
-    let sysquePopupConfig = new SysquePopupConfig();
-    switch (item) {
-      case 'Create System':
-        createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
-        this.facade.sendPopupRoutingAction(
-          GlobalConstants.CREATE_SYSTEM_NAME_DIALOG,
-          sysquePopupConfig.width,
-          sysquePopupConfig.height
-        );
-        break;
-
-      case 'Rename System':
-        createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
-        this.facade.sendPopupRoutingAction(
-          GlobalConstants.RENAME_SYSTEM_NAME_DIALOG,
-          sysquePopupConfig.width,
-          sysquePopupConfig.height
-        );
-        break;
-
-      case GlobalConstants.DeleteSystem:
-        createDialog(sysquePopupConfig, GlobalConstants.DELETE_SYSTEM_NAME_DIALOG);
-        this.facade.sendPopupRoutingAction(
-          GlobalConstants.DELETE_SYSTEM_NAME_DIALOG,
-          sysquePopupConfig.width,
-          sysquePopupConfig.height
-        );
-        break;
-
-      default:
-        break;
-    }
-  }
-
-  public storageEventListener(event: StorageEvent): void {
-    if (!event) return;
-
-    switch (event.key) {
-      case GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE:
-        this.state.fittingList = [];
-        this.state = event.newValue && JSON.parse(event.newValue);
-        this.cd.detectChanges();
-        break;
-      case GlobalConstants.SYSTEM_CREATION_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.updateSystemsList();
-
-          // Update the state
-          this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
-        }
-        break;
-      case GlobalConstants.SYSTEM_DELETED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.storageEventDeleteSystem();
-        }
-        break;
-      case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.storageEventRenameSystem();
-        }
-        break;
-      case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
-      case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
-      case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.storageEventDuplicateImportReorderedSystem();
-        }
-        break;
-      case GlobalConstants.CATEGORY_CREATION_SUCCESS:
-      case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
-      case GlobalConstants.CATEGORY_DELETED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.storageEventListenerForCategories(event.key);
-        }
-        break;
-      case GlobalConstants.CanExecutePasteLogic:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.copyPasteService.duplicateItemList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
-            this.copiedItemList = data;
-          });
-          this.onPasteEventLogic(this.copiedItemList);
-        }
-        break;
-      case GlobalConstants.CopyCategoryReplaceDuplicate:
-        if (event.newValue === 'true' || event.newValue === 'false') {
-          this.executeCopyCategoryLogic(JSON.parse(event.newValue));
-        }
-        break;
-      case GlobalConstants.CopyCategoryIsHangerSetUp:
-        if (event.newValue === 'true' || event.newValue === 'false') {
-          this.isHangerSetUp = JSON.parse(event.newValue);
-          this.checkForDuplicateItemsForCopyCategory();
-        }
-        break;
-      case GlobalConstants.LINE_GRAPHICS_SUCCESS:
-        this.onCategoryChanged({ value: this.state.selectedCategory });
-        break;
-    }
-  }
-  
-  //#region Category operations
-
-  /**
-   * Handles storage events for category options
-   * @param key - key to identify the storage event
-   */
-  private storageEventListenerForCategories(key: string): void {
-    this.sourceState = this.sysqueStateService.getManageSrcState();
-    let categoryList: TabDescription[];
-    this.categoryList$.pipe(take(1)).subscribe((response) => {
-      categoryList = response;
-    });
-
-    this.retrieveCategories(this.state.selectedSystem);
-
-    if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
-      this.storageEventRenameCategory(categoryList);
-    } else if (key === GlobalConstants.CATEGORY_DELETED_SUCCESS) {
-      this.storageEventDeleteCategory();
-    }
-
-    this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
-
-    
-    this.sysqueStateService.setManageDestState(this.state);
-  }
-
-  /**
-   * Handles storage event for category renaming
-   */
-  private storageEventRenameCategory(categoryList: TabDescription[]): void {
-    // When a category is renamed, the selected category should be updated
-    if (this.state.selectedSystem !== this.sourceState.selectedSystem) {
-      return;
-    }
-
-    // If source system is the same as the destination system
-    // Check if the selected category in destination is the same as the renamed category in source
-    // If it is, update the selected category in destination with the renamed category
-    for (let i = 0; i < categoryList.length; i++) {
-      if (
-        categoryList[i].tabName !== this.state.categoryList[i].tabName &&
-        categoryList[i].tabName === this.state.selectedCategory
-      ) {
-        this.state.selectedCategory = this.state.categoryList[i].tabName;
-        break;
-      }
-    }
-    
-    this.sysqueStateService.setManageDestState(this.state);
-  }
-
-  /**
-   * Handles storage event for category deletion
-   */
-  private storageEventDeleteCategory(): void {
-    // When a category is deleted, the selected category should be the first one
-    if (this.state.selectedSystem !== this.sourceState.selectedSystem) {
-      return;
-    }
-
-    // If source system is the same as the destination system
-    // The selected category should be the first one
-    this.state.selectedCategory = this.state.categoryList[0].tabName;
-    
-    this.sysqueStateService.setManageDestState(this.state);
-  }
-
-  //#endregion
-
-  //#region Systems operations
-
-  /**
-   * Handle the events for Rename System
-   */
-  private storageEventRenameSystem(): void {
-    const selectedSystem = this.state.selectedSystem;
-    let systemsList: SystemInfo[] = [];
-    this.systemInfo$.pipe(take(1)).subscribe((response) => {
-      systemsList = response;
-    });
-
-    this.updateSystemsList();
-
-    if (this.getSystemsNameList().includes(this.state.selectedSystem)) {
-      return;
-    }
-
-    // If the renamed system is the selected system in destination
-    // Select the renamed system
-    // Otherwise, let the selected system be the same
-    for (let index = 0; index < systemsList.length; index++) {
-      if (systemsList[index].name !== this.state.systemList[index].name) {
-        this.state.selectedSystem = this.state.systemList[index].name;
-        break;
-      }
-    }
-
-    // Update the state
-    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
-
-    // Update the state if selectedSystem changed
-    if (selectedSystem !== this.state.selectedSystem) {
-      this.onValueChanged({
-        value: this.state.selectedSystem,
-        event: 'rename',
-      });
-    }
-    this.sysqueStateService.setManageDestState(this.state);
-  }
-
-  /**
-   * Handle the events for Delete System
-   */
-  private storageEventDeleteSystem(): void {
-    const selectedSystem = this.state.selectedSystem;
-    let systemsList: SystemInfo[] = [];
-    this.systemInfo$.pipe(take(1)).subscribe((response) => {
-      systemsList = response;
-    });
-
-    this.updateSystemsList();
-
-    if (this.getSystemsNameList().includes(this.state.selectedSystem)) {
-      return;
-    }
-
-    // Select the first system in the list if the deleted system was the first one
-    // Otherwise, select the system that was before the deleted one
-    if (systemsList[0].name !== this.state.systemList[0].name) {
-      this.state.selectedSystem = this.state.systemList[0].name;
-    } else if (
-      systemsList[systemsList.length - 1].name !== this.state.systemList[this.state.systemList.length - 1].name
-    ) {
-      this.state.selectedSystem = this.state.systemList[this.state.systemList.length - 1].name;
-    } else {
-      for (let index = 1; index < systemsList.length; index++) {
-        if (systemsList[index].name !== this.state.systemList[index].name) {
-          this.state.selectedSystem = this.state.systemList[index - 1].name;
-          break;
-        }
-      }
-    }
-
-    // Update the state
-    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
-
-    // Update the state if selectedSystem changed
-    if (selectedSystem !== this.state.selectedSystem) {
-      this.onValueChanged({
-        value: this.state.selectedSystem,
-        event: 'delete',
-      });
-    }
-    this.sysqueStateService.setManageDestState(this.state);
-  }
-
-  /**
-   * Handle the events for Duplicate System, Import Systems and Reordered Systems
-   */
-  private storageEventDuplicateImportReorderedSystem(): void {
-    const systemSelected = this.state.selectedSystem;
-
-    this.updateSystemsList();
-
-    this.state.selectedSystem = systemSelected;
-
-    this.sysqueStateService.setManageDestState(this.state);
-  }
-
-  /**
-   * This method updates the systems list in the state
-   */
-  private updateSystemsList(): void {
-    this.facade.updateSystemList();
-    this.systemInfo$ = this.facade.selectSystems();
-    this.systemInfo$.subscribe((response) => {
-      this.state.systemList = response;
-    });
-  }
-
-  /**
-   * This method returns the list of system names
-   * @returns - List of system names
-   */
-  private getSystemsNameList(): string[] {
-    let systemsList: string[] = [];
-    this.systemInfo$.pipe(take(1)).subscribe((response) => {
-      systemsList = response.map((system) => system.name);
-    });
-    return systemsList;
   }
 
   //#endregion
@@ -696,7 +376,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   public checkForDuplicateItemsForCopyCategory(): void {
     this.facade
       .checkForDuplicateItemsInDestForCopyCategory(this.copiedItemList)
-      .pipe(takeUntil(this.closed$))
+      .pipe(take(1))
       .subscribe((result) => {
         if (result) {
           this.facade.updateLocalStorage(GlobalConstants.CopyCategory, {

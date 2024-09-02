@@ -185,8 +185,9 @@ describe('ManageModeComponent', () => {
         isDestCustomContent: 'false',
       },
     ];
+    component.duplicateItemList = null;
     const duplicateItemsUpdateSpy = jest.spyOn(facade, 'updateLocalStorage');
-    const spy = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
+    const spy = jest.spyOn(copyPasteService, 'setDuplicateItemsList');
 
     // Act
     component.onShowDuplicateError(event);
@@ -215,6 +216,7 @@ describe('ManageModeComponent', () => {
     ];
     jest.spyOn(component, 'getAlertInfo');
     component.replaceAll = false;
+    component.duplicateItemList = null;
 
     // Act
     component.onShowDuplicateError(event);
