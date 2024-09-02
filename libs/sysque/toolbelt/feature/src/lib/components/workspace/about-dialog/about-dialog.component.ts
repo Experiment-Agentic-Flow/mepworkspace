@@ -70,7 +70,7 @@ export class AboutDialogComponent implements OnInit, OnDestroy {
    * This method calls the `closeWindow` method of the `aboutDialogFacade` to close the about dialog window.
    * It also emits the `close` event and hides the acrylic surface using the `acrylicSurfaceService`.
    */
-  public closeWindow() {
+  public closeWindow(): void  {
     this.aboutDialogFacade.closeWindow();
     this.close.emit();
     this.acrylicSurfaceService.hide();
@@ -79,7 +79,7 @@ export class AboutDialogComponent implements OnInit, OnDestroy {
   /**
    * Retrieves initial data for the about dialog.
    */
-  public getInitialData() {
+  public getInitialData(): void  {
     this.aboutDialogFacade
       .getUserData('OnAboutDialogClick')
       .pipe(take(1))
@@ -96,7 +96,7 @@ export class AboutDialogComponent implements OnInit, OnDestroy {
    * 
    * @param url - The URL to open.
    */
-  public openUrl(url: string) {
+  public openUrl(url: string): void {
     this.aboutDialogFacade.openUrl(url);
   }
 }
