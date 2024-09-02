@@ -21,6 +21,8 @@ export class SxmobileProjectsFacade {
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
   selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
+  getQuickLists$ = this.store.select(projectsQuery.getQuickLists);
+  getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
   isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
@@ -83,5 +85,13 @@ export class SxmobileProjectsFacade {
 
   changeSelectedIndustry(selectedPresetListsIndustry: string) {
     this.store.dispatch(ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry }));
+  }
+
+  addToQuickList(projectId: string, productItem: ProductItem) {
+    this.store.dispatch(ProjectsActions.addToQuickList({ projectId, productItem }));
+  }
+
+  removeFromQuickList(projectId: string, productItem: ProductItem) {
+    this.store.dispatch(ProjectsActions.removeFromQuickList({ projectId, productItem }));
   }
 }

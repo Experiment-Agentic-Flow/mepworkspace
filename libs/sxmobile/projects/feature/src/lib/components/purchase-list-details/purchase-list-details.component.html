@@ -134,6 +134,7 @@
           >
             <img src="/assets/images/quick-list-white.svg" class="chevron-icon"/>
           </dx-button>
+          <pre>{{ item.addedToQuickList | json }}</pre>
           <ng-container *ngIf="item.addedToQuickList">
             <mep-counter-button [(counter)]="item.amount"></mep-counter-button>
             <dx-button

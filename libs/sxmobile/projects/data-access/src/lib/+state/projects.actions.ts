@@ -80,3 +80,13 @@ export const changeSelectedIndustry = createAction(
   '[Projects] Change Selected Industry',
   props<{ selectedPresetListsIndustry: string }>()
 );
+
+export const addToQuickList = createAction(
+  '[Projects] Add to quick list',
+  props<{ projectId: string, productItem: ProductItem }>()
+);
+
+export const removeFromQuickList = createAction(
+  '[Projects] Remove from quick list',
+  props<{ projectId: string, productItem: ProductItem }>()
+);

@@ -18,6 +18,7 @@ export interface SxmobileProjectsState {
   selectedProject: ProcurementProject;
   selectedPurchaseList: PurchaseList;
   selectedProduct: ProductItem;
+  quickLists: Map<any, any>;
 }
 
 export interface ProjectsPartialState {
@@ -55,6 +56,7 @@ export const initialState: SxmobileProjectsState = {
   selectedProject: null,
   selectedPurchaseList: null,
   selectedProduct: null,
+  quickLists: new Map([])
 };
 
 export const projectsReducer = createReducer(
@@ -151,4 +153,29 @@ export const projectsReducer = createReducer(
     ...state,
     selectedProduct: product,
   })),
+  on(projectsActions.addToQuickList, (state, {projectId, productItem}) => {
+    const updatedQuickList = state.quickLists instanceof Map ? new Map(state.quickLists) : new Map();
+    const existingList = updatedQuickList.get(projectId) || [];
+    existingList.push(productItem);
+    updatedQuickList.set(projectId, existingList);
+    return {
+      ...state,
+      quickLists: updatedQuickList,
+    };
+  }),
+  on(projectsActions.removeFromQuickList, (state, { projectId, productItem }) => {
+    const updatedQuickList = state.quickLists instanceof Map ? new Map(state.quickLists) : new Map();
+    const existingList = updatedQuickList.get(projectId) || [];
+    const index = existingList.indexOf(item => item.id === productItem.id);
+    existingList.splice(index, 1);
+    if (existingList.size === 0) {
+      updatedQuickList.delete(projectId);
+    } else {
+      updatedQuickList.set(projectId, existingList);
+    }
+    return {
+      ...state,
+      quickLists: updatedQuickList,
+    };
+  }),
 );
