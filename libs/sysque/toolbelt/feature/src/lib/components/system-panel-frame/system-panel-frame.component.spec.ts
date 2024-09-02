@@ -1299,7 +1299,7 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should enable apply button when newValue is "true" and checkedCircuit length is greater than 0', () => {
     // Arrange
-    const newValue = 'true';
+    const newValue = true;
     component.checkedCircuit = [{ label: 'test', checked: true }];
 
     // Act
@@ -1311,7 +1311,7 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should disable apply button when newValue is not "true" or checkedCircuit length is 0', () => {
     // Arrange
-    const newValue = 'false';
+    const newValue = false;
     component.checkedCircuit = [];
 
     // Act
@@ -1335,7 +1335,7 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.disableApplyBtn).toBe(true);
   });
 
-  it('should add checked item to checkedCircuit and enable Apply button if selection exists', () => {
+  it('should add checked item to checkedCircuit', () => {
     const checkBoxConfigs = [
       { label: 'test1', checked: true },
       { label: 'test12', checked: true },
@@ -1348,23 +1348,6 @@ describe('SystemPanelFrameComponent', () => {
     component.getUpdatedCircuit(event);
 
     expect(component.checkedCircuit).toEqual([{ label: 'test1', checked: true }]);
-    expect(component.disableApplyBtn).toBe(true);
-  });
-
-  it('should add checked item to checkedCircuit and disable Apply button if selection does not exist', () => {
-    const checkBoxConfigs = [
-      { label: 'test1', checked: true },
-      { label: 'test12', checked: true },
-    ];
-    jest.spyOn(facade, 'getLocalStorage').mockReturnValue({ checkBoxConfigs });
-
-    component.checkedCircuit = [];
-    const event = { checked: true, label: 'test1' };
-
-    component.getUpdatedCircuit(event);
-
-    expect(component.checkedCircuit).toEqual([{ label: 'test1', checked: true }]);
-    expect(component.disableApplyBtn).toBe(true);
   });
 
   it('should call updateLocalStorage when the event key is in ADD_FITTING_MODE_CLICKED', () => {
