@@ -1,6 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { TRIMBLE_NOTIFICATIONS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import {
   HttpTransportType,
   HubConnection,
@@ -13,7 +14,6 @@ import { BehaviorSubject, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { TrimbleNotificationsService, signalR } from './trimble-notifications.service';
-import { TRIMBLE_NOTIFICATIONS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 describe('TrimbleNotificationsService', () => {
   let stateService: StateService;
@@ -304,6 +304,29 @@ describe('TrimbleNotificationsService', () => {
       });
 
       expect(console.debug).toHaveBeenCalledWith('Unknown SignalR notification command.');
+    });
+
+    it('should emit drawingDetectedScaleSet notifications', (done) => {
+      trimbleNotificationsService.drawingDetectedScaleSet$.pipe(take(1)).subscribe((args) => {
+        expect(args.drawingId).toBe('test-drawing-id');
+        expect(args.estimateId).toBe('test-estimate-id');
+        done();
+      });
+
+      trimbleNotificationsService.startConnection();
+
+      const [hubName, onNotify] = (hubConnection.on as jasmine.Spy).calls.mostRecent().args;
+      expect(hubName).toBe('Notify');
+
+      onNotify({
+        command: 'drawing.detectedScaleSet',
+        group: 'current-user-id',
+        parameters: {
+          drawingId: 'test-drawing-id',
+          estimateId: 'test-estimate-id',
+        },
+        service: 'MEP.Drawing',
+      });
     });
   });
 });
