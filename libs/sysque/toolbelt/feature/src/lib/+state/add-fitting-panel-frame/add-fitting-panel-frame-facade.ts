@@ -3,7 +3,7 @@
  */
 
 import { IAddFittingPanelFrameFacade } from '@hcworkspace/sysque/toolbelt/data-access';
-import { Store } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
 import { selectCategories, selectFittings, selectSystemInfo } from '../tool-belt.selector';
 import { Observable, from, of } from 'rxjs';
@@ -52,7 +52,7 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
   }
 
   public selectCategories(): Observable<TabDescription[]> {
-    return this.store.select(selectCategories);
+    return this.store.pipe(select(selectCategories));
   }
 
   public updateLocalStorage(key: string, value: any) {
