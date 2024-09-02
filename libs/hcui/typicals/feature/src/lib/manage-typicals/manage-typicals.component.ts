@@ -57,7 +57,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   estimateId: string;
   trimOption: string;
   typicalExists: boolean;
-  selectedTypicals: { id: string; name: string };
+  selectedTypical: { id: string; name: string };
 
   get typicalName() {
     return this.manageTypicalsForm.get('typicalsName') || null;
@@ -78,17 +78,15 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     private estimatesApi: EstimatesApi,
     private estimateTakeoffApi: EstimateTakeoffApi
   ) {
-    this.route.queryParams.subscribe((params) => {
-      this.isEditTypicals = params['isEditTypicals'];
-    });
-
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.estimateId = selectedEstimateId;
     });
 
-    this.estimateTakeoffApi.selectedTypical$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedTypicals) => {
-      this.selectedTypicals = selectedTypicals;
+    this.estimateTakeoffApi.selectedTypical$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedTypical) => {
+      this.selectedTypical = selectedTypical;
     });
+
+    this.isEditTypicals = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
   }
 
   ngOnInit(): void {
@@ -137,7 +135,8 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   }
 
   onShowing() {
-    this.manageTypicalsForm.get('typicalsName').setValue(this.selectedTypicals.name);
+    if(this.isEditTypicals === true)
+      this.manageTypicalsForm.get('typicalsName').setValue(this.selectedTypical.name);
   }
 
   typicalsNameUniqueValidator(control: AbstractControl) {
