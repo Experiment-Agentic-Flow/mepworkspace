@@ -2725,7 +2725,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(onToggleSpinnerSpy).toHaveBeenCalled();
   });
 
-  describe('can editAssembly', () => {
+  describe('can editAssemblyOrTypical', () => {
     it('should call assemblySelectedForEdit (or not, depending on data) when itemClicked and item selected is an assembly', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -2734,7 +2734,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
-      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssembly');
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssemblyOrTypical');
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -2755,7 +2755,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(assemblyTakeoffFacade.assemblySelectedForEdit).toHaveBeenCalled();
     });
 
-    it('should enable editAssembly if grid row selected and isAssembly', () => {
+    it('should enable editAssemblyOrTypical if grid row selected and isAssembly', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = new DataSource({
@@ -2769,7 +2769,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       let buttonIsDisabled = false;
-      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssembly');
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssemblyOrTypical');
       toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
@@ -2788,7 +2788,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(buttonIsDisabled).toBeFalsy();
     });
 
-    it('should enable editAssembly if grid row selected and is typical', () => {
+    it('should enable editAssemblyOrTypical if grid row selected and is typical', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(true);
 
@@ -2805,7 +2805,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       let buttonIsDisabled = false;
-      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssembly');
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssemblyOrTypical');
       toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
@@ -2824,7 +2824,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
-      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssembly');
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssemblyOrTypical');
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -2866,7 +2866,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
-        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssemblyOrTypical');
         let buttonTooltipText = '';
         item.tooltipText$.subscribe((tooltipText) => (buttonTooltipText = tooltipText));
         mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
@@ -2905,7 +2905,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
-        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssemblyOrTypical');
         let buttonTooltipText = '';
         item.tooltipText$.subscribe((tooltipText) => (buttonTooltipText = tooltipText));
         mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });

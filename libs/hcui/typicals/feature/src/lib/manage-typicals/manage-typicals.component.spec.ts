@@ -17,7 +17,7 @@ describe('ManageTypicalsComponent', () => {
       navigate: () => { },
     } as any;
 
-    const activatedRouteStub = {
+     const activatedRouteStub = {
       snapshot: {
         queryParamMap: {
           get: (param: string) => param === 'isEditTypicals' ? true : false
@@ -71,8 +71,30 @@ describe('ManageTypicalsComponent', () => {
     fixture.detectChanges();
   });
 
-  fit('should create', () => {
+  it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should get isEditTypical from activeRoute', () => {
+    const activeRoute = TestBed.inject(ActivatedRoute);
+    jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
+
+    component.ngOnInit();
+
+    expect(component.isEditTypicals).toBeTruthy();
+  });
+
+  it('should set typical name input when isEditTypicals is true', () => {
+    component.selectedTypical = {
+      id: '1',
+      name: 'typicalName',
+    };
+    const activeRoute = TestBed.inject(ActivatedRoute);
+    jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
+
+    component.ngOnInit();
+
+    expect(component.manageTypicalsForm.controls['typicalsName'].value).toEqual('typicalName');
   });
 
   describe('on closePopUp', () => {
@@ -162,22 +184,6 @@ describe('ManageTypicalsComponent', () => {
       expect(component.typicalName.errors).not.toBeNull();
       expect(component.typicalName.errors.required).toBe(true);
       expect(component.typicalName.errors.notUniqueName).toBeUndefined();
-    });
-  });
-
-  describe('onShowing', () => {
-    it('should fill in the typical name field if isEditTypical = true', () => {
-      component.ngOnInit();
-      component.selectedTypical = {
-        id: '1',
-        name: 'typicalName',
-      };
-
-      component.isEditTypicals = true;
-
-      component.onShowing();
-
-      expect(component.manageTypicalsForm.controls['typicalsName'].value).toEqual('typicalName');
     });
   });
 

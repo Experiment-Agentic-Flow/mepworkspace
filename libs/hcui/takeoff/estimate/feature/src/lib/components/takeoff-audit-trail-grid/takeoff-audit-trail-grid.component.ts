@@ -194,7 +194,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultEditToolbarItem,
-        id: 'editAssembly',
+        id: 'editAssemblyOrTypical',
         disableItem$: this.selectedRows
           .asObservable()
           .pipe(

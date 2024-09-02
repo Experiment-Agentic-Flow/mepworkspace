@@ -17,7 +17,6 @@
     title="{{ isEditTypicals ? t('typicals.manageTypicals.editTypicals') : t('typicals.manageTypicals.createNewTypicals') }}"
     [wrapperAttr]="{ class: 'manage-typicals-dialog' }"
     (onHiding)="onPopupHiding($event)"
-    (onShowing)="onShowing()"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeManageTypicalsPopUp" type="button" class="btn close-icon-holder" (click)="closePopUp()">
@@ -42,7 +41,7 @@
           <label class="theme-input-label theme-input-required-asterisk">
             {{ t('typicals.manageTypicals.typicalsNameLabel') }}
           </label>
-          <input                       
+          <input
             id="typicalsName"
             class="theme-input input-with-clearinput-with-clear"
             name="typicalsName"

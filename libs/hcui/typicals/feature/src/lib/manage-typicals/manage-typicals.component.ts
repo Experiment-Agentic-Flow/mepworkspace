@@ -85,11 +85,11 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.estimateTakeoffApi.selectedTypical$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedTypical) => {
       this.selectedTypical = selectedTypical;
     });
-
-    this.isEditTypicals = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
   }
 
   ngOnInit(): void {
+    this.isEditTypicals = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
+
     this.isSpinnerVisible$ = of(false);
 
     this.typicalsFacade.isExistingTypical$
@@ -132,9 +132,8 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           this.closePopUp();
         }
       });
-  }
 
-  onShowing() {
+
     if(this.isEditTypicals === true)
       this.manageTypicalsForm.get('typicalsName').setValue(this.selectedTypical.name);
   }
