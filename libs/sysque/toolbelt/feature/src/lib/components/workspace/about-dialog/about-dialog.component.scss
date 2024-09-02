@@ -404,6 +404,8 @@
   justify-content: right;
   align-items: flex-end;
   align-self: stretch;
+  background: $col_background_gray;
+  border-top: 1px solid $col_border_gray;  
 }
 
 .done-button {
