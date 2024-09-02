@@ -539,6 +539,7 @@ export class GlobalConstants {
   public static RotateSysQueConnect = 'RotateSysQueConnect';
   public static InitializeSysQueGauge = 'InitializeSysQueGauge';
   public static GetSysQueConnectFittingVariables = 'GetSysQueConnectFittingVariables';
+  public static OpenUrl = 'OpenUrl';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
