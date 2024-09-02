@@ -29,14 +29,14 @@ export class TrimbleContentExplorerHelperService {
     if(foundExtendedAttributesItem?.itemProps.discountMultiplier != null){
       resultItem.discountMultiplier = foundExtendedAttributesItem.itemProps.discountMultiplier;
       resultItem.discountMultiplierManuallyChanged = true;
-      resultItem.netPrice = resultItem.unitPrice * resultItem.discountMultiplier;
+      resultItem.netPrice = resultItem.unitPrice ? resultItem.unitPrice * resultItem.discountMultiplier : resultItem.unitPrice;
       resultItem.isPriceCompanyDefined = true;
     }
 
     if(foundExtendedAttributesItem?.itemProps.netPrice != null){
       resultItem.netPrice = foundExtendedAttributesItem.itemProps.netPrice;
       resultItem.netPriceManuallyChanged = true;
-      resultItem.discountMultiplier = resultItem.netPrice / resultItem.unitPrice;
+      resultItem.discountMultiplier = resultItem.unitPrice ? resultItem.netPrice / resultItem.unitPrice : 1;
       resultItem.isPriceCompanyDefined = true;
     }
 

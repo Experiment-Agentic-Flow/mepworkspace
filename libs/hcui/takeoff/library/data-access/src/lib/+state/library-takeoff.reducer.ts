@@ -75,6 +75,7 @@ export const libraryTakeoffReducer = createReducer(
       priceOrigin: action.content.priceOrigin,
       unitPrice: action.content.unitPrice,
       laborOrigin: action.content.laborOrigin,
+      laborType: action.content.laborType,
     };
   }),
   on(LibraryTakeoffAction.sizeSelected, (state, action) => ({
