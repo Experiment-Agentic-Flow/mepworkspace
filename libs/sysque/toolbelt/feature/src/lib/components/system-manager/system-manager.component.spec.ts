@@ -583,6 +583,7 @@ describe('SystemManagerComponent', () => {
     );
     expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalled();
   });
+
   it('should return early if event is null or undefined', () => {
     // Arrange
     const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems');
@@ -818,7 +819,7 @@ describe('SystemManagerComponent', () => {
       wirefillSpec: '',
     };
     const dialogRoute = 'dialog/rename-system-dialog';
-    const sysquePopupConfig = { width: 505, height: 277 };
+    const sysquePopupConfig = { width: 505, height: 240 };
 
     jest.spyOn(systemManagerFacade, 'getState').mockReturnValue(state);
     jest.spyOn(systemManagerFacade, 'updateLocalStorage');
@@ -898,7 +899,7 @@ describe('SystemManagerComponent', () => {
       wirefillSpec: '',
     };
     const dialogRoute = 'dialog/duplicate-system-dialog';
-    const sysquePopupConfig = { width: 505, height: 277 };
+    const sysquePopupConfig = { width: 505, height: 240 };
 
     jest.spyOn(systemManagerFacade, 'getState').mockReturnValue(state);
     jest.spyOn(systemManagerFacade, 'updateLocalStorage');

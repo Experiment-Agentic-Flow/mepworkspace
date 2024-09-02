@@ -239,4 +239,20 @@ describe('QuantityTakeoffService', () => {
     expect(request.request.method).toEqual('DELETE');
     expect(request.request.body).toEqual(takeoffItem);
   });
+
+  it('should make a service call to update takeoff item', () => {
+
+    const estimateId = "1";
+    const itemId = "2";
+  
+    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+    service.getModel3DIndicesAssociatedWithTakeoffItem(estimateId,itemId).subscribe();
+
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem/3DModelElements?estimateId=1&itemId=2`);
+    expect(request.request.method).toEqual('GET');
+  });
 });
