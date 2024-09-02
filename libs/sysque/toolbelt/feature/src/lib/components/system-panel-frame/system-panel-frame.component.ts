@@ -561,7 +561,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
   public handleContextMenuItem(item: string): void {
     this.facade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    this.facade.updateLocalStorage('ShowAcrylicSurface', true);
+    this.facade.updateLocalStorage(GlobalConstants.ACRYLIC_SURFACE, true);
     this.acrylicSurfaceService.show();
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {

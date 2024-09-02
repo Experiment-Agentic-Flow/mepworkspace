@@ -30,8 +30,14 @@ export class DeleteSystemCategoryFacade implements IDeleteSystemCategoryFacade {
     );
   }
 
-  public deleteCategory(requestName: string, categoryName: string, systemName: string): Observable<SysQueCategoryOperationsResult> {
-    return from<Promise<SysQueCategoryOperationsResult>>(this.backendService.messageHandler.sendRequestAsync(requestName, [categoryName, systemName]));
+  public deleteCategory(
+    requestName: string,
+    categoryName: string,
+    systemName: string
+  ): Observable<SysQueCategoryOperationsResult> {
+    return from<Promise<SysQueCategoryOperationsResult>>(
+      this.backendService.messageHandler.sendRequestAsync(requestName, [categoryName, systemName])
+    );
   }
 
   public closeWindow(): Observable<void> {
@@ -44,9 +50,10 @@ export class DeleteSystemCategoryFacade implements IDeleteSystemCategoryFacade {
 
   public updateSystemInfo(systems: SystemInfo[], categories: TabDescription[]): void {
     const state = this.getSystemState();
-    if(categories !== null) {
+    if (categories !== null) {
       state.categoryList = categories;
-    } else {
+    }
+    if (systems !== null) {
       state.systemList = systems;
     }
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
