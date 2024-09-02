@@ -28,10 +28,10 @@ export class SharedEstimatingGraphicalTakeoffDataAccessStateService extends Stat
   ) {
     super();
     this.renderSettings$ = sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-      map((settings) => settings?.performanceSettings ?? (defaultData.performanceSettings as CanvasRenderSettings))
+      map((settings) => settings?.performanceSettings ?? defaultData.performanceSettings)
     );
     this.canvasSettings$ = sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-      map((settings) => settings?.canvasSettings ?? (defaultData.canvasSettings as CanvasSettings))
+      map((settings) => settings?.canvasSettings ?? defaultData.canvasSettings)
     );
     this.symbolPoints$ = symbolPointsFacade.allSymbolPoints$;
   }

@@ -6,11 +6,12 @@
   }
 
   .item-address {
-    word-break: break-all;
+    word-break: break-word;
 
     .icon {
       margin-right: 8px;
       min-width: 24px;
+      width: 24px;
     }
   }
 }

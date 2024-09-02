@@ -1,3 +1,9 @@
+export interface JSend<T> {
+  status: string;
+  message: string;
+  data: T;
+}
+
 export interface SymbolPoint {
   id: string;
   name: string;
@@ -7,39 +13,26 @@ export interface SymbolPoint {
   isDefault: boolean;
 }
 
-export interface SymbolPoints {
-  status: string;
-  message: string;
-  data: SymbolPoint[];
-}
+export interface SymbolPointCompanySetting {
+  /**
+   * Ids of chosen default symbol points.
+   */
+  chosenDefaultSymbolPointIds: string[];
 
-export interface SymbolPointResponse {
-  status: string;
-  message: string;
-  data: SymbolPoint;
-}
-
-export interface SymbolPointIds {
-  status: string;
-  message: string;
-  data: chosenSymbolPointIDs;
-}
-
-export interface DefaultSymbolPointIds {
-  status: string;
-  message: string;
-  data: string[];
-}
-
-export interface CompanySymbolPointsIds {
-  status: string;
-  message: string;
-  data: {
-    chosenDefaultSymbolPointIds: string[];
-    chosenSymbolPointIds: string[];
-  };
-}
-
-export interface chosenSymbolPointIDs {
+  /**
+   * Ids of chosen company symbol points.
+   */
   chosenSymbolPointIds: string[];
+}
+
+export interface SaveSymbolPointCompanySettingsRequest {
+  /**
+   * Ids of chosen default symbol points.
+   */
+  chosenDefaultSymbolPointIds?: string[];
+
+  /**
+   * Ids of chosen company symbol points.
+   */
+  chosenSymbolPointIds?: string[];
 }

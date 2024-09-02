@@ -1,0 +1,32 @@
+{
+  "name": "shared-estimating-content-provider-trimble-library-feature",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/content-provider/trimble-library/feature/src",
+  "projectType": "library",
+  "prefix": "mep",
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/content-provider/trimble-library/feature/**/*.ts",
+          "libs/shared/estimating/content-provider/trimble-library/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/estimating/content-provider/trimble-library/feature/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/content-provider/trimble-library/feature/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-provider-trimble-library-feature"]
+    }
+  },
+  "tags": ["scope:estimating", "type:feature"]
+}

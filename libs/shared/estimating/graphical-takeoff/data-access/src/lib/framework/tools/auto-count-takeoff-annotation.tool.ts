@@ -3,8 +3,7 @@ import {
   CANVAS_CALLBACK_NAME,
   FabricAutoCountTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import last from 'lodash/last';
-import sortBy from 'lodash/sortBy';
+import { last, sortBy } from 'lodash';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -111,9 +110,9 @@ export class AutoCountTakeoffAnnotationTool extends AnnotationTool {
     this.options.opacity = lastPoint.opacity;
     this.options.ordinal = lastPoint.ordinal;
     this.options.pointText = lastPoint.pointText || '';
-    (this.options.pointTextBackground = lastPoint.pointTextBackground),
-      (this.options.pointTextColor = lastPoint.pointTextColor),
-      (this.options.radius = lastPoint.radius);
+    this.options.pointTextBackground = lastPoint.pointTextBackground;
+    this.options.pointTextColor = lastPoint.pointTextColor;
+    this.options.radius = lastPoint.radius;
     this.options.stroke = lastPoint.stroke;
     this.options.strokeWidth = lastPoint.strokeWidth;
     this.options.styleId = lastPoint.styleId;

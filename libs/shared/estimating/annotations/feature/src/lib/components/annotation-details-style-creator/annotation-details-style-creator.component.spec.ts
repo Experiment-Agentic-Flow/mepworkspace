@@ -15,6 +15,7 @@ import { AnnotationDetailsStyleCreator } from './annotation-details-style-creato
 import { By } from '@angular/platform-browser';
 import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockModule } from 'ng-mocks';
 
 describe('AnnotationDetailsStyleCreator', () => {
   let component: AnnotationDetailsStyleCreator;
@@ -35,7 +36,7 @@ describe('AnnotationDetailsStyleCreator', () => {
 
     await TestBed.configureTestingModule({
       declarations: [AnnotationDetailsStyleCreator],
-      imports: [DxPopupModule, 
+      imports: [MockModule(DxPopupModule), 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

@@ -1,0 +1,29 @@
+<div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
+  <dx-popup
+    #deleteTakeoffDialog
+    [height]="'auto'"
+    [width]="'auto'"
+    [showTitle]="true"
+    title="{{ d('title') }}"
+    [dragEnabled]="false"
+    [shading]="true"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="false"
+    [visible]="this.promptDeleteLinkedGroupId$ | async"
+    [wrapperAttr]="{ id: 'deleteTakeoffItemDialog', class: 'delete-takeoff-popup' }"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <div id="deleteDialogMessage" class="dialog-message">
+        {{ d('deleteMessage') }}
+      </div>
+      <div id="deleteDialogButtons" class="dialog-buttons">
+        <button id="button-cancel" class="th-button theme-button-secondary" (click)="cancel()">
+          {{ 'cancel' | transloco }}
+        </button>
+        <button id="buttonDeleteAnnotations" class="th-button theme-button-danger" (click)="confirm()">
+          {{ d('deleteButton') }}
+        </button>
+      </div>
+    </div>
+  </dx-popup>
+</div>

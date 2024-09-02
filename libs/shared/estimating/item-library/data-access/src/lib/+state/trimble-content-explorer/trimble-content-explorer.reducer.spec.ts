@@ -72,11 +72,11 @@ describe('TrimbleContentExplorer Reducer', () => {
 
       const newState = trimbleContentExplorerReducer(
         state,
-        TrimbleContentExplorerActions.getExtendedDataFailure({ error: "Failure" })
+        TrimbleContentExplorerActions.getExtendedDataFailure({ error: 'Failure' })
       );
       expect(newState).toEqual({
         ...state,
-        extendedData: [],
+        extendedData: null,
       });
     });
   });
@@ -102,71 +102,42 @@ describe('TrimbleContentExplorer Reducer', () => {
   });
 
   describe('updateExtendedDataItemSuccess', () => {
-    [
-      {
-        item: { customLabor: 1, discountMultiplier: undefined, netPrice: undefined, customLaborManuallyChanged: true },
-        expected: { customLabor: 1, discountMultiplier: 8, netPrice: 8, customLaborManuallyChanged: true },
-      },
-      {
-        item: { customLabor: undefined, discountMultiplier: 5, netPrice: undefined, customLaborManuallyChanged: false  },
-        expected: { customLabor: 8, discountMultiplier: 5, netPrice: 8, customLaborManuallyChanged: undefined  },
-      },
-      {
-        item: { customLabor: undefined, discountMultiplier: undefined, netPrice: 6,  customLaborManuallyChanged: undefined },
-        expected: { customLabor: 8, discountMultiplier: 8, netPrice: 6,  customLaborManuallyChanged: undefined },
-      },
-      {
-        item: { customLabor: undefined, discountMultiplier: undefined, netPrice: undefined,  customLaborManuallyChanged: undefined },
-        expected: { customLabor: 8, discountMultiplier: 8, netPrice: 8,  customLaborManuallyChanged: undefined },
-      },
-      {
-        item: { customLabor: 1, discountMultiplier: 2, netPrice: 3,  customLaborManuallyChanged: true },
-        expected: { customLabor: 1, discountMultiplier: 2, netPrice: 3, customLaborManuallyChanged :true },
-      },
-    ].forEach((testCase) => {
-      it(`should set updated value for each of the itemProps only if they are defined when updating found extended data item`, () => {
-        const trimbleContentListItem = {
+    it(`should set updated value for itemProps the found extended data item was successfully updated`, () => {
+      const trimbleContentListItem = {
+        id: '242756',
+        itemProps: { discountMultiplier: 8 },
+      } as TrimbleContentListItem;
+      const state = Object.freeze({
+        ...initialState,
+        extendedData: [trimbleContentListItem] as TrimbleContentListItem[],
+      });
+      const expectedExtendedData = [
+        {
           id: '242756',
-          itemProps: { netPrice: 8, customLabor: 8, discountMultiplier: 8 },
-        } as TrimbleContentListItem;
-        const state = Object.freeze({
-          ...initialState,
-          extendedData: [trimbleContentListItem] as TrimbleContentListItem[],
-        });
-        const expectedExtendedData = [
-          {
-            id: '242756',
-            itemProps: {
-              netPrice: testCase.expected.netPrice,
-              customLabor: testCase.expected.customLabor,
-              discountMultiplier: testCase.expected.discountMultiplier,
-              customLaborManuallyChanged: testCase.expected.customLaborManuallyChanged
-            },
+          itemProps: {
+            netPrice: 56,
           },
-        ] as TrimbleContentListItem[];
-        const newState = trimbleContentExplorerReducer(
-          state,
-          TrimbleContentExplorerActions.updateExtendedDataItemSuccess({
-            id: '242756',
-            itemProps: {
-              netPrice: testCase.item.netPrice,
-              customLabor: testCase.item.customLabor,
-              discountMultiplier: testCase.item.discountMultiplier,
-              customLaborManuallyChanged: testCase.item.customLaborManuallyChanged
-            },
-          })
-        );
-        expect(newState).toEqual({
-          ...state,
-          extendedData: expectedExtendedData,
-        });
+        },
+      ] as TrimbleContentListItem[];
+      const newState = trimbleContentExplorerReducer(
+        state,
+        TrimbleContentExplorerActions.updateExtendedDataItemSuccess({
+          id: '242756',
+          itemProps: {
+            netPrice: 56,
+          },
+        })
+      );
+      expect(newState).toEqual({
+        ...state,
+        extendedData: expectedExtendedData,
       });
     });
 
     it(`should not set updated values in itemProps if extended data item was not found`, () => {
       const trimbleContentListItem = {
         id: '111',
-        itemProps: { netPrice: 8, customLabor: 8, discountMultiplier: 8 },
+        itemProps: { netPrice: 8, customLabor: 8 },
       } as TrimbleContentListItem;
       const state = Object.freeze({
         ...initialState,
@@ -180,7 +151,6 @@ describe('TrimbleContentExplorer Reducer', () => {
           itemProps: {
             netPrice: 3,
             customLabor: 4,
-            discountMultiplier: 10,
           },
         })
       );

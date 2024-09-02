@@ -311,14 +311,13 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.remoteOperations = true;
     this.gridOptions.dataSource = this.takeoffItems;
-    this.gridOptions.trimValues = true;
+    this.gridOptions.editing.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.stateStoring.customLoad = this.stateService.loadSelectedViewGridConfig;
     this.gridOptions.stateStoring.customSave = (e) => this.currentGridState(e);
 
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.gridConfig.loadItemTypeCellLookupData,
-      takeoffQuantityCellLookupData: this.gridConfig.takeoffQuantityCellLookupData,
       customCellDisplayValue: this.gridConfig.getCustomCellDisplayValue,
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
@@ -372,7 +371,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       setTimeout(() => {
         this.updatedCurrentGridStateInfo();
       }, 2000);
-    } 
+    }
   }
 
   onElementUpdated(e: string){
@@ -511,12 +510,16 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   onAddTakeoffItemOrElementClick(isTakeoffElementButtonClick?: boolean) {
     //on Add Item Click, deselect the annotation selected
-    this.selectedTakeoffId.emit('');
+    this.selectedTakeoffId.emit(this.gridConfig.clearSelectedAnnotation);
     if (isTakeoffElementButtonClick) {
       this.addTakeoff.emit({ isTakeoffElementButtonClick: true });
     } else {
       this.addTakeoff.emit();
     }
+  }
+
+  selectedElementTakeoffId(takeoffId: string) {
+    this.selectedTakeoffId.emit(takeoffId);
   }
 
   onCellClick = (event: CellClickEvent) => {
@@ -527,8 +530,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
       if (data) {
         let cellData = data[column];
-        //emitted empty string in order to deselect the selected annotation on clicking away from the cell
-        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? '');
+        //emitted 'clearSelectedAnnotation' string in order to deselect the selected annotation on clicking away from the cell
+        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? this.gridConfig.clearSelectedAnnotation);
       }
     }
   };
@@ -768,25 +771,24 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   deleteTakeoffItem() {
     let deleteItem = { ...this.selectedRow };
     deleteItem.properties = [];
-    if (!!this.selectedRow.parentId) {
-      this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItem);
-    } else {
-      const dialogOptions = createDialogOptions({
-        title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
-        message: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage'),
-        primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
-        secondaryButtonText: this.translocoService.translate(featureScopeName + '.cancel'),
-        dialogWidth: '316px',
-        useInnerHTML: true,
-      });
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
+      primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
+      secondaryButtonText: this.translocoService.translate(featureScopeName + '.cancel'),
+      dialogWidth: '316px',
+      useInnerHTML: true,
+    });
 
-      const deleteDialog = this.dialogService.customDialog(dialogOptions);
+    dialogOptions.message = !!this.selectedRow.parentId
+      ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage')
+      : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage');
 
-      deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
-        if (deleteConfirmed) {
-          this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItem);
-        }
-      });
-    }
+    const deleteDialog = this.dialogService.customDialog(dialogOptions);
+
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItem);
+      }
+    });
   }
 }

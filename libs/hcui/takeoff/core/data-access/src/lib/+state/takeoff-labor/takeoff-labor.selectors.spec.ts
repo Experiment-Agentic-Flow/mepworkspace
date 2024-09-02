@@ -1,7 +1,7 @@
 import { CORE_TAKEOFF_FEATURE_KEY, CoreTakeoffPartialState, CoreTakeoffState } from '../core-takeoff.reducer';
 import { TakeoffLaborState, initialLaborState } from './takeoff-labor.reducer';
 import * as TakeoffLaborQuery from './takeoff-labor.selectors';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 describe('Takeoff Labor Selectors', () => {
   let storeState: CoreTakeoffPartialState;

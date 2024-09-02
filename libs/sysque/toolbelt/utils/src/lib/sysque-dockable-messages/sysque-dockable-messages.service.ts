@@ -9,7 +9,6 @@ import { BehaviorSubject, Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class DockableMessagesService {
-
   private selectionMismatchCodeCheckingSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private invalidSelectionSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private selectionMismatchConduitsSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
@@ -19,6 +18,10 @@ export class DockableMessagesService {
   private codeCheckingExceedingMaximumAngleSubject: BehaviorSubject<[boolean, number[]]> = new BehaviorSubject<[boolean, number[]]>([false, [0, 0]]);
   private processingApplySystemDataSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
   private updatingNominalSizeStatusSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
+  private updatingExtendedDataStatusSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
+  private wireFillSpecInformationNotAvailableSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+  private commentsOrConduitIdMissingSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+  private conduitFillExceeds40PercentCheckingOrNotErrorSubject: BehaviorSubject<[boolean, boolean]> = new BehaviorSubject<[boolean, boolean]>([false, false]);
 
   public selectionMismatchCodeChecking$: Observable<boolean> = this.selectionMismatchCodeCheckingSubject.asObservable();
   public invalidSelection$: Observable<boolean> = this.invalidSelectionSubject.asObservable();
@@ -26,10 +29,13 @@ export class DockableMessagesService {
   public specificationMissing$: Observable<boolean> = this.specificationMissingSubject.asObservable();
   public selectionMismatchEquipment$: Observable<boolean> = this.selectionMismatchEquipmentSubject.asObservable();
   public familyNotExists$: Observable<boolean> = this.familyNotExistsSubject.asObservable();
-
+  public wireFillSpecInformationNotAvailable$: Observable<boolean> = this.wireFillSpecInformationNotAvailableSubject.asObservable();
+  public commentsOrConduitIdMissing$: Observable<boolean> = this.commentsOrConduitIdMissingSubject.asObservable();
+  public conduitFillExceeds40PercentCheckingOrNotError$: Observable<[boolean, boolean]> = this.conduitFillExceeds40PercentCheckingOrNotErrorSubject.asObservable();
   public codeCheckingExceedingMaximumAngle$: Observable<[boolean, number[]]> = this.codeCheckingExceedingMaximumAngleSubject.asObservable();
   public processingApplySystemData$: Observable<number> = this.processingApplySystemDataSubject.asObservable();
   public updatingNominalSizeStatus$: Observable<number> = this.updatingNominalSizeStatusSubject.asObservable();
+  public updatingExtendedDataStatus$: Observable<number> = this.updatingExtendedDataStatusSubject.asObservable();
 
   public setSelectionMismatchCodeChecking(value: boolean): void {
     this.selectionMismatchCodeCheckingSubject.next(value);
@@ -102,4 +108,37 @@ export class DockableMessagesService {
   public getUpdatingNominalSizeStatus(): number {
     return this.updatingNominalSizeStatusSubject.getValue();
   }
+
+  public setUpdatingExtendedData(totalCount: number): void {
+    this.updatingExtendedDataStatusSubject.next(totalCount);
+  }
+
+  public getUpdatingExtendedData(): number {
+    return this.updatingExtendedDataStatusSubject.getValue();
+  }
+
+  public setWireFillSpecInformationNotAvailable(value: boolean): void {
+    this.wireFillSpecInformationNotAvailableSubject.next(value);
+  }
+
+  public getWireFillSpecInformationNotAvailable(): boolean {
+    return this.wireFillSpecInformationNotAvailableSubject.getValue();
+  }
+
+  public setCommentsOrConduitIdMissing(value: boolean): void {
+    this.commentsOrConduitIdMissingSubject.next(value);
+  }
+
+  public getCommentsOrConduitIdMissing(): boolean {
+    return this.commentsOrConduitIdMissingSubject.getValue();
+  }
+
+  public setConduitFillExceeds40PercentCheckingOrNotError(isExceeded: boolean,isNecMaximumFill: boolean): void {
+    this.conduitFillExceeds40PercentCheckingOrNotErrorSubject.next([isExceeded,isNecMaximumFill]);
+  }
+
+  public getConduitFillExceeds40PercentCheckingOrNotError(): [boolean,boolean] {
+    return this.conduitFillExceeds40PercentCheckingOrNotErrorSubject.getValue();
+  }
+  
 }

@@ -20,12 +20,6 @@ describe('ItemLibrarySearchConfigFactory', () => {
   const expectedAdapter = new ListManagementSearchAdapter(undefined, undefined, undefined, undefined);
   const expectedColumns = [{ dataField: 'column-a', caption: '' }];
   let featureFlagsApi : FeatureFlagsApi ;
-  let estimatesApi: EstimatesApi;
-  estimatesApi = MockService(EstimatesApi);
-  estimatesApi.selectedEstimate$ = of({
-    id: '1111',
-    laborUnits: LaborUnits.TrimbleLabor
-  } as Estimate);
 
   featureFlagsApi  = MockService(FeatureFlagsApi );
   featureFlagsApi .getFeatureFlagStatus = () => of(false);
@@ -43,7 +37,6 @@ describe('ItemLibrarySearchConfigFactory', () => {
       ],
       providers: [
         ItemLibrarySearchConfigFactory,
-        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi , useValue: featureFlagsApi  },
         {
           provide: ListManagementSearchAdapterFactory,
@@ -196,6 +189,25 @@ describe('ItemLibrarySearchConfigFactory', () => {
         expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.currencySymbol).toEqual(
           testCase.expected
         );
+      });
+    });
+    
+    [
+      { laborUnit: LaborUnits.TrimbleLabor },
+      { laborUnit: LaborUnits.Labor2 },
+      { laborUnit: LaborUnits.Labor3 },
+    ].forEach((testCase) => {
+      it(`should set that  getSearchConfig is called with labor ${testCase.laborUnit}`, () => {
+        const columnFactory = TestBed.inject(ColumnFactory);
+        let searchConfig: ContentSearchProviderConfig;
+        featureFlagsApi .getFeatureFlagStatus = () => of(true);
+        const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+        
+        jest.spyOn(columnFactory, "getColumns");
+
+        subject.getSearchConfig("US", testCase.laborUnit).subscribe((result) => (searchConfig = result));
+
+        expect(columnFactory.getColumns).toHaveBeenCalledWith(testCase.laborUnit);
       });
     });
   });

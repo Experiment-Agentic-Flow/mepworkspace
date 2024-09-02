@@ -1,8 +1,11 @@
+using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Takeoff.favoritesHelper;
 using hcui_e2e.Pages.Estimates;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
+using Newtonsoft.Json;
 using OpenQA.Selenium;
 using System;
 using System.Collections;
@@ -24,14 +27,20 @@ namespace hcui_e2e.Hooks
     private ScenarioContext _scenarioContext;
     private WaitHelper _waitHelper;
     private static WebDriverManager _webDriverManager;
+    private CommonHelper _commonHelper;
+    private FavoritesHelper _favoritesHelper;
+    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
 
-    public RegionHooks(FeatureContext featureContext, ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, ITestOutputHelper outputHelper, WebDriverManager webDriverManager)
+    public RegionHooks(FeatureContext featureContext, ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, ITestOutputHelper outputHelper,
+      WebDriverManager webDriverManager, CommonHelper commonHelper, FavoritesHelper favoritesHelper)
     {
       _featureContext = featureContext;
       _outputHelper = outputHelper;
       _scenarioContext = scenarioContext;
       _specFlowOutputHelper = specFlowOutputHelper;
       _webDriverManager = webDriverManager;
+      _commonHelper = commonHelper;
+      _favoritesHelper = favoritesHelper;
     }
 
     public enum RegionIndustry
@@ -43,7 +52,9 @@ namespace hcui_e2e.Hooks
       UKElec,
       UKMech,
       USElec,
-      USMech
+      USMech,
+      SXUSElec,
+      USPro
     }
 
     [BeforeScenario()]
@@ -119,7 +130,22 @@ namespace hcui_e2e.Hooks
           _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[i]).Close();
         }
         _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[0]);
-      }       
+      }
+    }
+
+    [AfterScenario]
+    public void Cleanup()
+    {
+      var scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+
+      if (scenarioRegionIndustry == "USPro")
+      {
+        _commonHelper.CommonStepsAfterTakeoffAssemblyLibrary();
+        _commonHelper.SelectMenuFromMyContent("Favorites Lists");
+        _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+        _commonHelper.SelectMenuFromMyContent("Item Library");
+        _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+      }
     }
 
     //[AfterTestRun]

@@ -41,6 +41,7 @@ export const environment: IEnvironment = {
     <Feature>{ coreFeature: 'FEA-LC-CORE-NAME', licenseType: LicenseType.EmsNamed },
     <Feature>{ coreFeature: 'FEA-LC-CORE-POOL', licenseType: LicenseType.EmsPooled },
     <Feature>{ coreFeature: 'FEA-MEP-ANYW-CORE-POOL', licenseType: LicenseType.EmsPooled },
+    <Feature>{ coreFeature: 'FEA-MEPGC-AIM-SUB', licenseType: LicenseType.EmsNamed },
   ],
   get myTrimbleURI() {
     return 'https://sit.my.trimblecloud.com';
@@ -74,4 +75,4 @@ export const environment: IEnvironment = {
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   trimbleConnectEnvironment: 'stage',
   psetsURI: 'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
- };
+};

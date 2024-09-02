@@ -108,12 +108,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -126,7 +126,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
     expect(result).toEqual(
@@ -171,12 +171,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -189,7 +189,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -234,12 +234,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -251,7 +251,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -296,12 +296,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -313,7 +313,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -357,12 +357,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -375,7 +375,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
     expect(result).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
@@ -415,12 +415,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -436,7 +436,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -498,12 +498,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,
@@ -516,21 +516,24 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
     const categoryName: string = 'category';
     const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockResolvedValue(mockResult);
-
-    facade.getFittings(systemName, categoryName).subscribe({
-      next: (result) => {
-        expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+  
+    facade
+      .getFittings(systemName, categoryName)
+      .then((result) => {
+        expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+          systemName,
+          categoryName
+        ]);
         expect(result).toEqual(mockResult);
         done();
-      },
-      error: done
-    });
+      })
+      .catch(done);
   });
 
   it('should send request in backend service when sendDrawingOptions is called', () => {
@@ -751,6 +754,26 @@ describe('CategoryScopeFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
   });
 
+  it('should create add family information based on item type', () => {
+    // Arrange
+    const sysquePopupConfig = {
+      width: 1280,
+      height: 765,
+    };
+    jest.spyOn(storeMock, 'dispatch');
+    const sendPopupRoutingActionSpy = jest.fn().mockReturnValue({
+      route: GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG,
+      width: sysquePopupConfig.width,
+      height: sysquePopupConfig.height,
+    });
+    jest.spyOn(storeMock, 'dispatch').mockImplementation(sendPopupRoutingActionSpy);
+
+    // Act
+    facade.createAddFamilyInformationBasedOnItemType(AddFamilyInformationTypeDialog.HangerSpecificationDialog);
+
+    // Assert
+    expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
+  });
 
   it('getAddFamilyInformationDialogType', () => {
     // Arrange
@@ -782,12 +805,12 @@ describe('CategoryScopeFacade', () => {
       unit: '',
       spacing: '',
       distFromFittings: '',
-      distFromCouplings: '',
+      distFromCoupling: '',
       distFromBeam: '',
       diameter: '',
       depth: '',
       width: '',
-      errorRodLength: '',
+      errorHangerRodLength: '',
       errorHangerColor: '',
       rodDiameter: '',
       noOverride: false,

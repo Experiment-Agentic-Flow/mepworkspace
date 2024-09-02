@@ -72,7 +72,7 @@ describe('Item Manager Effects', () => {
         { provide: TranslocoService, useFactory: () => translocoService },
         { provide: ItemManagerService, useFactory: () => itemManagerService },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacade },
-        { provide: MepToastService, useFacotry: () => MockService(MepToastService) },
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
       ],

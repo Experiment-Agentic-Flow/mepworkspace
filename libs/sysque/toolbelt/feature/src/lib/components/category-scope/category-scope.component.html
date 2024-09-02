@@ -23,8 +23,8 @@
 
   <div
     [ngStyle]="{
-      'width.px': '-webkit-fill-available',
-      'height.vh': addFittingMode || manageMode ? 55 : 80
+      'width': '-webkit-fill-available',
+      'height': (addFittingMode || manageMode) ? '55vh' : 'unset'
     }"
     [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode }"
   >
@@ -59,8 +59,15 @@
           class="img-borderless"
           alt="logo"
         />
-        <sysque-tooltip class="position-absolute" *ngIf="showTooltip" [tooltipData]="getTooltipInputData(item, key)">
-        </sysque-tooltip>
+        <ng-container *ngIf="hoveredItemIndex === i">
+          <sysque-tooltip
+            class="position-absolute"
+            [tooltipData]="getTooltipInputData(item, key)"
+            (mouseenter)="tooltipContainerMouseEnter()"
+            (mouseleave)="tooltipContainerMouseLeave()"
+          ></sysque-tooltip>
+        </ng-container>
+      
       </div>
 
       <div *ngIf="imageLabel.hasDescription" class="image-label">{{ imageLabel.label }}</div>

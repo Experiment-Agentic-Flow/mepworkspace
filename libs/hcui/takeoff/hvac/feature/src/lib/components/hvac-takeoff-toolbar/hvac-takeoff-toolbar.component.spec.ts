@@ -6,6 +6,9 @@ import { DxToolbarModule } from 'devextreme-angular';
 import { HvacTakeoffToolbarComponent } from './hvac-takeoff-toolbar.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { HvacTakeoffToolbarOptions } from '../../models/HvacTakeoffToolbarOptions';
+import { validateDevExtremeLicense } from 'devextreme-validator'; 
+
+validateDevExtremeLicense();
 
 describe('HvacTakeoffToolbarComponent', () => {
   let component: HvacTakeoffToolbarComponent;

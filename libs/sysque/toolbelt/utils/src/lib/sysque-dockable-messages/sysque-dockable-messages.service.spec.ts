@@ -81,6 +81,39 @@ describe('DockableMessagesService', () => {
         expect(result).toEqual(false);
     });
 
+    it('should set and get WireFillSpecInformationNotAvailable', () => {
+        expect(service).toBeTruthy();
+        service.setWireFillSpecInformationNotAvailable(true);
+        let result = service.getWireFillSpecInformationNotAvailable();
+        expect(result).toEqual(true);
+
+        service.setWireFillSpecInformationNotAvailable(false);
+        result = service.getWireFillSpecInformationNotAvailable();
+        expect(result).toEqual(false);
+    });
+
+    it('should set and get CommentsOrConduitIdMissing', () => {
+        expect(service).toBeTruthy();
+        service.setCommentsOrConduitIdMissing(true);
+        let result = service.getCommentsOrConduitIdMissing();
+        expect(result).toEqual(true);
+
+        service.setCommentsOrConduitIdMissing(false);
+        result = service.getCommentsOrConduitIdMissing();
+        expect(result).toEqual(false);
+    });
+
+    it('should set and get ConduitFillExceeds40PercentCheckingOrNotError', () => {
+        expect(service).toBeTruthy();
+        service.setConduitFillExceeds40PercentCheckingOrNotError(true,true);
+        let result = service.getConduitFillExceeds40PercentCheckingOrNotError();
+        expect(result).toEqual([true,true]);
+
+        service.setConduitFillExceeds40PercentCheckingOrNotError(false,false);
+        result = service.getConduitFillExceeds40PercentCheckingOrNotError();
+        expect(result).toEqual([false,false]);
+    });
+
     it('should set and get CodeCheckingExceedingMaximumAngle', () => {
         expect(service).toBeTruthy();
         service.setCodeCheckingExceedingMaximumAngle(true, 1, 2);
@@ -111,6 +144,17 @@ describe('DockableMessagesService', () => {
 
         service.setUpdatingNominalSizeStatus(0);
         result = service.getUpdatingNominalSizeStatus();
+        expect(result).toEqual(0);
+    });
+
+    it('should set and get UpdatingExtendedData', () => {
+        expect(service).toBeTruthy();
+        service.setUpdatingExtendedData(1);
+        let result = service.getUpdatingExtendedData();
+        expect(result).toEqual(1);
+
+        service.setUpdatingExtendedData(0);
+        result = service.getUpdatingExtendedData();
         expect(result).toEqual(0);
     });
 });

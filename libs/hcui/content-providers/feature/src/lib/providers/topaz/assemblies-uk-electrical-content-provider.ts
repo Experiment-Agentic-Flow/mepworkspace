@@ -12,7 +12,7 @@ import {
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import {
   AssemblySearchAdapter,
   AssemblySearchAdapterFactory,
@@ -29,7 +29,7 @@ export class AssembliesUKElectricalContentProvider implements ContentProvider {
   constructor(
     private assemblySearchService: AssemblySearchService,
     private assemblySearchAdapterFactory: AssemblySearchAdapterFactory,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.assemblySearchAdapter = this.assemblySearchAdapterFactory.createAdapter([
       {
@@ -78,7 +78,7 @@ export class AssembliesUKElectricalContentProvider implements ContentProvider {
       }),
       map((assembly) => {
         const item: ContentItem = {
-          assemblyType: assembly.assemblyType,
+          assemblyType: assembly.assemblyType as AssemblyType,
           itemId: assembly.assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,
@@ -97,10 +97,10 @@ export class AssembliesUKElectricalContentProvider implements ContentProvider {
           (item.assemblyType as string) === 'Count'
             ? AssemblyType.Count
             : (item.assemblyType as string) === 'Length'
-            ? AssemblyType.Length
-            : (item.assemblyType as string) === 'Length & Count'
-            ? AssemblyType.LengthAndCount
-            : item.assemblyType;
+              ? AssemblyType.Length
+              : (item.assemblyType as string) === 'Length & Count'
+                ? AssemblyType.LengthAndCount
+                : item.assemblyType;
         item.assemblyType = assemblyType;
 
         switch (item.assemblyType) {

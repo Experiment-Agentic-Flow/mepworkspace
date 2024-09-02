@@ -169,18 +169,41 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  createEstimateJobDone$ = createEffect(() =>
+  createEstimateJobSuccess$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(HcuiEstimateActions.createEstimateJobSuccess, HcuiEstimateActions.createEstimateJobFailed),
+      ofType(HcuiEstimateActions.createEstimateJobSuccess),
       withLatestFrom(
         this.authenticateApi.userId$,
         this.estimatesFacade.estimateToCreate$,
         this.featureFlagsApi.featureDevCreateEstimateIssue$
       ),
-      map(([action, userId, estimateToCreate, isNewSignalrFlow]) => {
-        if (action.type === HcuiEstimateActions.createEstimateJobFailed.type) {
-          this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
-        }
+      filter(([_, userId, estimateToCreate, isNewSignalrFlow]) => !!isNewSignalrFlow),
+      mergeMap(([_, userId, estimateToCreate, isNewSignalrFlow]) => {
+        const hub = {
+          url: `${this.copyJobSagaHub.url}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
+          hubName: this.copyJobSagaHub.hubName,
+          automaticReconnect: true,
+        };
+
+        return [
+          ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected
+          HcuiEstimateActions.clearEstimateToCreate(),
+          HcuiEstimateActions.openEstimateOnCreateSuccess(),
+        ];
+      })
+    )
+  );
+
+  createEstimateJobFailed$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(HcuiEstimateActions.createEstimateJobFailed),
+      withLatestFrom(
+        this.authenticateApi.userId$,
+        this.estimatesFacade.estimateToCreate$,
+        this.featureFlagsApi.featureDevCreateEstimateIssue$
+      ),
+      mergeMap(([action, userId, estimateToCreate, isNewSignalrFlow]) => {
+        this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
 
         if (isNewSignalrFlow) {
           const hub = {
@@ -189,14 +212,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             automaticReconnect: true,
           };
 
-          return ngrxSignalr.stopSignalRHub(hub); // this dispatches signalrDisconnected
-        }
-        return EMPTY;
-      }),
-      mergeMap((stopHubAction) => {
-        if (stopHubAction !== EMPTY) {
           return [
-            stopHubAction,
+            ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected
             HcuiEstimateActions.clearEstimateToCreate()
           ];
         }
@@ -209,7 +226,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     this.actionsHub$.pipe(
       ofType(signalrError),
       filter((action) => action.hubName == this.copyJobSagaHub.hubName),
-      withLatestFrom(        this.featureFlagsApi.featureDevCreateEstimateIssue$),
+      withLatestFrom(this.featureFlagsApi.featureDevCreateEstimateIssue$),
       filter(([_, isNewSignalrFlow]) => isNewSignalrFlow),
       map(([status, _]) => {
         return HcuiEstimateActions.createEstimateJobFailed({

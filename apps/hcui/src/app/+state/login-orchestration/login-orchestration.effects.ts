@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  saveApplicationWbsForest,
-  saveApplicationWbsForestSuccess,
+  updateApplicationForWbs,
+  updateApplicationForWbsSuccess,
 } from '@hcworkspace/hcui/application-settings/data-access';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
@@ -30,7 +30,7 @@ import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/dat
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { of } from 'rxjs';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as OrchestrationActions from '../orchestration.actions';
@@ -73,7 +73,7 @@ export class LoginOrchestrationEffects {
     private aptrinsicService: AptrinsicService,
     private orchestrationFacade: OrchestrationFacade,
     private tokenParserService: TokenParserService,
-    private featureFlagsApi: FeatureFlagsApi 
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
 
   userAccessError$ = createEffect(
@@ -160,7 +160,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
       mergeMap(() => [
-        FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null}),
+        FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
         new RequestLoadUserSettings(),
         loadScales(),
         LayersActions.initializeLayersForest(),
@@ -198,7 +198,7 @@ export class LoginOrchestrationEffects {
           OrchestrationActions.sendGainsightInfo(),
           FeatureFlagsActions.loadFeatureFlagsByGroups({
             groups: [action.applicationSettings.region, license?.accountId],
-             applicationSpecificFeatureFlags: null
+            applicationSpecificFeatureFlags: null,
           }),
           ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         ];
@@ -293,7 +293,7 @@ export class LoginOrchestrationEffects {
         applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.wbsTreeResponse.forestId,
         };
-        return saveApplicationWbsForest({ applicationSettings: applicationSettingsToUpdate });
+        return updateApplicationForWbs({ applicationSettings: applicationSettingsToUpdate });
       })
     )
   );
@@ -307,14 +307,14 @@ export class LoginOrchestrationEffects {
         applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.forestId,
         };
-        return saveApplicationWbsForest({ applicationSettings: applicationSettingsToUpdate });
+        return updateApplicationForWbs({ applicationSettings: applicationSettingsToUpdate });
       })
     )
   );
 
   saveCompanyWbsForestSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(saveApplicationWbsForestSuccess),
+      ofType(updateApplicationForWbsSuccess),
       map(() => WbsActions.checkAdditionalTreesForForest())
     )
   );

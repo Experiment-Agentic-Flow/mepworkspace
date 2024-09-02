@@ -17,11 +17,8 @@ import {
   selectToolBeltItems,
   selectFittings,
   selectDockableProjectList,
-  selectDockableWireSpecList,
   selectProcessFittStatus,
   selectDockablePanelList,
-  selectSystemType,
-  selectDockableCircuitList,
   selectHangerNeeded,
   selectIsClearance,
   selectOnlyFitting,
@@ -151,12 +148,7 @@ describe('toolbelt Selectors', () => {
     const result = selectDockableProjectList.projector(state);
     expect(result).toEqual(state.projectList);
   });
-
-  it('should select the dockableWireSpecList', () => {
-    const result = selectDockableWireSpecList.projector(state);
-    expect(result).toEqual(state.wireFillList);
-  });
-
+  
   it('should select the processFittStatus', () => {
     const result = selectProcessFittStatus.projector(state);
     expect(result).toEqual(state.processStatus);
@@ -165,16 +157,6 @@ describe('toolbelt Selectors', () => {
   it('should select the dockablePanelList', () => {
     const result = selectDockablePanelList.projector(state);
     expect(result).toEqual(state.dockablePanelList);
-  });
-
-  it('should select the systemType', () => {
-    const result = selectSystemType.projector(state);
-    expect(result).toEqual(state.isCableTaryType);
-  });
-
-  it('should select the dockableCircuitList', () => {
-    const result = selectDockableCircuitList.projector(state);
-    expect(result).toEqual(state.circuitList);
   });
 
   it('should select the hangerNeeded', () => {

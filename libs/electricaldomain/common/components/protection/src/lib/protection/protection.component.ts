@@ -24,6 +24,7 @@ import { loader } from '../transloco.scope';
 export class ProtectionComponent {
   @Input({ required: true }) deviceCombinationEntity!: DeviceCombinationEntity;
   @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
+  @Output() removeDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 
   readonly lvOcpdUseCase: DeviceUseCase = {
@@ -43,5 +44,9 @@ export class ProtectionComponent {
 
   onAddDevice(deviceType: CircuitProtectionDeviceType): void {
     this.addDevice.emit(deviceType);
+  }
+
+  onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
+    this.removeDevice.emit(deviceType);
   }
 }

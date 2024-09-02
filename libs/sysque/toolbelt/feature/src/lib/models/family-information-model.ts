@@ -17,6 +17,7 @@ export class InputData {
     name: string;
     isFromEdit: boolean;
     isFromDuplicate: boolean;
+    specId: string;
 
     constructor(item: IFamilyInformationItem) {
         this.itemType = item.itemType;
@@ -31,6 +32,7 @@ export class InputData {
         this.name = item.name;
         this.isFromEdit = item.isFromEdit;
         this.isFromDuplicate = item.isFromDuplicate;
+        this.specId = item.specId;
     }
 }
 
@@ -65,8 +67,6 @@ export interface AddFamilyInformationData
     BendType: string;
     ConnectorCount: number;
     ServiceTypeColor: string;
-    LineWeight: string;
-    LinePattern: string;
     Length: string;
     CsvName: string;
     CenterRadius: string;
@@ -86,6 +86,16 @@ export interface AddFamilyInformationData
     PdfLocation: string;
     Guid: string;
     AddedWireLength: string;
+    SystemShape: string;
+    Depth: string;
+    Spacing: string;
+    DistFromFittings: string;
+    DistFromCouplings: string;
+    DistFromBeam: string;
+    RodDiameter: string;
+    ErrHangRodLen: string;
+    ErrHangColor: string;
+    NoOverride: boolean;
 }
 
 export interface ServiceType {
@@ -101,7 +111,9 @@ export enum AddFamilyInformationReturnCodes {
     NameAlreadyExistsInSystem = 4,
     NameAlreadyExistsInRevit = 5,
     FamilyAlreadyAddedInSystem = 6,
-    PdfDoesNotExist = 7
+    PdfDoesNotExist = 7,
+    HangerDiameterAlreadyExists = 8,
+    HangerWidthAndDepthAlreadyExists = 9
 }
 
 //Conectors data structure
