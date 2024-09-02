@@ -16,7 +16,7 @@
         [disabled]="false"
         [showClearButton]="true"
         [placeholder]="fittingTypesPlaceholder"
-        [width]="200"
+        [width]="210"
         [height]="30"
         [value]="selectedFittingType"
         (valueChanged)="onFittingTypeChanged($event)"
@@ -42,6 +42,7 @@
           [allowReordering]="true"
           [handle]="'.drag-handle'"
           [onReorder]="reorderLogic"
+          [onDragStart]="onDragStart"
         ></dxo-item-dragging>
         <div *dxTemplate="let rowVm of 'item'">
           <div [ngClass]="getRowClass(rowVm)" (click)="toggleSelected(rowVm.order)">
