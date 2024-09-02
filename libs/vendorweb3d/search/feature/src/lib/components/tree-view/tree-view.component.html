@@ -1,0 +1,13 @@
+<dx-tree-view
+  width="auto"
+  [items]="nodes"
+  [selectByClick]="false"
+  scrollDirection="both"
+  dataStructure="plain"
+  [selectionMode]="'single'"
+  keyExpr="id"
+  displayExpr="name"
+  parentIdExpr="parentId"
+  (onItemClick)="onItemClick($event)"
+>
+</dx-tree-view>

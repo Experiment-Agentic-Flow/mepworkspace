@@ -9,16 +9,17 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule } from 'devextreme-angular';
+import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule, DxTreeViewModule } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SearchComponent } from './containers/search/search.component';
+import { TreeViewComponent } from './components/tree-view/tree-view.component';
 
 export const searchRoutes: Route[] = [
   {
     path: '',
     canActivate: [MepAuthenticateGuard],
-    component: SearchComponent
+    component: SearchComponent,
   },
 ];
 @NgModule({
@@ -31,13 +32,14 @@ export const searchRoutes: Route[] = [
     DxTooltipModule,
     DxScrollViewModule,
     DxSelectBoxModule,
+    DxTreeViewModule,
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,
     TranslocoLocaleModule,
     TranslocoDirective,
   ],
-  declarations: [],
+  declarations: [SearchComponent, TreeViewComponent],
   exports: [],
   providers: [
     {
