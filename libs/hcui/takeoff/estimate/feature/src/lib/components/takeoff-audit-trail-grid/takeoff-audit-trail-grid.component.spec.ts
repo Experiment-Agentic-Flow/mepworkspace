@@ -1482,23 +1482,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledOnceWith([{ outlets: { aux: 'takeoff-typicals' } }], { queryParams: { isEditTypicals: true } });
     });
-
-    it('should set selectedItems with empty list', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      const selectedTypical = {
-        id: 'id',
-        itemDescription: 'typicalName'
-      }
-
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.setSelectedItems = jasmine.createSpy('setSelectedItems');
-
-      component.openEditTypicalsDialog(selectedTypical);
-
-      expect(estimateTakeoffFacade.setSelectedItems).toHaveBeenCalledWith([]);
-    });
   });
 
   describe('openAttachmentsPanel', () => {

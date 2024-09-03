@@ -7,6 +7,8 @@ import { of } from 'rxjs';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -14,23 +16,23 @@ describe('ManageTypicalsComponent', () => {
 
   beforeEach(async () => {
     const router: Router = {
-      navigate: () => { },
+      navigate: () => {},
     } as any;
 
-     const activatedRouteStub = {
+    const activatedRouteStub = {
       snapshot: {
         queryParamMap: {
-          get: (param: string) => param === 'isEditTypicals' ? true : false
-        }
-      }
+          get: (param: string) => (param === 'isEditTypicals' ? true : false),
+        },
+      },
     };
 
     const typicalsFacadeStub = {
       isTypicalSuccessfullyCreated$: of(false),
       isExistingTypical$: of(false),
-      createTypical() { },
-      resetTypicalCreated() { },
-      isExistingTypical() { }
+      createTypical() {},
+      resetTypicalCreated() {},
+      isExistingTypical() {},
     };
 
     const estimatesApiStub = {
@@ -38,7 +40,8 @@ describe('ManageTypicalsComponent', () => {
     };
 
     const estimateTakeoffApiStub = {
-      selectedTypical$: of({ id: 'id91292', name: "name" }),
+      selectedItems$: of([]),
+      selectedTypical$: of({ id: 'id91292', name: 'name' }),
     };
 
     await TestBed.configureTestingModule({
@@ -75,26 +78,41 @@ describe('ManageTypicalsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should get isEditTypical from activeRoute', () => {
-    const activeRoute = TestBed.inject(ActivatedRoute);
-    jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
+  describe('ngOnInit', () => {
+    it('should get isEditTypical from activeRoute', () => {
+      const activeRoute = TestBed.inject(ActivatedRoute);
+      jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
 
-    component.ngOnInit();
+      component.ngOnInit();
 
-    expect(component.isEditTypicals).toBeTruthy();
-  });
+      expect(component.isEditTypicals).toBeTruthy();
+    });
 
-  it('should set typical name input when isEditTypicals is true', () => {
-    component.selectedTypical = {
-      id: '1',
-      name: 'typicalName',
-    };
-    const activeRoute = TestBed.inject(ActivatedRoute);
-    jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
+    it('should set typical name input when isEditTypicals is true and set items list empty', () => {
+      component.selectedTypical = {
+        id: '1',
+        name: 'typicalName',
+      };
+      const activeRoute = TestBed.inject(ActivatedRoute);
+      jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
 
-    component.ngOnInit();
+      component.ngOnInit();
 
-    expect(component.manageTypicalsForm.controls['typicalsName'].value).toEqual('typicalName');
+      expect(component.manageTypicalsForm.controls['typicalsName'].value).toEqual('typicalName');
+      expect(component.items).toEqual([]);
+    });
+
+    it('should set items list when isEditTypicals is false', () => {
+      const items: any[] = [{ id: '1', itemDescription: 'item1' }];
+      const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
+      estimateTakeoffApi.selectedItems$ = of(items);
+
+      component.isEditTypicals = false;
+
+      component.ngOnInit();
+
+      expect(component.items).toEqual(items);
+    });
   });
 
   describe('on closePopUp', () => {
@@ -133,19 +151,18 @@ describe('ManageTypicalsComponent', () => {
       expect(component.typicalName).toBeNull();
     });
 
-    test.each([[''], [' '], [null], [undefined]])
-      (
-        'typicalName should show error when typical name is empty, empty with space, null or undefined and create button is clicked',
-        (typicalName) => {
-          component.typicalName.setValue(typicalName);
-          component.isOnSubmit = true;
-          component.ngOnInit();
+    test.each([[''], [' '], [null], [undefined]])(
+      'typicalName should show error when typical name is empty, empty with space, null or undefined and create button is clicked',
+      (typicalName) => {
+        component.typicalName.setValue(typicalName);
+        component.isOnSubmit = true;
+        component.ngOnInit();
 
-          expect(component.typicalName.errors).toBeDefined();
-          expect(component.typicalName.errors.required).toBeDefined();
-          expect(component.showErrorForWhitespaceInvalidTypicalsName).toBe(true);
-        }
-      );
+        expect(component.typicalName.errors).toBeDefined();
+        expect(component.typicalName.errors.required).toBeDefined();
+        expect(component.showErrorForWhitespaceInvalidTypicalsName).toBe(true);
+      }
+    );
 
     it('typicalName should show error when name already exists and create button is clicked', () => {
       component.typicalName.errors.notUniqueName = true;
