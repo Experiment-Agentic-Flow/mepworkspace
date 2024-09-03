@@ -23,10 +23,10 @@
             <div id="failures-header">
               <i class="ticons ticons-cancel cancel-icon"></i>
               <div id="failures-text" >{{ t('batchDrawingVersioning.failures') }}</div>
-              <div id="total-failures">{{ items.length }}</div>
+              <div id="total-failures">{{ failures.length }}</div>
             </div>
             <div id="failure-details">
-              <div id="failed-drawing-{{item.id}}" class="failed-drawing-name" *ngFor="let item of items">{{ item.text}}</div>
+              <div id="failed-drawing-{{item.originalDrawingId}}" class="failed-drawing-name" *ngFor="let item of failures">{{ item.originalDrawingName}}</div>
             </div>
           </div>
         </div>
