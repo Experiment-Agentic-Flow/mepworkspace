@@ -164,18 +164,18 @@ export const projectsReducer = createReducer(
     };
   }),
   on(projectsActions.removeFromQuickList, (state, { projectId, productItem }) => {
-    const updatedQuickList = state.quickLists instanceof Map ? new Map(state.quickLists) : new Map();
-    const existingList = updatedQuickList.get(projectId) || [];
-    const index = existingList.indexOf(item => item.id === productItem.id);
-    existingList.splice(index, 1);
+    const updatedQuickLists = state.quickLists instanceof Map ? new Map(state.quickLists) : new Map();
+    const existingList = updatedQuickLists.get(projectId) || [];
+    const index = existingList.findIndex(item => item.id === productItem.id);
+    if (index !== -1) {
+      existingList.splice(index, 1);
+    }
     if (existingList.size === 0) {
-      updatedQuickList.delete(projectId);
-    } else {
-      updatedQuickList.set(projectId, existingList);
+      updatedQuickLists.delete(projectId);
     }
     return {
       ...state,
-      quickLists: updatedQuickList,
+      quickLists: updatedQuickLists,
     };
   }),
 );

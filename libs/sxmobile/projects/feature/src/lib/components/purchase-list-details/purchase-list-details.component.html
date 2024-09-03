@@ -83,8 +83,7 @@
                class="card-image">
         </div>
         <div class="card-text-wrapper"
-             (click)="navigateToDetails(item)"
-             [ngClass]="{'card-text-wrapper-expanded': item.addedToQuickList}">
+             (click)="navigateToDetails(item)">
           <div class="card-title">{{ item.productName }}</div>
           <div class="card-manufacturer">
             <span>Manufacturer: </span>
@@ -101,12 +100,12 @@
             stylingMode="outlined"
             class="mobile-btn-outlined quick-list-btn"
             type="default"
-            *ngIf="!item.addedToQuickList"
+            *ngIf="!isInQuickList(item)"
             (click)="addToQuickList(item, i)"
           >
             <img src="/assets/images/quick-list-white.svg" class="chevron-icon"/>
           </dx-button>
-          <ng-container *ngIf="item.addedToQuickList">
+          <ng-container *ngIf="isInQuickList(item)">
             <mep-counter-button [(counter)]="item.amount"></mep-counter-button>
             <dx-button
               [id]="'listViewBinBtn-'+i"
@@ -129,13 +128,12 @@
             stylingMode="outlined"
             class="mobile-btn-outlined quick-list-btn"
             type="default"
-            *ngIf="!item.addedToQuickList"
+            *ngIf="!isInQuickList(item)"
             (click)="addToQuickList(item, i)"
           >
             <img src="/assets/images/quick-list-white.svg" class="chevron-icon"/>
           </dx-button>
-          <pre>{{ item.addedToQuickList | json }}</pre>
-          <ng-container *ngIf="item.addedToQuickList">
+          <ng-container *ngIf="isInQuickList(item)">
             <mep-counter-button [(counter)]="item.amount"></mep-counter-button>
             <dx-button
               [id]="'cardViewBinBtn-'+i"
