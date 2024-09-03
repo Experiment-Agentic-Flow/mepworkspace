@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { DrawingVersioningFailure } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
   selector: 'mep-version-drawings-failures-dialog',
@@ -7,14 +8,9 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class VersionDrawingsFailuresDialogComponent  {
 
+  @Input() failures: DrawingVersioningFailure[] = [];
   @Input() isVisible = false;
   @Output() closeClicked = new EventEmitter<boolean>();
-
-  items = [
-    { id: 1, text: 'Item 1' },
-    { id: 2, text: 'Item 2' },
-    { id: 3, text: 'Item 3' },
-  ];
 
   constructor() { }
   
