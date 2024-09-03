@@ -41,15 +41,7 @@ export class ItemLibraryGridColumnDefinition {
             newData.itemProps = { netPrice: value };
 
             if (!!currentRowData.itemProps.unitPrice) {
-              newData.itemProps.discountMultiplier = this.translocoLocaleService.localizeNumber(
-                value / currentRowData.itemProps.unitPrice,
-                'decimal',
-                undefined,
-                {
-                  minimumFractionDigits: 3,
-                  maximumFractionDigits: 3,
-                }
-              );
+              newData.itemProps.discountMultiplier = value / currentRowData.itemProps.unitPrice;
             }
           },
         })
