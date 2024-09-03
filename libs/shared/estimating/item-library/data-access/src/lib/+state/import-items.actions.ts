@@ -36,7 +36,7 @@ export const fileUploadProgressChanged = createAction('[ImportItems] File Upload
 
 export const fileUploadCompleted = createAction('[ImportItems] Upload File Completed');
 
-export const startImportSuccess = createAction('[ImportItems] Start Import Success', props<{ url: string }>());
+export const startImportSuccess = createAction('[ImportItems] Start Import Success', props<{ fileUploadUrl: string }>());
 
 export const startImport = createAction('[ImportItems] Start Import', props<{ file: File }>());
 

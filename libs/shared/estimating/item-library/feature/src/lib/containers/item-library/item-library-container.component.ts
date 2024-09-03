@@ -7,7 +7,7 @@ import { FEATURE_SCOPE_IDENTIFIER } from '../../../feature-scope';
 import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { flags } from '../../../../../flags';
+import { FeatureFlags } from '../../../../../flags';
 import { forkJoin } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -35,7 +35,7 @@ export class ItemLibraryContainerComponent {
     private translocoService: TranslocoService
   ) {
     forkJoin([
-      this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)),
+      this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)),
       this.stateService.featureMigrateLegacyItems$.pipe(take(1)),
     ]).subscribe(([featureMultiLaborColumns, featureMigrateLegacyItems]) => {
       this.contentListOptions = createContentListOptions({
