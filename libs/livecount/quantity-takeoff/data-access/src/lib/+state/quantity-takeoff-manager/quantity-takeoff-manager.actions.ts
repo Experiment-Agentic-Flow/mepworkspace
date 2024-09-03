@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem,ResetTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export const rowSelected = createAction('[Quantity Takeoff Manager] Selected Row', props<{ value: QuantityTakeoffItem }>());
 export const itemTypeUpdated = createAction('[Quantity Takeoff Manager] Item Type Updated', props<{ value: string }>());
@@ -17,3 +17,6 @@ export const setGridEdited = createAction('[Quantity Takeoff Manager] Set Grid E
 
 export const set3DObjectsToHighlight = createAction('[Quantity Takeoff Manager] Set 3D Objects To Be Highlighted', props<{ value: number[] }>());
 export const clear3DObjectsToHighlight = createAction('[Quantity Takeoff Manager] Clear 3D Objects To Be Highlighted');
+
+export const resetQuantity = createAction('[Quantity Takeoff] Quantity Reset', props<{ resetRequest: ResetTakeoffQuantity }>());
+export const resetQuantitySuccess = createAction('[Quantity Takeoff] Quantity Reset Success', props<{ resetStatus: boolean }>());

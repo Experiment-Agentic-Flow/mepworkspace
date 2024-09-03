@@ -11,7 +11,12 @@
       'highlight-text': cell.row.isExpanded,
     }"
   >
-    <ng-container *ngIf="cell.data[cell.column.name]?.hasAnnotation; else unlinkedQuantity">
+    <ng-container
+      *ngIf="
+        cell.data[cell.column.name]?.hasAnnotation || cell.data[cell.column.name]?.isManuallyEdited;
+        else unlinkedQuantity
+      "
+    >
       <div class="row">
         <div
           #takeoffQuantityAnnotationIcon
@@ -19,6 +24,7 @@
           class="col-auto link-icon-container"
           placement="top"
           container="body"
+          *ngIf="cell.data[cell.column.name]?.hasAnnotation"
         >
           <dx-tooltip
             id="takeoffQuantityAnnotationIconTooltip"
@@ -34,14 +40,34 @@
           <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon
           ><svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
         </div>
+        <div
+          #manuallyEditedIcon
+          id="manuallyEditedIcon"
+          class="col-auto reset-icon-container"
+          *ngIf="cell.data[cell.column.name]?.isManuallyEdited && cell.data.parentId"
+        >
+          <button
+            type="button"
+            class="btn btn-sm btn-icon-only btn-text-primary reset-button"
+            aria-label="Settings"
+            (click)="onResetClick(cell)"
+          >
+            <i class="modus-icons" aria-hidden="true">undo</i>
+          </button>
+          <span class="static-icon">*</span>
+        </div>
         <div class="col text-truncate">
-          {{ cell.data[cell.column.name]?.value | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+          {{
+            cell.data[cell.column.name]?.value
+              | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+          }}
         </div>
       </div>
     </ng-container>
-
     <ng-template #unlinkedQuantity>
-      <span id="unlinkedCellText">{{ cell.data[cell.column.name]?.value | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</span>
+      <span id="unlinkedCellText">{{
+        cell.data[cell.column.name]?.value | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+      }}</span>
     </ng-template>
   </div>
 </div>

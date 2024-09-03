@@ -10,6 +10,7 @@ export interface QuantityTakeoffManagerState {
   isGridEdited: boolean;
   annotationTakeoffIds: string[];
   objects3DToBeHighlighted: number[];
+  isQuantityReset: boolean;
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -20,6 +21,7 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isGridEdited: false,
   annotationTakeoffIds: undefined,
   objects3DToBeHighlighted: undefined,
+  isQuantityReset: undefined,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -75,4 +77,12 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     objects3DToBeHighlighted: undefined
   })),
+  on(quantityTakeoffManagerAction.resetQuantity, (state) => ({
+    ...state,
+    isQuantityReset: undefined
+  })),
+  on(quantityTakeoffManagerAction.resetQuantitySuccess, (state, action) => ({
+    ...state,
+    isQuantityReset: action.resetStatus
+  }))
 );

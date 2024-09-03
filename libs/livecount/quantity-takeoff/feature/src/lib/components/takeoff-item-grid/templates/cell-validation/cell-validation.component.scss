@@ -8,6 +8,7 @@
     font-weight: 700 !important;
   }
 
+
   .link-icon-container {
     cursor: pointer;
     padding-right: 0px;
@@ -26,7 +27,6 @@
       }
     }
   }
-
   .col.text-truncate {
     padding-left: 0.3rem;
   }
@@ -35,4 +35,27 @@
 .takeoff-quantity-floating-tooltip {
   white-space: normal;
   max-width: 160px;
+}
+.reset-icon-container {
+  display: flex;
+  align-items: center;
+  .reset-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 24px;
+    margin-right: 16px; 
+  }
+
+  .reset-button i {
+    display: none;
+  }
+  
+  :hover.reset-button:hover i {
+    display: inline;
+  }
+
+  .static-icon {
+    margin-right: 0px;
+  }
 }
