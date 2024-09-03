@@ -18,7 +18,6 @@ import { Observable, from } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import {
-  InitializePanelList,
   getCategoryListAction,
   getFittingsListAction,
   initializeProjectList,
@@ -81,8 +80,8 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.store.select(selectDockablePanelList);
   }
 
-  public notifyGetDockablePanelListAction(): void {
-    this.store.dispatch(InitializePanelList());
+  public notifyGetDockablePanelListAction(): Promise<PanelDetails[]> {
+    return this.dataInitializerService.getDockPanelList()
   }
 
   public getPanelType(systemName: string): Promise<boolean> {
@@ -167,7 +166,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.backendService.downloadUnreferencedFamilies(systemName);
   }
 
-  public checkIfUnreferencedFamilies(systemName: string): Observable<DownloadFamiliesReturnCodes> {
+  public checkIfUnreferencedFamilies(systemName: string): Promise<DownloadFamiliesReturnCodes> {
     return this.backendService.checkIfUnreferencedFamilies(systemName);
   }
 
