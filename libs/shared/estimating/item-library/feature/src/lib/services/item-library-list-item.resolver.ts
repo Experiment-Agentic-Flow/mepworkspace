@@ -4,6 +4,7 @@ import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 import { Observable, of, take } from 'rxjs';
 import { flags } from '../../../../flags';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable()
 export class ItemLibraryListItemResolver implements ContentListItemResolver {
@@ -11,7 +12,7 @@ export class ItemLibraryListItemResolver implements ContentListItemResolver {
   private featureMultipleLaborColumns: boolean = false;
 
   constructor(private featureFlagsApi: FeatureFlagsApi) {
-    this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_DEV_MultipleLaborColumns).pipe(take(1))
+    this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed())
       .subscribe((featureMultiLaborColumns) => {
         this.featureMultipleLaborColumns = featureMultiLaborColumns
       });

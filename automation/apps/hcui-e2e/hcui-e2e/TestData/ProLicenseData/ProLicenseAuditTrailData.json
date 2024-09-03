@@ -1,0 +1,276 @@
+[
+  // 0
+  // Assembly Library assembly
+  {
+    "SearchString": "AssemblyNameHCUI",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "AssemblyNameHCUI",
+    "Manufacturer": "",
+    "Source": "Assembly Library",
+    "Count": "2.00",
+    "Labor": "0.080",
+    "MeasureType": "Count Based",
+    "NetPrice": "2.53",
+    "Origin": "Manual",
+    "Price": "2.53",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "0.160",
+    "TotalPrice": "5.06",
+    "Size": "",
+    "Area": "",
+    "Quantity": "2"
+  },
+
+  // 1
+  // Assembly Library assembly
+  {
+    "SearchString": "AssemblyNameHCUI2",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "AssemblyNameHCUI2",
+    "Manufacturer": "",
+    "Source": "Estimate Assemblies",
+    "Count": "2.00",
+    "Labor": "0.120",
+    "MeasureType": "Count Based",
+    "NetPrice": "3.80",
+    "Origin": "Manual",
+    "Price": "3.80",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "0.240",
+    "TotalPrice": "7.59",
+    "Size": "",
+    "Area": "",
+    "Quantity": "2"
+  },
+
+  // 2
+  // Assembly Library assembly
+  {
+    "SearchString": "AssemblyNameHCUI2",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "SinglePage",
+    "ItemDescription": "AssemblyNameHCUI2",
+    "Manufacturer": "",
+    "Source": "Estimate Assemblies",
+    "Count": "2.00",
+    "Labor": "0.120",
+    "MeasureType": "Count Based",
+    "NetPrice": "3.80",
+    "Origin": "Manual",
+    "Price": "3.80",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "0.240",
+    "TotalPrice": "7.59",
+    "Size": "",
+    "Area": "",
+    "Quantity": "2"
+  },
+
+  // 3
+  // Assembly Library assembly
+  {
+    "SearchString": "AssemblyNameHCUI2",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "AssemblyNameHCUI_DeleteItem",
+    "Manufacturer": "",
+    "Source": "Estimate Assemblies",
+    "Count": "2.00",
+    "Labor": "0.040",
+    "MeasureType": "Count Based",
+    "NetPrice": "1.27",
+    "Origin": "Manual",
+    "Price": "1.27",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "0.080",
+    "TotalPrice": "2.53",
+    "Size": "",
+    "Area": "",
+    "Quantity": "2"
+  },
+
+  // 4
+  // Assembly Library assembly
+  {
+    "SearchString": "AssemblyNameHCUI2",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "SinglePage",
+    "ItemDescription": "AssemblyNameHCUI_DeleteItemGraphical",
+    "Manufacturer": "",
+    "Source": "Estimate Assemblies",
+    "Count": "2.00",
+    "Labor": "0.040",
+    "MeasureType": "Count Based",
+    "NetPrice": "1.27",
+    "Origin": "Manual",
+    "Price": "1.27",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "0.080",
+    "TotalPrice": "2.53",
+    "Size": "",
+    "Area": "",
+    "Quantity": "2"
+  },
+
+  // 5
+  // Assembly Library assembly
+  {
+    "SearchString": "AssemblyNameHCUI2",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "AssemblyNameHCUI2",
+    "Manufacturer": "",
+    "Source": "Estimate Assemblies",
+    "Count": "2.00",
+    "Labor": "0.080",
+    "MeasureType": "Count Based",
+    "NetPrice": "2.53",
+    "Origin": "Manual",
+    "Price": "2.53",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "0.160",
+    "TotalPrice": "5.06",
+    "Size": "",
+    "Area": "",
+    "Quantity": "2"
+  },
+
+  // 6
+  // Assembly Library assembly
+  {
+    "SearchString": "AssemblyNameHCUI2",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "SinglePage",
+    "ItemDescription": "AssemblyNameHCUI2",
+    "Manufacturer": "",
+    "Source": "Estimate Assemblies",
+    "Count": "2.00",
+    "Labor": "0.080",
+    "MeasureType": "Count Based",
+    "NetPrice": "2.53",
+    "Origin": "Manual",
+    "Price": "2.53",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "0.160",
+    "TotalPrice": "5.06",
+    "Size": "",
+    "Area": "",
+    "Quantity": "2"
+  },
+
+  // 7
+  // Assembly Library assembly
+  {
+    "SearchString": "AssemblyNameHCUI",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "SinglePage",
+    "ItemDescription": "AssemblyNameHCUI",
+    "Manufacturer": "",
+    "Source": "Assembly Library",
+    "Count": "2.00",
+    "Labor": "0.080",
+    "MeasureType": "Count Based",
+    "NetPrice": "2.53",
+    "Origin": "Manual",
+    "Price": "2.53",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "0.160",
+    "TotalPrice": "5.06",
+    "Size": "",
+    "Area": "",
+    "Quantity": "2"
+  },
+  
+  // 8
+  // Assembly Library assembly
+  {
+    "SearchString": "AssemblyNameHCUI2",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "SinglePage",
+    "ItemDescription": "AssemblyNameHCUI2",
+    "Manufacturer": "",
+    "Source": "Estimate Assemblies",
+    "Count": "2.00",
+    "Labor": "0.120",
+    "MeasureType": "Count Based",
+    "NetPrice": "3.80",
+    "Origin": "Manual",
+    "Price": "3.80",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "0.240",
+    "TotalPrice": "7.59",
+    "Size": "",
+    "Area": "",
+    "Quantity": "2"
+  },
+
+  // 9
+  // Assembly Library assembly
+  {
+    "SearchString": "AssemblyNameHCUI2",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "SinglePage",
+    "ItemDescription": "AssemblyNameHCUI2",
+    "Manufacturer": "",
+    "Source": "Estimate Assemblies",
+    "Count": "2.00",
+    "Labor": "1.000",
+    "MeasureType": "Count Based",
+    "NetPrice": "1.00",
+    "Origin": "Manual",
+    "Price": "1.00",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "2.000",
+    "TotalPrice": "2.00",
+    "Size": "",
+    "Area": "",
+    "Quantity": "2"
+  },
+
+  // 10
+  // Assembly Library assembly
+  {
+    "SearchString": "AssemblyNameHCUI2",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "AssemblyNameHCUI2",
+    "Manufacturer": "",
+    "Source": "Estimate Assemblies",
+    "Count": "2.00",
+    "Labor": "1.000",
+    "MeasureType": "Count Based",
+    "NetPrice": "1.00",
+    "Origin": "Manual",
+    "Price": "1.00",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "2.000",
+    "TotalPrice": "2.00",
+    "Size": "",
+    "Area": "",
+    "Quantity": "2"
+  }
+]
