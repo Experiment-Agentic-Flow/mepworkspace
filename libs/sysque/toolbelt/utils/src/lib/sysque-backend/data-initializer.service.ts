@@ -79,8 +79,8 @@ export class DataInitializerService {
     return this.messageHandler.sendRequestAsync(GlobalConstants.CheckPanelSystem, [systemName]);
   }
 
-  public getDockPanelList(): Observable<PanelDetails[]> {
-    return from<Promise<PanelDetails[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetPanelList));
+  public getDockPanelList(): Promise<PanelDetails[]> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.GetPanelList);
   }
 
   public updateHangerNeeded(systemName: string, isChecked: boolean) {
