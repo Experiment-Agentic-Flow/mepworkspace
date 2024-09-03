@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AssemblyTakeoffService } from './assembly-takeoff.service';
-import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model'
+import { AssemblyItem, AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
-import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AssemblyTakeoffService', () => {
   beforeEach(() => {
@@ -73,20 +72,22 @@ describe('AssemblyTakeoffService', () => {
       const expectedRequestModel = {
         assemblyLength: 1,
         assemblyCount: 2,
-        assemblyContents: [{
-          discountMultiplier: 1,
-          quantity: assemblyItem.totalQuantity,
-          unitPrice: assemblyItem.unitPrice,
-          labor: assemblyItem.laborHours,
-          measureType: assemblyItem.measureType,
-          priceQuantity: assemblyItem.priceQuantity,
-          laborQuantity: assemblyItem.laborQuantity,
-          assemblyProperties: {
-            itemFrequency: assemblyItem.frequency,
-            itemQuantity: assemblyItem.quantity,
-            calculationBase: assemblyItem.calculationBase
-          }
-        }],
+        assemblyContents: [
+          {
+            discountMultiplier: 1,
+            quantity: assemblyItem.totalQuantity,
+            unitPrice: assemblyItem.unitPrice,
+            labor: assemblyItem.laborHours,
+            measureType: assemblyItem.measureType,
+            priceQuantity: assemblyItem.priceQuantity,
+            laborQuantity: assemblyItem.laborQuantity,
+            assemblyProperties: {
+              itemFrequency: assemblyItem.frequency,
+              itemQuantity: assemblyItem.quantity,
+              calculationBase: assemblyItem.calculationBase,
+            },
+          },
+        ],
       };
       expect(request.request.method).toEqual('POST');
       expect(request.request.body).toEqual(expectedRequestModel);
@@ -153,6 +154,68 @@ describe('AssemblyTakeoffService', () => {
 
       expect(request.request.method).toEqual('POST');
     });
+
+    it('should set unitPrice to netPrice if the price is company defined', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      let resultResponse: AssemblyPriceLabor;
+      subject
+        .calculateLengthCountAssemblyPriceLabor(1, 2, [
+          {
+            netPrice: 4,
+            priceOrigin: PriceOrigin.CompanyDefined,
+            laborHours: undefined,
+            measureType: null,
+            priceQuantity: undefined,
+            laborQuantity: undefined,
+            totalQuantity: undefined,
+          },
+        ] as AssemblyItem[])
+        .subscribe((result) => (resultResponse = result));
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${estimateLineItemURI}/v2/assemblylineitem/calculate-pricelabor`
+      );
+      const expectedResult = <AssemblyPriceLabor>{};
+      request.flush(expectedResult);
+
+      expect(resultResponse).toBeDefined();
+      expect(request.request.body.assemblyContents[0].unitPrice).toEqual(4);
+
+      expect(request.request.method).toEqual('POST');
+    });
+
+    it('should set unitPrice to unitPrice if the price is not company defined', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      let resultResponse: AssemblyPriceLabor;
+      subject
+        .calculateLengthCountAssemblyPriceLabor(1, 2, [
+          {
+            unitPrice: 4,
+            priceOrigin: undefined,
+            laborHours: undefined,
+            measureType: null,
+            priceQuantity: undefined,
+            laborQuantity: undefined,
+            totalQuantity: undefined,
+          },
+        ] as AssemblyItem[])
+        .subscribe((result) => (resultResponse = result));
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${estimateLineItemURI}/v2/assemblylineitem/calculate-pricelabor`
+      );
+      const expectedResult = <AssemblyPriceLabor>{};
+      request.flush(expectedResult);
+
+      expect(resultResponse).toBeDefined();
+      expect(request.request.body.assemblyContents[0].unitPrice).toEqual(4);
+
+      expect(request.request.method).toEqual('POST');
+    });
   });
 
   describe('assemblyItemExists', () => {
@@ -179,7 +242,9 @@ describe('AssemblyTakeoffService', () => {
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
 
       let emittedResult = null;
-      subject.assemblyItemExists('estimate-id', 'item-description', 'original-item-id').subscribe((result) => (emittedResult = result));
+      subject
+        .assemblyItemExists('estimate-id', 'item-description', 'original-item-id')
+        .subscribe((result) => (emittedResult = result));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl =
