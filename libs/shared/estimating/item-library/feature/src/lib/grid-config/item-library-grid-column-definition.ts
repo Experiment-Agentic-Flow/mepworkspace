@@ -40,14 +40,14 @@ export class ItemLibraryGridColumnDefinition {
           setCellValue: (newData, value, currentRowData) => {
             newData.itemProps = { netPrice: value };
 
-            if (!!currentRowData.itemProps.unitPrice && currentRowData.itemProps.unitPrice > 0) {
+            if (!!currentRowData.itemProps.unitPrice) {
               newData.itemProps.discountMultiplier = this.translocoLocaleService.localizeNumber(
                 value / currentRowData.itemProps.unitPrice,
                 'decimal',
                 undefined,
                 {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
+                  minimumFractionDigits: 3,
+                  maximumFractionDigits: 3,
                 }
               );
             }

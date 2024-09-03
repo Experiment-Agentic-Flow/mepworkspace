@@ -2,7 +2,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemLibraryGridColumnDefinition } from './item-library-grid-column-definition';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { NumberStyles, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 
 describe('ItemLibraryGridColumnDefinition', () => {
