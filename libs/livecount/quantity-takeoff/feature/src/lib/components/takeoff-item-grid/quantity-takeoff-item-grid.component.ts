@@ -770,7 +770,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   deleteTakeoffItem() {
     let deleteItemId =  this.selectedRow.id ;
-    // deleteItem.properties = [];
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
       primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),

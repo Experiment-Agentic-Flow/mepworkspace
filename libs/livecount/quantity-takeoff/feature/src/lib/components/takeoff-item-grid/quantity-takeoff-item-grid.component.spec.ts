@@ -685,8 +685,8 @@ describe('TakeoffItemGridComponent', () => {
       const deleteTakeoffElementSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
       const dialogServiceSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
 
+      component.selectedRow = row1;
       component.deleteTakeoffItem();
-
       expect(deleteTakeoffElementSpy).toHaveBeenCalledWith(row1.id);
       expect(dialogServiceSpy).toHaveBeenCalledWith(deleteTakeoffItemDialog);
     });
