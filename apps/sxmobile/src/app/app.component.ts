@@ -53,6 +53,13 @@ export class AppComponent implements OnInit, OnDestroy {
         this.projectsFacade.setSelectedProject(selectedProject);
         this.showSpinner = false;
       });
+
+    this.navigationStateService.clickedIcon$.subscribe((iconName) => {
+      if (iconName === 'search') {
+        this.router.navigate([`/projects/${this.selectedProjectId}/quick-list`]);
+        this.showSpinner = true;
+      }
+    });
   }
 
   projectsDropdownVisible() {
