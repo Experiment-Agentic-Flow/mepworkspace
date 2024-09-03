@@ -1,4 +1,3 @@
-import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
@@ -6,15 +5,14 @@ import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/mode
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService } from '@ngneat/transloco';
-import { Store } from '@ngrx/store';
-import { HotkeysService } from 'angular2-hotkeys';
-import { MockComponent, MockService } from 'ng-mocks';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DxTooltipModule } from 'devextreme-angular';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
@@ -22,18 +20,11 @@ import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('MainGraphicalTakeoffToolbarComponent', () => {
   let component: MainGraphicalTakeoffToolbarComponent;
   let fixture: ComponentFixture<MainGraphicalTakeoffToolbarComponent>;
-  const translocoServiceStub = {
-    translateObject() {},
-    config: {
-      reRenderOnLangChange: false,
-    },
-    langChanges$: of(),
-  };
+
   let activeCanvasService: ActiveCanvasService;
   let drawingsApi: DrawingsApi;
   let legendProcessor: LegendProcessor;
@@ -86,6 +77,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
     drawingsApi = MockService(DrawingsApi, {
       renameContext$: new BehaviorSubject('none' as RenameDrawingContext),
+      activeDrawingScale$: new BehaviorSubject(null),
     });
 
     legendProcessor = MockService(LegendProcessor);
@@ -115,7 +107,18 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     (toolsService.getShortcutTools as jasmine.Spy).and.returnValue([{ id: 'shortcut-tool' } as CanvasCommand]);
 
     await TestBed.configureTestingModule({
-      imports: [FormsModule, NgSelectModule],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        FormsModule,
+        NgSelectModule,
+        MockModule(DxTooltipModule),
+      ],
       declarations: [
         MainGraphicalTakeoffToolbarComponent,
         MockComponent(CanvasToolbarComponent),
@@ -127,10 +130,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: ToolsService, useValue: toolsService },
-        { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
         { provide: ScalesService, useValue: scalesService },
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateService },
       ],
     }).compileComponents();
@@ -141,9 +141,15 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     fixture = undefined;
   });
 
-  function createComponent() {
+  function createComponent(inputs: { activeDrawing?: Drawing; isScaleSelectorDisabled?: boolean } = {}) {
     fixture = TestBed.createComponent(MainGraphicalTakeoffToolbarComponent);
     component = fixture.componentInstance;
+    if ('activeDrawing' in inputs) {
+      fixture.componentRef.setInput('activeDrawing', inputs.activeDrawing);
+    }
+    if ('isScaleSelectorDisabled' in inputs) {
+      fixture.componentRef.setInput('isScaleSelectorDisabled', inputs.isScaleSelectorDisabled);
+    }
     fixture.detectChanges();
     return component;
   }
@@ -232,9 +238,10 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   });
 
   it('should emit scaleChanged event when onScaleChanged() is called', () => {
-    createComponent();
+    createComponent({
+      activeDrawing: { scale: {} } as Drawing,
+    });
     const scaleChangedSpy = spyOn(component.scaleChanged, 'emit');
-    component.activeDrawing = { scale: {} };
     component.onScaleChanged(null);
     fixture.detectChanges();
 
@@ -243,7 +250,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   it('should not open the scale dropdown by default when the scale is set', fakeAsync(() => {
     createComponent();
-    component._selectedScaleId = 'test-scale-1';
     const scaleSelectorDropDown: NgSelectComponent = component.scaleSelector;
     const scaleElementSpy = spyOn(scaleSelectorDropDown, 'open').and.callThrough();
     flush();
@@ -263,7 +269,9 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   });
 
   it('should call scaleSelector.open when openScaleSelector() is called if isScaleSelectorDisabled is false', () => {
-    createComponent();
+    createComponent({
+      isScaleSelectorDisabled: false,
+    });
     const scaleSpy = spyOn(component.scaleSelector, 'open');
     component.openScaleSelector();
     fixture.detectChanges();
@@ -272,12 +280,14 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   });
 
   it('should not call scaleSelector.open when openScaleSelector() is called if isScaleSelectorDisabled is true', () => {
-    createComponent();
-    component.isScaleSelectorDisabled = true;
-    component.openScaleSelector();
-    fixture.detectChanges();
+    createComponent({
+      isScaleSelectorDisabled: true,
+    });
+    spyOn(component.scaleSelector, 'open');
 
-    expect(component.isScaleSelectorDisabled).toBe(true);
+    component.openScaleSelector();
+
+    expect(component.scaleSelector.open).not.toHaveBeenCalled();
   });
 
   it('openStyleSelector should open StyleSelector', () => {
@@ -347,9 +357,9 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
           command: COMMAND.drawingCompare,
         } as CanvasCommand;
         const otherTool: CanvasCommand = { id: 'other-tool', command: COMMAND.changeTool } as CanvasCommand;
+        (toolsService.getDrawingTools as jasmine.Spy).and.returnValue([drawingCompareTool, otherTool]);
 
         createComponent();
-        component.drawingTools = [drawingCompareTool, otherTool];
 
         activeCanvasService.takeoffEditingDisabled$ = of(takeoffEditingDisabled);
 
@@ -366,138 +376,111 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
 
     it('should set legend tool state based on whether legend is active for the selected drawing', () => {
-      createComponent();
       const legendTool = { command: COMMAND.toggleLegend, state: false } as CanvasCommand;
       const differentTool = { command: COMMAND.togglePointText, state: false } as CanvasCommand;
-      component.modeTools = [differentTool];
+      (toolsService.getModeTools as jasmine.Spy).and.returnValue([legendTool, differentTool]);
 
-      const selectedDrawingSubject = new BehaviorSubject<Drawing>(null);
-      stateService.selectedDrawing$ = selectedDrawingSubject;
+      createComponent();
+
       (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(false);
 
       // initial value should not affect a different tool
-      component.ngOnInit();
       expect(differentTool.state).toBe(false);
 
       // a value should not affect a different tool
-      selectedDrawingSubject.next({ id: 'test-drawing-id0' } as Drawing);
-      expect(legendProcessor.isLegendActive).not.toHaveBeenCalled();
+      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id0' } as Drawing);
+      fixture.detectChanges();
+      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id0' } as Drawing);
       expect(differentTool.state).toBe(false);
 
       component.modeTools.push(legendTool);
-      selectedDrawingSubject.next({ id: 'test-drawing-id1' } as Drawing);
+      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id1' } as Drawing);
+      fixture.detectChanges();
       expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id1' } as Drawing);
       expect(legendTool.state).toBe(false);
       expect(differentTool.state).toBe(false);
 
       (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(true);
-      selectedDrawingSubject.next({ id: 'test-drawing-id2' } as Drawing);
+      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id2' } as Drawing);
+      fixture.detectChanges();
       expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id2' } as Drawing);
       expect(legendTool.state).toBe(true);
       expect(differentTool.state).toBe(false);
     });
 
-    it('should set _selectedScale for scalesService.selectedScale$', () => {
-      createComponent();
-      component._selectedScaleId = null;
+    describe('activeDrawingScaleId', () => {
+      it('should set activeDrawingScaleId from input activeDrawing', () => {
+        createComponent({
+          activeDrawing: { scale: { id: 'test-scale' } } as Drawing,
+        });
+        expect(component.activeDrawingScaleId()).toEqual('test-scale');
+      });
 
-      scalesService.selectedScale$ = of({ id: 'test-scale' } as Scale);
-
-      component.ngOnInit();
-
-      expect(component._selectedScaleId).toEqual('test-scale');
-    });
-
-    it('should set _selectedScale for scalesService.selectedScale$ is empty', () => {
-      createComponent();
-      component._selectedScaleId = null;
-      scalesService.selectedScale$ = of(null);
-
-      component.ngOnInit();
-
-      expect(component._selectedScaleId).toEqual('');
-    });
-
-    it('should set _selectedScale when scalesService.selectedScale$ is changed', () => {
-      createComponent();
-      component._selectedScaleId = 'test-scale-1';
-      scalesService.selectedScale$ = of({ id: 'test-scale-2' } as Scale);
-
-      component.ngOnInit();
-
-      expect(component._selectedScaleId).toEqual('test-scale-2');
+      it('should be undefined if activeDrawing input is not set', () => {
+        createComponent();
+        expect(component.activeDrawingScaleId()).toEqual(undefined);
+      });
     });
 
     it('should disable dimension tool if drawing scale is isometric', () => {
-      scalesService.selectedScale$ = of({ scaleType: ScaleType.NoScale } as Scale);
-
       const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
-      createComponent();
-      component.nonTakeoffTools.push(dimensionTool);
+      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([dimensionTool]);
 
-      component.ngOnInit();
+      createComponent({
+        activeDrawing: { scale: { scaleType: ScaleType.NoScale } } as Drawing,
+      });
 
       expect(dimensionTool.enabled).toBeFalse();
     });
 
     it('should disable dimension tool if drawing scale is not set', () => {
-      scalesService.selectedScale$ = of(undefined);
-
       const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
-      createComponent();
-      component.nonTakeoffTools.push(dimensionTool);
+      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([dimensionTool]);
 
-      component.ngOnInit();
+      createComponent({
+        activeDrawing: {} as Drawing,
+      });
 
       expect(dimensionTool.enabled).toBeFalse();
     });
 
     it('should enable dimension tool if drawing scale is not isometric', () => {
-      scalesService.selectedScale$ = of({ scaleType: ScaleType.Imperial } as Scale);
-
       const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
-      createComponent();
-      component.nonTakeoffTools.push(dimensionTool);
+      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([dimensionTool]);
 
-      component.ngOnInit();
+      createComponent({
+        activeDrawing: { scale: { scaleType: ScaleType.Imperial } } as Drawing,
+      });
 
       expect(dimensionTool.enabled).toBeTrue();
     });
   });
 
-  describe('ngOnChange', () => {
-    [true, false].forEach((testCase) => {
-      it(`should change state = ${testCase} of toggleAutoCountResults tool when isAutoCountResultsEnabled = ${testCase}`, () => {
-        const toggleAutoCountTool: CanvasCommand = { command: COMMAND.toggleAutoCountResults } as CanvasCommand;
+  [true, false].forEach((testCase) => {
+    it(`should change state = ${testCase} of toggleAutoCountResults tool when isAutoCountResultsEnabled = ${testCase}`, () => {
+      const toggleAutoCountTool = { command: COMMAND.toggleAutoCountResults } as CanvasCommand;
+      (toolsService.getTakeoffTools as jasmine.Spy).and.returnValue([toggleAutoCountTool]);
 
-        createComponent();
-        component.takeoffTools = [toggleAutoCountTool];
+      createComponent();
 
-        const changes: SimpleChanges = {
-          isAutoCountResultsEnabled: new SimpleChange(false, testCase, false),
-        };
+      fixture.componentRef.setInput('isAutoCountResultsEnabled', testCase);
+      fixture.detectChanges();
 
-        component.ngOnChanges(changes);
-
-        expect(toggleAutoCountTool.state).toEqual(testCase);
-      });
+      expect(toggleAutoCountTool.state).toEqual(testCase);
     });
+  });
 
-    [true, false].forEach((testCase) => {
-      it(`should change state = ${testCase} of debug tool when isDebugToolsEnabled = ${testCase}`, () => {
-        const debugTool: CanvasCommand = { command: COMMAND.toggleDebugTools } as CanvasCommand;
+  [true, false].forEach((testCase) => {
+    it(`should change state = ${testCase} of debug tool when isDebugToolsEnabled = ${testCase}`, () => {
+      const debugTool = { command: COMMAND.toggleDebugTools } as CanvasCommand;
+      (toolsService.getDebugTools as jasmine.Spy).and.returnValue([debugTool]);
 
-        createComponent();
-        component.debugTools = [debugTool];
+      createComponent();
 
-        const changes: SimpleChanges = {
-          isDebugToolsEnabled: new SimpleChange(false, testCase, false),
-        };
+      fixture.componentRef.setInput('isDebugToolsEnabled', testCase);
+      fixture.detectChanges();
 
-        component.ngOnChanges(changes);
-
-        expect(debugTool.state).toEqual(testCase);
-      });
+      expect(debugTool.state).toEqual(testCase);
     });
   });
 });

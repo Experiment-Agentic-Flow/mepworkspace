@@ -18,6 +18,12 @@
     "cancel": "Annuler",
     "save": "Enregistrer"
   },
+  "mainToolbar": {
+    "noScaleSet": "Aucune échelle définie",
+    "scaleDetected": "L'échelle a été détectée automatiquement",
+    "scaleNotDetected": "L'échelle n'a pas pu être détectée automatiquement",
+    "calibrateDrawing": "Calibrer le dessin"
+  },
   "linkedView": {
     "secondStepInstructions": {
       "content": "Accédez au dessin et à la zone dans laquelle vous souhaitez placer le deuxième nœud. Lorsque vous êtes prêt, appuyez sur le bouton Suivant puis placez le deuxième nœud.",

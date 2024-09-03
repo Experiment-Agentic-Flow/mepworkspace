@@ -18,6 +18,12 @@
     "cancel": "Annuleren",
     "save": "Opslaan"
   },
+  "mainToolbar": {
+    "noScaleSet": "Schaal vereist",
+    "scaleDetected": "Schaal werd automatisch herkend",
+    "scaleNotDetected": "Schaal kon niet automatisch worden herkend",
+    "calibrateDrawing": "Kalibreren"
+  },
   "linkedView": {
     "secondStepInstructions": {
       "content": "Navigeer naar de tekening en het gebied waar u het tweede punt wilt plaatsen. Als u klaar bent, drukt u op de knop Volgende en plaatst u vervolgens het tweede punt.",
