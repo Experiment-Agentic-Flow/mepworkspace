@@ -4,7 +4,7 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockProvider, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
 import { UserSettingsMenuComponent } from './user-settings-menu.component';
 
@@ -252,7 +252,9 @@ describe('UserSettingsMenuComponent', () => {
     const component = fixture.componentInstance;
     component.navSettingsIconsVisible = true;
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
-    stateService.getNavSettingsIcons = jasmine.createSpy('getNavSettingsIcons', () => <{ path: string; name: string }[]>{});
+    const navSettingsIconsSubject = new BehaviorSubject<{ path: string; name: string }[]>([]);
+    stateService.getNavSettingsIcons = jasmine.createSpy('getNavSettingsIcons').and.returnValue(navSettingsIconsSubject);
+
 
     component.ngOnInit();
 

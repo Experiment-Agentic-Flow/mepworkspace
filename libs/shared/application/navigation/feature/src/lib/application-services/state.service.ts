@@ -1,6 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 export interface StateService {
   isAuthenticated$: Observable<boolean>;
@@ -14,7 +14,7 @@ export interface StateService {
 
   logout(): void;
   getHeaderIcon(): string;
-  getNavSettingsIcons?(): { path: string; name: string }[];
+  getNavSettingsIcons?(): BehaviorSubject<{ path: string; name: string }[]>;
   iconClick?(iconName: string): void;
 }
 

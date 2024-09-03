@@ -8,6 +8,9 @@ import { TestBed } from '@angular/core/testing';
 import { AddFittingModeFacade } from './add-fitting-mode-facade';
 import { FittingTreeViewService } from '../../../../../utils/src/lib/fitting-tree-view.service';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { DataInitializerService } from '../../../../../utils/src/lib/sysque-backend/data-initializer.service';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 describe('AddFittingModeFacade', () => {
   let facade: AddFittingModeFacade;
@@ -15,6 +18,7 @@ describe('AddFittingModeFacade', () => {
   fittingTreeViewServiceMock = {
     fittingTreeView$: of(new FittingTreeView()) as any,
   };
+  let serviceMock: DataInitializerService;
   let localStorageService = <LocalStorageService>(<unknown>{
     localStorageUpdate$: of('test'),
     getStorage: jest.fn().mockReturnValue('testValue'),
@@ -22,11 +26,16 @@ describe('AddFittingModeFacade', () => {
   });
 
   beforeEach(() => {
+    serviceMock = {
+      InitializeSystemInfo: jest.fn(),
+      InitializeCategoryList: jest.fn()
+    }as unknown as DataInitializerService;
     TestBed.configureTestingModule({
       providers: [
         AddFittingModeFacade,
         { provide: FittingTreeViewService, useValue: fittingTreeViewServiceMock },
         { provide: LocalStorageService, useValue: localStorageService },
+        { provide: DataInitializerService, useValue: serviceMock }
       ],
     });
 
@@ -49,6 +58,29 @@ describe('AddFittingModeFacade', () => {
     const itemFolderPath = 'test';
     const result = facade.getTreeViewItem(treeViewDatasource, itemFolderPath);
     expect(result).toEqual(treeViewItem);
+  });
+
+  it('should call InitializeSystemInfo and return an Observable of SystemInfo[]', (done) => {
+    const mockSystemInfo: SystemInfo[] = [{ id: 1, name: 'System1' }] as unknown as SystemInfo[];
+    const spy = jest.spyOn(serviceMock, 'InitializeSystemInfo').mockReturnValue(of(mockSystemInfo));
+
+    facade.updateSystemList().subscribe((result) => {
+      expect(result).toEqual(mockSystemInfo);
+      expect(spy).toHaveBeenCalled();
+      done();
+    });
+  });
+
+  it('should call InitializeCategoryList with the correct systemName and return an Observable of TabDescription[]', (done) => {
+    const systemName = 'System1';
+    const mockCategories: TabDescription[] = [{ id: 1, name: 'Category1' }] as unknown as TabDescription[];
+    const spy = jest.spyOn(serviceMock, 'InitializeCategoryList').mockReturnValue(of(mockCategories));
+
+    facade.getCategories(systemName).subscribe((result) => {
+      expect(result).toEqual(mockCategories);
+      expect(serviceMock.InitializeCategoryList).toHaveBeenCalledWith(systemName);
+      done();
+    });
   });
 
   it('should update storage on updateStorage call', () => {
