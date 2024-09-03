@@ -431,7 +431,7 @@ describe('Import Item Reduced', () => {
       );
 
       expect(result.selectedFile.progressValue).toEqual(100);
-      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.awaitingConfirmation);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataStaged);
     });
   });
 
