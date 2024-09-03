@@ -10,7 +10,7 @@ export const mapToEstimateLineItem = (
   estimateId,
   estimateLineItem: Partial<EstimateLineItem>
 ): Partial<EstimateLineItem> => {
-  return {
+  const item = {
     catalog: estimateLineItem.catalog,
     catalogNumber: takeoff.catalogNumber,
     children: estimateLineItem.children ? mapChildEstimateLineItems(drawing, estimateId, estimateLineItem) : null,
@@ -34,20 +34,29 @@ export const mapToEstimateLineItem = (
     priceQuantity: takeoff.pricing.priceQuantity,
     priceTotal: takeoff.pricing.priceTotal,
     quantity: takeoff.measureType === ItemMeasureType.Count ? takeoff.count : takeoff.length,
-    unitPrice: estimateLineItem.priceOrigin === PriceOrigin.CompanyDefined ? estimateLineItem.unitPrice: takeoff.pricing.price,
+    unitPrice:
+      estimateLineItem.priceOrigin === PriceOrigin.CompanyDefined ? estimateLineItem.unitPrice : takeoff.pricing.price,
     priceOrigin: estimateLineItem.priceOrigin,
   };
+  return item;
 };
 
-const mapChildEstimateLineItems = (drawing: Drawing, estimateId, estimateLineItem): EstimateLineItem[] => {
+const mapChildEstimateLineItems = (
+  drawing: Drawing,
+  estimateId: string,
+  estimateLineItem: Partial<EstimateLineItem>
+): EstimateLineItem[] => {
   return estimateLineItem.children.map((childItem: EstimateLineItem) => {
-    return {
+    const child = {
       ...childItem,
       id: childItem.id ?? Guid.create().toString(),
       drawingId: drawing?.id,
       estimateId: estimateId,
-      discountMultiplier: 1,
+      discountMultiplier: childItem.discountMultiplier ?? 1,
       origin: Origin.Manual,
+      priceOrigin: childItem.priceOrigin,
+      unitPrice: childItem.unitPrice,
     };
+    return child;
   });
 };
