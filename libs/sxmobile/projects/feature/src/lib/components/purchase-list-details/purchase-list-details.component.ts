@@ -57,6 +57,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   productsVisible = true;
   filterButtons = FILTER_BUTTONS;
   dropdownButtons = PURCHASE_LIST_DROPDOWN_BUTTONS;
+  quickList = [];
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
@@ -86,21 +87,9 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(entries => {
-        this.purchaseListItems = this.purchaseListItems.map(item => {
-          if (entries) {
-            const itemExist = entries.find(product => product.id === item.id);
-            const addedToQuickList = itemExist ? itemExist.addedToQuickList : false;
-            return {
-              ...item,
-              addedToQuickList
-            };
-          } else {
-            return {
-              ...item,
-              addedToQuickList: false
-            };
-          }
-        });
+        if (entries) {
+          this.quickList = entries;
+        }
       });
   }
 
@@ -189,6 +178,10 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       return item;
     });
     this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.purchaseListItems[i]);
+  }
+
+  isInQuickList(product) {
+    return !!this.quickList.find(item => product.id === item.id);
   }
 
   handleIndustryChange($event: string) {
