@@ -44,6 +44,9 @@ export class AssemblyMapperService {
       size: assemblyItemContent.size,
       totalQuantity: 0,
       unitPrice: assemblyItemContent.unitPrice,
+      discountMultiplier: assemblyItemContent.discountMultiplier,
+      netPrice: assemblyItemContent.netPrice,
+      priceOrigin: assemblyItemContent.priceOrigin
     };
 
     return item;
@@ -102,6 +105,9 @@ export class AssemblyMapperService {
       quantity: assemblyItem.totalQuantity,
       sizeString: assemblyItem.size,
       unitPrice: assemblyItem.unitPrice,
+       netPrice: assemblyItem.netPrice,
+       discountMultiplier: assemblyItem.discountMultiplier,
+       priceOrigin: assemblyItem.priceOrigin
     };
 
     return lineItem;
