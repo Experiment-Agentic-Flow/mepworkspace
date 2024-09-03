@@ -603,7 +603,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   //Prevent the user from editing the typicals cells
   onEditingStart(event) {
-    if (event.data.catalog === Catalog.Typical) {
+    if (event.data?.catalog === Catalog.Typical) {
       event.cancel = true;
       event.component.cancelEditData();
     }
@@ -633,7 +633,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const wbsColumn = this.auditTrailGridColumnDefinition.workBreakdownExtendedColumns.find(
       (col) => col.name === cell.column.name
     );
-    const isTypicalData = cell.data.catalog === Catalog.Typical;
+    const isTypicalData = cell.data?.catalog === Catalog.Typical;
 
 
     if (cell.column.name === wbsColumn?.name) {
@@ -690,7 +690,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const currentLineItem: EstimateLineItem = cellData.data;
     const columnName = cellData.column.name;
     const isWithAnnotation = !!currentLineItem.annotationGroupId;
-    const isTypicalData = currentLineItem.catalog === Catalog.Typical;
+    const isTypicalData = currentLineItem?.catalog === Catalog.Typical;
 
     switch (columnName) {
       case 'count': {
