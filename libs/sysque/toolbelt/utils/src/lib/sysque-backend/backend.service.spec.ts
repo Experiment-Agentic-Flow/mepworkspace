@@ -267,7 +267,7 @@ describe('BackendService', () => {
       .spyOn(dotNetRequestMessageService, 'sendRequestAsync')
       .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
 
-    const result = await firstValueFrom(service.checkIfUnreferencedFamilies(system));
+    const result = await service.checkIfUnreferencedFamilies(system);
 
     expect(spy).toHaveBeenCalledWith('CheckIfUnreferencedFamilies', [system]);
     expect(result).toEqual(DownloadFamiliesReturnCodes.Download);
@@ -279,7 +279,7 @@ describe('BackendService', () => {
       .spyOn(dotNetRequestMessageService, 'sendRequestAsync')
       .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.NotDownload));
 
-    const result = await firstValueFrom(service.checkIfUnreferencedFamilies(system));
+    const result = await service.checkIfUnreferencedFamilies(system);
 
     expect(spy).toHaveBeenCalledWith('CheckIfUnreferencedFamilies', [system]);
     expect(result).toEqual(DownloadFamiliesReturnCodes.NotDownload);
@@ -291,7 +291,7 @@ describe('BackendService', () => {
       .spyOn(dotNetRequestMessageService, 'sendRequestAsync')
       .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Error));
 
-    const result = await firstValueFrom(service.checkIfUnreferencedFamilies(system));
+    const result = await service.checkIfUnreferencedFamilies(system);
 
     expect(spy).toHaveBeenCalledWith('CheckIfUnreferencedFamilies', [system]);
     expect(result).toEqual(DownloadFamiliesReturnCodes.Error);
