@@ -18,6 +18,12 @@
     "cancel": "Cancel",
     "save": "Save"
   },
+  "mainToolbar": {
+    "noScaleSet": "No Scale Set",
+    "scaleDetected": "Scale was automatically detected",
+    "scaleNotDetected": "Scale could not be detected automatically",
+    "calibrateDrawing": "Calibrate Drawing"
+  },
   "linkedView": {
     "secondStepInstructions": {
       "content": "Navigate to the drawing and area where you would like to place the second node. When ready, press the Next button and then place the second node.",

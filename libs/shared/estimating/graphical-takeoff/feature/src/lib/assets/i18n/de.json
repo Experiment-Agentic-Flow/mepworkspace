@@ -18,6 +18,12 @@
     "cancel": "Abbrechen",
     "save": "Speichern"
   },
+  "mainToolbar": {
+    "noScaleSet": "Kein Massstab gesetzt",
+    "scaleDetected": "Scale was automatically detected",
+    "scaleNotDetected": "Scale could not be detected automatically",
+    "calibrateDrawing": "Zeichnung kalibrieren"
+  },
   "linkedView": {
     "secondStepInstructions": {
       "content": "Navigieren Sie zu der Zeichnung und dem Bereich, in dem Sie den zweiten Knoten platzieren möchten. Wenn Sie fertig sind, drücken Sie die Schaltfläche Weiter und platzieren Sie den zweiten Knoten.",
