@@ -138,7 +138,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           const foundItem = this.gridDataSource.items().find((item) => item.id === key);
 
           const hasSameValuesAsTopaz = this.hasSameValuesAsTopaz(foundItem, values);
-          const resultExtendedData = this.getUpdatedExtendendedDataItem(foundItem, values);
+          const resultExtendedData = this.getUpdatedExtendedDataItem(foundItem, values);
 
           if (!foundItem.extendedDataId) {
             this.trimbleContentExplorerFacade.createExtendedDataItem({
@@ -417,12 +417,12 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     return Number(num1) === Number(num2);
   }
 
-  private getUpdatedExtendendedDataItem(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>) {
+  private getUpdatedExtendedDataItem(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>) {
     const item = { ...foundItem, ...values };
 
-    let hasNetPrice = values.netPrice != null ? true : false;
-    let hasDiscountMultiplier = values.discountMultiplier != null ? true : false;
-    let hasCustomLabor = values.customLabor != null ? true : false;
+    const hasNetPrice = values.netPrice != null;
+    const hasDiscountMultiplier = values.discountMultiplier != null;
+    const hasCustomLabor = values.customLabor != null;
     let deletedValues: Partial<TrimbleContentProps> = {};
 
     if (hasNetPrice) {

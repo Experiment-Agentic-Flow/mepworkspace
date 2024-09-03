@@ -1,6 +1,6 @@
 import { PriceOrigin } from './price-origin.enum';
 import { AssemblyType, Catalog, ItemMeasureType, CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
-import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountOrigin, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { WbsMetadata } from '@hcworkspace/hcui/wbs/model';
 
 export interface Metadata {
@@ -45,6 +45,7 @@ export interface EstimateLineItem {
   laborQuantity: number;
   laborValues: {};
   priceOrigin?: PriceOrigin;
+  discountOrigin?: DiscountOrigin;
   priceTotal: number;
   quantity: number;
   sizeString: string; // used for size property from a Content Source

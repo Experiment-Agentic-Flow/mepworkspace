@@ -426,7 +426,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         return this.showMissingValueCellNotification(cell);
 
       case this.summaryGridColumnDefinition.netPrice.dataField: {
-        if (cell.data.priceOrigin === PriceOrigin.UserDefined) {
+        if (cell.data.priceOrigin === PriceOrigin.UserDefined || cell.data.discountOrigin === PriceOrigin.UserDefined) {
           return this.showNetPriceCellNotification();
         }
         if (cell.data.priceOrigin === PriceOrigin.SupplierPriced) {
