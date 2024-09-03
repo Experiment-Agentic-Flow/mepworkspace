@@ -14,7 +14,9 @@
     [showCloseButton]="false"
     [hideOnOutsideClick]="false"
     [tabIndex]="-1"
-    title="{{ isEditTypicals ? t('typicals.manageTypicals.editTypicals') : t('typicals.manageTypicals.createNewTypicals') }}"
+    title="{{
+      isEditTypicals ? t('typicals.manageTypicals.editTypicals') : t('typicals.manageTypicals.createNewTypicals')
+    }}"
     [wrapperAttr]="{ class: 'manage-typicals-dialog' }"
     (onHiding)="onPopupHiding($event)"
   >
@@ -48,8 +50,8 @@
             [class.invalid]="showErrorForWhitespaceInvalidTypicalsName || showErrorForUniqueTypicalsName"
             formControlName="typicalsName"
             mepClearButton
-            [trimOnWriteValue] = "false"
-            trim ="blur"
+            [trimOnWriteValue]="false"
+            trim="blur"
           />
           <label class="theme-input-error-message" *ngIf="showErrorForWhitespaceInvalidTypicalsName">
             {{ t('typicals.manageTypicals.validationMessage.typicalsNameRequired') }}
@@ -60,7 +62,7 @@
         </div>
         <mep-work-breakdown-quantity></mep-work-breakdown-quantity>
 
-          <mep-typical-items></mep-typical-items>
+        <mep-typical-items [items]="items"></mep-typical-items>
       </form>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">
