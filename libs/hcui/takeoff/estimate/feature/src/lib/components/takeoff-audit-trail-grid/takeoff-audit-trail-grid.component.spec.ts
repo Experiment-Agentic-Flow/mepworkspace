@@ -10,6 +10,7 @@ import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -40,6 +41,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         pageSize: undefined,
       },
       onContentReady: undefined,
+      onEditingStart: undefined,
       onEditorPreparing: undefined,
       onOptionChanged: undefined,
       onSelectionChanged: undefined,
@@ -306,7 +308,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const result = component.loadWbsLookUpData({ column: { dataField: testCase.dataField } });
 
-      expect(result).toEqual({ wbsNodes: wbsNodes, color: testCase.color });
+      expect(result).toEqual({ wbsNodes: wbsNodes, color: testCase.color, isReadOnly: false});
     })
   );
 
@@ -339,7 +341,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const result = component.loadWbsLookUpData({ column: { dataField: dataField } });
 
-    expect(result).toEqual({ wbsNodes: [], color: color });
+    expect(result).toEqual({ wbsNodes: [], color: color, isReadOnly: false });
   });
 
   it('should clear the selection while clearRowSelection is called', () => {
@@ -521,6 +523,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
       expect(mepGrid.gridOptions.onOptionChanged).toBeDefined();
       expect(mepGrid.gridOptions.onSelectionChanged).toBeDefined();
+      expect(mepGrid.gridOptions.onEditingStart).toBeDefined();
       expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
       expect(mepGrid.gridOptions.filterRow).toBeDefined();
       expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
@@ -766,6 +769,46 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     fixture.detectChanges();
     expect(await (component.gridOptions.dataSource as DataSource).store().totalCount({})).toEqual(3);
+  });
+
+  describe('onEditingStart', () => {
+    it('should cancel discount multiplier edit when is typical item', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'discountMultiplier',
+        cancel: false,
+        data: { catalog: Catalog.Typical },
+        component: { cancelEditData() {} },
+      };
+      spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditingStart(editingEvent);
+
+      expect(editingEvent.cancel).toBeTrue();
+      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
+
+    it('should not allow quantity to be edited when is typical item', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'quantity',
+        cancel: false,
+        data: { catalog: Catalog.Typical },
+        component: { cancelEditData() {} },
+      };
+      spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditingStart(editingEvent);
+
+      expect(editingEvent.cancel).toBeTrue();
+      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
   });
 
   describe('onEditorPreparing', () => {
