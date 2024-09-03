@@ -37,8 +37,8 @@ export class AboutDialogComponent implements OnInit, OnDestroy {
 
   @Output() close = new EventEmitter();
   public showCloseButton = false;
-  public userEmail: string = 'dummyuser@trimble.com';
-  public version: string = '1.1.1';
+  public userEmail: string = '';
+  public version: string = '';
 
   constructor(@Inject(ABOUT_DIALOG_FACADE_TOKEN) private aboutDialogFacade: IAboutDialogFacade, private acrylicSurfaceService: AcrylicSurfaceService) {}
   
