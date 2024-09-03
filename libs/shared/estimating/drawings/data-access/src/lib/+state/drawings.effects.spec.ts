@@ -149,22 +149,12 @@ describe('DrawingsEffects', () => {
 
     trimbleConversionService = MockService(TrimbleConversionService);
 
-    trimbleNotificationsService = MockService(TrimbleNotificationsService);
-    trimbleNotificationsService.drawingCreated$ = NEVER;
-    trimbleNotificationsService.conversionError$ = NEVER;
+    trimbleNotificationsService = MockService(TrimbleNotificationsService, {
+      drawingCreated$: NEVER,
+      conversionError$: NEVER,
+      drawingDetectedScaleSet$: NEVER,
+    });
     spyOnAllFunctions(trimbleNotificationsService);
-
-    const translocoServiceStub: TranslocoService = <any>{
-      translate(key) {
-        return key;
-      },
-      config: {
-        availableLangs: ['en-GB', 'en-US'],
-        defaultLang: 'en-US',
-        reRenderOnLangChange: false,
-      },
-      langChanges$: of(),
-    };
 
     isometricScaleServiceStub = <any>{
       getIsoScale() {},
@@ -268,6 +258,38 @@ describe('DrawingsEffects', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         convertDrawingError({ error: '', convertId: 'did2', filename: '' })
       );
+    });
+
+    it('should dispatch lowPriorityRefreshDrawings on drawingDetectedScaleSet$ notifications if selectedEstimateId is in args of event', () => {
+      const drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
+      trimbleNotificationsService.drawingDetectedScaleSet$ = drawingDetectedScaleSetSubject.asObservable();
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+
+      stateService.selectedEstimateId$ = of('eid1');
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      drawingsEffects.ngrxOnInitEffects();
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+      drawingDetectedScaleSetSubject.next({ drawingId: 'did1', estimateId: 'eid1' });
+      expect(mockStore.dispatch).toHaveBeenCalledWith(lowPriorityRefreshDrawings({ estimateId: 'eid1' }));
+    });
+
+    it('should do nothing if selectedEstimateId is not in args of event', () => {
+      const drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
+      trimbleNotificationsService.drawingDetectedScaleSet$ = drawingDetectedScaleSetSubject.asObservable();
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+
+      stateService.selectedEstimateId$ = of('currentEstimateId');
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      drawingsEffects.ngrxOnInitEffects();
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+      drawingDetectedScaleSetSubject.next({ drawingId: 'did1', estimateId: 'another-estimateId' });
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
     });
   });
 
