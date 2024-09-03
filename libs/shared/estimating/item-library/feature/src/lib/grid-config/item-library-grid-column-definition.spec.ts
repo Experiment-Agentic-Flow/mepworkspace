@@ -2,13 +2,10 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemLibraryGridColumnDefinition } from './item-library-grid-column-definition';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { MockService } from 'ng-mocks';
 
 describe('ItemLibraryGridColumnDefinition', () => {
   let subject: ItemLibraryGridColumnDefinition;
   beforeEach(waitForAsync(() => {
-    const translocoLocaleService = MockService(TranslocoLocaleService);
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -21,10 +18,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
       ],
       providers: [
         ItemLibraryGridColumnDefinition,
-        {
-          provide: TranslocoLocaleService,
-          useFactory: () => translocoLocaleService,
-        },
       ],
     });
 
@@ -193,8 +186,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
     let column: MEPColumnOptions;
 
     beforeEach(() => {
-      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue(2 as any);
       column = subject.getColumns(true, true).find((col) => col.dataField === 'itemProps.netPrice');
     });
 

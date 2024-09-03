@@ -7,12 +7,11 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 @Injectable()
 export class ItemLibraryGridColumnDefinition {
   private columns = [];
 
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {
+  constructor(private translocoService: TranslocoService) {
     this.setupColumns();
   }
 
