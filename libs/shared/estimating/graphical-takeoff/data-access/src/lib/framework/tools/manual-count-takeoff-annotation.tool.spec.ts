@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -52,15 +53,16 @@ describe('ManualCountTakeoffAnnotationTool', () => {
       objToDecorate.decorations = [];
     });
 
-    tool = new ManualCountTakeoffAnnotationTool(
-      annotationQuantityProcessor,
-      dataSerializer,
-      decoration,
-      objectFactory,
-      utilities
-    );
-
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: Decoration, useValue: decoration },
+        { provide: ObjectFactory, useValue: objectFactory },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(ManualCountTakeoffAnnotationTool);
     tool.initialize(ActiveCanvas.canvas);
 
     ActiveTool.setDefaultTool();
