@@ -68,8 +68,6 @@ export class ToolbeltActionsNames {
 
   static getProcessFittingStatusSuccess = (): string => '[Toolbelt] getProcessFittingStatusSuccess Success';
 
-  static InitializePanelList = (): string => '[Toolbelt] InitializePanelList';
-
   static InitializePanelListSuccess = (): string => '[Toolbelt] InitializePanelListSuccess Success';
 
   static updateIsHanger = (): string => '[Toolbelt] updateIsHanger';
