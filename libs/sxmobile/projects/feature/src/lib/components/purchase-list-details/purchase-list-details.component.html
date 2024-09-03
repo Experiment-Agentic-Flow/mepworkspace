@@ -56,7 +56,7 @@
     </div>
   </div>
 </div>
-<div class="purchase-list-details-body-container" *ngIf="productsVisible; else noData">
+<div class="purchase-list-details-body-container" *ngIf="productsVisible; else noData" [mepSpinner]="showSpinner" mepSpinnerSize="large">
   <div class="results-text">5 results matched criteria</div>
   <mep-card
     [id]="'id'"

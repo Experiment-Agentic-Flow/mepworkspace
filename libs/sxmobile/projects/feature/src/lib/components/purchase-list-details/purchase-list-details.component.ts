@@ -50,7 +50,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   purchaseListItems: ProductItem[] = MOCK_PURCHASE_LIST_ITEMS;
   cardView = true;
   selectedProject: ProcurementProject;
-  showSpinner: boolean;
+  showSpinner: boolean = true;
   selectedPurchaseList: PurchaseList;
   industrySwitcherVisible = false;
   selectedIndustry: string;
@@ -76,20 +76,20 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   }
 
   handleProductsAddedToQuickList() {
+    this.showSpinner = true;
     combineLatest([this.projectsFacade.getQuickLists$, this.projectsFacade.selectedProject$])
       .pipe(
         filter(([quickLists, selectedProject]) => {
           return quickLists !== undefined && selectedProject !== undefined && typeof quickLists.get === 'function'
         }),
         map(([quickLists, selectedProject]) => {
-          return quickLists.get(this.selectedProject?.id);
+          return quickLists.get(this.selectedProject?.id) || [];
         }),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(entries => {
-        if (entries) {
-          this.quickList = entries;
-        }
+        this.quickList = entries;
+        this.showSpinner = false;
       });
   }
 
