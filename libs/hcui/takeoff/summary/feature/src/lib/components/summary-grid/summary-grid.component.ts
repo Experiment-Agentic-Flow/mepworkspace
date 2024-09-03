@@ -54,7 +54,7 @@ import {
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { NotificationService } from '../../services/notification.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountOrigin, EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
@@ -227,13 +227,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.estimatePhysicalDrawings = physicalDrawings;
     });
 
-    this.stateService.estimateWbsTrees$
-      .pipe(
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((wbsTreeList) => {
-        this.workBreakdownTrees = wbsTreeList;
-      });
+    this.stateService.estimateWbsTrees$.pipe(takeUntil(this.unsubscribe$)).subscribe((wbsTreeList) => {
+      this.workBreakdownTrees = wbsTreeList;
+    });
 
     this.manufacturerPriceUpdateFacade.pricingUpdateStatus$
       .pipe(
@@ -426,7 +422,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         return this.showMissingValueCellNotification(cell);
 
       case this.summaryGridColumnDefinition.netPrice.dataField: {
-        if (cell.data.priceOrigin === PriceOrigin.UserDefined || cell.data.discountOrigin === PriceOrigin.UserDefined) {
+        if (
+          cell.data.priceOrigin === PriceOrigin.UserDefined ||
+          cell.data.discountOrigin === DiscountOrigin.UserDefined
+        ) {
           return this.showNetPriceCellNotification();
         }
         if (cell.data.priceOrigin === PriceOrigin.SupplierPriced) {
@@ -709,7 +708,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   customizeExcelCell(options): any {
     if (options.gridCell.rowType === 'data') {
-      if(options.excelCell.value && options.gridCell.value) {
+      if (options.excelCell.value && options.gridCell.value) {
         options.excelCell.value = options.gridCell.value;
       }
 
@@ -726,15 +725,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         case 'priceTotal':
           options.excelCell.numFmt = '0.00';
           break;
-        
+
         case 'laborTotal':
         case 'labor':
           options.excelCell.numFmt = '0.000';
           break;
-        }
+      }
     } else if (options.gridCell.rowType === 'totalFooter') {
-        options.excelCell.value = options.gridCell.value;
-        options.excelCell.numFmt = options.gridCell.column.dataField === 'laborTotal' ? '0.000' : '0.00';
+      options.excelCell.value = options.gridCell.value;
+      options.excelCell.numFmt = options.gridCell.column.dataField === 'laborTotal' ? '0.000' : '0.00';
     } else if (options.gridCell.rowType === 'group') {
       switch (options.gridCell.column.dataField) {
         case 'drawingId':
