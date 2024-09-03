@@ -1,5 +1,13 @@
 <sysque-frame [componentTitle]="componentTitle">
-  <div class="content-container" [style.height]="contentHeight">
+  <div
+    class="content-container"
+    [ngClass]="{
+      'content-container-system-alert': isAlertOn && windowType === 'System',
+      'content-container-system-non-alert': !isAlertOn && windowType === 'System',
+      'content-container-category-alert': isAlertOn && windowType === 'Category',
+      'content-container-category-non-alert': !isAlertOn && windowType === 'Category',
+    }"
+  >
     <div class="text-name-container">
       <input
         type="text"
@@ -33,7 +41,7 @@
         [isDissmisible]="showClose"
         [alertName]="alertName"
         [showAlertName]="true"
-        *ngIf="showOrNotShow"
+        *ngIf="isAlertOn"
         (closeButtonClicked)="onDismissClick()"
       ></sysque-alert>
     </div>

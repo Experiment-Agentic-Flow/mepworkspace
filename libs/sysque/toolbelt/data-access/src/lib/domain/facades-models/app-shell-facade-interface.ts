@@ -4,7 +4,6 @@
 
 import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
-import { SystemInfo } from '../system-info';
 import { SysqueElectricalState, SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
