@@ -6,7 +6,11 @@ import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotatio
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  DETECTED_SCALE_NAME_NOT_FOUND,
+  Drawing,
+  RenameDrawingContext,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
@@ -154,11 +158,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     return component;
   }
 
-  it('should create', () => {
-    expect(createComponent()).toBeTruthy();
-  });
-
-  it('should initialize component', () => {
+  it('should initialize shortcutToolsReadOnlyExceptCommands', () => {
     expect(createComponent().shortcutToolsReadOnlyExceptCommands).toEqual([
       COMMAND.nextDrawing,
       COMMAND.previousDrawing,
@@ -178,6 +178,38 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     expect(component.drawingTools).toEqual([{ id: 'drawing-tool' } as CanvasCommand]);
     expect(component.debugTools).toEqual([{ id: 'debug-tool' } as CanvasCommand]);
     expect(component.shortcutTools).toEqual([{ id: 'shortcut-tool' } as CanvasCommand]);
+  });
+
+  describe('isDetectedScaleInUse', () => {
+    it('should return true if detected scale is in use', () => {
+      createComponent({
+        activeDrawing: { scale: { name: 'detected-scale' }, detectedScaleName: 'detected-scale' } as Drawing,
+      });
+      expect(component.isDetectedScaleInUse()).toBeTrue();
+    });
+
+    it('should return false if detected scale is not in use', () => {
+      createComponent({
+        activeDrawing: { scale: { name: 'not-detected-scale' }, detectedScaleName: 'detected-scale' } as Drawing,
+      });
+      expect(component.isDetectedScaleInUse()).toBeFalse();
+    });
+  });
+
+  describe('isDetectedScaleNotFound', () => {
+    it('should return true if scale detection ran but no scale was found', () => {
+      createComponent({
+        activeDrawing: { detectedScaleName: DETECTED_SCALE_NAME_NOT_FOUND } as Drawing,
+      });
+      expect(component.isDetectedScaleNotFound()).toBeTrue();
+    });
+
+    it('should return false if scale detection did not run', () => {
+      createComponent({
+        activeDrawing: { detectedScaleName: undefined } as Drawing,
+      });
+      expect(component.isDetectedScaleInUse()).toBeFalse();
+    });
   });
 
   it('should set rename drawing tool state based on rename drawing context', () => {
