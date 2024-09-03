@@ -1,4 +1,4 @@
-import { ObjectUtils } from '../core/utilities.object';
+import { TestBed } from '@angular/core/testing';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
@@ -11,6 +11,7 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
+import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import { LineHighlighterAnnotationTool } from './line-highlighter-annotation.tool';
 
@@ -87,7 +88,14 @@ describe('LineHighlighterAnnotationTool', () => {
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
 
-    tool = new LineHighlighterAnnotationTool(connection, dataSerializer, objectFactory, utilities);
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: Connection, useValue: connection },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: ObjectFactory, useValue: objectFactory },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(LineHighlighterAnnotationTool);
     tool.initialize(canvas);
   });
 
