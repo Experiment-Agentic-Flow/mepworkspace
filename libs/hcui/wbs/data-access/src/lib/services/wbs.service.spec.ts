@@ -1,4 +1,4 @@
-import { fakeAsync, TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { WbsService } from './wbs.service';
 import { WbsReferenceData } from '../models/wbsReferenceData';
@@ -9,18 +9,32 @@ import { WbsFilter } from '../models/wbsFilter';
 import { of } from 'rxjs';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsTreeToCreate } from '../models/wbsTreeToCreate';
+import { OrganizerClient } from './organizer.client';
+import * as TC from 'trimble-connect-sdk';
 
 describe('WbsService', () => {
-  beforeEach(() =>
+  let organizerClient: OrganizerClient;
+
+  beforeEach(() => {
+    organizerClient = <any>{
+      listTrees() {},
+      config: {
+        credentials: {
+          token: '12345',
+        },
+      } as TC.Configuration,
+    }
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [WbsService,
         { provide: WBS_REFERENCE_DATA_BASE_URI, useFactory: () => 'http://wbsConfig.service' },
         { provide: ORGANIZER_URI, useFactory: () => 'https://org-test.uri.com/v1' },
         { provide: CONNECT_ECOM_URI, useFactory: () => 'https://ecom.connect.test.com' },
+        { provide: OrganizerClient, useValue: organizerClient }
       ]
     })
-  );
+  });
 
   it('should be created', () => {
     const service: WbsService = TestBed.inject(WbsService);
@@ -514,4 +528,31 @@ describe('WbsService', () => {
     const requestActivations = httpTestingController.expectOne(`${connectEcomURI}/activations?refresh=true`);
     expect(requestActivations.request.method).toEqual('GET');
   });
+
+  it('listTrees should return a list of trees that belongs to given forest id', fakeAsync(() => {
+    const service: WbsService = TestBed.inject(WbsService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+    const forestId = 'testForest';
+
+    const expectedServiceResponse: TC.ServiceResponse<TC.ListTreesResponse> = <any>{
+      data: {
+        forestId: `testForest`,
+        name: 'treeName',
+      },
+      response: {},
+      metadata: { metaProp: 'metaPropValue' },
+    };
+    const orgClientSpy = jest.spyOn(orgClient, 'listTrees').mockReturnValue(Promise.resolve(expectedServiceResponse));
+
+    const results = [];
+    service.listTrees(forestId).subscribe((serviceResponse) => {
+      results.push(serviceResponse);
+    });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId);
+  }));
 });
