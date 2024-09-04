@@ -1,4 +1,5 @@
 [
+  // 0
   {
     "RegionIndustry": "CAElec",
     "CatalogNumber": "54C3-1-1\/4",
@@ -8,6 +9,7 @@
     "Manufacturer": "ABB Steel City",
     "Source": "Trade Service"
   },
+  // 1
   {
     "RegionIndustry": "CAMech",
     "CatalogNumber": "",
@@ -17,6 +19,7 @@
     "Manufacturer": "Enfield",
     "Source": "Trade Service"
   },
+  // 2
   {
     "RegionIndustry": "CHElec",
     "CatalogNumber": "2072556",
@@ -26,6 +29,7 @@
     "Manufacturer": "Hoval AG",
     "Source": "IGH"
   },
+  // 3
   {
     "RegionIndustry": "CHMech",
     "CatalogNumber": "001450035003505",
@@ -35,6 +39,7 @@
     "Manufacturer": "Zehnder Group Schweiz AG",
     "Source": "IGH"
   },
+  // 4
   {
     "RegionIndustry": "UKElec",
     "CatalogNumber": "06630201000",
@@ -44,6 +49,7 @@
     "Manufacturer": "SES Sterling Ltd",
     "Source": "Luckins"
   },
+  // 5
   {
     "RegionIndustry": "UKMech",
     "CatalogNumber": "06630201000",
@@ -53,8 +59,8 @@
     "Manufacturer": "SES Sterling Ltd",
     "Source": "Luckins"
   },
-  // Used in CommonHelper to takeoff a Count based Trade Service from Favorites
-  // Used in FavoritesListsHelper to add Count based Trade Service item to Favorites List
+  // 6 Used in CommonHelper to takeoff a Count based Trade Service from Favorites
+  // 6 Used in FavoritesListsHelper to add Count based Trade Service item to Favorites List
   {
     "RegionIndustry": "USElec",
     "CatalogNumber": "54C3-1-1/4",
@@ -65,6 +71,7 @@
     "Source": "Trade Service",
     "Area": "Area 1"
   },
+  // 7
   {
     "RegionIndustry": "USMech",
     "CatalogNumber": "",
@@ -75,6 +82,7 @@
     "Source": "Trade Service",
     "Area": "Area 1"
   },
+  // 8
   {
     "RegionIndustry": "USElec",
     "CatalogNumber": "",
@@ -86,6 +94,7 @@
     "MeasureType": "Count Based",
     "Area": "Area 1"
   },
+  // 9
   {
     "RegionIndustry": "USElec",
     "CatalogNumber": "TP7102723",
@@ -96,7 +105,7 @@
     "Source": "Custom Library",
     "Area": "Area 1"
   },
-  // Used in CommonHelper to takeoff a Length based Trade Service from Favorites
+  // 10 Used in CommonHelper to takeoff a Length based Trade Service from Favorites
   {
     "RegionIndustry": "USElec",
     "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
@@ -109,7 +118,7 @@
     "MeasureType": "Length Based",
     "Area": "Area 1"
   },
-  // NA Elec L&C Assembly
+  // 11 NA Elec L&C Assembly
   {
     "SearchString": "3/4\" PVC in Trench 6 #12 THHN Copper",
     "CatalogNumber": "",
@@ -134,7 +143,7 @@
     "TotalPrice": "196.05",
     "Area": "Area 1"
   },
-  // Takeoff a Trimble Recommended list from drill down "Pipe"
+  // 12 Takeoff a Trimble Recommended list from drill down "Pipe"
   {
     "CatalogNumber": "01036",
     "DiscountMultiplier": "",
@@ -156,7 +165,7 @@
     "TotalPrice": "0.00",
     "Area": "Area 1"
   },
-  // Takeoff a Trimble Recommended list from drill down "Valves"
+  // 13 Takeoff a Trimble Recommended list from drill down "Valves"
   {
     "CatalogNumber": "PC413-Y-LF_3/4",
     "DiscountMultiplier": "",
