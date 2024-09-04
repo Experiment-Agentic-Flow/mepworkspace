@@ -92,7 +92,11 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private setUpGridOptions() {
-    const gridColumns = this.gridConfig.getGridColumns();
+    let gridColumns = this.gridConfig.getGridColumns();
+    gridColumns = gridColumns.map(col => ({
+      ...col,
+      allowFiltering: false
+    }));
     this.gridOptions = createGridOptions({
       columns: gridColumns,
     });
