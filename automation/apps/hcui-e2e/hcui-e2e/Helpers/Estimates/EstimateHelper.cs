@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Helpers.Estimates
 {
@@ -29,6 +30,7 @@ namespace hcui_e2e.Helpers.Estimates
     private CreateEstimateDataModel _createNECADifficultEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[7];
     private CreateEstimateDataModel _createNECAVeryDifficultEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[8];
     private CreateEstimateDataModel _createTemplateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[3];
+    private ProjectFields _allEstimatesProjectData = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[2];
     private AssertHelper.AssertHelper _assertHelper;
     private ProjectHelper _projectHelper;
 
@@ -166,7 +168,7 @@ namespace hcui_e2e.Helpers.Estimates
     public void NavigateToAllEstimates()
     {
       _estimatesPage.IsAllEstimatesMenuVisible();
-      _waitHelper.PowerNap();
+      _waitHelper.PowerNap("large");
       _estimatesPage.ClickAllEstimatesLink();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _estimatesPage.IsEstimatesPageVisible();
@@ -233,6 +235,7 @@ namespace hcui_e2e.Helpers.Estimates
       editEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(editEstimateData.BidDateTime);
     }
+
     public void CreateEstimateBasedOnExistingEstimate(CreateEstimateDataModel createEstimateBasedOnTemplateData, string templateEstimateName)
     {
       _estimatesPage.ClickCreateEstimateButton();
@@ -266,6 +269,7 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
+
     public void CreateTemplateEstimateFromProjectsPage(string randomEstimateName)
     {
       _projectHelper.NavigateToProjects();
@@ -275,8 +279,17 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
+
+    public void VerifyCreateEstimateRowInAllEstimatesPage(CreateEstimateDataModel estimateGridData, int rowIndex)
+    {
+      _estimatesPage.IsCreateEstimateButtonDisplayed();
+      Assert.Equal(estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateName(rowIndex));
+      Assert.Equal(_allEstimatesProjectData.Name + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateName(rowIndex));
+      Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(rowIndex));
+    }
+
     private void CommonStepsToCreateATemplateEstimate
-    (string regionIndustry, CreateEstimateDataModel createEstimateData,string randomEstimateName)
+    (string regionIndustry, CreateEstimateDataModel createEstimateData, string randomEstimateName)
     {
       _waitHelper.PowerNap();
       _estimatePopUpPage.EnterEstimateName(randomEstimateName);
@@ -290,6 +303,7 @@ namespace hcui_e2e.Helpers.Estimates
         _estimatePopUpPage.SelectMeasurementUnits(createEstimateData.MeasurementUnits);
       }
     }
+
     #endregion Private Methods
   }
 }
