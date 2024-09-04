@@ -32,7 +32,6 @@ import {
 } from '../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { RootPathSelectorComponent } from '../root-path-selector/root-path-selector.component';
 import { PanelDetails } from '../../models/panel-detail';
@@ -102,8 +101,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public isButtonNoDisabled = true;
   public progressBarTitle: string;
   public progressBarBody: string;
-  public showClose = false;
-  public downloadProgress = 10;
   public disableApplyBtn = true;
   public selectedItem: SelectedPanelDataItem;
   public selectedCircuits: CircuitList[] = [];

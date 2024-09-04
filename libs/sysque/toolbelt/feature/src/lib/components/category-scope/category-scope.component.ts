@@ -66,10 +66,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public isMenuUpdated = false;
   public isLoading = false;
   public isError = false;
-  public loadingMessage = '';
   public progressBarTitle: string;
   public progressBarBody: string;
-  public showClose = false;
   public dialogTitle = '';
   public dialogBody = '';
   public buttonName = '';

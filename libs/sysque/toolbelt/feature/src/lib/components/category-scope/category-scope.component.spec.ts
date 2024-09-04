@@ -1007,8 +1007,8 @@ describe('CategoryScopeComponent', () => {
 
     component.onContextMenuItemClick($event, fittingItem1, i);
 
-    expect(component.alertType).toBe(AlertType.Info);
-    expect(component.loadingMessage).toBe(fittingItem1.name);
+    expect(component.progressBarTitle).toBe(GlobalConstants.Downloading);
+    expect(component.progressBarBody).toBe(fittingItem1.name);
   });
 
   it('should handle "set as default"', () => {
