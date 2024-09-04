@@ -1,15 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { VersionDrawingsProgressDialogComponent } from './version-drawings-failures-dialog.component';
+import { VersionDrawingsFailuresDialogComponent   } from './version-drawings-failures-dialog.component';
 
-describe('VersionDrawingsLinkComponent', () => {
-  let component: VersionDrawingsProgressDialogComponent;
-  let fixture: ComponentFixture<VersionDrawingsProgressDialogComponent>;
+describe('VersionDrawingsFailuresDialogComponent  ', () => {
+  let component: VersionDrawingsFailuresDialogComponent;
+  let fixture: ComponentFixture<VersionDrawingsFailuresDialogComponent>;
  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
-        VersionDrawingsProgressDialogComponent,       
+        VersionDrawingsFailuresDialogComponent,       
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -25,7 +25,7 @@ describe('VersionDrawingsLinkComponent', () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(VersionDrawingsProgressDialogComponent);
+    fixture = TestBed.createComponent(VersionDrawingsFailuresDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
@@ -35,14 +35,14 @@ describe('VersionDrawingsLinkComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('onCancelClicked', () => {
-    it('should emit that cancel was clicked', () => {
+  describe('onCloseClicked', () => {
+    it('should emit that close was clicked', () => {
       createComponent();
-      spyOn(component.cancelClicked, 'emit');
+      spyOn(component.closeClicked, 'emit');
 
-      component.onCancelClicked();
+      component.onCloseClicked({});
 
-      expect(component.cancelClicked.emit).toHaveBeenCalled();
+      expect(component.closeClicked.emit).toHaveBeenCalled();
     });
   });
 });
