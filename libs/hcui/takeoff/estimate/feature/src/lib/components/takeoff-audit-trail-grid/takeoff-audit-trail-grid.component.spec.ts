@@ -3072,7 +3072,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         isTypicalEnable: true
       },
     ].forEach((testcase) => {
-      it(`should provide a translated tooltip of edit assembly button if button is ${testcase.state} `, () => {
+      it(`should provide a translated tooltip of edit assembly or typical button if button is ${testcase.state} and isTypicalEnable is ${testcase.isTypicalEnable}`, () => {
         const stateService = TestBed.inject(StateService);
         stateService.isTypicalsEnabled$ = of(testcase.isTypicalEnable);
 
