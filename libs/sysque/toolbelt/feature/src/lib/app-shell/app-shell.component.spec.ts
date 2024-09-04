@@ -398,7 +398,7 @@ describe('AppShellComponent', () => {
     const result = component.getPopupMessageType();
     expect(result).toEqual(GlobalConstants.INVALID_SELECTION);
   });
-
+  
   it('should update isWorksharingSyncInProgress to true when worksharingInProgress$ emits true', () => {
     // Arrange
     const mockWorksharingService = TestBed.inject(WorksharingService);
@@ -1167,7 +1167,7 @@ describe('AppShellComponent', () => {
     // Arrange
     const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
     Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
-      get: jest.fn(() => of([true,false])),
+      get: jest.fn(() => of([false,false])),
     });
 
     // Act
@@ -1176,7 +1176,7 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(component.isMaximumAngleExceeded).toBe(true);
+    expect(component.isMaximumAngleExceeded).toBe(false);
     expect(component.isNecMaximumFill).toBe(false);
     expect(component.isConduitFillExceeds40PercentCheckingOrNotError).toBe(false);
     expect(component.popupDialogTitle).toBe('');
@@ -1187,7 +1187,7 @@ describe('AppShellComponent', () => {
     // Arrange
     const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
     Object.defineProperty(mockDockableMessagesService, 'conduitFillExceeds40PercentCheckingOrNotError$', {
-      get: jest.fn(() => of([false,false])),
+      get: jest.fn(() => of([true,false])),
     });
     component.isMaximumAngleExceeded = true;
     component.isNecMaximumFill = false;
@@ -1198,7 +1198,7 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(component.isMaximumAngleExceeded).toBe(false);
+    expect(component.isMaximumAngleExceeded).toBe(true);
     expect(component.isNecMaximumFill).toBe(false);
     expect(component.isConduitFillExceeds40PercentCheckingOrNotError).toBe(true);
     expect(component.popupDialogTitle).toBe(GlobalConstants.ConduitFillExceeds40PercentCheckingOrNotErrorTitle);
@@ -2169,68 +2169,69 @@ describe('AppShellComponent', () => {
 
   it('should handle storage event', () => {
     const result: Item[] = [{
-        descriptionInstance: '',
-        descriptionType: '',
-        id: '',
-        isDefault: false,
-        defaultFor: '',
-        displayPosition: '',
-        position: '',
-        image: '',
-        isDisabled: false,
-        tooltipItems: [],
-        specId: '',
-        name: '',
-        fittingType: '',
-        connectors: '',
-        shape: '',
-        lengthTooltip: '',
-        manufacturer: '',
-        sizeRange: '',
-        serviceType: '',
-        serviceTypeColor: '',
-        bendRadius: '',
-        leadLength: '',
-        angle: '',
-        category: '',
-        unit: '',
-        spacing: '',
-        distFromFittings: '',
-        distFromCoupling: '',
-        distFromBeam: '',
-        diameter: '',
-        depth: '',
-        width: '',
-        errorHangerRodLength: '',
-        errorHangerColor: '',
-        rodDiameter: '',
-        noOverride: false,
-        itemType: '',
-        isEditViewSettings: false,
-        isHanger: '',
-        isSysQueConnectOn: false,
-        offsetType: '',
-        bendType: '',
-        imageDescriptionType: ImageDescriptionType.INN,
-        itemPath: '',
-        centerRadius: '',
-        height: ''
-      }];
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceTypeColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCoupling: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorHangerRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offsetType: '',
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+      centerRadius: '',
+      height: ''
+    }];
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSQUE_CONNECT_RESULT,
       newValue: JSON.stringify('5'),
     });
-
+  
     component.isMsgPopupVisible = true;
     component.dialogTitle = 'Test Title';
     component.dialogBody = 'Test Body';
-
+  
+    
     jest.spyOn(component.facade, 'updateStorage');
     jest.spyOn(component.facade, 'getStorage').mockReturnValue('Test Storage Value');
     jest.spyOn(component.facade,'getExistingFittings').mockReturnValue(result);
-
+  
     component.handleStorageEvent(event);
-
+  
     expect(component.isMsgPopupVisible).toBe(false);
     expect(component.dialogTitle).toBe('Test Title');
     expect(component.dialogBody).toBe('Test Body');
@@ -2395,53 +2396,53 @@ describe('AppShellComponent', () => {
   it('should handle storage event', () => {
     // Arrange
     const result: Item[] = [{
-        descriptionInstance: '',
-        descriptionType: '',
-        id: '',
-        isDefault: false,
-        defaultFor: '',
-        displayPosition: '',
-        position: '',
-        image: '',
-        isDisabled: false,
-        tooltipItems: [],
-        specId: '',
-        name: '',
-        fittingType: '',
-        connectors: '',
-        shape: '',
-        lengthTooltip: '',
-        manufacturer: '',
-        sizeRange: '',
-        serviceType: '',
-        serviceTypeColor: '',
-        bendRadius: '',
-        leadLength: '',
-        angle: '',
-        category: '',
-        unit: '',
-        spacing: '',
-        distFromFittings: '',
-        distFromCoupling: '',
-        distFromBeam: '',
-        diameter: '',
-        depth: '',
-        width: '',
-        errorHangerRodLength: '',
-        errorHangerColor: '',
-        rodDiameter: '',
-        noOverride: false,
-        itemType: '',
-        isEditViewSettings: false,
-        isHanger: '',
-        isSysQueConnectOn: false,
-        offsetType: '',
-        bendType: '',
-        imageDescriptionType: ImageDescriptionType.INN,
-        itemPath: '',
-        centerRadius: '',
-        height: '',
-      }];
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceTypeColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCoupling: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorHangerRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offsetType: '',
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+      centerRadius: '',
+      height: ''
+    }];
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSQUE_CONNECT_RESULT,
       newValue: JSON.stringify('7'),
@@ -2449,10 +2450,10 @@ describe('AppShellComponent', () => {
     jest.spyOn(component.facade, 'getStorage').mockReturnValue('testTitle');
     jest.spyOn(component.facade, 'updateStorage');
     jest.spyOn(appShellFacade, 'updateLocalStorage');
-
+    
     // Act
     component.handleStorageEvent(event);
-
+    
     // Assert
     expect(component.facade.updateStorage).toHaveBeenCalled();
   });
@@ -2495,4 +2496,3 @@ describe('AppShellComponent', () => {
     expect(component.dialogBody).toBe(GlobalConstants.SelectApplyPanelSelectConduit);
   });
 });
-
