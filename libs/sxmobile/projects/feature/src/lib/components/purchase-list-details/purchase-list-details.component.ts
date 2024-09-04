@@ -12,6 +12,7 @@ import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants'
 import { PURCHASE_LIST_DROPDOWN_BUTTONS } from '../../assets/constants/purchase-list-dropdown-buttons.contants';
 import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
 import { filter } from "rxjs/operators";
+import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -61,7 +62,8 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
-    private router: Router
+    private router: Router,
+    private toastService: MepToastService,
   ) {}
 
   ngOnInit() {
@@ -164,6 +166,11 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       return item;
     });
     this.projectsFacade.addToQuickList(this.selectedProject?.id, this.purchaseListItems[i]);
+    this.toastService.success(
+      'Product was added to the Quick List successfully',
+      null,
+      750
+    );
   }
 
   removeFromQuickList(productItem, i) {
@@ -178,6 +185,11 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       return item;
     });
     this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.purchaseListItems[i]);
+    this.toastService.success(
+      'Product was removed from Quick List successfully',
+      null,
+      750
+    );
   }
 
   getAmount(product) {
