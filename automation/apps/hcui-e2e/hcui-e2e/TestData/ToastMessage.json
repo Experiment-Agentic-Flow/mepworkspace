@@ -1,61 +1,61 @@
 [
-  //Green Toast Message after linked item to annotation
+  // 0 Green Toast Message after linked item to annotation
   {
     "Message": "Successfully linked item to annotation"
   },
-  //Green Toast Message after unlinked item from annotation
+  // 1 Green Toast Message after unlinked item from annotation
   {
     "Message": "Successfully unlinked item from annotation"
   },
-  //Green Toast Message after sending quote request
+  // 2 Green Toast Message after sending quote request
   {
     "Message": "Quote request sent"
   },
-  //Green Toast Message after creating a Favorite list
+  // 3 Green Toast Message after creating a Favorite list
   {
     "Message": "New list was successfully created"
   },
-  //Green Toast Message after deleting a Favorite list
+  // 4 Green Toast Message after deleting a Favorite list
   {
     "Message": "The list was successfully deleted"
   },
-  ////Green Toast Message after successfully adding an item to the Favorite list
+  // 5 Green Toast Message after successfully adding an item to the Favorite list
   {
     "Message": "Successfully added to list"
   },
-  //Green Toast Message after successfully removing an item from the Favorite list
+  // 6 Green Toast Message after successfully removing an item from the Favorite list
   {
     "Message": "The item was successfully removed from the list"
   },
-  //Green Toast Message after successfully saving an edited assembly
+  // 7 Green Toast Message after successfully saving an edited assembly
   {
     "Message": "Your changes were saved successfully"
   },
-  //Green Toast Message after successfully editing a Favorite list name
+  // 8 Green Toast Message after successfully editing a Favorite list name
   {
     "Message": "The list was successfully renamed"
   },
-  //Green Toast Message after successfully moving a list
+  // 9 Green Toast Message after successfully moving a list
   {
     "Message": "List was successfully moved"
   },
-  //Green Toast Message after successfully adding an item
+  // 10 Green Toast Message after successfully adding an item
   {
     "Message": "Item successfully added"
   },
-  //Green Toast Message after successfully adding an item
+  // 11 Green Toast Message after successfully adding an item
   {
     "Message": "The item was successfully removed from the list"
   },
-  //Green Toast Message after successfully editing an item
+  // 12 Green Toast Message after successfully editing an item
   {
     "Message": "Item was successfully saved"
   },
-  //Green Toast Message after Prices have been updated
+  // 13 Green Toast Message after Prices have been updated
   {
     "Message": "Prices have been updated"
   },
-  //Green Toast Message after successfully editing an item
+  // 14 Green Toast Message after successfully editing an item
   {
     "Message": "successfully added to Audit Trail"
   }
