@@ -6,6 +6,7 @@ import { AboutDialogFacade } from './about-dialog-facade';
 import { TestBed } from '@angular/core/testing';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { of } from 'rxjs';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('AboutDialogFacade', () => {
     let facade: AboutDialogFacade;
@@ -43,4 +44,11 @@ describe('AboutDialogFacade', () => {
     facade.getUserData(requestName);
     expect(selectSpy).toHaveBeenCalled();
   });
+
+  it('should send a request to open the specified URL', () => {
+    const url = 'https://example.com';
+    const sendRequestSpy = jest.spyOn(messageHandler, 'sendRequestAsync');
+    facade.openUrl(url);
+    expect(sendRequestSpy).toHaveBeenCalledWith(GlobalConstants.OpenUrl, [url]);
+  });  
 });
