@@ -671,11 +671,12 @@ export class GlobalConstants {
 
   //#region Keys for download missing/unreferenced families messages
 
+  public static Downloading = 'Downloading';
   public static TitleForUnableToDownloadMissingFamilies = 'Unable to download missing families';
   public static BodyForUnableToDownloadMissingFamilies =
     this.TitleForUnableToDownloadMissingFamilies + '. Please contact administrator';
-  public static MissingFamilies = 'missing families';
-  public static UnreferencedFamilies = 'unreferenced families for ';
+  public static MissingFamilies = 'All missing families';
+  public static UnreferencedFamilies = 'Unreferenced families for ';
   public static DownloadMissingFamiliesTitle = 'Download missing families';
   public static DownloadMissingFamiliesBody =
     'SysQue has found there are families missing. Would you like to download these now?';

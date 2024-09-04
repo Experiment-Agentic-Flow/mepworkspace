@@ -20,7 +20,7 @@ import {
 } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable, Subject, Subscription, filter, map, of, switchMap, take, takeUntil } from 'rxjs';
+import { Observable, Subject, Subscription, filter, of, switchMap, take, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -100,8 +100,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public buttonOkOrYes = '';
   public buttonNo = GlobalConstants.No;
   public isButtonNoDisabled = true;
-  public alertType: string;
-  public alertMessage: string;
+  public progressBarTitle: string;
+  public progressBarBody: string;
   public showClose = false;
   public downloadProgress = 10;
   public disableApplyBtn = true;
@@ -322,21 +322,16 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.areMissing = false;
     if (this.buttonOkOrYes === GlobalConstants.Yes) {
       this.isLoading = true;
-      this.showClose = false;
-      this.alertType = AlertType.Info;
-      this.alertMessage = '<strong>Downloading</strong>  ' + GlobalConstants.UnreferencedFamilies + this.system;
-      this.downloadProgress = 10;
-      const intervalId = setInterval(() => {
-        this.zone.run(() => {
-          this.downloadProgress = (this.downloadProgress || 0) + 20;
-          if (this.downloadProgress >= 100) {
-            clearInterval(intervalId);
-            this.facade
-              .downloadUnreferencedFamilies(this.system)
-              .pipe(takeUntil(this.closed$))
-              .subscribe((response) => {
-                this.isError = !response;
-              });
+      this.progressBarTitle = GlobalConstants.Downloading;
+      this.progressBarBody = GlobalConstants.UnreferencedFamilies + this.system;
+      this.cd.detectChanges();
+      
+      setTimeout(() => {
+        this.facade
+          .downloadUnreferencedFamilies(this.system)
+          .pipe(takeUntil(this.closed$))
+          .subscribe((response) => {
+            this.isError = !response;
             if (this.isError) {
               this.dialogTitle = GlobalConstants.TitleForUnableToDownloadUnreferencedamilies;
               this.dialogBody = GlobalConstants.BodyForUnableToDownloadUnreferencedFamilies;
@@ -346,9 +341,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
               this.onCategoryChanged({ value: this.selectedCategory });
             }
             this.isLoading = false;
-          }
-        });
-      }, 1500);
+          });
+      }, 1000); 
+
     } else {
       this.isError = false;
     }
