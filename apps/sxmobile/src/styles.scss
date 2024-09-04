@@ -23,6 +23,7 @@ body {
   height: 24px;
   justify-content: center;
   align-content: center;
+  background-repeat: no-repeat;
 
   &-large {
     width: 48px;
@@ -40,6 +41,22 @@ body {
 
 .icon-folder-outline {
   background-image: url('./assets/icons/sxmobile-icon-folder-outline.svg');
+}
+
+.icon-close {
+  background-image: url('./assets/icons/sxmobile-icon-close.svg');
+}
+
+.icon-comment {
+  background-image: url('./assets/icons/sxmobile-icon-comment.svg');
+}
+
+.icon-comment-empty {
+  background-image: url('./assets/icons/sxmobile-icon-comment-empty.svg');
+}
+
+.icon-trash-bin {
+  background-image: url('./assets/icons/sxmobile-icon-trash-bin.svg');
 }
 
 .dropdown-checkbox-icon-checked {

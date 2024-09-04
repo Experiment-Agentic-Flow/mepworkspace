@@ -1,9 +1,79 @@
-<div class="quick-list-page-container">
-  <div class="d-flex justify-content-between">
+<div [mepSpinner]="showSpinner" mepSpinnerSize="large"></div>
+<div class="quick-list-page-container" [formGroup]="form">
+  <div class="d-flex justify-content-between quick-list-header">
     <h1 class="page-title">Quick List</h1>
-    <button class="close-btn theme-button-outline">
-      х
+    <button class="close-btn d-flex align-self-baseline" (click)="navigateBack()">
+      <i class="d-inline-block icon icon-close"></i>
     </button>
   </div>
-  <mep-quick-list-item></mep-quick-list-item>
+  <div class="quick-list-wrapper overflow-auto">
+    <mep-quick-list-item></mep-quick-list-item>
+    <mep-quick-list-item></mep-quick-list-item>
+    <mep-quick-list-item></mep-quick-list-item>
+    <mep-quick-list-item></mep-quick-list-item>
+    <mep-quick-list-item></mep-quick-list-item>
+    <mep-quick-list-item></mep-quick-list-item>
+  </div>
+  <div class="quick-list-comment mt-2">
+    <div class="form-group m-0">
+      <div class="fx-layout-align-space-between-center no-padding">
+        <label class="theme-input-label font-weight-bold">
+          Comment (optional)
+        </label>
+
+        <label class="theme-input-label font-weight-normal"> {{ form.get('comment').value?.length || 0 }} / 150 </label>
+      </div>
+      <textarea
+        id="comment"
+        class="theme-input"
+        maxlength="150"
+        formControlName="comment"
+      ></textarea>
+    </div>
+  </div>
+  <div class="quick-list-footer">
+    <div class="form-group m-0 delivery-details-container">
+      <div class="fx-layout-align-space-between-center no-padding">
+        <label class="theme-input-label font-weight-bold" for="deliverTo">
+          Deliver to
+        </label>
+      </div>
+      <ng-select
+        id='deliverTo'
+        [searchable]='false'
+        [clearable]='false'
+        labelForId="deliverTo"
+        formControlName="deliverTo"
+      >
+
+      </ng-select>
+    </div>
+    <div class="form-group delivery-date-container" *transloco="let t; read: 'orders'">
+      <div class="fx-layout-align-space-between-center no-padding">
+        <label class="theme-input-label font-weight-bold">
+          Need by Date
+        </label>
+      </div>
+      <dx-date-box
+        id="needByDate"
+        [inputAttr]="{id: 'inputRequiredByDate'}"
+        type="date"
+        name="needByDate"
+        formControlName="needByDate"
+        [useMaskBehavior]="true"
+        placeholder=""
+        displayFormat="dd/MM/yyyy"
+        pickerType="calendar"
+        [min]="today"
+        [showClearButton]="false"
+      >
+      </dx-date-box>
+    </div>
+    <div class="form-group submit-container">
+      <button id='submitRequestButton' class='theme-button-primary w-100' type='submit'
+              (click)='onFormSubmit()'>
+        Submit request
+      </button>
+    </div>
+  </div>
 </div>

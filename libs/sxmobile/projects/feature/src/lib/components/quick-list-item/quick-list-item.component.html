@@ -1,1 +1,42 @@
-<p>quick-list-item works!</p>
+<div class="product-details-container justify-content-between">
+  <div class="product-main-info">
+    <div class="product-image">
+      <img [src]="'/assets/images/placeholders/'+ selectedProduct.thumbnail + '.png'" alt="Product Image"
+           class="img-fluid">
+    </div>
+    <div class="product-info">
+      <div class="product-name mb-2">
+        {{ selectedProduct.productName }}
+      </div>
+      <div class="product-options">
+        <ul class="list-unstyled">
+          <li>
+            <div class="product-option">
+              <div class="product-option-label">Manufacturer:</div>
+              <div class="product-option-value">{{ selectedProduct.manufacturerName }}</div>
+            </div>
+          </li>
+          <li>
+            <div class="product-option">
+              <div class="product-option-label">Catalog Code:</div>
+              <div class="product-option-value">{{ selectedProduct.manufacturerCatalogCode }}</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="product-item-actions d-flex flex-row">
+      <div class="counter-container">
+        <mep-counter-button class="w-100 d-flex"></mep-counter-button>
+      </div>
+
+      <button class="comment-icon d-flex align-self-baseline btn">
+        <i class="d-inline-block icon icon-comment-empty"></i>
+      </button>
+      <button class="delete-icon d-flex align-self-baseline btn">
+        <i class="d-inline-block icon icon-trash-bin"></i>
+      </button>
+    </div>
+  </div>
+</div>

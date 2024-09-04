@@ -12,10 +12,10 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/tr
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   DxButtonModule,
-  DxCheckBoxModule,
+  DxCheckBoxModule, DxDateBoxModule,
   DxScrollViewModule,
   DxSelectBoxModule,
-  DxTooltipModule,
+  DxTooltipModule
 } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -87,6 +87,7 @@ export const projectRoutes: Route[] = [
     DxButtonModule,
     DxCheckBoxModule,
     NgSelectModule,
+    DxDateBoxModule,
   ],
   declarations: [
     ProjectsComponent,
