@@ -43,7 +43,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: false,
         discountMultiplierManuallyChanged: false,
-        isPriceCompanyDefined: false,
+        isCompanyDefined: false,
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, undefined);
@@ -71,7 +71,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: false,
         discountMultiplierManuallyChanged: false,
-        isPriceCompanyDefined: false,
+        isCompanyDefined: false,
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, undefined);
@@ -100,7 +100,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         customLaborManuallyChanged: true,
         netPriceManuallyChanged: false,
         discountMultiplierManuallyChanged: false,
-        isPriceCompanyDefined: false,
+        isCompanyDefined: false,
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
@@ -130,7 +130,7 @@ describe('Service: RegionsIndustriesHelper', () => {
           customLaborManuallyChanged: false,
           netPriceManuallyChanged: true,
           discountMultiplierManuallyChanged: false,
-          isPriceCompanyDefined: true,
+          isCompanyDefined: true,
         } as ExtendedDiscoveryItem;
 
         const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
@@ -166,7 +166,7 @@ describe('Service: RegionsIndustriesHelper', () => {
           customLaborManuallyChanged: false,
           netPriceManuallyChanged: true,
           discountMultiplierManuallyChanged: false,
-          isPriceCompanyDefined: true,
+          isCompanyDefined: true,
         } as ExtendedDiscoveryItem;
 
         const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
@@ -197,7 +197,7 @@ describe('Service: RegionsIndustriesHelper', () => {
           customLaborManuallyChanged: false,
           netPriceManuallyChanged: false,
           discountMultiplierManuallyChanged: true,
-          isPriceCompanyDefined: true,
+          isCompanyDefined: true,
         } as ExtendedDiscoveryItem;
 
         const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
@@ -233,7 +233,7 @@ describe('Service: RegionsIndustriesHelper', () => {
           customLaborManuallyChanged: false,
           netPriceManuallyChanged: false,
           discountMultiplierManuallyChanged: true,
-          isPriceCompanyDefined: true,
+          isCompanyDefined: true,
         } as ExtendedDiscoveryItem;
 
         const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);

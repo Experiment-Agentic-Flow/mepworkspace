@@ -49,7 +49,7 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
           );
           const netPrice = extendedDiscoveryItem.netPrice;
           const discountMultiplier = extendedDiscoveryItem.discountMultiplier;
-          const priceOrigin = extendedDiscoveryItem.isPriceCompanyDefined ? PriceOrigin.CompanyDefined : null;
+          const priceOrigin = extendedDiscoveryItem.isCompanyDefined ? PriceOrigin.CompanyDefined : null;
           const customLabor = extendedDiscoveryItem.customLabor;
           const laborType = laborUnit;
           const isCompanyDefinedLabor =

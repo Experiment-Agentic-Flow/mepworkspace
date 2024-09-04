@@ -44,7 +44,7 @@ describe('AssembliesContentProvider', () => {
 
     trimbleContentExplorerHelperService = MockService(TrimbleContentExplorerHelperService, {
       calculateCustomProperties(topazData, foundExtendedAttributesItem) {
-        return { netPrice: 1000, discountMultiplier: 1, isPriceCompanyDefined: false } as ExtendedDiscoveryItem;
+        return { netPrice: 1000, discountMultiplier: 1, isCompanyDefined: false } as ExtendedDiscoveryItem;
       },
     });
 
@@ -265,10 +265,10 @@ describe('AssembliesContentProvider', () => {
       });
 
       [
-        { property: 'netPrice', itemProps: { netPrice: 4, isPriceCompanyDefined: true }, expectedValue: 4 },
+        { property: 'netPrice', itemProps: { netPrice: 4, isCompanyDefined: true }, expectedValue: 4 },
         {
           property: 'discountMultiplier',
-          itemProps: { discountMultiplier: 5, isPriceCompanyDefined: true },
+          itemProps: { discountMultiplier: 5, isCompanyDefined: true },
           expectedValue: 5,
         },
       ].forEach((testCase) => {
