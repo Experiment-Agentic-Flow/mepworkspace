@@ -14,7 +14,7 @@ import { LibraryTakeoffEffects } from './library-takeoff.effects';
 import { LibraryTakeoffState, initialState } from './library-takeoff.reducer';
 import * as LibraryTakeoffQuery from './library-takeoff.selectors';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountOrigin, EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('LibraryTakeoffEffects', () => {
@@ -381,6 +381,7 @@ describe('LibraryTakeoffEffects', () => {
         color: 'color',
         finish: 'finish',
         priceOrigin: PriceOrigin.CompanyDefined,
+        discountOrigin: DiscountOrigin.CompanyDefined,
         discountMultiplier: 0.5,
         unitPrice: 1.23,
       } as LibraryTakeoffState;
@@ -405,6 +406,7 @@ describe('LibraryTakeoffEffects', () => {
           finish: 'finish',
         },
         priceOrigin: PriceOrigin.CompanyDefined,
+        discountOrigin: DiscountOrigin.CompanyDefined,
         discountMultiplier: 0.5,
         unitPrice: 1.23,
       };

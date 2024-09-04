@@ -3,7 +3,7 @@ import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { initialState, libraryTakeoffReducer, LibraryTakeoffState } from './library-takeoff.reducer';
 import { cloneDeep } from 'lodash';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('LibraryTakeoffReducer', () => {
@@ -153,6 +153,14 @@ describe('LibraryTakeoffReducer', () => {
       const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
 
       expect(result.priceOrigin).toEqual(PriceOrigin.CompanyDefined);
+    });
+
+    it('should set discountOrigin', () => {
+      const content = { discountOrigin: DiscountOrigin.CompanyDefined } as ContentItem;
+
+      const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
+
+      expect(result.discountOrigin).toEqual(DiscountOrigin.CompanyDefined);
     });
 
     it('should set unitPrice', () => {
