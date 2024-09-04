@@ -12,7 +12,7 @@ import {
   ChangeDetectorRef,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { Observable, Subject, take, takeUntil } from 'rxjs';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { ToolGroup } from '../models/tool-item-group';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
@@ -64,7 +64,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public alertMessage: string;
   public isAlertShown = false;
   public showClose = false;
-  public downloadProgress = 10;
   public isInvalidShortcut = false;
   public confirmationButton = '';
   public disapprovalButton = '';
@@ -348,22 +347,16 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.areMissing = false;
     if (this.confirmationButton === GlobalConstants.Yes) {
       this.isLoading = true;
-      this.showClose = false;
-      this.alertType = AlertType.Info;
-      this.alertMessage = '<strong>Downloading</strong>  ' + GlobalConstants.MissingFamilies;
-      this.downloadProgress = 10;
-      const intervalId = setInterval(() => {
-        this.zone.run(() => {
-          this.cd.detectChanges();
-          this.downloadProgress = (this.downloadProgress || 0) + 20;
-          if (this.downloadProgress >= 100) {
-            clearInterval(intervalId);
-            this.facade
-              .downloadMissingFamilies()
-              .pipe(takeUntil(this.closed$))
-              .subscribe((response) => {
-                this.isError = response;
-              });
+      this.progressBarTitle = GlobalConstants.Downloading;
+      this.progressBarBody = GlobalConstants.MissingFamilies;
+      this.cd.detectChanges();
+
+      setTimeout(() => {
+        this.facade
+          .downloadMissingFamilies()
+          .pipe(takeUntil(this.closed$))
+          .subscribe((response) => {
+            this.isError = response;
             if (!this.isError) {
               this.dialogTitle = GlobalConstants.TitleForUnableToDownloadMissingFamilies;
               this.dialogBody = GlobalConstants.BodyForUnableToDownloadMissingFamilies;
@@ -375,11 +368,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
               this.areMissing = false;
             }
             this.isLoading = false;
-          }
-        });
-      }, 1500);
+            this.cd.detectChanges();
+          });
+      }, 1000);   
     }
-    if (this.confirmationButton === GlobalConstants.Dismiss) {
+    else if (this.confirmationButton === GlobalConstants.Dismiss) {
       this.isError = false;
       this.checkInvalidShortcuts();
     }
