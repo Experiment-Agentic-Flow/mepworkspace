@@ -18,31 +18,25 @@ export class PanelDataService {
 
   constructor(private messageHandler: DotNetRequestMessageService) {}
 
-  ApplyPanelData(item: SelectedPanelDataItem): Observable<PanelCircuitDataReturnCodes> {
+  public ApplyPanelData(item: SelectedPanelDataItem): Observable<PanelCircuitDataReturnCodes> {
     return from<Promise<PanelCircuitDataReturnCodes>>(this.messageHandler.sendRequestAsync('ApplyPanelData', [item]));
   }
 
-  OnCloseWindow(): Observable<boolean> {
+  public OnCloseWindow(): Observable<boolean> {
     return from<Promise<boolean>>(this.messageHandler.sendRequestAsync('OnCloseWindow'));
   }
 
-  changeDialogDimensions(height: number) {
+  public changeDialogDimensions(height: number) {
     this.messageHandler.sendRequestAsync('ChangeDialogDimensions', [height]);
     return of('OK');
   }
 
-  validatePanelCircuitData(): Observable<PanelCircuitDataReturnCodes> {
+  public validatePanelCircuitData(): Observable<PanelCircuitDataReturnCodes> {
     return from<Promise<PanelCircuitDataReturnCodes>>(this.messageHandler.sendRequestAsync('ValidateSelection'));
   }
 
-  result: string[] = [];
-  getProjectData(): Observable<string[]> {
-    from<Promise<string[]>>(this.messageHandler.sendRequestAsync('InitializePanelCircuitData', [true])).pipe(take(1)).subscribe((response) => {
-      response.forEach((value) => {
-        this.projectList.push(value);
-      })
-    })
-    return of(this.projectList);
+  public getProjectData(): Promise<string[]> {
+    return this.messageHandler.sendRequestAsync('InitializePanelCircuitData', [true]);      
   }
 
   public getPanelData(projectName: string, initialize: boolean): Promise<string[]> {

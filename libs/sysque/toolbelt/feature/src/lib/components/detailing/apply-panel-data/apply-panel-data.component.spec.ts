@@ -32,7 +32,7 @@ describe('ApplyPanelDataComponent', () => {
   } as unknown as DxSelectBoxComponent;
 
   const mockPanelDataFacade = {
-    initializeProjectData: jest.fn().mockReturnValue(of(['project1'])),
+    initializeProjectData: jest.fn().mockResolvedValue(['project1']),
     getPanelData: jest.fn().mockResolvedValue(['panel1']),
     getCircuitData: jest.fn().mockResolvedValue([{ circuitName: 'circuit1', isSelected: false }]),
     validateSelection: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.ValidSelection)),
@@ -65,7 +65,6 @@ describe('ApplyPanelDataComponent', () => {
     component.projectList = ['project1'];
     component.projectIndex = 0;
     component.panelList = ['panel1'];
-    component.panelIndex = 0;
     fixture.detectChanges();
   });
 
@@ -75,7 +74,7 @@ describe('ApplyPanelDataComponent', () => {
 
   it('should dispatch InitializeProjectData on init', () => {
     const mockData = [{ projectName: 'project1', id: 1 }];
-    const spy = jest.spyOn(mockPanelDataFacade, 'initializeProjectData').mockReturnValue(of(mockData));
+    const spy = jest.spyOn(mockPanelDataFacade, 'initializeProjectData').mockResolvedValue((mockData));
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });
@@ -98,7 +97,7 @@ describe('ApplyPanelDataComponent', () => {
     const getPanelDataSpy = jest.spyOn(component, 'getPanelData');
     const resetDropDownSpy = jest.spyOn(component, 'resetDropDown');
     component.selectBox = mockDxSelectBoxComponent;
-
+    component.isProjectDropDownOpened = true;
     component.onProjectValueChanged(event);
 
     expect(component.project).toBe(event.value);
@@ -121,14 +120,14 @@ describe('ApplyPanelDataComponent', () => {
     const getCircuitDataSpy = jest.spyOn(component, 'getCircuitData');
     const windowResizeSpy = jest.spyOn(component, 'windowResize');
     component.selectBox = mockDxSelectBoxComponent;
-
+    component.isDropDownOpened = true;
     component.onPanelValueChanged(event);
 
     expect(component.panel).toBe(event.value);
     expect(component.checkCircuits).toEqual([]);
     expect(component.isWarning).toBe(false);
     expect(getCircuitDataSpy).toHaveBeenCalled();
-    expect(windowResizeSpy).toHaveBeenCalledWith(450);
+    expect(windowResizeSpy).toHaveBeenCalledWith(465);
   });
 
   it('should reset drop down when isDirty is true and panel is not selected', () => {
@@ -341,22 +340,7 @@ describe('ApplyPanelDataComponent', () => {
       GlobalConstants.MSG_CONTENT,
       GlobalConstants.SelectApplyPanelSelectConduit
     );
-  });
-
-  it('should validate apply selection and set visibility and validity based on response', () => {
-    // Arrange
-    const response = PanelCircuitDataReturnCodes.ValidSelection;
-    jest.spyOn(mockPanelDataFacade, 'validateSelection').mockReturnValue(of(response));
-    const showAlertSpy = jest.spyOn(component, 'showAlert');
-
-    // Act
-    component.validateApplySelection();
-
-    // Assert
-    expect(mockPanelDataFacade.validateSelection).toHaveBeenCalled();
-    expect(component.isValid).toBe(true);
-    expect(showAlertSpy).not.toHaveBeenCalled();
-  });
+  }); 
 
   it('should close the window and emit the close event', () => {
     // Arrange
@@ -386,7 +370,7 @@ describe('ApplyPanelDataComponent', () => {
 
   it('should resize window and clear warning message on dismiss click', () => {
     // Arrange
-    const alertHeight = 450;
+    const alertHeight = 465;
     const windowResizeSpy = jest.spyOn(component, 'windowResize');
 
     // Act
@@ -395,19 +379,5 @@ describe('ApplyPanelDataComponent', () => {
     // Assert
     expect(windowResizeSpy).toHaveBeenCalledWith(alertHeight);
     expect(component.warningMessage).toBe('');
-  });
-
-  it('should handle selection mismatch response and set validity and visibility accordingly', () => {
-    // Arrange
-    const response = PanelCircuitDataReturnCodes.SelectionMismatch;
-    jest.spyOn(mockPanelDataFacade, 'validateSelection').mockReturnValue(of(response));
-    const showAlertSpy = jest.spyOn(component, 'showAlert');
-
-    // Act
-    component.validateApplySelection();
-
-    // Assert
-    expect(mockPanelDataFacade.validateSelection).toHaveBeenCalled();
-    expect(showAlertSpy).toHaveBeenCalledWith(response);
-  });
+  }); 
 });

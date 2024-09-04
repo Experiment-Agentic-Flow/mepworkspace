@@ -231,4 +231,8 @@ export class DockableReceiveController {
   public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
   }
+
+  public ApplyPanelDataValidationResult(response: PanelCircuitDataReturnCodes): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE, response);
+  }
 }

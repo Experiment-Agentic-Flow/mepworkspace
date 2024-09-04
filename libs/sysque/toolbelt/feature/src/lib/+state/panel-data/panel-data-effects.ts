@@ -6,8 +6,6 @@ import { concatAll, concatMap, map, mergeMap } from 'rxjs/operators';
 import {
   ChangeApplyPanelDialogSize,
   ChangeApplyPanelDialogSizeSuccess,
-  InitializeProjectData,
-  InitializeProjectDataSuccess,
   ValidatePanelCircuitData,
   ValidatePanelCircuitDataSuccess,
   ApplyPanelDataSuccess} from './panel-data-actions';
@@ -15,16 +13,7 @@ import {
 @Injectable()
 export class ApplyPanelDataEffects {
  
-  constructor(private readonly actions$: Actions, private panelService: PanelDataService) { }
-
-  initializeProject$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(InitializeProjectData),
-      mergeMap(() =>
-        this.panelService.getProjectData().pipe(map((data) => InitializeProjectDataSuccess({ projectList: data })))
-      )
-    );
-  });
+  constructor(private readonly actions$: Actions, private panelService: PanelDataService) { }  
 
    validatePanelData$ = createEffect(() => {
     return this.actions$.pipe(
