@@ -82,10 +82,10 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     combineLatest([this.projectsFacade.getQuickLists$, this.projectsFacade.selectedProject$])
       .pipe(
         filter(([quickLists, selectedProject]) => {
-          return quickLists !== undefined && selectedProject !== undefined && typeof quickLists.get === 'function'
+          return quickLists !== undefined && selectedProject !== undefined
         }),
         map(([quickLists, selectedProject]) => {
-          return quickLists.get(this.selectedProject?.id) || [];
+          return quickLists[this.selectedProject?.id] || [];
         }),
         takeUntil(this.unsubscribe$)
       )

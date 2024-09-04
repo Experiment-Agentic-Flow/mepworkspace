@@ -18,7 +18,7 @@ export interface SxmobileProjectsState {
   selectedProject: ProcurementProject;
   selectedPurchaseList: PurchaseList;
   selectedProduct: ProductItem;
-  quickLists: Map<any, any>;
+  quickLists: {};
 }
 
 export interface ProjectsPartialState {
@@ -56,7 +56,7 @@ export const initialState: SxmobileProjectsState = {
   selectedProject: null,
   selectedPurchaseList: null,
   selectedProduct: null,
-  quickLists: new Map([])
+  quickLists: {}
 };
 
 export const projectsReducer = createReducer(
@@ -154,40 +154,57 @@ export const projectsReducer = createReducer(
     selectedProduct: product,
   })),
   on(projectsActions.addToQuickList, (state, {projectId, productItem}) => {
-    const updatedQuickList = state.quickLists instanceof Map ? new Map(state.quickLists) : new Map();
-    const existingList = updatedQuickList.get(projectId) || [];
+    const updatedQuickLists = state.quickLists  || {};
+    const existingList = updatedQuickLists[projectId]?.length ? [...updatedQuickLists[projectId]] : [];
     existingList.push({...productItem, amount: 1});
-    updatedQuickList.set(projectId, existingList);
     return {
       ...state,
-      quickLists: updatedQuickList,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList
+      },
     };
   }),
   on(projectsActions.removeFromQuickList, (state, { projectId, productItem }) => {
-    const updatedQuickLists = state.quickLists instanceof Map ? new Map(state.quickLists) : new Map();
-    const existingList = updatedQuickLists.get(projectId) || [];
+    const updatedQuickLists = state.quickLists  || {};
+    const existingList = updatedQuickLists[projectId]?.length ? [...updatedQuickLists[projectId]] : [];
     const index = existingList.findIndex(item => item.id === productItem.id);
     if (index !== -1) {
       existingList.splice(index, 1);
     }
     if (!existingList.length) {
-      updatedQuickLists.delete(projectId);
+      const { [projectId]: omittedProperty, ...remainingQuickLists }: {[key: string]:{}} = updatedQuickLists;
+      return {
+        ...state,
+        quickLists: {
+          ...remainingQuickLists
+        },
+      };
     }
     return {
       ...state,
-      quickLists: updatedQuickLists,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList
+      },
     };
   }),
   on(projectsActions.changeProductAmount, (state, { projectId, productItem, amount }) => {
-    const updatedQuickLists = state.quickLists instanceof Map ? new Map(state.quickLists) : new Map();
-    const existingList = updatedQuickLists.get(projectId) || [];
+    const updatedQuickLists = state.quickLists  || {};
+    const existingList = updatedQuickLists[projectId]?.length ? [...updatedQuickLists[projectId]] : [];
     const index = existingList.findIndex(item => item.id === productItem.id);
     if (index !== -1) {
-      existingList[index].amount = amount;
+      existingList[index] = {
+        ...existingList[index],
+        amount
+      }
     }
     return {
       ...state,
-      quickLists: updatedQuickLists,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList
+      },
     };
   }),
 );
