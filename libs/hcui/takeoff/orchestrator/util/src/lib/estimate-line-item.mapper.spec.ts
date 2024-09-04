@@ -1,6 +1,7 @@
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff, TakeoffLabor, TakeoffPricing } from '@hcworkspace/hcui/takeoff/core/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimateLineItem, LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { mapToEstimateLineItem } from './estimate-line-item.mapper';
 
@@ -117,57 +118,26 @@ describe('Estimate Line Item Mapper', () => {
     );
   });
 
-  it('should map child lines', () => {
-    const activeTakeoff = <ActiveTakeoff>{
-      id: '123456',
-      pricing: <TakeoffPricing>{},
-      labor: <TakeoffLabor>{},
-    };
-
-    const drawing = <any>{
-      id: 'draw_123',
-      name: 'Test Drawing',
-    };
-
-    const partialLineItem = <any>{
-      children: [
-        {
-          assemblyItemFrequency: 1,
-          assemblyItemQuantity: 1.1,
-          catalog: 'Assemblies',
-          catalogNumber: 'AC-STL-14/2-SOL-90D',
-          isAssembly: false,
-          itemDescription: 'Child1',
-          itemId: '1234',
-          itemType: 'Cable',
-          labor: 16.2,
-          laborQuantity: 1000,
-          laborTotal: 0.178,
-          manufacturer: 'Trimble Generic',
-          material: 'copper',
-          measureType: 'length',
-          netPrice: 995.32,
-          origin: Origin.Manual,
-          priceQuantity: 1000,
-          priceTotal: 10.94,
-          quantity: 11,
-          unitPrice: 995.32,
-        },
-      ],
-    };
-
-    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
-      expect.objectContaining({
+  describe('mapChildEstimateLineItems', () => {
+    it('should map child lines', () => {
+      const activeTakeoff = <ActiveTakeoff>{
         id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const partialLineItem = <any>{
         children: [
-          expect.objectContaining({
+          {
             assemblyItemFrequency: 1,
             assemblyItemQuantity: 1.1,
             catalog: 'Assemblies',
             catalogNumber: 'AC-STL-14/2-SOL-90D',
-            discountMultiplier: 1,
-            drawingId: 'draw_123',
-            estimateId: 'EST_1234',
             isAssembly: false,
             itemDescription: 'Child1',
             itemId: '1234',
@@ -184,65 +154,64 @@ describe('Estimate Line Item Mapper', () => {
             priceTotal: 10.94,
             quantity: 11,
             unitPrice: 995.32,
-          }),
+          },
         ],
-      })
-    );
-  });
+      };
 
-  it('should set the child id to the id if it has been set', () => {
-    const activeTakeoff = <ActiveTakeoff>{
-      id: '123456',
-      pricing: <TakeoffPricing>{},
-      labor: <TakeoffLabor>{},
-    };
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              assemblyItemFrequency: 1,
+              assemblyItemQuantity: 1.1,
+              catalog: 'Assemblies',
+              catalogNumber: 'AC-STL-14/2-SOL-90D',
+              discountMultiplier: 1,
+              drawingId: 'draw_123',
+              estimateId: 'EST_1234',
+              isAssembly: false,
+              itemDescription: 'Child1',
+              itemId: '1234',
+              itemType: 'Cable',
+              labor: 16.2,
+              laborQuantity: 1000,
+              laborTotal: 0.178,
+              manufacturer: 'Trimble Generic',
+              material: 'copper',
+              measureType: 'length',
+              netPrice: 995.32,
+              origin: Origin.Manual,
+              priceQuantity: 1000,
+              priceTotal: 10.94,
+              quantity: 11,
+              unitPrice: 995.32,
+            }),
+          ],
+        })
+      );
+    });
 
-    const drawing = <any>{
-      id: 'draw_123',
-      name: 'Test Drawing',
-    };
-
-    const partialLineItem = <any>{
-      children: [
-        {
-          id: 'Child_1234',
-          assemblyItemFrequency: 1,
-          assemblyItemQuantity: 1.1,
-          catalog: 'Assemblies',
-          catalogNumber: 'AC-STL-14/2-SOL-90D',
-          isAssembly: false,
-          itemDescription: 'Child1',
-          itemId: '1234',
-          itemType: 'Cable',
-          labor: 16.2,
-          laborQuantity: 1000,
-          laborTotal: 0.178,
-          manufacturer: 'Trimble Generic',
-          material: 'copper',
-          measureType: 'length',
-          netPrice: 995.32,
-          origin: Origin.Manual,
-          priceQuantity: 1000,
-          priceTotal: 10.94,
-          quantity: 11,
-          unitPrice: 995.32,
-        },
-      ],
-    };
-
-    expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
-      expect.objectContaining({
+    it('should set the child id to the id if it has been set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
         id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const partialLineItem = <any>{
         children: [
-          expect.objectContaining({
+          {
             id: 'Child_1234',
             assemblyItemFrequency: 1,
             assemblyItemQuantity: 1.1,
             catalog: 'Assemblies',
             catalogNumber: 'AC-STL-14/2-SOL-90D',
-            discountMultiplier: 1,
-            drawingId: 'draw_123',
-            estimateId: 'EST_1234',
             isAssembly: false,
             itemDescription: 'Child1',
             itemId: '1234',
@@ -259,10 +228,261 @@ describe('Estimate Line Item Mapper', () => {
             priceTotal: 10.94,
             quantity: 11,
             unitPrice: 995.32,
-          }),
+          },
         ],
-      })
-    );
+      };
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              assemblyItemFrequency: 1,
+              assemblyItemQuantity: 1.1,
+              catalog: 'Assemblies',
+              catalogNumber: 'AC-STL-14/2-SOL-90D',
+              discountMultiplier: 1,
+              drawingId: 'draw_123',
+              estimateId: 'EST_1234',
+              isAssembly: false,
+              itemDescription: 'Child1',
+              itemId: '1234',
+              itemType: 'Cable',
+              labor: 16.2,
+              laborQuantity: 1000,
+              laborTotal: 0.178,
+              manufacturer: 'Trimble Generic',
+              material: 'copper',
+              measureType: 'length',
+              netPrice: 995.32,
+              origin: Origin.Manual,
+              priceQuantity: 1000,
+              priceTotal: 10.94,
+              quantity: 11,
+              unitPrice: 995.32,
+            }),
+          ],
+        })
+      );
+    });
+
+    it('should set the child unitPrice to the unitPrice if it has been set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const partialLineItem = <any>{
+        children: [
+          {
+            id: 'Child_1234',
+            unitPrice: 100,
+          },
+        ],
+      };
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              unitPrice: 100,
+            }),
+          ],
+        })
+      );
+    });
+
+    it('should set the child priceOrigin to the priceOrigin if it has been set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const partialLineItem = <any>{
+        children: [
+          {
+            id: 'Child_1234',
+            unitPrice: 100,
+            priceOrigin: PriceOrigin.CompanyDefined,
+          },
+        ],
+      };
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              unitPrice: 100,
+              priceOrigin: PriceOrigin.CompanyDefined,
+            }),
+          ],
+        })
+      );
+    });
+
+    it('should set the child discountMultiplier to 1 when no custom discountMultiplier is set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const partialLineItem = <any>{
+        children: [
+          {
+            id: 'Child_1234',
+            assemblyItemFrequency: 1,
+            assemblyItemQuantity: 1.1,
+            catalog: 'Assemblies',
+            catalogNumber: 'AC-STL-14/2-SOL-90D',
+            isAssembly: false,
+            itemDescription: 'Child1',
+            itemId: '1234',
+            itemType: 'Cable',
+            labor: 16.2,
+            laborQuantity: 1000,
+            laborTotal: 0.178,
+            manufacturer: 'Trimble Generic',
+            material: 'copper',
+            measureType: 'length',
+            netPrice: 995.32,
+            origin: Origin.Manual,
+            priceQuantity: 1000,
+            priceTotal: 10.94,
+            quantity: 11,
+            unitPrice: 995.32,
+          },
+        ],
+      };
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              assemblyItemFrequency: 1,
+              assemblyItemQuantity: 1.1,
+              catalog: 'Assemblies',
+              catalogNumber: 'AC-STL-14/2-SOL-90D',
+              discountMultiplier: 1,
+              drawingId: 'draw_123',
+              estimateId: 'EST_1234',
+              isAssembly: false,
+              itemDescription: 'Child1',
+              itemId: '1234',
+              itemType: 'Cable',
+              labor: 16.2,
+              laborQuantity: 1000,
+              laborTotal: 0.178,
+              manufacturer: 'Trimble Generic',
+              material: 'copper',
+              measureType: 'length',
+              netPrice: 995.32,
+              origin: Origin.Manual,
+              priceQuantity: 1000,
+              priceTotal: 10.94,
+              quantity: 11,
+              unitPrice: 995.32,
+            }),
+          ],
+        })
+      );
+    });
+
+    it('should set the discountMultiplier from the custom discountMultiplier if it has been set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = <Drawing>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const partialLineItem = {
+        children: [
+          {
+            id: 'Child_1234',
+            catalog: 'Assemblies',
+            catalogNumber: 'AC-STL-14/2-SOL-90D',
+            isAssembly: false,
+            itemDescription: 'Child1',
+            itemId: '1234',
+            itemType: 'Cable',
+            labor: 16.2,
+            laborQuantity: 1000,
+            laborTotal: 0.178,
+            manufacturer: 'Trimble Generic',
+            material: 'copper',
+            measureType: 'length',
+            netPrice: 995.32,
+            origin: Origin.Manual,
+            priceQuantity: 1000,
+            priceTotal: 10.94,
+            quantity: 11,
+            unitPrice: 995.32,
+            discountMultiplier: 5,
+          },
+        ],
+      } as Partial<EstimateLineItem>;
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              catalog: 'Assemblies',
+              catalogNumber: 'AC-STL-14/2-SOL-90D',
+              discountMultiplier: 5,
+              drawingId: 'draw_123',
+              estimateId: 'EST_1234',
+              isAssembly: false,
+              itemDescription: 'Child1',
+              itemId: '1234',
+              itemType: 'Cable',
+              labor: 16.2,
+              laborQuantity: 1000,
+              laborTotal: 0.178,
+              manufacturer: 'Trimble Generic',
+              material: 'copper',
+              measureType: 'length',
+              netPrice: 995.32,
+              origin: Origin.Manual,
+              priceQuantity: 1000,
+              priceTotal: 10.94,
+              quantity: 11,
+              unitPrice: 995.32,
+            }),
+          ],
+        })
+      );
+    });
   });
 
   it('should set the id to estimateLineItem id if takeoff id is null', () => {
