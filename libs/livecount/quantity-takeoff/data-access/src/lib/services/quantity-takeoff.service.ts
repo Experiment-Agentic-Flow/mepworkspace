@@ -80,8 +80,8 @@ export class QuantityTakeoffService {
     }));
   }
 
-  deleteTakeoffItem(takeoffItem: string) {
-    return this.httpClient.delete<string[]>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/${takeoffItem}`);
+  deleteTakeoffItem(id: string) {
+    return this.httpClient.delete<string[]>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/${id}`);
   }
 
   getModel3DIndicesAssociatedWithTakeoffItem(estimateId: string, itemId: string): Observable<number[]> {
