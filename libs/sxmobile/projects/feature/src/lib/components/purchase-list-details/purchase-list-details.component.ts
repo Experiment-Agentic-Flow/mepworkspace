@@ -159,7 +159,6 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       if (productItem.id === item.id) {
         return {
           ...item,
-          addedToQuickList: true,
           amount: 1
         };
       }
@@ -178,7 +177,6 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       if (productItem.id === item.id) {
         return {
           ...item,
-          addedToQuickList: false,
           amount: 0
         };
       }
