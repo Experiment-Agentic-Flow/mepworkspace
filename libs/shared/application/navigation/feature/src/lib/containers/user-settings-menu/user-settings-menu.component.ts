@@ -62,7 +62,11 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isUserSettingsPopoverVisible) => (this.isUserSettingsPopoverVisible = isUserSettingsPopoverVisible));
     if (this.navSettingsIconsVisible) {
-      this.navSettingsIcons = this.stateService.getNavSettingsIcons();
+      this.stateService.getNavSettingsIcons()
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe(navSettingsIcons => {
+          this.navSettingsIcons = navSettingsIcons;
+        });
     }
   }
 

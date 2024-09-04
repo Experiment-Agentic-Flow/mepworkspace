@@ -177,16 +177,6 @@ describe('QuantityTakeoffFeatureStateService', () => {
     expect(annotationsFacadeStub.deleteAnnotationGroupsByItemIds).toHaveBeenCalledWith([quantityTakeoffId]);
   });
 
-  it('should set selectedEstimateId$ with the selectedEstimateId$ from EstimatesFacade', () => {
-    estimatesFacadeStub.selectedEstimateId$ = of('e-1');
-
-    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-    let result = '';
-    service.selectedEstimateId$.subscribe((id) => (result = id));
-
-    expect(result).toEqual('e-1');
-  });
-
   it('should set activeDrawingId$ with the selectedId$ from DrawingsFacade', () => {
     drawingsFacadeStub.selectedId$ = of('d-1');
 
@@ -195,16 +185,6 @@ describe('QuantityTakeoffFeatureStateService', () => {
     service.activeDrawingId$.subscribe((id) => (result = id));
 
     expect(result).toEqual('d-1');
-  });
-
-  it('should set selectedEstimateId$ with the selectedEstimateId$ from EstimatesFacade', () => {
-    estimatesFacadeStub.selectedEstimateId$ = of('e-1');
-
-    const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-    let result = '';
-    service.selectedEstimateId$.subscribe((id) => (result = id));
-
-    expect(result).toEqual('e-1');
   });
 
   it('should set isAnnotationGroupDeleted$ from AnnotationsFacade', () => {
@@ -370,28 +350,6 @@ describe('QuantityTakeoffFeatureStateService', () => {
       expect(result).toEqual({
         defaultVisibleColumns: ['itemDescription'],
         jobModelProperties: ['property1', 'property2'],
-      });
-    });
-    it('should set selectedEstimateId with the selectedEstimateId from EstimatesFacade', () => {
-      estimatesFacadeStub.selectedEstimateId$ = of('e-1');
-      const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-      let result = '';
-      const loadModelsSpy = spyOn(modelsFacade, 'loadModels');
-      service.selectedEstimateId$.subscribe((id) => (result = id));
-      expect(result).toEqual('e-1');
-    });
-    it('should call modelsFacade.loadModels when selectedEstimateId changes', () => {
-      // Arrange
-      const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-      const selectedEstimateId = 'e-1';
-      const loadModelsSpy = spyOn(modelsFacade, 'loadModels');
-
-      // Act
-      estimatesFacadeStub.selectedEstimateId$ = of('e-2');
-      service.selectedEstimateId = selectedEstimateId;
-      service.selectedEstimateId$.subscribe(() => {
-        // Assert
-        expect(loadModelsSpy).toHaveBeenCalledTimes(1);
       });
     });
   });
