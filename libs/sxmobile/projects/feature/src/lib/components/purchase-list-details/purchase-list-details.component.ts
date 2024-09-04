@@ -180,6 +180,15 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.purchaseListItems[i]);
   }
 
+  getAmount(product) {
+    return this.quickList.find(item => product.id === item.id)?.amount;
+  }
+
+  handleCounterChange(amount, product) {
+    this.projectsFacade.changeProductAmount(this.selectedProject?.id, product, amount);
+  }
+
+
   isInQuickList(product) {
     return !!this.quickList.find(item => product.id === item.id);
   }

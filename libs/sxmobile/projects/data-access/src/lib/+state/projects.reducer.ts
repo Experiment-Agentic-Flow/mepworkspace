@@ -156,7 +156,7 @@ export const projectsReducer = createReducer(
   on(projectsActions.addToQuickList, (state, {projectId, productItem}) => {
     const updatedQuickList = state.quickLists instanceof Map ? new Map(state.quickLists) : new Map();
     const existingList = updatedQuickList.get(projectId) || [];
-    existingList.push(productItem);
+    existingList.push({...productItem, amount: 1});
     updatedQuickList.set(projectId, existingList);
     return {
       ...state,
@@ -173,6 +173,16 @@ export const projectsReducer = createReducer(
     if (existingList.size === 0) {
       updatedQuickLists.delete(projectId);
     }
+    return {
+      ...state,
+      quickLists: updatedQuickLists,
+    };
+  }),
+  on(projectsActions.changeProductAmount, (state, { projectId, productItem, amount }) => {
+    const updatedQuickLists = state.quickLists instanceof Map ? new Map(state.quickLists) : new Map();
+    const existingList = updatedQuickLists.get(projectId) || [];
+    const index = existingList.findIndex(item => item.id === productItem.id);
+    existingList[index].amount = amount;
     return {
       ...state,
       quickLists: updatedQuickLists,

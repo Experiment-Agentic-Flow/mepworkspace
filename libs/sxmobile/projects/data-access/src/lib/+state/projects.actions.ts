@@ -90,3 +90,8 @@ export const removeFromQuickList = createAction(
   '[Projects] Remove from quick list',
   props<{ projectId: string, productItem: ProductItem }>()
 );
+
+export const changeProductAmount = createAction(
+  '[Projects] Change product amount in quick list',
+  props<{ projectId: string, productItem: ProductItem, amount: number }>()
+);
