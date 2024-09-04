@@ -13,7 +13,7 @@ export class DuplicateSystemCategoryDialog implements PopupDialog {
     systemOptions.buttonLabel = 'Duplicate';
     sysquePopupConfig.data = systemOptions;
     sysquePopupConfig.width = 505;
-    sysquePopupConfig.height = 277;
+    sysquePopupConfig.height = 240;
     sysquePopupConfig.componentTitle = componentTitle;
   }
 }

@@ -7,14 +7,12 @@ import { ISystemCategoryOptionsFacade } from '../../../../../data-access/src/lib
 import { Observable, from, of } from 'rxjs';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Store } from '@ngrx/store';
-import { UpdateSystemInfoSuccess } from '../toolbelt.actions';
-import { selectSystemInfo } from '../tool-belt.selector';
 import { BackendService } from '../../../../../utils/src';
-import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { CategoryOptionsReturnCodes } from '../../models/category-options-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
+import { SysQueCategoryOperationsResult, SysQueSystemsOperationsResult } from '../../models/sysque-systems-operations';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 @Injectable({
   providedIn: 'root',
@@ -23,7 +21,7 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   constructor(
     private localStorageService: LocalStorageService,
     public store: Store,
-    public backendService: BackendService
+    public backendService: BackendService,
   ) {}
 
   public requestSystemOptions(
@@ -31,16 +29,16 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     systemName: string,
     selectedSystemOrCategory: string,
     oldSystemName?: string
-  ): Observable<SystemOptionsReturnCodes> {
-    let result: Observable<SystemOptionsReturnCodes>;
+  ): Observable<SysQueSystemsOperationsResult> {
+    let result: Observable<SysQueSystemsOperationsResult>;
     switch (nameOfRequest) {
-      case GlobalConstants.CreateSystemRequestName :
-        result = from<Promise<SystemOptionsReturnCodes>>(
+      case GlobalConstants.CreateSystemRequestName:
+        result = from<Promise<SysQueSystemsOperationsResult>>(
           this.backendService.messageHandler.sendRequestAsync(nameOfRequest, [systemName, selectedSystemOrCategory])
         );
         break;
       case GlobalConstants.RenameSystemRequestName:
-        result = from<Promise<SystemOptionsReturnCodes>>(
+        result = from<Promise<SysQueSystemsOperationsResult>>(
           this.backendService.messageHandler.sendRequestAsync(nameOfRequest, [
             systemName,
             oldSystemName,
@@ -49,7 +47,7 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
         );
         break;
       case GlobalConstants.DuplicateSystemRequestName:
-        result = from<Promise<SystemOptionsReturnCodes>>(
+        result = from<Promise<SysQueSystemsOperationsResult>>(
           this.backendService.messageHandler.sendRequestAsync(nameOfRequest, [systemName, selectedSystemOrCategory])
         );
         break;
@@ -63,12 +61,12 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     newCategoryName: string,
     systemName: string,
     oldCategoryName?: string
-  ): Observable<CategoryOptionsReturnCodes> {
+  ): Observable<SysQueCategoryOperationsResult> {
     return requestName === GlobalConstants.CreateCategoryRequestName
-      ? from<Promise<CategoryOptionsReturnCodes>>(
+      ? from<Promise<SysQueCategoryOperationsResult>>(
           this.backendService.messageHandler.sendRequestAsync(requestName, [newCategoryName, systemName])
         )
-      : from<Promise<CategoryOptionsReturnCodes>>(
+      : from<Promise<SysQueCategoryOperationsResult>>(
           this.backendService.messageHandler.sendRequestAsync(requestName, [
             newCategoryName,
             systemName,
@@ -85,17 +83,19 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ChangeHeight, [height]);
   }
 
-  public updateSystemInfo(sytemName: string): void {
-    let systemInfo = [];
-    this.store.select(selectSystemInfo).subscribe((data: SystemInfo[]) => {
-      systemInfo = data;
-    });
-
-    systemInfo.push(sytemName);
-    this.store.dispatch(UpdateSystemInfoSuccess({ systemInfo: systemInfo }));
+  public updateSystemInfo(systems: SystemInfo[]): void {
+    const state = this.getSystemState();
+    state.systemList = systems;
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
   }
 
   public getSystemState(): SysqueElectricalState {
     return this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
+  }
+
+  public updateStateService(categories: TabDescription[]): void {
+    const stateService = this.getSystemState();
+    stateService.categoryList = categories;
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, stateService);
   }
 }

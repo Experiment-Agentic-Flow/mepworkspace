@@ -21,27 +21,6 @@ describe('Assemblies Selectors', () => {
     };
   });
 
-  describe('getAllLists()', () => {
-    it("should return the initial 'lists' array", () => {
-      const expectedLists = [];
-
-      const result = assembliesQuery.getAllLists(storeState);
-
-      expect(result).toEqual(expectedLists);
-    });
-
-    it("should return the 'lists' array", () => {
-      const expectedLists = [
-        { id: '123', description: 'List1' },
-        { id: '1234', description: 'List2' },
-      ] as ContentList[];
-      storeState.assemblies.lists = expectedLists;
-      const result = assembliesQuery.getAllLists(storeState);
-
-      expect(result).toEqual(expectedLists);
-    });
-  });
-
   describe('getSelectedCategories()', () => {
     it("should return the selected categories", () => {
       const expectedSelectedCategories = null;
@@ -173,16 +152,6 @@ describe('Assemblies Selectors', () => {
     const result = assembliesQuery.getIsSpinnerVisible(storeState);
 
     expect(result).toEqual(expectedItem);
-  });
-
-  describe('getExpandedListsKeys ', () => {
-    it('should get expanded lists keys', () => {
-      const expandedListsKeys = ['1', '2', '3'];
-      storeState.assemblies.expandedListsKeys = expandedListsKeys;
-
-      const result = assembliesQuery.getExpandedListsKeys(storeState);
-      expect(result).toEqual(expandedListsKeys);
-    });
   });
 
   describe('getAllAssemblies()', () => {

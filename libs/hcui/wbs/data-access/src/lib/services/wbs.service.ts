@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { Observable, catchError, concatMap, switchMap, throwError } from 'rxjs';
+import { Observable, catchError, concatMap, from, switchMap, throwError } from 'rxjs';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { HttpClient } from '@angular/common/http';
 import { CONNECT_ECOM_URI, ORGANIZER_URI, WBS_REFERENCE_DATA_BASE_URI } from '@hcworkspace/hcui/wbs/tokens';
@@ -7,6 +7,9 @@ import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsFilter } from '../models/wbsFilter';
 import { WbsTreeToCreate } from '../models/wbsTreeToCreate';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
+import { OrganizerClient } from './organizer.client';
+import { ListTreesResponse } from 'trimble-connect-sdk';
+import * as TC from 'trimble-connect-sdk';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +18,8 @@ export class WbsService {
   constructor(@Inject(WBS_REFERENCE_DATA_BASE_URI) private wbsReferenceDataURI: string,
               @Inject(ORGANIZER_URI) private organizerURI: string,
               @Inject(CONNECT_ECOM_URI) private connectEcomURI: string,
-              private httpClient: HttpClient) {}
+              private httpClient: HttpClient,
+              private organizerClient: OrganizerClient) {}
 
   loadReferenceData(): Observable<WbsReferenceData[]> {
     return this.httpClient.get<WbsReferenceData[]>(this.wbsReferenceDataURI + '/referencedata');
@@ -79,6 +83,10 @@ export class WbsService {
       categoryId: categoryId
     };
     return this.httpClient.post<WbsNode[]>(`${this.wbsReferenceDataURI}/wbs/tags`, bodyRequest);
+  }
+
+  listTrees(customerForestId: string): Observable<TC.ServiceResponse<ListTreesResponse>> {
+    return from(this.organizerClient.listTrees(customerForestId))
   }
 
   refreshClaimsCache() {

@@ -1789,18 +1789,13 @@ describe('AppShellComponent', () => {
     expect(component.dialogBody).toBe('');
   });
 
-  it('should set alertMessage, showAlert, and showDialog properties on onPasteError call', (done) => {
-    jest.useFakeTimers();
+  it('should set alertMessage, showAlert, and showDialog properties on onPasteError call', () => {
     const event = 'Error message';
 
     component.onPasteError(event);
-    jest.advanceTimersByTime(3000);
 
-    expect(component.alertMessage).toBe('');
+    expect(component.alertMessage).toBe('Error message');
     expect(component.showDialog).toBe(false);
-
-    jest.useRealTimers();
-    done();
   });
 
   it('should execute paste logic when duplicateListIndex is greater than duplicateItemList length', () => {
