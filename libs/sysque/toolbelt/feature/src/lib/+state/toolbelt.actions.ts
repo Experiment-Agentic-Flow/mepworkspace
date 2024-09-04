@@ -139,8 +139,6 @@ export const getProcessFittingStatusSuccess = createAction(
   props<{ status: BooleanObject }>()
 );
 
-export const InitializePanelList = createAction(ToolbeltActionsNames.InitializePanelList());
-
 export const InitializePanelListSuccess = createAction(
   ToolbeltActionsNames.InitializePanelListSuccess(),
   props<{ dockPanelList: PanelDetails[] }>()
