@@ -23,13 +23,11 @@ export class TrimbleContentExplorerHelperService {
       netPriceManuallyChanged: false,
       discountMultiplierManuallyChanged: false,
       isPriceCompanyDefined: false,
-      isLaborCompanyDefined: false,
     };
 
     if (foundExtendedAttributesItem?.itemProps.customLabor != null) {
       resultItem.customLabor = foundExtendedAttributesItem.itemProps.customLabor;
       resultItem.customLaborManuallyChanged = true;
-      resultItem.isLaborCompanyDefined = true;
     }
 
     if (foundExtendedAttributesItem?.itemProps.discountMultiplier != null) {

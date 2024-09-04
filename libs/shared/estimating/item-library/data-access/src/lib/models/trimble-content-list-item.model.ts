@@ -20,4 +20,4 @@ export type TrimbleContentListItemCreation = Pick<
 >;
 
 export type ExtendedDiscoveryItem = DiscoveryItem &
-  TrimbleContentProps & { extendedDataId: string; isPriceCompanyDefined: boolean; isLaborCompanyDefined: boolean };
+  TrimbleContentProps & { extendedDataId: string; isPriceCompanyDefined: boolean; };
