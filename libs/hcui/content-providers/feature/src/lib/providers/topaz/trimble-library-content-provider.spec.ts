@@ -39,7 +39,7 @@ describe('TrimbleLibraryContentProvider', () => {
 
     trimbleContentExplorerHelperService = MockService(TrimbleContentExplorerHelperService, {
       calculateCustomProperties(topazData, foundExtendedAttributesItem) {
-        return { netPrice: 1000, discountMultiplier: 1,customLabor: 15, isPriceCompanyDefined: false, isLaborCompanyDefined: false } as ExtendedDiscoveryItem;
+        return { netPrice: 1000, discountMultiplier: 1,customLabor: 15, isPriceCompanyDefined: false } as ExtendedDiscoveryItem;
       },
     });
 
@@ -127,7 +127,7 @@ describe('TrimbleLibraryContentProvider', () => {
       discountMultiplier: 2,
       customLabor: 10,
       isPriceCompanyDefined: true,
-      isLaborCompanyDefined: false
+      customLaborManuallyChanged: false
     } as ExtendedDiscoveryItem);
 
     subject.getContentDetails('id-1').subscribe((item) => {
@@ -193,7 +193,7 @@ describe('TrimbleLibraryContentProvider', () => {
       discountMultiplier: 1,
       customLabor: 60,
       isPriceCompanyDefined: false,
-      isLaborCompanyDefined: true
+      customLaborManuallyChanged: true
     } as ExtendedDiscoveryItem);
 
     subject.getContentDetails('id-1').subscribe((item) => {
@@ -260,7 +260,7 @@ describe('TrimbleLibraryContentProvider', () => {
       discountMultiplier: 2,
       customLabor: 60,
       isPriceCompanyDefined: true,
-      isLaborCompanyDefined: true
+      customLaborManuallyChanged: true
     } as ExtendedDiscoveryItem);
 
     subject.getContentDetails('id-1').subscribe((item) => {

@@ -44,7 +44,7 @@ describe('AssembliesContentProvider', () => {
 
     trimbleContentExplorerHelperService = MockService(TrimbleContentExplorerHelperService, {
       calculateCustomProperties(topazData, foundExtendedAttributesItem) {
-        return { netPrice: 1000, discountMultiplier: 1, isCompanyDefined: false } as ExtendedDiscoveryItem;
+        return { netPrice: 1000, discountMultiplier: 1, isPriceCompanyDefined: false } as ExtendedDiscoveryItem;
       },
     });
 
@@ -233,7 +233,7 @@ describe('AssembliesContentProvider', () => {
         );
         spyOn(trimbleContentExplorerApi, 'getExtendedData');
         featureFlagsApi.featureTopazUserPricing$ = of(true);
-        
+
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
           expect(trimbleContentExplorerApi.getExtendedData).toHaveBeenCalledWith(['99']);
           done();
@@ -257,7 +257,7 @@ describe('AssembliesContentProvider', () => {
         );
         spyOn(trimbleContentExplorerApi, 'getExtendedData');
         featureFlagsApi.featureTopazUserPricing$ = of(false);
-        
+
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
           expect(trimbleContentExplorerApi.getExtendedData).not.toHaveBeenCalled();
           done();
@@ -265,10 +265,10 @@ describe('AssembliesContentProvider', () => {
       });
 
       [
-        { property: 'netPrice', itemProps: { netPrice: 4, isCompanyDefined: true }, expectedValue: 4 },
+        { property: 'netPrice', itemProps: { netPrice: 4, isPriceCompanyDefined: true }, expectedValue: 4 },
         {
           property: 'discountMultiplier',
-          itemProps: { discountMultiplier: 5, isCompanyDefined: true },
+          itemProps: { discountMultiplier: 5, isPriceCompanyDefined: true },
           expectedValue: 5,
         },
       ].forEach((testCase) => {
