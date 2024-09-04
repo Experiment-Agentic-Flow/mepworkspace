@@ -39,7 +39,7 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   showCreateViewDialog = (show: boolean) => this.mepGridViewsFacade.showCreateViewDialog(show);
   loadSelectedViewGridConfig = this.mepGridViewsFacade.loadSelectedViewGridConfig;
   setIsGridUpdated = (isUpdated: boolean) => this.mepGridViewsFacade.setIsGridUpdated(isUpdated);
-  selectedEstimateId: string;
+
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -76,13 +76,6 @@ export class QuantityTakeoffFeatureStateService extends StateService {
         });
       }
     );
-
-    this.estimatesFacade.selectedEstimateId$.pipe().subscribe((estimateId) => {
-      if (this.selectedEstimateId !== estimateId) {
-        this.selectedEstimateId = estimateId;
-        this.modelsFacade.loadModels(estimateId);
-      }
-    });
   }
   saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
     this.annotationsFacade.saveAnnotationGroups(annotationGroups);

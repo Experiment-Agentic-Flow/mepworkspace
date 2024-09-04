@@ -29,7 +29,7 @@ describe('DuplicateSystemCategoryDialog', () => {
   it('should set the correct properties for SysquePopupConfig for System', () => {
     createSystemCategoryDialog.create(sysquePopupConfig, 'Duplicate System');
     expect(sysquePopupConfig.width).toEqual(505);
-    expect(sysquePopupConfig.height).toEqual(277);
+    expect(sysquePopupConfig.height).toEqual(240);
     expect(sysquePopupConfig.componentTitle).toEqual('Duplicate System');
   });
 });

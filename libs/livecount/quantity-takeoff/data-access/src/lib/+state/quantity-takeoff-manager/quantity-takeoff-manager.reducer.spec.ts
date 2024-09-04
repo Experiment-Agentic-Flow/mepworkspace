@@ -116,4 +116,21 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       expect(result.isGridEdited).toBe(edited);
     });
   });
+
+  describe('set3DObjectsToHighlight', () => {
+    it('should set 3D objects to highlight', () => {
+      const value = [1, 2, 3];
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.set3DObjectsToHighlight({ value }));
+
+      expect(result.objects3DToBeHighlighted).toEqual(value);
+    });
+  })
+
+  describe('clear3DObjectsToHighlight', () => {
+    it('should clear 3D objects to highlight', () => {
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clear3DObjectsToHighlight());
+
+      expect(result.objects3DToBeHighlighted).toBeUndefined();
+    });
+  });
 });
