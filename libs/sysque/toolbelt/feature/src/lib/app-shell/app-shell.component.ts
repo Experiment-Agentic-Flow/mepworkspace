@@ -12,7 +12,7 @@ import {
   ChangeDetectorRef,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { Observable, Subject, take, takeUntil } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { ToolGroup } from '../models/tool-item-group';
 import { SysquePopupConfig } from '../models/sysque-popup-config';

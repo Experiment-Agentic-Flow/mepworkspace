@@ -4,7 +4,6 @@
 
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { DxAccordionComponent, DxTemplateDirective } from 'devextreme-angular';
 import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, ViewContainerRef } from '@angular/core';
 import { AppShellComponent } from './app-shell.component';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
@@ -1705,21 +1704,28 @@ describe('AppShellComponent', () => {
   });
 
   it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onConfirmationClick', fakeAsync(() => {
+    // Arrange
     const spy = jest
       .spyOn(component.facade, 'checkIfMissingFamilies')
       .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+    jest.spyOn(component.facade, 'downloadMissingFamilies').mockReturnValue(of(true));
+    jest.spyOn(component.facade, 'checkInvalidShortcuts').mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
 
+    // Act
     component.checkIfMissingFamilies();
     component.onConfirmationClick();
+
+    // Assert
+    expect(component.isLoading).toBeTruthy();
+    expect(component.progressBarTitle).toBe(GlobalConstants.Downloading);
+    expect(component.progressBarBody).toBe(GlobalConstants.MissingFamilies);
 
     tick(1501);
     discardPeriodicTasks();
     fixture.detectChanges();
-
+    
     expect(spy).toHaveBeenCalled();
-    expect(component.isLoading).toBe(true);
-    expect(component.showClose).toBe(false);
-    expect(component.alertMessage).toBe('<strong>Downloading</strong>  missing families');
+    expect(component.facade.checkInvalidShortcuts).toHaveBeenCalled();
   }));
 
   it('should set alertMessage to "" when onCloseButtonAlertClicked called', () => {

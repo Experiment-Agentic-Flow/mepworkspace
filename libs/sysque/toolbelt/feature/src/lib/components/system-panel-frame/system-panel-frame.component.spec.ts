@@ -8,7 +8,7 @@ import {
   SYSTEM_PANEL_FRAME_FACADE_TOKEN,
 } from '../../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 import { SystemPanelFrameComponent } from './system-panel-frame.component';
-import { of, Subject } from 'rxjs';
+import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
@@ -538,38 +538,51 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onYesClick', fakeAsync(() => {
+    // Arrange
+    component.system = 'test';
     const spy = jest
       .spyOn(component.facade, 'checkIfUnreferencedFamilies')
       .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
     jest.spyOn(component.facade, 'downloadUnreferencedFamilies').mockReturnValue(of(true));
+    jest.spyOn(component, 'onCategoryChanged').mockReturnValue();
 
+    // Act
     component.checkIfMissingFamilies();
     component.onYesClick();
+
+    // Assert
+
+    expect(component.isLoading).toBe(true);
 
     tick(1501);
     discardPeriodicTasks();
 
     expect(spy).toHaveBeenCalled();
-    expect(component.isLoading).toBe(true);
-    expect(component.showClose).toBe(false);
-    expect(component.alertMessage).toBe('<strong>Downloading</strong>  unreferenced families for ');
+    expect(component.progressBarTitle).toBe(GlobalConstants.Downloading);
+    expect(component.progressBarBody).toBe(GlobalConstants.UnreferencedFamilies + component.system);
+    expect(component.isError).toBeFalsy();
+    expect(component.onCategoryChanged).toHaveBeenCalled();
   }));
 
   it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onYesClick', fakeAsync(() => {
+    // Arrange
     const spy = jest
       .spyOn(component.facade, 'checkIfUnreferencedFamilies')
       .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
     jest.spyOn(component.facade, 'downloadUnreferencedFamilies').mockReturnValue(of(false));
 
+    // Act
     component.checkIfMissingFamilies();
     component.onYesClick();
 
     tick(1501);
     discardPeriodicTasks();
 
+    // Assert
     expect(spy).toHaveBeenCalled();
-    expect(component.isError).toBe(false);
-    expect(component.alertMessage).toBe('<strong>Downloading</strong>  unreferenced families for ');
+    expect(component.isError).toBeTruthy();
+    expect(component.dialogTitle).toBe(GlobalConstants.TitleForUnableToDownloadUnreferencedamilies);
+    expect(component.dialogBody).toBe(GlobalConstants.BodyForUnableToDownloadUnreferencedFamilies);
   }));
 
   it('should set isLoading to false on onNoClick', () => {
