@@ -128,8 +128,8 @@ export class BackendService {
     return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.DownloadMissingFamilies));
   }
 
-  public checkIfUnreferencedFamilies(system: string): Observable<DownloadFamiliesReturnCodes> {
-    return from<Promise<DownloadFamiliesReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.CheckUnreferencedFamilies, [system]));
+  public checkIfUnreferencedFamilies(system: string): Promise<DownloadFamiliesReturnCodes> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.CheckUnreferencedFamilies, [system]);
   }
 
   public downloadUnreferencedFamilies(system: string): Observable<boolean> {

@@ -1,0 +1,40 @@
+import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentListManagementApiService } from './content-list-management-api.service';
+import { ContentListFacade } from '../+state/list/content-list.facade';
+
+describe('ContentListManagementApiService', () => {
+  let service: ContentListManagementApiService;
+  let contentListFacade: ContentListFacade;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        ContentListManagementApiService,
+        {
+          provide: ContentListFacade,
+          useValue: {
+            selectedList$: of({id: '1'} as ContentList),
+            lists$: of([{id: '1'} as ContentList] as ContentList[])
+          }
+        }
+      ]
+    });
+    
+    service = TestBed.inject(ContentListManagementApiService);
+    contentListFacade = TestBed.inject(ContentListFacade);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  it('should have selectedList$ observable', () => {
+    expect(service.selectedList$).toBe(contentListFacade.selectedList$);
+  });
+
+  it('should have lists$ observable', () => {
+    expect(service.lists$).toBe(contentListFacade.lists$);
+  });
+});

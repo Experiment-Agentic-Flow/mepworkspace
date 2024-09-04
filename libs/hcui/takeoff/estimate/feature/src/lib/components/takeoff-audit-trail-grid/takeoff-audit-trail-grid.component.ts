@@ -80,7 +80,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
   isTypicalsEnabled: boolean;
-  disableTypicalButton$ = this.selectedRows.asObservable().pipe(map((rows) => rows?.length <= 0));
+  disableTypicalButton$ = this.selectedRows.asObservable().pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
 
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
@@ -195,24 +195,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultEditToolbarItem,
         id: 'editAssemblyOrTypical',
-        disableItem$: this.selectedRows
-          .asObservable()
-          .pipe(
-            map((rows) =>
-              this.isTypicalsEnabled
-                ? rows.length === 0 || (!rows[0].isAssembly && rows[0].catalog !== Catalog.Typical)
-                : rows.length === 0 || !rows[0].isAssembly
-            )
-          ),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length != 1 || !rows.every(row => row.isAssembly || row.catalog === Catalog.Typical))),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
             if (this.isTypicalsEnabled) {
-              if (rows.length == 0 || (!rows[0].isAssembly && rows[0].catalog !== Catalog.Typical))
+              if (rows.length !== 1 || !rows.every(row => row.isAssembly || row.catalog === Catalog.Typical))
                 return this.translocoService.translate(
                   'estimateTakeoffFeature.disabledEditAssemblyOrTypicalButtonTooltip'
                 );
               else return this.translocoService.translate('estimateTakeoffFeature.editAssemblyOrTypicalButtonTooltip');
-            } else if (rows.length == 0 || !rows[0].isAssembly)
+            } else if (rows.length !== 1 || !rows.every(row => row.isAssembly))
               return this.translocoService.translate('estimateTakeoffFeature.disabledEditAssemblyButtonTooltip');
             else {
               return this.translocoService.translate('estimateTakeoffFeature.editAssemblyButtonTooltip');
@@ -245,7 +237,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .asObservable()
           .pipe(
             map((rows) =>
-              rows?.length > 0
+              rows?.length > 0 && !rows?.some((row) => row.catalog === Catalog.Typical)
                 ? this.translocoService.translate('estimateTakeoffFeature.typicalsButtonTooltip')
                 : this.translocoService.translate('estimateTakeoffFeature.disabledTypicalsButtonTooltip')
             )
@@ -257,12 +249,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'link',
         disableItem$: this.selectedRows
           .asObservable()
-          .pipe(map((rows) => !(rows.length > 0 && rows[0].annotationGroupId == null))),
+          .pipe(map((rows) => rows.length != 1 || rows.every(row => row.annotationGroupId !== null || row.catalog === Catalog.Typical))),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
-              rows?.length > 0 && rows[0].annotationGroupId == null
+              rows?.length == 1 && !rows.every(row => row.annotationGroupId !== null || row.catalog === Catalog.Typical)
                 ? this.translocoService.translate('estimateTakeoffFeature.linkButtonTooltip')
                 : this.translocoService.translate('estimateTakeoffFeature.disabledLinkButtonTooltip')
             )
@@ -279,14 +271,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         disableItem$: this.selectedRows
           .asObservable()
           .pipe(
-            map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null && rows[0].isAutomaticFitting != true))
+            map((rows) => rows.length != 1 || rows.every(row => row.annotationGroupId === null || row.isAutomaticFitting || row.catalog === Catalog.Typical))
           ),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
-              rows?.length > 0 && rows[0].annotationGroupId != null
-                ? rows[0].isAutomaticFitting == true
+              rows?.length == 1 && rows.every(row => row.annotationGroupId !== null && row.catalog !== Catalog.Typical)
+                ? rows.every(row => row.isAutomaticFitting)
                   ? this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip')
                   : this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip')
                 : this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
@@ -320,13 +312,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultCustomButtonToolbarItem,
         id: 'replace',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0 || rows[0].isAssembly)),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length != 1 || rows.every(row => row.isAssembly || row.catalog === Catalog.Typical))),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
-              rows.length > 0
-                ? rows[0].isAssembly
+              rows.length == 1 && rows.every(row => row.catalog !== Catalog.Typical)
+                ? rows.every(row => row.isAssembly)
                   ? this.translocoService.translate('estimateTakeoffFeature.disabledReplaceAssemblyTooltip')
                   : this.translocoService.translate('estimateTakeoffFeature.enabledReplaceButtonTooltip')
                 : this.translocoService.translate('estimateTakeoffFeature.disabledReplaceButtonTooltip')
@@ -341,12 +333,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultCustomButtonToolbarItem,
         id: 'duplicate',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length !== 1)),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length != 1 || rows.every(row => row.catalog === Catalog.Typical))),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
-              rows.length > 0
+              rows.length == 1 && rows.every(row => row.catalog !== Catalog.Typical)
                 ? this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip')
                 : this.translocoService.translate('estimateTakeoffFeature.DisabledDuplicateButtonTooltip')
             )
@@ -359,7 +351,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
       {
         ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length != 1)),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows.length == 1
+                ? this.translocoService.translate('estimateTakeoffFeature.deleteButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.disabledDeleteButtonTooltip')
+            )
+          ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedRow();
         },
@@ -620,8 +621,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   openEditTypicalsDialog(selectedTypical: { id: any; itemDescription: any; }) {
-    this.estimateTakeoffFacade.setSelectedTypical({id: selectedTypical.id, name: selectedTypical.itemDescription});
-    
+    this.estimateTakeoffFacade.setSelectedTypical({ id: selectedTypical.id, name: selectedTypical.itemDescription });
+
     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }], { queryParams: { isEditTypicals: true } });
   }

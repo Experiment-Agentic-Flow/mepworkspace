@@ -511,6 +511,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.dialogBody = this.facade.getStorage(GlobalConstants.MSG_CONTENT) as string;
       if (this.dialogTitle && this.dialogBody) {
         this.isMsgPopupVisible = true;
+        this.cd.detectChanges();
       }
     }
 
