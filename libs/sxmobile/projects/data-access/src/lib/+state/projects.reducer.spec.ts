@@ -147,7 +147,7 @@ describe('Projects Reducer', () => {
         presetListsIndustries: [],
         selectedPresetListsIndustry: null,
         selectedProduct: null,
-        quickLists: new Map([])
+        quickLists: {}
       },
       action
     );
@@ -457,7 +457,9 @@ describe('Projects Reducer', () => {
         });
 
         const result = projectsReducer(initialState, action);
-        const expectedQuickList = new Map([[mockProjectId, [{ ...mockProductItem, amount: 1 }]]]);
+        const expectedQuickList = {
+          [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+        };
 
         expect(result.quickLists).toEqual(expectedQuickList);
       });
@@ -465,17 +467,21 @@ describe('Projects Reducer', () => {
       it('should add another product to an existing project in the quick list', () => {
         const state: SxmobileProjectsState = {
           ...initialState,
-          quickLists: new Map([[mockProjectId, [{ ...mockProductItem, amount: 1 }]]]),
+          quickLists: {
+            [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+          },
         };
 
-        const newProductItem = { id: 'p2', name: 'Product 2' };
+        const newProductItem = { id: 'p1', name: 'Product 1' };
         const action = ProjectsActions.addToQuickList({
           projectId: mockProjectId,
           productItem: newProductItem,
         });
 
         const result = projectsReducer(state, action);
-        const expectedQuickList = new Map([[mockProjectId, [{ ...mockProductItem, amount: 1 }, { ...newProductItem, amount: 1 }]]]);
+        const expectedQuickList = {
+          [mockProjectId]: [{ ...mockProductItem, amount: 1 }, { ...mockProductItem, amount: 1 }],
+        };
 
         expect(result.quickLists).toEqual(expectedQuickList);
       });
@@ -485,7 +491,9 @@ describe('Projects Reducer', () => {
       it('should remove a product from the quick list', () => {
         const initialStateWithProduct = {
           ...initialState,
-          quickLists: new Map([[mockProjectId, [{ ...mockProductItem, amount: 1 }]]]),
+          quickLists: {
+            [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+          },
         };
 
         const action = ProjectsActions.removeFromQuickList({
@@ -494,7 +502,7 @@ describe('Projects Reducer', () => {
         });
 
         const result = projectsReducer(initialStateWithProduct, action);
-        const expectedQuickList = new Map();
+        const expectedQuickList = {};
 
         expect(result.quickLists).toEqual(expectedQuickList);
       });
@@ -502,7 +510,9 @@ describe('Projects Reducer', () => {
       it('should not remove anything if the product is not in the quick list', () => {
         const initialStateWithProduct = {
           ...initialState,
-          quickLists: new Map([[mockProjectId, [{ ...mockProductItem, amount: 1 }]]]),
+          quickLists: {
+            [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+          },
         };
 
         const nonExistingProductItem = { id: 'non-existing', name: 'Non-existing product' };
@@ -521,7 +531,9 @@ describe('Projects Reducer', () => {
       it('should change the amount of a product in the quick list', () => {
         const initialStateWithProduct = {
           ...initialState,
-          quickLists: new Map([[mockProjectId, [{ ...mockProductItem, amount: 1 }]]]),
+          quickLists: {
+            [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+          },
         };
 
         const newAmount = 5;
@@ -532,7 +544,9 @@ describe('Projects Reducer', () => {
         });
 
         const result = projectsReducer(initialStateWithProduct, action);
-        const expectedQuickList = new Map([[mockProjectId, [{ ...mockProductItem, amount: newAmount }]]]);
+        const expectedQuickList = {
+          [mockProjectId]: [{ ...mockProductItem, amount: newAmount }]
+        };
 
         expect(result.quickLists).toEqual(expectedQuickList);
       });
@@ -540,7 +554,9 @@ describe('Projects Reducer', () => {
       it('should not change anything if the product is not in the quick list', () => {
         const initialStateWithProduct = {
           ...initialState,
-          quickLists: new Map([[mockProjectId, [{ ...mockProductItem, amount: 1 }]]]),
+          quickLists: {
+            [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+          },
         };
 
         const nonExistingProductItem = { id: 'non-existing', name: 'Non-existing product' };

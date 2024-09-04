@@ -70,7 +70,7 @@ describe('Projects Selectors', () => {
         selectedProject: mockProjects[0],
         selectedPurchaseList: mockPurchaseLists[0],
         selectedProduct: mockProductItem,
-        quickLists: new Map([])
+        quickLists: {}
       },
     };
   });
@@ -87,7 +87,7 @@ describe('Projects Selectors', () => {
         selectedProject: undefined,
         selectedPurchaseList: undefined,
         selectedProduct: mockProductItem,
-        quickLists: new Map([])
+        quickLists: {}
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
@@ -169,11 +169,13 @@ describe('Projects Selectors', () => {
 
   it('getQuickLists should return the Quick Lists', () => {
     const result = projectsQuery.getQuickLists(storeState);
-    expect(result).toEqual(new Map());
+    expect(result).toEqual({});
   });
 
   it('getQuickListItemCount should return the Quick List Item Count', () => {
-    const quickLists = new Map().set('1', MOCK_PURCHASE_LIST_ITEMS);
+    const quickLists = {
+      '1': MOCK_PURCHASE_LIST_ITEMS
+    };
     const state = {
       projects: {
         ...storeState.projects,
@@ -182,6 +184,18 @@ describe('Projects Selectors', () => {
     };
     const result = projectsQuery.getQuickListItemCount(state);
     expect(result).toEqual(5);
+  });
+
+  it('getQuickListItemCount should return the Quick List Item Count equal to 0 when quickLists is empty', () => {
+    const quickLists = {};
+    const state = {
+      projects: {
+        ...storeState.projects,
+        quickLists,
+      },
+    };
+    const result = projectsQuery.getQuickListItemCount(state);
+    expect(result).toEqual(0);
   });
 
   it('getQuickListItemCount should return the Quick List Item Count equal to 0 when selectedProject is not defined', () => {
