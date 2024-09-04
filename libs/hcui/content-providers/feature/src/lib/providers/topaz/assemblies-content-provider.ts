@@ -124,7 +124,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
 
             item.netPrice = extendedDiscoveryItem.netPrice;
             item.discountMultiplier = extendedDiscoveryItem.discountMultiplier;
-            item.priceOrigin = extendedDiscoveryItem.isPriceCompanyDefined ? PriceOrigin.CompanyDefined : null;
+            item.priceOrigin = extendedDiscoveryItem.isCompanyDefined ? PriceOrigin.CompanyDefined : null;
 
             return item;
           });
