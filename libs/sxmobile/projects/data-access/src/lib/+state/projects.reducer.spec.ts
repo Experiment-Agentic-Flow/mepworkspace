@@ -147,6 +147,7 @@ describe('Projects Reducer', () => {
         presetListsIndustries: [],
         selectedPresetListsIndustry: null,
         selectedProduct: null,
+        quickLists: new Map([])
       },
       action
     );
