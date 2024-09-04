@@ -68,7 +68,7 @@ export class ApplyPanelDataComponent implements OnInit {
 
   /**
    * Handles the storage event.
-   * 
+   *
    * @param event - The storage event.
    */
   public handleStorageEvent(event: StorageEvent): void {
@@ -100,7 +100,7 @@ export class ApplyPanelDataComponent implements OnInit {
 
   /**
    * Handles the value change event.
-   * 
+   *
    * @param event - The value change event.
    * @param circuitItemChecked - The checked circuit item.
    */
@@ -115,7 +115,7 @@ export class ApplyPanelDataComponent implements OnInit {
 
   /**
    * Displays a Sysque alert with the specified message and alert type.
-   * 
+   *
    * @param message - The message to be displayed in the alert.
    * @param alertType - The type of the alert (e.g., 'success', 'warning', 'error').
    */
@@ -180,13 +180,11 @@ export class ApplyPanelDataComponent implements OnInit {
 
   /**
    * Handles the event when the project value changes.
-   * 
+   *
    * @param event - The event object containing the new value.
    */
   public onProjectValueChanged(event: any) {
     if (this.isProjectDropDownOpened) {
-      this.project = event.value;
-      this.getPanelData(false);
       this.panel = '';
       this.checkCircuits = [];
       this.panelList = [];
@@ -195,6 +193,8 @@ export class ApplyPanelDataComponent implements OnInit {
       this.isApplyButtonDisabled = true;
       this.isProjectDropDownOpened = false;
       this.resetDropDown();
+      this.project = event.value;
+      this.getPanelData(false);
     }
   }
 
@@ -208,7 +208,7 @@ export class ApplyPanelDataComponent implements OnInit {
   public resetDropDown(): void {
     if (this.selectBox.instance.option('isDirty')) {
       this.selectBox.instance.option('isDirty', false);
-      if (!this.panel) {
+      if (this.panel! == undefined || this.panel! == null || this.panel! == '') {
         this.selectBox.instance.reset();
       }
       this.selectBox.instance.close();
@@ -216,6 +216,7 @@ export class ApplyPanelDataComponent implements OnInit {
     if (this.isDropDownOpened) {
       this.selectBox.instance.close();
     }
+    this.selectBox.instance.reset();
   }
 
   /**
@@ -235,7 +236,7 @@ export class ApplyPanelDataComponent implements OnInit {
 
   /**
    * Handles the event when the panel value is changed.
-   * 
+   *
    * @param event - The event object containing the new value.
    */
   public onPanelValueChanged(event: any) {
@@ -245,7 +246,7 @@ export class ApplyPanelDataComponent implements OnInit {
       this.isApplyButtonDisabled = true;
       this.isWarning = false;
       if (this.panel != undefined || this.panel != null || this.panel != '') {
-        this.getCircuitData();
+        this.getCircuitData(false);
         this.windowResize(465);
       }
       this.isDropDownOpened = false;
@@ -255,7 +256,7 @@ export class ApplyPanelDataComponent implements OnInit {
 
   /**
    * Retrieves panel data asynchronously.
-   * 
+   *
    * @param initialize - A boolean indicating whether to initialize the panel data.
    * @returns A promise that resolves to void.
    */
@@ -266,7 +267,7 @@ export class ApplyPanelDataComponent implements OnInit {
       if (initialize && this.isPanelNameValid()) {
         this.setActivePanel();
         this.removeActivePanelFromList();
-        this.getCircuitData();
+        await this.getCircuitData(true);
       } else {
         this.panelList.splice(0, 1);
         this.circuitList = [];
@@ -279,21 +280,21 @@ export class ApplyPanelDataComponent implements OnInit {
 
   /**
    * Retrieves circuit data asynchronously.
-   * 
+   *
    * @returns A promise that resolves to void.
    */
-  public async getCircuitData(): Promise<void> {
+  public async getCircuitData(initialize: boolean): Promise<void> {
     this.isWarning = false;
     if (this.isProjectAndPanelValid()) {
       this.circuitList = [];
       this.circuitList = await this.panelDataFacade.getCircuitData(this.project, this.panel);
-      this.updateCircuitCheckAndButtonStatus();
+      this.toggleCircuitSelection(initialize);
     }
   }
 
   /**
    * Updates the circuit check and button status.
-   * 
+   *
    * This method filters the circuit list to get the selected circuits.
    * If there are selected circuits, it adds their circuit names to the checkCircuits array and enables the apply button.
    */
@@ -305,16 +306,44 @@ export class ApplyPanelDataComponent implements OnInit {
     }
   }
 
-  private isProjectAndPanelValid(): boolean {
-    return this.project !== '' && this.panel !== '';
-  }
-
   public saveData(): void {
     this.populateSelectedCircuits();
     this.prepareSelectedItem();
     this.applyPanelData();
   }
 
+  public showAlert(response: string): void {
+    let componentAlertTitle = '';
+    let msgContent = '';
+    switch (JSON.parse(response)) {
+      case PanelCircuitDataReturnCodes.NoSelection:
+        componentAlertTitle = GlobalConstants.SelectApplyPanelSelectionRequired;
+        msgContent = GlobalConstants.SelectApplyPanelSelectionStructure;
+        break;
+      case PanelCircuitDataReturnCodes.SelectionMismatch:
+        componentAlertTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
+        msgContent = GlobalConstants.SelectApplyPanelSelectConduit;
+        break;
+      default:
+        break;
+    }
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_TITLE, componentAlertTitle);
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_CONTENT, msgContent);
+  }
+
+  private toggleCircuitSelection(initialize: boolean) {
+    if (initialize) {
+      this.updateCircuitCheckAndButtonStatus();
+    } else {
+      this.circuitList.forEach((circuit) => {
+        circuit.isSelected = false;
+      });
+    }
+  }
+
+  private isProjectAndPanelValid(): boolean {
+    return this.project !== '' && this.panel !== '';
+  }
   private populateSelectedCircuits(): void {
     this.checkCircuits.forEach((circuit) => {
       circuit = circuit.trim();
@@ -337,25 +366,6 @@ export class ApplyPanelDataComponent implements OnInit {
     if (this.selectedCircuits.length > 0) {
       this.panelDataFacade.applyPanelData(this.selectedItem);
     }
-  }
-
-  public showAlert(response: string): void {
-    let componentAlertTitle = '';
-    let msgContent = '';
-    switch (JSON.parse(response)) {
-      case PanelCircuitDataReturnCodes.NoSelection:
-        componentAlertTitle = GlobalConstants.SelectApplyPanelSelectionRequired;
-        msgContent = GlobalConstants.SelectApplyPanelSelectionStructure;
-        break;
-      case PanelCircuitDataReturnCodes.SelectionMismatch:
-        componentAlertTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
-        msgContent = GlobalConstants.SelectApplyPanelSelectConduit;
-        break;
-      default:
-        break;
-    }
-    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_TITLE, componentAlertTitle);
-    this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_CONTENT, msgContent);
   }
 
   private isPanelNameValid(): boolean {

@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApplyPanelDataComponent } from './apply-panel-data.component';
-import { DxButtonModule, DxPopupModule, DxScrollViewModule, DxSelectBoxComponent, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { DxButtonModule, DxSelectBoxComponent, DxSelectBoxModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade-interface';
 import { of } from 'rxjs';
@@ -179,7 +179,7 @@ describe('ApplyPanelDataComponent', () => {
     const mockCircuitData = [{ circuitName: 'circuit1', isSelected: false }];
     const getCircuitDataSpy = jest.spyOn(mockPanelDataFacade, 'getCircuitData'); //.mockResolvedValue(mockCircuitData);
 
-    await component.getCircuitData();
+    await component.getCircuitData(true);
 
     //expect(component.circuitList).toEqual(mockCircuitData);
     expect(getCircuitDataSpy).toHaveBeenCalledWith('project1', 'panel1');
@@ -253,9 +253,17 @@ describe('ApplyPanelDataComponent', () => {
     expect(component.checkCircuits).toEqual(['circuit2']);
   });
 
+  it('should remove circuit from checkCircuits', () => {
+    component.checkCircuits = [];
+
+    component.removeCircuit('circuit1');
+
+    expect(component.isApplyButtonDisabled).toEqual(true);
+  });
+
   it('should populate selected circuits and prepare selected item when saving data', () => {
     component.checkCircuits = ['circuit1', 'circuit2'];
-
+    component.isDropDownOpened = true;
     component.saveData();
 
     expect(component.selectedCircuits).toEqual([
@@ -380,4 +388,18 @@ describe('ApplyPanelDataComponent', () => {
     expect(windowResizeSpy).toHaveBeenCalledWith(alertHeight);
     expect(component.warningMessage).toBe('');
   }); 
+
+  it('should set isProjectDropDownOpened to true and reset drop-down', () => {
+    // Arrange
+    component.isProjectDropDownOpened = false;
+    component.selectBox = mockDxSelectBoxComponent;
+    jest.spyOn(component, 'resetDropDown');
+  
+    // Act
+    component.onProjectOpened();
+  
+    // Assert
+    expect(component.isProjectDropDownOpened).toBe(true);
+    expect(component.resetDropDown).toHaveBeenCalled();
+  });
 });
