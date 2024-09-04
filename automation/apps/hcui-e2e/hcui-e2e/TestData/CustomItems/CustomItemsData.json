@@ -1,7 +1,7 @@
 [
   {
-    //Create a length based custom item - Sample Data 1
-    //Assert the created length based custom item in custom item grid and audit trail grid
+    // 0 Create a length based custom item - Sample Data 1
+    // 0 Assert the created length based custom item in custom item grid and audit trail grid
     "ItemDescription": "CustomItem1",
     "CatalogNumber": "Cat123",
     "MeasureType": "Length Based",
@@ -28,8 +28,8 @@
     "Length": "3.33",
     "Count": ""
   },
-  //Create a count based custom item - Sample Data 2
-  //Assert the created count based custom item in custom item grid and audit trail grid
+  // 1 Create a count based custom item - Sample Data 2
+  // 1 Assert the created count based custom item in custom item grid and audit trail grid
   {
     "ItemDescription": "CustomItem2",
     "CatalogNumber": "Cat456",
@@ -59,8 +59,8 @@
     "Supplier": "",
     "QuoteRequest": ""
   },
-  //Edit custom item values
-  //Assert the edited values in custom item grid and audit trail grid
+  // 2 Edit custom item values
+  // 2 Assert the edited values in custom item grid and audit trail grid
   {
     "ItemDescription": "EditCustomItem1",
     "CatalogNumber": "EditCat123",
@@ -88,7 +88,7 @@
     "Length": "",
     "Count": "100.00"
   },
-  //Create a length based custom item - Sample Data 2
+  // 3 Create a length based custom item - Sample Data 2
   {
     "ItemDescription": "LengthBasedCustomItem1",
     "CatalogNumber": "LengthBasedCat123",
@@ -116,7 +116,7 @@
     "Length": "15.50",
     "Count": ""
   },
-  //Create a count based custom item - Sample Data 2
+  // 4 Create a count based custom item - Sample Data 2
   {
     "ItemDescription": "CountBasedCustomitem2",
     "CatalogNumber": "CountBasedCustomitem2",
@@ -144,8 +144,8 @@
     "Length": "",
     "Count": "100.00"
   },
-  //Create a custom item with wbs tag - Data 1
-  //Assert the created custom item with wbs in audit trail grid
+  // 5 Create a custom item with wbs tag - Data 1
+  // 5 Assert the created custom item with wbs in audit trail grid
   {
     "ItemDescription": "CustomItem1",
     "CatalogNumber": "Cat123",
@@ -174,8 +174,8 @@
     "Count": "100.00"
   },
   {
-    //Create a length based custom item with empty price - Sample Data 1
-    //Assert the created length based custom item empty price in summary grid
+    // 6 Create a length based custom item with empty price - Sample Data 1
+    // 6 Assert the created length based custom item empty price in summary grid
     "ItemDescription": "CustomItem1",
     "CatalogNumber": "Cat123",
     "MeasureType": "Length Based",
@@ -203,8 +203,8 @@
     "Count": ""
   },
   {
-    //Create a length based custom item with empty labor
-    //Assert the created length based custom item empty labor in summary grid
+    // 7 Create a length based custom item with empty labor
+    // 7 Assert the created length based custom item empty labor in summary grid
     "ItemDescription": "CustomItem1",
     "CatalogNumber": "Cat123",
     "MeasureType": "Length Based",
@@ -231,7 +231,7 @@
     "Length": "3.33",
     "Count": ""
   },
-  //Create a custom item with empty size
+  // 8 Create a custom item with empty size
   {
     "ItemDescription": "CustomItem2",
     "CatalogNumber": "Cat456",
@@ -259,7 +259,7 @@
     "Length": "",
     "Count": "100.00"
   },
-  //Create a custom item with WBS
+  // 9 Create a custom item with WBS
   {
     "ItemDescription": "CustomItem4",
     "CatalogNumber": "CI4",
@@ -289,7 +289,7 @@
     "Supplier": "",
     "QuoteRequest": ""
   },
-  //Create a custom item without WBS
+  // 10 Create a custom item without WBS
   {
     "ItemDescription": "CustomItem3",
     "CatalogNumber": "CI3",
@@ -320,8 +320,8 @@
     "QuoteRequest": ""
   },
   {
-    //Create a length based custom item - In Split Window
-    //Assert the created length based custom item in custom item grid and audit trail grid
+    // 11 Create a length based custom item - In Split Window
+    // 11 Assert the created length based custom item in custom item grid and audit trail grid
     "ItemDescription": "CustomItem1",
     "CatalogNumber": "Cat123",
     "MeasureType": "Length Based",
@@ -348,8 +348,8 @@
     "Length": "3.33",
     "Count": ""
   },
-  //Create a count based custom item - In Split Window
-  //Assert the created count based custom item in custom item grid and audit trail grid
+  // 12 Create a count based custom item - In Split Window
+  // 12 Assert the created count based custom item in custom item grid and audit trail grid
   {
     "ItemDescription": "CustomItem2",
     "CatalogNumber": "Cat456",

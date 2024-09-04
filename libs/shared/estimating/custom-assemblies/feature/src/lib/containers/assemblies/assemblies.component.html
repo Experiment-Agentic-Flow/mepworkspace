@@ -3,13 +3,14 @@
     <as-split-area [size]="config.columns[0].size" [minSize]="config.columns[0].minSize">
       <as-split direction="vertical">
         <as-split-area>
-          <mep-list-tree [dragAndDropGroup]="assembliesDragAndDropGroup"></mep-list-tree>
+          <mep-content-list-tree class="content-list-tree" [categories]="categories"
+          (dropElementToList)="onDropElementToList($event)"></mep-content-list-tree>
         </as-split-area>
       </as-split>
     </as-split-area>
 
     <as-split-area [size]="config.columns[1].size" [minSize]="config.columns[1].minSize">
-      <mep-assemblies-grid [dragAndDropGroup]="assembliesDragAndDropGroup"></mep-assemblies-grid>
+      <mep-assemblies-grid></mep-assemblies-grid>
     </as-split-area>
   </as-split>
 </div>
