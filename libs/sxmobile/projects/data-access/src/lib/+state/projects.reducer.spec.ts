@@ -366,4 +366,117 @@ describe('Projects Reducer', () => {
       expect(result.selectedProduct).toEqual(mockProductItem);
     });
   });
+
+  describe('Projects Reducer - QuickList Actions', () => {
+    const mockProjectId = '1';
+    const mockProductItem = { id: 'p1', name: 'Product 1' };
+
+    describe('addToQuickList', () => {
+      it('should add a product to the quick list', () => {
+        const action = ProjectsActions.addToQuickList({
+          projectId: mockProjectId,
+          productItem: mockProductItem,
+        });
+
+        const result = projectsReducer(initialState, action);
+        const expectedQuickList = new Map([[mockProjectId, [{ ...mockProductItem, amount: 1 }]]]);
+
+        expect(result.quickLists).toEqual(expectedQuickList);
+      });
+
+      it('should add another product to an existing project in the quick list', () => {
+        const state: SxmobileProjectsState = {
+          ...initialState,
+          quickLists: new Map([[mockProjectId, [{ ...mockProductItem, amount: 1 }]]]),
+        };
+
+        const newProductItem = { id: 'p2', name: 'Product 2' };
+        const action = ProjectsActions.addToQuickList({
+          projectId: mockProjectId,
+          productItem: newProductItem,
+        });
+
+        const result = projectsReducer(state, action);
+        const expectedQuickList = new Map([[mockProjectId, [{ ...mockProductItem, amount: 1 }, { ...newProductItem, amount: 1 }]]]);
+
+        expect(result.quickLists).toEqual(expectedQuickList);
+      });
+    });
+
+    describe('removeFromQuickList', () => {
+      it('should remove a product from the quick list', () => {
+        const initialStateWithProduct = {
+          ...initialState,
+          quickLists: new Map([[mockProjectId, [{ ...mockProductItem, amount: 1 }]]]),
+        };
+
+        const action = ProjectsActions.removeFromQuickList({
+          projectId: mockProjectId,
+          productItem: mockProductItem,
+        });
+
+        const result = projectsReducer(initialStateWithProduct, action);
+        const expectedQuickList = new Map();
+
+        expect(result.quickLists).toEqual(expectedQuickList);
+      });
+
+      it('should not remove anything if the product is not in the quick list', () => {
+        const initialStateWithProduct = {
+          ...initialState,
+          quickLists: new Map([[mockProjectId, [{ ...mockProductItem, amount: 1 }]]]),
+        };
+
+        const nonExistingProductItem = { id: 'non-existing', name: 'Non-existing product' };
+        const action = ProjectsActions.removeFromQuickList({
+          projectId: mockProjectId,
+          productItem: nonExistingProductItem,
+        });
+
+        const result = projectsReducer(initialStateWithProduct, action);
+
+        expect(result.quickLists).toEqual(initialStateWithProduct.quickLists);
+      });
+    });
+
+    describe('changeProductAmount', () => {
+      it('should change the amount of a product in the quick list', () => {
+        const initialStateWithProduct = {
+          ...initialState,
+          quickLists: new Map([[mockProjectId, [{ ...mockProductItem, amount: 1 }]]]),
+        };
+
+        const newAmount = 5;
+        const action = ProjectsActions.changeProductAmount({
+          projectId: mockProjectId,
+          productItem: mockProductItem,
+          amount: newAmount,
+        });
+
+        const result = projectsReducer(initialStateWithProduct, action);
+        const expectedQuickList = new Map([[mockProjectId, [{ ...mockProductItem, amount: newAmount }]]]);
+
+        expect(result.quickLists).toEqual(expectedQuickList);
+      });
+
+      it('should not change anything if the product is not in the quick list', () => {
+        const initialStateWithProduct = {
+          ...initialState,
+          quickLists: new Map([[mockProjectId, [{ ...mockProductItem, amount: 1 }]]]),
+        };
+
+        const nonExistingProductItem = { id: 'non-existing', name: 'Non-existing product' };
+        const newAmount = 5;
+        const action = ProjectsActions.changeProductAmount({
+          projectId: mockProjectId,
+          productItem: nonExistingProductItem,
+          amount: newAmount,
+        });
+
+        const result = projectsReducer(initialStateWithProduct, action);
+
+        expect(result.quickLists).toEqual(initialStateWithProduct.quickLists);
+      });
+    });
+  });
 });

@@ -24,7 +24,7 @@ const getSelectedProduct = createSelector(getProjectsState, (state) => state?.se
 const getQuickLists = createSelector(getProjectsState, (state) => state?.quickLists);
 const getQuickListItemCount = createSelector(getProjectsState, (state) => {
   if (state.quickLists && state.selectedProject?.id && state.quickLists instanceof Map) {
-    return state.quickLists.get(state.selectedProject.id)?.length;
+    return state.quickLists.get(state.selectedProject.id)?.length || 0;
   }
   return 0;
 });

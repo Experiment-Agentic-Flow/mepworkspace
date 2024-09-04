@@ -170,7 +170,7 @@ export const projectsReducer = createReducer(
     if (index !== -1) {
       existingList.splice(index, 1);
     }
-    if (existingList.size === 0) {
+    if (!existingList.length) {
       updatedQuickLists.delete(projectId);
     }
     return {
@@ -182,7 +182,9 @@ export const projectsReducer = createReducer(
     const updatedQuickLists = state.quickLists instanceof Map ? new Map(state.quickLists) : new Map();
     const existingList = updatedQuickLists.get(projectId) || [];
     const index = existingList.findIndex(item => item.id === productItem.id);
-    existingList[index].amount = amount;
+    if (index !== -1) {
+      existingList[index].amount = amount;
+    }
     return {
       ...state,
       quickLists: updatedQuickLists,
