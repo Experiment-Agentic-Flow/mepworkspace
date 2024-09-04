@@ -108,62 +108,138 @@ describe('Service: RegionsIndustriesHelper', () => {
       expect(result).toEqual(extendedDiscoveryItem);
     });
 
-    it('should return extendedDiscoveryItem with updated netPrice values and calculate discountMultiplier if extended netPrice data exists', () => {
-      const trimbleContentListItem: TrimbleContentListItem = {
-        id: '87269',
-        listId: '5423972',
-        itemProps: {
+    describe('netPrice', () => {
+      it('should return extendedDiscoveryItem with updated netPrice values and calculate discountMultiplier if extended netPrice data exists', () => {
+        const trimbleContentListItem: TrimbleContentListItem = {
+          id: '87269',
+          listId: '5423972',
+          itemProps: {
+            netPrice: 90,
+          } as TrimbleContentProps,
+        } as TrimbleContentListItem;
+
+        const extendedDiscoveryItem: ExtendedDiscoveryItem = {
+          id: '548730',
+          itemDescription: 'testItem',
+          laborHours: 30,
+          unitPrice: 50,
+          discountMultiplier: 1.8,
           netPrice: 90,
-        } as TrimbleContentProps,
-      } as TrimbleContentListItem;
+          customLabor: 30,
+          extendedDataId: '87269',
+          customLaborManuallyChanged: false,
+          netPriceManuallyChanged: true,
+          discountMultiplierManuallyChanged: false,
+          isCompanyDefined: true,
+        } as ExtendedDiscoveryItem;
 
-      const extendedDiscoveryItem: ExtendedDiscoveryItem = {
-        id: '548730',
-        itemDescription: 'testItem',
-        laborHours: 30,
-        unitPrice: 50,
-        discountMultiplier: 1.8,
-        netPrice: 90,
-        customLabor: 30,
-        extendedDataId: '87269',
-        customLaborManuallyChanged: false,
-        netPriceManuallyChanged: true,
-        discountMultiplierManuallyChanged: false,
-        isCompanyDefined: true,
-      } as ExtendedDiscoveryItem;
+        const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
 
-      const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
+        expect(result).toEqual(extendedDiscoveryItem);
+      });
 
-      expect(result).toEqual(extendedDiscoveryItem);
+      it('should return extendedDiscoveryItem with updated netPrice values and set discountMultiplier to default value if unit price is not set', () => {
+        const discoveryItem: DiscoveryItem = {
+          id: '548730',
+          itemDescription: 'testItem',
+          laborHours: 30,
+          unitPrice: null,
+        } as DiscoveryItem;
+
+        const trimbleContentListItem: TrimbleContentListItem = {
+          id: '87269',
+          listId: '5423972',
+          itemProps: {
+            netPrice: 90,
+          } as TrimbleContentProps,
+        } as TrimbleContentListItem;
+
+        const extendedDiscoveryItem: ExtendedDiscoveryItem = {
+          id: '548730',
+          itemDescription: 'testItem',
+          laborHours: 30,
+          unitPrice: null,
+          discountMultiplier: 1,
+          netPrice: 90,
+          customLabor: 30,
+          extendedDataId: '87269',
+          customLaborManuallyChanged: false,
+          netPriceManuallyChanged: true,
+          discountMultiplierManuallyChanged: false,
+          isCompanyDefined: true,
+        } as ExtendedDiscoveryItem;
+
+        const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
+
+        expect(result).toEqual(extendedDiscoveryItem);
+      });
     });
 
-    it('should return extendedDiscoveryItem with updated discountMultiplier values and calculate netPrice if extended discountMultiplier data exists', () => {
-      const trimbleContentListItem: TrimbleContentListItem = {
-        id: '87269',
-        listId: '5423972',
-        itemProps: {
+    describe('discountMultiplier', () => {
+      it('should return extendedDiscoveryItem with updated discountMultiplier values and calculate netPrice if extended discountMultiplier data exists', () => {
+        const trimbleContentListItem: TrimbleContentListItem = {
+          id: '87269',
+          listId: '5423972',
+          itemProps: {
+            discountMultiplier: 20,
+          } as TrimbleContentProps,
+        } as TrimbleContentListItem;
+
+        const extendedDiscoveryItem: ExtendedDiscoveryItem = {
+          id: '548730',
+          itemDescription: 'testItem',
+          laborHours: 30,
+          unitPrice: 50,
           discountMultiplier: 20,
-        } as TrimbleContentProps,
-      } as TrimbleContentListItem;
+          netPrice: 1000,
+          customLabor: 30,
+          extendedDataId: '87269',
+          customLaborManuallyChanged: false,
+          netPriceManuallyChanged: false,
+          discountMultiplierManuallyChanged: true,
+          isCompanyDefined: true,
+        } as ExtendedDiscoveryItem;
 
-      const extendedDiscoveryItem: ExtendedDiscoveryItem = {
-        id: '548730',
-        itemDescription: 'testItem',
-        laborHours: 30,
-        unitPrice: 50,
-        discountMultiplier: 20,
-        netPrice: 1000,
-        customLabor: 30,
-        extendedDataId: '87269',
-        customLaborManuallyChanged: false,
-        netPriceManuallyChanged: false,
-        discountMultiplierManuallyChanged: true,
-        isCompanyDefined: true,
-      } as ExtendedDiscoveryItem;
+        const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
 
-      const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
+        expect(result).toEqual(extendedDiscoveryItem);
+      });
 
-      expect(result).toEqual(extendedDiscoveryItem);
+      it('should return extendedDiscoveryItem with updated discountMultiplier values and set netPrice to default value if unitPrice is not set', () => {
+        const discoveryItem: DiscoveryItem = {
+          id: '548730',
+          itemDescription: 'testItem',
+          laborHours: 30,
+          unitPrice: null,
+        } as DiscoveryItem;
+
+        const trimbleContentListItem: TrimbleContentListItem = {
+          id: '87269',
+          listId: '5423972',
+          itemProps: {
+            discountMultiplier: 20,
+          } as TrimbleContentProps,
+        } as TrimbleContentListItem;
+
+        const extendedDiscoveryItem: ExtendedDiscoveryItem = {
+          id: '548730',
+          itemDescription: 'testItem',
+          laborHours: 30,
+          unitPrice: null,
+          discountMultiplier: 20,
+          netPrice: null,
+          customLabor: 30,
+          extendedDataId: '87269',
+          customLaborManuallyChanged: false,
+          netPriceManuallyChanged: false,
+          discountMultiplierManuallyChanged: true,
+          isCompanyDefined: true,
+        } as ExtendedDiscoveryItem;
+
+        const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
+
+        expect(result).toEqual(extendedDiscoveryItem);
+      });
     });
   });
 });
