@@ -42,8 +42,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         extendedDataId: undefined,
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: false,
-        discountMultiplierManuallyChanged: false,
-        isCompanyDefined: false,
+        discountMultiplierManuallyChanged: false,        
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, undefined);
@@ -70,8 +69,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         extendedDataId: undefined,
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: false,
-        discountMultiplierManuallyChanged: false,
-        isCompanyDefined: false,
+        discountMultiplierManuallyChanged: false,        
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, undefined);
@@ -99,8 +97,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         extendedDataId: '87269',
         customLaborManuallyChanged: true,
         netPriceManuallyChanged: false,
-        discountMultiplierManuallyChanged: false,
-        isCompanyDefined: false,
+        discountMultiplierManuallyChanged: false,        
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
@@ -128,8 +125,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         extendedDataId: '87269',
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: true,
-        discountMultiplierManuallyChanged: false,
-        isCompanyDefined: true,
+        discountMultiplierManuallyChanged: false,        
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
@@ -157,8 +153,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         extendedDataId: '87269',
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: false,
-        discountMultiplierManuallyChanged: true,
-        isCompanyDefined: true,
+        discountMultiplierManuallyChanged: true,        
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
