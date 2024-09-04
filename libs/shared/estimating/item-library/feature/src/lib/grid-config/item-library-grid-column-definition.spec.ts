@@ -2,10 +2,13 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemLibraryGridColumnDefinition } from './item-library-grid-column-definition';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockService } from 'ng-mocks';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 describe('ItemLibraryGridColumnDefinition', () => {
   let subject: ItemLibraryGridColumnDefinition;
   beforeEach(waitForAsync(() => {
+    const translocoLocaleService = MockService(TranslocoLocaleService);
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -18,6 +21,10 @@ describe('ItemLibraryGridColumnDefinition', () => {
       ],
       providers: [
         ItemLibraryGridColumnDefinition,
+        {
+          provide: TranslocoLocaleService,
+          useFactory: () => translocoLocaleService,
+        },
       ],
     });
 
@@ -239,9 +246,14 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
     it('should set discount multiplier when net price is changed', () => {
       const newData = {} as any;
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+      jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue(2 as any);
       column.setCellValue(newData, 80, { itemProps: { unitPrice: 40 } });
       expect(newData.itemProps.discountMultiplier).toEqual(2);
       expect(newData.itemProps.netPrice).toEqual(80);
+      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(2, 'decimal', undefined, {
+        maximumFractionDigits: 8,
+      });
     });
 
     it('should not set discount multiplier when unit price is changed', () => {

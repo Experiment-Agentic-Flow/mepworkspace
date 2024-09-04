@@ -7,11 +7,12 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 @Injectable()
 export class ItemLibraryGridColumnDefinition {
   private columns = [];
 
-  constructor(private translocoService: TranslocoService) {
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {
     this.setupColumns();
   }
 
@@ -40,7 +41,14 @@ export class ItemLibraryGridColumnDefinition {
             newData.itemProps = { netPrice: value };
 
             if (!!currentRowData.itemProps.unitPrice) {
-              newData.itemProps.discountMultiplier = value / currentRowData.itemProps.unitPrice;
+              newData.itemProps.discountMultiplier = this.translocoLocaleService.localizeNumber(
+                value / currentRowData.itemProps.unitPrice,
+                'decimal',
+                undefined,
+                {
+                  maximumFractionDigits: 8,
+                }
+              );
             }
           },
         })
