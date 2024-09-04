@@ -33,8 +33,6 @@ import {
   initializeProjectListSuccess,
   getProcessFittingStatus,
   getProcessFittingStatusSuccess,
-  InitializePanelList,
-  InitializePanelListSuccess,
   updateIsHangerNeeded,
   updateIsHangerNeededSuccess,
   updateIsClearanceSuccess,
@@ -218,7 +216,6 @@ describe('ToolbeltEffects', () => {
 
   dataInitializerService.InitializeRootPath = jest.fn(() => of('test'));
   dataInitializerService.InitializeProjectList = jest.fn(() => of([]));
-  dataInitializerService.getDockPanelList = jest.fn(() => of([]));
   dataInitializerService.getProcessStatus = jest.fn(() => of({ value: false }));
   dataInitializerService.updateHangerNeeded = jest.fn(() => of({ value: false }));
   dataInitializerService.updateClearance = jest.fn(() => of({ value: false }));
@@ -411,15 +408,6 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(dataInitializerService, 'getProcessStatus');
     effects.ProcessFittingStatusAction$.subscribe((res) => {
       expect(res).toEqual(getProcessFittingStatusSuccess({ status: res.status }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('should initialize panel  list', () => {
-    actions$ = of(InitializePanelList);
-    const spy = jest.spyOn(dataInitializerService, 'getDockPanelList');
-    effects.GetPanelListAction$.subscribe((res) => {
-      expect(res).toEqual(InitializePanelListSuccess({ dockPanelList: res.dockPanelList }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

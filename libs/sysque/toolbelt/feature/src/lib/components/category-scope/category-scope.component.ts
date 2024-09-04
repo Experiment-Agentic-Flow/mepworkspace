@@ -10,7 +10,6 @@ import {
   HostListener,
   Inject,
   Input,
-  NgZone,
   OnDestroy,
   OnInit,
   Output,
@@ -92,7 +91,6 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   constructor(
     @Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade,
     public copyPasteService: SysQueCopyPasteService,
-    private zone: NgZone,
     public cdr: ChangeDetectorRef,
     private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
@@ -713,10 +711,6 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       }
       const response = JSON.parse(event.newValue) as FamilyInformationItem;
       this.categoryFacade.createAddFamilyInformationBasedOnItemType(response.DialogType);
-    }
-    if (event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) {
-      const fittings = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY).fittingList;
-      this.fittingList = fittings;
     }
   }
 }
