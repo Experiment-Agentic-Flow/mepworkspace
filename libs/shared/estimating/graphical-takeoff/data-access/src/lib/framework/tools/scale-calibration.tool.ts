@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   CANVAS_CALLBACK_NAME,
@@ -24,13 +25,20 @@ import { AnnotationTool } from './tool.annotation';
  * @fires CALLBACK.calibrationCompleteCallBack
  * @fires CALLBACK.presentCalibratedScaleCallBack
  */
+@Injectable({
+  providedIn: 'root',
+})
 export class ScaleCalibrationTool extends AnnotationTool {
   private line: FabricScaleCalibrationLine;
   private circle: FabricScaleCalibrationCircle;
   private circle2: FabricScaleCalibrationCircle;
   private runStarted = false;
 
-  constructor(private connection: Connection, private objectFactory: ObjectFactory, utilities: Utilities) {
+  constructor(
+    private connection: Connection,
+    private objectFactory: ObjectFactory,
+    utilities: Utilities
+  ) {
     super(utilities);
   }
 

@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType, WorkspaceDetailScale } from '@hcworkspace/shared/estimating/annotations/model';
 import { FabricRectangularWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveTool from '../+state/active-tool';
@@ -15,13 +16,19 @@ import { WorkspaceAnnotationTool } from './workspace-annotation.tool';
  * Draws a simple transparent rectangle with optional label and scale.
  * Its primary purpose is to create an area on the canvas that might have a different scale than the rest of the drawing.
  */
+@Injectable({
+  providedIn: 'root',
+})
 export class RectangularWorkspaceAnnotationTool extends WorkspaceAnnotationTool {
   private mouseStartCoord: { x: number; y: number };
   private mouseState: 'up' | 'down';
   private rectangle: FabricRectangularWorkspaceAnnotation;
   private runStarted = false;
 
-  constructor(private annotationObjectStyler: AnnotationObjectStyler, utilities: Utilities) {
+  constructor(
+    private annotationObjectStyler: AnnotationObjectStyler,
+    utilities: Utilities
+  ) {
     super(utilities);
   }
 
