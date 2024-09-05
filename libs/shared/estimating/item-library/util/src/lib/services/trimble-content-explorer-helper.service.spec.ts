@@ -51,32 +51,34 @@ describe('Service: RegionsIndustriesHelper', () => {
       expect(result).toEqual(extendedDiscoveryItem);
     });
 
-    it('should return ExtendedDiscoveryItem with null values if no topaz values exist and no extended data exists', () => {
-      const discoveryItem: DiscoveryItem = {
-        id: '548730',
-        itemDescription: 'testItem',
-        laborHours: null,
-        unitPrice: null,
-      } as DiscoveryItem;
+    [null, undefined].forEach((laborHours) => {
+      it(`should return ExtendedDiscoveryItem with laborHours=${laborHours} when topaz values cannot be converted to number and no extended data exists`, () => {
+        const discoveryItem: DiscoveryItem = {
+          id: '548730',
+          itemDescription: 'testItem',
+          laborHours: laborHours,
+          unitPrice: 12,
+        } as DiscoveryItem;
 
-      const extendedDiscoveryItem: ExtendedDiscoveryItem = {
-        id: '548730',
-        itemDescription: 'testItem',
-        laborHours: null,
-        unitPrice: null,
-        discountMultiplier: 1,
-        netPrice: null,
-        customLabor: null,
-        extendedDataId: undefined,
-        customLaborManuallyChanged: false,
-        netPriceManuallyChanged: false,
-        discountMultiplierManuallyChanged: false,
-        isCompanyDefined: false,
-      } as ExtendedDiscoveryItem;
+        const extendedDiscoveryItem: ExtendedDiscoveryItem = {
+          id: '548730',
+          itemDescription: 'testItem',
+          laborHours: laborHours,
+          unitPrice: 12,
+          discountMultiplier: 1,
+          netPrice: null,
+          customLabor: null,
+          extendedDataId: undefined,
+          customLaborManuallyChanged: false,
+          netPriceManuallyChanged: false,
+          discountMultiplierManuallyChanged: false,
+          isCompanyDefined: false,
+        } as ExtendedDiscoveryItem;
 
-      const result = service.calculateCustomProperties(discoveryItem, undefined);
+        const result = service.calculateCustomProperties(discoveryItem, undefined);
 
-      expect(result).toEqual(extendedDiscoveryItem);
+        expect(result).toEqual(extendedDiscoveryItem);
+      });
     });
 
     it('should return Extended discovery item with updated labour values if extended labour data exists', () => {
