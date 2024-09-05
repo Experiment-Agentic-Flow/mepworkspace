@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { FabricFreehandHighlighterAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveRun from '../+state/active-run';
@@ -15,6 +16,9 @@ import { AnnotationTool } from './tool.annotation';
 /**
  *  Freehand highlighting tool, remains active until enter is hit or right click end run
  */
+@Injectable({
+  providedIn: 'root',
+})
 export class FreehandHighlighterAnnotationTool extends AnnotationTool {
   private objectsToSave: FabricFreehandHighlighterAnnotation[] = [];
 

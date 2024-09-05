@@ -78,6 +78,8 @@ export class GlobalConstants {
   public static LINE_GRAPHICS_SUCCESS = 'lineGraphicsSuccess';
   public static SHOW_LINKED_PROJECT_MESSAGE = 'TetheredConfigurationApplied';
 
+  public static ACRYLIC_SURFACE = 'ShowAcrylicSurface';
+  public static MANAGE_MODE_WINDOW = 'ManageModeOperations';
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE = 'manageModeDestinationSystemState';
   public static SYSTEM_DELETED_SUCCESS = 'systemDeletedSuccess';
@@ -539,6 +541,7 @@ export class GlobalConstants {
   public static RotateSysQueConnect = 'RotateSysQueConnect';
   public static InitializeSysQueGauge = 'InitializeSysQueGauge';
   public static GetSysQueConnectFittingVariables = 'GetSysQueConnectFittingVariables';
+  public static OpenUrl = 'OpenUrl';
 
   //general Keys
   public static ConduitId = 'Conduit ID';

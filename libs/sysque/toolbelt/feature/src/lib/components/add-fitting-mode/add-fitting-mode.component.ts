@@ -27,7 +27,6 @@ import {
 import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { AddFittingPanelFrameComponent } from '../add-fitting-panel-frame/add-fitting-panel-frame.component';
-import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 @Component({
@@ -61,7 +60,6 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   constructor(
     @Inject(ADD_FITTING_MODE_FACADE_TOKEN) public facade: IAddFittingModeFacade,
     private cdr: ChangeDetectorRef,
-    private service: SysQueStateService,
     public copyPasteService: SysQueCopyPasteService
   ) {}
 
@@ -80,24 +78,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     if (event.newValue === '') {
       return;
     }
-    // Commented for now, Will be fided in different ticket.
-    // if(event.key === GlobalConstants.SYSTEM_CREATION_SUCCESS || GlobalConstants.SYSTEM_RENAMED_SUCCESS || GlobalConstants.SYSTEM_DELETED_SUCCESS){
-    //   const result = this.facade.updateSystemList();
-    //   result.subscribe((response)=>{
-    //     this.service.updateProperty('systemList', response);
-    //   });
-    // }
-
-    // if(event.key === GlobalConstants.CATEGORY_CREATION_SUCCESS || GlobalConstants.CATEGORY_RENAMED_SUCCESS){
-    //   let state = this.service.getElectricalState();
-    //   this.facade.getCategories(state.selectedSystem).subscribe((response)=>{
-    //     state.categoryList = response;
-    //     state.fittingList = [];
-    //     state.selectedCategory = response[response.length - 1].tabName;
-    //   })
-    //   this.service.setElectricalState(state);
-    // }
-
+    
     if (event.key === GlobalConstants.ADD_TO_SYSTEM_ALERT) {
       this.warningMessage = JSON.parse(event.newValue);
     }

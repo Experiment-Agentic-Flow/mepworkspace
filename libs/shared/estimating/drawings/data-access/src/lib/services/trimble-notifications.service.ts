@@ -15,6 +15,7 @@ import { StateService } from '../application-services/state.service';
 enum SIGNALR_COMMANDS {
   conversionError = 'conversion.error',
   drawingCreated = 'drawing.created',
+  drawingDetectedScaleSet = 'drawing.detectedScaleSet',
 }
 
 export const signalR = {
@@ -32,6 +33,9 @@ export class TrimbleNotificationsService {
 
   private drawingCreatedSubject = new Subject<{ drawingId: string; estimateId: string; isFileConverted: boolean }>();
   drawingCreated$ = this.drawingCreatedSubject.asObservable();
+
+  private drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
+  drawingDetectedScaleSet$ = this.drawingDetectedScaleSetSubject.asObservable();
 
   private readonly hubName = 'Notify';
 
@@ -136,6 +140,12 @@ export class TrimbleNotificationsService {
         this.conversionErrorSubject.next({
           drawingId: message.parameters['drawingId'],
           estimateId: message.parameters['jobId'],
+        });
+        break;
+      case SIGNALR_COMMANDS.drawingDetectedScaleSet:
+        this.drawingDetectedScaleSetSubject.next({
+          drawingId: message.parameters['drawingId'],
+          estimateId: message.parameters['estimateId'],
         });
         break;
       default:
