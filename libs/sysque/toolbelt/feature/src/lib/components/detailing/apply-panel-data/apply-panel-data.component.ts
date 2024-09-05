@@ -120,7 +120,7 @@ export class ApplyPanelDataComponent implements OnInit {
    * @param alertType - The type of the alert (e.g., 'success', 'warning', 'error').
    */
   public showSysqueAlert(message: string, alertType: string) {
-    this.windowResize(525);
+    this.windowResize(540);
     this.warningMessage = message;
     this.alertType = alertType;
   }
@@ -129,7 +129,7 @@ export class ApplyPanelDataComponent implements OnInit {
    * Handles the click event when the dismiss button is clicked.
    */
   public onDismissClick() {
-    this.windowResize(465);
+    this.windowResize(480);
     this.warningMessage = '';
   }
 
@@ -246,7 +246,7 @@ export class ApplyPanelDataComponent implements OnInit {
       this.isWarning = false;
       if (this.panel !== undefined && this.panel !== null && this.panel !== '') {
         this.getCircuitData(false);
-        this.windowResize(465);
+        this.windowResize(480);
       }
     }
     this.selectBox.instance.option('isDirty', true);
