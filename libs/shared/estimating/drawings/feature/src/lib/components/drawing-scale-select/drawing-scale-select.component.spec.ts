@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DETECTED_SCALE_NAME_NOT_FOUND, Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { AiErrorIcon } from '@hcworkspace/shared/user-interface/icons';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { MockComponent, MockModule } from 'ng-mocks';
 import { DrawingScaleSelectComponent } from './drawing-scale-select.component';
 
 describe('DrawingScaleSelectComponent', () => {
@@ -13,7 +14,7 @@ describe('DrawingScaleSelectComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [],
+      declarations: [MockComponent(AiErrorIcon)],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -39,7 +40,6 @@ describe('DrawingScaleSelectComponent', () => {
       fixture.componentRef.setInput('activeDrawing', inputs.activeDrawing);
     }
     fixture.detectChanges();
-    console.warn(fixture.nativeElement.innerHTML);
     return component;
   }
 

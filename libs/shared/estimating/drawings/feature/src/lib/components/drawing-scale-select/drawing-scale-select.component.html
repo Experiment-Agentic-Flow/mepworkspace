@@ -35,9 +35,11 @@
     <div class="scale-label no-scale-set">
       <span>{{ t('noScaleSet') }}</span>
 
-      @if (isDetectedScaleNotFound()) {
-        <i #scaleDetectionIcon class="modus-icons scale-detection-icon">stars</i>
-        <dx-tooltip [target]="scaleDetectionIcon" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      @if (isDetectedScaleNotFound() && !disabled()) {
+        <div #aiErrorIcon>
+          <mep-ai-error-icon />
+        </div>
+        <dx-tooltip [target]="aiErrorIcon" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
           <div *dxTemplate="let data of 'content'">
             <p>{{ t('scaleNotDetected') }}</p>
           </div>

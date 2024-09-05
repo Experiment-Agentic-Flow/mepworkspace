@@ -23,8 +23,10 @@
     color: $col_red;
     font-weight: 600;
 
-    .scale-detection-icon {
-      color: $col_red;
+    width: 106px;
+
+    mep-ai-error-icon {
+      display: flex;
     }
   }
 }
