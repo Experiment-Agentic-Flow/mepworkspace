@@ -8,7 +8,7 @@ describe('TrimbleContentExplorer Reducer', () => {
     initialState = {
       extendedData: [],
       listId: undefined,
-      extendedDataLoadedSuccessfully: undefined
+      extendedDataLoadedSuccessfully: false
     };
   });
 
@@ -189,7 +189,7 @@ describe('TrimbleContentExplorer Reducer', () => {
   });
 
   describe('resetLoadedExtendedDataSuccessfully', () => {
-    it('should set extendedDataLoadedSuccessfully to undefined', () => {
+    it('should set extendedDataLoadedSuccessfully to false', () => {
       const state = Object.freeze({
         ...initialState,
         extendedDataLoadedSuccessfully: true
@@ -202,7 +202,7 @@ describe('TrimbleContentExplorer Reducer', () => {
 
       expect(newState).toEqual({
         ...state,
-        extendedDataLoadedSuccessfully: undefined
+        extendedDataLoadedSuccessfully: false
       });
     });
   });
