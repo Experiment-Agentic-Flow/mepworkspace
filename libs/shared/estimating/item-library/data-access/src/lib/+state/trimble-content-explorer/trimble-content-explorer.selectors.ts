@@ -11,15 +11,9 @@ const getExtendedData = createSelector(
   (state: TrimbleContentExplorerState) => state.extendedData
 );
 
-const getExtendedDataLoadedSuccessfully = createSelector(
-  getTrimbleContentExplorerState,
-  (state: TrimbleContentExplorerState) => state.extendedDataLoadedSuccessfully
-);
-
 export const getListId = createSelector(getTrimbleContentExplorerState, (state) => state.listId);
 
 export const trimbleContentExplorerQuery = {
   getExtendedData,
   getListId,
-  getExtendedDataLoadedSuccessfully,
 };

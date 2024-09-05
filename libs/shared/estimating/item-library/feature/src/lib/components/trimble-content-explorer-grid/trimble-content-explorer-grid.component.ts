@@ -37,10 +37,9 @@ import {
   TrimbleContentProps,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Observable, filter, first, map, raceWith, take, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, Observable, filter, first, map, raceWith, take } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerHelperService } from '../../services/trimble-content-explorer-helper.service';
-import isEqual from 'lodash/isEqual';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -83,7 +82,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
   selectedItems = [];
-  private ids: string[];
 
   constructor(
     private translocoService: TranslocoService,
@@ -232,7 +230,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     // When data is received due to actions from outside of the component i.e. not from having changed page,
     // we need to notify the grid to load the data into the store.
     if (!this.isPageLoading) {
-      this.trimbleContentExplorerFacade.resetLoadedExtendedDataSuccessfully();
       this.gridDataSource.reload();
     }
   }
@@ -338,26 +335,17 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   }
 
   private setCustomProperties(topazData: DiscoveryItem[]): Promise<ExtendedDiscoveryItem[]> {
-    let extendedDataLoadedSuccessfully;
-    this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$.pipe(
-      take(1)).subscribe(value => {
-        extendedDataLoadedSuccessfully = value;
-      })
-
     const currentIds = topazData.map((item) => item.id);
-    if (!isEqual(this.ids, currentIds) || !extendedDataLoadedSuccessfully) {
-      this.ids = topazData.map((item) => item.id);
-      this.trimbleContentExplorerFacade.getExtendedData(currentIds);
-    }
+
+    this.trimbleContentExplorerFacade.getExtendedData(currentIds);
 
     return new Promise((resolve, reject) => {
       this.trimbleContentExplorerFacade.extendedData$
         .pipe(
-          withLatestFrom(this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$),
-          filter(([extendedData, _]) => extendedData !== undefined),
+          filter((extendedData) => extendedData !== undefined),
           take(1),
-          map(([extendedData, extendedDataLoadedSuccessfully]) => {
-            if (!extendedDataLoadedSuccessfully) {
+          map((extendedData) => {
+            if (extendedData === null) {
               this.displayUnableLoadDataWarning();
               throw new Error('Unable to load extended data');
             }
