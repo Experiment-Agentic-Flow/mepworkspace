@@ -1823,4 +1823,21 @@ describe('SystemPanelFrameComponent', () => {
     // Assert
     expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'Category1' });
   });
+
+  it('should handle DOWNLOAD_MISSING_FAMILIES_SUCCESS event', () => {
+    // Arrange
+    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.DOWNLOAD_MISSING_FAMILIES_SUCCESS,
+      newValue: 'true',
+    });
+    component.selectedCategory = 'Category1';
+
+    jest.spyOn(component, 'onCategoryChanged');
+
+    // Act
+    component.storageEventListener(testEvent);
+
+    // Assert
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'Category1' });
+  });
 });

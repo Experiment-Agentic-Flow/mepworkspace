@@ -77,6 +77,7 @@ export class GlobalConstants {
   public static REORDERED_FITTINGS_SUCCESS = 'reorderedFittingsSuccess';
   public static LINE_GRAPHICS_SUCCESS = 'lineGraphicsSuccess';
   public static SHOW_LINKED_PROJECT_MESSAGE = 'TetheredConfigurationApplied';
+  public static ACRYLIC_OVERLAY = 'acrylicOverlay';
 
   public static ACRYLIC_SURFACE = 'ShowAcrylicSurface';
   public static MANAGE_MODE_WINDOW = 'ManageModeOperations';
@@ -114,6 +115,9 @@ export class GlobalConstants {
   public static SYSQUE_CONNECT_RESULT = 'sysQueConnectResult';
   public static SHOW_ACRYLIC_SURFACE = 'showAcrylicSurface';
   public static EXISTING_DOCK_STATE = 'existingDockState';
+  public static DOWNLOAD_MISSING_FAMILIES = 'downloadMissingFamilies';
+  public static UPDATE_FAMILIES = 'updateFamilies';
+  public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
 
   //#region Annotation Settings data
 
@@ -444,6 +448,7 @@ export class GlobalConstants {
   public static DownloadMissingFamilies = 'DownloadMissingFamilies';
   public static CheckUnreferencedFamilies = 'CheckIfUnreferencedFamilies';
   public static DownloadUnreferencedFamilies = 'DownloadUnreferencedFamilies';
+  public static UpdateGenericFittings = 'UpdateGenericFittings';
   public static CloseBtnClick = 'CloseBtnClick';
   public static ApplyBtnClick = 'ApplyBtnClick';
   public static UpdateRetainValue = 'UpdateRetainValue';
@@ -549,6 +554,7 @@ export class GlobalConstants {
   public static AddDataParameters = 'Add Data Parameters';
   public static ConvertSystem = 'Convert System';
   public static PlaceCouplings = 'Place Couplings';
+  public static PlaceCoupling = 'Place Coupling';
   public static Convert = 'Convert';
   public static Place = 'Place';
   public static Conduit = 'Conduit';
@@ -559,6 +565,15 @@ export class GlobalConstants {
   public static Reporting = 'Reporting';
   public static Left = 'Left';
   public static Right = 'Right';
+  public static DownloadMissingFamiliesToolbelt = 'Download Missing Families';
+  public static UpdateFamilies = "Update Families";
+  public static DirectTakeOff = "Direct Take Off";
+  public static CheckForExceedingFill = 'Check for Exceeding Fill %';
+  public static CheckForExceedingMaxAngle = 'Check for Exceeding Max Angle';
+  public static CodeChecking = 'Code Checking';
+  public static ApplyEquipmentDetails = 'Apply Equipment Details';
+  public static ApplySystemData = 'Apply System Data';
+  public static ApplyNominalSize = 'Apply Nominal Size';
 
   //Confirmation keys
   public static Dismiss = 'Dismiss';
@@ -672,7 +687,7 @@ export class GlobalConstants {
   public static TetherConfigurationTitle = 'Tethered configuration';
   public static TetherConfigurationText = 'Please sync/save your project to complete the Project Linking.'
 
-  //#region Keys for download missing/unreferenced families messages
+  //#region Keys for download missing/unreferenced/generic families messages
 
   public static Downloading = 'Downloading';
   public static TitleForUnableToDownloadMissingFamilies = 'Unable to download missing families';
@@ -691,6 +706,15 @@ export class GlobalConstants {
     this.TitleForUnableToDownloadUnreferencedamilies + '. Please contact administrator';
   public static NoRootPath = 'No Root Path selected';
   public static SelectRootPath = 'Please select Root Path for the families.';
+  public static TitleForUpdateGenericFittings = 'Update Generic Fittings';
+  public static BodyForUpdateGenericFittings = 'Do you want to Update Generic Fittings? It takes a bit of time depending on number of generic families and internet speed.';
+  public static BodyForUpdateGenericFittingsNoInternet =  'Connection to the internet is not detected and is required. Please Update Generics when connected to the internet.';
+  public static BodyForUpdateGenericFittingsError = 'Unable to download generic families';
+  public static GenericFamilies = 'Generic families';
+  public static UnreferencedFamiliesType = 'Unreferenced Families';
+  public static MissingFamiliesType = 'Missing Families';
+  public static NoUnreferencedFamiliesTitle = 'Download unreference families';
+  public static NoUnreferencedFamiliesBody = 'Unreferenced families not found';
 
   //#endregion
 

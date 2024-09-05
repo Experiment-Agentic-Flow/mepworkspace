@@ -627,9 +627,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       case GlobalConstants.LINE_GRAPHICS_SUCCESS:
         this.onCategoryChanged({ value: this.selectedCategory });
         break;
-      case 'acrylicOverlay':
+      case GlobalConstants.ACRYLIC_OVERLAY:
         this.acrylicSurfaceService.syncState(event);
         break;
+      case GlobalConstants.DOWNLOAD_MISSING_FAMILIES_SUCCESS:
+        this.onCategoryChanged({ value: this.selectedCategory });
       default:
         console.log('Unhandled storage event key:', event.key);
     }

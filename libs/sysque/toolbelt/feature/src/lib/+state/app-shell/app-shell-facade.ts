@@ -136,4 +136,20 @@ export class AppShellFacade implements IAppShellFacade {
   public updateLocalStorage(key: string, value: any): void {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
+
+  public updateGenericFittings(): Observable<DownloadFamiliesReturnCodes>{
+    return this.backendService.updateGenericFittings();
+  }
+
+  public downloadUnreferencedFamilies(systemName: string): Observable<boolean> {
+    return this.backendService.downloadUnreferencedFamilies(systemName);
+  }
+
+  public checkIfUnreferencedFamilies(systemName: string): Promise<DownloadFamiliesReturnCodes> {
+    return this.backendService.checkIfUnreferencedFamilies(systemName);
+  }
+
+  public getLocalStorage(key: string) {
+    return this.localStorageService.getStorage(key);
+  }
 }
