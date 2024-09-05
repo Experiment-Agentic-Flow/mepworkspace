@@ -135,14 +135,3 @@
   right: 0;
   background: rgba(128, 128, 128, 0.8);
 }
-
-::ng-deep {
-  .cfp-hotkeys-container {
-    table {
-      tbody {
-        display: block;
-        columns: 2;
-      }
-    }
-  }
-}
