@@ -5,10 +5,10 @@ import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/con
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
 import { filter, switchMap, take, withLatestFrom } from 'rxjs/operators';
-import { TrimbleContentExplorerHelperService } from '../../../../../../../shared/estimating/item-library/feature/src/lib/services/trimble-content-explorer-helper.service';
 import { TopazComponentContentProvider } from './topaz-component-content-provider';
 
 @Injectable({ providedIn: 'root' })
