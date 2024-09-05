@@ -80,7 +80,8 @@
     "drawingVersioning": "Drawing Versioning",
     "description": "Some of your drawings failed the versioning process. You can retry the failed versions here.",
     "retryFailedVersions": "Retry Failed Versions",
-    "failures": "Failures"
+    "failures": "Failures",
+    "close": "Close"
   },
   "noDrawingList": {
     "title": "There are no drawings to display!",
