@@ -16,7 +16,7 @@ export const dataStagingInProgress = createAction('[ImportItems] Data Staging In
 
 export const dataStagingFailed = createAction('[ImportItems] Data Staging Failed');
 
-export const awaitingConfirmation = createAction('[ImportItems] Awaiting Confirmation');
+export const dataStaged = createAction('[ImportItems] Data Staged');
 
 export const confirmingImport = createAction('[ImportItems] Confirming Import');
 

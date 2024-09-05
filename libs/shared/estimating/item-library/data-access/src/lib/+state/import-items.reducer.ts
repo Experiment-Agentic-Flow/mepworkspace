@@ -164,7 +164,7 @@ const reducer = createReducer(
       importStatus: ImportItemsStatus.dataStagingFailed,
     },
   })),
-  on(ImportItemsActions.awaitingConfirmation, (state) => ({
+  on(ImportItemsActions.dataStaged, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
