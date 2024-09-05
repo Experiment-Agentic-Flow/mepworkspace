@@ -2,10 +2,11 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { Subject, takeUntil } from 'rxjs';
-import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { combineLatest, map, skip, Subject, takeUntil, withLatestFrom } from 'rxjs';
+import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/projects/model';
 import { RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import { MOCK_PRODUCT_MATERIALS } from '../../assets/constants/product-info.contstans';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-quick-list',
@@ -15,6 +16,7 @@ import { MOCK_PRODUCT_MATERIALS } from '../../assets/constants/product-info.cont
 export class QuickListComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   form: FormGroup;
+  quickList: ProductItem[] = [];
 
   selectedProject: ProcurementProject;
   showSpinner: boolean = true;
@@ -38,13 +40,30 @@ export class QuickListComponent implements OnInit, OnDestroy {
     });
 
     this.projectFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
-      if(project?.formattedAddress) {
+      if (project?.formattedAddress) {
         this.selectedProject = project;
 
         this.form.get('deliverTo').setValue(project?.formattedAddress);
         this.showSpinner = false;
       }
     });
+
+    combineLatest([this.projectFacade.getQuickLists$, this.projectFacade.selectedProject$])
+      .pipe(
+        filter(([quickLists, selectedProject]) => {
+          return quickLists !== undefined && selectedProject !== undefined;
+        }),
+        map(([quickLists]) => {
+          return quickLists[this.selectedProject?.id] || [];
+        }),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((entries) => {
+        this.quickList = [...entries];
+        this.showSpinner = false;
+      });
+
+
   }
 
   onFormSubmit(): void {}

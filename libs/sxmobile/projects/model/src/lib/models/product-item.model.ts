@@ -12,4 +12,5 @@ export interface ProductItem {
   thumbnail?: string;
   image?: string;
   amount?: number;
+  comment?: string;
 }
