@@ -635,7 +635,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     );
     const isTypicalData = cell.data?.catalog === Catalog.Typical;
 
-
     if (cell.column.name === wbsColumn?.name) {
       return {
         wbsNodes: activeCategoryNodes,
