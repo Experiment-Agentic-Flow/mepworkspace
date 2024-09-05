@@ -208,15 +208,14 @@ export class ApplyPanelDataComponent implements OnInit {
   public resetDropDown(): void {
     if (this.selectBox.instance.option('isDirty')) {
       this.selectBox.instance.option('isDirty', false);
-      if (this.panel! == undefined || this.panel! == null || this.panel! == '') {
-        this.selectBox.instance.reset();
-      }
+      this.selectBox.instance.reset();
       this.selectBox.instance.close();
     }
-    if (this.isDropDownOpened) {
-      this.selectBox.instance.close();
+    if (this.isDropDownOpened) {    
+      this.selectBox.instance.reset();
     }
-    this.selectBox.instance.reset();
+    this.selectBox.instance.close();
+   
   }
 
   /**
@@ -245,11 +244,10 @@ export class ApplyPanelDataComponent implements OnInit {
       this.checkCircuits = [];
       this.isApplyButtonDisabled = true;
       this.isWarning = false;
-      if (this.panel != undefined || this.panel != null || this.panel != '') {
+      if (this.panel !== undefined && this.panel !== null && this.panel !== '') {
         this.getCircuitData(false);
         this.windowResize(465);
       }
-      this.isDropDownOpened = false;
     }
     this.selectBox.instance.option('isDirty', true);
   }
@@ -344,6 +342,7 @@ export class ApplyPanelDataComponent implements OnInit {
   private isProjectAndPanelValid(): boolean {
     return this.project !== '' && this.panel !== '';
   }
+
   private populateSelectedCircuits(): void {
     this.checkCircuits.forEach((circuit) => {
       circuit = circuit.trim();
