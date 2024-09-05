@@ -25,5 +25,7 @@
     },
     "companySettings": "Paramètres de l'enterprise"
   },
-  "permanentlyDeleteItem": " "
+  "permanentlyDeleteItem": " ",
+  "cancelButton": "Annuler",
+  "yesDelete": "Oui, supprimer"
 }
