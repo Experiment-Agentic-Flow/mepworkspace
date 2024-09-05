@@ -77,6 +77,10 @@ export const createListSuccess = createAction(
   props<{ listId: string }>()
 );
 
+export const resetLoadedExtendedDataSuccessfully = createAction(
+  '[Trimble Content Explorer] Reset Loaded ExtendedData Successfully',
+);
+
 export const createListFailure = createAction('[Trimble Content Explorer] Create List Failure');
 
 export const TrimbleContentExplorerActions = {
@@ -97,4 +101,5 @@ export const TrimbleContentExplorerActions = {
   loadListFailure,
   createListSuccess,
   createListFailure,
+  resetLoadedExtendedDataSuccessfully
 };
