@@ -276,5 +276,31 @@
     "Source": "Trade Service",
     "TotalPrice": "0.00",
     "Area": ""
+  },
+  // 12 NA Electrical length based trade service item - updated scale
+  {
+    "SearchString": "THHN-2-RED-STR-AL-1000R",
+    "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "SinglePage",
+    "ItemDescription": "Wire THHN - Aluminum Compact",
+    "Labor": "11.200",
+    "MeasureType": "Length Based",
+    "NetPrice": "1,252.90",
+    "Origin": "Manual",
+    "Length": "7.54",
+    "NoData": "Your Audit Trail is Currently Empty",
+    "Price": "1,252.90",
+    "PriceUnit": "1000",
+    "LaborUnit": "1000",
+    "Quantity": "7.54",
+    "TotalLabor": "0.085",
+    "Size": "#2 Red",
+    "Source": "Trade Service",
+    "TotalPrice": "9.45",
+    "Manufacturer": "Trimble Generic",
+    "Area": "",
+    "Supplier": "",
+    "QuoteRequest": ""
   }
 ]

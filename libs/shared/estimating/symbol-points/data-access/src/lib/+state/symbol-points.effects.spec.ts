@@ -14,6 +14,7 @@ import * as SymbolPointsActions from './symbol-points.actions';
 import { SymbolPointsEffects } from './symbol-points.effects';
 import { SymbolPointsFacade } from './symbol-points.facade';
 import { SymbolPointsState, initialState } from './symbol-points.reducer';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 describe('SymbolPointsEffects', () => {
   let actions$: Observable<any>;
@@ -21,7 +22,7 @@ describe('SymbolPointsEffects', () => {
   let symbolPointsService: SymbolPointsService;
   let symbolPointsFacade: SymbolPointsFacade;
   let store: MockStore<SymbolPointsState>;
-  let customerFacadeStub: CustomerFacade;
+  let licenseApi: LicenseApi;
   let toastService: ToastService;
 
   beforeEach(() => {
@@ -38,9 +39,11 @@ describe('SymbolPointsEffects', () => {
 
     symbolPointsService = MockService(SymbolPointsService);
 
-    customerFacadeStub = <CustomerFacade>{
-      selectedCustomerId$: of<string>(undefined),
-    };
+    licenseApi = MockService(LicenseApi, {
+      get licenseAccountId$() {
+        return of(null);
+      },
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -59,7 +62,7 @@ describe('SymbolPointsEffects', () => {
         { provide: ToastService, useValue: toastService },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
         { provide: SymbolPointsService, useValue: symbolPointsService },
-        { provide: CustomerFacade, useValue: customerFacadeStub },
+        { provide: LicenseApi, useValue: licenseApi },
       ],
     });
 
@@ -375,8 +378,8 @@ describe('SymbolPointsEffects', () => {
       expect(store.dispatch).not.toHaveBeenCalled();
     });
 
-    it('should dispatch loadSymbolPoints and loadCompanySettings actions when customerSelected$ emits true', () => {
-      customerFacadeStub.selectedCustomerId$ = of('id');
+    it('should dispatch loadSymbolPoints and loadCompanySettings actions when licenseAccountId$ emits truthy', () => {
+      spyOnProperty(licenseApi, 'licenseAccountId$').and.returnValue(of('id'));
       effects = TestBed.inject(SymbolPointsEffects);
 
       const actions = [SymbolPointsActions.loadSymbolPoints(), SymbolPointsActions.loadCompanySettings()];
