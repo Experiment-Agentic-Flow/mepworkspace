@@ -94,7 +94,7 @@ export class QuantityTakeoffService {
 
   restoreTakeoffQuantity(restoreRequest: RestoreTakeoffQuantity) {
     return this.httpClient.put<boolean>(
-      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/resetQuantity`,
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/restoreQuantity`,
       restoreRequest
     );
   }
