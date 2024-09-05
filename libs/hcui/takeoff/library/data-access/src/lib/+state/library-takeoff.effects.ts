@@ -106,15 +106,13 @@ export class LibraryTakeoffEffects {
   laborDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
-      map((action) => {
-        const useCustomLabor =
-          action.content.customLabor != null && action.content.laborType === LaborUnits.TrimbleLabor;
-        return CoreTakeoffAction.laborLoaded({
-          labor: useCustomLabor ? action.content.customLabor : action.content.laborHours,
+      map((action) =>
+        CoreTakeoffAction.laborLoaded({
+          labor: action.content.laborHours,
           laborQuantity: action.content.laborQuantity,
           laborValues: action.content.laborValues,
-        });
-      })
+        })
+      )
     )
   );
 
