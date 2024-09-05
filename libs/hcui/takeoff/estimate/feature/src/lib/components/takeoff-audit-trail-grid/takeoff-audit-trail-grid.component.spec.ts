@@ -345,7 +345,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(result).toEqual({ wbsNodes: [], color: color, isReadOnly: false });
   });
 
-  it('wbs columns should be read only when typical header item', () => {
+  it('wbs cells should be read only when typical header item', () => {
     const wbsNodes: WbsNode[] = [
       <WbsNode>{
         forestId: 'testForestId',
