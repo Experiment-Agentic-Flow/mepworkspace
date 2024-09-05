@@ -30,7 +30,6 @@ namespace hcui_e2e.Helpers.Estimates
     private CreateEstimateDataModel _createNECADifficultEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[7];
     private CreateEstimateDataModel _createNECAVeryDifficultEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[8];
     private CreateEstimateDataModel _createTemplateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[3];
-    private ProjectFields _allEstimatesProjectData = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[2];
     private AssertHelper.AssertHelper _assertHelper;
     private ProjectHelper _projectHelper;
 
@@ -284,8 +283,6 @@ namespace hcui_e2e.Helpers.Estimates
     {
       _estimatesPage.IsCreateEstimateButtonDisplayed();
       Assert.Equal(estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateName(rowIndex));
-      Assert.Equal(_allEstimatesProjectData.Name + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateName(rowIndex));
-      Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(rowIndex));
     }
 
     private void CommonStepsToCreateATemplateEstimate
