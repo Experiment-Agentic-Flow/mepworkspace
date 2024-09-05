@@ -5,15 +5,15 @@ import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/con
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 
-import { TrimbleLibraryContentProvider } from './trimble-library-content-provider';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import {
   ExtendedDiscoveryItem,
   TrimbleContentListItem,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { TopazComponentContentProvider } from './topaz-component-content-provider';
-import { TrimbleContentExplorerHelperService } from '../../../../../../../shared/estimating/item-library/feature/src/lib/services/trimble-content-explorer-helper.service';
+import { TrimbleLibraryContentProvider } from './trimble-library-content-provider';
 
 describe('TrimbleLibraryContentProvider', () => {
   let trimbleContentExplorerApi: TrimbleContentExplorerApi;

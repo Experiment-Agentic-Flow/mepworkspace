@@ -100,3 +100,19 @@
     }
   }
 }
+
+.quick-list-badge {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background-color: $col_blue;
+  position: absolute;
+  top: 4px;
+  left: 28px;
+  color: white;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}

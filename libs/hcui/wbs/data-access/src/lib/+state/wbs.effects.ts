@@ -37,21 +37,26 @@ export class WbsEffects {
     this.actions$.pipe(
       ofType(WbsActions.checkForCustomerWbsForest),
       withLatestFrom(this.wbsStateService.companySettings$),
-      map(([action, companySettings]) => {
-        if (companySettings.estimationSettings?.wbsForestId == null) {
-          return WbsActions.checkAndCreateCustomerWbsForest({
-            customerId: companySettings.tenant,
-            referenceTreeIdNameList: action.referenceTreeIdNameList,
-          });
-        } else {
-          return WbsActions.setCustomerForest({
-            forestId: companySettings.estimationSettings.wbsForestId,
-            referenceTreeIdNameList: action.referenceTreeIdNameList,
-          });
-        }
+      switchMap(([action, companySettings]) => {
+        const customerForestId = `${this.WBS_CUSTOMER_KEY}_${companySettings.tenant}_${this.environmentType}`;
+        return this.wbsService.listTrees(customerForestId).pipe(
+          map((result) => {
+            if(result == null || result.data.items.length === 0) {
+              return WbsActions.checkAndCreateCustomerWbsForest({
+                customerId: companySettings.tenant,
+                referenceTreeIdNameList: action.referenceTreeIdNameList
+              });
+            }
+            else {
+              return WbsActions.setCustomerForest({
+                forestId: customerForestId,
+                referenceTreeIdNameList: action.referenceTreeIdNameList
+              });
+            }
+          })
+        )
       })
-    )
-  );
+    ));
 
   checkAndCreateCustomerWbsForest$ = createEffect(() =>
     this.actions$.pipe(

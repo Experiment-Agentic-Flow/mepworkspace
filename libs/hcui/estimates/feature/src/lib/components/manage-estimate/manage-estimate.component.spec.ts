@@ -23,6 +23,7 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 
 validateDevExtremeLicense();
 import { Guid } from 'guid-typescript';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 describe('ManageEstimateComponent', () => {
   let component: ManageEstimateComponent;
@@ -64,7 +65,7 @@ describe('ManageEstimateComponent', () => {
 
     const stateServiceStub = {
       isUkLicense$: EMPTY,
-      companySettings$: of(<CompanySettings>{ region: 'US', industry: 'Mechanical' }),
+      companySettings$: of(<CompanySettings>{ region: 'US', industry: 'Mechanical', tenant: '12345678' }),
       featureFlagData$: of({
         TruEst_DEV_DuplicateEstimate: false,
       }),
@@ -108,6 +109,7 @@ describe('ManageEstimateComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
       ],
     }).compileComponents();
 
@@ -345,15 +347,21 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
-    it('should set customerForest', () => {
+    it('should set customerId', () => {
       const stateServiceStub = TestBed.inject(StateService);
-      const expectedCustomerForest = 'customerForest11';
-      stateServiceStub.customerForest$ = of(expectedCustomerForest);
+      const expectedCustomerId = '12345789';
+      stateServiceStub.companySettings$ = of(<any>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+        tenant: expectedCustomerId,
+        selectedIndustries: [DiscriminatorIndustry.Electrical],
+      });
+
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
-      expect(component.customerForest).toEqual(expectedCustomerForest);
+      expect(component.customerId).toEqual(expectedCustomerId);
     });
   });
 
@@ -2592,15 +2600,16 @@ describe('ManageEstimateComponent', () => {
           const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
           const createEstimateJobSpy = spyOn(estimatesFacade, 'createEstimateJob');
           const stateServiceStub: StateService = TestBed.inject(StateService);
+          const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<CompanySettings>{
             region: 'US',
             industry: DiscriminatorIndustry.Electrical,
-            tenant: '121',
+            tenant: customerId,
             selectedIndustries: [DiscriminatorIndustry.Electrical],
           });
 
-          const expectedCustomerForest = 'custForest11';
-          stateServiceStub.customerForest$ = of(expectedCustomerForest);
+          const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
+          const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
 
           initComponent();
           spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
@@ -2636,15 +2645,17 @@ describe('ManageEstimateComponent', () => {
           const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
           const createEstimateJobSpy = spyOn(estimatesFacade, 'createEstimateJob');
           const stateServiceStub: StateService = TestBed.inject(StateService);
+
+          const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<any>{
             region: 'US',
             industry: DiscriminatorIndustry.Electrical,
-            tenant: '121',
+            tenant: customerId,
             selectedIndustries: [DiscriminatorIndustry.Electrical],
           });
 
-          const expectedCustomerForest = 'custForest11';
-          stateServiceStub.customerForest$ = of(expectedCustomerForest);
+          const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
+          const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
 
           initComponent();
           spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
@@ -2687,18 +2698,21 @@ describe('ManageEstimateComponent', () => {
           const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
           const createEstimateJobSpy = spyOn(estimatesFacade, 'createEstimateJob');
           const stateServiceStub: StateService = TestBed.inject(StateService);
+
+          const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<any>{
             region: 'US',
             industry: DiscriminatorIndustry.Electrical,
-            tenant: '121',
+            tenant: customerId,
             selectedIndustries: [DiscriminatorIndustry.Electrical],
           });
           const trimbleConnectLicenseId = 'connectlicenseid1';
           stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
           const userId = 'userId1';
           stateServiceStub.userId$ = of(userId);
-          const expectedCustomerForest = 'custForest11';
-          stateServiceStub.customerForest$ = of(expectedCustomerForest);
+
+          const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
+          const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
 
           initComponent();
           spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
@@ -2746,17 +2760,20 @@ describe('ManageEstimateComponent', () => {
           const startCreateEstimateJobSpy = spyOn(estimatesFacade, 'startCreateEstimateJob');
           const stateServiceStub: StateService = TestBed.inject(StateService);
           featureFlagsApi.getFeatureFlagStatus = () => of(true);
+
+          const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<CompanySettings>{
             region: 'US',
             industry: DiscriminatorIndustry.Electrical,
-            tenant: '121',
+            tenant: customerId,
             selectedIndustries: [DiscriminatorIndustry.Electrical],
           });
 
           const transactionId = 'transactionId1';
           Guid.create = jasmine.createSpy('create').and.returnValue(transactionId);
-          const expectedCustomerForest = 'custForest11';
-          stateServiceStub.customerForest$ = of(expectedCustomerForest);
+
+          const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
+          const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
 
           initComponent();
           spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
@@ -2793,17 +2810,20 @@ describe('ManageEstimateComponent', () => {
           const startCreateEstimateJobSpy = spyOn(estimatesFacade, 'startCreateEstimateJob');
           const stateServiceStub: StateService = TestBed.inject(StateService);
           featureFlagsApi.getFeatureFlagStatus = () => of(true);
+
+          const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<any>{
             region: 'US',
             industry: DiscriminatorIndustry.Electrical,
-            tenant: '121',
+            tenant: customerId,
             selectedIndustries: [DiscriminatorIndustry.Electrical],
           });
 
           const transactionId = 'transactionId1';
           Guid.create = jasmine.createSpy('create').and.returnValue(transactionId);
-          const expectedCustomerForest = 'custForest11';
-          stateServiceStub.customerForest$ = of(expectedCustomerForest);
+
+          const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
+          const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
 
           initComponent();
           spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
@@ -2847,10 +2867,12 @@ describe('ManageEstimateComponent', () => {
           const startCreateEstimateJobSpy = spyOn(estimatesFacade, 'startCreateEstimateJob');
           const stateServiceStub: StateService = TestBed.inject(StateService);
           featureFlagsApi.getFeatureFlagStatus = () => of(true);
+
+          const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<any>{
             region: 'US',
             industry: DiscriminatorIndustry.Electrical,
-            tenant: '121',
+            tenant: customerId,
             selectedIndustries: [DiscriminatorIndustry.Electrical],
           });
           const trimbleConnectLicenseId = 'connectlicenseid1';
@@ -2858,8 +2880,9 @@ describe('ManageEstimateComponent', () => {
 
           const transactionId = 'transactionId1';
           Guid.create = jasmine.createSpy('create').and.returnValue(transactionId);
-          const expectedCustomerForest = 'custForest11';
-          stateServiceStub.customerForest$ = of(expectedCustomerForest);
+
+          const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
+          const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
 
           initComponent();
           spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
