@@ -1,11 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManageTypicalsComponent } from './manage-typicals.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -16,16 +19,29 @@ describe('ManageTypicalsComponent', () => {
       navigate: () => {},
     } as any;
 
+    const activatedRouteStub = {
+      snapshot: {
+        queryParamMap: {
+          get: (param: string) => (param === 'isEditTypicals' ? true : false),
+        },
+      },
+    };
+
     const typicalsFacadeStub = {
       isTypicalSuccessfullyCreated$: of(false),
       isExistingTypical$: of(false),
       createTypical() {},
       resetTypicalCreated() {},
-      isExistingTypical() {}
+      isExistingTypical() {},
     };
 
     const estimatesApiStub = {
       selectedEstimateId$: of('id91292'),
+    };
+
+    const estimateTakeoffApiStub = {
+      selectedItems$: of([]),
+      selectedTypical$: of({ id: 'id91292', name: 'name' }),
     };
 
     await TestBed.configureTestingModule({
@@ -43,11 +59,13 @@ describe('ManageTypicalsComponent', () => {
       ],
       providers: [
         { provide: Router, useFactory: () => router },
+        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         {
           provide: TypicalsFacade,
           useFactory: () => typicalsFacadeStub,
         },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
+        { provide: EstimateTakeoffApi, useFactory: () => estimateTakeoffApiStub },
       ],
     }).compileComponents();
 
@@ -58,6 +76,43 @@ describe('ManageTypicalsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should get isEditTypical from activeRoute', () => {
+      const activeRoute = TestBed.inject(ActivatedRoute);
+      jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
+
+      component.ngOnInit();
+
+      expect(component.isEditTypicals).toBeTruthy();
+    });
+
+    it('should set typical name input when isEditTypicals is true and set items list empty', () => {
+      component.selectedTypical = {
+        id: '1',
+        name: 'typicalName',
+      };
+      const activeRoute = TestBed.inject(ActivatedRoute);
+      jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
+
+      component.ngOnInit();
+
+      expect(component.manageTypicalsForm.controls['typicalsName'].value).toEqual('typicalName');
+      expect(component.items).toEqual([]);
+    });
+
+    it('should set items list when isEditTypicals is false', () => {
+      const items: any[] = [{ id: '1', itemDescription: 'item1' }];
+      const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
+      estimateTakeoffApi.selectedItems$ = of(items);
+
+      component.isEditTypicals = false;
+
+      component.ngOnInit();
+
+      expect(component.items).toEqual(items);
+    });
   });
 
   describe('on closePopUp', () => {
@@ -90,43 +145,24 @@ describe('ManageTypicalsComponent', () => {
     expect(component.closeManageTypicalsPopUp.emit).toHaveBeenCalledWith(false);
   });
 
-  describe('ngOnChanges', () => {
-    it('should set isDisabledSavebutton to false if isEditTypicals not true', () => {
-      component.isEditTypicals = false;
-
-      component.ngOnChanges();
-
-      expect(component.isDisabledSaveButton).toBeFalsy();
-    });
-
-    it('should set isDisabledSavebutton to true if isEditTypicals  true', () => {
-      component.isEditTypicals = true;
-
-      component.ngOnChanges();
-
-      expect(component.isDisabledSaveButton).toBeTruthy();
-    });
-  });
-
   describe('manageTypicalsForm', () => {
     it('should return null if cannot find typicals name', () => {
       component.manageTypicalsForm = new FormBuilder().group({});
       expect(component.typicalName).toBeNull();
     });
 
-    test.each([[''], [' '], [null], [undefined]])
-      (
-        'typicalName should show error when typical name is empty, empty with space, null or undefined and create button is clicked',
-        (typicalName) => {
-          component.typicalName.setValue(typicalName);
-          component.isOnSubmit = true;
-          component.ngOnInit();
+    test.each([[''], [' '], [null], [undefined]])(
+      'typicalName should show error when typical name is empty, empty with space, null or undefined and create button is clicked',
+      (typicalName) => {
+        component.typicalName.setValue(typicalName);
+        component.isOnSubmit = true;
+        component.ngOnInit();
 
-          expect(component.typicalName.errors).toBeDefined();
-          expect(component.typicalName.errors.required).toBeDefined();
-          expect(component.showErrorForWhitespaceInvalidTypicalsName).toBe(true);
-        }
-      );
+        expect(component.typicalName.errors).toBeDefined();
+        expect(component.typicalName.errors.required).toBeDefined();
+        expect(component.showErrorForWhitespaceInvalidTypicalsName).toBe(true);
+      }
+    );
 
     it('typicalName should show error when name already exists and create button is clicked', () => {
       component.typicalName.errors.notUniqueName = true;

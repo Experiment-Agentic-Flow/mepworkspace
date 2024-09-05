@@ -37,7 +37,7 @@ export class TypicalsEffects {
       this.actions$.pipe(
         ofType(TypicalsActions.createTypicalSuccess),
         map(() =>
-          this.toastService.success(this.translocoService.translate('typicals.workBreakdown.createTypicalSucces'))
+          this.toastService.success(this.translocoService.translate('typicals.workBreakdown.createTypicalSuccess'))
         )
       ),
     { dispatch: false }
