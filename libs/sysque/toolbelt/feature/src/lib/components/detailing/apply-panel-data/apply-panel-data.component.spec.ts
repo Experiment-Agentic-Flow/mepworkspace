@@ -127,7 +127,7 @@ describe('ApplyPanelDataComponent', () => {
     expect(component.checkCircuits).toEqual([]);
     expect(component.isWarning).toBe(false);
     expect(getCircuitDataSpy).toHaveBeenCalled();
-    expect(windowResizeSpy).toHaveBeenCalledWith(465);
+    expect(windowResizeSpy).toHaveBeenCalledWith(480);
   });
 
   it('should reset drop down when isDirty is true and panel is not selected', () => {
@@ -378,7 +378,7 @@ describe('ApplyPanelDataComponent', () => {
 
   it('should resize window and clear warning message on dismiss click', () => {
     // Arrange
-    const alertHeight = 465;
+    const alertHeight = 480;
     const windowResizeSpy = jest.spyOn(component, 'windowResize');
 
     // Act
