@@ -20,6 +20,7 @@ import {
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { ApplyPanelDataReceiveController } from '../../receive-controllers/apply-paneldata-receive-controller';
 import { CircuitList } from '../../models/paneldata-info';
+import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 
 @Injectable({
   providedIn: 'root',
@@ -54,7 +55,7 @@ export class PanelDataFacade implements IPanelDataFacade {
     return this.panelDataService.OnCloseWindow();
   }
 
-  public validateSelection() {
+  public validateSelection(): Observable<PanelCircuitDataReturnCodes> {
     this.panelStore.dispatch(ValidatePanelCircuitData());
     return this.panelStore.select(selectValidElementSelection);
   }
