@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HomePageHeaderComponent } from './home-page-header.component';
 
-describe('HomePageComponent', () => {
+describe('HomePageHeaderComponent', () => {
   let component: HomePageHeaderComponent;
   let fixture: ComponentFixture<HomePageHeaderComponent>;
 
