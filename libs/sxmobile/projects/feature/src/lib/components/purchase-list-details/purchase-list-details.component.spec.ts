@@ -5,6 +5,7 @@ import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-acce
 import { MockService } from "ng-mocks";
 import { EMPTY, Subject } from "rxjs";
 import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
+import { ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -25,6 +26,23 @@ describe('PurchaseListDetailsComponent', () => {
     projectBreadcrumbsChanged: jest.fn(),
   });
 
+  const mockSelectProject = {
+    id: '1',
+    projectName: 'Westminster Building',
+    managerName: 'Tom Green',
+    formattedAddress: '123 A St. Beverly Hills, CA 90210',
+    createdAt: new Date('01 July 2001').toDateString(),
+    startDate: new Date('17 July 2001').toDateString(),
+  };
+
+  const mockQuickList = [
+    { id: '1', name: 'Product A', quantity: 3 },
+    { id: '2', name: 'Product B', quantity: 5 },
+  ];
+
+  const mockProduct = { id: '1', name: 'Product A' };
+  const mockProductNotInQuickList = { id: '3', name: 'Product C' };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [PurchaseListDetailsComponent, MepSpinnerDirectiveStub],
@@ -36,6 +54,7 @@ describe('PurchaseListDetailsComponent', () => {
 
     fixture = TestBed.createComponent(PurchaseListDetailsComponent);
     component = fixture.componentInstance;
+    component.quickList = mockQuickList;
     fixture.detectChanges();
   });
 
@@ -66,14 +85,57 @@ describe('PurchaseListDetailsComponent', () => {
   });
 
   it('should add item to quick list', () => {
-    component.addToQuickList(component.purchaseListItems[0], 0);
-    expect(component.purchaseListItems[0].amount).toBe(1);
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const addToQuickListSpy = jest.spyOn(projectsFacade, 'addToQuickList');
+    component.selectedProject = mockSelectProject;
+    component.addToQuickList(component.purchaseListItems[0]);
+    expect(addToQuickListSpy).toHaveBeenCalledWith(mockSelectProject.id, component.purchaseListItems[0]);
   });
 
   it('should remove item from quick list', () => {
-    component.addToQuickList(component.purchaseListItems[0], 0);
-    component.removeFromQuickList(component.purchaseListItems[0], 0);
-    expect(component.purchaseListItems[0].amount).toBe(0);
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const removeFromQuickListSpy = jest.spyOn(projectsFacade, 'removeFromQuickList');
+    component.selectedProject = mockSelectProject;
+    component.addToQuickList(component.purchaseListItems[0]);
+    component.removeFromQuickList(component.purchaseListItems[0]);
+    expect(removeFromQuickListSpy).toHaveBeenCalledWith(mockSelectProject.id, component.purchaseListItems[0].id);
+  });
+
+
+  describe('getQuantity', () => {
+    it('should return the correct quantity for a product in the quick list', () => {
+      const quantity = component.getQuantity(mockProduct);
+      expect(quantity).toBe(3);
+    });
+
+    it('should return undefined for a product not in the quick list', () => {
+      const quantity = component.getQuantity(mockProductNotInQuickList);
+      expect(quantity).toBeUndefined();
+    });
+  });
+
+  describe('handleCounterChange', () => {
+    it('should call changeProductQuantity with correct arguments', () => {
+      const changeProductQuantitySpy = jest.spyOn(projectsFacadeStub, 'changeProductQuantity');
+      const quantity = 4;
+      component.selectedProject = { id: '123' } as ProcurementProject;
+
+      component.handleCounterChange(quantity, mockProduct);
+
+      expect(changeProductQuantitySpy).toHaveBeenCalledWith('123', '1', 4);
+    });
+  });
+
+  describe('isInQuickList', () => {
+    it('should return true if the product is in the quick list', () => {
+      const isInList = component.isInQuickList(mockProduct);
+      expect(isInList).toBeTruthy();
+    });
+
+    it('should return false if the product is not in the quick list', () => {
+      const isInList = component.isInQuickList(mockProductNotInQuickList);
+      expect(isInList).toBeFalsy();
+    });
   });
 
   it('should toggle card view', () => {

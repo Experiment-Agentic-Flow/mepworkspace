@@ -154,17 +154,8 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     return this.innerWidth > DeviceWidth.mobileMaxWidth;
   }
 
-  addToQuickList(productItem, i) {
-    this.purchaseListItems = this.purchaseListItems.map((item, index) => {
-      if (productItem.id === item.id) {
-        return {
-          ...item,
-          amount: 1
-        };
-      }
-      return item;
-    });
-    this.projectsFacade.addToQuickList(this.selectedProject?.id, this.purchaseListItems[i]);
+  addToQuickList(productItem) {
+    this.projectsFacade.addToQuickList(this.selectedProject?.id, productItem);
     this.toastService.success(
       'Product was added to the Quick List successfully',
       null,
@@ -172,17 +163,8 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     );
   }
 
-  removeFromQuickList(productItem, i) {
-    this.purchaseListItems = this.purchaseListItems.map((item, index) => {
-      if (productItem.id === item.id) {
-        return {
-          ...item,
-          amount: 0
-        };
-      }
-      return item;
-    });
-    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.purchaseListItems[i]);
+  removeFromQuickList(productItem) {
+    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, productItem.id);
     this.toastService.success(
       'Product was removed from Quick List successfully',
       null,
@@ -190,12 +172,12 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     );
   }
 
-  getAmount(product) {
-    return this.quickList.find(item => product.id === item.id)?.amount;
+  getQuantity(product) {
+    return this.quickList.find(item => product.id === item.id)?.quantity;
   }
 
-  handleCounterChange(amount, product) {
-    this.projectsFacade.changeProductAmount(this.selectedProject?.id, product, amount);
+  handleCounterChange(quantity, product) {
+    this.projectsFacade.changeProductQuantity(this.selectedProject?.id, product.id, quantity);
   }
 
 

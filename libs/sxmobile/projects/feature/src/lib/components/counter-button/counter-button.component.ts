@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { QuantityUom } from "@hcworkspace/sxmobile/projects/model";
 
 @Component({
   selector: 'mep-counter-button',
@@ -7,17 +8,19 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
 })
 export class CounterButtonComponent {
 
-  @Input() counter: number = 1;
+  @Input() counter: number;
+  @Input() uom: string = QuantityUom.EA;
+  @Input() step: number = 100;
   @Output() counterChange: EventEmitter<number> = new EventEmitter<number>();
 
   increment() {
-    this.counter++;
+    this.counter = this.counter + this.step;
     this.counterChange.emit(this.counter);
   }
 
   decrement() {
-    if (this.counter < 2) return;
-    this.counter--;
+    if (this.counter === 0) return;
+    this.counter = this.counter - this.step;
     this.counterChange.emit(this.counter);
   }
 }

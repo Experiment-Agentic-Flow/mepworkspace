@@ -458,7 +458,7 @@ describe('Projects Reducer', () => {
 
         const result = projectsReducer(initialState, action);
         const expectedQuickList = {
-          [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+          [mockProjectId]: [{ ...mockProductItem, quantity: 100 }]
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -468,7 +468,7 @@ describe('Projects Reducer', () => {
         const state: SxmobileProjectsState = {
           ...initialState,
           quickLists: {
-            [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+            [mockProjectId]: [{ ...mockProductItem, quantity: 100 }]
           },
         };
 
@@ -480,7 +480,7 @@ describe('Projects Reducer', () => {
 
         const result = projectsReducer(state, action);
         const expectedQuickList = {
-          [mockProjectId]: [{ ...mockProductItem, amount: 1 }, { ...mockProductItem, amount: 1 }],
+          [mockProjectId]: [{ ...mockProductItem, quantity: 100 }, { ...mockProductItem, quantity: 100 }],
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -492,13 +492,13 @@ describe('Projects Reducer', () => {
         const initialStateWithProduct = {
           ...initialState,
           quickLists: {
-            [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+            [mockProjectId]: [{ ...mockProductItem, quantity: 1 }]
           },
         };
 
         const action = ProjectsActions.removeFromQuickList({
           projectId: mockProjectId,
-          productItem: mockProductItem,
+          productId: mockProductItem.id,
         });
 
         const result = projectsReducer(initialStateWithProduct, action);
@@ -511,14 +511,14 @@ describe('Projects Reducer', () => {
         const initialStateWithProduct = {
           ...initialState,
           quickLists: {
-            [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+            [mockProjectId]: [{ ...mockProductItem, quantity: 1 }]
           },
         };
 
         const nonExistingProductItem = { id: 'non-existing', name: 'Non-existing product' };
         const action = ProjectsActions.removeFromQuickList({
           projectId: mockProjectId,
-          productItem: nonExistingProductItem,
+          productId: nonExistingProductItem.id,
         });
 
         const result = projectsReducer(initialStateWithProduct, action);
@@ -527,25 +527,25 @@ describe('Projects Reducer', () => {
       });
     });
 
-    describe('changeProductAmount', () => {
-      it('should change the amount of a product in the quick list', () => {
+    describe('changeProductQuantity', () => {
+      it('should change the quantity of a product in the quick list', () => {
         const initialStateWithProduct = {
           ...initialState,
           quickLists: {
-            [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+            [mockProjectId]: [{ ...mockProductItem, quantity: 1 }]
           },
         };
 
-        const newAmount = 5;
-        const action = ProjectsActions.changeProductAmount({
+        const newQuantity = 5;
+        const action = ProjectsActions.changeProductQuantity({
           projectId: mockProjectId,
-          productItem: mockProductItem,
-          amount: newAmount,
+          productId: mockProductItem.id,
+          quantity: newQuantity,
         });
 
         const result = projectsReducer(initialStateWithProduct, action);
         const expectedQuickList = {
-          [mockProjectId]: [{ ...mockProductItem, amount: newAmount }]
+          [mockProjectId]: [{ ...mockProductItem, quantity: newQuantity }]
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -555,16 +555,16 @@ describe('Projects Reducer', () => {
         const initialStateWithProduct = {
           ...initialState,
           quickLists: {
-            [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+            [mockProjectId]: [{ ...mockProductItem, quantity: 1 }]
           },
         };
 
         const nonExistingProductItem = { id: 'non-existing', name: 'Non-existing product' };
-        const newAmount = 5;
-        const action = ProjectsActions.changeProductAmount({
+        const newQuantity = 5;
+        const action = ProjectsActions.changeProductQuantity({
           projectId: mockProjectId,
-          productItem: nonExistingProductItem,
-          amount: newAmount,
+          productId: nonExistingProductItem.id,
+          quantity: newQuantity,
         });
 
         const result = projectsReducer(initialStateWithProduct, action);
