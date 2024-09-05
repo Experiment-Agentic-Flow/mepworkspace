@@ -6,7 +6,7 @@ import { DrawingsService } from '../services/drawings.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { Drawing, DrawingOverlay, StatusType, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { VersionDrawingsFacade } from '../+state/version-drawings.facade';
+import { VersionDrawingsFacade } from '../+state/version-drawings/version-drawings.facade';
 
 describe('DrawingsApiService', () => {
   let actions$: ReplaySubject<any>;

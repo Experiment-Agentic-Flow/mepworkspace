@@ -8,7 +8,7 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { filter, map, merge, of } from "rxjs";
-import { orchestrateCopyAnnotationsToNewDrawingSuccess } from './drawings.actions';
+import { orchestrateCopyAnnotationsToNewDrawingSuccess } from '../drawings.actions';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
 

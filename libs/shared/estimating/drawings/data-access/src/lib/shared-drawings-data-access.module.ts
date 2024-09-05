@@ -12,7 +12,9 @@ import {
 } from './+state/unsynced-drawings.reducer';
 import { DrawingsApiService } from './api-services/drawings-api.service';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { VersionDrawingsEffects } from './+state/version-drawings.effects';
+import { VersionDrawingsEffects } from './+state/version-drawings/version-drawings.effects';
+import { initialVersionDrawingsState, VERSION_DRAWINGS_FEATURE_KEY, versionDrawingsReducer } from './+state/version-drawings/version-drawings.reducer';
+import { version } from 'fabric/fabric-impl';
 
 @NgModule({
   imports: [
@@ -21,6 +23,7 @@ import { VersionDrawingsEffects } from './+state/version-drawings.effects';
     StoreModule.forFeature(UNSYNCED_DRAWINGS_FEATURE_KEY, unSyncedDrawingsReducer, {
       initialState: initialUnSyncedDrawingsState,
     }),
+    StoreModule.forFeature(VERSION_DRAWINGS_FEATURE_KEY, versionDrawingsReducer, { initialState: initialVersionDrawingsState }),
     EffectsModule.forFeature([DrawingsEffects, PublishDrawingsEventsEffects, VersionDrawingsEffects]),
   ],
   providers: [{ provide: DrawingsApi, useExisting: DrawingsApiService }]
