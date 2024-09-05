@@ -12,14 +12,16 @@ import {
   SharedUserInterfaceMepToolbarModule,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Observable, of, Subject } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { map, mergeMap, takeUntil } from 'rxjs/operators';
 
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { CommonModule } from '@angular/common';
 import { featureScopeName } from '../../transloco.scope';
-import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Assembly, ContentList, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
+import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -32,7 +34,8 @@ import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepGridModule
-  ]
+  ],
+  providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }]
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
@@ -46,6 +49,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   isSpinnerVisible = false;
   sortedAssemblies: Assembly[] = [];
   gridOptions: MEPGridOptions;
+  lists: ContentList[];
   selectedListId: string;
   private selectedAssembly: Assembly;
   toolbarItems = [];
@@ -61,6 +65,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
     private assembliesFacade: AssembliesFacade,
+    private contentListManagementApi: ContentListManagementApi,
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
@@ -72,14 +77,19 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       this.setToolbarItems();
       return of(this.setupGridOptions());
     })).subscribe(() => {
-      this.assembliesFacade.lists$
+      this.contentListManagementApi.lists$
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe((lists) => {
+          this.lists = lists;
           this.hasNoLists = !lists || lists.length === 0;
         });
 
-      this.assembliesFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
+      this.contentListManagementApi.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
         this.clearDataSource();
+        // If there is only one list and the selected list becomes undefined, it means there are no remaining lists
+        if(this.lists.length === 1 && list === undefined) {
+          this.hasNoLists = true;
+        }
         this.selectedListId = list?.id;
         if (list) {
           this.assembliesFacade.loadAssemblies(this.selectedListId);
