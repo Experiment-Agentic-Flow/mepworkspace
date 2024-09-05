@@ -18,6 +18,7 @@ import {
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
 import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import {
   MEPColumnOptions,
   MEPGridComponent,
@@ -39,7 +40,6 @@ import {
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Observable, filter, first, map, raceWith, take } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
-import { TrimbleContentExplorerHelperService } from '../../services/trimble-content-explorer-helper.service';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',

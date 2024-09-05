@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
-import { LicenseFacade } from '../+state/license/license.facade';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { LicenseFacade } from '../+state/license/license.facade';
 
 /**
  * `LicenseApiService`
@@ -14,6 +13,7 @@ import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
   providedIn: 'root',
 })
 export class LicenseApiService implements LicenseApi {
+  licenseAccountId$ = this.licenseFacade.licenseAccountId$;
 
   constructor(private licenseFacade: LicenseFacade) {}
 }

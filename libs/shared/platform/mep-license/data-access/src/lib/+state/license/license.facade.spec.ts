@@ -82,7 +82,7 @@ describe('LicenseFacade', () => {
   it('license$ should return the trimble license', () => {
     jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === licenseQuery.getLicense) {
-        return of({id: "LIC_123", licenseType: LicenseType.EmsPooled});
+        return of({ id: 'LIC_123', licenseType: LicenseType.EmsPooled });
       }
       return EMPTY;
     });
@@ -94,9 +94,28 @@ describe('LicenseFacade', () => {
     facade.license$.subscribe((license) => emits.push(license));
 
     expect(emits).not.toBeNull();
-    expect(emits[0]).toEqual({id: "LIC_123", licenseType: LicenseType.EmsPooled});
+    expect(emits[0]).toEqual({ id: 'LIC_123', licenseType: LicenseType.EmsPooled });
   });
-  
+
+  describe('licenseAccountId$', () => {
+    it('should select getLicenseAccountId', () => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
+        if (selector === licenseQuery.getLicenseAccountId) {
+          return of('customer-id');
+        }
+        return EMPTY;
+      });
+
+      const facade = new LicenseFacade(store);
+
+      const emits = [];
+      facade.licenseAccountId$.subscribe((license) => emits.push(license));
+
+      expect(emits).not.toBeNull();
+      expect(emits[0]).toEqual('customer-id');
+    });
+  });
+
   it('newCustomerSelection() should dispatch a newCustomerSelection action', () => {
     const facade = TestBed.inject(LicenseFacade);
     const store = TestBed.inject(Store);

@@ -1,22 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { MockService } from 'ng-mocks';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
-import { StateService } from '../../application-services/state.service';
+import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { AssembliesContentProvider } from './assemblies-content-provider';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import {
   ExtendedDiscoveryItem,
   TrimbleContentListItem,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
-import { TrimbleContentExplorerHelperService } from 'libs/shared/estimating/item-library/feature/src/lib/services/trimble-content-explorer-helper.service';
 import { DiscountOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { AssembliesContentProvider } from './assemblies-content-provider';
 
 describe('AssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
@@ -234,7 +233,7 @@ describe('AssembliesContentProvider', () => {
         );
         spyOn(trimbleContentExplorerApi, 'getExtendedData');
         featureFlagsApi.featureTopazUserPricing$ = of(true);
-        
+
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
           expect(trimbleContentExplorerApi.getExtendedData).toHaveBeenCalledWith(['99']);
           done();
@@ -258,7 +257,7 @@ describe('AssembliesContentProvider', () => {
         );
         spyOn(trimbleContentExplorerApi, 'getExtendedData');
         featureFlagsApi.featureTopazUserPricing$ = of(false);
-        
+
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
           expect(trimbleContentExplorerApi.getExtendedData).not.toHaveBeenCalled();
           done();
