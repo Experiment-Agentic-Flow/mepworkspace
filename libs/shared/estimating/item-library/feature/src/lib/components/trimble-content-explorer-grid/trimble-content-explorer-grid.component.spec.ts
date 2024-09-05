@@ -61,6 +61,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       deleteExtendedDataItemFailure$: NEVER,
       updateExtendedDataItemSuccess$: NEVER,
       updateExtendedDataItemFailure$: NEVER,
+      extendedDataLoadedSuccessfully$: of(true)
     });
     trimbleContentExplorerFacade.extendedData$ = of([
       {

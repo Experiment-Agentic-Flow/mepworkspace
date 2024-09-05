@@ -41,6 +41,7 @@ import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Observable, filter, first, map, raceWith, take, withLatestFrom } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import isEqual from 'lodash/isEqual';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -83,6 +84,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
   selectedItems = [];
+  extendedDataLoadedSuccessfully: boolean;
   private ids: string[];
 
   constructor(
@@ -93,7 +95,11 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     private regionService: RegionService,
     private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService,
     private viewContainerRef: ViewContainerRef
-  ) {}
+  ) {
+    this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$.pipe(takeUntilDestroyed()).subscribe((value) => {
+      this.extendedDataLoadedSuccessfully = value;
+    });
+  }
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
@@ -338,13 +344,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   }
 
   private setCustomProperties(topazData: DiscoveryItem[]): Promise<ExtendedDiscoveryItem[]> {
-    let extendedDataLoadedSuccessfully;
-    this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$.pipe(take(1)).subscribe((value) => {
-      extendedDataLoadedSuccessfully = value;
-    });
-
     const currentIds = topazData.map((item) => item.id);
-    if (!isEqual(this.ids, currentIds) || !extendedDataLoadedSuccessfully) {
+    if (!isEqual(this.ids, currentIds) || !this.extendedDataLoadedSuccessfully) {
       this.ids = topazData.map((item) => item.id);
       this.trimbleContentExplorerFacade.getExtendedData(currentIds);
     }
