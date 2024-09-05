@@ -1,7 +1,8 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Subject, takeUntil } from 'rxjs';
-import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Subject } from 'rxjs';
+import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/projects/model';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-quick-list-item',
@@ -9,18 +10,27 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
   styleUrl: './quick-list-item.component.scss',
 })
 export class QuickListItemComponent implements OnInit, OnDestroy {
+  @Input() selectedProject: ProcurementProject;
+  @Input() productItem: ProductItem;
   unsubscribe$ = new Subject<void>();
-  selectedProduct: ProductItem;
 
-  constructor(private projectsFacade: SxmobileProjectsFacade) {}
+  constructor(
+    private projectsFacade: SxmobileProjectsFacade,
+    private toastService: MepToastService
+  ) {}
 
-  ngOnInit() {
-    this.projectsFacade.selectedProduct$.pipe(takeUntil(this.unsubscribe$)).subscribe((product) => {
-      this.selectedProduct = product;
-    });
-  }
+  ngOnInit() {}
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+  }
+
+  handleCounterChange(amount: number) {
+    this.projectsFacade.changeProductAmount(this.selectedProject?.id, this.productItem, amount);
+  }
+
+  removeFromQuickList() {
+    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.productItem);
+    this.toastService.success('Product was removed from Quick List successfully', null, 750);
   }
 }

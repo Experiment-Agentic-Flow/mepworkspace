@@ -66,6 +66,13 @@ export class AppComponent implements OnInit, OnDestroy {
           this.updateBadge(iconElement, itemCount);
         }
       });
+
+    this.navigationStateService.clickedIcon$.subscribe((iconName) => {
+      if (iconName === 'quick-list') {
+        this.router.navigate([`/projects/${this.selectedProjectId}/quick-list`]);
+        this.showSpinner = true;
+      }
+    });
   }
 
   private updateBadge(iconElement: HTMLElement, itemCount: number): void {
