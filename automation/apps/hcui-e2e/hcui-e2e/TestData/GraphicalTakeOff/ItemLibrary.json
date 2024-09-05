@@ -1,5 +1,5 @@
 [
-  //count based Item Library item in the Audit Trail grid after graphical take off
+  // 0 count based Item Library item in the Audit Trail grid after graphical take off
   {
     "ItemDescription": "Aluminum Gray",
     "CatalogNumber": "TP7102723",
@@ -22,7 +22,7 @@
     "Source": "Custom Library",
     "Measure": "C"
   },
-  //length based Item Library item in the Audit Trail grid after graphical take off
+  // 1 length based Item Library item in the Audit Trail grid after graphical take off
   {
     "ItemDescription": "Aluminum Gray",
     "CatalogNumber": "TP7102723",

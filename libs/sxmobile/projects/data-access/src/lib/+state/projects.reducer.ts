@@ -18,6 +18,7 @@ export interface SxmobileProjectsState {
   selectedProject: ProcurementProject;
   selectedPurchaseList: PurchaseList;
   selectedProduct: ProductItem;
+  quickLists: {};
 }
 
 export interface ProjectsPartialState {
@@ -55,6 +56,7 @@ export const initialState: SxmobileProjectsState = {
   selectedProject: null,
   selectedPurchaseList: null,
   selectedProduct: null,
+  quickLists: {}
 };
 
 export const projectsReducer = createReducer(
@@ -151,4 +153,58 @@ export const projectsReducer = createReducer(
     ...state,
     selectedProduct: product,
   })),
+  on(projectsActions.addToQuickList, (state, {projectId, productItem}) => {
+    const updatedQuickLists = state.quickLists  || {};
+    const existingList = updatedQuickLists[projectId]?.length ? [...updatedQuickLists[projectId]] : [];
+    existingList.push({...productItem, amount: 1});
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList
+      },
+    };
+  }),
+  on(projectsActions.removeFromQuickList, (state, { projectId, productItem }) => {
+    const updatedQuickLists = state.quickLists  || {};
+    const existingList = updatedQuickLists[projectId]?.length ? [...updatedQuickLists[projectId]] : [];
+    const index = existingList.findIndex(item => item.id === productItem.id);
+    if (index !== -1) {
+      existingList.splice(index, 1);
+    }
+    if (!existingList.length) {
+      const { [projectId]: omittedProperty, ...remainingQuickLists }: {[key: string]:{}} = updatedQuickLists;
+      return {
+        ...state,
+        quickLists: {
+          ...remainingQuickLists
+        },
+      };
+    }
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList
+      },
+    };
+  }),
+  on(projectsActions.changeProductAmount, (state, { projectId, productItem, amount }) => {
+    const updatedQuickLists = state.quickLists  || {};
+    const existingList = updatedQuickLists[projectId]?.length ? [...updatedQuickLists[projectId]] : [];
+    const index = existingList.findIndex(item => item.id === productItem.id);
+    if (index !== -1) {
+      existingList[index] = {
+        ...existingList[index],
+        amount
+      }
+    }
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList
+      },
+    };
+  }),
 );

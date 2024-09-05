@@ -8,8 +8,8 @@ import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextre
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxSelectBoxModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
-import { of } from 'rxjs';
+import { MockModule, MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { CreateWorkspacePopupComponent } from './create-workspace-popup.component';
@@ -20,7 +20,8 @@ describe('CreateWorkspacePopupComponent', () => {
 
   let sessionStorageService: Partial<SessionStorageService>;
   let scalesServiceStub: Partial<ScalesService>;
-  let stateServiceStub;
+  let stateService: StateService;
+
   beforeEach(async () => {
     sessionStorageService = {
       get: (key: string) => {
@@ -31,12 +32,13 @@ describe('CreateWorkspacePopupComponent', () => {
     jest.spyOn(sessionStorageService, 'set');
 
     scalesServiceStub = {
-      scales$: of(<Scale[]>[{ id: 'test' }]),
+      scales$: of([{ id: 'test' } as Scale]),
     };
 
-    stateServiceStub = {
-      isCurrentDrawingScaleIsometric$: of(),
-    };
+    stateService = MockService(StateService, {
+      isCurrentDrawingScaleIsometric$: EMPTY,
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -55,7 +57,7 @@ describe('CreateWorkspacePopupComponent', () => {
         FormBuilder,
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: SessionStorageService, useFactory: () => sessionStorageService },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: StateService, useFactory: () => stateService },
       ],
     }).compileComponents();
   });
@@ -139,6 +141,32 @@ describe('CreateWorkspacePopupComponent', () => {
       } as SaveWorkspaceCallbackData);
 
       expect(component.detailScale.value).toBe(null);
+    });
+
+    it('should enable detailScale control if the current scale of drawing is NOT isometric', () => {
+      const isCurrentDrawingScaleIsometricSubject = new BehaviorSubject<boolean>(false);
+      stateService.isCurrentDrawingScaleIsometric$ = isCurrentDrawingScaleIsometricSubject.asObservable();
+
+      fixture = TestBed.createComponent(CreateWorkspacePopupComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      isCurrentDrawingScaleIsometricSubject.next(false);
+
+      expect(component.detailScale.enabled).toEqual(true);
+    });
+
+    it('should disable detailScale control if the current scale of drawing is isometric', () => {
+      const isCurrentDrawingScaleIsometricSubject = new BehaviorSubject<boolean>(false);
+      stateService.isCurrentDrawingScaleIsometric$ = isCurrentDrawingScaleIsometricSubject.asObservable();
+
+      fixture = TestBed.createComponent(CreateWorkspacePopupComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      isCurrentDrawingScaleIsometricSubject.next(true);
+
+      expect(component.detailScale.enabled).toEqual(false);
     });
 
     describe('scaleDropdown', () => {
