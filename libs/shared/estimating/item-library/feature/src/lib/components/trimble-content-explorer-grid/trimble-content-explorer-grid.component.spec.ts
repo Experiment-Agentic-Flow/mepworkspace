@@ -54,7 +54,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
       createExtendedDataItem: () => EMPTY,
       updateExtendedDataItem: () => EMPTY,
       deleteExtendedDataItem: () => EMPTY,
-      resetLoadedExtendedDataSuccessfully: () => EMPTY,
       createExtendedDataItemSuccess$: NEVER,
       createExtendedDataItemFailure$: NEVER,
       deleteExtendedDataItemSuccess$: NEVER,
@@ -79,7 +78,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
         },
       },
     ] as TrimbleContentListItem[]);
-    trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(undefined);
 
     regionService = MockService(RegionService);
     trimbleContentExplorerHelperService = MockService(TrimbleContentExplorerHelperService);
@@ -542,18 +540,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
       expect(gridDataSource.reload).not.toHaveBeenCalled();
     });
-
-    it('should reload grid and reset status of loaded extended data', () => {
-      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      jest.spyOn(gridDataSource, 'reload');
-      jest.spyOn(trimbleContentExplorerFacade, "resetLoadedExtendedDataSuccessfully");
-
-      component.setPagedSearchResults([{ id: '1' }] as DiscoveryItem[], 1, 1);
-
-      expect(gridDataSource.reload).toHaveBeenCalled();
-      expect(trimbleContentExplorerFacade.resetLoadedExtendedDataSuccessfully).toHaveBeenCalled();
-    });
   });
 
   describe('Grid Datasource', () => {
@@ -632,7 +618,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
               sourceIdentifier: 's1',
             },
           ] as TrimbleContentListItem[]);
-          trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
 
           const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
           const component = fixture.componentInstance;
@@ -729,62 +714,61 @@ describe('TrimbleContentExplorerGridComponent', () => {
           expect(resultData).not.toBeDefined();
           expect(trimbleContentExplorerHelperServiceSpy).not.toHaveBeenCalled();
         }));
-
-        it('should call displayUnableLoadDataWarning when error occured on extendedData$ and data didn\'t load successfully', fakeAsync(() => {
-          (window as any).$ = $;
-          const translocoService = TestBed.inject(TranslocoService);
-          jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
-            switch(arg) {
-              case 'itemLibrary.trimbleContentExplorer.errors.unableLoadData':
-                return '<b>Unable to Load Data</b>';
-              case 'itemLibrary.trimbleContentExplorer.errors.connectToServer':
-                return 'We can\'t seem to connect to the server. Please try again.';
-            }
-          });
-    
-          trimbleContentExplorerFacade.extendedData$ = of(null as TrimbleContentListItem[]);
-          trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(false);
-    
-          const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-          const component = fixture.componentInstance;
-          component.config = {
-            gridOptions: createGridOptions({
-              columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
-            }),
-          };
-          fixture.detectChanges();
-    
-          component.resultsGrid = {
-            dxGrid: {
-              instance: {
-                element: () => {
-                  const grid = document.createElement('div');
-                  const noDataSpan = document.createElement('span');
-                  noDataSpan.className = 'dx-datagrid-nodata';
-                  grid.appendChild(noDataSpan);
-                  document.body.appendChild(grid);
-                  return grid;
-                }
-              },
-            },
-          } as any;
-          component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
-          
-          const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-          const gridDataSource = grid.gridOptions.dataSource as DataSource;
-    
-          gridDataSource.load().then((data) => {});
-          tick(100);
-          fixture.detectChanges();
-    
-          const headerContent = fixture.debugElement.query(By.css('.dx-datagrid-nodata h1')).nativeElement;
-          expect(headerContent.textContent).toEqual('Unable to Load Data');
-          
-          const paragraphContent = fixture.debugElement.query(By.css('.dx-datagrid-nodata p')).nativeElement;
-          expect(paragraphContent.textContent).toEqual('We can\'t seem to connect to the server. Please try again.');
-        }));
       });
     });
+
+    it('should call displayUnableLoadDataWarning when error occured on extendedData$ and data didn\'t load successfully', fakeAsync(() => {
+      (window as any).$ = $;
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
+        switch(arg) {
+          case 'itemLibrary.trimbleContentExplorer.errors.unableLoadData':
+            return '<b>Unable to Load Data</b>';
+          case 'itemLibrary.trimbleContentExplorer.errors.connectToServer':
+            return 'We can\'t seem to connect to the server. Please try again.';
+        }
+      });
+
+      trimbleContentExplorerFacade.extendedData$ = of(null as TrimbleContentListItem[]);
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+        }),
+      };
+      fixture.detectChanges();
+
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            element: () => {
+              const grid = document.createElement('div');
+              const noDataSpan = document.createElement('span');
+              noDataSpan.className = 'dx-datagrid-nodata';
+              grid.appendChild(noDataSpan);
+              document.body.appendChild(grid);
+              return grid;
+            }
+          },
+        },
+      } as any;
+      component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
+      
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+
+      gridDataSource.load().then((data) => {});
+      tick(100);
+      fixture.detectChanges();
+
+      const headerContent = fixture.debugElement.query(By.css('.dx-datagrid-nodata h1')).nativeElement;
+      expect(headerContent.textContent).toEqual('Unable to Load Data');
+      
+      const paragraphContent = fixture.debugElement.query(By.css('.dx-datagrid-nodata p')).nativeElement;
+      expect(paragraphContent.textContent).toEqual('We can\'t seem to connect to the server. Please try again.');
+    }));
 
     describe('update', () => {
       it('should create the extendedDataItem with the updated values as itemProps when the extendedItemId is not found on the element', fakeAsync(() => {

@@ -8,12 +8,11 @@ describe('TrimbleContentExplorer Reducer', () => {
     initialState = {
       extendedData: [],
       listId: undefined,
-      extendedDataLoadedSuccessfully: undefined
     };
   });
 
   describe('getExtendedDataSuccess', () => {
-    it('should set extendedData from the service response and update the status of loaded', () => {
+    it('should set extendedData from the service response', () => {
       const mockStateData = [
         {
           id: '242756',
@@ -31,7 +30,6 @@ describe('TrimbleContentExplorer Reducer', () => {
       );
       expect(newState).toEqual({
         ...state,
-        extendedDataLoadedSuccessfully: true,
         extendedData: mockStateData,
       });
     });
@@ -69,7 +67,7 @@ describe('TrimbleContentExplorer Reducer', () => {
   });
 
   describe('getExtendedDataFailure', () => {
-    it('should set extendedData to empty array on failure and update the status of loaded', () => {
+    it('should set extendedData to empty array on failure', () => {
       const state = Object.freeze({ ...initialState, extendedData: undefined });
 
       const newState = trimbleContentExplorerReducer(
@@ -78,7 +76,6 @@ describe('TrimbleContentExplorer Reducer', () => {
       );
       expect(newState).toEqual({
         ...state,
-        extendedDataLoadedSuccessfully: false,
         extendedData: null,
       });
     });
@@ -184,25 +181,6 @@ describe('TrimbleContentExplorer Reducer', () => {
       expect(newState).toEqual({
         ...state,
         extendedData: expectedExtendedData,
-      });
-    });
-  });
-
-  describe('resetLoadedExtendedDataSuccessfully', () => {
-    it('should set extendedDataLoadedSuccessfully to undefined', () => {
-      const state = Object.freeze({
-        ...initialState,
-        extendedDataLoadedSuccessfully: true
-      });
-
-      const newState = trimbleContentExplorerReducer(
-        state,
-        TrimbleContentExplorerActions.resetLoadedExtendedDataSuccessfully()
-      );
-
-      expect(newState).toEqual({
-        ...state,
-        extendedDataLoadedSuccessfully: undefined
       });
     });
   });
