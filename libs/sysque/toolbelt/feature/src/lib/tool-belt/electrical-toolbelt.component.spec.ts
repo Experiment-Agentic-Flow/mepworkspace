@@ -4,9 +4,6 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElectricalToolbeltComponent } from './electrical-toolbelt.component';
-import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
-import { RotateElementComponent } from '../rotate-element/rotate-element.component';
-import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
 import { provideMockStore } from '@ngrx/store/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { RotateElementDirection } from '../models/rotate-element-direction';
@@ -36,7 +33,6 @@ const initialState = {
 describe('ElectricalToolbeltComponent', () => {
   let component: ElectricalToolbeltComponent;
   let fixture: ComponentFixture<ElectricalToolbeltComponent>;
-  let store: Store<ToolBeltState>;
   let facade: IToolbeltFacade;
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
 
@@ -54,6 +50,7 @@ describe('ElectricalToolbeltComponent', () => {
   facade.rotateElement = jest.fn();
   facade.shiftElement = jest.fn();
   facade.sendPopupRoutingAction = jest.fn();
+  facade.updateDispatchLocalStorage = jest.fn();
 
   beforeEach(async () => {
     acrylicSurfaceService = {
@@ -75,7 +72,6 @@ describe('ElectricalToolbeltComponent', () => {
   });
 
   beforeEach(() => {
-    store = TestBed.inject(Store);
     fixture = TestBed.createComponent(ElectricalToolbeltComponent);
     component = fixture.componentInstance;
     acrylicSurfaceService = TestBed.inject(AcrylicSurfaceService) as jest.Mocked<AcrylicSurfaceService>;
@@ -338,4 +334,35 @@ describe('ElectricalToolbeltComponent', () => {
     expect(acrylicSurfaceService.show).not.toHaveBeenCalled();
   });
 
+  it('should update local storage with DOWNLOAD_MISSING_FAMILIES key', () => {
+    // Arrange
+    const item: ToolItem = {
+      itemName: GlobalConstants.DownloadMissingFamiliesToolbelt,
+      itemIcon: '',
+      items: [],
+    };
+    jest.spyOn(facade, 'updateDispatchLocalStorage');
+
+    // Act
+    component.showSysquePopup(item);
+
+    // Assert
+    expect(facade.updateDispatchLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_MISSING_FAMILIES, 'true');
+  });
+
+  it('should update local storage with UPDATE_FAMILIES key', () => {
+    // Arrange
+    const item: ToolItem = {
+      itemName: GlobalConstants.UpdateFamilies,
+      itemIcon: '',
+      items: [],
+    };
+    jest.spyOn(facade, 'updateDispatchLocalStorage');
+
+    // Act
+    component.showSysquePopup(item);
+
+    // Assert
+    expect(facade.updateDispatchLocalStorage).toHaveBeenCalledWith(GlobalConstants.UPDATE_FAMILIES, 'true');
+  });
 });
