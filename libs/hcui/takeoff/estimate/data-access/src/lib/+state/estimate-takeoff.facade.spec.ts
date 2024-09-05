@@ -309,7 +309,7 @@ describe('EstimateTakeoffFacade', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  
+
   describe('linkAnnotation', () => {
     it('should emit link annotation', () => {
       const subject = TestBed.inject(EstimateTakeoffFacade);
@@ -414,5 +414,19 @@ describe('EstimateTakeoffFacade', () => {
     subject.setSelectedItems(estimateItems);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.setSelectedItems({ items: estimateItems }));
+  });
+
+  it('setSelectedTypical() should dispatch a setSelectedTypical() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const selectedTypical = {
+      id: '123456',
+      name: 'test',
+    };
+    subject.setSelectedTypical({ id: selectedTypical.id, name: selectedTypical.name });
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.setSelectedTypical({ selectedTypical: selectedTypical }));
   });
 });
