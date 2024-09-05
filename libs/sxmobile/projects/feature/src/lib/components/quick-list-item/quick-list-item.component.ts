@@ -11,13 +11,32 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 })
 export class QuickListItemComponent implements OnInit, OnDestroy {
   @Input() selectedProject: ProcurementProject;
-  @Input() productItem: ProductItem;
+  private _productItem: ProductItem;
+  isEditing = false;
+
+  @Input()
+  set productItem(item: ProductItem) {
+    this._productItem = item;
+    this.comment = item?.comment?.trim();
+    this.isCommentFieldVisible = item?.comment?.trim().length > 0;
+  }
+
+  get productItem(): ProductItem {
+    return this._productItem;
+  }
+
   unsubscribe$ = new Subject<void>();
+  isCommentFieldVisible: boolean;
+  comment: string = '';
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
     private toastService: MepToastService
   ) {}
+
+  get isCommentVisible(): boolean {
+    return this.isCommentFieldVisible;
+  }
 
   ngOnInit() {}
 
@@ -31,6 +50,29 @@ export class QuickListItemComponent implements OnInit, OnDestroy {
 
   removeFromQuickList() {
     this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.productItem);
+
     this.toastService.success('Product was removed from Quick List successfully', null, 750);
+  }
+
+  handleAddComment(): void {
+    if (this.productItem?.comment?.trim().length <= 0) {
+      this.isCommentFieldVisible = !this.isCommentFieldVisible;
+    }
+
+    this.isEditing = !this.isEditing;
+  }
+
+  onFocusOut(): void {
+    if (this.comment) {
+      this.projectsFacade.addQuickListItemComment(this.selectedProject?.id, this.productItem, this.comment);
+    } else if (!!this.comment.length && this.productItem?.comment) {
+      this.projectsFacade.addQuickListItemComment(this.selectedProject?.id, this.productItem, this.comment);
+    }
+
+    this.isEditing = !this.isEditing;
+  }
+
+  startEdit() {
+    this.isEditing = true;
   }
 }
