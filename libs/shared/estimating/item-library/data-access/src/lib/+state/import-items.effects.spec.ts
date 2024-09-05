@@ -124,7 +124,7 @@ describe('ImportItemsEffects', () => {
       },
       {
         importStatus: ImportItemsStatus.dataStaged,
-        action: ImportItemsActions.awaitingConfirmation(),
+        action: ImportItemsActions.dataStaged(),
       },
       {
         importStatus: ImportItemsStatus.confirmingImport,
@@ -239,7 +239,7 @@ describe('ImportItemsEffects', () => {
     [ImportItemsActions.importSignalRHubConnected()].forEach((testTriggerAction) => {
       it('should start file import and return no action', () => {
         const importItemsService = TestBed.inject(ImportItemsService);
-        jest.spyOn(importItemsService, 'startImport').mockReturnValue(of('url'));
+        jest.spyOn(importItemsService, 'startImport').mockReturnValue(of({ fileUploadUrl: 'url' }));
 
         const subject = TestBed.inject(ImportItemsEffects);
         const store = TestBed.inject(MockStore);
@@ -283,7 +283,7 @@ describe('ImportItemsEffects', () => {
 
         const importItemsService = TestBed.inject(ImportItemsService);
         jest.spyOn(importItemsService, 'startImport').mockImplementation(() => {
-          return of('').pipe(delay(timeoutInMillis + 1));
+          return of({ fileUploadUrl: ''}).pipe(delay(timeoutInMillis + 1));
         });
 
         const subject = TestBed.inject(ImportItemsEffects);

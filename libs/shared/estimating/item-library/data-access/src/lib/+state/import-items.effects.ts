@@ -107,7 +107,7 @@ export class ImportItemsEffects {
               case ImportItemsStatus.dataStagingFailed:
                   return ImportItemsActions.dataStagingFailed();
               case ImportItemsStatus.dataStaged:
-                return ImportItemsActions.awaitingConfirmation();
+                return ImportItemsActions.dataStaged();
               case ImportItemsStatus.confirmingImport:
                 return ImportItemsActions.confirmingImport();
                 case ImportItemsStatus.confirmingImportFailed:
