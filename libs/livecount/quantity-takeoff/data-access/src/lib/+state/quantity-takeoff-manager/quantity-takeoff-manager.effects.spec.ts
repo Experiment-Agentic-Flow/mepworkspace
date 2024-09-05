@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, QuantityTakeoffItemType, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -191,7 +191,23 @@ describe('QuantityTakeoffManagerEffects', () => {
 
       expect(emits[0]).toEqual(QuantityTakeoffAction.set3DObjectsToHighlight({ value: [1] }));
     });
-  })
+  });
+
+  it('should restore the quantity', () => {
+    const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+    const emits = [];
+    const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
+    const restoreRequest : RestoreTakeoffQuantity = { id: '1', fieldName: "count", updatedQtyValue: '10' };
+
+    let service = TestBed.inject(QuantityTakeoffService);
+    spyOn(service, 'restoreTakeoffQuantity').and.returnValue(of(true));
+
+    effect.restoreQuantity$.subscribe((action) => emits.push(action));
+    actions$.next(QuantityTakeoffAction.restoreQuantity({ restoreRequest }));
+
+    expect(emits[0]).toEqual(QuantityTakeoffAction.restoreQuantitySuccess({ restoreStatus: true }));
+  });
+
 
   afterAll(() => {
     TestBed.resetTestingModule();
