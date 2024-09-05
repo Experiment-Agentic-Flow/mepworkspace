@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -6,17 +6,11 @@ import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotatio
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import {
-  DETECTED_SCALE_NAME_NOT_FOUND,
-  Drawing,
-  RenameDrawingContext,
-} from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
+import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxTooltipModule } from 'devextreme-angular';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
@@ -111,21 +105,11 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     (toolsService.getShortcutTools as jasmine.Spy).and.returnValue([{ id: 'shortcut-tool' } as CanvasCommand]);
 
     await TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-        FormsModule,
-        NgSelectModule,
-        MockModule(DxTooltipModule),
-      ],
+      imports: [FormsModule],
       declarations: [
         MainGraphicalTakeoffToolbarComponent,
         MockComponent(CanvasToolbarComponent),
+        MockComponent(DrawingScaleSelectComponent),
         MockComponent(LayerSelectorComponent),
         MockComponent(StyleSelectorComponent),
       ],
@@ -178,38 +162,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     expect(component.drawingTools).toEqual([{ id: 'drawing-tool' } as CanvasCommand]);
     expect(component.debugTools).toEqual([{ id: 'debug-tool' } as CanvasCommand]);
     expect(component.shortcutTools).toEqual([{ id: 'shortcut-tool' } as CanvasCommand]);
-  });
-
-  describe('isDetectedScaleInUse', () => {
-    it('should return true if detected scale is in use', () => {
-      createComponent({
-        activeDrawing: { scale: { name: 'detected-scale' }, detectedScaleName: 'detected-scale' } as Drawing,
-      });
-      expect(component.isDetectedScaleInUse()).toBeTrue();
-    });
-
-    it('should return false if detected scale is not in use', () => {
-      createComponent({
-        activeDrawing: { scale: { name: 'not-detected-scale' }, detectedScaleName: 'detected-scale' } as Drawing,
-      });
-      expect(component.isDetectedScaleInUse()).toBeFalse();
-    });
-  });
-
-  describe('isDetectedScaleNotFound', () => {
-    it('should return true if scale detection ran but no scale was found', () => {
-      createComponent({
-        activeDrawing: { detectedScaleName: DETECTED_SCALE_NAME_NOT_FOUND } as Drawing,
-      });
-      expect(component.isDetectedScaleNotFound()).toBeTrue();
-    });
-
-    it('should return false if scale detection did not run', () => {
-      createComponent({
-        activeDrawing: { detectedScaleName: undefined } as Drawing,
-      });
-      expect(component.isDetectedScaleInUse()).toBeFalse();
-    });
   });
 
   it('should set rename drawing tool state based on rename drawing context', () => {
@@ -280,23 +232,12 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     expect(scaleChangedSpy).toHaveBeenCalled();
   });
 
-  it('should not open the scale dropdown by default when the scale is set', fakeAsync(() => {
-    createComponent();
-    const scaleSelectorDropDown: NgSelectComponent = component.scaleSelector;
-    const scaleElementSpy = spyOn(scaleSelectorDropDown, 'open').and.callThrough();
-    flush();
-    fixture.detectChanges();
-    expect(scaleElementSpy).not.toHaveBeenCalled();
-  }));
-
   it('should emit calibrateClickedEvent event when onCalibrateClicked() is called and should call scaleSelector.close', () => {
     createComponent();
-    const scaleSpy = spyOn(component.scaleSelector, 'close');
     const calibrateSpy = spyOn(component.calibrateClickedEvent, 'emit');
-    component.onCalibrateClicked(null);
+    component.onCalibrateClicked();
     fixture.detectChanges();
 
-    expect(scaleSpy).toHaveBeenCalled();
     expect(calibrateSpy).toHaveBeenCalled();
   });
 
@@ -304,7 +245,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     createComponent({
       isScaleSelectorDisabled: false,
     });
-    const scaleSpy = spyOn(component.scaleSelector, 'open');
+    const scaleSpy = spyOn(component.scaleSelector(), 'open');
     component.openScaleSelector();
     fixture.detectChanges();
 
@@ -315,11 +256,11 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     createComponent({
       isScaleSelectorDisabled: true,
     });
-    spyOn(component.scaleSelector, 'open');
+    const open = spyOn(component.scaleSelector(), 'open');
 
     component.openScaleSelector();
 
-    expect(component.scaleSelector.open).not.toHaveBeenCalled();
+    expect(open).not.toHaveBeenCalled();
   });
 
   it('openStyleSelector should open StyleSelector', () => {
@@ -365,17 +306,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
       createComponent().setActiveLayerAndStyle(layer);
       expect(stateService.setActiveStyle).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('onScaleSelectorClosed', () => {
-    it('should not be focused on input anymore after select a scale from dropdown', () => {
-      createComponent();
-      const blurSpy = spyOn(component.scaleSelector, 'blur');
-
-      component.onScaleSelectorClosed();
-
-      expect(blurSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -438,20 +368,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id2' } as Drawing);
       expect(legendTool.state).toBe(true);
       expect(differentTool.state).toBe(false);
-    });
-
-    describe('activeDrawingScaleId', () => {
-      it('should set activeDrawingScaleId from input activeDrawing', () => {
-        createComponent({
-          activeDrawing: { scale: { id: 'test-scale' } } as Drawing,
-        });
-        expect(component.activeDrawingScaleId()).toEqual('test-scale');
-      });
-
-      it('should be undefined if activeDrawing input is not set', () => {
-        createComponent();
-        expect(component.activeDrawingScaleId()).toEqual(undefined);
-      });
     });
 
     it('should disable dimension tool if drawing scale is isometric', () => {

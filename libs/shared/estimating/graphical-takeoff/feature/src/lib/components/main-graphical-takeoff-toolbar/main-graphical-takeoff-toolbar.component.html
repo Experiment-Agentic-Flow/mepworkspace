@@ -1,77 +1,13 @@
-<div
-  *transloco="let t; read: 'sharedGraphicalTakeoffFeature.mainToolbar'"
-  class="canvas-toolbar-controls"
-  [class.toolbar-disabled]="disabled()"
->
+<div class="canvas-toolbar-controls" [class.toolbar-disabled]="disabled()">
   <div class="control-section right-separator">
-    <div class="scale-container">
-      <ng-select
-        #scaleSelector
-        id="scale-selector"
-        [clearable]="false"
-        [searchable]="false"
-        [items]="availableScales()"
-        [ngModel]="activeDrawingScaleId()"
-        (change)="onScaleChanged($event)"
-        bindLabel="name"
-        bindValue="id"
-        [loading]="true"
-        [closeOnSelect]="true"
-        [disabled]="isScaleSelectorDisabled() || disabled() || takeoffEditingDisabled"
-        (close)="onScaleSelectorClosed()"
-      >
-        <ng-template ng-loadingspinner-tmp>
-          <span></span>
-        </ng-template>
-
-        <ng-template ng-label-tmp let-item="item">
-          <div class="scale-label">
-            <span>{{ item.name }}</span>
-
-            @if (isDetectedScaleInUse()) {
-              <i id="mainDrawingScaleDetected" class="modus-icons scale">stars</i>
-              <dx-tooltip
-                target="#mainDrawingScaleDetected"
-                position="bottom"
-                showEvent="dxhoverstart"
-                hideEvent="dxhoverend"
-              >
-                <div *dxTemplate="let data of 'content'">
-                  <p>{{ t('scaleDetected') }}</p>
-                </div>
-              </dx-tooltip>
-            }
-          </div>
-        </ng-template>
-
-        <ng-template ng-placeholder-tmp>
-          <div class="scale-label no-scale-set">
-            <span>{{ t('noScaleSet') }}</span>
-
-            @if (isDetectedScaleNotFound()) {
-              <i id="mainDrawingScaleNotDetected" class="modus-icons scale">stars</i>
-              <dx-tooltip
-                target="#mainDrawingScaleNotDetected"
-                position="bottom"
-                showEvent="dxhoverstart"
-                hideEvent="dxhoverend"
-              >
-                <div *dxTemplate="let data of 'content'">
-                  <p>{{ t('scaleNotDetected') }}</p>
-                </div>
-              </dx-tooltip>
-            }
-          </div>
-        </ng-template>
-
-        <ng-template ng-footer-tmp *ngIf="!isMultiPageRunPanelOpen()">
-          <button id="btnCalibrateDrawingButton" class="theme-button-ghost" (click)="onCalibrateClicked($event)">
-            <i class="ticons ticons-create small-icon"></i>
-            <span>{{ t('calibrateDrawing') }}</span>
-          </button>
-        </ng-template>
-      </ng-select>
-    </div>
+    <mep-drawing-scale-select
+      [activeDrawing]="activeDrawing()"
+      [availableScales]="availableScales()"
+      [disabled]="isScaleSelectorDisabled() || disabled() || takeoffEditingDisabled"
+      [showCalibrationOption]="!isMultiPageRunPanelOpen()"
+      (change)="onScaleChanged($event)"
+      (calibrate)="onCalibrateClicked()"
+    ></mep-drawing-scale-select>
   </div>
   <div class="control-section right-separator">
     <mep-layer-selector

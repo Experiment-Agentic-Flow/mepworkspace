@@ -1,4 +1,15 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild, computed, effect, input } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  computed,
+  effect,
+  input,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -10,13 +21,12 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { LegendProcessor } from '../../services/legend.processor';
-import { isDetectedScaleInUse, isDetectedScaleNotFound } from '../../services/scale-detection.utils';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
+import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 
 @Component({
   selector: 'mep-main-graphical-takeoff-toolbar',
@@ -24,15 +34,12 @@ import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-too
   styleUrls: ['./main-graphical-takeoff-toolbar.component.scss'],
 })
 export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolbar implements OnInit, OnDestroy {
-  @ViewChild('scaleSelector', { static: false }) scaleSelector: NgSelectComponent;
+  readonly scaleSelector = viewChild(DrawingScaleSelectComponent);
   @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
   @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
 
   readonly activeDrawing = input<Drawing>(undefined);
-  readonly activeDrawingScaleId = computed(() => this.activeDrawing()?.scale?.id);
-  readonly noScaleSet = computed(() => !this.activeDrawingScaleId());
-  readonly isDetectedScaleInUse = computed(() => isDetectedScaleInUse(this.activeDrawing()));
-  readonly isDetectedScaleNotFound = computed(() => isDetectedScaleNotFound(this.activeDrawing()));
+  readonly noScaleSet = computed(() => !this.activeDrawing()?.scale?.id);
 
   readonly availableScales = input<Scale[]>(undefined);
   readonly isScaleSelectorDisabled = input(false);
@@ -43,9 +50,12 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   readonly isAutoCountResultsEnabled = input(false);
   readonly isDebugToolsEnabled = input(false);
 
-  @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
-  @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
-  @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
+  @Output() scaleChanged = new EventEmitter<{
+    newScale: Scale;
+    previousScale: Scale;
+  }>();
+  @Output() toolSelected = new EventEmitter<any>();
+  @Output() calibrateClickedEvent = new EventEmitter<void>();
 
   readonly workspaceTools = this.toolsService.getWorkspaceTools();
   readonly drawingTools = this.toolsService.getDrawingTools();
@@ -140,25 +150,17 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     this.toolSelected.emit($event);
   }
 
-  onScaleChanged($event) {
-    this.scaleChanged.emit({
-      newScale: $event,
-      previousScale: this.activeDrawing().scale,
-    });
+  onScaleChanged($event: { newScale: Scale; previousScale: Scale }) {
+    this.scaleChanged.emit($event);
   }
 
-  onScaleSelectorClosed() {
-    this.scaleSelector.blur();
-  }
-
-  onCalibrateClicked($event) {
-    this.scaleSelector.close();
-    this.calibrateClickedEvent.emit($event);
+  onCalibrateClicked() {
+    this.calibrateClickedEvent.emit();
   }
 
   openScaleSelector() {
     if (!this.isScaleSelectorDisabled()) {
-      this.scaleSelector.open();
+      this.scaleSelector().open();
     }
   }
 

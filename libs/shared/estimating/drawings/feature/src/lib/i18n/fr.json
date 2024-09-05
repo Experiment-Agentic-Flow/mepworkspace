@@ -16,7 +16,10 @@
     "continue": "Continuer",
     "selectSystems": "Suivant : Systèmes",
     "nextTakeOff": "Suivant : Commencer la saisie",
-    "noScaleSet": "Aucune échelle définie"
+    "noScaleSet": "Aucune échelle définie",
+    "scaleDetected": "L'échelle a été détectée automatiquement",
+    "scaleNotDetected": "L'échelle n'a pas pu être détectée automatiquement",
+    "calibrateDrawing": "Calibrer le dessin"
   },
   "takeoff": {
     "uploadNewDrawing": "Télécharger un nouveau dessin",
@@ -77,7 +80,7 @@
     "linkButton": "Lier",
     "linkButtonTooltip": "Lier la version actuelle du dessin sélectionné à la nouvelle version du dessin sélectionné",
     "unlinkButtonTooltip": "Supprimer le lien",
-    "drawingVersioning": "Versionnage de dessin"       
+    "drawingVersioning": "Versionnage de dessin"
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",

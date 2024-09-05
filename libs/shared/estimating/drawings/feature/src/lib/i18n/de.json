@@ -16,7 +16,10 @@
     "continue": "Fortsetzen",
     "selectSystems": "Weiter: Systeme",
     "nextTakeOff": "Weiter: Stückliste erstellen",
-    "noScaleSet": "Kein Massstab gesetzt"
+    "noScaleSet": "Kein Massstab gesetzt",
+    "scaleDetected": "Scale was automatically detected",
+    "scaleNotDetected": "Scale could not be detected automatically",
+    "calibrateDrawing": "Zeichnung kalibrieren"
   },
   "takeoff": {
     "uploadNewDrawing": "Neue Zeichnung hochladen",
