@@ -1,5 +1,6 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.DrawingHelper;
 using hcui_e2e.Helpers.GraphicalTakeOffHelper;
 using hcui_e2e.Helpers.Takeoff.Assemblies;
 using hcui_e2e.Helpers.Takeoff.EstimateItems;
@@ -12,6 +13,7 @@ using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
+using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -31,6 +33,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private CommonHelper _commonHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private DrawingHelper _hcuiDrawingHelper;
     private EstimateItemsHelper _estimateItemsHelper;
     private FavoritesHelper _favoritesHelper;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
@@ -42,6 +45,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
 
+    private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
     private EstimateLineItemData _createCountBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[12];
     private EstimateLineItemData _createLengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[11];
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[0];
@@ -59,11 +63,12 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private EstimateLineItemData _lengthAndCountBasedAssemblyContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
     private EstimateLineItemData _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[35];
     private EstimateLineItemData _lengthItemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[15];
-    PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
-    RectangleCoords xyRecCoords = new(185, 157, 433, 437);
+    private EstimateLineItemData _updatedLengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ContentSearch.json"))[12];
+    private PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
+    private RectangleCoords xyRecCoords = new(185, 157, 433, 437);
 
     public TakeoffAndCommitItemInPrimaryDrawingWindow(AssertHelper assertHelper, AssembliesHelper assembliesHelper, AuditTrailPage auditTrailPage,
-      CommonHelper commonHelper, GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper, EstimateItemsHelper estimateItemsHelper, FavoritesHelper favoritesHelper, GraphicalTakeOffHelper graphicalTakeOffHelper,
+      CommonHelper commonHelper, DrawingHelper hcuiDrawingHelper, GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper, EstimateItemsHelper estimateItemsHelper, FavoritesHelper favoritesHelper, GraphicalTakeOffHelper graphicalTakeOffHelper,
       GraphicalTakeOffPage graphicalTakeOffPage, CanvasAnnotationHelper canvasAnnotationHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage, ItemLibraryHelper itemLibraryHelper, ScenarioContext scenarioContext, Spinners spinner)
     {
@@ -72,6 +77,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
+      _hcuiDrawingHelper = hcuiDrawingHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _estimateItemsHelper = estimateItemsHelper;
@@ -83,6 +89,12 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _spinner = spinner;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+    }
+
+    [When(@"the estimator changes the drawing scale in the Primary Drawing Window")]
+    public void WhenTheEstimatorChangesTheDrawingScaleInThePrimaryDrawingWindow()
+    {
+      _hcuiDrawingHelper.ClickCanvasScaleDropdownSelectScale(0, scale.oneFourthToOne);
     }
 
     [When(@"the estimator takeoff and commit a count based Trade Service from context menu in Primary Drawing Window")]
@@ -202,6 +214,17 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _commonHelper.CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon(true, false);
     }
 
+    [Given(@"the estimator takeoff and commit a length based Trade Service from context menu in Primary Drawing Window")]
+    public void GivenTheEstimatorTakeoffAndCommitALengthBasedTradeServiceFromContextMenuInPrimaryDrawingWindow()
+    {
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeOffHelper.SeparateWindows();
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _commonHelper.SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeServiceContent.Source, _lengthBasedTradeServiceContent.CatalogNumber);
+      _commonHelper.TakeOffLibraryContentInGraphicalTakeOff();
+      _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas(true);
+    }
+
     [When(@"the estimator clicks on the tab with the Primary Application Window and combine windows")]
     public void WhenTheEstimatorClicksOnTheTabWithThePrimaryApplicationWindowAndCombineWindows()
     {
@@ -281,6 +304,12 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _assertHelper.AuditTrailGridContainsExpectedItem(_scenarioRegionIndustry, _lengthItemlibraryData, 0, false);
     }
 
+    [Then(@"the Audit Trail grid contains the updated length based Trade Service item in Primary Application Window")]
+    public void ThenTheAuditTrailGridContainsTheUpdatedLengthItemInPrimaryApplicationWindow()
+    {
+      _assertHelper.AuditTrailGridContainsExpectedItem(_scenarioRegionIndustry, _updatedLengthBasedTradeService, 0, false);
+    }
+
     [Then(@"the annotation is also present in Primary Drawing Window")]
     public void ThenTheAnnotationIsAlsoPresentInPrimaryDrawingWindow()
     {
@@ -288,6 +317,16 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
       Assert.True(_graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen());
+      _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      _graphicalTakeOffHelper.CombineWindows();
+    }
+
+    [Then(@"the annotation is updated in the Primary Drawing Window")]
+    public void ThenTheAnnotationIsUpdatedInThePrimaryDrawingWindow()
+    {
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
+      Assert.Equal(_updatedLengthBasedTradeService.Length + " ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _graphicalTakeOffHelper.CombineWindows();
     }

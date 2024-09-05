@@ -4,10 +4,10 @@ import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeof
 import { fabric } from 'fabric';
 import { MepCanvas } from 'fabric/fabric-impl';
 import { BehaviorSubject } from 'rxjs';
+import { map } from 'rxjs/operators';
 import Config from '../config/config';
 import Calculate from '../core/calculate';
 import { PositionSettings } from '../extensions/fabric.extensions.mep-canvas';
-import { map } from 'rxjs/operators';
 
 export default class ActiveCanvas {
   static backgroundCanvas: MepCanvas;
@@ -403,11 +403,6 @@ export default class ActiveCanvas {
   static subJobId: string;
   static industry: string;
   static activeIndustry: string;
-
-  static activeLayer: string;
-  static layer: string;
-  static layerId: string;
-  static activeLayerId: string;
 
   static calibratingScale = false;
   static adderValue = 0;
