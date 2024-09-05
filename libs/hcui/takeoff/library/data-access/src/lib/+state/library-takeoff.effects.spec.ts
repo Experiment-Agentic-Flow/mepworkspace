@@ -290,7 +290,7 @@ describe('LibraryTakeoffEffects', () => {
 
   describe('pricingDetails$', () => {
     [undefined, null].forEach((discountMultiplier) => {
-      it(`should map content details loaded action into takeoff price loaded action using unitPrice 
+      it(`should map content details loaded action into takeoff price loaded action using unitPrice
         when discountMultiplier is ${JSON.stringify(discountMultiplier)}`, () => {
         const contentDetails = {
           unitPrice: 1.12,
@@ -312,7 +312,7 @@ describe('LibraryTakeoffEffects', () => {
       });
 
       [0, 1, 0.5].forEach((discountMultiplier) => {
-        it(`should map content details loaded action into takeoff price loaded action using netPrice 
+        it(`should map content details loaded action into takeoff price loaded action using netPrice
             when discountMultiplier is set to ${discountMultiplier}`, () => {
           const netPrice = 1.12 * discountMultiplier;
           const contentDetails = {
@@ -348,68 +348,6 @@ describe('LibraryTakeoffEffects', () => {
           [LaborUnits.NECADifficult]: 6.0,
           [LaborUnits.NECAVeryDifficult]: 7.0,
         },
-      };
-      actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
-      const effect = TestBed.inject(LibraryTakeoffEffects);
-
-      const emits = [];
-      effect.laborDetails$.subscribe((action) => emits.push(action));
-
-      expect(emits[0]).toEqual(
-        CoreTakeoffAction.laborLoaded({
-          labor: 1.123,
-          laborQuantity: 100,
-          laborValues: {
-            [LaborUnits.NECANormal]: 5.0,
-            [LaborUnits.NECADifficult]: 6.0,
-            [LaborUnits.NECAVeryDifficult]: 7.0,
-          },
-        })
-      );
-    });
-
-    it('should map content details loaded action into takeoff labor loaded action using custom labor if custom labor is defined and laborType is TrimbleLabor', () => {
-      const contentDetails = {
-        laborHours: 1.123,
-        laborQuantity: 100,
-        laborValues: {
-          [LaborUnits.NECANormal]: 5.0,
-          [LaborUnits.NECADifficult]: 6.0,
-          [LaborUnits.NECAVeryDifficult]: 7.0,
-        },
-        customLabor: 1.562,
-        laborType: LaborUnits.TrimbleLabor,
-      };
-      actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
-      const effect = TestBed.inject(LibraryTakeoffEffects);
-
-      const emits = [];
-      effect.laborDetails$.subscribe((action) => emits.push(action));
-
-      expect(emits[0]).toEqual(
-        CoreTakeoffAction.laborLoaded({
-          labor: 1.562,
-          laborQuantity: 100,
-          laborValues: {
-            [LaborUnits.NECANormal]: 5.0,
-            [LaborUnits.NECADifficult]: 6.0,
-            [LaborUnits.NECAVeryDifficult]: 7.0,
-          },
-        })
-      );
-    });
-
-    it('should map content details loaded action into takeoff labor loaded action using topaz labor if custom labor is defined and laborType is not TrimbleLabor', () => {
-      const contentDetails = {
-        laborHours: 1.123,
-        laborQuantity: 100,
-        laborValues: {
-          [LaborUnits.NECANormal]: 5.0,
-          [LaborUnits.NECADifficult]: 6.0,
-          [LaborUnits.NECAVeryDifficult]: 7.0,
-        },
-        customLabor: 1.562,
-        laborType: LaborUnits.MCAALabor,
       };
       actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
       const effect = TestBed.inject(LibraryTakeoffEffects);

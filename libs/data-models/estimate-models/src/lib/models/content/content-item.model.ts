@@ -33,7 +33,6 @@ export interface ContentItem<T = any> {
   laborValues?: {};
   laborOrigin?: LaborOrigin;
   laborType?: LaborUnits;
-  customLabor?: number;
 
   // Added nested properties with the aim to deprecate the flat structure above
   itemId: string;

@@ -47,24 +47,8 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
             contentItem as unknown as DiscoveryItem,
             extendedData[0]
           );
-          const netPrice = extendedDiscoveryItem.netPrice;
-          const discountMultiplier = extendedDiscoveryItem.discountMultiplier;
-          const priceOrigin = extendedDiscoveryItem.isCompanyDefined ? PriceOrigin.CompanyDefined : null;
-          const customLabor = extendedDiscoveryItem.customLabor;
-          const laborType = laborUnit;
-          const isCompanyDefinedLabor =
-            extendedDiscoveryItem.customLaborManuallyChanged && laborUnit === LaborUnits.TrimbleLabor;
-          const laborOrigin = isCompanyDefinedLabor ? LaborOrigin.CompanyDefined : null;
 
-          const item: ContentItem = {
-            ...contentItem,
-            netPrice,
-            priceOrigin,
-            discountMultiplier,
-            customLabor,
-            laborType,
-            laborOrigin,
-          };
+          const item: ContentItem = this.trimbleContentExplorerHelperService.configureContentItem(contentItem, extendedDiscoveryItem, laborUnit)
 
           resolve(item);
         });
