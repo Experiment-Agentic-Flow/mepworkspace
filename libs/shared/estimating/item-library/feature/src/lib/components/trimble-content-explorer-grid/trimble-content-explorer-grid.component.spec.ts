@@ -80,7 +80,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
         },
       },
     ] as TrimbleContentListItem[]);
-    trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(undefined);
 
     regionService = MockService(RegionService);
     trimbleContentExplorerHelperService = MockService(TrimbleContentExplorerHelperService);
@@ -633,7 +632,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
               sourceIdentifier: 's1',
             },
           ] as TrimbleContentListItem[]);
-          trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(true);
 
           const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
           const component = fixture.componentInstance;
