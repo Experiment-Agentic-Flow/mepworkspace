@@ -9,8 +9,12 @@
   .product-main-info {
     display: flex;
     flex-direction: row;
-    flex-wrap: wrap;
     width: 100%;
+    align-items: center;
+
+    @media screen and (max-width: 767px) {
+      flex-wrap: wrap;
+    }
   }
 
   .product-image {
@@ -27,9 +31,11 @@
   .product-info {
     overflow: hidden;
     white-space: nowrap;
+    width: 60%;
 
     @media screen and (max-width: 767px) {
       @include fx-flex-width(70%);
+      max-width: initial;
     }
 
     .product-name {
@@ -75,11 +81,15 @@
 
   .product-item-actions {
     padding: 10px 16px 10px 30px;
-    border-top: 1px solid $col_neutral_gray_0;
-    width: 100%;
 
     @media screen and (max-width: 767px) {
       @include fx-flex-width(100%);
+      border-top: 1px solid $col_neutral_gray_0;
+      width: 100%;
+    }
+
+    .counter-container {
+      min-width: 144px;
     }
 
     .btn {
