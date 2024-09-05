@@ -46,7 +46,7 @@ export const getObjects3DToHighlight = createSelector(
     modelIndices: state.objects3DToBeHighlighted }
 );
 
-export const getResetQuantityStatus = createSelector(
+export const getRestoreQuantityStatus = createSelector(
   getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.isQuantityReset
+  (state: QuantityTakeoffManagerState) => state.isQuantityRestored
 );

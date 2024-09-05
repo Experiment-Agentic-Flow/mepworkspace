@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
-import { ResetTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 @Component({
@@ -16,13 +16,13 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
   constructor(private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade) {
     super();
   }
-  onResetClick(cellData: any) {
+  onRestoreClick(cellData: any) {
     let fieldName = cellData.column.name;
-    const revertRequest: ResetTakeoffQuantity = {
-      takeoffItemId: cellData.data.id,
+    const revertRequest: RestoreTakeoffQuantity = {
+      id: cellData.data.id,
       fieldName: fieldName,
       updatedQtyValue: cellData.data[fieldName].originalValue,
     };
-    this.quantityTakeoffManagerFacade.resetQuantity(revertRequest);
+    this.quantityTakeoffManagerFacade.restoreQuantity(revertRequest);
   }
 }

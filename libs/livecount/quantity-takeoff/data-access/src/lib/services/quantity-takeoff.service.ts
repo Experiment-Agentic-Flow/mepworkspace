@@ -13,7 +13,7 @@ import {
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ItemType, QuantityTakeoffItem, ResetTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity as RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
@@ -92,10 +92,10 @@ export class QuantityTakeoffService {
     );
   }
 
-  resetTakeoffQuantity(resetRequest: ResetTakeoffQuantity) {
+  restoreTakeoffQuantity(restoreRequest: RestoreTakeoffQuantity) {
     return this.httpClient.put<boolean>(
       `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/resetQuantity`,
-      resetRequest
+      restoreRequest
     );
   }
 

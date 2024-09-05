@@ -54,13 +54,13 @@ export class QuantityTakeoffManagerEffects {
       })
     )
   );
-  resetQuantity$ = createEffect(() =>
+  restoreQuantity$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.resetQuantity),
+      ofType(QuantityTakeoffManagerAction.restoreQuantity),
       concatMap((_action) => {
-        return this.quantityTakeoffService.resetTakeoffQuantity(_action.resetRequest).pipe(
-          map((resetStatus) => {
-            return QuantityTakeoffManagerAction.resetQuantitySuccess({ resetStatus });
+        return this.quantityTakeoffService.restoreTakeoffQuantity(_action.restoreRequest).pipe(
+          map((restoreStatus) => {
+            return QuantityTakeoffManagerAction.restoreQuantitySuccess({ restoreStatus: restoreStatus });
           })
         );
       })

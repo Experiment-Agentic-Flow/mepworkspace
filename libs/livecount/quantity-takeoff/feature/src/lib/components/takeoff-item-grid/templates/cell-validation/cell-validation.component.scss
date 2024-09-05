@@ -1,3 +1,5 @@
+@import 'trimbleThemes/theme.scss';
+
 .takeoff-quantity-cell-validation-template {
   &.read-only-cell {
     padding-left: 8px;
@@ -7,7 +9,6 @@
   &.highlight-text {
     font-weight: 700 !important;
   }
-
 
   .link-icon-container {
     cursor: pointer;
@@ -30,32 +31,39 @@
   .col.text-truncate {
     padding-left: 0.3rem;
   }
+  .restore-icon-container {
+    display: flex;
+    align-items: center;
+    .restore-button {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 24px;
+      margin-right: 16px;
+      justify-self: start;
+    }
+
+    .restore-button i {
+      display: none;
+    }
+
+    :hover.restore-button:hover i {
+      display: inline;
+    }
+
+    .col.static-icon {
+      margin-right: 0px;
+      color: $col_trimble_brand_blue;
+    }
+
+    .modus-icons {
+      font-size: $font-size-18;
+      color: $col_trimble_brand_blue;
+    }
+  }
 }
 
 .takeoff-quantity-floating-tooltip {
   white-space: normal;
   max-width: 160px;
-}
-.reset-icon-container {
-  display: flex;
-  align-items: center;
-  .reset-button {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 24px;
-    margin-right: 16px; 
-  }
-
-  .reset-button i {
-    display: none;
-  }
-  
-  :hover.reset-button:hover i {
-    display: inline;
-  }
-
-  .static-icon {
-    margin-right: 0px;
-  }
 }
