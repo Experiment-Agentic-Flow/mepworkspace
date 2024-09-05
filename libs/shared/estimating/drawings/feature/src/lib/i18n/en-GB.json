@@ -16,7 +16,10 @@
     "continue": "Continue",
     "selectSystems": "Next: Systems",
     "nextTakeOff": "Next: Begin Takeoff",
-    "noScaleSet": "No Scale Set"
+    "noScaleSet": "No Scale Set",
+    "scaleDetected": "Scale was automatically detected",
+    "scaleNotDetected": "Scale could not be detected automatically",
+    "calibrateDrawing": "Calibrate Drawing"
   },
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
@@ -76,7 +79,7 @@
     "linkedDrawingsEmptyText": "Linked drawings will show here.",
     "linkButton": "Link",
     "linkButtonTooltip": "Link the selected current drawing version to the selected new drawing version",
-    "unlinkButtonTooltip": "Remove link",   
+    "unlinkButtonTooltip": "Remove link",
     "drawingVersioning": "Drawing Versioning"
   },
   "noDrawingList": {

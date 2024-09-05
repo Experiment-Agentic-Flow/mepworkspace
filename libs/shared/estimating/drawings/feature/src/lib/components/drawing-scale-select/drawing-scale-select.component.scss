@@ -1,0 +1,64 @@
+@import 'trimbleThemes/theme';
+
+.scale-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  margin-left: 16px;
+  width: 112px;
+
+  > span {
+    width: inherit;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  .scale-detection-icon {
+    font-size: 22px;
+    color: $col_yellow;
+  }
+
+  &.no-scale-set {
+    color: $col_red;
+    font-weight: 600;
+
+    .scale-detection-icon {
+      color: $col_red;
+    }
+  }
+}
+
+#calibrateDrawingButton {
+  width: 100%;
+  padding: 0 5px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  height: 30px;
+  border: none;
+  display: flex;
+  align-items: center;
+  & > i {
+    font-size: 16px;
+    padding-right: 5px;
+  }
+  &:active {
+    border: none;
+  }
+}
+
+:host ::ng-deep {
+  > .ng-select.ng-select-single .ng-select-container {
+    background-image: url('/assets/estimation/images/icon-scale.svg');
+    background-size: 18px;
+    background-repeat: no-repeat;
+    background-position: 2px;
+  }
+
+  .ng-input {
+    // disabling pointer events so that we can see the tooltip for automatic scale detection on hover, otherwise an
+    // invisible .ng-input element is in front of the scale detection icon
+    pointer-events: none;
+  }
+}
