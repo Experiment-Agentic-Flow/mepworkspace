@@ -1,18 +1,18 @@
 [
-  // Create name for Folder, Item List and Sub folder
+  // 0 Create name for Folder, Item List and Sub folder
   {
     "FolderName": "TestFolderName",
     "ItemListName": "TestItemListName",
     "SubfolderName": "TestSubfolderName"
   },
-  // Edit name for Folder, Item List and Sub folder
+  // 1 Edit name for Folder, Item List and Sub folder
   {
     "FolderName": "EditedFolderName",
     "ItemListName": "EditedItemListName",
     "SubfolderName": "TestSubfolderName"
   },
 
-  // Count based Item Library item - Sample Data 1
+  // 2 Count based Item Library item - Sample Data 1
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
@@ -36,7 +36,7 @@
     "TotalLabor": "5.000",
     "TotalPrice": "280.48"
   },
-  // Length based Item Library item - Sample Data 1
+  // 3 Length based Item Library item - Sample Data 1
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
@@ -60,7 +60,7 @@
     "TotalLabor": "5.000",
     "TotalPrice": "280.48"
   },
-  // Count based Item Library item - Sample Data 2
+  // 4 Count based Item Library item - Sample Data 2
   {
     "CatalogNumber": "ITM0206",
     "ItemDescription": "Item list",
@@ -84,13 +84,13 @@
     "TotalLabor": "5.000",
     "TotalPrice": "280.48"
   },
-  // Folder name, Item list name, Sub folder name for creating a second item list
+  // 5 Folder name, Item list name, Sub folder name for creating a second item list
   {
     "FolderName": "TestFolderName02",
     "ItemListName": "TestItemListName02",
     "SubfolderName": "TestSubfolderName02"
   },
-  // Length based Item Library item - Sample Data 2
+  // 6 Length based Item Library item - Sample Data 2
   {
     "CatalogNumber": "ITM0206",
     "ItemDescription": "Item list",
@@ -114,7 +114,7 @@
     "TotalLabor": "5.000",
     "TotalPrice": "280.48"
   },
-  // Count based Item Library item with empty size
+  // 7 Count based Item Library item with empty size
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
@@ -138,11 +138,11 @@
     "TotalLabor": "5.000",
     "TotalPrice": "280.48"
   },
-  // Message when all the folders/item lists are deleted or not present
+  // 8 Message when all the folders/item lists are deleted or not present
   {
     "NoData": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
   },
-  //Count based Item in new Item Library
+  // 9 Count based Item in new Item Library
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
@@ -166,11 +166,11 @@
     "TotalLabor": "5.000",
     "TotalPrice": "280.48"
   },
-  // Message when all the items inside a list are deleted
+  // 10 Message when all the items inside a list are deleted
   {
     "NoData": "No Items Found\r\nLooks like you haven't added any content yet.\r\nClick the Create Item button to add a new item."
   },
-  // Updated item after creating and editing an item
+  // 11 Updated item after creating and editing an item
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "NewItemDescription123",
@@ -195,7 +195,7 @@
     "TotalPrice": "58.00",
     "ValidationMessage": "Description is required"
   },
-  // Length based Item Library item - Sample Data 1
+  // 12 Length based Item Library item - Sample Data 1
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
@@ -220,7 +220,7 @@
     "TotalPrice": "280.48"
   },
 
-  // Count based Item Library item - Sample Data 1
+  // 13 Count based Item Library item - Sample Data 1
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
@@ -244,7 +244,7 @@
     "TotalLabor": "5.000",
     "TotalPrice": "280.48"
   },
-  // Count based Item Library item Split
+  // 14 Count based Item Library item Split
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
@@ -268,7 +268,7 @@
     "TotalLabor": "1.000",
     "TotalPrice": "56.10"
   },
-  // Length based Item Library item Split
+  // 15 Length based Item Library item Split
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",

@@ -16,9 +16,12 @@ const getLicense = createSelector(getLicenseLoaded, getLicenseState, (isLoaded, 
   isLoaded ? state.license : null
 );
 
+const getLicenseAccountId = createSelector(getLicense, (license) => license?.accountId);
+
 export const licenseQuery = {
   getLicenseLoaded,
   getLicenseError,
   getLicense,
+  getLicenseAccountId,
   licenseCheckedOut,
 };

@@ -41,7 +41,7 @@ import {
   MatchSelection,
   PatternSearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID, Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
@@ -88,7 +88,6 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -355,7 +354,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private exportService: ExportService,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
-    private savedOverlaysService: SavedOverlaysService,
     private scalesService: ScalesService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private stateService: StateService,
