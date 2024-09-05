@@ -1,7 +1,9 @@
 ﻿{
   "manageTypicals": {
     "createNewTypicals": "Créer un typique",
+    "editTypicals": "Modifier le typique",
     "create": "Créer",
+    "save": "Enregistrer",
     "cancel": "Annuler",
     "closeButtonTooltip": "Fermer",
     "typicalsNameLabel": "Nom",
@@ -26,7 +28,7 @@
       "quantity": "Quantité",
       "tagsQuantity": "La quantité doit être un nombre supérieur ou égal à 0"
     },
-    "createTypicalSucces": "Le typique a été enregistré avec succès"
+    "createTypicalSuccess": "Le typique a été enregistré avec succès"
   },
   "typicalItems": {
     "items": "Articles",
