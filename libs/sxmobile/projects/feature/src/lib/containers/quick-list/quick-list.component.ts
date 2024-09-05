@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { combineLatest, map, skip, Subject, takeUntil, withLatestFrom } from 'rxjs';
+import { combineLatest, map, Subject, takeUntil } from 'rxjs';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/projects/model';
 import { RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import { MOCK_PRODUCT_MATERIALS } from '../../assets/constants/product-info.contstans';
@@ -62,8 +62,6 @@ export class QuickListComponent implements OnInit, OnDestroy {
         this.quickList = [...entries];
         this.showSpinner = false;
       });
-
-
   }
 
   onFormSubmit(): void {}
