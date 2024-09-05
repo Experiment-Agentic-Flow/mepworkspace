@@ -1,4 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import {
   initialTrimbleContentExplorerState,
   TRIMBLE_CONTENT_EXPLORER_FEATURE_KEY,

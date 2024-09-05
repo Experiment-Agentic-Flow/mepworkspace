@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
@@ -34,7 +35,13 @@ describe('LinkedViewAnnotationTool', () => {
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
-    tool = new LinkedViewAnnotationTool(dataSerializer, utilities);
+
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(LinkedViewAnnotationTool);
     tool.initialize(ActiveCanvas.canvas);
     toolPrototype = Object.getPrototypeOf(tool);
     spyOn(toolPrototype, 'resetToolState');

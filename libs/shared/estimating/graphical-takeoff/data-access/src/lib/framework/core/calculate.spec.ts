@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ImageName } from '@hcworkspace/shared/estimating/annotations/model';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -180,7 +179,7 @@ describe('Calculate', () => {
     });
 
     it('should return scale multiplier for metric screenUoM scale', function () {
-      const scale = {
+      const scale: Scale = {
         drawingLength: 1,
         screenLength: 1,
         drawingUoM: {
@@ -195,6 +194,8 @@ describe('Calculate', () => {
           isMetric: true,
           name: 'Centimeters',
         },
+        id: 'id',
+        name: 'test',
       };
 
       const result = Calculate.getScaleMultiplier(scale);
@@ -202,7 +203,7 @@ describe('Calculate', () => {
     });
 
     it('should return scale multiplier for metric drawingUoM scale', function () {
-      const scale = {
+      const scale: Scale = {
         drawingLength: 1,
         screenLength: 5,
         drawingUoM: {
@@ -217,6 +218,8 @@ describe('Calculate', () => {
           isMetric: true,
           name: 'Centimeters',
         },
+        id: 'id',
+        name: 'test',
       };
 
       const result = Calculate.getScaleMultiplier(scale);
@@ -224,7 +227,7 @@ describe('Calculate', () => {
     });
 
     it('should return scale multiplier for non metric screenUoM scale', function () {
-      const scale = {
+      const scale: Scale = {
         drawingLength: 1,
         screenLength: 2,
         drawingUoM: {
@@ -234,6 +237,8 @@ describe('Calculate', () => {
           name: 'Feet',
         },
         screenUoM: { abbreviation: 'In', id: 'id1', isMetric: false, name: 'Inches' },
+        id: 'id',
+        name: 'test',
       };
 
       const result = Calculate.getScaleMultiplier(scale);
@@ -453,7 +458,7 @@ describe('Calculate', () => {
   });
 
   describe('determineTopLeft', () => {
-    it('should return x and y coordinantes that have both a negative x and y value', () => {
+    it('should return x and y coordinates that have both a negative x and y value', () => {
       const imgCoordinates = <any>{
         tl: {
           x: 10,

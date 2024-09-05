@@ -5,15 +5,13 @@ import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/dat
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import * as cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { ReplaySubject, of } from 'rxjs';
 import { HvacTakeoffDataAccessStateService } from '../application-services/state.service';
 import * as HvacTakeoffAction from './hvac-takeoff.actions';
 import { HvacTakeoffEffects } from './hvac-takeoff.effects';
 import { HvacTakeoffState, initialState } from './hvac-takeoff.reducer';
-import {
-  getHvacTakeoffState
-} from './hvac-takeoff.selectors';
+import { getHvacTakeoffState } from './hvac-takeoff.selectors';
 
 describe('HvacTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -53,7 +51,6 @@ describe('HvacTakeoffEffects', () => {
     });
   });
 
-
   describe('generateLineItem$', () => {
     it('should dispatch the takeoff orchestrator generateLineItem action with partial line details', () => {
       const takeoffState = {
@@ -74,7 +71,7 @@ describe('HvacTakeoffEffects', () => {
         jasmine.objectContaining(
           TakeoffOrchestratorAction.generateLineItem({
             estimateLineItem: {
-              catalog: 'Custom'
+              catalog: 'Custom',
             },
           } as any)
         )
@@ -136,7 +133,7 @@ describe('HvacTakeoffEffects', () => {
         // Assert
         expect(emits[0]).toEqual(HvacTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
       });
-    })
+    });
   });
 
   describe('takeoffDetails$', () => {

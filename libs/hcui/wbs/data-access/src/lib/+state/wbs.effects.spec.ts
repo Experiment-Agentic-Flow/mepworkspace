@@ -43,6 +43,7 @@ describe('WbsEffects', () => {
        createCategories() {},
        listCategories() {},
        getCategory() {},
+       listTrees() {},
      };
 
      const wbsFacade: WbsFacade = <any>{
@@ -305,10 +306,22 @@ describe('WbsEffects', () => {
   });
 
   describe('checkforCustomerWbsForest$', () => {
-    it('should dispatch [Wbs] Check And Create Customer Wbs Forest on checkforCustomerWbsForest action when wbsForestId is null', () => {
+    [
+      { result: null },
+      { result: undefined },
+      { result: <any>{
+        data: {
+          items: []
+        }
+      } },
+    ].forEach((testData) => {
+    it('should dispatch [Wbs] Check And Create Customer Wbs Forest on checkforCustomerWbsForest action when there are no trees for the current customer', () => {
       const wbsStateService = TestBed.inject(WbsStateService);
       jest.spyOn(wbsStateService, 'companySettings$', "get").mockReturnValue(of(<any>{ tenant: '12345678' }));
       const referenceTree = { treeId: '12', treeName: 'tree' };
+
+      const wbsServiceStub = TestBed.inject(WbsService);
+      jest.spyOn(wbsServiceStub, 'listTrees').mockReturnValue(of(testData.result));
 
       actions$ = hot('a', { a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: [referenceTree] }) });
 
@@ -323,14 +336,30 @@ describe('WbsEffects', () => {
         })
       );
     });
+  });
 
-    it('should dispatch [Wbs] Customer Has Wbs Forest on checkforCustomerWbsForest action when wbsForestId is not null ', () => {
-      const estimationSettings: EstimationSettings = {
-        wbsForestId: 'forestID',
-      };
+    it('should dispatch [Wbs] Set Customer Forest on checkforCustomerWbsForest action when there are tress for the current customer ', () => {
       const wbsStateService = TestBed.inject(WbsStateService);
-      jest.spyOn(wbsStateService, 'companySettings$', "get").mockReturnValue(of(<any>{ estimationSettings: estimationSettings }));
+      const customerId = '12345678';
+      jest.spyOn(wbsStateService, 'companySettings$', "get").mockReturnValue(of(<any>{ tenant: customerId }));
       const referenceTree = { treeId: '12', treeName: 'tree' };
+
+      const trees = <any>{
+        data: {
+          items: [
+            {
+              id: 'forestId',
+              name: 'forestName',
+            },
+          ],
+        },
+      };
+
+      const wbsServiceStub = TestBed.inject(WbsService);
+      jest.spyOn(wbsServiceStub, 'listTrees').mockReturnValue(of(trees));
+
+      const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
+      const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
 
       actions$ = hot('a', { a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: [referenceTree] }) });
 
@@ -339,7 +368,7 @@ describe('WbsEffects', () => {
       expect(subject.checkForCustomerWbsForest$).toBeObservable(
         hot('a', {
           a: WbsActions.setCustomerForest({
-            forestId: estimationSettings.wbsForestId,
+            forestId: expectedCustomerForest,
             referenceTreeIdNameList: [referenceTree],
           }),
         })
