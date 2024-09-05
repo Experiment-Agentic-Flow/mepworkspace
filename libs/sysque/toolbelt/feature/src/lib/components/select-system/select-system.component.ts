@@ -105,9 +105,5 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
       this.systemList = data.systemList;
       this.cd.detectChanges();
     }
-
-    if (event.key === GlobalConstants.SYSTEM_CREATION_SUCCESS) {
-      this.systemInfo$ = this.selectSystemFacade.selectSystemInfo();
-    }
   }
 }

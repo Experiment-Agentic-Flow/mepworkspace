@@ -1,10 +1,13 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Subscription, of, takeUntil } from 'rxjs';
 import { SelectSystemComponent } from './select-system.component';
 import { ISelectSystemFacade, SELECT_SYSTEM_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
 import { TestBed } from '@angular/core/testing';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ChangeDetectorRef, NgZone } from '@angular/core';
-import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 
 describe('SelectSystemComponent', () => {
   let component: SelectSystemComponent;

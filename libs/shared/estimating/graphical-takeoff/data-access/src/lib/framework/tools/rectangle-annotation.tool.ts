@@ -1,5 +1,5 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { ObjectUtils } from '../core/utilities.object';
 import { FabricRectangleAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
@@ -7,6 +7,7 @@ import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { ObjectUtils } from '../core/utilities.object';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { AnnotationTool } from './tool.annotation';
 
@@ -14,6 +15,9 @@ import { AnnotationTool } from './tool.annotation';
  * Draws a simple rectangle with no connecting lines. Area and perimeter are calculated and displayed.
  * @note The drawn rectangle is saved by handling the "newObjectAdded" canvas event.
  */
+@Injectable({
+  providedIn: 'root',
+})
 export class RectangleAnnotationTool extends AnnotationTool {
   private mouseState: 'up' | 'down';
   private rectangle: FabricRectangleAnnotation;
@@ -21,7 +25,10 @@ export class RectangleAnnotationTool extends AnnotationTool {
   private checkedDetailScale = false;
   private runStarted = false;
 
-  constructor(private workspaceUtil: WorkspaceUtil, utilities: Utilities) {
+  constructor(
+    private workspaceUtil: WorkspaceUtil,
+    utilities: Utilities
+  ) {
     super(utilities);
   }
 
