@@ -13,7 +13,6 @@ import * as AssembliesActions from './assemblies.actions';
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies'; 
 
 export interface AssembliesState {
-  lists: ContentList[];
   selectedCategories: ListCategories;
   assemblyItems: AssemblyItemUi[]; // store assembly items (no matter the source) for the selected assembly
   trackingAssemblyItems: AssemblyItemUi[]; // copy of the original items that is used to track changes
@@ -21,7 +20,6 @@ export interface AssembliesState {
   error: any;
   saveListStatus: string;
   isSpinnerVisible: boolean;
-  expandedListsKeys: string[];
   assemblies: Assembly[];
   assembliesLoaded: boolean;
   splitterConfigurations: SplitterConfig[];
@@ -33,7 +31,6 @@ export interface AssembliesPartialState {
 }
 
 export const initialState: AssembliesState = {
-  lists: [],
   selectedCategories: null,
   selectedList: null,
   assemblyItems: [],
@@ -42,7 +39,6 @@ export const initialState: AssembliesState = {
   error: null,
   saveListStatus: null,
   isSpinnerVisible: false,
-  expandedListsKeys: [],
   assemblies: [],
   assembliesLoaded: false,
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
@@ -94,25 +90,6 @@ function getDefaultConfigAssemblyBuilder(): SplitterConfig {
   return defaultAssemblyBuilderConfig;
 }
 
-function getChildren(listId: string, lists: ContentList[]): ContentList[] {
-  const children = lists.filter((obj) => {
-    return obj.parentId === listId;
-  });
-  return children;
-}
-
-function updateExpandedListsKeys(listId: string, lists: ContentList[], oldExpandedListsKeys: string[]) {
-  const childrenLists = getChildren(listId, lists);
-
-  childrenLists.forEach((childList) => {
-    let index = oldExpandedListsKeys.findIndex((item) => item === childList.id);
-    if (index > -1) {
-      oldExpandedListsKeys.splice(index, 1);
-    }
-    return updateExpandedListsKeys(childList.id, lists, oldExpandedListsKeys);
-  });
-}
-
 function removeAssemblyById(assemblies: Assembly[], id: string) {
   const index = assemblies.findIndex((assembly) => assembly.id === id);
 
@@ -130,128 +107,6 @@ const assembliesReducer = createReducer(
       selectedCategories: action.categories
     }
   }),
-  on(AssembliesActions.loadLists, (state) => ({
-    ...state,
-    isSpinnerVisible: true,
-  })),
-  on(AssembliesActions.loadListsFailure, (state) => ({
-    ...state,
-    isSpinnerVisible: false,
-  })),
-  on(AssembliesActions.loadListsSuccess, (state, action) => {
-    //Take latest lists information from the service
-    //Concat new data (if any) to existing state data
-    //If no new data, return the current state data
-    //Map based on id to exclude duplicate lists
-    //Set unique lists into state
-    if (action.lists.length === 0) {
-      return {
-        ...state,
-        isSpinnerVisible: false,
-      };
-    } else {
-      const allLists = action.lists.concat(state.lists);
-      const uniqueLists = [...new Map(allLists.map((list) => [list.id, list])).values()];
-      return {
-        ...state,
-        isSpinnerVisible: false,
-        lists: [...uniqueLists],
-      };
-    }
-  }),
-  on(AssembliesActions.createList, (state) => ({
-    ...state,
-    saveListStatus: ListStatusMode.None,
-    error: null,
-    isSpinnerVisible: true,
-  })),
-  on(AssembliesActions.createListSuccess, (state, action) => {
-    const existingLists = state.lists.map((list) => {
-      if (list.id === action.newList.parentId) {
-        return {
-          ...list,
-          hasChildren: true,
-        };
-      }
-      return list;
-    });
-    existingLists.push(action.newList);
-    return {
-      ...state,
-      lists: existingLists,
-      error: null,
-      saveListStatus: ListStatusMode.Done,
-      isSpinnerVisible: false,
-    };
-  }),
-  on(AssembliesActions.createListFailure, (state, action) => ({
-    ...state,
-    error: action.error,
-    saveListStatus: ListStatusMode.Pending,
-    isSpinnerVisible: false,
-  })),
-  on(AssembliesActions.renameList, (state) => ({
-    ...state,
-    saveListStatus: ListStatusMode.None,
-    error: null,
-    isSpinnerVisible: true,
-  })),
-  on(AssembliesActions.renameListSuccess, (state, action) => ({
-    ...state,
-    lists: state.lists.map((list) => {
-      if (list.id === action.editedListId) {
-        return {
-          ...list,
-          description: action.newListDescription,
-        };
-      }
-      return list;
-    }),
-    selectedList: { ...state.selectedList, description: action.newListDescription },
-    error: null,
-    saveListStatus: ListStatusMode.Done,
-    isSpinnerVisible: false,
-  })),
-  on(AssembliesActions.renameListFailure, (state, action) => ({
-    ...state,
-    error: action.error,
-    saveListStatus: ListStatusMode.Pending,
-    isSpinnerVisible: false,
-  })),
-  on(AssembliesActions.moveList, (state, action) => ({
-    ...state,
-    isSpinnerVisible: true,
-  })),
-  on(AssembliesActions.moveListSuccess, (state, action) => {
-    let updatedLists = state.lists.map((list) => {
-      if (list.id === action.listId) {
-        return {
-          ...list,
-          parentId: action.newParentId,
-        };
-      }
-      if (list.id === action.newParentId) {
-        return {
-          ...list,
-          hasChildren: true,
-        };
-      }
-      return list;
-    });
-
-    const index = state.lists.findIndex((list) => list.id === action.listId);
-
-    return {
-      ...state,
-      lists: updatedLists,
-      isSpinnerVisible: false,
-      selectedList: updatedLists[index],
-    };
-  }),
-  on(AssembliesActions.moveListFailure, (state, action) => ({
-    ...state,
-    isSpinnerVisible: false,
-  })),
   on(AssembliesActions.resetError, (state) => ({
     ...state,
     error: null,
@@ -277,64 +132,11 @@ const assembliesReducer = createReducer(
     topazItems: [],
     selectedAssembly: null,
   })),
-  on(AssembliesActions.deleteListSuccess, (state, action) => {
-    let deletedLists = new Array<string>();
-    //stores delete list from UI. in this list will also add all its children(they must be deleted too)
-    deletedLists.push(action.listId);
-
-    let remainingLists = [...state.lists];
-
-    while (deletedLists.length > 0) {
-      //temp list of list that are children of any list that must be deleted
-      const toBeDeleted = new Array<string>();
-      for (let i = 0; i < remainingLists.length; i++) {
-        const item = remainingLists[i];
-
-        if (deletedLists.find((listId) => listId === item.id)) {
-          remainingLists.splice(i, 1);
-          i--;
-        } else if (deletedLists.find((listId) => listId === item.parentId)) {
-          toBeDeleted.push(item.id);
-          remainingLists.splice(i, 1);
-          i--;
-        }
-      }
-      deletedLists = toBeDeleted;
-    }
-
-    // If the parent of the deleted list doesn't have other children, set hasChildren to false
-    const deletedList = state.lists.find((list) => list.id === action.listId);
-    if (deletedList) {
-      const parentHasOtherChildren = remainingLists.find((list) => list.parentId === deletedList.parentId);
-      if (!parentHasOtherChildren) {
-        const parentIndex = remainingLists.findIndex((list) => list.id === deletedList.parentId);
-
-        if (parentIndex > -1) {
-          remainingLists = remainingLists.map((list) => {
-            if (list.id === deletedList.parentId) {
-              return {
-                ...list,
-                hasChildren: false,
-              };
-            }
-            return list;
-          });
-        }
-      }
-    }
-
-    return {
-      ...state,
-      lists: [...remainingLists],
-      selectedAssembly: null,
-      selectedList: undefined
-    };
-  }),
   on(AssembliesActions.selectList, (state, action) => {
     return {
       ...state,
       selectedList: action.selectedList,
-      selectedAssembly: null // Reset selected assembly when the folder/list has changed
+      selectedAssembly: null // Reset selected assembly when the list has changed
     };
   }),
   on(AssembliesActions.selectAssembly, (state, action) => ({
@@ -466,25 +268,6 @@ const assembliesReducer = createReducer(
     isSpinnerVisible: false,
   })),
 
-  on(AssembliesActions.addExpandedListKey, (state, action) => {
-    return {
-      ...state,
-      expandedListsKeys: [action.listKey, ...state.expandedListsKeys],
-      isSpinnerVisible: true,
-    };
-  }),
-
-  on(AssembliesActions.removeExpandedListKey, (state, action) => {
-    const index = state.expandedListsKeys.findIndex((key) => key === action.listKey);
-    const oldExpandedListsKeys = [...state.expandedListsKeys];
-    oldExpandedListsKeys.splice(index, 1);
-    updateExpandedListsKeys(action.listKey, state.lists, oldExpandedListsKeys);
-
-    return {
-      ...state,
-      expandedListsKeys: oldExpandedListsKeys,
-    };
-  }),
   on(AssembliesActions.loadAssemblies, (state, action) => ({
     ...state,
     isSpinnerVisible: true,
