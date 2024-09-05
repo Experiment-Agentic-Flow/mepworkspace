@@ -1,5 +1,4 @@
 import { inject, Injectable } from '@angular/core';
-import { filter, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import {
   Assembly,
   AssemblyType,
@@ -8,22 +7,23 @@ import {
   ContentProvider,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import {
   AssemblyComponent,
   LengthCountAssemblyComponent,
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/model';
-import { StateService } from '../../application-services/state.service';
+import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { TrimbleContentExplorerHelperService } from 'libs/shared/estimating/item-library/feature/src/lib/services/trimble-content-explorer-helper.service';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { filter, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesContentProvider implements ContentProvider<Assembly> {

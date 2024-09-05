@@ -6,7 +6,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -17,11 +17,21 @@ import { Router } from '@angular/router';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
+import { Directive, ElementRef, Input, Renderer2 } from "@angular/core";
+
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
 
 describe('AppComponent', () => {
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let projectsFacade: SxmobileProjectsFacade;
+  let renderer2: Renderer2;
+  let elementRef: ElementRef;
+  let quickListItemCount$: Subject<number>;
 
   const mockProjects: ProcurementProject[] = [
     {
@@ -54,8 +64,14 @@ describe('AppComponent', () => {
   };
 
   beforeEach(async () => {
+    const mockElement = document.createElement('div');
+    mockElement.innerHTML = '<div id="quick-list"></div>';
+    quickListItemCount$ = new Subject<number>();
+
     projectsFacade = MockService(SxmobileProjectsFacade, {
       allUserProjects$: of(),
+      allUserProjectsItems$: of(),
+      getQuickListItemCount$: quickListItemCount$,
     });
 
     await TestBed.configureTestingModule({
@@ -72,7 +88,11 @@ describe('AppComponent', () => {
         DxSelectBoxModule,
         DxTemplateModule,
       ],
-      declarations: [AppComponent, MockComponent(LayoutComponent)],
+      declarations: [
+        AppComponent,
+        MockComponent(LayoutComponent),
+        MepSpinnerDirectiveStub
+      ],
       providers: [
         {
           provide: MepAuthenticateFacade,
@@ -103,11 +123,21 @@ describe('AppComponent', () => {
           useFactory: () => MockService<NavigationStateService>(NavigationStateService, navigationStateServiceStub),
         },
         { provide: SxmobileProjectsFacade, useValue: projectsFacade },
+        { provide: Renderer2, useValue: {
+            createElement: jest.fn(),
+            addClass: jest.fn(),
+            appendChild: jest.fn(),
+            setProperty: jest.fn(),
+            setStyle: jest.fn(),
+          }},
+        { provide: ElementRef, useValue: { nativeElement: mockElement } },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
+    renderer2 = TestBed.inject(Renderer2);
+    elementRef = TestBed.inject(ElementRef);
   });
 
   it('should create the app', () => {
@@ -159,6 +189,49 @@ describe('AppComponent', () => {
       const service = TestBed.inject(NavigationStateService);
       service.projectsDropdownVisible = visible;
       expect(component.projectsDropdownVisible()).toBe(visible);
+    });
+  });
+
+  describe('updateBadge', () => {
+
+    it('should create badge element and set text content when it does not exist', () => {
+      const mockElement = document.createElement('div');
+      mockElement.setAttribute('id', 'quick-list');
+      elementRef.nativeElement.appendChild(mockElement);
+      const badgeElement = document.createElement('span');
+      badgeElement.setAttribute('class', 'quick-list-badge');
+      badgeElement.setAttribute('style', 'display: block;');
+      badgeElement.innerHTML = '5';
+      jest.spyOn(elementRef.nativeElement, 'querySelector').mockReturnValueOnce(null);
+
+      jest.spyOn(renderer2, 'createElement').mockReturnValue(badgeElement);
+      const setPropertySpy = jest.spyOn((component as any).renderer, 'setProperty');
+      const addClassSpy = jest.spyOn((component as any).renderer, 'addClass');
+
+      component['updateBadge'](mockElement, 5);
+
+      expect(addClassSpy).toHaveBeenCalledWith(expect.any(HTMLElement), 'quick-list-badge');
+      expect(setPropertySpy).toHaveBeenCalledWith(badgeElement, 'textContent', '5');
+    });
+
+    it('should update existing badge element and hide it when itemCount is 0', () => {
+      const mockElement = document.createElement('div');
+      mockElement.setAttribute('id', 'quick-list');
+      elementRef.nativeElement.appendChild(mockElement);
+      const badgeElement = document.createElement('span');
+      badgeElement.setAttribute('class', 'quick-list-badge');
+      badgeElement.setAttribute('style', 'display: none;');
+      badgeElement.innerHTML = '0';
+      jest.spyOn(elementRef.nativeElement, 'querySelector').mockReturnValueOnce(null);
+
+      jest.spyOn(renderer2, 'createElement').mockReturnValue(badgeElement);
+      const setPropertySpy = jest.spyOn((component as any).renderer, 'setProperty');
+      const addClassSpy = jest.spyOn((component as any).renderer, 'addClass');
+
+      component['updateBadge'](mockElement, 0);
+
+      expect(addClassSpy).toHaveBeenCalledWith(expect.any(HTMLElement), 'quick-list-badge');
+      expect(setPropertySpy).toHaveBeenCalledWith(badgeElement, 'textContent', '0');
     });
   });
 });

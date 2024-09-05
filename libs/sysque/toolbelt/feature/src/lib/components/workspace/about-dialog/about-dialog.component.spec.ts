@@ -22,6 +22,7 @@ describe('AboutDialogComponent', () => {
     mockAboutDialogFacade = {
       closeWindow: jest.fn(),
       getUserData: jest.fn().mockReturnValue(of({ item1: 'testuser@trimble.com', item2: '2.0.0' })),
+      openUrl: jest.fn(),
     };
 
     acrylicSurfaceService = {
@@ -82,4 +83,11 @@ describe('AboutDialogComponent', () => {
       done();
     });
   });
+
+  it('should call the aboutDialogFacade.openUrl method with the specified URL', () => {
+    const url = 'https://example.com';
+    const openUrlSpy = jest.spyOn(mockAboutDialogFacade, 'openUrl');
+    component.openUrl(url);
+    expect(openUrlSpy).toHaveBeenCalledWith(url);
+  });   
 });

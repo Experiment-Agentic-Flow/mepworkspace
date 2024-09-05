@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -52,8 +53,6 @@ describe('PolygonAnnotationTool', () => {
 
     workspaceUtil = MockService(WorkspaceUtil);
 
-    tool = new PolygonAnnotationTool(dataSerializer, workspaceUtil, utilities, localizationUtilities, calculate);
-
     addedPolygonOnCanvas = null;
 
     spyResults = {
@@ -80,6 +79,16 @@ describe('PolygonAnnotationTool', () => {
     FabricExtensionsPolyVertex.initialize();
 
     canvas = FabricCanvasMock.getCanvas();
+
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: Calculate, useValue: calculate },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: LocalizationUtilities, useValue: localizationUtilities },
+        { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
+      ],
+    }).inject(PolygonAnnotationTool);
     tool.initialize(canvas);
 
     ActiveTool.setDefaultTool();
