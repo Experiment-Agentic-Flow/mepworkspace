@@ -7,8 +7,8 @@ import {
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
-import groupBy from 'lodash/groupBy';
-import sortBy from 'lodash/sortBy';
+import { groupBy } from 'lodash';
+import { sortBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import Calculate from './calculate';
 import Selector from './selector';

@@ -18,12 +18,13 @@ import {
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
 import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import {
-  createExtensionMethods,
   MEPColumnOptions,
   MEPGridComponent,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
+  createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
@@ -36,10 +37,9 @@ import {
   TrimbleContentListItem,
   TrimbleContentProps,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
-import cloneDeep from 'lodash/cloneDeep';
-import { BehaviorSubject, filter, first, map, Observable, raceWith, take } from 'rxjs';
+import { cloneDeep } from 'lodash';
+import { BehaviorSubject, Observable, filter, first, map, raceWith, take } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
-import { TrimbleContentExplorerHelperService } from '../../services/trimble-content-explorer-helper.service';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -320,17 +320,17 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
             });
           }
 
-        this.setCustomProperties(result.data)
-          .then((data) => {
-            return resolve({
-              data,
-              totalCount: result.totalCount,
+          this.setCustomProperties(result.data)
+            .then((data) => {
+              return resolve({
+                data,
+                totalCount: result.totalCount,
+              });
+            })
+            .catch(() => {
+              reject();
             });
-          })
-          .catch(() => {
-            reject();
-          });
-      });
+        });
     });
   }
 
@@ -363,7 +363,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
             });
             resolve(data);
           },
-          error: () => reject()
+          error: () => reject(),
         });
     });
   }
@@ -384,21 +384,21 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
     if (hasNetPrice) {
       item = {
-        ...foundItem, 
+        ...foundItem,
         netPrice: values.netPrice,
-        discountMultiplier: values.netPrice / foundItem.unitPrice
-       };
+        discountMultiplier: values.netPrice / foundItem.unitPrice,
+      };
     }
 
-    if(hasDiscountMultiplier){
+    if (hasDiscountMultiplier) {
       item = {
-        ...foundItem, 
+        ...foundItem,
         discountMultiplier: values.discountMultiplier,
-        netPrice: values.discountMultiplier * foundItem.unitPrice
-       };
+        netPrice: values.discountMultiplier * foundItem.unitPrice,
+      };
     }
 
-    if(hasCustomLabor){
+    if (hasCustomLabor) {
       item = { ...foundItem, ...values };
     }
 

@@ -11,7 +11,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
@@ -42,34 +42,37 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
 
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
 
-  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) {}
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private stateService: CloseoutStateService
+  ) {}
 
   ngOnInit() {
     this.currentColumnWidths = this.determineColumnWidths();
 
     this.dataSource$ = this.closeoutFacade.breakdown$.pipe(
-      map((data) => 
-        new DataSource({
-          store: new ArrayStore({
-            data: this.sortBreakdownsByName(data.wbsBreakdowns.filter(wbs => wbs.treeName === data.selectedBreakdown)).map((wbsBreakdownItem) => new NewSystemBreakdownViewModel(wbsBreakdownItem)),
-            key: this.keyFieldName,
-            onUpdating: (key, update) => this.dataSourceUpdating(key, update),
-          }),
-        })
-      ))
+      map(
+        (data) =>
+          new DataSource({
+            store: new ArrayStore({
+              data: this.sortBreakdownsByName(
+                data.wbsBreakdowns.filter((wbs) => wbs.treeName === data.selectedBreakdown)
+              ).map((wbsBreakdownItem) => new NewSystemBreakdownViewModel(wbsBreakdownItem)),
+              key: this.keyFieldName,
+              onUpdating: (key, update) => this.dataSourceUpdating(key, update),
+            }),
+          })
+      )
+    );
 
     this.closeoutFacade.breakdown$.pipe(takeUntil(this.unsubscribe$)).subscribe((data) => {
       this.updatedBreakdownPayload = cloneDeep(data);
       this.selectedBreakdown = data.selectedBreakdown;
     });
 
-    this.stateService.estimateWbsTreeList$
-      .pipe(
-        takeUntil(this.unsubscribe$)       
-      )
-      .subscribe((wbsTreeList) => {
-        this.workBreakdownTrees = wbsTreeList;
-      });
+    this.stateService.estimateWbsTreeList$.pipe(takeUntil(this.unsubscribe$)).subscribe((wbsTreeList) => {
+      this.workBreakdownTrees = wbsTreeList;
+    });
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<Breakdown, UpdatablePropertyNamesBreakdown>>) {
@@ -110,7 +113,6 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
     };
     return wbsBreakdowns.sort(sortFn);
   }
-
 
   ngOnDestroy() {
     this.unsubscribe$.next();

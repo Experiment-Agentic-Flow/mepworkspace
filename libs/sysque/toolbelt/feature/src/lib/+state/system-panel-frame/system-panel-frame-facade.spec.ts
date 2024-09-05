@@ -10,13 +10,12 @@ import {
   getCategoryListAction,
   sendPopupRoutingAction,
   initializeProjectList,
-  InitializePanelList,
   updateIsHangerNeeded,
   updateIsClearance,
   GetConfigurationLocation,
   InitializeSystemInfo,
 } from '../toolbelt.actions';
-import { Observable, of } from 'rxjs';
+import { from, Observable, of } from 'rxjs';
 import {
   selectCategories,
   selectDockablePanelList,
@@ -351,14 +350,6 @@ describe('SystemPanelFrameFacade', () => {
     });
   });
 
-  it('should dispatch InitializePanelList action when notifyGetDockablePanelListAction is called', () => {
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-    facade.notifyGetDockablePanelListAction();
-
-    expect(dispatchSpy).toHaveBeenCalledWith(InitializePanelList());
-  });
-
   it('should dispatch updateIsHangerNeeded action when updateHangerNeeded is called', () => {
     const systemName = 'testSystem';
     const isChecked = true;
@@ -416,9 +407,9 @@ describe('SystemPanelFrameFacade', () => {
     const system: string = 'testSystem';
     const spy = jest
       .spyOn(backendServiceMock, 'checkIfUnreferencedFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+      .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
 
-    facade.checkIfUnreferencedFamilies(system).subscribe((result) => {
+    from(facade.checkIfUnreferencedFamilies(system)).subscribe((result) => {
       expect(spy).toHaveBeenCalled();
       expect(result).toBe(DownloadFamiliesReturnCodes.Download);
       done();

@@ -10,7 +10,7 @@ import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'mep-takeoff-auto-fittings-preview',
@@ -37,22 +37,22 @@ export class TakeoffAutoFittingsPreviewComponent implements OnInit, OnDestroy {
       this.coreTakeoffFacade.activeTakeoff$,
       this.libraryTakeoffFacade.selectedSize$,
       this.customItemsTakeofFacade.contentSize$,
-      this.autoFittingsFacade.fittingsSolutions$
+      this.autoFittingsFacade.fittingsSolutions$,
     ])
       .pipe(
         filter(([activeTakeoff]) => activeTakeoff != null),
-        takeUntil(this.unsubscribe$))
+        takeUntil(this.unsubscribe$)
+      )
       .subscribe(([activeTakeoff, selectedSize, contentSize, solutions]) => {
         if (activeTakeoff.length) {
           let itemDetail = <any>{
             itemDescription: activeTakeoff.description,
             sizeString: activeTakeoff.catalog == Catalog.Custom ? contentSize : selectedSize,
-            quantity: activeTakeoff.length
-          }
+            quantity: activeTakeoff.length,
+          };
           const solutionsToDisplay: Partial<EstimateLineItem>[] = cloneDeep(solutions);
           this.gridOptions.dataSource = [...solutionsToDisplay.reverse(), itemDetail];
-        }
-        else {
+        } else {
           this.gridOptions.dataSource = [];
         }
       });

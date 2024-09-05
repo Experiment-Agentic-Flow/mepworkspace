@@ -1,4 +1,13 @@
-import { AfterContentChecked, ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import {
+  AfterContentChecked,
+  ChangeDetectorRef,
+  Component,
+  Inject,
+  OnDestroy,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { HvacStandardsFacade, ShopDcsService } from '@hcworkspace/shared/hvac/standards/data-access';
 import { PressureClass, Shape, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -18,12 +27,15 @@ import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
 import { MepTreeComponent, SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
 import { ManageDialogHandler } from './manage-dialog-handler';
-import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import {
+  Breadcrumb,
+  SharedUserInterfaceMepNavigationBreadcrumbsModule,
+} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { PressureClassesComponent } from '../pressure-classes/pressure-classes.component';
 import { ActivatedRoute } from '@angular/router';
 import { ImportDialogHandler } from './import-dialog-handler';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { ManageDialogComponent } from '../manage-dialog/manage-dialog.component';
 import { ImportDialogComponent } from '../import-dialog/import-dialog.component';
 import { DxTemplateModule } from 'devextreme-angular/core';
@@ -61,8 +73,8 @@ import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
-  ]
+    },
+  ],
 })
 export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecked {
   @ViewChild('manageDialog') dialog: DxPopupComponent;
@@ -105,11 +117,15 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
     private dialogService: MepDialogService,
     private cdref: ChangeDetectorRef,
     private route: ActivatedRoute,
-    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
     this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$);
-    this.importDialogHandler = new ImportDialogHandler(hvacStandardsFacade, translocoService, this.isImportDialogVisible$);
+    this.importDialogHandler = new ImportDialogHandler(
+      hvacStandardsFacade,
+      translocoService,
+      this.isImportDialogVisible$
+    );
   }
 
   //This is required to check for binding changes in the tree-view DataSource
@@ -128,14 +144,15 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
       this.hvacStandardsFacade.loadStandards(shopId, this.selectedProjectId);
     });
     this.hvacStandardsFacade.selectedShopId$
-      .pipe(take(1), mergeMap((shopID) => {
-
-        return this.shopDcsService.getAllShopStandards(shopID);
-      }))
+      .pipe(
+        take(1),
+        mergeMap((shopID) => {
+          return this.shopDcsService.getAllShopStandards(shopID);
+        })
+      )
       .subscribe((standards) => {
         this.shopStandardDataSource = standards;
         if (this.shopStandardDataSource && this.shopStandardDataSource.length > 0) {
-
           this.isImportDisabled$.next(false);
         }
       });
@@ -151,7 +168,10 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
             if (standard.pressureClasses) {
               this.standardsDataSource?.map((dataSourceStandard) => {
                 // this only needs to happen if a pressure is added
-                if (dataSourceStandard.id === standard.id && dataSourceStandard.pressureClasses?.length < standard.pressureClasses?.length) {
+                if (
+                  dataSourceStandard.id === standard.id &&
+                  dataSourceStandard.pressureClasses?.length < standard.pressureClasses?.length
+                ) {
                   standard.pressureClasses.forEach((pressureClass) => {
                     // this is needed to stop dx from showing the wrong item as selected after sort
                     pressureClass['selected'] = false;
@@ -176,7 +196,7 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
               const scrollTop = this.mepTree.treeView.instance.getScrollable().scrollTop();
               this.mepTree.treeView.instance.unselectAll();
               this.mepTree.treeView.instance.selectItem(selectedStandardId);
-              if (this.expandedStandards.find(expandedStandardId => expandedStandardId === selectedStandardId)) {
+              if (this.expandedStandards.find((expandedStandardId) => expandedStandardId === selectedStandardId)) {
                 this.mepTree.treeView.instance.expandItem(selectedStandardId);
               }
               // allows the TreeView to repaint after updates
@@ -191,8 +211,9 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
 
           // used to check if the pressure class was edited
           if (this.selectedPressureClassItem) {
-            const pressureClass = this.getSelectedStandard()?.pressureClasses?.find((pressureClass) =>
-              pressureClass.id === this.selectedPressureClassItem.id);
+            const pressureClass = this.getSelectedStandard()?.pressureClasses?.find(
+              (pressureClass) => pressureClass.id === this.selectedPressureClassItem.id
+            );
             if (!pressureClass) {
               this.selectedPressureClassItem = undefined;
             } else if (this.selectedPressureClassItem.name !== pressureClass.name) {
@@ -218,8 +239,7 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
           this.isEditDisabled$.next(false);
           this.isDeleteDisabled$.next(false);
           this.isPressureClassSelected$.next(true);
-        }
-        else {
+        } else {
           this.isPressureClassSelected$.next(false);
         }
       });
@@ -229,15 +249,15 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
       this.isSpinnerVisible = isSpinnerVisible;
     });
 
-    this.projectsFacade.selectedProject$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selectedProject) => {
-        if (selectedProject) {
-          this.selectedProjectName = selectedProject.name;
-        }
-      });
+    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+      if (selectedProject) {
+        this.selectedProjectName = selectedProject.name;
+      }
+    });
 
-    this.translocoService.selectTranslate('hvacStandards.navigation.landing', {}, this.translationScope).pipe(take(1))
+    this.translocoService
+      .selectTranslate('hvacStandards.navigation.landing', {}, this.translationScope)
+      .pipe(take(1))
       .subscribe((payload) => {
         this.setupBreadcrumbs();
         this.setToolbarItems();
@@ -248,7 +268,7 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
     let landingPageBreadcrumb = {
       id: 'landingPageBreadcrumb',
       name: this.translocoService.translate('hvacStandards.navigation.landing'),
-      path: '/'
+      path: '/',
     };
     if (this.selectedProjectId) {
       // If a project is selected, we need to add it to the breadcrumbs
@@ -257,19 +277,21 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
         {
           id: this.selectedProjectId,
           name: this.selectedProjectName,
-          path: 'projects/'
+          path: 'projects/',
         },
         {
           id: 'projectStandardsBreadcrumb',
           name: this.translocoService.translate('hvacStandards.navigation.projectStandards'),
-        }];
+        },
+      ];
     } else {
       this.defaultBreadcrumbs = [
         landingPageBreadcrumb,
         {
           id: 'standardsPageBreadcrumb',
           name: this.translocoService.translate('hvacStandards.navigation.standards'),
-        }];
+        },
+      ];
     }
     this.breadcrumbs = this.defaultBreadcrumbs;
   }
@@ -317,7 +339,7 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
       }),
       createToolbarItem({
         ...defaultAddToolbarItem,
-        //Temporary disable tooltip in order to unblock e2e development 
+        //Temporary disable tooltip in order to unblock e2e development
         //The tooltip will block the Add button and will not dissapear after you click it
         //tooltipText$: this.getAddItemTooltip(),
         location: 'after',
@@ -332,8 +354,7 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
   deleteSelectedItem() {
     if (this.isPressureClassSelected$.value) {
       this.deletePressureClass(this.selectedPressureClassItem.id);
-    }
-    else {
+    } else {
       this.deleteStandard(this.selectedStandardItem);
     }
   }
@@ -347,12 +368,16 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
         this.mepTree.treeView.instance.collapseItem(standard.id);
         this.mepTree.treeView.instance.unselectItem(standard.id);
 
-        this.expandedStandards = this.expandedStandards.filter(expandedStandardId => expandedStandardId !== standard.id);
+        this.expandedStandards = this.expandedStandards.filter(
+          (expandedStandardId) => expandedStandardId !== standard.id
+        );
         this.hvacStandardsFacade.deleteStandard(standard);
         this.selectedStandardItem = undefined;
         this.isEditDisabled$.next(true);
         this.isDeleteDisabled$.next(true);
-        this.standardsDataSource = [...this.standardsDataSource.filter(dataStandard => dataStandard.id !== standard.id)];
+        this.standardsDataSource = [
+          ...this.standardsDataSource.filter((dataStandard) => dataStandard.id !== standard.id),
+        ];
         this.onBreadcrumbSelected(1);
       }
     });
@@ -370,12 +395,16 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
         this.selectedPressureClassItem = undefined;
         this.isEditDisabled$.next(true);
         this.isDeleteDisabled$.next(true);
-        this.standardsDataSource = [...this.standardsDataSource.map(standard => {
-          if (standard.pressureClasses) {
-            standard.pressureClasses = [...standard.pressureClasses.filter(pressureClass => pressureClass.id !== pressureClassId)];
-          }
-          return standard;
-        })];
+        this.standardsDataSource = [
+          ...this.standardsDataSource.map((standard) => {
+            if (standard.pressureClasses) {
+              standard.pressureClasses = [
+                ...standard.pressureClasses.filter((pressureClass) => pressureClass.id !== pressureClassId),
+              ];
+            }
+            return standard;
+          }),
+        ];
         this.onBreadcrumbSelected(1);
       }
     });
@@ -384,8 +413,7 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
   editSelectedItem() {
     if (this.isPressureClassSelected$.value) {
       this.openEditPressureClassDialog();
-    }
-    else {
+    } else {
       this.openEditStandardDialog();
     }
   }
@@ -397,7 +425,10 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
   }
 
   openEditPressureClassDialog(): void {
-    this.dialogParameters = this.manageDialogHandler.createEditPressureDialog(this.selectedPressureClassItem, this.getSelectedStandard());
+    this.dialogParameters = this.manageDialogHandler.createEditPressureDialog(
+      this.selectedPressureClassItem,
+      this.getSelectedStandard()
+    );
     this.isDialogVisible$.next(true);
     this.dialog.instance.show();
   }
@@ -423,11 +454,10 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
   getSelectedStandard(): UiStandard {
     if (this.selectedStandardItem) {
       return this.selectedStandardItem;
-    }
-    else if (this.selectedPressureClassItem) {
-      return this.standardsDataSource.find(standard => standard.pressureClasses.find(pressureClass =>
-        pressureClass.id === this.selectedPressureClassItem.id
-      ));
+    } else if (this.selectedPressureClassItem) {
+      return this.standardsDataSource.find((standard) =>
+        standard.pressureClasses.find((pressureClass) => pressureClass.id === this.selectedPressureClassItem.id)
+      );
     }
     return undefined;
   }
@@ -438,27 +468,31 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
   // }
 
   getEditItemTooltip(): Observable<string> {
-    return combineLatest([this.isEditDisabled$, this.isPressureClassSelected$]).pipe(map(([isEditDisabled, isPressureClassSelected]) => {
-      if (isEditDisabled) {
-        return this.translocoService.translate('hvacStandards.standards.editTooltip.editDisabledTooltip');
-      }
-      if (isPressureClassSelected) {
-        return this.translocoService.translate('hvacStandards.standards.editTooltip.editPressureTooltip');
-      }
-      return this.translocoService.translate('hvacStandards.standards.editTooltip.editStandardTooltip');
-    }));
+    return combineLatest([this.isEditDisabled$, this.isPressureClassSelected$]).pipe(
+      map(([isEditDisabled, isPressureClassSelected]) => {
+        if (isEditDisabled) {
+          return this.translocoService.translate('hvacStandards.standards.editTooltip.editDisabledTooltip');
+        }
+        if (isPressureClassSelected) {
+          return this.translocoService.translate('hvacStandards.standards.editTooltip.editPressureTooltip');
+        }
+        return this.translocoService.translate('hvacStandards.standards.editTooltip.editStandardTooltip');
+      })
+    );
   }
 
   getDeleteItemTooltip(): Observable<string> {
-    return combineLatest([this.isDeleteDisabled$, this.isPressureClassSelected$]).pipe(map(([isDeleteDisabled, isPressureClassSelected]) => {
-      if (isDeleteDisabled) {
-        return this.translocoService.translate('hvacStandards.standards.deleteTooltip.deleteDisabledTooltip');
-      }
-      if (isPressureClassSelected) {
-        return this.translocoService.translate('hvacStandards.standards.deleteTooltip.deletePressureTooltip');
-      }
-      return this.translocoService.translate('hvacStandards.standards.deleteTooltip.deleteStandardTooltip');
-    }));
+    return combineLatest([this.isDeleteDisabled$, this.isPressureClassSelected$]).pipe(
+      map(([isDeleteDisabled, isPressureClassSelected]) => {
+        if (isDeleteDisabled) {
+          return this.translocoService.translate('hvacStandards.standards.deleteTooltip.deleteDisabledTooltip');
+        }
+        if (isPressureClassSelected) {
+          return this.translocoService.translate('hvacStandards.standards.deleteTooltip.deletePressureTooltip');
+        }
+        return this.translocoService.translate('hvacStandards.standards.deleteTooltip.deleteStandardTooltip');
+      })
+    );
   }
 
   onItemClick(event): void {
@@ -505,13 +539,11 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
       }
     }
 
-    const pressureClassStandard = this.standardsDataSource.find(standard =>
-      standard.pressureClasses.find(pressureClass =>
-        pressureClass.id === pressureClassId
-      )
+    const pressureClassStandard = this.standardsDataSource.find((standard) =>
+      standard.pressureClasses.find((pressureClass) => pressureClass.id === pressureClassId)
     );
-    const pressureClass = pressureClassStandard.pressureClasses.find(pressureClass =>
-      pressureClass.id === pressureClassId
+    const pressureClass = pressureClassStandard.pressureClasses.find(
+      (pressureClass) => pressureClass.id === pressureClassId
     );
 
     pressureClass['selected'] = true;
@@ -529,19 +561,23 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
 
   setPressureClassBreadcrumbs(pressureClassId) {
     const selectedStandard = this.getSelectedStandard();
-    this.breadcrumbs = [...this.defaultBreadcrumbs,
-    {
-      id: selectedStandard.id,
-      name: selectedStandard.name
-    },
-    {
-      id: pressureClassId,
-      name: selectedStandard.pressureClasses.find(pressureClass => pressureClass.id === pressureClassId)?.name
-    }];
+    this.breadcrumbs = [
+      ...this.defaultBreadcrumbs,
+      {
+        id: selectedStandard.id,
+        name: selectedStandard.name,
+      },
+      {
+        id: pressureClassId,
+        name: selectedStandard.pressureClasses.find((pressureClass) => pressureClass.id === pressureClassId)?.name,
+      },
+    ];
   }
 
   onItemCollapsed(event): void {
-    this.expandedStandards = this.expandedStandards.filter(expandedStandardId => expandedStandardId !== event.node.key);
+    this.expandedStandards = this.expandedStandards.filter(
+      (expandedStandardId) => expandedStandardId !== event.node.key
+    );
   }
 
   onItemExpanded(event): void {
@@ -579,7 +615,9 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
         break;
       // standard selected
       case 2:
-        let selectedStandard: UiStandard = this.standardsDataSource.find(standard => standard.name === `${this.breadcrumbs[event].name}`);
+        let selectedStandard: UiStandard = this.standardsDataSource.find(
+          (standard) => standard.name === `${this.breadcrumbs[event].name}`
+        );
 
         this.onItemClick({
           itemData: selectedStandard,
@@ -594,7 +632,7 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
 
   // Graphic helper functions
   noProjectStandards(): boolean {
-    return (this.selectedProjectId && (!this.standardsDataSource || this.standardsDataSource.length === 0));
+    return this.selectedProjectId && (!this.standardsDataSource || this.standardsDataSource.length === 0);
   }
 
   getHelperGraphicTitle(): string {
@@ -602,9 +640,9 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
       return 'projectStandard.import.title';
     }
     if (this.selectedProjectId) {
-      return 'projectStandard.select.title'
+      return 'projectStandard.select.title';
     }
-    return 'selectAStandard'
+    return 'selectAStandard';
   }
 
   getHelperGraphicBody(): string {
@@ -612,9 +650,9 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
       return 'projectStandard.import.body';
     }
     if (this.selectedProjectId) {
-      return 'projectStandard.select.body'
+      return 'projectStandard.select.body';
     }
-    return 'noItemsBody'
+    return 'noItemsBody';
   }
 
   getHelperGraphicHeight(): string {
@@ -622,9 +660,9 @@ export class StandardsComponent implements OnInit, OnDestroy, AfterContentChecke
       return 'height-no-project-standards';
     }
     if (this.selectedProjectId) {
-      return 'height-select-project-standard'
+      return 'height-select-project-standard';
     }
-    return 'height-select-standard'
+    return 'height-select-standard';
   }
 
   ngOnDestroy(): void {

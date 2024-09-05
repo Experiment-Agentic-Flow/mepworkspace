@@ -1,26 +1,26 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { map, takeUntil } from 'rxjs/operators';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import cloneDeep from 'lodash/cloneDeep';
-import { Guid } from 'guid-typescript';
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import {
-  createGridOptions,
+  MEPColumnOptions,
   MEPGridComponent,
   MEPGridOptions,
-  createRequiredRule,
   createCustomRule,
-  MEPColumnOptions,
   createExtensionMethods,
+  createGridOptions,
+  createRequiredRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
-import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { WBSGridExtensionMethods } from '../../components/configuration/wbs-grid-extension-methods';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
 import { CustomRule, RequiredRule, ValidationCallbackData } from 'devextreme/ui/validation_rules';
+import { Guid } from 'guid-typescript';
+import { cloneDeep } from 'lodash';
+import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
+import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
+import { WBSGridExtensionMethods } from '../../components/configuration/wbs-grid-extension-methods';
 
 @Component({
   selector: 'mep-manage-extended-wbs',
@@ -30,7 +30,7 @@ import { CustomRule, RequiredRule, ValidationCallbackData } from 'devextreme/ui/
 })
 export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges {
   @Input() isSliderOpened: boolean;
-  @Input() panelWidth: string = null
+  @Input() panelWidth: string = null;
   @Output() closeManageWbsSlider = new EventEmitter();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -88,12 +88,15 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       this.deletedWbsNodes = cloneDeep(deletedWbsNodes);
     });
 
-    combineLatest([this.wbsFacade.wbsNodes$, this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerForestId$])
+    combineLatest([
+      this.wbsFacade.wbsNodes$,
+      this.wbsStateService.estimateWbsTreeList$,
+      this.wbsFacade.customerForestId$,
+    ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([customerWbsNodes, wbsTreeList, customerForestId]) => {
         this.customerForestId = customerForestId;
-        this.customerWbsNodes = cloneDeep(customerWbsNodes);
-        this.customerWbsNodes = this.mapExtendedNodes(wbsTreeList, this.customerWbsNodes);
+        this.customerWbsNodes = this.mapExtendedNodes(wbsTreeList, cloneDeep(customerWbsNodes));
 
         this.emptyCategories = wbsTreeList.filter((x) => !this.customerWbsNodes.find((tree) => x.id === tree.treeId));
         //Add fake tree to empty category
@@ -286,7 +289,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
 
   onSelectionChanged(event) {
     const gridInstance = event.component;
-    if(gridInstance.hasEditData()) {
+    if (gridInstance.hasEditData()) {
       gridInstance.cancelEditData();
     }
   }
@@ -302,7 +305,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   }
 
   validateExistingWbs(options: ValidationCallbackData) {
-    const nodeName: string = <string> options.value;
+    const nodeName: string = <string>options.value;
     const treeId = options.data.treeId;
 
     const nodeNameTrimed = nodeName.replace(/\s{2,}/g, ' ').trim();

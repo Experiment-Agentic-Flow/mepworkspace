@@ -3,7 +3,7 @@ import {
   initialTakeoffManagerState,
   quantityTakeoffManagerReducer,
 } from './quantity-takeoff-manager.reducer';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
@@ -81,7 +81,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
   describe('itemDelete', () => {
     it('should set isTakeoffItemDeleted true', () => {
       const annotationTakeoffIds = ['item1', 'item2'];
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.itemDeleteSuccess({annotationTakeoffIds}));
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.itemDeleteSuccess({ annotationTakeoffIds })
+      );
 
       expect(result.annotationTakeoffIds).toEqual(annotationTakeoffIds);
     });
@@ -111,6 +114,23 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.setGridEdited({ edited }));
 
       expect(result.isGridEdited).toBe(edited);
+    });
+  });
+
+  describe('set3DObjectsToHighlight', () => {
+    it('should set 3D objects to highlight', () => {
+      const value = [1, 2, 3];
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.set3DObjectsToHighlight({ value }));
+
+      expect(result.objects3DToBeHighlighted).toEqual(value);
+    });
+  })
+
+  describe('clear3DObjectsToHighlight', () => {
+    it('should clear 3D objects to highlight', () => {
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clear3DObjectsToHighlight());
+
+      expect(result.objects3DToBeHighlighted).toBeUndefined();
     });
   });
 });

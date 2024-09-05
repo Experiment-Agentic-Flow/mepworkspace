@@ -18,7 +18,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { DxPopupModule } from 'devextreme-angular';
+import { DxPopupModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { ChangeAssociatedProjectComponent } from './components/change-associated-project/change-associated-project.component';
 import { CopyJobComponent } from './components/copy-job/copy-job.component';
 import { ManageJobComponent } from './components/manage-job/manage-job.component';
@@ -51,6 +51,8 @@ export const jobsRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     DxPopupModule,
+    DxSelectBoxModule,
+    DxTextBoxModule,
     RouterModule,
     NgSelectModule,
     SharedLegacyUiModule,

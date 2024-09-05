@@ -75,17 +75,17 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   ) {}
 
   public ngOnDestroy(): void {
-    localStorage.removeItem('ManageModeOperations');
+    localStorage.removeItem(GlobalConstants.MANAGE_MODE_WINDOW);
     window.removeEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.closed$.next();
     this.closed$.complete();
   }
 
   public ngOnInit(): void {
-    localStorage.setItem('ManageModeOperations', 'true');
+    localStorage.setItem(GlobalConstants.MANAGE_MODE_WINDOW, 'true');
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.sysqueStateService.electricalState$.pipe(takeUntil(this.closed$)).subscribe((state) => {
-      if (localStorage.getItem('ManageModeOperations')) {
+      if (localStorage.getItem(GlobalConstants.MANAGE_MODE_WINDOW)) {
         this.state = state;
         this.updateData();
         this.tempSystemList = this.state.systemList;
@@ -334,7 +334,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
         if (
           event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
-          localStorage.getItem('ManageModeOperations')
+          localStorage.getItem(GlobalConstants.MANAGE_MODE_WINDOW)
         ) {
           this.storageEventCreateSystem();
         }
@@ -342,7 +342,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
         if (
           event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
-          localStorage.getItem('ManageModeOperations')
+          localStorage.getItem(GlobalConstants.MANAGE_MODE_WINDOW)
         ) {
           this.storageEventDeleteSystem();
         }
@@ -350,7 +350,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
         if (
           event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
-          localStorage.getItem('ManageModeOperations')
+          localStorage.getItem(GlobalConstants.MANAGE_MODE_WINDOW)
         ) {
           this.storageEventRenameSystem();
         }
@@ -367,7 +367,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
         if (
           event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
-          localStorage.getItem('ManageModeOperations')
+          localStorage.getItem(GlobalConstants.MANAGE_MODE_WINDOW)
         ) {
           this.storageEventListenerForCategories(event.key);
         }

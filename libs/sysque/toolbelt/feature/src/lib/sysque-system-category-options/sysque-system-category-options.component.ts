@@ -59,7 +59,8 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
 
   constructor(
     @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade,
-    private route: ActivatedRoute, private acrylicSurfaceService: AcrylicSurfaceService
+    private route: ActivatedRoute,
+    private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
   /**
@@ -418,9 +419,9 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   public closeWindow(): void {
     this.systemCategoryOptionsFacade.closeWindow();
     this.close.emit();
-    if(localStorage.getItem('ShowAcrylicSurface')){
+    if (localStorage.getItem(GlobalConstants.ACRYLIC_SURFACE)) {
       this.acrylicSurfaceService.hide();
-      localStorage.removeItem('ShowAcrylicSurface');
+      localStorage.removeItem(GlobalConstants.ACRYLIC_SURFACE);
     }
   }
 }

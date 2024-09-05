@@ -1,16 +1,16 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NotificationCardComponent } from '@hcworkspace/hcui/shared/ui';
 import { SummaryFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';
 import { NotificationService } from '../../services/notification.service';
 import { SummaryNotificationsComponent } from './summary-notifications.component';
 
 describe('SummaryNotificationsComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const notificationServiceStub = {
       notifications$: new Subject<any>().asObservable(),
       priceUpdateNotification$: new Subject<any>().asObservable(),
@@ -29,7 +29,7 @@ describe('SummaryNotificationsComponent', () => {
       filterSummaryMissingLaborItems() {},
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -45,7 +45,7 @@ describe('SummaryNotificationsComponent', () => {
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
       ],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(SummaryNotificationsComponent);
