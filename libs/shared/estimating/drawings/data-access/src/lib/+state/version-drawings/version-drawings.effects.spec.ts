@@ -8,7 +8,7 @@ import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
 import { ISignalRHub, signalrHubUnstarted } from "ngrx-signalr-core";
 import { hot } from "jasmine-marbles";
-import { orchestrateCopyAnnotationsToNewDrawingSuccess } from "./drawings.actions";
+import { orchestrateCopyAnnotationsToNewDrawingSuccess } from "../drawings.actions";
 
 describe('VersionDrawingsEffects', () => {
   let actions$: Observable<any>;

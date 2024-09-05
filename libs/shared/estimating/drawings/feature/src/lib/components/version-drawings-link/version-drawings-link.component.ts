@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
-import { Subject, takeUntil } from 'rxjs';
+import { filter, Subject, take, takeUntil } from 'rxjs';
 import { ExtendedDrawing } from '../../models/extended-drawing';
 
 @Component({
@@ -24,7 +24,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   inProgressModelVisible = false;
 
   constructor(
-    private drawingsFacade: DrawingsFacade,) {
+    private drawingsFacade: DrawingsFacade, private versionDrawingsFacade: VersionDrawingsFacade) {
   }
 
   ngOnInit(): void {
@@ -113,7 +113,20 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
   copyAnnotationsToNewVersions() {
     this.inProgressModelVisible = true;
+    this.drawingsFacade.orchestrateCopyAnnotations(
+      this.selectedLinkedDrawings[0].currentDrawing.id,
+      this.selectedLinkedDrawings[0].newDrawing.id,
+      null
+    );
+
+    this.versionDrawingsFacade.versionDrawingsCompleted$.pipe(
+      filter((completed) => completed),
+      take(1)).subscribe(() => {
+        this.inProgressModelVisible = false;
+        this.close.emit();
+      });
   }
+  
 
   onCancelDrawingVersioning(){
     this.inProgressModelVisible = false;

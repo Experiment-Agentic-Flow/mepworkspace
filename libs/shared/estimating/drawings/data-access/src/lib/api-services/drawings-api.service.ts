@@ -6,7 +6,7 @@ import { Drawing, DrawingOverlay, RenameDrawingContext, StatusType, TransformMat
 import { Observable, switchMap } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
-import { VersionDrawingsFacade } from '../+state/version-drawings.facade';
+import { VersionDrawingsFacade } from '../+state/version-drawings/version-drawings.facade';
 
 /**
  * `DrawingsApiService`
