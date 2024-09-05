@@ -41,4 +41,12 @@ describe('TrimbleContentExplorer Selectors', () => {
 
     expect(result).toEqual(mockListId);
   });
+
+  it('getExtendedDataLoadedSuccessfully should return "extendedDataLoadedSuccessfully"', () => {
+    trimbleContentExplorerState.extendedDataLoadedSuccessfully = false;
+
+    const result = trimbleContentExplorerQuery.getExtendedDataLoadedSuccessfully(storeState);
+
+    expect(result).toEqual(false);
+  });
 });
