@@ -21,7 +21,6 @@ import { AnnotationTool } from './tool.annotation';
 /**
  * Captures the distance in pixels between 2 points and calculates the ratio for use by the scale setting feature.
  *
- * @fires CALLBACK.calibrationCompleteCallBack
  * @fires CALLBACK.presentCalibratedScaleCallBack
  */
 export class ScaleCalibrationTool extends AnnotationTool {
@@ -124,7 +123,6 @@ export class ScaleCalibrationTool extends AnnotationTool {
   cleanupCalibration(): void {
     this.resetToolState();
     this.canvas.requestRenderAll();
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.calibrationCompleteCallBack);
   }
 
   onObjectModified(): void {
