@@ -840,6 +840,41 @@ describe('ContentListTreeComponent', () => {
       expect(contentListFacade.listMoved).toHaveBeenLastCalledWith('child1', 'root1');
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('should allow to drop element into another list', () => {
+      initComponent();
+      jest.spyOn(component.dropElementToList, 'emit');
+      const componentStub = {
+        getVisibleRows() {
+          return [
+            { data: { id: 'root', parentId: null } },
+            { data: { id: 'child1', parentId: 'root' } },
+            { data: { id: 'root1', parentId: null } },
+          ];
+        },
+        getNodeByKey() {
+          return false;
+        }
+
+      };
+      const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
+      const eventObject = {
+        dropInsideItem: true,
+        cancel: false,
+        itemData: {
+          id: 'child1',
+          parentId: 'root',
+        } as ContentList,
+        component: componentStub,
+        toIndex: 2,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(component.dropElementToList.emit).toHaveBeenCalledTimes(1);
+      expect(component.dropElementToList.emit).toHaveBeenLastCalledWith({ event: eventObject, destinationList: { id: 'root1', parentId: null } });
+      expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('onClosePopUp', () => {

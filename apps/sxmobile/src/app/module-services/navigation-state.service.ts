@@ -22,8 +22,14 @@ export class NavigationStateService implements StateService {
   headerText$: Observable<string>;
   tabletView: boolean;
   projectsDropdownVisible = false;
-  projectsDropdownHiddenUrls = ['/projects', '/eula/download', '/eula'];
+  projectsDropdownHiddenUrls = [
+    '/projects',
+    '/eula/download',
+    '/eula'
+  ];
+  isEulaPage = false;
   projectId$ = new BehaviorSubject<string>('');
+  navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
   clickedIcon$ = new BehaviorSubject<string>('');
 
   constructor(
@@ -44,10 +50,18 @@ export class NavigationStateService implements StateService {
       switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
     this.headerText$ = of('');
-    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
-      this.projectsDropdownVisible = this.projectsDropdownHiddenUrls.every((url) => this.router.url !== url);
-    });
-    this.breakpointObserver.observe(['(min-width: 768px)']).subscribe((result: BreakpointState) => {
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe((event: NavigationEnd) => {
+        this.projectsDropdownVisible = this.projectsDropdownHiddenUrls.every((url) => this.router.url !== url);
+        this.isEulaPage = [this.projectsDropdownHiddenUrls[1], this.projectsDropdownHiddenUrls[2]].some(
+          (url) => this.router.url === url
+        );
+        this.setNavSettingsIcons();
+      });
+    this.breakpointObserver
+      .observe(['(min-width: 768px)'])
+      .subscribe((result: BreakpointState) => {
       this.tabletView = result.matches;
     });
     this.router.events
@@ -72,17 +86,20 @@ export class NavigationStateService implements StateService {
    this.clickedIcon$.next(iconName);
   }
 
-  getNavSettingsIcons() {
+  setNavSettingsIcons() {
     const path = '../assets/images/';
-    return [
-      {
-        path: path + 'search.svg',
-        name: 'search',
-      },
-      {
-        path: path + 'shopping-cart_outline.svg',
-        name: 'cart',
-      },
-    ];
+    const search = {
+      path: path + 'search.svg',
+      name: 'search',
+    };
+    const quickList = {
+      path: path + 'quick-list-black.svg',
+      name: 'quick-list',
+    };
+    this.navSettingsIcons$.next(this.projectsDropdownVisible ? [search, quickList] : (this.isEulaPage ? [] : [search]));
+  }
+
+  getNavSettingsIcons() {
+    return this.navSettingsIcons$;
   }
 }

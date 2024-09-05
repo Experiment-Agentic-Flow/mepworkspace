@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
@@ -27,7 +27,9 @@ export class AppComponent implements OnInit, OnDestroy {
     private router: Router,
     private navigationStateService: NavigationStateService,
     private projectsFacade: SxmobileProjectsFacade,
-    private projectsService: ProjectsService
+    private projectsService: ProjectsService,
+    private renderer: Renderer2,
+    private el: ElementRef
   ) {}
 
   ngOnInit() {
@@ -54,12 +56,34 @@ export class AppComponent implements OnInit, OnDestroy {
         this.showSpinner = false;
       });
 
-    this.navigationStateService.clickedIcon$.subscribe((iconName) => {
-      if (iconName === 'search') {
-        this.router.navigate([`/projects/${this.selectedProjectId}/quick-list`]);
-        this.showSpinner = true;
-      }
-    });
+    this.projectsFacade.getQuickListItemCount$
+      .pipe(
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(itemCount => {
+        const iconElement = this.el.nativeElement.querySelector('#quick-list');
+        if (iconElement) {
+          this.updateBadge(iconElement, itemCount);
+        }
+      });
+  }
+
+  private updateBadge(iconElement: HTMLElement, itemCount: number): void {
+    let badgeElement = this.el.nativeElement.querySelector('.quick-list-badge');
+
+    if (!badgeElement) {
+      badgeElement = this.renderer.createElement('span');
+      this.renderer.addClass(badgeElement, 'quick-list-badge');
+      this.renderer.appendChild(iconElement.parentNode, badgeElement);
+    }
+
+    this.renderer.setProperty(badgeElement, 'textContent', itemCount.toString());
+
+    if (itemCount > 0) {
+      this.renderer.setStyle(badgeElement, 'display', 'block');
+    } else {
+      this.renderer.setStyle(badgeElement, 'display', 'none');
+    }
   }
 
   projectsDropdownVisible() {

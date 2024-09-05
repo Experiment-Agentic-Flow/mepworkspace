@@ -26,8 +26,6 @@ import {
   initializeProjectList,
   getProcessFittingStatus,
   getProcessFittingStatusSuccess,
-  InitializePanelList,
-  InitializePanelListSuccess,
   updateIsClearance,
   updateIsClearanceSuccess,
   updateIsHangerNeeded,
@@ -191,17 +189,6 @@ export class ToolbeltEffects {
         this.dataInitializerService
           .getProcessStatus()
           .pipe(map((data: BooleanObject) => getProcessFittingStatusSuccess({ status: data || { value: false } })))
-      )
-    );
-  });
-
-  GetPanelListAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(InitializePanelList),
-      concatMap(() =>
-        this.dataInitializerService
-          .getDockPanelList()
-          .pipe(map((data) => data && InitializePanelListSuccess({ dockPanelList: data })))
       )
     );
   });
