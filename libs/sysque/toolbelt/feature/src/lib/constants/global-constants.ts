@@ -115,6 +115,7 @@ export class GlobalConstants {
   public static SHOW_ACRYLIC_SURFACE = 'showAcrylicSurface';
   public static EXISTING_DOCK_STATE = 'existingDockState';
   public static PANEL_DATA_VALIDATION_RESPONSE = 'applyPanelDataValidationResponse';
+  public static SYSQUE_CONNECT_SYSTEM_NAME = 'sysQueConnectSystem';
 
   //#region Annotation Settings data
 
@@ -543,6 +544,7 @@ export class GlobalConstants {
   public static InitializeSysQueGauge = 'InitializeSysQueGauge';
   public static GetSysQueConnectFittingVariables = 'GetSysQueConnectFittingVariables';
   public static OpenUrl = 'OpenUrl';
+  public static GetSelectedElementSystemName = 'GetSelectedElementSystemName';
 
   //general Keys
   public static ConduitId = 'Conduit ID';

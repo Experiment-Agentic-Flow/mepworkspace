@@ -85,4 +85,13 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
   public closeWindow(): void {
     this.gaugeService.closeWindow();
   }
+
+    /**
+ * Retrieves the system name of the selected element.
+ * 
+ * @returns A promise that resolves to a string representing the system name of the selected element.
+ */
+ public getSelectedElementSystemName(): Promise<string> {
+  return this.gaugeService.getSelectedElementSystemName();
+}
 }
