@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CANVAS_CALLBACK_NAME,
@@ -27,9 +28,11 @@ describe('ManualDrawingAlignTool', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
-    tool = new ManualDrawingAlignTool(utilities);
-
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+
+    tool = TestBed.configureTestingModule({
+      providers: [{ provide: Utilities, useValue: utilities }],
+    }).inject(ManualDrawingAlignTool);
     tool.initialize(ActiveCanvas.canvas);
 
     ActiveTool.setDefaultTool();

@@ -16,7 +16,7 @@ import {
   RevisedImageConfig,
   SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -50,6 +50,7 @@ import {
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
+import { IEvent } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import { firstValueFrom, of } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -67,7 +68,6 @@ import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
-import { AnnotationObjectStyler } from './core/annotation.object.styler';
 import Calculate from './core/calculate';
 import CallbackInvoker from './core/callback-invoker';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
@@ -86,30 +86,13 @@ import { PolarUtils } from './core/utilities.polar';
 import { UncountUtils } from './core/utilities.uncount';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
-import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
-import { ArrowAnnotationTool } from './tools/arrow-annotation.tool';
-import { AutoCountTakeoffAnnotationTool } from './tools/auto-count-takeoff-annotation.tool';
-import { AutocountMissedSymbolsTool } from './tools/autocount-missed-symbols.tool';
-import { CircleAnnotationTool } from './tools/circle-annotation.tool';
-import { DimensionAnnotationTool } from './tools/dimension-annotation.tool';
-import { FreehandHighlighterAnnotationTool } from './tools/freehand-highlighter-annotation.tool';
-import { LengthTakeoffAnnotationTool } from './tools/length-takeoff-annotation.tool';
-import { LineHighlighterAnnotationTool } from './tools/line-highlighter-annotation.tool';
-import { LinkedViewAnnotationTool } from './tools/linked-view-annotation.tool';
-import { ManualCountTakeoffAnnotationTool } from './tools/manual-count-takeoff-annotation.tool';
-import { ManualDrawingAlignTool } from './tools/manual-drawing-align.tool';
-import { NoteAnnotationTool } from './tools/note-annotation.tool';
-import { PatternSearchTool } from './tools/pattern-search.tool';
-import { PolygonAnnotationTool } from './tools/polygon-annotation.tool';
-import { PolygonWorkspaceAnnotationTool } from './tools/polygon-workspace-annotation.tool';
-import { RectangleAnnotationTool } from './tools/rectangle-annotation.tool';
-import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspace-annotation.tool';
-import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
+import { CanvasToolsProvider } from './tools/canvas-tools.provider';
+import { AnnotationTool } from './tools/tool.annotation';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
@@ -120,22 +103,18 @@ describe('CanvasManager', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectLoader: AnnotationObjectLoader;
-  let annotationObjectStyler: AnnotationObjectStyler;
-  let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let annotationToolsHandler: AnnotationToolsHandler;
-  let calculate: Calculate;
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasManager: CanvasManager;
   let canvasStyleMapper: CanvasStyleMapper;
+  let canvasToolsProvider: CanvasToolsProvider;
   let connection: Connection;
   let cursorEventsHandler: CursorEventsHandler;
-  let cursorEventsProcessor: CursorEventsProcessor;
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
   let dialogService: MepDialogService;
   let drawingCompareProcessor: DrawingCompareProcessor;
-  let injector: Injector;
   let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let localizationUtilities: LocalizationUtilities;
@@ -146,6 +125,7 @@ describe('CanvasManager', () => {
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let injector: Injector;
 
   let spyResults;
   let spies;
@@ -164,9 +144,6 @@ describe('CanvasManager', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
-    annotationObjectStyler = MockService(AnnotationObjectStyler);
-    spyOnAllFunctions(annotationObjectStyler);
-
     annotationSplitProcessor = MockService(AnnotationSplitProcessor);
     spyOnAllFunctions(annotationSplitProcessor);
 
@@ -179,14 +156,14 @@ describe('CanvasManager', () => {
 
     canvasStyleMapper = MockService(CanvasStyleMapper);
 
+    canvasToolsProvider = MockService(CanvasToolsProvider);
+    spyOnAllFunctions(canvasToolsProvider);
+
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
     cursorEventsHandler = MockService(CursorEventsHandler);
     spyOnAllFunctions(cursorEventsHandler);
-
-    cursorEventsProcessor = MockService(CursorEventsProcessor);
-    spyOnAllFunctions(cursorEventsProcessor);
 
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
@@ -331,16 +308,13 @@ describe('CanvasManager', () => {
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationObjectLoader, useValue: annotationObjectLoader },
-        { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
-        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
-        { provide: Calculate, useValue: calculate },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
+        { provide: CanvasToolsProvider, useValue: canvasToolsProvider },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsHandler, useValue: cursorEventsHandler },
-        { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: Decoration, useValue: decoration },
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
@@ -406,21 +380,17 @@ describe('CanvasManager', () => {
         annotationMergeProcessor,
         annotationObjectInfo,
         annotationObjectLoader,
-        annotationObjectStyler,
-        annotationQuantityProcessor,
         annotationSplitProcessor,
         annotationToolsHandler,
-        calculate,
         canvasBackgroundManager,
         canvasStyleMapper,
+        canvasToolsProvider,
         connection,
         cursorEventsHandler,
-        cursorEventsProcessor,
         dataSerializer,
         decoration,
         dialogService,
         drawingCompareProcessor,
-        injector,
         keyboardEventsHandler,
         localizationUtilities,
         objectEventsHandler,
@@ -448,33 +418,18 @@ describe('CanvasManager', () => {
     });
 
     it('should bind tools', () => {
+      const foregroundAnnotationTool: AnnotationTool = { onMouseUp: (ev: IEvent<MouseEvent>) => {} } as AnnotationTool;
+      const mainAnnotationTool: AnnotationTool = { onKeyDown(ev: IEvent) {} } as AnnotationTool;
+
+      (canvasToolsProvider.getForegroundCanvasTools as jasmine.Spy).and.returnValue([foregroundAnnotationTool]);
+      (canvasToolsProvider.getMainCanvasTools as jasmine.Spy).and.returnValue([mainAnnotationTool]);
+
       canvasManager.init(initOptions);
 
       expect(annotationToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
-        jasmine.any(RectangularWorkspaceAnnotationTool),
-        jasmine.any(PolygonWorkspaceAnnotationTool),
-
-        jasmine.any(ManualCountTakeoffAnnotationTool),
-        jasmine.any(LengthTakeoffAnnotationTool),
-        jasmine.any(AutoCountTakeoffAnnotationTool),
-
-        jasmine.any(PolygonAnnotationTool),
-        jasmine.any(RectangleAnnotationTool),
-        jasmine.any(CircleAnnotationTool),
-        jasmine.any(NoteAnnotationTool),
-        jasmine.any(ArrowAnnotationTool),
-        jasmine.any(LineHighlighterAnnotationTool),
-        jasmine.any(FreehandHighlighterAnnotationTool),
-        jasmine.any(DimensionAnnotationTool),
-        jasmine.any(LinkedViewAnnotationTool),
-
-        jasmine.any(PatternSearchTool),
-        jasmine.any(AutocountMissedSymbolsTool),
-        jasmine.any(ManualDrawingAlignTool),
+        foregroundAnnotationTool,
       ]);
-      expect(annotationToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.canvas, [
-        jasmine.any(ScaleCalibrationTool),
-      ]);
+      expect(annotationToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.canvas, [mainAnnotationTool]);
     });
 
     it('should set canvasBackgroundManager viewport', async () => {

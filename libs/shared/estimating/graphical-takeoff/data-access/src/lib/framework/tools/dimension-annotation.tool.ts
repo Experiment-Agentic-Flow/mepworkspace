@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   FabricDimensionAnnotation,
@@ -26,6 +27,9 @@ import { AnnotationTool } from './tool.annotation';
  *  set ActiveTool.name = 'dimensionLine' to activate
  *  it will use canvas scale for the measurement unless first point is placed inside a workspace with a different scale
  */
+@Injectable({
+  providedIn: 'root',
+})
 export class DimensionAnnotationTool extends AnnotationTool {
   private runStarted = false;
   private line: FabricDimensionLineAnnotation = null;
