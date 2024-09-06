@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
@@ -14,15 +15,17 @@ import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import { CancelRunCallBackData } from '../core/callback.data';
 import DataSerializer from '../core/data-serializer';
+import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { AnnotationTool } from './tool.annotation';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { LocalizationUtilities } from '../core/localization-utilities';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class PolygonAnnotationTool extends AnnotationTool {
   private line: fabric.Line;
   private runStarted = false;
@@ -30,7 +33,13 @@ export class PolygonAnnotationTool extends AnnotationTool {
   private readonly objectsToRemove: fabric.Object[] = [];
   private checkedDetailScale = false;
 
-  constructor(private dataSerializer: DataSerializer, private workspaceUtil: WorkspaceUtil, utilities: Utilities, private localizationUtilities: LocalizationUtilities,  private calculate: Calculate ) {
+  constructor(
+    private dataSerializer: DataSerializer,
+    private workspaceUtil: WorkspaceUtil,
+    utilities: Utilities,
+    private localizationUtilities: LocalizationUtilities,
+    private calculate: Calculate
+  ) {
     super(utilities);
   }
 

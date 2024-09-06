@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -55,7 +56,12 @@ describe('RectangleTool', () => {
       },
     };
 
-    tool = new RectangleAnnotationTool(workspaceUtil, utilities);
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(RectangleAnnotationTool);
     tool.initialize(canvas);
 
     ActiveTool.tool.name = AnnotationGroupType.rectangle;

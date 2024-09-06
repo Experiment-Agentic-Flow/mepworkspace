@@ -37,13 +37,14 @@ export function mepAuthenticateReducer(
       return result;
     }
 
+    case MepAuthenticateActions.MepAuthenticateActionTypes.SessionDeleted:
+    case MepAuthenticateActions.MepAuthenticateActionTypes.DeleteSessionError:
     case MepAuthenticateActions.MepAuthenticateActionTypes.TokenRefreshFailed: {
       return {
         ...state,
         authenticated: false,
       };
     }
-
     case MepAuthenticateActions.MepAuthenticateActionTypes.CLEAR_TOKEN: {
       return mepAuthenticateInitialState;
     }

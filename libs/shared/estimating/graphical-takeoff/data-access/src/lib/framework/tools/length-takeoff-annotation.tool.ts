@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import {
   AnnotationGroupType,
   DrawingCount,
@@ -35,6 +36,9 @@ import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { AnnotationTool } from './tool.annotation';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class LengthTakeoffAnnotationTool extends AnnotationTool {
   private additionStarts = 0;
   private checkedDetailScale = false;
