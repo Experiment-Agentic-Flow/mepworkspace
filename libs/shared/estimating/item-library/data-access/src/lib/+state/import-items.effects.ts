@@ -197,9 +197,10 @@ export class ImportItemsEffects {
           catchError((_) => {
             return of(ImportItemsActions.fileUploadFailed());
           }),
-          takeUntil(
+          takeUntil( // terminate stream on cancel action receieved, which in turn unsubscribes and causes abort.
             this.actions$.pipe(
-              ofType(ImportItemsActions.fileImportCancelled) // close uploading stream which will unsubscribe and abort the upload
+              
+              ofType(ImportItemsActions.fileImportCancelled, ImportItemsActions.fileUploadCancelled)
             )
           )
         );
@@ -239,7 +240,7 @@ export class ImportItemsEffects {
   createUploadObservable(uploadUrl: string, file: File): Observable<any> {
     const upload$ = new Observable((observer) => {
       const abortController = new AbortController();
-      const { signal } = abortController; // Get the AbortSignal
+      const { signal } = abortController;
       const blobClient = new BlockBlobClient(uploadUrl);
       blobClient
         .uploadData(file, {
@@ -264,13 +265,11 @@ export class ImportItemsEffects {
       return () => {
         abortController.abort(); // Called when the Observable is unsubscribed
       };
-    }).pipe(debounceTime(100));
-
-    return upload$;
+    });
 
     // Azure client will notify a progress change when a failure occurs
     // This progress change event misleadingly shows the loaded bytes to be equal to total bytes
     // Added a debouce as we're only interested in the failure itself i.e. the most recent emission of the two
-    upload$.pipe(debounceTime(100));
+    return upload$.pipe(debounceTime(100));
   }
 }
