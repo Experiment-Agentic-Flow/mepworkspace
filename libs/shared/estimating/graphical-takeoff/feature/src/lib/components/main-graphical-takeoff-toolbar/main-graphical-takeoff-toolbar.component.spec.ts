@@ -245,7 +245,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     createComponent({
       isScaleSelectorDisabled: false,
     });
-    const scaleSpy = spyOn(component.scaleSelector(), 'open');
+    const scaleSpy = spyOn(component.scaleSelector, 'open');
     component.openScaleSelector();
     fixture.detectChanges();
 
@@ -256,7 +256,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     createComponent({
       isScaleSelectorDisabled: true,
     });
-    const open = spyOn(component.scaleSelector(), 'open');
+    const open = spyOn(component.scaleSelector, 'open');
 
     component.openScaleSelector();
 

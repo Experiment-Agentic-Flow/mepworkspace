@@ -1,15 +1,4 @@
-import {
-  Component,
-  EventEmitter,
-  OnDestroy,
-  OnInit,
-  Output,
-  ViewChild,
-  computed,
-  effect,
-  input,
-  viewChild,
-} from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild, computed, effect, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -18,6 +7,7 @@ import { ScalesService } from '@hcworkspace/shared/estimating/annotations/featur
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -26,7 +16,6 @@ import { StateService } from '../../application-services/state.service';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
-import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 
 @Component({
   selector: 'mep-main-graphical-takeoff-toolbar',
@@ -34,7 +23,7 @@ import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/draw
   styleUrls: ['./main-graphical-takeoff-toolbar.component.scss'],
 })
 export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolbar implements OnInit, OnDestroy {
-  readonly scaleSelector = viewChild(DrawingScaleSelectComponent);
+  @ViewChild(DrawingScaleSelectComponent) scaleSelector: DrawingScaleSelectComponent;
   @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
   @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
 
@@ -160,7 +149,7 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
 
   openScaleSelector() {
     if (!this.isScaleSelectorDisabled()) {
-      this.scaleSelector().open();
+      this.scaleSelector.open();
     }
   }
 
