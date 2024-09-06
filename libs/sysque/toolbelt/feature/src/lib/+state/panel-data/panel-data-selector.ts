@@ -3,8 +3,6 @@ import { ApplyPanelDataKey, ApplyPanelDataState } from './panel-data-reducer';
 
 export const selectApplyPanelDataState = createFeatureSelector<ApplyPanelDataState>(ApplyPanelDataKey);
 
-export const selectProjectList = createSelector(selectApplyPanelDataState, (state) => state.projectList);
-
 export const selectValidElementSelection = createSelector(selectApplyPanelDataState, (state) => state.validSelection);
 
 export const applyPaneldataResult = createSelector(selectApplyPanelDataState, (state) => state.validSelection);

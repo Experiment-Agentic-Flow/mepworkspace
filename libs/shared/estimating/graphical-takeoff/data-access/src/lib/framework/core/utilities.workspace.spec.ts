@@ -1,5 +1,6 @@
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -308,7 +309,7 @@ describe('WorkspaceUtil', () => {
         expect(Calculate.getScaledLineLengths).toHaveBeenCalledWith(ann);
       });
 
-      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({});
+      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
     });
 
     it(`should set dimensions for '${AnnotationGroupType.polygon}' and '${AnnotationGroupType.areaTakeoff}'`, () => {
@@ -330,7 +331,7 @@ describe('WorkspaceUtil', () => {
         expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalledWith(area, false);
       });
 
-      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({});
+      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
     });
 
     it(`should set dimensions for '${AnnotationGroupType.rectangle}' and '${AnnotationGroupType.rectangularWorkspace}'`, () => {
@@ -354,7 +355,7 @@ describe('WorkspaceUtil', () => {
         );
       });
 
-      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({});
+      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
     });
 
     it(`should set dimensions for '${AnnotationGroupType.circle}'`, () => {
@@ -367,7 +368,7 @@ describe('WorkspaceUtil', () => {
         expect(Calculate.setCircleDimensions).toHaveBeenCalledWith(circle, circle.radius);
       });
 
-      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({});
+      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
     });
 
     it('should display decorations for annotation', () => {

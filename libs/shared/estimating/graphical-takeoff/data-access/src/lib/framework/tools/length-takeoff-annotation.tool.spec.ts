@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import {
@@ -79,16 +80,18 @@ describe('LengthTakeoffAnnotationTool', () => {
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
-    tool = new LengthTakeoffAnnotationTool(
-      annotationQuantityProcessor,
-      connection,
-      cursorEventsProcessor,
-      dataSerializer,
-      decoration,
-      objectFactory,
-      workspaceUtil,
-      utilities
-    );
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: Connection, useValue: connection },
+        { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: Decoration, useValue: decoration },
+        { provide: ObjectFactory, useValue: objectFactory },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(LengthTakeoffAnnotationTool);
 
     spyResults = {
       canvas: {
