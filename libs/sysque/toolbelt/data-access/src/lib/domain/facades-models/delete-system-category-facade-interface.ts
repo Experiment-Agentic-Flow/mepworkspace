@@ -4,16 +4,17 @@
 
 import { InjectionToken } from '@angular/core';
 import { SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
-import { CategoryOptionsReturnCodes } from '../../../../../feature/src/lib/models/category-options-return-codes';
-import { SystemOptionsReturnCodes } from '../../../../../feature/src/lib/sysque-system-category-options/sysque-system-category-options.component';
 import { Observable } from 'rxjs';
+import { SysQueCategoryOperationsResult, SysQueSystemsOperationsResult } from '../../../../../feature/src/lib/models/sysque-systems-operations';
+import { SystemInfo } from '../system-info';
+import { TabDescription } from '../tab-description';
 
 export interface IDeleteSystemCategoryFacade {
-  removeSystem(nameOfRequest: string, systemName: string): Observable<SystemOptionsReturnCodes>;
-  deleteCategory(requestName: string, categoryName: string, systemName: string): Observable<CategoryOptionsReturnCodes>;
+  removeSystem(nameOfRequest: string, systemName: string): Observable<SysQueSystemsOperationsResult>;
+  deleteCategory(requestName: string, categoryName: string, systemName: string): Observable<SysQueCategoryOperationsResult>;
   closeWindow(): void;
   windowResize(height: number): void;
-  updateSystemInfo(systemName: string): void;
+  updateSystemInfo(systems: SystemInfo[], categories: TabDescription[]): void;
   getSystemState(): SysqueElectricalState;
 }
 

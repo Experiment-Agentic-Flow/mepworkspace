@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { PATTERN_IMAGE_DPI } from '@hcworkspace/shared/estimating/autocount/model';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
@@ -15,12 +16,19 @@ import { PatternUtils } from '../core/utilities.pattern';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { AnnotationTool } from './tool.annotation';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class PatternSearchTool extends AnnotationTool {
   private mouseState: 'down' | 'up';
   private rectangle: fabric.Rect;
   private mouseStartCoord: { x: number; y: number };
 
-  constructor(private patternUtilities: PatternUtils, private workspaceUtil: WorkspaceUtil, utilities: Utilities) {
+  constructor(
+    private patternUtilities: PatternUtils,
+    private workspaceUtil: WorkspaceUtil,
+    utilities: Utilities
+  ) {
     super(utilities);
   }
 

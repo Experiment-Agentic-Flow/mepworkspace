@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import {
@@ -33,7 +33,7 @@ describe('AutoRename Reducer', () => {
   describe('autoRenameStarted', () => {
     it('should set active drawing image when auto rename started', () => {
       const result = autoRenameReducer(
-        {...state},
+        { ...state },
         AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage })
       );
 
@@ -42,7 +42,7 @@ describe('AutoRename Reducer', () => {
 
     it('should set drawing image as snapshot mode when auto rename started', () => {
       const result = autoRenameReducer(
-        {...state},
+        { ...state },
         AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage })
       );
 
@@ -51,7 +51,7 @@ describe('AutoRename Reducer', () => {
 
     it('should open the auto rename selection panel', () => {
       const result = autoRenameReducer(
-        {...state},
+        { ...state },
         AutoRenameActions.autoRenameStarted({ activeDrawingImage: {} as DrawingImage })
       );
 
@@ -61,7 +61,7 @@ describe('AutoRename Reducer', () => {
 
   describe('drawingNameSnapshotAreaSelected', () => {
     it('should set drawing name as active snapshot mode', () => {
-      const result = autoRenameReducer({...state}, AutoRenameActions.drawingNameSnapshotAreaSelected());
+      const result = autoRenameReducer({ ...state }, AutoRenameActions.drawingNameSnapshotAreaSelected());
 
       expect(result.activeSnapshotMode).toEqual(SnapshotMode.DrawingName);
     });
@@ -69,7 +69,7 @@ describe('AutoRename Reducer', () => {
 
   describe('drawingNameSnapshotEditSelectionClicked', () => {
     it('should set drawing name as active snapshot mode', () => {
-      const result = autoRenameReducer({...state}, AutoRenameActions.drawingNameSnapshotEditSelectionClicked());
+      const result = autoRenameReducer({ ...state }, AutoRenameActions.drawingNameSnapshotEditSelectionClicked());
 
       expect(result.activeSnapshotMode).toEqual(SnapshotMode.DrawingName);
     });
@@ -96,7 +96,7 @@ describe('AutoRename Reducer', () => {
   describe('drawingNameSnapshotCropSuccess', () => {
     it('should set drawing name snapshot image url when drawing name snapshot crop success', () => {
       const result = autoRenameReducer(
-        {...state},
+        { ...state },
         AutoRenameActions.drawingNameSnapshotCropSuccess({ coordinates: {} as PatternSearchArea, imageUrl: 'url' })
       );
 
@@ -105,7 +105,7 @@ describe('AutoRename Reducer', () => {
 
     it('should set drawing name snapshot coordinates when drawing name snapshot crop success', () => {
       const result = autoRenameReducer(
-        {...state},
+        { ...state },
         AutoRenameActions.drawingNameSnapshotCropSuccess({ coordinates: {} as PatternSearchArea, imageUrl: 'url' })
       );
 
@@ -187,7 +187,7 @@ describe('AutoRename Reducer', () => {
   describe('drawingImagesSelected', () => {
     it('should set selected drawing images', () => {
       const result = autoRenameReducer(
-        {...state, selectedDrawingImages: [] as DrawingImage[]},
+        { ...state, selectedDrawingImages: [] as DrawingImage[] },
         AutoRenameActions.drawingImagesSelected({ selectedDrawingImages: [{} as DrawingImage] })
       );
 
@@ -197,10 +197,7 @@ describe('AutoRename Reducer', () => {
 
   describe('imageTextExtractionStarted', () => {
     it('should reset previous results', () => {
-      const result = autoRenameReducer(
-        {...state},
-        AutoRenameActions.imageTextExtractionStarted()
-      );
+      const result = autoRenameReducer({ ...state }, AutoRenameActions.imageTextExtractionStarted());
 
       expect(result.isImageTextExtractionInProgress).toBeTruthy();
       expect(result.renameDrawings).toEqual([]);
@@ -216,7 +213,7 @@ describe('AutoRename Reducer', () => {
   describe('imageTextExtraction', () => {
     it('should set total batches', () => {
       const result = autoRenameReducer(
-        {...state},
+        { ...state },
         AutoRenameActions.imageTextExtraction({ drawings: [{} as DrawingImage], totalBatches: 4 })
       );
 
@@ -247,7 +244,7 @@ describe('AutoRename Reducer', () => {
 
     it('should update the batchProgressIndicator and completed batches', () => {
       const result = autoRenameReducer(
-        {...clonedState, totalBatches: 1},
+        { ...clonedState, totalBatches: 1 },
         AutoRenameActions.imageTextExtractionSuccess({ imageTextExtractionResult })
       );
 
@@ -257,7 +254,7 @@ describe('AutoRename Reducer', () => {
 
     it('should get extracted drawing(s)', () => {
       const result = autoRenameReducer(
-        {...clonedState},
+        { ...clonedState },
         AutoRenameActions.imageTextExtractionSuccess({ imageTextExtractionResult })
       );
 
@@ -272,10 +269,7 @@ describe('AutoRename Reducer', () => {
 
   describe('ImageTextExtractionFailure', () => {
     it('should update the batchProgressIndicator and completed batches', () => {
-      const result = autoRenameReducer(
-        { ...state, totalBatches: 1 },
-        AutoRenameActions.imageTextExtractionFailure()
-      );
+      const result = autoRenameReducer({ ...state, totalBatches: 1 }, AutoRenameActions.imageTextExtractionFailure());
 
       expect(result.batchProgressIndicator).toEqual(100);
       expect(result.completedBatches).toEqual(1);
@@ -312,7 +306,10 @@ describe('AutoRename Reducer', () => {
     });
 
     it('should assign rename drawings when image text extraction is succeed', () => {
-      const result = autoRenameReducer(clonedState, AutoRenameActions.imageTextExtractionFinished({ autoRenameResult }));
+      const result = autoRenameReducer(
+        clonedState,
+        AutoRenameActions.imageTextExtractionFinished({ autoRenameResult })
+      );
 
       expect(result.renameDrawings).toEqual([
         {
@@ -339,7 +336,10 @@ describe('AutoRename Reducer', () => {
     });
 
     it('should show valid extracted drawing(s) as selected', () => {
-      const result = autoRenameReducer(clonedState, AutoRenameActions.imageTextExtractionFinished({ autoRenameResult }));
+      const result = autoRenameReducer(
+        clonedState,
+        AutoRenameActions.imageTextExtractionFinished({ autoRenameResult })
+      );
 
       expect(result.selectedRenameDrawings).toEqual([
         {
@@ -469,7 +469,7 @@ describe('AutoRename Reducer', () => {
   describe('renameDrawingsSelected', () => {
     it('should show rename drawings are selected', () => {
       const result = autoRenameReducer(
-        {...state},
+        { ...state },
         AutoRenameActions.renameDrawingsSelected({
           selectedRenameDrawings: [
             {
@@ -493,7 +493,7 @@ describe('AutoRename Reducer', () => {
 
   describe('sheetNumberSnapshotAreaSelected', () => {
     it('should set sheet number as active snapshot mode', () => {
-      const result = autoRenameReducer({...state}, AutoRenameActions.sheetNumberSnapshotAreaSelected());
+      const result = autoRenameReducer({ ...state }, AutoRenameActions.sheetNumberSnapshotAreaSelected());
 
       expect(result.activeSnapshotMode).toEqual(SnapshotMode.SheetNumber);
     });
@@ -501,7 +501,7 @@ describe('AutoRename Reducer', () => {
 
   describe('sheetNumberSnapshotEditSelectionClicked', () => {
     it('should set sheet number as active snapshot mode', () => {
-      const result = autoRenameReducer({...state}, AutoRenameActions.sheetNumberSnapshotEditSelectionClicked());
+      const result = autoRenameReducer({ ...state }, AutoRenameActions.sheetNumberSnapshotEditSelectionClicked());
 
       expect(result.activeSnapshotMode).toEqual(SnapshotMode.SheetNumber);
     });
@@ -528,7 +528,7 @@ describe('AutoRename Reducer', () => {
   describe('sheetNumberSnapshotCropSuccess', () => {
     it('should set sheet number snapshot image url when sheet number snapshot crop success', () => {
       const result = autoRenameReducer(
-        {...state},
+        { ...state },
         AutoRenameActions.sheetNumberSnapshotCropSuccess({ coordinates: {} as PatternSearchArea, imageUrl: 'url' })
       );
 
@@ -537,7 +537,7 @@ describe('AutoRename Reducer', () => {
 
     it('should set sheet number snapshot coordinates when sheet number snapshot crop success', () => {
       const result = autoRenameReducer(
-        {...state},
+        { ...state },
         AutoRenameActions.sheetNumberSnapshotCropSuccess({ coordinates: {} as PatternSearchArea, imageUrl: 'url' })
       );
 
@@ -578,7 +578,7 @@ describe('AutoRename Reducer', () => {
 
   describe('snapshotSelectionPanelContinueClicked', () => {
     it('should open drawings selection panel when snapshot selection panel continue clicked', () => {
-      const result = autoRenameReducer({...state}, AutoRenameActions.snapshotSelectionPanelContinueClicked());
+      const result = autoRenameReducer({ ...state }, AutoRenameActions.snapshotSelectionPanelContinueClicked());
 
       expect(result.isDrawingsSelectionPopupOpen).toBeTruthy();
     });

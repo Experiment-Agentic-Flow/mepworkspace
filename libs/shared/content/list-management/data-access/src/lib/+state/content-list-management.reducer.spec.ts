@@ -4,7 +4,7 @@ import {
   clearFeatureState,
   contentListManagementReducer,
 } from './content-list-management.reducer';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { initialState as initialContentListState } from './list/content-list.reducer';
 import { initialState as initialContentListItemState } from './list-item/content-list-item.reducer';
 
@@ -22,7 +22,7 @@ describe('ContentListManagement Reducer', () => {
     [ContentListManagementActions.clearState].forEach((clearAction) => {
       it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
         const populatedState = cloneDeep(initialState);
-        populatedState.categories = ['Electrical'];
+        populatedState['categories'] = ['Electrical'];
         const favoritesReducer = clearFeatureState(contentListManagementReducer);
         const reducedState = favoritesReducer(populatedState, clearAction);
 
@@ -32,7 +32,7 @@ describe('ContentListManagement Reducer', () => {
 
     it('should NOT clear the state when a regular action is received', () => {
       const populatedState = cloneDeep(initialState);
-      populatedState.categories = ['Electrical'];
+      populatedState['categories'] = ['Electrical'];
       const favoritesReducer = clearFeatureState(contentListManagementReducer);
       const reducedState = favoritesReducer(populatedState, { type: 'action' });
 

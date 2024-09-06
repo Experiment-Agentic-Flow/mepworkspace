@@ -1,5 +1,5 @@
 [
-  //count based custom item in the Audit Trail grid after graphical take off
+  // 0 count based custom item in the Audit Trail grid after graphical take off
   {
     "ItemDescription": "CustomItem2",
     "CatalogNumber": "Cat456",
@@ -22,7 +22,7 @@
     "Source": "Estimate Items",
     "Measure": "C"
   },
-  //length based custom item in the Audit Trail grid after graphical take off
+  // 1 length based custom item in the Audit Trail grid after graphical take off
   {
     "ItemDescription": "CustomItem1",
     "CatalogNumber": "Cat123",
@@ -45,7 +45,7 @@
     "Source": "Estimate Items",
     "Measure": "L"
   },
-  //count based custom item in the Audit Trail grid after undo and commit graphical take off
+  // 2 count based custom item in the Audit Trail grid after undo and commit graphical take off
   {
     "ItemDescription": "CustomItem2",
     "CatalogNumber": "Cat456",
@@ -68,7 +68,7 @@
     "Source": "Estimate Items",
     "Measure": "C"
   },
-  //length based custom item in the Audit Trail grid after undo and commit graphical take off
+  // 3 length based custom item in the Audit Trail grid after undo and commit graphical take off
   {
     "ItemDescription": "CustomItem1",
     "CatalogNumber": "Cat123",

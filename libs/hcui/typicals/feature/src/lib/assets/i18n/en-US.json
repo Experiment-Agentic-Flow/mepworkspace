@@ -1,10 +1,16 @@
 ﻿{
-  "manageTypicals": {
+ "manageTypicals": {
     "createNewTypicals": "Create Typical",
+    "editTypicals": "Edit Typical",
     "create": "Create",
+    "save": "Save",
     "cancel": "Cancel",
     "closeButtonTooltip": "Close",
-    "typicalsNameLabel": "Name"
+    "typicalsNameLabel": "Name",
+    "validationMessage": {
+      "typicalsNameRequired": "Typical name is required",
+      "typicalsNameUnique": "Typical name must be unique"
+    }
   },
   "workBreakdown": {
     "workBreakdownQuantity": "Work Breakdown and Quantity",
@@ -22,7 +28,7 @@
       "quantity": "Quantity",
       "tagsQuantity": "Quantity must be a number greater than or equal to 0"
     },
-    "createTypicalSucces": "Typical successfully saved"
+    "createTypicalSuccess": "Typical successfully saved"
   },
   "typicalItems": {
     "items": "Items",

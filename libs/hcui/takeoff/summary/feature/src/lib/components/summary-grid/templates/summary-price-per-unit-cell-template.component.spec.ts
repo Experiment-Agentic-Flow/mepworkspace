@@ -1,4 +1,4 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryPricePerUnitCellTemplateComponent } from './summary-price-per-unit-cell-template.component';
 
@@ -6,8 +6,8 @@ describe('PricePerUnitTemplateComponent', () => {
   const translocoLocaleServiceStub = <any>{
     localizeNumber() {},
   };
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       declarations: [SummaryPricePerUnitCellTemplateComponent],
       providers: [
         {
@@ -16,7 +16,7 @@ describe('PricePerUnitTemplateComponent', () => {
         },
       ],
     }).compileComponents();
-  }));
+  });
 
   describe('formatPricePerUnit', () => {
     it('Should format the number value based on the language', () => {

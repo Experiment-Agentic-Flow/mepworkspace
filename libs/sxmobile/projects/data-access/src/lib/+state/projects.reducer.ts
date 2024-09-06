@@ -3,7 +3,8 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 
 import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
-import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
+import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
+import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -16,6 +17,8 @@ export interface SxmobileProjectsState {
   selectedPresetListsIndustry: string;
   selectedProject: ProcurementProject;
   selectedPurchaseList: PurchaseList;
+  selectedProduct: ProductItem;
+  quickLists: {};
 }
 
 export interface ProjectsPartialState {
@@ -52,6 +55,8 @@ export const initialState: SxmobileProjectsState = {
   selectedPresetListsIndustry: null,
   selectedProject: null,
   selectedPurchaseList: null,
+  selectedProduct: null,
+  quickLists: {}
 };
 
 export const projectsReducer = createReducer(
@@ -144,4 +149,62 @@ export const projectsReducer = createReducer(
     ...state,
     selectedPresetListsIndustry,
   })),
+  on(projectsActions.setSelectedProduct, (state, {product}) => ({
+    ...state,
+    selectedProduct: product,
+  })),
+  on(projectsActions.addToQuickList, (state, {projectId, productItem}) => {
+    const updatedQuickLists = state.quickLists  || {};
+    const existingList = updatedQuickLists[projectId]?.length ? [...updatedQuickLists[projectId]] : [];
+    existingList.push({...productItem, amount: 1});
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList
+      },
+    };
+  }),
+  on(projectsActions.removeFromQuickList, (state, { projectId, productItem }) => {
+    const updatedQuickLists = state.quickLists  || {};
+    const existingList = updatedQuickLists[projectId]?.length ? [...updatedQuickLists[projectId]] : [];
+    const index = existingList.findIndex(item => item.id === productItem.id);
+    if (index !== -1) {
+      existingList.splice(index, 1);
+    }
+    if (!existingList.length) {
+      const { [projectId]: omittedProperty, ...remainingQuickLists }: {[key: string]:{}} = updatedQuickLists;
+      return {
+        ...state,
+        quickLists: {
+          ...remainingQuickLists
+        },
+      };
+    }
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList
+      },
+    };
+  }),
+  on(projectsActions.changeProductAmount, (state, { projectId, productItem, amount }) => {
+    const updatedQuickLists = state.quickLists  || {};
+    const existingList = updatedQuickLists[projectId]?.length ? [...updatedQuickLists[projectId]] : [];
+    const index = existingList.findIndex(item => item.id === productItem.id);
+    if (index !== -1) {
+      existingList[index] = {
+        ...existingList[index],
+        amount
+      }
+    }
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList
+      },
+    };
+  }),
 );

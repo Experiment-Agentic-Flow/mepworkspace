@@ -1,6 +1,7 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { createAction, props } from '@ngrx/store';
 import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
 
 export const setProjectsBreadcrumbs = createAction(
   '[Projects] Set Projects BreadCrumbs',
@@ -65,6 +66,11 @@ export const setSelectedProject = createAction(
   props<{ project: ProcurementProject }>()
 );
 
+export const setSelectedProduct = createAction(
+  '[Projects] Set Selected Product',
+  props<{ product: ProductItem }>()
+);
+
 export const setSelectedPurchaseList = createAction(
   '[Projects] Set Selected Purchase List',
   props<{ purchaseList: PurchaseList }>()
@@ -73,4 +79,19 @@ export const setSelectedPurchaseList = createAction(
 export const changeSelectedIndustry = createAction(
   '[Projects] Change Selected Industry',
   props<{ selectedPresetListsIndustry: string }>()
+);
+
+export const addToQuickList = createAction(
+  '[Projects] Add to quick list',
+  props<{ projectId: string, productItem: ProductItem }>()
+);
+
+export const removeFromQuickList = createAction(
+  '[Projects] Remove from quick list',
+  props<{ projectId: string, productItem: ProductItem }>()
+);
+
+export const changeProductAmount = createAction(
+  '[Projects] Change product amount in quick list',
+  props<{ projectId: string, productItem: ProductItem, amount: number }>()
 );

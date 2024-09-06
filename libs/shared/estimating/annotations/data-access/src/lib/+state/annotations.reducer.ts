@@ -13,7 +13,7 @@ import {
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import {
   AnnotationActionsUnion,
   annotationsError,
@@ -854,7 +854,7 @@ export function annotationsReducer(
             return;
           }
 
-          const annotationGroupClone = cloneDeep(annotationGroup);
+          const annotationGroupClone = cloneDeep(annotationGroup) as AnnotationGroup<TakeoffAnnotation>;
           annotationGroupClone.estimateLineItemId = null;
           annotationGroupClone.description = null;
 
@@ -883,7 +883,7 @@ export function annotationsReducer(
         (annotationGroup) => annotationGroup.id === action.annotationGroupId
       );
 
-      const linkedAnnotationGroupClone: AnnotationGroup<TakeoffAnnotation> = cloneDeep(linkedAnnotationGroup);
+      const linkedAnnotationGroupClone = cloneDeep(linkedAnnotationGroup) as AnnotationGroup<TakeoffAnnotation>;
       linkedAnnotationGroupClone.estimateLineItemId = action.estimateLineItemId;
       linkedAnnotationGroupClone.description = action.itemDescription;
 

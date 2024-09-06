@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
@@ -16,25 +16,25 @@ import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 import { FilteringService } from '../../services/filtering.service';
 import { NotificationService } from '../../services/notification.service';
+import { featureScopeName } from '../../transloco.scope';
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
 import { SendToProcurementComponent } from '../send-to-procurement/send-to-procurement.component';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
-import DataSource from 'devextreme/data/data_source';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { featureScopeName } from '../../transloco.scope';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -61,7 +61,7 @@ describe('SummaryGridComponent', () => {
     };
   };
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const notificationServiceStub = {
       priceUpdateNotification$: new Subject<any>().asObservable(),
       missingPriceNotification$: new Subject<any>().asObservable(),
@@ -130,7 +130,7 @@ describe('SummaryGridComponent', () => {
 
     const dialogServiceStub = MockService(MepDialogService);
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -168,7 +168,7 @@ describe('SummaryGridComponent', () => {
         set: { providers: [{ provide: SummaryGridConfigFactory, useValue: gridConfigFactoryStub }] },
       })
       .compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -1192,23 +1192,23 @@ describe('SummaryGridComponent', () => {
 
       describe('- equals to type of data -', () => {
         describe('- on colum dataField -', () => {
-        ['unitPrice', 'netPrice', 'priceTotal'].forEach((dataField) => {
-          it(`should set the  number format on 0.00 when datafield is ${dataField}`, () => {
-            const fixture = TestBed.createComponent(SummaryGridComponent);
-            const component = fixture.componentInstance;
-            const exportArgs = {
-              gridCell: { rowType: 'data', column: { dataField }, data: { unitPrice: 0 }, value: 5 },
-              excelCell: {
-                value: 5,
-                numFmt: '0.0',
-              },
-            };
+          ['unitPrice', 'netPrice', 'priceTotal'].forEach((dataField) => {
+            it(`should set the  number format on 0.00 when datafield is ${dataField}`, () => {
+              const fixture = TestBed.createComponent(SummaryGridComponent);
+              const component = fixture.componentInstance;
+              const exportArgs = {
+                gridCell: { rowType: 'data', column: { dataField }, data: { unitPrice: 0 }, value: 5 },
+                excelCell: {
+                  value: 5,
+                  numFmt: '0.0',
+                },
+              };
 
-            component.customizeExcelCell(exportArgs);
+              component.customizeExcelCell(exportArgs);
 
-            expect(exportArgs.excelCell.numFmt).toEqual('0.00');
+              expect(exportArgs.excelCell.numFmt).toEqual('0.00');
+            });
           });
-        });
 
           ['labor', 'laborTotal', 'discountMultiplier'].forEach((dataField) => {
             it(`should set the  number format on 0.000 when datafield is ${dataField}`, () => {
@@ -1221,9 +1221,9 @@ describe('SummaryGridComponent', () => {
                   numFmt: '0.0',
                 },
               };
-              
+
               component.customizeExcelCell(exportArgs);
-              
+
               expect(exportArgs.excelCell.numFmt).toEqual('0.000');
             });
           });
@@ -2447,11 +2447,12 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
         instance: {
-          refresh: () => new Promise((resolve) => {
-            setTimeout(() => {
-              resolve('');
-            }, 100);
-          }),
+          refresh: () =>
+            new Promise((resolve) => {
+              setTimeout(() => {
+                resolve('');
+              }, 100);
+            }),
         },
       };
 
@@ -2472,11 +2473,12 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
         instance: {
-          refresh: () => new Promise((resolve) => {
-            setTimeout(() => {
-              resolve('');
-            }, 100);
-          }),
+          refresh: () =>
+            new Promise((resolve) => {
+              setTimeout(() => {
+                resolve('');
+              }, 100);
+            }),
         },
       };
 

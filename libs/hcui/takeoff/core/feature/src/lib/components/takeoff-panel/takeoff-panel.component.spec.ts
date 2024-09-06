@@ -1,5 +1,5 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import {
   FormBuilder,
   FormControl,
@@ -26,7 +26,7 @@ describe('TakeoffPanelComponent', () => {
   const activeTakeoffSubject = new Subject<any>();
   const takeoffErrorSubject = new Subject<any>();
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const takeoffPanelFacade = MockService(TakeoffPanelFacade, {
       isTakeoffPanelOpen$: of(true),
       commitTakeoff$: commitTakeoffSubject.asObservable(),
@@ -38,16 +38,17 @@ describe('TakeoffPanelComponent', () => {
       takeoffError$: takeoffErrorSubject.asObservable(),
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        FormsModule, ReactiveFormsModule
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [
         TakeoffPanelComponent,
@@ -73,7 +74,7 @@ describe('TakeoffPanelComponent', () => {
         },
       })
       .compileComponents();
-  }));
+  });
 
   beforeEach(() => {});
 

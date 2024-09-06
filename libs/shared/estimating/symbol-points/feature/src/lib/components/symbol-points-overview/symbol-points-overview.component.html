@@ -25,6 +25,18 @@
           [ngModel]="searchText$ | async"
         />
       </div>
+
+      @if ((this.activeTabId$ | async) === SymbolPointLevel.Company) {
+        <button
+          id="deleteSymbolPointsButton"
+          [ngClass]="{ 'btn-disabled': disableDeleteButton$ | async }"
+          (click)="deleteSymbolPoints()"
+          [disabled]="disableDeleteButton$ | async"
+          title="{{ t('delete') }}"
+        >
+          <i class="modus-icons">delete</i>
+        </button>
+      }
     </div>
 
     <span class="help">

@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
   JSend,
@@ -39,5 +39,14 @@ export class SymbolPointsService {
       content,
       fileType: 'svg',
     });
+  }
+
+  deleteSymbolPoints(symbolPointIds: string[]) {
+    let params = new HttpParams();
+
+    symbolPointIds.forEach((id) => {
+      params = params.append('ids', id);
+    });
+    return this.http.delete<JSend<boolean>>(this.symbolPointsBaseUri + '/symbolpoint', { params });
   }
 }

@@ -17,9 +17,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import cloneDeep from 'lodash/cloneDeep';
-import isArray from 'lodash/isArray';
-import orderBy from 'lodash/orderBy';
+import { cloneDeep, isArray, orderBy } from 'lodash';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 import { LegendItem, LegendItemProcessor } from './legend.item.processor';
 

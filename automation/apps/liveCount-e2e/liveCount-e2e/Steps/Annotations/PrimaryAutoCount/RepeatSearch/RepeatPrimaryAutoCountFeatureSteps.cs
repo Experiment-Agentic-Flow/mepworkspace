@@ -121,7 +121,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(xyRecCoords, _originalRotation50Confidence.primaryAutoCountSearchName, _sliderConfidence.fiftyPercent, _rotationOption.originalRotation);
       _graphicalTakeoffAutoCountHelper.CreateNewSecondaryAutoCountSearchAreaWithParameters(secondarySearchxyCoords, _secondarySearchOriginal.secondaryAutoCountSearchName, _rotationOption.originalRotation);
 
-      _graphicalTakeoffAutoCountPage.ClickLaunchRepeatSearchButton();
+      _graphicalTakeoffAutoCountPage.ClickOpenRepeatSearchDialogButton();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(1);
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(2);
@@ -144,7 +144,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(0);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(xyRecCoords, _ninetyRotation70Confidence.primaryAutoCountSearchName, _sliderConfidence.seventyPercent, _rotationOption.ninetyDegreeRotation);
-      _graphicalTakeoffAutoCountPage.ClickLaunchRepeatSearchButton();
+      _graphicalTakeoffAutoCountPage.ClickOpenRepeatSearchDialogButton();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(0);
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(2);

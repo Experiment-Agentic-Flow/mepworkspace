@@ -49,6 +49,7 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
     private By _byNotUniqueDescription = By.ClassName("theme-input-error-message");
+    private By _byPlusSign = By.Id("addContainer");
     private By _byPrice = By.CssSelector("div[data-test-field='price']");
     private By _byPriceField = By.CssSelector("[data-test-field='price']");
     private By _byPriceUnit = By.CssSelector("div[data-test-field='priceQuantity']");
@@ -68,18 +69,16 @@ namespace hcui_e2e.Pages.ContentSearch
 
     #endregion By locators
 
-    #region methods
+    #region methods    
 
     public void AppendCustomToDescription() => ActionsHelper.SendKeys(_byDescription, ActionsHelper.ReturnText(_byDescription) + " Custom");
 
     public string CatalogNumber() => ActionsHelper.ReturnText(_byCatalogNumber);
 
-    public void WaitForAssembliesLinkToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAssemblyLink);
+    public void ClickAnyDataRow(int index) => ActionsHelper.Click(_byFirstDataTestRow, index);    
 
     public void ClickAssembliesLink() => ActionsHelper.Click(_byAssemblyLink);
-
-    public void WaitForAssemblySourcesDropdownArrowToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAssemblySources);
-
+    
     public void ClickAssemblySourcesDropdownArrow() => ActionsHelper.Click(_byAssemblySources);
 
     public void ClickAuditTrailLink() => ActionsHelper.Click(_byEstimateTakeoffAuditTrail);
@@ -106,7 +105,7 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesTakeoff);
 
-    public void ClickFirstDataRow() => ActionsHelper.Click(_byFirstDataTestRow);
+    public void ClickFirstDataRow() => ActionsHelper.Click(_byFirstDataTestRow);    
 
     public void ClickFirstDataRowForAssemblies() => ActionsHelper.Click(_byFirstDataRowAssembliesName);
 
@@ -123,6 +122,8 @@ namespace hcui_e2e.Pages.ContentSearch
     public void ClickLevel3Row5Drilldown() => ActionsHelper.Click(_bySelectLevel3Row5Drilldown);
 
     public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
+
+    public void ClickPlusSign() => ActionsHelper.Click(_byPlusSign);
 
     public void ClickRow1Drilldown() => ActionsHelper.Click(_bySelectRow1Drilldown);
 
@@ -149,7 +150,7 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void EnterDataInContentSourceSearchTextbox(string data) => ActionsHelper.SendKeys(_byContentSearchInput, data);
 
-    public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data);
+    public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data + Keys.Tab);
 
     public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_byLengthTxtBox, data);
 
@@ -213,6 +214,8 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public string ReturnTextForEstimateAssembliesModifiedDate() => ActionsHelper.ReturnText(_byFirstDataRowEstimateAssembliesModifiedDate);
 
+    public string ReturnTextFrom5Drilldown() => ActionsHelper.ReturnText(_bySelectRow5Drilldown);
+
     public void SelectAssemblySource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllAssemblySourcesDisplayed, contentSource);
 
     public void SelectContentSource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllContentSourcesDisplayed, contentSource);
@@ -220,6 +223,10 @@ namespace hcui_e2e.Pages.ContentSearch
     public void SelectSize(string size) => ActionsHelper.ClickOnEqualText(_bySelectSizeDropdownOptions, size);
 
     public string Size() => ActionsHelper.ReturnText(_bySize);
+
+    public void WaitForAssembliesLinkToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAssemblyLink);
+
+    public void WaitForAssemblySourcesDropdownArrowToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAssemblySources);
 
     public void WaitForNotUniqueDescriptionToBeDisplayed() => WaitHelper.WaitUntilElementIsVisible(_byNotUniqueDescription);
 

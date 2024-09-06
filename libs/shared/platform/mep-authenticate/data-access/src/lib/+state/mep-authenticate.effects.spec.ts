@@ -63,6 +63,7 @@ describe('MepAuthenticateEffects', () => {
     refreshAuthorizationSession: () => {},
     getSession: () => {},
     logout: () => {},
+    deleteSession: () => {},
   };
 
   let tokenParserService: Partial<TokenParserService>;
@@ -199,6 +200,46 @@ describe('MepAuthenticateEffects', () => {
 
       expect(mepAuthenticateEffects.getSession$).toBeObservable(
         hot('a', { a: new MepAuthenticateActionTypes.GetSessionError({} as any) })
+      );
+    });
+  });
+
+  describe('deleteSession$', () => {
+    it('should call deleteSession() and dispatch the action SessionDeleted', () => {
+      const token = {
+        accessToken: 'access-token',
+      } as SessionToken;
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(token);      
+
+      const credServiceStub = TestBed.inject(MepCredentialService);
+      spyOn(credServiceStub, 'deleteSession').and.returnValue(of(true));
+
+      actions$ = hot('a', { a: new MepAuthenticateActionTypes.DeleteSession() });
+
+      const subject = TestBed.inject(MepAuthenticateEffects);
+
+      expect(subject.deleteSession$).toBeObservable(
+        hot('a', { a: new MepAuthenticateActionTypes.SessionDeleted() })
+      );
+      expect(credServiceStub.deleteSession);      
+    });
+
+    it('should dispath an appropriate action when throws an error', () => {
+      const token = {
+        accessToken: 'access-token',
+      } as SessionToken;
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(token);      
+
+      const mepCredentialService = TestBed.inject(MepCredentialService);
+      spyOn(mepCredentialService, 'deleteSession').and.returnValue(throwError(''));
+      const subject = TestBed.inject(MepAuthenticateEffects);
+      
+      actions$ = hot('a', { a: new MepAuthenticateActionTypes.DeleteSession() });
+
+      expect(subject.deleteSession$).toBeObservable(
+        hot('a', { a: new MepAuthenticateActionTypes.DeleteSessionError() })
       );
     });
   });

@@ -1,4 +1,4 @@
-<div *transloco="let t; read: 'mepDialog'" id="modalContainer">
+<div *transloco="let t; read: 'mepDialog'" id="modalContainer" class="{{ ref?.data?.wrapperClass }}">
   <div id="modalHeader">
     <div id="title-div">
       <h2 id="modalTitle">{{ ref?.data?.title }}</h2>
@@ -33,7 +33,6 @@
         {{ ref?.data?.message }}
       </ng-template>
     </div>
-
   </div>
 
   <div id="modalFooter">
@@ -46,10 +45,14 @@
     >
       {{ ref?.data?.secondaryButtonText }}
     </button>
-    <button #submitButton
-            *ngIf="ref?.data?.primaryButtonText"
-            [dialogClose]="true" class="btn btn-primary modal-button" id="modalSubmit"
-            type="button">
+    <button
+      #submitButton
+      *ngIf="ref?.data?.primaryButtonText"
+      [dialogClose]="true"
+      class="btn btn-primary modal-button"
+      id="modalSubmit"
+      type="button"
+    >
       {{ ref?.data?.primaryButtonText }}
     </button>
   </div>
