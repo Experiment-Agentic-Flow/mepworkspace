@@ -326,8 +326,7 @@ describe('TypicalItemsGridComponent', () => {
     });
 
     it('should enable if a row is selected', () => {
-      const fixture = TestBed.createComponent(TypicalItemsGridComponent);
-      const component = fixture.componentInstance;
+      initComponent();
 
       component.items = [<any>{ id: '1', catalogNumber: 'test1' }, <any>{ id: '2', catalogNumber: 'test2' }];
 
