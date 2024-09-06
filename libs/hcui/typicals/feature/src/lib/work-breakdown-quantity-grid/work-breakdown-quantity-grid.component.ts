@@ -47,8 +47,8 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
 
   constructor(
     private typicalWbsGridConfig: TypicalWbsGridConfig,
-    public hcuiWbsApi: HcuiWbsApi,
-    public hcuiEstimatesApi: HcuiEstimatesApi,
+    private hcuiWbsApi: HcuiWbsApi,
+    private hcuiEstimatesApi: HcuiEstimatesApi,
     private translocoService: TranslocoService
   ) {
     this.hcuiEstimatesApi.estimateWbsTreeList$.subscribe((estimateWbsTreeList) => {
