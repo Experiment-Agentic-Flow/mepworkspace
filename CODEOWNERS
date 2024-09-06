@@ -138,7 +138,8 @@ libs/shared/platform/projects/                      @@Beethoven @@Blaze @@Phoeni
 libs/shared/platform/project-files/                 @@PinkPanther @@BlackPanthers
 libs/shared/platform/terms-of-service/	            @@Quantum
 
-libs/shared/user-interface/                     	@@EstimationMepGroup
+libs/shared/user-interface/                     	  @@EstimationMepGroup
+libs/shared/user-interface/icons/                   @@PinkPanther
 libs/shared/user-interface/mep-tree/                @@Atom
 libs/shared/utilities/                              @@EstimationMepGroup
 libs/shared/utilities/broadcast-channel/            @@Beethoven

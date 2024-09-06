@@ -45,7 +45,7 @@ export class ItemLibraryContainerComponent {
         listItemOptions: {
           isCreateItemEnabled: signal(true),
           isAddItemEnabled: signal(false),
-          columnOptions: this.itemLibraryGridColumnDefinition.getColumns(featureMultiLaborColumns),
+          columnOptions: this.itemLibraryGridColumnDefinition.getColumns(featureMultiLaborColumns, featureMigrateLegacyItems),
         },
       });
     });

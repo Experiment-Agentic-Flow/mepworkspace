@@ -1,0 +1,59 @@
+<ng-select
+  *transloco="let t; read: 'drawingsFeature.drawings'"
+  [clearable]="false"
+  [searchable]="false"
+  [items]="availableScales()"
+  [ngModel]="activeDrawingScaleId()"
+  (change)="onChange($event)"
+  bindLabel="name"
+  bindValue="id"
+  [loading]="true"
+  [closeOnSelect]="true"
+  [disabled]="disabled()"
+  (close)="onClose()"
+>
+  <ng-template ng-loadingspinner-tmp>
+    <span></span>
+  </ng-template>
+
+  <ng-template ng-label-tmp let-item="item">
+    <div class="scale-label">
+      <span>{{ item.name }}</span>
+
+      @if (isDetectedScaleInUse()) {
+        <i #scaleDetectionIcon class="modus-icons scale-detection-icon">stars</i>
+        <dx-tooltip [target]="scaleDetectionIcon" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ t('scaleDetected') }}</p>
+          </div>
+        </dx-tooltip>
+      }
+    </div>
+  </ng-template>
+
+  <ng-template ng-placeholder-tmp>
+    <div class="scale-label no-scale-set">
+      <span>{{ t('noScaleSet') }}</span>
+
+      @if (isDetectedScaleNotFound() && !disabled()) {
+        <div #aiErrorIcon>
+          <mep-ai-error-icon />
+        </div>
+        <dx-tooltip [target]="aiErrorIcon" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ t('scaleNotDetected') }}</p>
+          </div>
+        </dx-tooltip>
+      }
+    </div>
+  </ng-template>
+
+  @if (showCalibrationOption()) {
+    <ng-template ng-footer-tmp>
+      <button id="calibrateDrawingButton" class="theme-button-ghost" (click)="onCalibrate()">
+        <i class="ticons ticons-create small-icon"></i>
+        <span>{{ t('calibrateDrawing') }}</span>
+      </button>
+    </ng-template>
+  }
+</ng-select>

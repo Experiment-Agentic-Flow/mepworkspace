@@ -40,6 +40,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         pageSize: undefined,
       },
       onContentReady: undefined,
+      onEditingStart: undefined,
       onEditorPreparing: undefined,
       onOptionChanged: undefined,
       onSelectionChanged: undefined,
@@ -275,6 +276,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     { dataField: 'workBreakdown3', treeId: 'id3', name: 'WorkBreakdown3', color: 'blue' },
     { dataField: 'workBreakdown4', treeId: 'id4', name: 'WorkBreakdown4', color: 'green' },
   ].forEach((testCase) =>
+
     it('loadWbsLookUpData() should return category nodes and color for any wbs datafield', () => {
       const wbsNodes: WbsNode[] = [
         <WbsNode>{
@@ -307,7 +309,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const result = component.loadWbsLookUpData({ column: { dataField: testCase.dataField } });
 
-      expect(result).toEqual({ wbsNodes: wbsNodes, color: testCase.color });
+      expect(result).toEqual({ wbsNodes: wbsNodes, color: testCase.color, isReadOnly: false});
     })
   );
 
@@ -340,7 +342,42 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const result = component.loadWbsLookUpData({ column: { dataField: dataField } });
 
-    expect(result).toEqual({ wbsNodes: [], color: color });
+    expect(result).toEqual({ wbsNodes: [], color: color, isReadOnly: false });
+  });
+
+  it('wbs cells should be read only when typical header item', () => {
+    const wbsNodes: WbsNode[] = [
+      <WbsNode>{
+        forestId: 'testForestId',
+        treeId: 'id1',
+        nodeName: 'Area 7',
+      },
+    ];
+
+    const estimateWbsTrees: WorkBreakdownTree[] = [
+      <WorkBreakdownTree>{
+        id: 'workBreakdown1',
+        name: 'Work Breakdown',
+        color: 'red',
+      },
+    ];
+
+    const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+    columnDefinitions.workBreakdownExtendedColumns = [{ dataField: 'workBreakdown1'}];
+    columnDefinitions.length = { dataField: 'length' };
+    columnDefinitions.count = { dataField: 'count' };
+
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateWbsTrees));
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    component.wbsTreeActiveNodesDictionary['Work Breakdown'] = wbsNodes;
+    fixture.detectChanges();
+
+    const result = component.loadWbsLookUpData({ column: { dataField: 'workBreakdown1' }, data: { catalog: Catalog.Typical}} );
+
+    expect(result).toEqual({ wbsNodes: wbsNodes, color: 'red', isReadOnly: true});
   });
 
   it('should clear the selection while clearRowSelection is called', () => {
@@ -522,6 +559,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
       expect(mepGrid.gridOptions.onOptionChanged).toBeDefined();
       expect(mepGrid.gridOptions.onSelectionChanged).toBeDefined();
+      expect(mepGrid.gridOptions.onEditingStart).toBeDefined();
       expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
       expect(mepGrid.gridOptions.filterRow).toBeDefined();
       expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
@@ -767,6 +805,46 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     fixture.detectChanges();
     expect(await (component.gridOptions.dataSource as DataSource).store().totalCount({})).toEqual(3);
+  });
+
+  describe('onEditingStart', () => {
+    it('should cancel discount multiplier edit when is typical item', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'discountMultiplier',
+        cancel: false,
+        data: { catalog: Catalog.Typical },
+        component: { cancelEditData() {} },
+      };
+      spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditingStart(editingEvent);
+
+      expect(editingEvent.cancel).toBeTrue();
+      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
+
+    it('should not allow quantity to be edited when is typical item', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'quantity',
+        cancel: false,
+        data: { catalog: Catalog.Typical },
+        component: { cancelEditData() {} },
+      };
+      spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditingStart(editingEvent);
+
+      expect(editingEvent.cancel).toBeTrue();
+      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
   });
 
   describe('onEditorPreparing', () => {
@@ -1946,6 +2024,37 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const result = component.lengthAndCountCellLookupData(testcase);
 
         expect(result).toEqual({ cellText: null, isReadOnly: true, showAnnotationIcon: false });
+      });
+    });
+
+    [
+      {
+        column: {
+          dataField: 'length',
+          name: 'length',
+        },
+        data: { measureType: ItemMeasureType.Length, quantity: 4, catalog: Catalog.Typical },
+      },
+      {
+        column: {
+          dataField: 'count',
+          name: 'count',
+        },
+        data: {  measureType: ItemMeasureType.Count, quantity: 5, catalog: Catalog.Typical },
+      },
+    ].forEach((testcase) => {
+      it('should set readonly for quantity length and count cells when typical header item', () => {
+        const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+        columnDefinitions.length = { dataField: 'length' };
+        columnDefinitions.count = { dataField: 'count' };
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const result = component.lengthAndCountCellLookupData(testcase);
+
+        expect(result).toEqual({ cellText: testcase.data.quantity, isReadOnly: true, showAnnotationIcon: false });
       });
     });
   });
