@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Store } from '@ngrx/store';
 import { mepAuthenticateQuery } from '../+state/mep-authenticate.selectors';
+import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
 
 
 /**
@@ -14,8 +15,12 @@ import { mepAuthenticateQuery } from '../+state/mep-authenticate.selectors';
 })
 export class AuthenticateApiService implements AuthenticateApi {
 
-  constructor(private store: Store) { }
+  constructor(private store: Store, private mepAuthenticateFacade: MepAuthenticateFacade ) { }
   userId$ = this.store.select(mepAuthenticateQuery.getUserId);
   accessToken$ = this.store.select(mepAuthenticateQuery.getAccessToken)
   userName$ = this.store.select(mepAuthenticateQuery.getUserName);
+
+  deleteSession(){
+    this.mepAuthenticateFacade.deleteSession();
+  }
 }
