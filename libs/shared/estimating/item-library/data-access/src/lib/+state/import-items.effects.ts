@@ -12,6 +12,7 @@ import {
   Observable,
   mergeMap,
   debounceTime,
+  takeUntil,
 } from 'rxjs';
 import { Store } from '@ngrx/store';
 import {
@@ -47,6 +48,7 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class ImportItemsEffects {
+
   constructor(
     private actions$: Actions,
     private actionsHub$: Actions<HubAction>,
@@ -110,8 +112,8 @@ export class ImportItemsEffects {
                 return ImportItemsActions.awaitingConfirmation();
               case ImportItemsStatus.confirmingImport:
                 return ImportItemsActions.confirmingImport();
-                case ImportItemsStatus.confirmingImportFailed:
-                  return ImportItemsActions.confirmingImportFailed();
+              case ImportItemsStatus.confirmingImportFailed:
+                return ImportItemsActions.confirmingImportFailed();
               case ImportItemsStatus.importSuccess:
                 return ImportItemsActions.importSuccess();
               case ImportItemsStatus.dataAlreadyExtracted:
@@ -194,7 +196,12 @@ export class ImportItemsEffects {
           }),
           catchError((_) => {
             return of(ImportItemsActions.fileUploadFailed());
-          })
+          }),
+          takeUntil(
+            this.actions$.pipe(
+              ofType(ImportItemsActions.fileImportCancelled) // close uploading stream which will unsubscribe and abort the upload
+            )
+          )
         );
       })
     )
@@ -231,6 +238,8 @@ export class ImportItemsEffects {
 
   createUploadObservable(uploadUrl: string, file: File): Observable<any> {
     const upload$ = new Observable((observer) => {
+      const abortController = new AbortController();
+      const { signal } = abortController; // Get the AbortSignal
       const blobClient = new BlockBlobClient(uploadUrl);
       blobClient
         .uploadData(file, {
@@ -242,6 +251,7 @@ export class ImportItemsEffects {
               totalBytes: file.size,
             });
           },
+          abortSignal: signal,
         })
         .then(() => {
           observer.next({ success: true });
@@ -250,11 +260,17 @@ export class ImportItemsEffects {
         .catch((error) => {
           observer.error(error);
         });
-    });
+
+      return () => {
+        abortController.abort(); // Called when the Observable is unsubscribed
+      };
+    }).pipe(debounceTime(100));
+
+    return upload$;
 
     // Azure client will notify a progress change when a failure occurs
     // This progress change event misleadingly shows the loaded bytes to be equal to total bytes
     // Added a debouce as we're only interested in the failure itself i.e. the most recent emission of the two
-    return upload$.pipe(debounceTime(100));
+    upload$.pipe(debounceTime(100));
   }
 }
