@@ -74,7 +74,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
-      this.drawingsApi.createVersionDrawingHubConnection(this.estimateId);
+      this.versionDrawingsApi.createVersionDrawingHubConnection(this.estimateId);
     });
 
     this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_LC_DrawingVersioningSaga).pipe(take(1))
@@ -502,6 +502,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-    this.drawingsApi.disconnectVersionDrawingHub(this.estimateId);
+    this.versionDrawingsApi.disconnectVersionDrawingHub(this.estimateId);
   }
 }

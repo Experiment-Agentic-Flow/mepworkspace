@@ -7,7 +7,7 @@ import {
   startSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, concatMap, filter, map, merge, of, withLatestFrom } from "rxjs";
+import { catchError, concatMap, filter, map, merge, of, switchMap, withLatestFrom } from "rxjs";
 import { 
   orchestrateCopyAnnotationsToNewDrawing, 
   orchestrateCopyAnnotationsToNewDrawingError, 
@@ -41,7 +41,8 @@ export class VersionDrawingsEffects {
     this.actions$.pipe(
       ofType(orchestrateCopyAnnotationsToNewDrawing),
       withLatestFrom(this.estimatesApi.selectedEstimateId$),
-      concatMap(([action, estimateId]) => {
+      filter(([action, estimateId]) => !!action.originalDrawingId),
+      switchMap(([action, estimateId]) => {
         const versionDrawingRequest = {
           correlationId: Guid.create().toString(),
           originalDrawingId: action.originalDrawingId,
@@ -49,8 +50,7 @@ export class VersionDrawingsEffects {
           matrix: action.matrix,
           estimateId: estimateId,
         };
-        return this.versionDrawingsService
-          .orchestrateCopyAnnotationsToNewDrawing(versionDrawingRequest)
+        return this.versionDrawingsService.orchestrateCopyAnnotationsToNewDrawing(versionDrawingRequest)
           .pipe(
             map(() => {
               return orchestrateCopyAnnotationsToNewDrawingStarted({versionDrawingRequest});
@@ -70,7 +70,7 @@ export class VersionDrawingsEffects {
       filter((action) => action.hubName === this.versionDrawingsSagaHub.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onVersionDrawingSuccess$ = hub
-          .on<{ correlationId: string}>(
+          .on<{ correlationId}>(
             'VersionDrawingCompleted'
           )
           .pipe(

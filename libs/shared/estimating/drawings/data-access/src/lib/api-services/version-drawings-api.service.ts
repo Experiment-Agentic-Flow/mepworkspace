@@ -1,11 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Drawing, DrawingOverlay, RenameDrawingContext, StatusType, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { Observable, switchMap } from 'rxjs';
-import { DrawingsFacade } from '../+state/drawings.facade';
-import { DrawingsService } from '../services/drawings.service';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { VersionDrawingsFacade } from '../+state/version-drawings/version-drawings.facade';
 
 /**
@@ -26,5 +21,13 @@ export class VersionDrawingsApiService implements VersionDrawingsApi {
   
   orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
     this.versionDrawingsFacade.orchestrateCopyAnnotations(originalDrawingId, revisedDrawingId, matrix);
+  }
+
+  createVersionDrawingHubConnection(estimateId: string) {
+    this.versionDrawingsFacade.createVersionDrawingHubConnection(estimateId);
+  }
+
+  disconnectVersionDrawingHub(estimateId: string) {
+    this.versionDrawingsFacade.disconnectVersionDrawingHub(estimateId);
   }
 }

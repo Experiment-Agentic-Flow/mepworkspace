@@ -30,11 +30,9 @@ export class DrawingsApiService implements DrawingsApi {
   readonly isDrawingsLoaded$ = this.drawingsFacade.loaded$;
 
   constructor(
-    private drawingsFacade: DrawingsFacade,
-    private versionDrawingFacade: VersionDrawingsFacade,
+    private drawingsFacade: DrawingsFacade,  
     private estimatesApi: EstimatesApi,
     private drawingsService: DrawingsService,
-    private versionDrawingsFacade: VersionDrawingsFacade
   ) {}
 
   setRenameDrawingContext(context: RenameDrawingContext): void {
@@ -105,13 +103,5 @@ export class DrawingsApiService implements DrawingsApi {
   
   editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType) {
     this.drawingsFacade.editDrawingStatus(drawingId, newStatus, oldStatus);
-  }
-
-  createVersionDrawingHubConnection(estimateId: string) {
-    this.versionDrawingFacade.createVersionDrawingHubConnection(estimateId);
-  }
-
-  disconnectVersionDrawingHub(estimateId: string) {
-    this.versionDrawingFacade.disconnectVersionDrawingHub(estimateId);
   }
 }

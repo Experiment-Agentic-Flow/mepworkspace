@@ -5,6 +5,7 @@ import { filter, Subject, take, takeUntil } from 'rxjs';
 import { DrawingVersioningFailure } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExtendedDrawing } from '../../models/extended-drawing';
 import { Guid } from 'guid-typescript';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-version-drawings-link',
@@ -26,9 +27,17 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   inProgressDialogVisible = false;
   failuresDialogVisible = false;
   failures: DrawingVersioningFailure[] = [];
+  estimateId = null;
 
   constructor(
-    private drawingsFacade: DrawingsFacade, private versionDrawingsFacade: VersionDrawingsFacade) {
+    private drawingsFacade: DrawingsFacade, 
+    private versionDrawingsFacade: VersionDrawingsFacade,
+    private estimatesApi: EstimatesApi,
+  ) {
+      this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => { 
+        this.estimateId = selectedEstimateId;       
+        this.versionDrawingsFacade.createVersionDrawingHubConnection(this.estimateId);
+      });
   }
 
   ngOnInit(): void {
@@ -50,8 +59,9 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
 
     this.versionDrawingsFacade.completedVersionDrawingRequest$.pipe(
-      filter((request) => request.completedSuccesfully),
-      take(1)).subscribe(() => {
+      takeUntil(this.unsubscribe$),
+      filter((request) => request?.completedSuccesfully))
+      .subscribe(() => {
         this.inProgressDialogVisible = false;
         this.showDrawingVersioningResults();
       });
@@ -167,5 +177,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+    this.versionDrawingsFacade.disconnectVersionDrawingHub(this.estimateId);
   }
 }
