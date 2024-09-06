@@ -5,7 +5,7 @@
     [storageKey]="itemsStorageKey"
   >
     <ng-template #sectionContents>
-      <ng-container *ngIf="hasItems; else noDataTextTemplate">
+      <ng-container *ngIf="hasItems; else noItemsTemplate">
         <div class="dx-template-wrapper dx-item-content dx-accordion-item-content">
           <div class="items-container">
             <div class="typical-items-grid-container mep-grid mep-grid-compact action-items">
