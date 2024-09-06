@@ -26,7 +26,9 @@
     "grid": {
       "name": "Nom",
       "quantity": "Quantité",
-      "tagsQuantity": "La quantité doit être un nombre supérieur ou égal à 0"
+      "tagsQuantity": "La quantité doit être un nombre supérieur ou égal à 0",
+      "typicalItemsEmpty": "Il n'y a pas d'articles à afficher",
+      "noItemsDescription": "Pour ajouter des articles et des assemblages à ce typique, sélectionnez-les dans<br>la liste d'articles et choisissez <b>Ajouter au typique existant.<b>"
     },
     "createTypicalSuccess": "Le typique a été enregistré avec succès"
   },
@@ -71,24 +73,24 @@
       "origin": "Origine"
     },
     "source": {
-        "ItemLibrary": "Bibliothèque d'articles",
-        "Assemblies": "Assemblages Trimble",
-        "BuildingData": "Trade Service",
-        "Custom": "Personnaliser",
-        "EstimateItems": "Articles d'estimation",
-        "Luckins": "Luckins",
-        "LuckinsIGH": "IGH",
-        "TopazComponent": "Trade Service",
-        "TopazNaElectrical": "Trade Service",
-        "CustomAssembly": "Assemblage personnalisé",
-        "AssemblyLibrary": "Bibliothèque des assemblages",
-        "UPCCODE": "Prix ​​du fournisseur",
-        "EstimateAssembly": "Assemblages d'estimation",
-        "CustomLibrary": "Bibliothèque personnalisée"
-      },
+      "ItemLibrary": "Bibliothèque d'articles",
+      "Assemblies": "Assemblages Trimble",
+      "BuildingData": "Trade Service",
+      "Custom": "Personnaliser",
+      "EstimateItems": "Articles d'estimation",
+      "Luckins": "Luckins",
+      "LuckinsIGH": "IGH",
+      "TopazComponent": "Trade Service",
+      "TopazNaElectrical": "Trade Service",
+      "CustomAssembly": "Assemblage personnalisé",
+      "AssemblyLibrary": "Bibliothèque des assemblages",
+      "UPCCODE": "Prix ​​du fournisseur",
+      "EstimateAssembly": "Assemblages d'estimation",
+      "CustomLibrary": "Bibliothèque personnalisée"
+    },
     "deleteButtonTooltip": "Supprimer",
     "disabledDeleteButtonTooltip": "Pour supprimer une ou plusieurs articles, sélectionnez une ou plusieurs lignes"
   },
-  "createTypical":"Créer un nouveau typique",
-  "addToExistingTypical":"Ajouter à la liste existante typique"
+  "createTypical": "Créer un nouveau typique",
+  "addToExistingTypical": "Ajouter à la liste existante typique"
 }
