@@ -250,8 +250,7 @@ namespace hcui_e2e.Helpers.Common
     {
       SelectMenuFromMyContent("Work Breakdown");
       _estimateWbsHelper.AddWBSTag("Area 1", 0);
-      _projectHelper.NavigateToProjects();
-      _projectHelper.CreateProject("ProjectTest");
+      _estimateHelper.NavigateToAllEstimates();
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateEstimate();
       _takeoffOptionsPage.ClickContinueWithDrawingButton();
@@ -261,8 +260,7 @@ namespace hcui_e2e.Helpers.Common
     {
       SelectMenuFromMyContent("Work Breakdown");
       _estimateWbsHelper.AddWBSTag("Area 1", 0);
-      _projectHelper.NavigateToProjects();
-      _projectHelper.CreateProject("ProjectTest");
+      _estimateHelper.NavigateToAllEstimates();
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateEstimate();
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
@@ -1143,7 +1141,6 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToNavigateToCloseout()
     {
-      _projectHelper.CreateProject("ProjectTest", null, true);
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateEstimate();
       _navigationMenuPage.ClickCloseoutLink();

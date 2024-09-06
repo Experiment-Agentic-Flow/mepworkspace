@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -12,7 +14,6 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ArrowAnnotationTool } from './arrow-annotation.tool';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('ArrowLineTool', () => {
   let tool: ArrowAnnotationTool;
@@ -88,7 +89,14 @@ describe('ArrowLineTool', () => {
       y: e.clientY,
     }));
 
-    tool = new ArrowAnnotationTool(connection, dataSerializer, objectFactory, utilities);
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: Connection, useValue: connection },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: ObjectFactory, useValue: objectFactory },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(ArrowAnnotationTool);
     tool.initialize(canvas);
 
     ActiveMode.mode.name = MODES.select;

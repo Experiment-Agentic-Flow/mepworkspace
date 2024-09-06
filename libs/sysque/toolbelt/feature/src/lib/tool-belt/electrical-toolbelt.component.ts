@@ -205,7 +205,8 @@ export class ElectricalToolbeltComponent implements OnInit {
     if (
       item.itemName === 'Check for Exceeding Fill %' ||
       item.itemName === 'Check for Exceeding Max Angle' ||
-      item.itemName === 'Direct Take Off'
+      item.itemName === 'Direct Take Off'|| 
+      item.itemName === 'Apply Panel/Circuit Data'
     ) {
       this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem, dockedState.selectedCategory);
       if(item.itemName === 'Direct Take Off') {

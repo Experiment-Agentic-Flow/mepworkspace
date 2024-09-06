@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -47,7 +48,9 @@ describe('NoteAnnotationTool', () => {
       y: e.clientY,
     }));
 
-    noteAnnotationTool = new NoteAnnotationTool(utilities);
+    noteAnnotationTool = TestBed.configureTestingModule({
+      providers: [{ provide: Utilities, useValue: utilities }],
+    }).inject(NoteAnnotationTool);
     noteAnnotationTool.initialize(canvas);
 
     ActiveMode.mode.name = MODES.select;

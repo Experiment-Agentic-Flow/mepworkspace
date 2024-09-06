@@ -242,7 +242,7 @@ describe('TakeoffElementGridComponent', () => {
           name: 'documentName',
           dataType: 'string',
           filterOperations: ['contains'],
-          allowFiltering: true,
+          allowFiltering: false,
         })
       );
     });

@@ -6,7 +6,6 @@ import { TypicalItemsGridConfig } from './configuration/typical-items-grid-confi
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EMPTY, of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
@@ -73,10 +72,6 @@ describe('TypicalItemsGridComponent', () => {
       estimateWbsTreeList$: EMPTY,
     };
 
-    const estimateTakeoffApiStub = {
-      selectedItems$: of([]),
-    };
-
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -93,7 +88,6 @@ describe('TypicalItemsGridComponent', () => {
         { provide: TypicalItemsGridConfig, useFactory: () => gridConfigStub },
         { provide: TypicalItemsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimateApiStub },
-        { provide: EstimateTakeoffApi, useValue: estimateTakeoffApiStub },
       ],
     })
       .overrideComponent(TypicalItemsGridComponent, {
