@@ -106,7 +106,7 @@
             <img src="/assets/images/quick-list-white.svg" class="chevron-icon"/>
           </dx-button>
           <ng-container *ngIf="isInQuickList(item)">
-            <mep-counter-button [counter]="getQuantity(item)" (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
+            <mep-counter-button [config]="getCounterConfig(item)" (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
             <dx-button
               [id]="'listViewBinBtn-'+i"
               stylingMode="outlined"
@@ -134,7 +134,7 @@
             <img src="/assets/images/quick-list-white.svg" class="chevron-icon"/>
           </dx-button>
           <ng-container *ngIf="isInQuickList(item)">
-            <mep-counter-button [counter]="getQuantity(item)" (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
+            <mep-counter-button [config]="getCounterConfig(item)" (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
             <dx-button
               [id]="'cardViewBinBtn-'+i"
               stylingMode="outlined"

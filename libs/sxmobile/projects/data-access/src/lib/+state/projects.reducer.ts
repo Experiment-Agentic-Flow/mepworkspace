@@ -1,7 +1,13 @@
 import { createReducer, on } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
-import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import {
+  Paginated,
+  PresetList,
+  ProcurementProject,
+  PurchaseList,
+  QuantityUom
+} from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
 import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
@@ -156,7 +162,11 @@ export const projectsReducer = createReducer(
   on(projectsActions.addToQuickList, (state, {projectId, productItem}) => {
     const updatedQuickLists = state.quickLists  || {};
     const existingList = updatedQuickLists[projectId]?.length ? [...updatedQuickLists[projectId]] : [];
-    existingList.push({...productItem, quantity: productItem.quantity ? productItem.quantity : 100});
+    existingList.push({
+      ...productItem,
+      quantity: productItem.quantity ? productItem.quantity : 100,
+      quantityUom: productItem.quantityUom ? productItem.quantityUom : QuantityUom.EA,
+    });
     return {
       ...state,
       quickLists: {

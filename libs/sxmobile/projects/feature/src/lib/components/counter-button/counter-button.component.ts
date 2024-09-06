@@ -8,19 +8,21 @@ import { QuantityUom } from "@hcworkspace/sxmobile/projects/model";
 })
 export class CounterButtonComponent {
 
-  @Input() counter: number;
-  @Input() uom: string = QuantityUom.EA;
-  @Input() step: number = 100;
+  @Input() config: {counter: number;uom: string;step: number} = {
+    counter: 0,
+    uom: QuantityUom.EA,
+    step: 100
+  };
   @Output() counterChange: EventEmitter<number> = new EventEmitter<number>();
 
   increment() {
-    this.counter = this.counter + this.step;
-    this.counterChange.emit(this.counter);
+    this.config.counter = this.config.counter + this.config.step;
+    this.counterChange.emit(this.config.counter);
   }
 
   decrement() {
-    if (this.counter === 0) return;
-    this.counter = this.counter - this.step;
-    this.counterChange.emit(this.counter);
+    if (this.config.counter === 0) return;
+    this.config.counter = this.config.counter - this.config.step;
+    this.counterChange.emit(this.config.counter);
   }
 }

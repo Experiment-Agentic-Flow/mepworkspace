@@ -6,7 +6,7 @@
   height="48px"
   width="147px"
 >
-  <img src="/assets/images/minus-black.svg" class="chevron-icon" (click)="decrement()" [ngClass]="{'disabled-decrement': counter < 2}" />
-  <span class="item-counter">{{ counter }}</span>
+  <img src="/assets/images/minus-black.svg" class="chevron-icon" (click)="decrement()" [ngClass]="{'disabled-decrement': config?.counter === 0}" />
+  <span class="item-counter">{{ config?.counter }} {{ config?.uom }}</span>
   <img src="/assets/images/plus-black.svg" class="chevron-icon" (click)="increment()" />
 </dx-button>
