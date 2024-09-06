@@ -5,12 +5,33 @@
     opacity: 0.5;
   }
 
-  .item-counter {
+  .item-counter, .item-counter-input {
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
     line-height: 21px;
     letter-spacing: 0.021px;
+  }
+
+  .item-counter-input {
+    border: none;
+    outline: none;
+    text-align: center;
+    color: $col_black;
+    width: 60px;
+    padding: 0;
+
+    // Hide the arrows for input[type="number"] in most browsers
+    -moz-appearance: textfield; /* Firefox */
+    -webkit-appearance: none; /* Chrome, Safari, Edge, Opera */
+    appearance: none;
+
+    // Hide arrows in Chrome, Safari, Edge
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0; /* Safari fix */
+    }
   }
 }
 
