@@ -6,9 +6,10 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { filter, switchMap, take } from 'rxjs/operators';
 import { TopazComponentContentProvider } from './topaz-component-content-provider';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable({ providedIn: 'root' })
 export class TrimbleLibraryContentProvider implements ContentProvider {
@@ -18,7 +19,7 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
   private readonly trimbleContentExplorerApi = inject(TrimbleContentExplorerApi);
   private readonly trimbleContentExplorerHelperService = inject(TrimbleContentExplorerHelperService);
   private readonly topazComponentProvider = inject(TopazComponentContentProvider);
-
+  private readonly estimatesApi = inject(EstimatesApi);
   getContentDetails(itemId: string): Observable<ContentItem> {
     const itemDetails$ = this.topazComponentProvider.getContentDetails(itemId);
     return itemDetails$.pipe(
@@ -34,28 +35,18 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
     this.trimbleContentExplorerApi.getExtendedData([itemId]);
 
     return new Promise((resolve, reject) => {
-      this.trimbleContentExplorerApi.extendedData$
+      combineLatest([this.trimbleContentExplorerApi.extendedData$, this.estimatesApi.selectedEstimate$])
         .pipe(
-          filter((extendedData) => !!extendedData),
+          filter(([extendedData, selectedEstimate]) => !!extendedData && !!selectedEstimate),
           take(1)
         )
-        .subscribe((extendedData) => {
+        .subscribe(([extendedData, selectedEstimate]) => {
           const extendedDiscoveryItem = this.trimbleContentExplorerHelperService.calculateCustomProperties(
             contentItem as unknown as DiscoveryItem,
             extendedData[0]
           );
 
-          const netPrice = extendedDiscoveryItem.netPrice;
-          const discountMultiplier = extendedDiscoveryItem.discountMultiplier;
-          const priceOrigin = extendedDiscoveryItem.isCompanyDefined ? PriceOrigin.CompanyDefined : null;
-
-          const item: ContentItem = {
-            ...contentItem,
-            netPrice,
-            priceOrigin,
-            discountMultiplier,
-          };
-
+          const item = this.trimbleContentExplorerHelperService.configureContentItem(contentItem, extendedDiscoveryItem, selectedEstimate.laborUnits);
           resolve(item);
         });
     });

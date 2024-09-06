@@ -198,6 +198,7 @@ describe('TakeoffContentService', () => {
           size: 'item-size',
           sizes: [],
           unitPrice: 3,
+          netPrice: 10,
           children: [],
           assemblyItemFrequency: 1,
         };
@@ -246,10 +247,10 @@ describe('TakeoffContentService', () => {
               measureType: ItemMeasureType.Count,
               origin: Origin.Manual,
               quantity: 1,
-              unitPrice: 3,
+              unitPrice: 10,
               sizeString: 'item-size',
               isAssembly: false,
-              assemblyProperties:{
+              assemblyProperties: {
                 itemFrequency: getMockContentItem().assemblyItemFrequency,
                 itemQuantity: 1
               }
@@ -303,7 +304,7 @@ describe('TakeoffContentService', () => {
                   unitPrice: 3,
                   sizeString: 'item-size',
                   isAssembly: false,
-                  assemblyProperties:{
+                  assemblyProperties: {
                     itemFrequency: getMockContentItem().assemblyItemFrequency,
                     itemQuantity: 1
                   }
