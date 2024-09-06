@@ -1,6 +1,9 @@
 @import 'trimbleThemes/theme.scss';
 
 .mobile-btn-outlined {
+  height: 48px;
+  width: 147px;
+
   .disabled-decrement {
     opacity: 0.5;
   }
