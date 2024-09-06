@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject, of } from 'rxjs';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { LibraryTakeoffFacade } from './library-takeoff.facade';
-import * as LibraryTakeoffQuery from './library-takeoff.selectors';
-import { Store } from '@ngrx/store';
 import { LibraryTakeoffState } from './library-takeoff.reducer';
+import * as LibraryTakeoffQuery from './library-takeoff.selectors';
 
 describe('LibraryTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -23,14 +23,16 @@ describe('LibraryTakeoffFacade', () => {
     priceOrigin: null,
     discountMultiplier: 1,
     unitPrice: 0,
+    laborOrigin: null,
+    laborType: null,
   };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
-    
+
     TestBed.configureTestingModule({
       imports: [],
-      providers: [LibraryTakeoffFacade, provideMockStore({initialState}), provideMockActions(() => actions$)],
+      providers: [LibraryTakeoffFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
 
     store = TestBed.inject(Store) as MockStore<LibraryTakeoffState>;
@@ -63,7 +65,11 @@ describe('LibraryTakeoffFacade', () => {
       subject.takeoffRecommendedLibraryContent('catalog', 'item-id', { id: 'id' } as any);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        LibraryTakeoffAction.takeoffRecommendedLibraryContent({ catalog: 'catalog', itemId: 'item-id', annotationGroup: { id: 'id' } as any})
+        LibraryTakeoffAction.takeoffRecommendedLibraryContent({
+          catalog: 'catalog',
+          itemId: 'item-id',
+          annotationGroup: { id: 'id' } as any,
+        })
       );
     });
   });
