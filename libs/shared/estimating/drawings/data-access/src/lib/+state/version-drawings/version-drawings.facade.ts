@@ -3,6 +3,8 @@ import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/est
 import { Store } from "@ngrx/store";
 import { createSignalRHub, findHub, stopSignalRHub } from "ngrx-signalr-core";
 import * as VersionDrawingsQuery from './version-drawings.selectors';
+import { TransformMatrix } from "@hcworkspace/shared/estimating/drawings/model";
+import { orchestrateCopyAnnotationsToNewDrawing } from "./version-drawings.actions";
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -19,7 +21,7 @@ export class VersionDrawingsFacade {
     private store: Store<any>
   ) {}
 
-  versionDrawingsCompleted$ = this.store.select(VersionDrawingsQuery.getVersionDrawingsCompleted);
+  completedVersionDrawingRequest$ = this.store.select(VersionDrawingsQuery.getCompletedVersionDrawingRequest);
 
   createVersionDrawingHubConnection(estimateId: string) {
     const hub = {
@@ -36,5 +38,9 @@ export class VersionDrawingsFacade {
       hubName: this.versionDrawingSagaHub.hubName,
     };
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
+  }
+
+  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
+    this.store.dispatch(orchestrateCopyAnnotationsToNewDrawing({ originalDrawingId, revisedDrawingId, matrix }));
   }
 }

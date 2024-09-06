@@ -33,7 +33,8 @@ export class DrawingsApiService implements DrawingsApi {
     private drawingsFacade: DrawingsFacade,
     private versionDrawingFacade: VersionDrawingsFacade,
     private estimatesApi: EstimatesApi,
-    private drawingsService: DrawingsService
+    private drawingsService: DrawingsService,
+    private versionDrawingsFacade: VersionDrawingsFacade
   ) {}
 
   setRenameDrawingContext(context: RenameDrawingContext): void {
@@ -88,10 +89,6 @@ export class DrawingsApiService implements DrawingsApi {
 
   saveCalibratedDrawingScale(calibratedScale: Scale) {
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
-  }
-
-  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
-    this.drawingsFacade.orchestrateCopyAnnotations(originalDrawingId, revisedDrawingId, matrix);
   }
 
   createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix) {

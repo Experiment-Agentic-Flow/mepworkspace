@@ -47,6 +47,14 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
       this.availableNewDrawings = [...updatedDrawingsList];
     });
+
+
+    this.versionDrawingsFacade.completedVersionDrawingRequest$.pipe(
+      filter((request) => request.completedSuccesfully),
+      take(1)).subscribe(() => {
+        this.inProgressDialogVisible = false;
+        this.showDrawingVersioningResults();
+      });
   }
 
   cancelClicked() {
@@ -117,18 +125,11 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
   copyAnnotationsToNewVersions() {
     this.inProgressDialogVisible = true;
-    this.drawingsFacade.orchestrateCopyAnnotations(
+    this.versionDrawingsFacade.orchestrateCopyAnnotations(
       this.selectedLinkedDrawings[0].currentDrawing.id,
       this.selectedLinkedDrawings[0].newDrawing.id,
       null
     );
-
-    this.versionDrawingsFacade.versionDrawingsCompleted$.pipe(
-      filter((completed) => completed),
-      take(1)).subscribe(() => {
-        this.inProgressDialogVisible = false;
-        this.showDrawingVersioningResults();
-      });
   }
   
 

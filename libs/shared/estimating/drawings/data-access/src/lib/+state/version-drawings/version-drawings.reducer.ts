@@ -1,24 +1,33 @@
-import { DrawingsSelection, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
+import { VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import { isEqual } from 'lodash';
-import { orchestrateCopyAnnotationsToNewDrawingSuccess, setCurrentDrawingsSelection } from '../drawings.actions';
+import { orchestrateCopyAnnotationsToNewDrawingStarted, orchestrateCopyAnnotationsToNewDrawingSuccess } from '../version-drawings/version-drawings.actions';
 
 export const VERSION_DRAWINGS_FEATURE_KEY = 'versionDrawings';
 
 export interface VersionDrawingsState {
-  versionDrawingsCompleted: boolean;
+  requestsInProgress: VersionDrawingRequest[];
+  completedVersionDrawingRequest?: VersionDrawingRequest;
 }
 
 export const initialVersionDrawingsState: VersionDrawingsState = {
-  versionDrawingsCompleted: false,
+  requestsInProgress: [],
+  completedVersionDrawingRequest: undefined
 };
 
 const reducer = createReducer(
   initialVersionDrawingsState,
   on(orchestrateCopyAnnotationsToNewDrawingSuccess, (state, action) => {
+    const completedRequest = state.requestsInProgress.find(request => request.correlationId === action.correlationId);
     return {
       ...state,
-      versionDrawingsCompleted: true
+      requestsInProgress: state.requestsInProgress.filter(request => request.correlationId !== action.correlationId),
+      completedVersionDrawingRequest: {...completedRequest, completedSuccesfully: true}
+    };
+  }),
+  on(orchestrateCopyAnnotationsToNewDrawingStarted, (state, action) => {
+    return {
+      ...state,
+      requestsInProgress: [...state.requestsInProgress, action.versionDrawingRequest]
     };
   })
 );
