@@ -1,0 +1,49 @@
+@import 'trimbleThemes/theme.scss';
+
+.home-page-footer {
+  height: 147px;
+  background: $col_trimble_brand_blue_dark;
+  color: $col_neutral_white;
+  padding-top: 24px;
+}
+
+.contact-info-title {
+  text-align: center;
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+}
+
+.contact-info-details {
+  margin-top: 16px;
+  text-align: center;
+  font-size: $font-size-12;
+  font-weight: $font-weight-semi-bold;
+  align-items: center;
+  justify-content: center;
+}
+
+.address-icon, .phone-icon, .email-icon {
+  margin-right: 8px;
+}
+
+.contact-info-phone {
+  margin-left: 33px;
+}
+
+.phone-link {
+  color: $col_neutral_white;
+}
+
+.contact-info-email {
+  margin-left: 33px;
+}
+
+.email-link {
+  color: $col_neutral_white;
+  text-decoration: underline;
+}
+
+.powered-by {
+  margin-top: 16px;
+  text-align: center;
+}
