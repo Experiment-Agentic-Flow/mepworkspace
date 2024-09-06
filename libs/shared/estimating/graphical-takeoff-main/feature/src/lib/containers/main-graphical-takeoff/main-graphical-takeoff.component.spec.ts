@@ -51,7 +51,6 @@ import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compar
 import {
   CompareDrawingsListComponent,
   DrawingCompareSidePanelComponent,
-  SavedOverlaysService,
 } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
@@ -156,7 +155,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let linkedViewService: LinkedViewService;
   let multiWindowService: MultiWindowService;
-  let savedOverlaysService: SavedOverlaysService;
   let scalesService: ScalesService;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let stateService: StateService;
@@ -391,8 +389,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
 
-    savedOverlaysService = MockService(SavedOverlaysService);
-
     symbolPointsFacade = MockService(SymbolPointsFacade);
     spyOnAllFunctions(symbolPointsFacade);
     symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
@@ -467,7 +463,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: MepToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
-        { provide: SavedOverlaysService, useValue: savedOverlaysService },
         { provide: ScalesService, useValue: scalesService },
         { provide: StateService, useValue: stateService },
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },

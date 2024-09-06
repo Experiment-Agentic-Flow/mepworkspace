@@ -1,14 +1,13 @@
 {
   "addTakeoffButton": "Takeoff",
   "drawingScale": {
-    "noScaleSet": "No Scale Set",
     "isometricScaleName": "Not To Scale",
     "meters": "Metre",
     "feet": "Feet"
   },
   "loading": "Loading",
   "takeoff": {
-    "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",    
+    "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
     "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
     "saveAnnotationsFailed": "Failed to save the annotations",
     "updateAnnotationsFailed": "Failed to update annotations",

@@ -3,14 +3,23 @@ import { Store } from '@ngrx/store';
 import { AuthenticateApiService } from './authenticate-api.service';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { mepAuthenticateQuery } from '../+state/mep-authenticate.selectors';
+import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
+import { MockService } from 'ng-mocks';
 
 describe('AuthenticateApiService', () => {
   let service: AuthenticateApiService;
   let store: Store;
+  let mepAuthenticateFacade: MepAuthenticateFacade;
 
   beforeEach(() => {
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade);
+
     TestBed.configureTestingModule({
-      providers: [AuthenticateApiService, provideMockStore({})],
+      providers: [
+        AuthenticateApiService, 
+        provideMockStore({}),
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade }
+      ],
     });
 
 
@@ -67,5 +76,19 @@ describe('AuthenticateApiService', () => {
       expect(expectedUserName).toEqual(userNameResult);
     });
   });
+
+  describe('deleteSession', () => {
+    it('should call delete session on the facade', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      spyOn(mepAuthenticateFacade, 'deleteSession').and.callThrough();
+
+      const subject = TestBed.inject(AuthenticateApiService);
+     
+      subject.deleteSession();
+
+      expect(mepAuthenticateFacade.deleteSession).toHaveBeenCalled();
+    });
+  });
+
 
 });
