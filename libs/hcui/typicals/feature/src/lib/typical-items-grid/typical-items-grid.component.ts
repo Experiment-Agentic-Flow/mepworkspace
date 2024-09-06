@@ -25,14 +25,14 @@ import { featureScopeFactory } from '../transloco.scope';
 @Component({
   selector: 'mep-typical-items-grid',
   templateUrl: './typical-items-grid.component.html',
-  styleUrl: './typical-items-grid.component.scss',
+  styleUrls: ['./typical-items-grid.component.scss'],
   standalone: true,
   imports: [
     CommonModule,
     SharedUserInterfaceMepGridModule,
     TranslocoDirective,
     HcuiSharedLegacyUiModule,
-    TranslocoModule
+    TranslocoModule,
   ],
   providers: [
     TypicalItemsGridConfig,
@@ -43,7 +43,7 @@ import { featureScopeFactory } from '../transloco.scope';
       multi: true,
     },
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   @Input() items: EstimateLineItem[];
@@ -55,6 +55,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   itemsStorageKey = 'typicals-items';
   alive = true;
   dataSource: DataSource;
+  hasItems = true;
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -102,6 +103,12 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
       lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
       loadWbsLookUpData: this.loadWbsLookUpData,
     });
+
+    this.gridOptions.onContentReady = () => {
+      const arrayStore = this.dataSource.store() as any;
+      const totalCount = arrayStore._array.length; // Manually count items in the ArrayStore
+      this.hasItems = totalCount > 0;
+    };
 
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
 
