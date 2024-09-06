@@ -10,5 +10,6 @@ namespace MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales
     public string oneTo500 { get; set; }
     public string oneTo75 { get; set; }
     public string threeSixteenthToOne { get; set; }
+    public string oneFourthToOne { get; set; }
   }
 }

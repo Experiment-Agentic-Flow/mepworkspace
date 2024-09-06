@@ -11,7 +11,8 @@
     // 2 - Imperial Drawing Scales
     "oneEighthToOne": "1/8\" = 1'",
     "threeSixteenthToOne": "1/16\" = 1'",
-    "oneSixteenthToOne": "1/16\" = 1'"
+    "oneSixteenthToOne": "1/16\" = 1'",
+    "oneFourthToOne": "1/4\" = 1'"
   },
   {
     // 3 - Metric Drawing Scales
