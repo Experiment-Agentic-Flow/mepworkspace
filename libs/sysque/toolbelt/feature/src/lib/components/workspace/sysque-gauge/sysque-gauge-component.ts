@@ -11,7 +11,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { sysqueFamilyPartTypeList } from '../../../../../../data-access/src/lib/domain/data/sysque-family-part-type-list';
-import { catchError } from 'rxjs';
+import { SysQueStateService } from '../../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @Component({
   selector: 'sysque-gauge-component',
@@ -33,7 +33,7 @@ export class SysqueGaugeComponent implements OnInit {
   public height: number;
   public familyPartTypeList = sysqueFamilyPartTypeList;
 
-  constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade) { }
+  constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade, private sysqueStateService : SysQueStateService) { }
 
   /**
    * Initializes the component after Angular initializes the data-bound input properties.
@@ -106,6 +106,13 @@ export class SysqueGaugeComponent implements OnInit {
   public async applyGaugeValue(): Promise<void> {
     try {
       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
+      const systemName = await this.sysqueGaugeFacade.getSelectedElementSystemName();
+      if (systemName !== this.previousState.selectedSystem) {
+       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, systemName);
+       
+
+        this.sysqueStateService.getElectricalState();
+      }
       this.state = this.sysqueGaugeFacade.getSystemState();
       this.displayUnit = this.state.systemList[0].unitType;
       this.getExistingFittings();
