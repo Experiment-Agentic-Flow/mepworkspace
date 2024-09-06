@@ -4,7 +4,6 @@ import * as ApplyPanelDataReducer from './panel-data-reducer';
 
 import {
   selectApplyPanelDataState,
-  selectProjectList,
   selectValidElementSelection,
 } from './panel-data-selector';
 
@@ -40,11 +39,6 @@ describe('panel-data Selectors', () => {
   it('should select the apply panel data state', () => {
     const result = selectApplyPanelDataState.projector(state);
     expect(result).toEqual(state);
-  });
-
-  it('should select the apply panel data project state', () => {
-    const result = selectProjectList.projector(state);
-    expect(result.length).toEqual(1);
   });
 
   it('should select the validSelection state', () => {

@@ -11,6 +11,7 @@ describe('InvalidLicenseComponent', () => {
 
   const mepAuthenticateFacadeStub = {
     logout: () => true,
+    deleteSession: () => {},
   };
 
   beforeEach(
@@ -47,5 +48,16 @@ describe('InvalidLicenseComponent', () => {
 
     component.logout();
     expect(logoutSpy).toHaveBeenCalled();
+  });
+
+  describe('ngOnInit', () => {
+    it('should delete the users session', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      spyOn(mepAuthenticateFacade, 'deleteSession').and.returnValue();
+
+      TestBed.createComponent(InvalidLicenseComponent);
+
+      expect(mepAuthenticateFacade.deleteSession).toHaveBeenCalled();
+    });
   });
 });

@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { MockService } from 'ng-mocks';
@@ -42,7 +43,14 @@ describe('PolygonWorkspaceAnnotationTool', () => {
     (localizationUtilities.localizeNumber as jasmine.Spy).and.callFake((x) => `${x}ft`);
 
     workspaceUtil = MockService(WorkspaceUtil);
-    tool = new PolygonWorkspaceAnnotationTool(workspaceUtil, utilities, localizationUtilities);
+
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: LocalizationUtilities, useValue: localizationUtilities },
+        { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
+      ],
+    }).inject(PolygonWorkspaceAnnotationTool);
     const proto = Object.getPrototypeOf(tool);
     spyOn(proto, 'endWorkspaceRun');
 
