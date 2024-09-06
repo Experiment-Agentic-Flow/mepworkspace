@@ -59,6 +59,7 @@ const mapChildEstimateLineItems = (
       discountMultiplier: childItem.discountMultiplier ?? 1,
       origin: Origin.Manual,
       priceOrigin: childItem.priceOrigin,
+      discountOrigin: childItem.discountOrigin,
       unitPrice: childItem.unitPrice,
     };
     return child;
