@@ -23,8 +23,8 @@ export class CounterButtonComponent {
   }
 
   decrement() {
-    if (this.config.counter === 0) return;
     this.config.counter = this.config.counter - this.config.step;
+    if (this.config.counter < 1) this.config.counter = 0;
     this.counterChange.emit(this.config.counter);
   }
 
