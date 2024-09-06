@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { CalibrationKnownLength } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CANVAS_CALLBACK_NAME, ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -78,7 +79,13 @@ describe('CalibrateScaleTool', () => {
       y: e.clientY,
     }));
 
-    tool = new ScaleCalibrationTool(connection, objectFactory, utilities);
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: Connection, useValue: connection },
+        { provide: ObjectFactory, useValue: objectFactory },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(ScaleCalibrationTool);
     tool.initialize(canvas);
 
     ActiveMode.mode.name = MODES.select;

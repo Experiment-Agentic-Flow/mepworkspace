@@ -5,9 +5,9 @@ import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/con
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
-import { combineLatest, Observable } from 'rxjs';
-import { filter, switchMap, take } from 'rxjs/operators';
+import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { Observable } from 'rxjs';
+import { filter, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { TopazComponentContentProvider } from './topaz-component-content-provider';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
@@ -19,34 +19,41 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
   private readonly trimbleContentExplorerApi = inject(TrimbleContentExplorerApi);
   private readonly trimbleContentExplorerHelperService = inject(TrimbleContentExplorerHelperService);
   private readonly topazComponentProvider = inject(TopazComponentContentProvider);
-  private readonly estimatesApi = inject(EstimatesApi);
+  private readonly estimateApi = inject(EstimatesApi);
+
   getContentDetails(itemId: string): Observable<ContentItem> {
     const itemDetails$ = this.topazComponentProvider.getContentDetails(itemId);
     return itemDetails$.pipe(
-      switchMap((itemDetails) => {
-        return this.setCustomProperties(itemId, itemDetails).then((updatedItem) => {
+      withLatestFrom(this.estimateApi.laborUnits$),
+      switchMap(([itemDetails, laborUnit]) => {
+        return this.setCustomProperties(itemId, itemDetails, laborUnit).then((updatedItem) => {
           return updatedItem;
         });
       })
     );
   }
 
-  private setCustomProperties(itemId: string, contentItem: ContentItem): Promise<ContentItem> {
+  private setCustomProperties(itemId: string, contentItem: ContentItem, laborUnit: LaborUnits): Promise<ContentItem> {
     this.trimbleContentExplorerApi.getExtendedData([itemId]);
 
     return new Promise((resolve, reject) => {
-      combineLatest([this.trimbleContentExplorerApi.extendedData$, this.estimatesApi.selectedEstimate$])
+      this.trimbleContentExplorerApi.extendedData$
         .pipe(
-          filter(([extendedData, selectedEstimate]) => !!extendedData && !!selectedEstimate),
+          filter((extendedData) => !!extendedData),
           take(1)
         )
-        .subscribe(([extendedData, selectedEstimate]) => {
+        .subscribe((extendedData) => {
           const extendedDiscoveryItem = this.trimbleContentExplorerHelperService.calculateCustomProperties(
             contentItem as unknown as DiscoveryItem,
             extendedData[0]
           );
 
-          const item = this.trimbleContentExplorerHelperService.configureContentItem(contentItem, extendedDiscoveryItem, selectedEstimate.laborUnits);
+          const item: ContentItem = this.trimbleContentExplorerHelperService.configureContentItem(
+            contentItem,
+            extendedDiscoveryItem,
+            laborUnit
+          );
+
           resolve(item);
         });
     });
