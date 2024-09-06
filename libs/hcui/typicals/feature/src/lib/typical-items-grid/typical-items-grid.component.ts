@@ -94,9 +94,9 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
       loadWbsLookUpData: this.loadWbsLookUpData,
     });
 
-      this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-      this.prepareGridToolBar();
-  };
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.prepareGridToolBar();
+  }
 
   lengthAndCountCellLookupData = (cell) => {
     const lengthColumn = this.typicalItemsColumnDefinition.length.dataField;
