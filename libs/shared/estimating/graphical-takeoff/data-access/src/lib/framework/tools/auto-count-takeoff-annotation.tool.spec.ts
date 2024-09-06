@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
@@ -51,7 +52,14 @@ describe('AutoCountTakeoffAnnotationTool', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
-    tool = new AutoCountTakeoffAnnotationTool(dataSerializer, decoration, objectFactory, utilities);
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: Decoration, useValue: decoration },
+        { provide: ObjectFactory, useValue: objectFactory },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(AutoCountTakeoffAnnotationTool);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     tool.initialize(ActiveCanvas.canvas);

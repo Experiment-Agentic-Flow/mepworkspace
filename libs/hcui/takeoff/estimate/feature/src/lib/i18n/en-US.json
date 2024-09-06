@@ -29,6 +29,8 @@
   "disabledLinkButtonTooltip": "To link one item to an annotation, select one unlinked item",
   "editAssemblyButtonTooltip": "Edit assembly",
   "disabledEditAssemblyButtonTooltip": "To edit an assembly, select one row",
+  "editAssemblyOrTypicalButtonTooltip": "Edit assembly or typical",
+  "disabledEditAssemblyOrTypicalButtonTooltip": "To edit an assembly or typical, select one assembly or typical",
   "typicalsButtonTooltip": "Create or add to a typical",
   "disabledTypicalsButtonTooltip": "To create or add to a typical, select only items and assemblies on the Audit Trail",
   "deleteButtonTooltip": "Delete item",
