@@ -124,7 +124,7 @@ export class ContentProviderFactory {
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {       
+      map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {
         return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
       })
     );
@@ -135,6 +135,7 @@ export class ContentProviderFactory {
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {
+        //TODO should return this.getLibraryContentProviders when FF featureTopazUserPricing is true
         return this.getContentProviders(isUKLicense, selectedEstimate.industry);
       })
     );

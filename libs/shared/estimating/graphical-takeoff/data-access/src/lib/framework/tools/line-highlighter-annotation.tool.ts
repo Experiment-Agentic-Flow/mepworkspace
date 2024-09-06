@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   FabricLineHighlighterAnnotation,
@@ -19,6 +20,9 @@ import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class LineHighlighterAnnotationTool extends AnnotationTool {
   private runStarted = false;
   private readonly lines: FabricLineHighlighterLineAnnotation[] = [];
