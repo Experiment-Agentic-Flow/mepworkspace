@@ -6,6 +6,7 @@ import {
   AuthenticatedLogin,
   Authorize,
   ClearSession,
+  DeleteSession,
   GetSession,
   Login,
   Logout,
@@ -47,6 +48,10 @@ export class MepAuthenticateFacade {
 
   clearSession() {
     this.store.dispatch(new ClearSession());
+  }
+
+  deleteSession() {
+    this.store.dispatch(new DeleteSession());
   }
 
   setToken(sessionToken: SessionToken) {
