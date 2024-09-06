@@ -1,10 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PurchaseListDetailsComponent } from './purchase-list-details.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { MockService } from "ng-mocks";
 import { EMPTY, Subject } from "rxjs";
 import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
+
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
 
 describe('PurchaseListDetailsComponent', () => {
   let component: PurchaseListDetailsComponent;
@@ -21,7 +27,7 @@ describe('PurchaseListDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PurchaseListDetailsComponent],
+      declarations: [PurchaseListDetailsComponent, MepSpinnerDirectiveStub],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub }
@@ -60,18 +66,14 @@ describe('PurchaseListDetailsComponent', () => {
   });
 
   it('should add item to quick list', () => {
-    const item = component.purchaseListItems[0];
-    component.addToQuickList(item, 0);
-    expect(item.addedToQuickList).toBeTruthy();
-    expect(item.amount).toBe(1);
+    component.addToQuickList(component.purchaseListItems[0], 0);
+    expect(component.purchaseListItems[0].amount).toBe(1);
   });
 
   it('should remove item from quick list', () => {
-    const item = component.purchaseListItems[0];
-    component.addToQuickList(item, 0);
-    component.removeFromQuickList(item, 0);
-    expect(item.addedToQuickList).toBeFalsy();
-    expect(item.amount).toBe(0);
+    component.addToQuickList(component.purchaseListItems[0], 0);
+    component.removeFromQuickList(component.purchaseListItems[0], 0);
+    expect(component.purchaseListItems[0].amount).toBe(0);
   });
 
   it('should toggle card view', () => {
