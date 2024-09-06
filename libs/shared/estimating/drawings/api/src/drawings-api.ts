@@ -90,8 +90,6 @@ export abstract class DrawingsApi {
 
   abstract saveCalibratedDrawingScale(calibratedScale: Scale): void;
 
-  abstract orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix): void;
-
   abstract createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix): void;
 
   abstract saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean): void;

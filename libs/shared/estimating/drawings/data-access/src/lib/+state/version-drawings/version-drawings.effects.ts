@@ -7,10 +7,18 @@ import {
   startSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { filter, map, merge, of } from "rxjs";
-import { orchestrateCopyAnnotationsToNewDrawingSuccess } from '../drawings.actions';
+import { catchError, concatMap, filter, map, merge, of, withLatestFrom } from "rxjs";
+import { 
+  orchestrateCopyAnnotationsToNewDrawing, 
+  orchestrateCopyAnnotationsToNewDrawingError, 
+  orchestrateCopyAnnotationsToNewDrawingStarted, 
+  orchestrateCopyAnnotationsToNewDrawingSuccess 
+} from '../version-drawings/version-drawings.actions';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
+import { EstimatesApi } from "@hcworkspace/shared/estimating/estimates/api";
+import { VersionDrawingsService } from "../../services/version-drawings.service";
+import { Guid } from "guid-typescript";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -22,8 +30,39 @@ export class VersionDrawingsEffects {
   constructor(
     private toastService: MepToastService,
     private actionsHub$: Actions<HubAction>,
+    private actions$: Actions,
+    private estimatesApi: EstimatesApi,
+    private versionDrawingsService: VersionDrawingsService,
     @Inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE) private versionDrawingsSagaHub
 ) { }
+
+
+  orchestrateCopyAnnotationsToNewDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(orchestrateCopyAnnotationsToNewDrawing),
+      withLatestFrom(this.estimatesApi.selectedEstimateId$),
+      concatMap(([action, estimateId]) => {
+        const versionDrawingRequest = {
+          correlationId: Guid.create().toString(),
+          originalDrawingId: action.originalDrawingId,
+          revisedDrawingId: action.revisedDrawingId,
+          matrix: action.matrix,
+          estimateId: estimateId,
+        };
+        return this.versionDrawingsService
+          .orchestrateCopyAnnotationsToNewDrawing(versionDrawingRequest)
+          .pipe(
+            map(() => {
+              return orchestrateCopyAnnotationsToNewDrawingStarted({versionDrawingRequest});
+            }),
+            catchError(() => {
+              return of(orchestrateCopyAnnotationsToNewDrawingError());
+            })
+          );
+      })
+    )
+  );
+
 
   listenToVersionDrawingEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
@@ -31,13 +70,13 @@ export class VersionDrawingsEffects {
       filter((action) => action.hubName === this.versionDrawingsSagaHub.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onVersionDrawingSuccess$ = hub
-          .on<{ }>(
+          .on<{ correlationId: string}>(
             'VersionDrawingCompleted'
           )
           .pipe(
-            map(() => {
+            map((result) => {
               this.toastService.success('Version Drawing Completed');
-              return orchestrateCopyAnnotationsToNewDrawingSuccess();
+              return orchestrateCopyAnnotationsToNewDrawingSuccess({correlationId: result.correlationId});
             })
           );
 

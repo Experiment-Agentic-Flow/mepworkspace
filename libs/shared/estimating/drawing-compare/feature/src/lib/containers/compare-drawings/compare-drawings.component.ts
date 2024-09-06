@@ -14,7 +14,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Subject, combineLatest } from 'rxjs';
 import { filter, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -63,6 +63,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     public snackbarService: DrawingCompareSnackbarService,
     private dialogService: MepDialogService,
     private drawingsApi: DrawingsApi,
+    private versionDrawingsApi: VersionDrawingsApi,
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi
   ) {
@@ -181,7 +182,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
       if (this.featureDrawingVersioningSagaEnabled) {
-        this.drawingsApi.orchestrateCopyAnnotations(
+        this.versionDrawingsApi.orchestrateCopyAnnotations(
           originalDrawing.id,
           revisedDrawing.id,
           this.currentMatrix
