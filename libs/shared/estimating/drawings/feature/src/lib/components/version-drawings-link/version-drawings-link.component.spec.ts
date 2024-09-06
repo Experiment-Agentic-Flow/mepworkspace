@@ -105,22 +105,45 @@ describe('VersionDrawingsLinkComponent', () => {
   describe('copyAnnotationsToNewVersions', () => {
     it('should set the inProgressModelVisible to true ', () => {
       createComponent();
-      component.inProgressModelVisible = false;
+      component.inProgressDialogVisible = false;
 
       component.copyAnnotationsToNewVersions();
 
-      expect(component.inProgressModelVisible).toEqual(true);
+      expect(component.inProgressDialogVisible).toEqual(true);
     });
   });
+
+  describe('showDrawingVersioningResults', () => {
+    it('should set the failuresDialogVisible to true ', () => {
+      createComponent();
+      component.failuresDialogVisible = false;
+
+      component.showDrawingVersioningResults();
+
+      expect(component.failuresDialogVisible).toEqual(true);
+    });
+  });
+
+  describe('onCloseFailuresDialog', () => {
+    it('should set the failuresDialogVisible to false ', () => {
+      createComponent();
+      component.failuresDialogVisible = true;
+
+      component.onCloseFailuresDialog();
+
+      expect(component.failuresDialogVisible).toEqual(false);
+    });
+  });
+
 
   describe('onCancelDrawingVersioning', () => {
     it('should set the inProgressModelVisible to false ', () => {
       createComponent();
-      component.inProgressModelVisible = true;
+      component.inProgressDialogVisible = true;
 
       component.onCancelDrawingVersioning();
 
-      expect(component.inProgressModelVisible).toEqual(false);
+      expect(component.inProgressDialogVisible).toEqual(false);
     });
   });
 
