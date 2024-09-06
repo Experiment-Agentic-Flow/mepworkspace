@@ -46,6 +46,8 @@ export class TakeoffContentService {
                 drawingId,
                 drawingName
               );
+
+              estimateLineItem.unitPrice = contentItem.netPrice;
               estimateLineItem.children = contentItem.children?.map((component) =>
                 this.mapToEstimateLine(component, selectedEstimateId, drawingId, drawingName)
               );

@@ -14,13 +14,24 @@ import {
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { TopazComponentContentProvider } from './topaz-component-content-provider';
 import { TrimbleLibraryContentProvider } from './trimble-library-content-provider';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('TrimbleLibraryContentProvider', () => {
   let trimbleContentExplorerApi: TrimbleContentExplorerApi;
   let topazComponentProvider: TopazComponentContentProvider;
   let trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService;
-
+  let estimatesApi: EstimatesApi;
   beforeEach(() => {
+
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.selectedEstimate$ = of({
+      id: '1111',
+      name: 'test',
+      physicalDrawings: [],
+      version: 2,
+    } as Estimate);
+
     topazComponentProvider = MockService(TopazComponentContentProvider, {
       getContentDetails() {
         return EMPTY;
@@ -38,6 +49,14 @@ describe('TrimbleLibraryContentProvider', () => {
       calculateCustomProperties(topazData, foundExtendedAttributesItem) {
         return { netPrice: 1000, discountMultiplier: 1, isCompanyDefined: false } as ExtendedDiscoveryItem;
       },
+      configureContentItem(contentItem, foundExtendedAttributesItem, laborUnits) {
+        return {
+          itemId: 'item-item-id',
+          catalog: 'catalog',
+          itemDescription: 'description',
+          measureType: ItemMeasureType.Count
+        } as ContentItem
+      }
     });
 
     TestBed.configureTestingModule({
@@ -46,6 +65,7 @@ describe('TrimbleLibraryContentProvider', () => {
         { provide: TrimbleContentExplorerApi, useValue: trimbleContentExplorerApi },
         { provide: TopazComponentContentProvider, useValue: topazComponentProvider },
         { provide: TrimbleContentExplorerHelperService, useValue: trimbleContentExplorerHelperService },
+        { provide: EstimatesApi, useValue: estimatesApi }
       ],
     });
   });
@@ -119,6 +139,29 @@ describe('TrimbleLibraryContentProvider', () => {
       discountMultiplier: 2,
       isCompanyDefined: true,
     } as ExtendedDiscoveryItem);
+
+    spyOn(trimbleContentExplorerHelperService, 'configureContentItem').and.returnValue({
+      catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+      catalogNumber: 'catalog-number-1',
+      itemDescription: 'item-description-1',
+      itemId: 'id-1',
+      itemType: 'item-type-1',
+      installationType: 'installation-type-1',
+      material: 'material-1',
+      color: 'color-1',
+      finish: 'finish-1',
+      laborHours: 10,
+      manufacturerName: 'manufacturer-name-1',
+      measureType: ItemMeasureType.Length,
+      priceQuantity: 100,
+      laborQuantity: 100,
+      size: 'size-1',
+      unitPrice: 1000,
+      netPrice: 2000,
+      itemProps: { componentProp: 'value' },
+      discountMultiplier: 2,
+      priceOrigin: PriceOrigin.CompanyDefined,
+    } as ContentItem);
 
     subject.getContentDetails('id-1').subscribe((item) => {
       expect(item).toEqual(
