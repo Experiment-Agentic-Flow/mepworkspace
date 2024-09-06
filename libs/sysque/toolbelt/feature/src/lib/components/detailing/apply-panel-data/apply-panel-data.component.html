@@ -16,7 +16,7 @@
       #panelSelectBoxRef
       class="chevrondownmed1"
       [dataSource]="panelList"
-      [value]="panelList[panelIndex] ?? ''"
+      [value]="selectedPanel"
       (onValueChanged)="onPanelValueChanged($event)"
       placeholder="Panel Name"
       (onOpened)="onPanelOpened()"
