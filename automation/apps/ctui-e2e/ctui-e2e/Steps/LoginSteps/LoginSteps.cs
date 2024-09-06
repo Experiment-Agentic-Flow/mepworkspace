@@ -6,8 +6,6 @@ using MEP.automation.core.Helpers;
 using TechTalk.SpecFlow;
 using Xunit;
 
-[assembly: CollectionBehavior(MaxParallelThreads = 1)]
-
 namespace ctui_e2e.Steps.LoginSteps
 {
   [Binding]

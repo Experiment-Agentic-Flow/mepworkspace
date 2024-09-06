@@ -17,7 +17,6 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
-import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, MeasurementSystem, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
@@ -34,6 +33,7 @@ import { environment } from '../../environments/environment';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -104,31 +104,13 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
-    private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
-    private featureFlagsApi: FeatureFlagsApi 
+    private featureFlagsApi: FeatureFlagsApi,
+    private libraryTakeoffSearchConfigFactory: LibraryTakeoffSearchConfigFactory
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
-    this.contentProviderConfigs$ = this.contentProviderFactory.contentProviders$.pipe(
-      map((providers) =>
-        providers
-          .filter(
-            (provider) =>
-              provider.providerKey !== Catalog.ItemLibrary &&
-              provider.providerKey !== Catalog.Assemblies &&
-              provider.providerKey !== Catalog.AssemblyLibrary
-          )
-          .map((provider) => provider.contentSearchConfig)
-      ),
-      switchMap((searchConfigs) => {
-        const itemLibrarySearchConfig = this.itemLibrarySearchConfigFactory
-          .getSearchConfig()
-          .pipe(map((searchConfig) => [searchConfig]));
-        return combineLatest([of(searchConfigs), itemLibrarySearchConfig]).pipe(
-          map(([config1, config2]) => [...config1, ...config2])
-        );
-      })
-    );
+    this.contentProviderConfigs$ = this.libraryTakeoffSearchConfigFactory.getSearchConfigs();
+
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
     this.assemblyFavoritesContentProviderConfigs$ = this.estimatesFacade.selectedEstimate$.pipe(
       switchMap((selectedEstimate) => {
