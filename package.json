@@ -102,6 +102,7 @@
     "jspdf": "2.5.1",
     "jszip": "3.10.1",
     "jwt-decode": "3.1.2",
+    "localforage": "1.10.0",
     "lodash": "4.17.21",
     "logrocket": "5.0.1",
     "logrocket-ngrx": "0.1.1",
