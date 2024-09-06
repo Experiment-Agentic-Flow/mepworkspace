@@ -38,6 +38,17 @@
   }
 }
 
+::ng-deep {
+  .cfp-hotkeys-container {
+    table {
+      tbody {
+        display: block;
+        columns: 2;
+      }
+    }
+  }
+}
+
 aside {
   display: flex;
   flex-direction: column;

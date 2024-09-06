@@ -98,6 +98,23 @@ describe('MepCredentialService', () => {
     });
   });
 
+  describe('deleteSession', () => {
+    it('should call delete on the authorization service', (done) => {
+      const authorizationBaseURI = TestBed.inject(AUTHORIZATION_BASE_URI);
+      const accessToken = 'fakeAccessToken';
+    
+      credentialsService.deleteSession(accessToken).subscribe((session) => {
+        expect(session).toEqual(true);
+        done();
+      });
+
+      const testRequest = httpTestingController.expectOne(`${authorizationBaseURI}/session/fakeAccessToken`);
+      testRequest.flush(true);
+
+      expect(testRequest.request.method).toEqual('DELETE');
+    });
+  });
+
   describe('refreshAuthorizationSession', () => {
     it('should return SessionResponse on success', (done) => {
       const authorizationBaseURI = TestBed.inject(AUTHORIZATION_BASE_URI);

@@ -1,5 +1,5 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { ObjectUtils } from '../core/utilities.object';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -12,6 +12,7 @@ import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { ObjectUtils } from '../core/utilities.object';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CircleAnnotationTool } from './circle-annotation.tool';
 
@@ -54,7 +55,13 @@ describe('CircleAnnotationTool', () => {
 
     (objectFactory.buildCircle as jasmine.Spy).and.callFake(() => spyResult.ObjectFactory.buildCircle);
 
-    tool = new CircleAnnotationTool(objectFactory, workspaceUtil, utilities);
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: ObjectFactory, useValue: objectFactory },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(CircleAnnotationTool);
     tool.initialize(canvas);
 
     ActiveTool.tool.name = AnnotationGroupType.circle;

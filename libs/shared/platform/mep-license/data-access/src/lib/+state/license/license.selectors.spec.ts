@@ -59,7 +59,7 @@ describe('License Selectors', () => {
       expect(result).toEqual(expectedError);
     });
   });
-  
+
   describe('licenseCheckedOut()', () => {
     it('should return the true if the license is not null', () => {
       storeState[LICENSE_FEATURE_KEY].license = {} as TrimbleLicense;
@@ -73,6 +73,28 @@ describe('License Selectors', () => {
       const result = licenseQuery.licenseCheckedOut(storeState);
 
       expect(result).toEqual(false);
+    });
+  });
+
+  describe('getLicense()', () => {
+    it('should return the license account id if loaded', () => {
+      storeState[LICENSE_FEATURE_KEY].license = {
+        accountId: 'test_account_id',
+      } as TrimbleLicense;
+      storeState[LICENSE_FEATURE_KEY].loaded = true;
+      const result = licenseQuery.getLicenseAccountId(storeState);
+
+      expect(result).toEqual('test_account_id');
+    });
+
+    it('should return undefined if license is not loaded', () => {
+      storeState[LICENSE_FEATURE_KEY].license = {
+        accountId: 'test_account_id',
+      } as TrimbleLicense;
+      storeState[LICENSE_FEATURE_KEY].loaded = false;
+      const result = licenseQuery.getLicenseAccountId(storeState);
+
+      expect(result).toEqual(undefined);
     });
   });
 });

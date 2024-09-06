@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { DecorationSpecialTypes } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
@@ -103,14 +104,16 @@ describe('DimensionLineTool', () => {
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
 
-    subject = new DimensionAnnotationTool(
-      connection,
-      dataSerializer,
-      decoration,
-      objectFactory,
-      workspaceUtil,
-      utilities
-    );
+    subject = TestBed.configureTestingModule({
+      providers: [
+        { provide: Connection, useValue: connection },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: Decoration, useValue: decoration },
+        { provide: ObjectFactory, useValue: objectFactory },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(DimensionAnnotationTool);
     subject.initialize(canvas);
   });
 

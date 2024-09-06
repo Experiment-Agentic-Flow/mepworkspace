@@ -769,8 +769,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   deleteTakeoffItem() {
-    let deleteItem = { ...this.selectedRow };
-    deleteItem.properties = [];
+    let deleteItemId =  this.selectedRow.id ;
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
       primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
@@ -779,15 +778,17 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       useInnerHTML: true,
     });
 
-    dialogOptions.message = !!this.selectedRow.parentId
-      ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage')
-      : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage');
+    dialogOptions.message = !!this.selectedRow.parentId ? this.translocoService.translate(
+      featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage'
+    ) : this.translocoService.translate(
+      featureScopeName + '.deleteTakeoff.deleteTakeoffMessage'
+    );
 
     const deleteDialog = this.dialogService.customDialog(dialogOptions);
 
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItem);
+        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItemId);
       }
     });
   }
