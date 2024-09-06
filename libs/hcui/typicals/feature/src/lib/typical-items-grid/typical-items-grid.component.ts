@@ -80,7 +80,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
-        data: this.items,
+        data: [...this.items],
       }),
     });
 
