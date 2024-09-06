@@ -149,7 +149,11 @@ export class AppShellFacade implements IAppShellFacade {
     return this.backendService.checkIfUnreferencedFamilies(systemName);
   }
 
-  public getLocalStorage(key: string) {
+  public getLocalStorage(key: string): any {
     return this.localStorageService.getStorage(key);
+  }
+
+  public downloadGenericFamilies(): Observable<boolean> {
+    return this.backendService.downloadGenericFamilies();
   }
 }

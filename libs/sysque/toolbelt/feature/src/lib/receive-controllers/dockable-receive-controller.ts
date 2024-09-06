@@ -48,6 +48,10 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
   }
 
+  public DownloadGenericFittings(): void{
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'true');
+  }
+
   public ApplyPanelDataStatus(response: PanelCircuitDataReturnCodes, fittingCount: number): void {
     this.localStorageService.updateDispatchLocalStorage(
       GlobalConstants.DOCKABLE_PANEL_DATA_FITTING_COUNT,

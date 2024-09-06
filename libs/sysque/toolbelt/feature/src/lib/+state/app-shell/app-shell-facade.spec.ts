@@ -16,7 +16,7 @@ import { from, of } from 'rxjs';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { TestBed } from '@angular/core/testing';
 import { APP_SHELL_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
-import { selectAddFittingMode, selectSysquePopup, selectSystemInfo, selectToolBeltItems } from '../tool-belt.selector';
+import { selectAddFittingMode, selectSysquePopup, selectToolBeltItems } from '../tool-belt.selector';
 import { selectShowAddFittingResultPanel } from '../curate-search/curate-search-selector';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { jest } from '@jest/globals';
@@ -26,7 +26,6 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ImageDescriptionType }  from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('AppShellFacade', () => {
-  let store: MockStore;
   let facade: AppShellFacade;
   let localStorageService = <LocalStorageService>(<unknown>{
     localStorageUpdate$: of('test'),
@@ -39,7 +38,8 @@ describe('AppShellFacade', () => {
     checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
     updateGenericFittings: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
     checkIfUnreferencedFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
-    downloadUnreferencedFamilies: jest.fn().mockReturnValue(true)
+    downloadUnreferencedFamilies: jest.fn().mockReturnValue(true),
+    downloadGenericFamilies: jest.fn().mockReturnValue(of(true))
   });
   let appShellFacade = {
     notifySelectorChange: {
@@ -61,7 +61,6 @@ describe('AppShellFacade', () => {
         { provide: ReceiveMessageHandler, useValue: receiveMessageHandlerMock },
       ],
     });
-    store = TestBed.inject(MockStore);
     facade = TestBed.inject(AppShellFacade);
   });
 
@@ -333,5 +332,20 @@ describe('AppShellFacade', () => {
     // Assert
     expect(spy).toHaveBeenCalledWith(key);
     expect(result).toBe(value);
+  });
+
+  it('should call backendService.downloadGenericFamilies and return the result', (done) => {
+    // Arrange
+    const spy = jest
+      .spyOn(backendServiceMock, 'downloadGenericFamilies')
+      .mockReturnValue(of(true));
+  
+    // Act
+    facade.downloadGenericFamilies().subscribe(result => {
+      // Assert
+      expect(spy).toHaveBeenCalled();
+      expect(result).toBeTruthy();
+      done();
+    });
   });
 });
