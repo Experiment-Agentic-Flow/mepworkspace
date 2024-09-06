@@ -17,7 +17,10 @@ import { StateService } from '../application-services/state.service';
   providedIn: 'root',
 })
 export class ToolsProvider {
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private stateService: StateService
+  ) {}
 
   get zoomIn(): CanvasCommand {
     return {
@@ -630,6 +633,7 @@ export class ToolsProvider {
       command: COMMAND.manualRenameCurrentDrawing,
       category: TOOL_CATEGORY.drawing,
       executeImmediately: true,
+      name: this.translocoService.translate('canvas.renameDrawing'),
       enabled: true,
       invisible: true,
       active: false,
@@ -914,7 +918,7 @@ export class ToolsProvider {
       type: TOOL_TYPE.toggle,
       category: TOOL_CATEGORY.modes,
       executeImmediately: true,
-      name: 'toggleAddersAndElevations',
+      name: this.translocoService.translate('canvas.keyboardShortcut.toggleAddersAndElevations'),
       enabled: true,
       active: false,
       state: false,
