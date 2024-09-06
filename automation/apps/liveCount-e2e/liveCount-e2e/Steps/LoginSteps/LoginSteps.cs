@@ -7,8 +7,6 @@ using MEP.automation.core.Values;
 using TechTalk.SpecFlow;
 using Xunit;
 
-[assembly: CollectionBehavior(MaxParallelThreads = 1)]
-
 namespace liveCount_e2e.Steps.LoginSteps
 {
   [Binding]
