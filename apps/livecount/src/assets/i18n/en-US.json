@@ -59,7 +59,6 @@
   },
   "graphicalTakeoff": {
     "drawingScale": {
-      "noScaleSet": "No Scale Set",
       "isometricScaleName": "Not To Scale",
       "meters": "Meter",
       "feet": "Feet"
@@ -133,9 +132,7 @@
       "setActiveLayer": "Set Active Layer"
     },
     "drawingScale": {
-      "noScale": "No Scale",
-      "noScaleSet": "No Scale Set",
-      "calibrateDrawing": "Calibrate Drawing"
+      "noScale": "No Scale"
     }
   },
   "canvas": {

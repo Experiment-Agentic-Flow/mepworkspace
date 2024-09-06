@@ -1,14 +1,13 @@
 {
   "addTakeoffButton": "Ajouter",
   "drawingScale": {
-    "noScaleSet": "Aucune échelle définie",
     "isometricScaleName": "Pas à l'échelle",
     "meters": "Mètres",
     "feet": "Pieds"
   },
   "loading": "Chargement",
   "takeoff": {
-    "failedTakeoff": "Erreur lors de la validation des annotations et de l'offre des articles à saisir",    
+    "failedTakeoff": "Erreur lors de la validation des annotations et de l'offre des articles à saisir",
     "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
     "saveAnnotationsFailed": "Failed to save the annotations",
     "updateAnnotationsFailed": "Failed to update annotations",

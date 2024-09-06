@@ -1,3 +1,15 @@
-<div class="typical-items-grid-container mep-grid mep-grid-compact action-items">
-  <mep-grid id="typicalItemsGrid" [gridOptions]="gridOptions"></mep-grid>
+<div id="itemsSection">
+  <mep-accordion
+    id="itemsAccordion"
+    [heading]="'typicals.typicalItems.items' | transloco"
+    [storageKey]="itemsStorageKey"
+  >
+    <ng-template #sectionContents>
+      <div class="items-container">
+        <div class="typical-items-grid-container mep-grid mep-grid-compact action-items">
+          <mep-grid id="typicalItemsGrid" [gridOptions]="gridOptions"></mep-grid>
+        </div>
+      </div>
+    </ng-template>
+  </mep-accordion>
 </div>

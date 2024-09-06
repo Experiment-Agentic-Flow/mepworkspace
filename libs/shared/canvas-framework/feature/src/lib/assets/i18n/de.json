@@ -40,5 +40,8 @@
       "splitCannotBeOtherAnnotation": "Bitte wählen Sie einen Abschnitt der Anmerkung aus, die Sie aufteilen möchten",
       "splitSelectADifferentPoint": "Um einen Aufteilungsvorgang abzuschliessen, wählen Sie bitte einen anderen Punkt als den, mit dem der Aufteilungsvorgang eingeleitet wurde"
     }
+  },
+  "keyboardShortcut": {
+    "toggleAddersAndElevations": "Addierer oder Höhe umschalten"
   }
 }
