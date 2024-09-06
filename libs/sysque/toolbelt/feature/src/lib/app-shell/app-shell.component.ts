@@ -71,6 +71,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public disapprovalButton = '';
   public isDisapprovalButtonDisabled = true;
   public isTetherConfiguration = false;
+  public isEditDuplicateElectricalItemAlert = false;
 
   //#region Copy/Paste members
 
@@ -348,38 +349,44 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public onConfirmationClick(): void {
     this.areMissing = false;
     if (this.confirmationButton === GlobalConstants.Yes) {
-      this.isLoading = true;
-      this.showClose = false;
-      this.alertType = AlertType.Info;
-      this.alertMessage = '<strong>Downloading</strong>  ' + GlobalConstants.MissingFamilies;
-      this.downloadProgress = 10;
-      const intervalId = setInterval(() => {
-        this.zone.run(() => {
-          this.cd.detectChanges();
-          this.downloadProgress = (this.downloadProgress || 0) + 20;
-          if (this.downloadProgress >= 100) {
-            clearInterval(intervalId);
-            this.facade
-              .downloadMissingFamilies()
-              .pipe(takeUntil(this.closed$))
-              .subscribe((response) => {
-                this.isError = response;
-              });
-            if (!this.isError) {
-              this.dialogTitle = GlobalConstants.TitleForUnableToDownloadMissingFamilies;
-              this.dialogBody = GlobalConstants.BodyForUnableToDownloadMissingFamilies;
-              this.confirmationButton = GlobalConstants.Dismiss;
-              this.isDisapprovalButtonDisabled = true;
-            } else {
-              this.checkInvalidShortcuts();
-              this.isError = false;
-              this.areMissing = false;
+      if (!this.isEditDuplicateElectricalItemAlert) {
+        this.isLoading = true;
+        this.showClose = false;
+        this.alertType = AlertType.Info;
+        this.alertMessage = '<strong>Downloading</strong>  ' + GlobalConstants.MissingFamilies;
+        this.downloadProgress = 10;
+        const intervalId = setInterval(() => {
+          this.zone.run(() => {
+            this.cd.detectChanges();
+            this.downloadProgress = (this.downloadProgress || 0) + 20;
+            if (this.downloadProgress >= 100) {
+              clearInterval(intervalId);
+              this.facade
+                .downloadMissingFamilies()
+                .pipe(takeUntil(this.closed$))
+                .subscribe((response) => {
+                  this.isError = response;
+                });
+              if (!this.isError) {
+                this.dialogTitle = GlobalConstants.TitleForUnableToDownloadMissingFamilies;
+                this.dialogBody = GlobalConstants.BodyForUnableToDownloadMissingFamilies;
+                this.confirmationButton = GlobalConstants.Dismiss;
+                this.isDisapprovalButtonDisabled = true;
+              } else {
+                this.checkInvalidShortcuts();
+                this.isError = false;
+                this.areMissing = false;
+              }
+              this.isLoading = false;
             }
-            this.isLoading = false;
-          }
-        });
-      }, 1500);
+          });
+        }, 1500);
+      } else {
+        this.isEditDuplicateElectricalItemAlert = false;
+        this.facade.updateLocalStorage(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, true);
+      }
     }
+
     if (this.confirmationButton === GlobalConstants.Dismiss) {
       this.isError = false;
       this.checkInvalidShortcuts();
@@ -387,9 +394,14 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public onDisapprovalClick(): void {
-    this.areMissing = false;
-    this.isLoading = false;
-    this.checkInvalidShortcuts();
+    if (!this.isEditDuplicateElectricalItemAlert) {
+      this.areMissing = false;
+      this.isLoading = false;
+      this.checkInvalidShortcuts();
+    } else {
+      this.isEditDuplicateElectricalItemAlert = false;
+      this.facade.updateLocalStorage(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, false);
+    }
   }
 
   public resolvePopupVisibility(config: SysquePopupConfig): void {
@@ -564,6 +576,16 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.getApplyPanelAlertInfo(event.newValue);
       this.cd.detectChanges();
     }
+
+    if (event.key === GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_ALERT) {
+      if (event.newValue === '') {
+        return;
+      }
+      this.isEditDuplicateElectricalItemAlert = true;
+      this.dialogTitle = GlobalConstants.TitleForEditDuplicateElectricalItem;
+      this.dialogBody = GlobalConstants.BodyForEditDuplicateElectricalItem;
+      this.cd.detectChanges();
+    }
   }
 
   //#region Copy Paste logic
@@ -601,6 +623,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.duplicateItemList = null;
     this.duplicateListIndex = 0;
     this.replaceAll = false;
+    this.cd.detectChanges();
   }
 
   public getAlertInfo(): void {

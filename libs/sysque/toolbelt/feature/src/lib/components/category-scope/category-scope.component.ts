@@ -90,6 +90,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   private dialogTypeSubscription: Subscription;
   private dockedState: SysqueElectricalState;
+  public duplicateFitting: Item;
 
   private readonly closed$ = new Subject<void>();
 
@@ -134,7 +135,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       isProcessOnlyFitting: this.dockedState.onlyFittingProcess,
       isSysQueConnectOn: this.categoryFacade.getSysqueConnectState(),
       isHangerNeeded: this.dockedState.isHangerNeeded,
-      cableTrayNumberText: this.dockedState.cableTrayNumberText
+      cableTrayNumberText: this.dockedState.cableTrayNumberText,
     };
 
     this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
@@ -238,7 +239,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   private contextMenuDrawingOption(optionClicked: { parentId: string; text: string }, item: Item): boolean {
-    this.dockedState = this.categoryFacade.getDockedState();
+    this.dockedState = this.retrieveDockedState();
 
     let dockableDrawingObjectProperties: DockableDrawingObject = {
       systemSelected: this.dockedState.selectedSystem,
@@ -279,7 +280,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public onContextMenuItemClick($event, item: Item, i: number): void {
     const itemClicked = $event.itemData;
-    this.dockedState = this.categoryFacade.getDockedState();
+    this.dockedState = this.retrieveDockedState();
     this.selectedCategory = this.dockedState.selectedCategory;
     if (this.contextMenuDrawingOption(itemClicked, item)) {
       return;
@@ -316,10 +317,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
       case GlobalConstants.Duplicate: {
-        const famInfoItem = item as IFamilyInformationItem;
-        famInfoItem.isFromDuplicate = true;
-        famInfoItem.isFromEdit = false;
-        this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
+        this.duplicateFitting = item;
+        this.categoryFacade.updateLocalStorageForEditDuplicateAlert(
+          GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_ALERT,
+          JSON.stringify(true)
+        );
+
         break;
       }
       case GlobalConstants.Delete: {
@@ -335,13 +338,21 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public updateManageDest(): void {
     if (this.key === GlobalConstants.ManageSrcKey) {
-      this.dockedState = this.categoryFacade.getDockedState();
+      this.dockedState = this.retrieveDockedState();
       this.dockedState.fittingList = this.fittingList;
       this.categoryFacade.getLocalStorageUpdateForManageDest(this.dockedState);
     }
   }
 
-  public updateManageDestForCopyFittings(): void {
+  private retrieveDockedState() {
+    if (this.key === GlobalConstants.ManageSrcKey) {
+      return this.categoryFacade.getDockedState(true);
+    } else {
+      return this.categoryFacade.getDockedState(false);
+    }
+  }
+
+  private updateManageDestForCopyFittings(): void {
     if (this.key === GlobalConstants.ManageSrcKey) {
       this.categoryFacade.updateManageDestForCopyFittingList(this.dockedState);
       this.categoryFacade.setSrcState(this.dockedState);
@@ -447,7 +458,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public async updateItemsList(): Promise<void> {
-    this.dockedState = this.categoryFacade.getDockedState();
+    this.dockedState = this.retrieveDockedState();
     this.fittingList = await this.categoryFacade.getFittings(this.selectedSystem, this.selectedCategory);
     for (let index = 0; index < this.fittingList.length; index++) {
       this.fittingList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(
@@ -755,5 +766,17 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       const response = JSON.parse(event.newValue) as FamilyInformationItem;
       this.categoryFacade.createAddFamilyInformationBasedOnItemType(response.DialogType);
     }
+
+    if (event.key === GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW) {
+      if (event.newValue === '' || JSON.parse(event.newValue) === false) {
+        return;
+      }
+
+      const famInfoItem = this.duplicateFitting as IFamilyInformationItem;
+      famInfoItem.isFromDuplicate = true;
+      famInfoItem.isFromEdit = false;
+      this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
+    }
   }
 }
+

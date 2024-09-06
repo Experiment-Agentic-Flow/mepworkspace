@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
@@ -52,7 +52,7 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   @ViewChild(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
 
   constructor(
-    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade,
+    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade, private cdr: ChangeDetectorRef,
     public copyPasteService: SysQueCopyPasteService
   ) {}
 
@@ -167,6 +167,7 @@ export class ManageModeComponent implements OnInit, OnDestroy {
       }
 
       this.facade.executePasteItemsAction(this.duplicateItemList);
+      this.cdr.detectChanges();
     }
     if (this.duplicateItemList.length > 0) {
       this.copyPasteService.setDuplicateItemsList(this.duplicateItemList);

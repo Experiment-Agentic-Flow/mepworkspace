@@ -35,8 +35,9 @@ export interface ICategoryScopeFacade {
   getSysqueConnectState(): boolean;
   getSrcState(): SysqueElectricalState;
   setSrcState(srcState : SysqueElectricalState): void;
-  getDockedState(): SysqueElectricalState;
+  getDockedState(isManageMode: boolean): SysqueElectricalState;
   updateManageDestForCopyFittingList(state: SysqueElectricalState): void;
+  updateLocalStorageForEditDuplicateAlert(key: string, value: any): void;
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');
