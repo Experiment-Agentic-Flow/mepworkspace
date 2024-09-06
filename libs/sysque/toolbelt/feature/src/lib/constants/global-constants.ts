@@ -118,6 +118,7 @@ export class GlobalConstants {
   public static DOWNLOAD_MISSING_FAMILIES = 'downloadMissingFamilies';
   public static UPDATE_FAMILIES = 'updateFamilies';
   public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
+  public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
 
   //#region Annotation Settings data
 
@@ -449,6 +450,7 @@ export class GlobalConstants {
   public static CheckUnreferencedFamilies = 'CheckIfUnreferencedFamilies';
   public static DownloadUnreferencedFamilies = 'DownloadUnreferencedFamilies';
   public static UpdateGenericFittings = 'UpdateGenericFittings';
+  public static DownloadGenericFamilies = 'DownloadGenericFamilies';
   public static CloseBtnClick = 'CloseBtnClick';
   public static ApplyBtnClick = 'ApplyBtnClick';
   public static UpdateRetainValue = 'UpdateRetainValue';
@@ -715,6 +717,8 @@ export class GlobalConstants {
   public static MissingFamiliesType = 'Missing Families';
   public static NoUnreferencedFamiliesTitle = 'Download unreference families';
   public static NoUnreferencedFamiliesBody = 'Unreferenced families not found';
+  public static UnableToDownloadGenericFamiliesTitle = 'Unable to download generic families';
+  public static UnableToDownloadGenericFamiliesBody = 'Please contact administrator';
 
   //#endregion
 
@@ -974,6 +978,13 @@ export class GlobalConstants {
 
   //#region Dockable Error Messages
 
+  public static DUPLICATE = 'Duplicate';
+  public static WORKSHARING_SYNC = 'WorksharingSync';
+  public static PROCESSING_NO_ACCESS = 'ProcessingNoAccess';
+  public static PROCESSING_NO_ACTIVE_DOCUMENT = 'ProcessingNoActiveDocument';
+  public static PROCESSING_EXTEND_TRIM_ERROR = 'ProcessingExtendTrimError';
+  public static PROCESSING_CONDUIT_RUNS_BEND_ANGLE_ERROR = 'ProcessingConduitRunsBendAngleError';
+  public static PROCESSING_CONDUIT_RUNS_ANGLE_ERROR = 'ProcessingConduitRunsAngleError';
   public static SELECTION_MISMATCH_CABLETRAY = 'SelectionMismatchCableTray';
   public static INVALID_SELECTION = 'InvalidSelection';
   public static SELECTION_MISMATCH_CONDUITS = 'SelectionMismatchConduits';

@@ -506,6 +506,18 @@ describe('BackendService', () => {
     expect(spy).toHaveBeenCalledWith(GlobalConstants.OnExportButtonClicked, [selectedSystems]);
   });
 
+  it('should send DownloadGenericFamilies notification with the correct system', async () => {
+    // Arrange
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
+
+    // Act
+    const result = await firstValueFrom(service.downloadGenericFamilies());
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DownloadGenericFamilies);
+    expect(result).toEqual(true);
+  });
+
   it('should send UpdateGenericFittings notification', async () => {
     // Arrange
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));

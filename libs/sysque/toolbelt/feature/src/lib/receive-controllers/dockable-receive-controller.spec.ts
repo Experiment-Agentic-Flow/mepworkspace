@@ -78,6 +78,17 @@ describe('DockableReceiveController', () => {
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
   });
 
+  it('should update the download generic families status in local storage', () => {
+    // Arrange
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.DownloadGenericFittings();
+
+    // Assert
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'true');
+  });
+
   it('should transform and set systems info correctly', () => {
     const systemsList = [
       {

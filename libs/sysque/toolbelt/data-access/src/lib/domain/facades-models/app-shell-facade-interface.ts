@@ -29,6 +29,7 @@ export interface IAppShellFacade {
   downloadUnreferencedFamilies(systemName: string): Observable<boolean>;
   checkIfUnreferencedFamilies(systemName: string): Promise<DownloadFamiliesReturnCodes>;
   getLocalStorage(key: string): any;
+  downloadGenericFamilies(): Observable<boolean>;
 }
 
 export const APP_SHELL_FACADE_TOKEN = new InjectionToken<IAppShellFacade>('APP_SHELL_FACADE_TOKEN');
