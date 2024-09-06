@@ -1,2 +1,9 @@
-<h1>works</h1>
-<mep-tree-view></mep-tree-view>
+<div class="search-view-container">
+    <div *ngIf="toggleTreeView$ | async" class="tree-container">
+        <mep-tree-view></mep-tree-view>
+    </div>
+    <div class="browse-categories-container">
+        <mep-tree-switcher></mep-tree-switcher>
+        <mep-filters></mep-filters>
+      </div>
+</div>

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
 import {
   MepAuthenticateGuard,
@@ -14,6 +14,8 @@ import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SearchComponent } from './containers/search/search.component';
 import { TreeViewComponent } from './components/tree-view/tree-view.component';
+import { FiltersComponent } from './components/filters/filters.component';
+import { TreeSwitcherComponent } from './components/tree-switcher/tree-switcher.component';
 
 export const searchRoutes: Route[] = [
   {
@@ -39,7 +41,7 @@ export const searchRoutes: Route[] = [
     TranslocoLocaleModule,
     TranslocoDirective,
   ],
-  declarations: [SearchComponent, TreeViewComponent],
+  declarations: [SearchComponent, TreeViewComponent, FiltersComponent, TreeSwitcherComponent],
   exports: [],
   providers: [
     {
@@ -48,5 +50,6 @@ export const searchRoutes: Route[] = [
       multi: true,
     },
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class Vendorweb3dSearchFeatureModule {}
