@@ -308,12 +308,12 @@ describe('Estimate Line Item Mapper', () => {
         labor: <TakeoffLabor>{},
       };
 
-      const drawing = <any>{
+      const drawing = {
         id: 'draw_123',
         name: 'Test Drawing',
-      };
+      } as Drawing;
 
-      const partialLineItem = <any>{
+      const partialLineItem = {
         children: [
           {
             id: 'Child_1234',
@@ -321,7 +321,7 @@ describe('Estimate Line Item Mapper', () => {
             priceOrigin: PriceOrigin.CompanyDefined,
           },
         ],
-      };
+      } as Partial<EstimateLineItem>;
 
       expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
         expect.objectContaining({
@@ -336,6 +336,43 @@ describe('Estimate Line Item Mapper', () => {
         })
       );
     });
+
+    it('should set the child discountOrigin to the discountOrigin if it has been set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = {
+        id: 'draw_123',
+        name: 'Test Drawing',
+      } as Drawing;
+
+      const partialLineItem = {
+        children: [
+          {
+            id: 'Child_1234',
+            unitPrice: 100,
+            discountOrigin: DiscountOrigin.CompanyDefined,
+          },
+        ],
+      } as Partial<EstimateLineItem>;
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              unitPrice: 100,
+              discountOrigin: PriceOrigin.CompanyDefined,
+            }),
+          ],
+        })
+      );
+    });
+
 
     it('should set the child discountMultiplier to 1 when no custom discountMultiplier is set', () => {
       const activeTakeoff = <ActiveTakeoff>{
