@@ -10,18 +10,25 @@ import { select, Store } from '@ngrx/store';
 import { BackendService } from '../../../../../utils/src';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 describe('SystemCategoryOptionsFacade', () => {
   let facade: SystemCategoryOptionsFacade;
   let localStorageService: LocalStorageService;
   let backendService: BackendService;
   let store: Store;
+  let mockGetSystemState: jest.SpyInstance;
 
   localStorageService = {} as LocalStorageService;
-  localStorageService.getStorage = jest.fn().mockReturnValue('test');
+  localStorageService = {
+    getStorage: jest.fn().mockReturnValue('test'),
+    updateDispatchLocalStorage: jest.fn()
+  }as unknown as LocalStorageService;
   backendService = {} as BackendService;
   backendService.messageHandler = {
-    sendRequestAsync: jest.fn()
+    sendRequestAsync: jest.fn(),
   } as any;
   store = {} as Store;
 
@@ -42,6 +49,9 @@ describe('SystemCategoryOptionsFacade', () => {
     });
 
     facade = new SystemCategoryOptionsFacade(localStorageService, store, backendService);
+    mockGetSystemState = jest.spyOn(facade, 'getSystemState').mockReturnValue({
+      systemList: [],
+    } as unknown as SysqueElectricalState);
   });
 
   it('should be created', () => {
@@ -53,9 +63,9 @@ describe('SystemCategoryOptionsFacade', () => {
     const selectedCategory = 'test2';
     const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
     selectSpy.mockReturnValue(Promise.resolve(SystemOptionsReturnCodes.Success));
-  
+
     facade.requestSystemOptions(GlobalConstants.CreateSystemRequestName, systemName, selectedCategory);
-  
+
     expect(selectSpy).toHaveBeenCalledWith(GlobalConstants.CreateSystemRequestName, [systemName, selectedCategory]);
   });
 
@@ -120,21 +130,44 @@ describe('SystemCategoryOptionsFacade', () => {
     expect(sendRequestSpy).toHaveBeenCalledWith(GlobalConstants.ChangeHeight, [height]);
   });
 
-  it('should update system info', () => {
-    store.select = jest.fn().mockReturnValue(of(['test']));
-    store.dispatch = jest.fn();
-    const systemName = 'testSystem';
-    const dispatch = jest.spyOn(store, 'dispatch');
-    facade.updateSystemInfo(systemName);
-    expect(dispatch).toHaveBeenCalled();
+  it('should update system info and call localStorageService.updateDispatchLocalStorage', () => {
+    const systems: SystemInfo[] = [
+      { id: 1, name: 'System1' },
+      { id: 2, name: 'System2' },
+    ] as unknown as SystemInfo[];
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    facade.updateSystemInfo(systems);
+
+    expect(mockGetSystemState).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      { systemList: systems }
+    );
+  });
+
+it('should update state service and call localStorageService.updateDispatchLocalStorage', () => {
+    const categories: TabDescription[] = [{ id: 1, name: 'Category1' }, { id: 2, name: 'Category2' }] as unknown as TabDescription[];
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+    
+    facade.updateStateService(categories);
+
+    expect(mockGetSystemState).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      { 
+        categoryList: categories,
+        systemList: [] 
+      }
+    );
   });
 
   it('should get a systemState item when getSystemState is called', () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
-    const value = 'test';
+    const value = {"systemList": []};
 
     const result = facade.getSystemState();
-    
+
     expect(result).toEqual(value);
   });
 });

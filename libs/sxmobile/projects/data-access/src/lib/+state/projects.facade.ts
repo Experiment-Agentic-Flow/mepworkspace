@@ -5,7 +5,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
-import { ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -20,6 +20,9 @@ export class SxmobileProjectsFacade {
   selectedPurchaseList$ = this.store.select(projectsQuery.getSelectedPurchaseList);
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
   selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
+  selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
+  getQuickLists$ = this.store.select(projectsQuery.getQuickLists);
+  getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
   isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
@@ -72,11 +75,27 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.setSelectedProject({ project }));
   }
 
+  setSelectedProduct(product: ProductItem): void {
+    this.store.dispatch(ProjectsActions.setSelectedProduct({ product }));
+  }
+
   setSelectedPurchaseList(purchaseList: PurchaseList): void {
     this.store.dispatch(ProjectsActions.setSelectedPurchaseList({ purchaseList }));
   }
 
   changeSelectedIndustry(selectedPresetListsIndustry: string) {
     this.store.dispatch(ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry }));
+  }
+
+  addToQuickList(projectId: string, productItem: ProductItem) {
+    this.store.dispatch(ProjectsActions.addToQuickList({ projectId, productItem }));
+  }
+
+  removeFromQuickList(projectId: string, productItem: ProductItem) {
+    this.store.dispatch(ProjectsActions.removeFromQuickList({ projectId, productItem }));
+  }
+
+  changeProductAmount(projectId: string, productItem: ProductItem, amount: number) {
+    this.store.dispatch(ProjectsActions.changeProductAmount({ projectId, productItem, amount }));
   }
 }

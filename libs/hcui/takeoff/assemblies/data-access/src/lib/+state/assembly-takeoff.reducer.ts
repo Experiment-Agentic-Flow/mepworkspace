@@ -3,7 +3,7 @@ import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import * as AssemblyCalc from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { createReducer, on } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as AssemblyItemsAction from './assembly-items/assembly-items.actions';
@@ -233,8 +233,14 @@ export const assemblyTakeoffReducer = createReducer(
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
 
     action.item.calculationBase = getCalculationBase(action.item);
-    alignCalculationBase(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
-    
+    alignCalculationBase(
+      action.item,
+      state.assemblyType,
+      state.annotationGroupId,
+      state.isExistingAssembly,
+      state.isRecommendedAssembly
+    );
+
     const assemblyItem: AssemblyItem = {
       ...action.item,
       totalQuantity: 0,
@@ -245,10 +251,15 @@ export const assemblyTakeoffReducer = createReducer(
     };
 
     let totalQuantity = 0;
-    
+
     //If the calculation base is count, use the assembly count, otherwise use the assembly length
-    const measurementCount = assemblyItem.calculationBase === CalculationBaseType.Count ? state.assemblyCount : state.assemblyLength;
-    totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(assemblyItem.quantity, measurementCount, assemblyItem.frequency);
+    const measurementCount =
+      assemblyItem.calculationBase === CalculationBaseType.Count ? state.assemblyCount : state.assemblyLength;
+    totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
+      assemblyItem.quantity,
+      measurementCount,
+      assemblyItem.frequency
+    );
 
     assemblyItem.totalQuantity = totalQuantity;
 
@@ -266,7 +277,13 @@ export const assemblyTakeoffReducer = createReducer(
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
 
     action.item.calculationBase = getCalculationBase(action.item);
-    alignCalculationBase(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
+    alignCalculationBase(
+      action.item,
+      state.assemblyType,
+      state.annotationGroupId,
+      state.isExistingAssembly,
+      state.isRecommendedAssembly
+    );
 
     const assemblyItem: AssemblyItem = cloneDeep(action.item);
     assemblyItem.frequency = 1;
@@ -275,8 +292,13 @@ export const assemblyTakeoffReducer = createReducer(
     let totalQuantity = 0;
 
     //If the calculation base is count, use the assembly count, otherwise use the assembly length
-    const measurementCount = assemblyItem.calculationBase === CalculationBaseType.Count ? state.assemblyCount : state.assemblyLength;
-    totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(assemblyItem.quantity, measurementCount, assemblyItem.frequency);
+    const measurementCount =
+      assemblyItem.calculationBase === CalculationBaseType.Count ? state.assemblyCount : state.assemblyLength;
+    totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
+      assemblyItem.quantity,
+      measurementCount,
+      assemblyItem.frequency
+    );
 
     assemblyItem.totalQuantity = totalQuantity;
 
@@ -291,9 +313,7 @@ export const assemblyTakeoffReducer = createReducer(
     };
   }),
   on(AssemblyItemsAction.assemblyItemDeleted, (state, action) => {
-    const items = state.assemblyItems.filter(
-      (assemblyItem) => assemblyItem.assemblyItemId !== action.assemblyItemId
-    );
+    const items = state.assemblyItems.filter((assemblyItem) => assemblyItem.assemblyItemId !== action.assemblyItemId);
 
     return {
       ...state,
@@ -306,16 +326,21 @@ export const assemblyTakeoffReducer = createReducer(
   on(CoreTakeoffAction.descriptionUpdated, (state, action) => ({
     ...state,
     contentCatalog: Catalog.EstimateAssembly,
-  })),
+  }))
 );
 
 /**
- * When adding an item into an existing / recommended assembly that is linked to an annotation we must 
+ * When adding an item into an existing / recommended assembly that is linked to an annotation we must
  * enforce the incoming calculation base to match that of the assembly when dealing with a count only or length only assembly
  * as we cannot change the assembly type once it is linked.
  */
-const alignCalculationBase = (item: AssemblyItem, assemblyType: AssemblyType, annotationGroupId: string,
-  isExistingAssembly: boolean, isRecommendedAssembly: boolean) => {
+const alignCalculationBase = (
+  item: AssemblyItem,
+  assemblyType: AssemblyType,
+  annotationGroupId: string,
+  isExistingAssembly: boolean,
+  isRecommendedAssembly: boolean
+) => {
   if (annotationGroupId && (isExistingAssembly || isRecommendedAssembly)) {
     if (assemblyType === AssemblyType.Count) {
       // All items must be count based
@@ -328,9 +353,9 @@ const alignCalculationBase = (item: AssemblyItem, assemblyType: AssemblyType, an
   }
 };
 
-// TODO HON-27771 review implementation and usage after 
+// TODO HON-27771 review implementation and usage after
 const getCalculationBase = (assemblyItem: AssemblyItem): CalculationBaseType => {
-  //Fallback to Count 
+  //Fallback to Count
   let calculationBase = CalculationBaseType.Count;
   if (assemblyItem.calculationBase) {
     calculationBase = assemblyItem.calculationBase;

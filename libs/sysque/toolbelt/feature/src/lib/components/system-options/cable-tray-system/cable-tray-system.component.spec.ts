@@ -14,7 +14,7 @@ import {
 import { of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MockComponent, MockModule } from 'ng-mocks';
+import { MockModule } from 'ng-mocks';
 
 describe('CableTraySystemComponent', () => {
   let component: CableTraySystemComponent;
@@ -325,7 +325,7 @@ describe('CableTraySystemComponent', () => {
     component.selectedWireFill = 'test wire fill';
 
     // Act
-    component.enableApplyBtn('true');
+    component.enableApplyBtn(true);
 
     // Assert
     expect(component.disableApplyBtn).toBe(false);
@@ -336,7 +336,7 @@ describe('CableTraySystemComponent', () => {
     component.selectedProject = '';
 
     // Act
-    component.enableApplyBtn('true');
+    component.enableApplyBtn(true);
 
     // Assert
     expect(component.disableApplyBtn).toBe(true);
@@ -347,7 +347,7 @@ describe('CableTraySystemComponent', () => {
     component.selectedWireFill = '';
 
     // Act
-    component.enableApplyBtn('true');
+    component.enableApplyBtn(true);
 
     // Assert
     expect(component.disableApplyBtn).toBe(true);
@@ -355,7 +355,7 @@ describe('CableTraySystemComponent', () => {
 
   it('should disable apply button when enableApplyBtn is called with false value', () => {
     // Act
-    component.enableApplyBtn('false');
+    component.enableApplyBtn(false);
 
     // Assert
     expect(component.disableApplyBtn).toBe(true);

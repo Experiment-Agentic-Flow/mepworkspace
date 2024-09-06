@@ -1,13 +1,18 @@
-import { Component, HostListener, OnDestroy, OnInit } from "@angular/core";
-import { Urls } from "@hcworkspace/sxmobile/projects/feature";
-import { Observable, Subject, takeUntil } from "rxjs";
-import { Breadcrumb } from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
-import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
-import { PurchaseList } from "@hcworkspace/sxmobile/projects/model";
-import { ToggleConfigItem } from "../toggle-button/toggle-config-item";
-import { ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
-import { DeviceWidth } from "../../assets/constants/device-width.constants";
-import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
+import { DeviceWidth } from '../../assets/constants/device-width.constants';
+import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
+import { Router } from '@angular/router';
+import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants';
+import { PURCHASE_LIST_DROPDOWN_BUTTONS } from '../../assets/constants/purchase-list-dropdown-buttons.contants';
+import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
+import { filter } from "rxjs/operators";
+import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -15,7 +20,6 @@ import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/man
   styleUrl: './purchase-list-details.component.scss',
 })
 export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
-
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
   toggleConfigs: ToggleConfigItem[] = [
@@ -44,142 +48,23 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   ];
   innerWidth: number;
   toggleVisible = false;
-  purchaseListItems = [
-    {
-      img: 'yellow',
-      title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
-      manufacturer: 'Manufacturer: Cooper Building...',
-      catalogCode: 'Catalog Code: THW-300-YEL-37S...',
-      addedToQuickList: false,
-      amount: 0
-    },
-    {
-      img: 'brown',
-      title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
-      manufacturer: 'Manufacturer: Cooper Building...',
-      catalogCode: 'Catalog Code: THW-300-BRN-37S...',
-      addedToQuickList: false,
-      amount: 0
-    },
-    {
-      img: 'silver',
-      title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
-      manufacturer: 'Manufacturer: Cooper Building...',
-      catalogCode: 'Catalog Code: THW-300-GRY-37S...',
-      addedToQuickList: false,
-      amount: 0
-    },
-    {
-      img: 'red',
-      title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
-      manufacturer: 'Manufacturer: Cooper Building...',
-      catalogCode: 'Catalog Code: THW-300-RED-37S...',
-      addedToQuickList: false,
-      amount: 0
-    },
-    {
-      img: 'green',
-      title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
-      manufacturer: 'Manufacturer: Cooper Building...',
-      catalogCode: 'Catalog Code: THW-300-GRN-37S...',
-      addedToQuickList: false,
-      amount: 0
-    },
-  ];
+  purchaseListItems: ProductItem[] = MOCK_PURCHASE_LIST_ITEMS;
   cardView = true;
   selectedProject: ProcurementProject;
-  showSpinner: boolean;
+  showSpinner: boolean = true;
   selectedPurchaseList: PurchaseList;
   industrySwitcherVisible = false;
   selectedIndustry: string;
   productsVisible = true;
-  filterButtons = [
-    {
-      text: 'Wire, Cord & Cable',
-      id: '0',
-      active: false
-    },
-    {
-      text: 'Conduit & Raceways',
-      id: '1',
-      active: false
-    },
-    {
-      text: 'Conduit Accessories',
-      id: '2',
-      active: false
-    },
-    {
-      text: 'Distribution Equipment',
-      id: '3',
-      active: false
-    },
-    {
-      text: 'Plumbing',
-      id: '4',
-      active: false
-    },
-    {
-      text: 'HVACR',
-      id: '5',
-      active: false
-    },
-    {
-      text: 'Pipe, Tubing & Fittings',
-      id: '6',
-      active: false
-    },
-    {
-      text: 'Motors & Controls',
-      id: '7',
-      active: false
-    },
-    {
-      text: 'Pipe hangers & Strut/Channel',
-      id: '8',
-      active: false
-    },
-  ];
-  dropdownButtons = [
-    {
-      text: 'Material',
-      id: '0',
-      items: [
-        {
-          text: 'Aluminium',
-          active: true
-        },
-        {
-          text: 'Copper',
-          active: true
-        },
-        {
-          text: 'Steel',
-          active: true
-        }
-      ]
-    },
-    {
-      text: 'Size',
-      id: '1',
-      items: [
-        {
-          text: 100,
-          active: true
-        },
-        {
-          text: 500,
-          active: true
-        },
-        {
-          text: 1000,
-          active: true
-        }
-      ]
-    },
-  ];
+  filterButtons = FILTER_BUTTONS;
+  dropdownButtons = PURCHASE_LIST_DROPDOWN_BUTTONS;
+  quickList = [];
 
-  constructor(private projectsFacade: SxmobileProjectsFacade) {}
+  constructor(
+    private projectsFacade: SxmobileProjectsFacade,
+    private router: Router,
+    private toastService: MepToastService,
+  ) {}
 
   ngOnInit() {
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
@@ -189,12 +74,30 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     });
     this.setBreadcrumbs();
     this.setIndustry();
+    this.handleProductsAddedToQuickList();
+  }
+
+  handleProductsAddedToQuickList() {
+    this.showSpinner = true;
+    combineLatest([this.projectsFacade.getQuickLists$, this.projectsFacade.selectedProject$])
+      .pipe(
+        filter(([quickLists, selectedProject]) => {
+          return quickLists !== undefined && selectedProject !== undefined
+        }),
+        map(([quickLists, selectedProject]) => {
+          return quickLists[this.selectedProject?.id] || [];
+        }),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(entries => {
+        this.quickList = entries;
+        this.showSpinner = false;
+      });
   }
 
   setBreadcrumbs() {
     this.showSpinner = true;
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
-
       this.selectedProject = project;
 
       this.projectsFacade.setProjectBreadcrumbs([
@@ -215,14 +118,15 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
         },
       ]);
       this.showSpinner = false;
-
     });
   }
 
   setIndustry() {
-    this.projectsFacade.selectedPresetListsIndustry$.pipe(takeUntil(this.unsubscribe$)).subscribe((industry: string) => {
-      this.selectedIndustry = industry;
-    });
+    this.projectsFacade.selectedPresetListsIndustry$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((industry: string) => {
+        this.selectedIndustry = industry;
+      });
     this.projectsFacade.presetListsIndustries$.pipe(takeUntil(this.unsubscribe$)).subscribe((industries: string[]) => {
       if (industries?.length > 1) {
         this.industrySwitcherVisible = true;
@@ -234,8 +138,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.projectsFacade.projectBreadcrumbsChanged($event);
   }
 
-  sortDirectionChanged($event: string) {
-  }
+  sortDirectionChanged($event: string) {}
 
   handleToggleChange($event: string) {
     this.cardView = $event === this.toggleConfigs[0].btnId;
@@ -251,14 +154,53 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     return this.innerWidth > DeviceWidth.mobileMaxWidth;
   }
 
-  addToQuickList(item, i) {
-    this.purchaseListItems[i].addedToQuickList = true;
-    this.purchaseListItems[i].amount = 1;
+  addToQuickList(productItem, i) {
+    this.purchaseListItems = this.purchaseListItems.map((item, index) => {
+      if (productItem.id === item.id) {
+        return {
+          ...item,
+          amount: 1
+        };
+      }
+      return item;
+    });
+    this.projectsFacade.addToQuickList(this.selectedProject?.id, this.purchaseListItems[i]);
+    this.toastService.success(
+      'Product was added to the Quick List successfully',
+      null,
+      750
+    );
   }
 
-  removeFromQuickList(item, i) {
-    this.purchaseListItems[i].addedToQuickList = false;
-    this.purchaseListItems[i].amount = 0;
+  removeFromQuickList(productItem, i) {
+    this.purchaseListItems = this.purchaseListItems.map((item, index) => {
+      if (productItem.id === item.id) {
+        return {
+          ...item,
+          amount: 0
+        };
+      }
+      return item;
+    });
+    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.purchaseListItems[i]);
+    this.toastService.success(
+      'Product was removed from Quick List successfully',
+      null,
+      750
+    );
+  }
+
+  getAmount(product) {
+    return this.quickList.find(item => product.id === item.id)?.amount;
+  }
+
+  handleCounterChange(amount, product) {
+    this.projectsFacade.changeProductAmount(this.selectedProject?.id, product, amount);
+  }
+
+
+  isInQuickList(product) {
+    return !!this.quickList.find(item => product.id === item.id);
   }
 
   handleIndustryChange($event: string) {
@@ -279,6 +221,13 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     // In case there are no matched products for users selected criteria, user should see empty screen
     const someItemsActive = this.filterButtons?.some((item) => item.active);
     this.productsVisible = !someItemsActive;
+  }
+
+  navigateToDetails(item: ProductItem): void {
+    this.projectsFacade.setSelectedProduct(item);
+    this.router.navigate([
+      `projects/${this.selectedProject.id}/purchaselist/${this.selectedPurchaseList.id}/${item.id}`,
+    ]);
   }
 
   ngOnDestroy(): void {

@@ -1,7 +1,7 @@
 import { Action } from '@ngrx/store';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { initialState, libraryTakeoffReducer, LibraryTakeoffState } from './library-takeoff.reducer';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -130,11 +130,11 @@ describe('LibraryTakeoffReducer', () => {
     [0, 1, 0.5].forEach((discountMultiplier) => {
       it('should set discount multiplier', () => {
         const content = { discountMultiplier } as ContentItem;
-  
+
         const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
-  
+
         expect(result.discountMultiplier).toEqual(discountMultiplier);
-      });  
+      });
     });
 
     [null, undefined].forEach((discountMultiplier) => {

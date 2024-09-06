@@ -1,5 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  TemplateRef,
+  ViewChild,
+  ViewContainerRef,
+} from '@angular/core';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import {
@@ -9,12 +18,13 @@ import {
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
 import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import {
-  createExtensionMethods,
   MEPColumnOptions,
   MEPGridComponent,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
+  createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
@@ -27,11 +37,9 @@ import {
   TrimbleContentListItem,
   TrimbleContentProps,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
-import cloneDeep from 'lodash/cloneDeep';
-import isEqual from 'lodash/isEqual';
-import { BehaviorSubject, filter, first, map, Observable, raceWith, take } from 'rxjs';
+import { cloneDeep } from 'lodash';
+import { BehaviorSubject, Observable, filter, first, map, raceWith, take } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
-import { TrimbleContentExplorerHelperService } from '../../services/trimble-content-explorer-helper.service';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -50,6 +58,7 @@ import { TrimbleContentExplorerHelperService } from '../../services/trimble-cont
 })
 export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelComponent, OnInit {
   @ViewChild('mepGrid') resultsGrid: MEPGridComponent;
+  @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
 
   @Input() config: ResultsComponentConfig;
   @Input() paginationMode: 'client' | 'server';
@@ -73,16 +82,15 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
   selectedItems = [];
-  private ids: string[];
 
   constructor(
     private translocoService: TranslocoService,
     private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition,
     private applicationSettingsApi: ApplicationSettingsApi,
     private trimbleContentExplorerFacade: TrimbleContentExplorerFacade,
-    private destroyRef: DestroyRef,
     private regionService: RegionService,
-    private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService
+    private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService,
+    private viewContainerRef: ViewContainerRef
   ) {}
 
   ngOnInit(): void {
@@ -162,8 +170,12 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           );
           return this.convertToPromise(success$, failure$);
         },
+        errorHandler: () => {
+          this.isPageLoading = false;
+        },
       })
     );
+    this.gridOptions.errorRowEnabled = false;
 
     this.gridOptions.noDataText = this.translocoService.translateObject(
       'itemLibrary.trimbleContentExplorer.searchResults.noResultsText'
@@ -232,6 +244,18 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
   }
 
+  private displayUnableLoadDataWarning() {
+    const component = this.resultsGrid.dxGrid.instance;
+    const noDataSpan = $(component.element()).find('.dx-datagrid-nodata').empty();
+
+    const view = this.viewContainerRef.createEmbeddedView(this.unableLoadDataTemplate);
+
+    //Append the template content to the specified element
+    view.rootNodes.forEach((node) => {
+      noDataSpan[0].appendChild(node);
+    });
+  }
+
   private addTrimbleContentExplorerGridColumns(columns: MEPColumnOptions[]): MEPColumnOptions[] {
     const trimbleContentExplorerGridColumns = this.trimbleContentExplorerGridColumnDefinition.getColumns();
 
@@ -296,40 +320,50 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
             });
           }
 
-          this.setCustomProperties(result.data).then((data) => {
-            return resolve({
-              data,
-              totalCount: result.totalCount,
+          this.setCustomProperties(result.data)
+            .then((data) => {
+              return resolve({
+                data,
+                totalCount: result.totalCount,
+              });
+            })
+            .catch(() => {
+              reject();
             });
-          });
         });
     });
   }
 
   private setCustomProperties(topazData: DiscoveryItem[]): Promise<ExtendedDiscoveryItem[]> {
     const currentIds = topazData.map((item) => item.id);
-    if (!isEqual(this.ids, currentIds)) {
-      this.ids = topazData.map((item) => item.id);
-      this.trimbleContentExplorerFacade.getExtendedData(currentIds);
-    }
+
+    this.trimbleContentExplorerFacade.getExtendedData(currentIds);
 
     return new Promise((resolve, reject) => {
       this.trimbleContentExplorerFacade.extendedData$
         .pipe(
-          filter((extendedData) => !!extendedData),
-          take(1)
+          filter((extendedData) => extendedData !== undefined),
+          take(1),
+          map((extendedData) => {
+            if (extendedData === null) {
+              this.displayUnableLoadDataWarning();
+              throw new Error('Unable to load extended data');
+            }
+            return this.createMapOfCustomItems(extendedData);
+          })
         )
-        .subscribe((extendedData) => {
-          const contentListItemsMap = this.createMapOfCustomItems(extendedData);
-
-          const data: ExtendedDiscoveryItem[] = topazData.map((item) => {
-            const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
-            return this.trimbleContentExplorerHelperService.calculateCustomProperties(
-              item,
-              foundExtendedAttributesItem
-            );
-          });
-          return resolve(data);
+        .subscribe({
+          next: (contentListItemsMap) => {
+            const data: ExtendedDiscoveryItem[] = topazData.map((item) => {
+              const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
+              return this.trimbleContentExplorerHelperService.calculateCustomProperties(
+                item,
+                foundExtendedAttributesItem
+              );
+            });
+            resolve(data);
+          },
+          error: () => reject(),
         });
     });
   }
@@ -350,21 +384,21 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
     if (hasNetPrice) {
       item = {
-        ...foundItem, 
+        ...foundItem,
         netPrice: values.netPrice,
-        discountMultiplier: values.netPrice / foundItem.unitPrice
-       };
+        discountMultiplier: values.netPrice / foundItem.unitPrice,
+      };
     }
 
-    if(hasDiscountMultiplier){
+    if (hasDiscountMultiplier) {
       item = {
-        ...foundItem, 
+        ...foundItem,
         discountMultiplier: values.discountMultiplier,
-        netPrice: values.discountMultiplier * foundItem.unitPrice
-       };
+        netPrice: values.discountMultiplier * foundItem.unitPrice,
+      };
     }
 
-    if(hasCustomLabor){
+    if (hasCustomLabor) {
       item = { ...foundItem, ...values };
     }
 

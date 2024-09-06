@@ -90,27 +90,24 @@ export class DrawingsService {
     return this.httpClient.get(this.annotationsBaseUri + '/annotations/drawinghasannotations/' + estimateId);
   }
 
-  orchestrateCopyAnnotationsToNewDrawing(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix, estimateId: string) {
-    return this.httpClient.post(`${this.drawingsBaseUri}/v2/drawing/versions`, 
-        { 
-          correlationId: Guid.create().toString(),
-          originalDrawingId: originalDrawingId, 
-          revisedDrawingId: revisedDrawingId, 
-          transformMatrix: matrix,
-          estimateId: estimateId
-        }
-    );
+  orchestrateCopyAnnotationsToNewDrawing(
+    originalDrawingId: string,
+    revisedDrawingId: string,
+    matrix: TransformMatrix,
+    estimateId: string
+  ) {
+    return this.httpClient.post(`${this.drawingsBaseUri}/v2/drawing/versions`, {
+      correlationId: Guid.create().toString(),
+      originalDrawingId: originalDrawingId,
+      revisedDrawingId: revisedDrawingId,
+      transformMatrix: matrix,
+      estimateId: estimateId,
+    });
   }
 
   updateDrawingOrder(drawingId: string, newOrder: number) {
     return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
       { op: 'replace', path: '/order', value: newOrder },
-    ]);
-  }
-
-  updateDrawingScale(drawingId: string, newScaleId: any) {
-    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
-      { op: 'replace', path: '/scaleId', value: newScaleId },
     ]);
   }
 
@@ -187,13 +184,16 @@ export class DrawingsService {
   }
 
   patchDrawingOverlay(patchOverlay: Partial<DrawingOverlay>, overlayId: string) {
-    const operations = Object.entries(patchOverlay).reduce((accumulator, [key, value]) => {
-      if (key === 'id') {
+    const operations = Object.entries(patchOverlay).reduce(
+      (accumulator, [key, value]) => {
+        if (key === 'id') {
+          return accumulator;
+        }
+        accumulator.push({ op: 'replace', path: `/${key}`, value: patchOverlay[key] });
         return accumulator;
-      }
-      accumulator.push({ op: 'replace', path: `/${key}`, value: patchOverlay[key] });
-      return accumulator;
-    }, [] as Array<{op: string, path: string, value: any}>);
+      },
+      [] as Array<{ op: string; path: string; value: any }>
+    );
     return this.httpClient.patch<DrawingOverlay>(`${this.drawingsBaseUri}/overlay/${overlayId}`, operations);
   }
 }

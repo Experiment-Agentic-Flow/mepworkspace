@@ -1,0 +1,11 @@
+.badge {
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  color: $col_trimble_brand_neutral_gray;
+
+  &.badge-gray {
+    background: $col_neutral_gray_1;
+  }
+}

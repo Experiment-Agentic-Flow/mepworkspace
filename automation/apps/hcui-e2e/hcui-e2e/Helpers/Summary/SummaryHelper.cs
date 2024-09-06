@@ -216,6 +216,17 @@ namespace hcui_e2e.Helpers.Summary
       }
     }
 
+    public void VerifyMultipleRowsInTheSummaryGridWithMaterialGrouping(List<EstimateLineItemData> summaryGridDataList)
+    {
+      _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _summaryPage.WaitForSummaryFooterDataToBeVisible();
+      for (int index = 0; index < summaryGridDataList.Count; index++)
+      {
+        _assertHelper.AssertSummaryGridWithMaterialGrouping(summaryGridDataList[index], index);
+      }
+    }
+
     public void VerifySummaryFooterPriceAndLabor(string totalLaborInFooter, string totalPriceInFooter, bool scroll)
     {
       _waitHelper.PowerNap("large");

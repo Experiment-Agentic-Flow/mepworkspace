@@ -13,8 +13,7 @@ import {
   MiscFabricType,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import groupBy from 'lodash/groupBy';
-import pull from 'lodash/pull';
+import { groupBy, pull } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import { AnnotationReverter } from './annotation.reverter';
