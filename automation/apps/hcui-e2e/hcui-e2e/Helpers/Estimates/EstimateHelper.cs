@@ -283,6 +283,9 @@ namespace hcui_e2e.Helpers.Estimates
     {
       _estimatesPage.IsCreateEstimateButtonDisplayed();
       Assert.Equal(estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateName(rowIndex));
+      Assert.Equal(estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForProjectName(rowIndex));
+      Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(rowIndex));
+      Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(rowIndex));
     }
 
     private void CommonStepsToCreateATemplateEstimate

@@ -19,7 +19,7 @@ Scenario: All estimates displayed in All Estimates Landing page
     Given the estimator for <regionIndustry> has logged in
     When the estimator click create estimate,enter valid data and click on create button
     And the estimator navigates to all estimates page
-    Then estimate details with the project are displayed in all estimates page 
+    Then estimate details with the project are displayed in all estimates page
 
     Examples:
 		| regionIndustry |
