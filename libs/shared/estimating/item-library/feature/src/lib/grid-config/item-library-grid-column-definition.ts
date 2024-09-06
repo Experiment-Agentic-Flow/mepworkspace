@@ -7,19 +7,60 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 @Injectable()
 export class ItemLibraryGridColumnDefinition {
   private columns = [];
 
-  constructor(private translocoService: TranslocoService) {
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {
     this.setupColumns();
   }
 
-  getColumns(isMultipleLaborEnabled): MEPColumnOptions[] {
-    //If the multiple labor FF is enabeld add labor2 and labor3 columns 
+  getColumns(isMultipleLaborEnabled, isMigrateLegacyItemsEnabled): MEPColumnOptions[] {
+    if (isMigrateLegacyItemsEnabled) {
+      this.columns.splice(
+        6,
+        1,
+        createColumnOptions({
+          alignment: 'right',
+          allowEditing: true,
+          caption: `${this.translocoService.translate(`${featureScopeName}.columns.price.caption`)}`,
+          dataField: 'itemProps.netPrice',
+          dataType: 'number',
+          cellTemplate: 'precisionTwoCell',
+          headerCellTemplate: 'currencyHeaderCell',
+          editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
+          validationRules: [
+            createRangeRule({
+              min: 0.0,
+              max: 99999.0,
+              message: `${this.translocoService.translate(`${featureScopeName}.columns.price.maxRangeError`)}`,
+            }),
+          ],
+          setCellValue: (newData, value, currentRowData) => {
+            newData.itemProps = { netPrice: value };
+
+            if (!!currentRowData.itemProps.unitPrice) {
+              newData.itemProps.discountMultiplier = this.translocoLocaleService.localizeNumber(
+                value / currentRowData.itemProps.unitPrice,
+                'decimal',
+                undefined,
+                {
+                  maximumFractionDigits: 8,
+                }
+              );
+            }
+          },
+        })
+      );
+    }
+
+    //If the multiple labor FF is enabeld add labor2 and labor3 columns
     //TODO HON-27772 - TruEst_DEV_MultipleLaborColumns - After the FF is removed move the columns declaration in setup
     if (isMultipleLaborEnabled) {
-      this.columns.splice(9, 0,
+      this.columns.splice(
+        9,
+        0,
         createColumnOptions({
           alignment: 'right',
           allowEditing: true,
@@ -31,7 +72,9 @@ export class ItemLibraryGridColumnDefinition {
         })
       );
 
-      this.columns.splice(10, 0,
+      this.columns.splice(
+        10,
+        0,
         createColumnOptions({
           alignment: 'right',
           allowEditing: true,
@@ -43,7 +86,9 @@ export class ItemLibraryGridColumnDefinition {
         })
       );
 
-      this.columns.splice(11, 0,
+      this.columns.splice(
+        11,
+        0,
         createColumnOptions({
           alignment: 'right',
           allowEditing: true,
@@ -55,7 +100,9 @@ export class ItemLibraryGridColumnDefinition {
         })
       );
 
-      this.columns.splice(12, 0,
+      this.columns.splice(
+        12,
+        0,
         createColumnOptions({
           alignment: 'right',
           allowEditing: true,
@@ -67,7 +114,9 @@ export class ItemLibraryGridColumnDefinition {
         })
       );
 
-      this.columns.splice(13, 0,
+      this.columns.splice(
+        13,
+        0,
         createColumnOptions({
           alignment: 'right',
           allowEditing: true,

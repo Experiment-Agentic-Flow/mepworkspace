@@ -1,15 +1,16 @@
 import { Injectable } from '@angular/core';
-import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, of } from 'rxjs';
+import { map, Observable, of } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 
 @Injectable({ providedIn: 'root' })
 export class CtuiAssembliesStateService extends StateService {
-  contentProviders$: Observable<ContentProvider[]>;
+  contentSearchProvidersConfig$: Observable<ContentSearchProviderConfig[]>;
   selectedCustomerId$: Observable<string>;
   applicationSettings$: Observable<ApplicationSettings>;
   accessCraftTableEnabled$: Observable<boolean>;
@@ -17,11 +18,19 @@ export class CtuiAssembliesStateService extends StateService {
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private customerFacade: CustomerFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private applicationSettingsFacade: ApplicationSettingsFacade
   ) {
     super();
 
-    this.contentProviders$ = this.contentProviderFactory.contentProviders$;
+    this.contentSearchProvidersConfig$ = this.contentProviderFactory.contentProviders$.pipe(
+      map((providers) =>
+        providers
+          .filter(
+            (provider) => provider.providerKey !== Catalog.ItemLibrary && provider.providerKey !== Catalog.Assemblies
+          )
+          .map((provider) => provider.contentSearchConfig)
+      )
+    );
     this.selectedCustomerId$ = this.customerFacade.selectedCustomerId$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.accessCraftTableEnabled$ = of(true);

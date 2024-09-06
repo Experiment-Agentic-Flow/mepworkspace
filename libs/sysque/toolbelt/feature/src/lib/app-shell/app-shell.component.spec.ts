@@ -37,6 +37,7 @@ import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
+import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
@@ -269,7 +270,6 @@ describe('AppShellComponent', () => {
       return EMPTY;
     },
     setUpdatingExtendedDataStatus: jest.fn(),
-
   });
 
   beforeEach(async () => {
@@ -2391,6 +2391,44 @@ describe('AppShellComponent', () => {
     
     // Assert
     expect(component.facade.updateStorage).toHaveBeenCalled();
+  });
+
+  it('should handle storage event for apply panel data response', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.NoSelection),
+    });
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isMsgPopupVisible).toBe(true);
+    expect(component.dialogTitle).toBe(GlobalConstants.SelectApplyPanelSelectionRequired);
+    expect(component.dialogBody).toBe(GlobalConstants.SelectApplyPanelSelectionStructure);
+  });
+
+  it('should handle storage event for apply panel data response', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.SelectionMismatch),
+    });
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isMsgPopupVisible).toBe(true);
+    expect(component.dialogTitle).toBe(GlobalConstants.SelectApplyPanelSelectionMismatch);
+    expect(component.dialogBody).toBe(GlobalConstants.SelectApplyPanelSelectConduit);
   });
 
   it('should handle UPDATE_FAMILIES event', () => {

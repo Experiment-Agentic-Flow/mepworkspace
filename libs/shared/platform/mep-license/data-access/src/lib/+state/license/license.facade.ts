@@ -11,6 +11,7 @@ export class LicenseFacade {
   loaded$ = this.store.select(licenseQuery.getLicenseLoaded);
   licenseCheckedOut$ = this.store.select(licenseQuery.licenseCheckedOut);
   license$ = this.store.select(licenseQuery.getLicense);
+  licenseAccountId$ = this.store.select(licenseQuery.getLicenseAccountId);
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

@@ -7,7 +7,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
-
 describe('VersionDrawingsComponent', () => {
   let component: VersionDrawingsComponent;
   let fixture: ComponentFixture<VersionDrawingsComponent>;
@@ -54,28 +53,25 @@ describe('VersionDrawingsComponent', () => {
     },
   };
 
-    const partialExpectedGridOptions = {
-      keyExpr: 'id',
-      sorting: {
-        mode: 'single',
-      },
-      editing: {
-        allowUpdating: false,
-      },
-      scrolling: {
-        showScrollbar: 'onHover',
-        mode: 'infinite',
-      },
-      selectedRowKeys: [],
-      hoverStateEnabled: true,
-    };
+  const partialExpectedGridOptions = {
+    keyExpr: 'id',
+    sorting: {
+      mode: 'single',
+    },
+    editing: {
+      allowUpdating: false,
+    },
+    scrolling: {
+      showScrollbar: 'onHover',
+      mode: 'infinite',
+    },
+    selectedRowKeys: [],
+    hoverStateEnabled: true,
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [
-        VersionDrawingsComponent,
-        MockComponent(MEPGridComponent),
-      ],
+      declarations: [VersionDrawingsComponent, MockComponent(MEPGridComponent)],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -85,9 +81,7 @@ describe('VersionDrawingsComponent', () => {
           },
         }),
       ],
-      providers: [
-        { provide: VersionDrawingsConfig, useFactory: () => versionDrawingsConfigMock },
-      ],
+      providers: [{ provide: VersionDrawingsConfig, useFactory: () => versionDrawingsConfigMock }],
     }).compileComponents();
   });
 
@@ -154,7 +148,7 @@ describe('VersionDrawingsComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.gridOptions.selectedRowKeys).toEqual(<any>['test', 'test2' ]);
+      expect(component.gridOptions.selectedRowKeys).toEqual(<any>['test', 'test2']);
     });
   });
 
@@ -229,27 +223,33 @@ describe('VersionDrawingsComponent', () => {
 
     it('should set the header checkbox and drawingsSelected', () => {
       createComponent();
-      const selectedRowsDataMock: Drawing[] = [{
-        id: 'test',
-        userId: '',
-        name: '',
-        originalFileName: '',
-        thumbnailPath: '',
-        estimateId: '',
-        scaleId: '',
-        rotation: 0,
-        drawingStatus: '',
-        pageNumber: 0,
-        order: 0,
-        isConverting: false,
-        createdDate: '',
-        scale: undefined,
-        isDigitalDrawing: false,
-        isNoDrawing: false,
-        status: null,
-        hasAnnotations: false
-      }];
-      const mockEvent = { selectedRowKeys: [1], component: { totalCount: () => 5 }, selectedRowsData: selectedRowsDataMock };
+      const selectedRowsDataMock = [
+        {
+          id: 'test',
+          userId: '',
+          name: '',
+          originalFileName: '',
+          thumbnailPath: '',
+          estimateId: '',
+          scaleId: '',
+          rotation: 0,
+          drawingStatus: '',
+          pageNumber: 0,
+          order: 0,
+          isConverting: false,
+          createdDate: '',
+          scale: undefined,
+          isDigitalDrawing: false,
+          isNoDrawing: false,
+          status: null,
+          hasAnnotations: false,
+        },
+      ] as Drawing[];
+      const mockEvent = {
+        selectedRowKeys: [1],
+        component: { totalCount: () => 5 },
+        selectedRowsData: selectedRowsDataMock,
+      };
       component.onRowSelectionChanged(mockEvent);
       fixture.detectChanges();
       expect(component.selectAll).toBe(undefined);
@@ -360,27 +360,33 @@ describe('VersionDrawingsComponent', () => {
 
     it('should set the header checkbox and drawingsSelected', () => {
       createComponent();
-      const selectedRowsDataMock: Drawing[] = [{
-        id: 'test',
-        userId: '',
-        name: '',
-        originalFileName: '',
-        thumbnailPath: '',
-        estimateId: '',
-        scaleId: '',
-        rotation: 0,
-        drawingStatus: '',
-        pageNumber: 0,
-        order: 0,
-        isConverting: false,
-        createdDate: '',
-        scale: undefined,
-        isDigitalDrawing: false,
-        isNoDrawing: false,
-        status: null,
-        hasAnnotations: false
-      }];
-      const mockEvent = { selectedRowKeys: [1], component: { totalCount: () => 5 }, selectedRowsData: selectedRowsDataMock };
+      const selectedRowsDataMock = [
+        {
+          id: 'test',
+          userId: '',
+          name: '',
+          originalFileName: '',
+          thumbnailPath: '',
+          estimateId: '',
+          scaleId: '',
+          rotation: 0,
+          drawingStatus: '',
+          pageNumber: 0,
+          order: 0,
+          isConverting: false,
+          createdDate: '',
+          scale: undefined,
+          isDigitalDrawing: false,
+          isNoDrawing: false,
+          status: null,
+          hasAnnotations: false,
+        },
+      ] as Drawing[];
+      const mockEvent = {
+        selectedRowKeys: [1],
+        component: { totalCount: () => 5 },
+        selectedRowsData: selectedRowsDataMock,
+      };
       component.onRowSelectionChanged(mockEvent);
       fixture.detectChanges();
       expect(component.selectAll).toBe(undefined);
