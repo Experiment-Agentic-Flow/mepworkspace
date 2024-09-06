@@ -11,6 +11,5 @@ export interface ProductItem {
   material?: string;
   thumbnail?: string;
   image?: string;
-  addedToQuickList?: boolean;
   amount?: number;
 }

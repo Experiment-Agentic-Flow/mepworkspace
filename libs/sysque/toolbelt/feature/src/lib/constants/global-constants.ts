@@ -119,6 +119,7 @@ export class GlobalConstants {
   public static UPDATE_FAMILIES = 'updateFamilies';
   public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
   public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
+  public static PANEL_DATA_VALIDATION_RESPONSE = 'applyPanelDataValidationResponse';
 
   //#region Annotation Settings data
 

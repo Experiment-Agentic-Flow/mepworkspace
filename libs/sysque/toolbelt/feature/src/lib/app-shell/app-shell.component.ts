@@ -36,6 +36,7 @@ import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/s
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
+import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -545,6 +546,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
     if (event.key === GlobalConstants.DOWNLOAD_GENERIC_FAMILIES) {
       this.downloadGenericFamilies();
       this.checkIfMissingFamilies();
+      this.cd.detectChanges();
+    }
+
+    if (event.key === GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE) {
+      if (event.newValue === '') {
+        return;
+      }
+      this.isMsgPopupVisible = true;
+      this.getApplyPanelAlertInfo(event.newValue);
       this.cd.detectChanges();
     }
   }
@@ -1071,6 +1081,21 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.dialogTitle = GlobalConstants.TitleForSysQueConnect;
     this.dialogBody = GlobalConstants.BodyForSysQueConnect;
     this.isMsgPopupVisible = true;
+  }
+
+  private getApplyPanelAlertInfo(response: string): void {
+    switch (JSON.parse(response)) {
+      case PanelCircuitDataReturnCodes.NoSelection:
+        this.dialogTitle = GlobalConstants.SelectApplyPanelSelectionRequired;
+        this.dialogBody = GlobalConstants.SelectApplyPanelSelectionStructure;
+        break;
+      case PanelCircuitDataReturnCodes.SelectionMismatch:
+        this.dialogTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
+        this.dialogBody = GlobalConstants.SelectApplyPanelSelectConduit;
+        break;
+      default:
+        break;
+    }
   }
 
   /**
