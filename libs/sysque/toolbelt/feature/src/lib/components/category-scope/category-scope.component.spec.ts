@@ -4,8 +4,8 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
-import { DevExtremeModule, DxContextMenuComponent, DxContextMenuModule, DxPopupModule, DxProgressBarModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
-import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
+import { DxContextMenuComponent, DxContextMenuModule, DxPopupModule, DxProgressBarModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
@@ -65,6 +65,7 @@ describe('CategoryScopeComponent', () => {
     updateManageDestForCopyFittingList: jest.fn(),
     getSrcState: jest.fn().mockReturnValue(dockedState),
     setSrcState: jest.fn(),
+    updateLocalStorageForEditDuplicateAlert: jest.fn(),
     windowKey: {
       next: jest.fn(),
     },
@@ -1376,10 +1377,10 @@ it('should handle "remove default"', () => {
     component.defaultCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Duplicate } };
     const index = 0;
-
+    const spy = jest.spyOn(component.categoryFacade,'updateLocalStorageForEditDuplicateAlert')
     component.onContextMenuItemClick(event, famInfoItem, index);
-
-    expect(famInfoItem.isFromDuplicate).toEqual(true);
+   
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_ALERT,  JSON.stringify(true));
   });
 
   it('should handle Edit', () => {
@@ -1388,7 +1389,6 @@ it('should handle "remove default"', () => {
     component.defaultCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Edit } };
     const index = 0;
-
     component.onContextMenuItemClick(event, famInfoItem, index);
 
     expect(famInfoItem.isFromEdit).toEqual(true);
@@ -1403,7 +1403,7 @@ it('should handle "remove default"', () => {
 
     component.onContextMenuItemClick(event, famInfoItem, index);
 
-    expect(famInfoItem.isFromDuplicate).toEqual(true);
+    expect(famInfoItem.isFromDuplicate).toEqual(false);
   });
 
   //#region manage mode styling tests
@@ -1623,5 +1623,22 @@ it('should handle "remove default"', () => {
     component.handleStorageEvent(event);
 
     expect(mockCategoryScopeFacade.createAddFamilyInformationBasedOnItemType).toBeCalledWith(response.DialogType);
+    
   });
+  
+  it('should handle SHOW_EDIT_DUPLICATE_ITEM_WINDOW event', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW,
+      newValue: JSON.stringify(true),
+    });
+
+    const spy = jest.spyOn(component.categoryFacade, 'getAddFamilyInformationDialogType');
+
+    component.duplicateFitting = fittingItem1 as IFamilyInformationItem;
+
+    component.handleStorageEvent(event);
+    
+    expect(spy).toHaveBeenCalledWith(component.duplicateFitting);
+  });
+
 });

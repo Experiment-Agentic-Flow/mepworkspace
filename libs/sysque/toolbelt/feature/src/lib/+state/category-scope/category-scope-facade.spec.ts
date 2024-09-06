@@ -1035,7 +1035,7 @@ describe('CategoryScopeFacade', () => {
     jest.spyOn(electricalServiceState, 'getElectricalState').mockReturnValue(dockedState);
     jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue(dockedState);
   
-    const result = facade.getDockedState();
+    const result = facade.getDockedState(false);
   
     expect(result).toEqual(dockedState);
   });

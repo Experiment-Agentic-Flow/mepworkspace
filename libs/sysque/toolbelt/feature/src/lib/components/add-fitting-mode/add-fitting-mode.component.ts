@@ -149,6 +149,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     this.duplicateListIndex = 0;
     this.replaceAll = false;
     this.child.updateStatus();
+    this.cdr.detectChanges();
   }
 
   public getAlertInfo(): void {

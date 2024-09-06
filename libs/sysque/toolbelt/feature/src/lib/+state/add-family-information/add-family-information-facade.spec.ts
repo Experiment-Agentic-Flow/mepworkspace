@@ -17,6 +17,7 @@ import { of } from 'rxjs';
 import { LineGraphicsDialogConfig } from '../../components/add-family-information/line-graphics';
 import { ServiceType } from '../../models/family-information-model';
 import { CreateServiceTypeDialogConfig } from '../../components/add-family-information/create-service-type';
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 describe('AddFamilyInformationFacade', () => {
   let messageService: ReceiveMessageHandler;
@@ -25,6 +26,7 @@ describe('AddFamilyInformationFacade', () => {
   let store: MockStore<AddFamilyInformationState>;
   let familyInformationService: FamilyInformationService;
   let backendService: BackendService;
+  let sysqueStateService: SysQueStateService
 
   backendService = {} as BackendService;
   backendService.messageHandler = {} as any;
@@ -37,8 +39,9 @@ describe('AddFamilyInformationFacade', () => {
     localStorageService = TestBed.inject(LocalStorageService);
     familyInformationService = TestBed.inject(FamilyInformationService);
     backendService = TestBed.inject(BackendService);
+    sysqueStateService = TestBed.inject(SysQueStateService);
     store = TestBed.inject(MockStore);
-    facade = new AddFamilyInformationFacade(store, messageService, localStorageService, backendService);
+    facade = new AddFamilyInformationFacade(store, messageService, localStorageService, backendService,sysqueStateService);
   });
 
   it('should call registerControllers of ReceiveMessageHandler when registerControllers is called', () => {

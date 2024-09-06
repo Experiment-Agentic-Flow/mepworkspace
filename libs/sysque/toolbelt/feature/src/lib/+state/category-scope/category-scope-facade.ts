@@ -41,7 +41,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     private store: Store,
     private sysqueStateService: SysQueStateService
   ) {}
-
+ 
   public registerControllers(): void {
     if (this.windowKey.value === 'adf' || this.windowKey.value === 'src') {
       this.receiveMessageHandler.registerController(
@@ -99,7 +99,6 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
 
   public getLocalStorageUpdateForManageDest(state: SysqueElectricalState): void {
     this.getManageDestState(state);
-   // this.updateLocalStorage(GlobalConstants.CURRENT_DEST_STATE, state);
     this.setSrcState(state);
   }
 
@@ -121,9 +120,9 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     this.sysqueStateService.setManageSrcState(srcState);
   }
 
-  public getDockedState(): SysqueElectricalState {
+  public getDockedState(isManageMode: boolean): SysqueElectricalState {
     const state = this.sysqueStateService.getElectricalState();
-    if (state.selectedSystem === undefined || state.selectedCategory === undefined || state.selectedSystem === '' || state.selectedCategory === '') {
+    if (!isManageMode || state.selectedSystem === undefined || state.selectedCategory === undefined || state.selectedSystem === '' || state.selectedCategory === '') {
       return this.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     } else {
       return this.sysqueStateService.getElectricalState();
@@ -140,6 +139,10 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
 
   public getSystemState(): any {
     return this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+  }
+
+  public updateLocalStorageForEditDuplicateAlert(key: string, value: any): void {
+    this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
   public getAddFamilyInformationDialogType(item: IFamilyInformationItem): void {
