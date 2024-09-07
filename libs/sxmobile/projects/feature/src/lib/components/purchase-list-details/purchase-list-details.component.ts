@@ -177,7 +177,11 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   }
 
   getCounterConfig(product) {
-    const { quantity, quantityUom } = this.findProductInQuickList(product);
+    const quickListProduct = this.findProductInQuickList(product);
+    if (!quickListProduct) {
+      return undefined;
+    }
+    const { quantity, quantityUom } = quickListProduct;
     return { counter: quantity, uom: quantityUom, step: 100 };
   }
 

@@ -5,7 +5,7 @@ import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-acce
 import { MockService } from "ng-mocks";
 import { EMPTY, Subject } from "rxjs";
 import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
-import { ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
+import { ProcurementProject, QuantityUom } from "@hcworkspace/sxmobile/projects/model";
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -36,12 +36,12 @@ describe('PurchaseListDetailsComponent', () => {
   };
 
   const mockQuickList = [
-    { id: '1', name: 'Product A', quantity: 3 },
-    { id: '2', name: 'Product B', quantity: 5 },
+    { id: '1', name: 'Product A', quantity: 3, quantityUom: QuantityUom.FT },
+    { id: '2', name: 'Product B', quantity: 5, quantityUom: QuantityUom.FT },
   ];
 
-  const mockProduct = { id: '1', name: 'Product A' };
-  const mockProductNotInQuickList = { id: '3', name: 'Product C' };
+  const mockProduct = { id: '1', name: 'Product A', quantity: 3 };
+  const mockProductNotInQuickList = { id: '3', name: 'Product C', quantity: null };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -101,16 +101,29 @@ describe('PurchaseListDetailsComponent', () => {
     expect(removeFromQuickListSpy).toHaveBeenCalledWith(mockSelectProject.id, component.purchaseListItems[0].id);
   });
 
-
-  describe('getQuantity', () => {
-    it('should return the correct quantity for a product in the quick list', () => {
-      const quantity = component.getQuantity(mockProduct);
-      expect(quantity).toBe(3);
+  describe('findProductInQuickList', () => {
+    it('should find a product in the quick list by product ID', () => {
+      const result = component.findProductInQuickList(mockProduct);
+      expect(result).toEqual(mockQuickList[0]);
     });
 
-    it('should return undefined for a product not in the quick list', () => {
-      const quantity = component.getQuantity(mockProductNotInQuickList);
-      expect(quantity).toBeUndefined();
+    it('should return undefined if the product is not in the quick list', () => {
+      const result = component.findProductInQuickList(mockProductNotInQuickList);
+      expect(result).toBeUndefined();
+    });
+  });
+
+  describe('getCounterConfig', () => {
+    it('should return the correct counter configuration for a product in the quick list', () => {
+      component.quickList = mockQuickList;
+      const result = component.getCounterConfig(mockProduct);
+      expect(result).toEqual({ counter: 3, uom: QuantityUom.FT, step: 100 });
+    });
+
+    it('should return undefined if the product is not in the quick list', () => {
+      component.quickList = mockQuickList;
+      const result = component.getCounterConfig(mockProductNotInQuickList);
+      expect(result).toBeUndefined();
     });
   });
 
