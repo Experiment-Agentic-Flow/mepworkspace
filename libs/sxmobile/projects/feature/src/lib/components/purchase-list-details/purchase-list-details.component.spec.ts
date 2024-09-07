@@ -3,9 +3,10 @@ import { PurchaseListDetailsComponent } from './purchase-list-details.component'
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { MockService } from "ng-mocks";
-import { EMPTY, Subject } from "rxjs";
+import { EMPTY, of, Subject } from "rxjs";
 import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
-import { ProcurementProject, QuantityUom } from "@hcworkspace/sxmobile/projects/model";
+import { ProcurementProject, PurchaseList, QuantityUom } from "@hcworkspace/sxmobile/projects/model";
+import { Router } from "@angular/router";
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -42,6 +43,24 @@ describe('PurchaseListDetailsComponent', () => {
 
   const mockProduct = { id: '1', name: 'Product A', quantity: 3 };
   const mockProductNotInQuickList = { id: '3', name: 'Product C', quantity: null };
+  const mockPurchaseLists: PurchaseList[] = [
+    {
+      id: '1',
+      name: 'Office Supplies',
+      updatedAt: '2024-07-25T10:00:00Z',
+      ownerName: 'Alice Johnson',
+      itemCount: 15,
+      description: 'A collection of office supplies including pens, notepads, and staplers.',
+    },
+    {
+      id: '2',
+      name: 'Kitchen Appliances',
+      updatedAt: '2024-07-25T11:00:00Z',
+      ownerName: 'Bob Smith',
+      itemCount: 8,
+      description: 'Various kitchen appliances like a blender, toaster, and coffee maker.',
+    },
+  ];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -66,6 +85,13 @@ describe('PurchaseListDetailsComponent', () => {
     const setBreadcrumbsSpy = jest.spyOn(component, 'setBreadcrumbs');
     component.ngOnInit();
     expect(setBreadcrumbsSpy).toHaveBeenCalled();
+  });
+
+  it('should set selected purchase list on init', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    projectsFacade.selectedPurchaseList$ = of(mockPurchaseLists[0]);
+    component.ngOnInit();
+    expect(component.selectedPurchaseList).toEqual(mockPurchaseLists[0]);
   });
 
   it('should determine if toggle is visible based on window width', () => {
@@ -148,6 +174,21 @@ describe('PurchaseListDetailsComponent', () => {
     it('should return false if the product is not in the quick list', () => {
       const isInList = component.isInQuickList(mockProductNotInQuickList);
       expect(isInList).toBeFalsy();
+    });
+  });
+
+  describe('handleProductsAddedToQuickList', () => {
+    it('should show spinner and update quickList when quick lists and project are available', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const mockQuickLists = { '1': mockQuickList };
+
+      projectsFacade.getQuickLists$ = of(mockQuickLists);
+      projectsFacade.selectedProject$ = of(mockSelectProject as ProcurementProject);
+
+      component.handleProductsAddedToQuickList();
+
+      expect(component.quickList).toEqual(mockQuickList);
+      expect(component.showSpinner).toBeFalsy();
     });
   });
 
@@ -268,4 +309,17 @@ describe('PurchaseListDetailsComponent', () => {
     });
   });
 
+  describe('navigateToDetails', () => {
+    it('should navigate to the correct product details URL', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
+      const expectedUrl = ['projects/1/purchaselist/100/1'];
+      component.selectedProject = mockSelectProject;
+      component.selectedPurchaseList = { id: '100', name: 'Test Purchase List' } as PurchaseList;
+
+      component.navigateToDetails(mockProduct);
+
+      expect(routerSpy).toHaveBeenCalledWith(expectedUrl);
+    });
+  });
 });
