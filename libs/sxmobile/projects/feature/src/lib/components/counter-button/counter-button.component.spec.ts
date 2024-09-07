@@ -23,25 +23,25 @@ describe('CounterButtonComponent', () => {
 
   it('should increment the counter', () => {
     jest.spyOn(component.counterChange, 'emit');
-    component.counter = 100;
+    component.config.counter = 100;
     component.increment();
-    expect(component.counter).toBe(200);
+    expect(component.config.counter).toBe(200);
     expect(component.counterChange.emit).toHaveBeenCalledWith(200);
   });
 
   it('should decrement the counter', () => {
     jest.spyOn(component.counterChange, 'emit');
-    component.counter = 300;
+    component.config.counter = 300;
     component.decrement();
-    expect(component.counter).toBe(200);
+    expect(component.config.counter).toBe(200);
     expect(component.counterChange.emit).toHaveBeenCalledWith(200);
   });
 
   it('should not decrement the counter below 0', () => {
     jest.spyOn(component.counterChange, 'emit');
-    component.counter = 0;
+    component.config.counter = 0;
     component.decrement();
-    expect(component.counter).toBe(0);
-    expect(component.counterChange.emit).not.toHaveBeenCalled();
+    expect(component.config.counter).toBe(0);
+    expect(component.counterChange.emit).toHaveBeenCalledWith(0);
   });
 });
