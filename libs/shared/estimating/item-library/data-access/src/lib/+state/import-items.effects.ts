@@ -55,6 +55,23 @@ export class ImportItemsEffects {
     private importItemsService: ImportItemsService
   ) {}
 
+  cancelImport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ImportItemsActions.fileImportCancelled),
+      withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+      switchMap(([_, selectedFile]) => {
+        return this.importItemsService.cancelImport(selectedFile.id).pipe(
+          map((_) => {
+            return ImportItemsActions.cancelImportSuccess();
+          }),
+          catchError(() => {
+            return of(ImportItemsActions.cancelImportFailed());
+          })
+        );
+      })
+    )
+  );
+
   hubConnectionLost$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ngrxSignalr.signalrError, signalrReconnecting),
@@ -105,13 +122,13 @@ export class ImportItemsEffects {
               case ImportItemsStatus.dataStagingInProgress:
                 return ImportItemsActions.dataStagingInProgress();
               case ImportItemsStatus.dataStagingFailed:
-                  return ImportItemsActions.dataStagingFailed();
+                return ImportItemsActions.dataStagingFailed();
               case ImportItemsStatus.dataStaged:
                 return ImportItemsActions.dataStaged();
               case ImportItemsStatus.confirmingImport:
                 return ImportItemsActions.confirmingImport();
-                case ImportItemsStatus.confirmingImportFailed:
-                  return ImportItemsActions.confirmingImportFailed();
+              case ImportItemsStatus.confirmingImportFailed:
+                return ImportItemsActions.confirmingImportFailed();
               case ImportItemsStatus.importSuccess:
                 return ImportItemsActions.importSuccess();
               case ImportItemsStatus.dataAlreadyExtracted:

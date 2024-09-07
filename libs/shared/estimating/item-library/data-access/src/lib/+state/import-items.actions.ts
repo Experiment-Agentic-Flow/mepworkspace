@@ -55,3 +55,7 @@ export const confirmImport = createAction('[ImportItems] Confirm Import');
 export const confirmImportSuccess = createAction('[ImportItems] Confirm Import Success');
 
 export const confirmImportFailed = createAction('[ImportItems] Confirm Import Failed');
+
+export const cancelImportSuccess = createAction('[ImportItems] Cancel Import Success');
+
+export const cancelImportFailed = createAction('[ImportItems] Cancel Import Failed');
