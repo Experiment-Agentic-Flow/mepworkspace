@@ -46,6 +46,8 @@ export class QuickListComponent implements OnInit, OnDestroy {
     });
 
     this.projectFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
+      this.showSpinner = true;
+
       if (project?.formattedAddress) {
         this.selectedProject = project;
 

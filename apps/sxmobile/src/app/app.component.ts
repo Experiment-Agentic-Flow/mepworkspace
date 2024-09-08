@@ -104,8 +104,14 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   changeProject(e: ValueChangedEvent) {
-    this.router.navigate([`/projects/${e.value}`]);
+    if(!this.isQuickListRoute) {
+      this.router.navigate([`/projects/${e.value}`]);
+    } else {
+      this.router.navigate([`/projects/${e.value}/quick-list`]);
+    }
+
     this.showSpinner = true;
+
   }
 
   getProjectById(projectId: string): ProcurementProject {
