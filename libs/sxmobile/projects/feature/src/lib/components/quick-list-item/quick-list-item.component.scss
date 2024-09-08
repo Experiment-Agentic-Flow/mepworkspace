@@ -35,7 +35,6 @@
 
     @media screen and (max-width: 767px) {
       @include fx-flex-width(70%);
-      max-width: initial;
     }
 
     .product-name {
@@ -119,6 +118,11 @@
 
   .comment-wrapper {
     border-top: 1px solid $col_neutral_gray_0;
+
+    @media screen and (min-width: 768px) {
+      @include fx-flex-width(100%);
+      width: 100%;
+    }
 
     .theme-input {
       height: 48px;
