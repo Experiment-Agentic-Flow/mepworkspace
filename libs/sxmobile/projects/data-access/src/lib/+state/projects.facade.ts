@@ -98,4 +98,8 @@ export class SxmobileProjectsFacade {
   changeProductQuantity(projectId: string, productId: string, quantity: number) {
     this.store.dispatch(ProjectsActions.changeProductQuantity({ projectId, productId, quantity }));
   }
+
+  addQuickListItemComment(projectId: string, productItem: ProductItem, comment: string  ) {
+    this.store.dispatch(ProjectsActions.addQuickListItemComment({ projectId, productItem, comment }));
+  }
 }
