@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import { CounterButtonComponent } from "./counter-button.component";
 
 describe('CounterButtonComponent', () => {
@@ -44,4 +44,73 @@ describe('CounterButtonComponent', () => {
     expect(component.config.counter).toBe(0);
     expect(component.counterChange.emit).toHaveBeenCalledWith(0);
   });
+
+  it('should toggle edit mode and focus on the input', () => {
+    const inputElement = { focus: jest.fn(), select: jest.fn() };
+    component.counterInput = { nativeElement: inputElement } as ElementRef;
+
+    component.toggleEdit();
+
+    expect(component.isEditing).toBe(true);
+    setTimeout(() => {
+      expect(component.counterInput.nativeElement.focus).toHaveBeenCalled();
+      expect(component.counterInput.nativeElement.select).toHaveBeenCalled();
+    }, 0);
+  });
+
+  it('should update counter on valid input change', () => {
+    const event = { target: { value: '150' } };
+    jest.spyOn(component.counterChange, 'emit');
+
+    component.onCounterInputChange(event);
+
+    expect(component.config.counter).toBe(150);
+    expect(component.isEditing).toBe(false);
+    expect(component.counterChange.emit).toHaveBeenCalledWith(150);
+  });
+
+  it('should not update counter on invalid input change', () => {
+    const event = { target: { value: 'abc' } };
+    const initialCounter = component.config.counter;
+
+    component.onCounterInputChange(event);
+
+    expect(component.config.counter).toBe(initialCounter); // Counter should remain unchanged
+  });
+
+  it('should handle blur event and update the counter', () => {
+    const event = { type: 'blur', target: { value: '250' } };
+    jest.spyOn(component, 'onCounterInputChange');
+
+    component.onBlurOrEnter(event);
+
+    expect(component.onCounterInputChange).toHaveBeenCalledWith(event);
+  });
+
+  it('should handle Enter keydown and update the counter', () => {
+    const event = { type: 'keydown', key: 'Enter', target: { value: '300' } };
+    jest.spyOn(component, 'onCounterInputChange');
+
+    component.onBlurOrEnter(event);
+
+    expect(component.onCounterInputChange).toHaveBeenCalledWith(event);
+  });
+
+  it('should not update the counter on other keydown events', () => {
+    const event = { type: 'keydown', key: 'Escape', target: { value: '350' } };
+    jest.spyOn(component, 'onCounterInputChange');
+
+    component.onBlurOrEnter(event);
+
+    expect(component.onCounterInputChange).not.toHaveBeenCalled();
+  });
+
+  it('should remove non-numeric characters from input', () => {
+    const event = { target: { value: '12a3b' } };
+
+    component.validateInput(event);
+
+    expect(event.target.value).toBe('123'); // Non-numeric characters removed
+  });
+
 });
