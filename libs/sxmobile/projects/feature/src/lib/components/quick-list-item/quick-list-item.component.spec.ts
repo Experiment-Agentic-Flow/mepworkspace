@@ -25,7 +25,7 @@ describe('QuickListItemComponent', () => {
     selectedProject$: EMPTY,
     allUserProjectsItems$: EMPTY,
     getQuickLists$: EMPTY,
-    changeProductAmount: jest.fn(),
+    changeProductQuantity: jest.fn(),
     addQuickListItemComment: jest.fn(),
     removeFromQuickList: jest.fn(),
   });
@@ -79,12 +79,12 @@ describe('QuickListItemComponent', () => {
   it('should handle handleCounterChange', () => {
     const component = fixture.componentInstance;
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    const changeProductAmountSpy = jest.spyOn(projectsFacade, 'changeProductAmount');
+    const changeProductAmountSpy = jest.spyOn(projectsFacade, 'changeProductQuantity');
     component.selectedProject = mockProjects[0];
     component.productItem = { id: '2', productName: 'prodName' };
     component.handleCounterChange(2);
 
-    expect(changeProductAmountSpy).toHaveBeenCalledWith(component.selectedProject.id, component.productItem, 2);
+    expect(changeProductAmountSpy).toHaveBeenCalledWith(component.selectedProject.id, component.productItem.id, 2);
   });
 
   it('should handle removeFromQuickList', () => {
@@ -98,7 +98,7 @@ describe('QuickListItemComponent', () => {
     component.productItem = { id: '2', productName: 'prodName' };
     component.removeFromQuickList();
 
-    expect(removeFromQuickListSpy).toHaveBeenCalledWith(component.selectedProject.id, component.productItem);
+    expect(removeFromQuickListSpy).toHaveBeenCalledWith(component.selectedProject.id, component.productItem.id);
     expect(toastService.success).toHaveBeenCalled();
   });
 

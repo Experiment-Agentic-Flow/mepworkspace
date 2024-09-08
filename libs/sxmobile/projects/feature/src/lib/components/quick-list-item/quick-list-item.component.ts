@@ -1,6 +1,6 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
-import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem, QuantityUom } from '@hcworkspace/sxmobile/projects/model';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
@@ -44,12 +44,12 @@ export class QuickListItemComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
   }
 
-  handleCounterChange(amount: number) {
-    this.projectsFacade.changeProductAmount(this.selectedProject?.id, this.productItem, amount);
+  handleCounterChange(quantity: number) {
+    this.projectsFacade.changeProductQuantity(this.selectedProject?.id, this.productItem.id, quantity);
   }
 
   removeFromQuickList() {
-    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.productItem);
+    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.productItem.id);
 
     this.toastService.success('Product was removed from Quick List successfully', null, 750);
   }
@@ -76,5 +76,17 @@ export class QuickListItemComponent implements OnInit, OnDestroy {
 
   startEdit() {
     this.isEditing = true;
+  }
+
+  getCounterConfig() {
+    if (!this.productItem) {
+      return {
+        counter: this.productItem?.quantity || 100,
+        uom: this.productItem?.quantityUom || QuantityUom.EA,
+        step: 100,
+      };
+    }
+    const { quantity, quantityUom } = this.productItem;
+    return { counter: quantity, uom: quantityUom, step: 100 };
   }
 }
