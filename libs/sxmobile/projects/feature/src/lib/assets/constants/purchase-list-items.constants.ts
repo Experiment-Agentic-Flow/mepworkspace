@@ -1,16 +1,14 @@
-import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
+import { ProductItem, QuantityUom } from '@hcworkspace/sxmobile/projects/model';
 
 export const MOCK_PURCHASE_LIST_ITEMS: ProductItem[] = [
   {
     id: '1',
     thumbnail: 'yellow',
     productName: 'Copper Building Wire Thw -300-yel-37str cu-500r',
-    manufacturerName:
-      'Cooper Building some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
-    manufacturerCatalogCode:
-      'THW-300-YEL-37S some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
-    comment: '',
-    amount: 0,
+    manufacturerName: 'Cooper Building some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
+    manufacturerCatalogCode: 'THW-300-YEL-37S some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
+    quantity: 500,
+    quantityUom: QuantityUom.FT,
     upc: ' 98010012046',
     commodityName: 'Copper Building Wire Thw-Tw-Str',
     countryOfOriginName: 'USA',
@@ -20,11 +18,10 @@ export const MOCK_PURCHASE_LIST_ITEMS: ProductItem[] = [
     id: '10',
     thumbnail: 'brown',
     productName: 'Copper Building Wire Thw -300-yel-37str cu-500r',
-    manufacturerName:
-      'Cooper Building some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
-    manufacturerCatalogCode:
-      'THW-300-BRN-37S some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
-    comment: '',
+    manufacturerName: 'Cooper Building some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
+    manufacturerCatalogCode: 'THW-300-BRN-37S some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
+    quantity: 0,
+    quantityUom: QuantityUom.EA,
     upc: ' 98010012046',
     commodityName: 'Copper Building Wire Thw-Tw-Str',
     countryOfOriginName: 'USA',
@@ -34,12 +31,10 @@ export const MOCK_PURCHASE_LIST_ITEMS: ProductItem[] = [
     id: '2',
     thumbnail: 'silver',
     productName: 'Copper Building Wire Thw -300-yel-37str cu-500r',
-    manufacturerName:
-      'Cooper Building some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
-    manufacturerCatalogCode:
-      'THW-300-GRY-37S some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
-    comment: '',
-    amount: 0,
+    manufacturerName: 'Cooper Building some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
+    manufacturerCatalogCode: 'THW-300-GRY-37S some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
+    quantity: 500,
+    quantityUom: QuantityUom.BG,
     upc: ' 98010012046',
     commodityName: 'Copper Building Wire Thw-Tw-Str',
     countryOfOriginName: 'USA',
@@ -49,12 +44,10 @@ export const MOCK_PURCHASE_LIST_ITEMS: ProductItem[] = [
     id: '3',
     thumbnail: 'red',
     productName: 'Copper Building Wire Thw -300-yel-37str cu-500r',
-    manufacturerName:
-      'Cooper Building some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
-    manufacturerCatalogCode:
-      'THW-300-RED-37S some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
-    comment: '',
-    amount: 0,
+    manufacturerName: 'Cooper Building some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
+    manufacturerCatalogCode: 'THW-300-RED-37S some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
+    quantity: 500,
+    quantityUom: QuantityUom.PS,
     upc: ' 98010012046',
     commodityName: 'Copper Building Wire Thw-Tw-Str',
     countryOfOriginName: 'USA',
@@ -64,12 +57,10 @@ export const MOCK_PURCHASE_LIST_ITEMS: ProductItem[] = [
     id: '4',
     thumbnail: 'green',
     productName: 'Copper Building Wire Thw -300-yel-37str cu-500r',
-    manufacturerName:
-      'Cooper Building some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
-    manufacturerCatalogCode:
-      'THW-300-GRN-37S some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
-    comment: '',
-    amount: 0,
+    manufacturerName: 'Cooper Building some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
+    manufacturerCatalogCode: 'THW-300-GRN-37S some long text goes here some long text goes here some long text goes here some long text goes here some long text goes here',
+    quantity: null,
+    quantityUom: null,
     upc: ' 98010012046',
     commodityName: 'Copper Building Wire Thw-Tw-Str',
     countryOfOriginName: 'USA',

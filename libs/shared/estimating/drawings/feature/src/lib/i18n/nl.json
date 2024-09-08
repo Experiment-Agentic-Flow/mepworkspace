@@ -16,7 +16,10 @@
     "continue": "Doorgaan",
     "selectSystems": "Volgende: Systemen",
     "nextTakeOff": "Volgende: Start hoeveelheden bepalen",
-    "noScaleSet": "Schaal vereist"
+    "noScaleSet": "Schaal vereist",
+    "scaleDetected": "Schaal werd automatisch herkend",
+    "scaleNotDetected": "Schaal kon niet automatisch worden herkend",
+    "calibrateDrawing": "Kalibreren"
   },
   "takeoff": {
     "uploadNewDrawing": "Nieuwe tekening uploaden",
@@ -77,7 +80,11 @@
     "link": "Linken",
     "linkButtonTooltip": "Link de geselecteerde huidige tekeningversie aan de geselecteerde nieuwe tekeningversie",
     "unlinkButtonTooltip": "Link verwijderen",
-    "drawingVersioning": "Versiebeheer van tekeningen"
+    "drawingVersioning": "Versiebeheer van tekeningen",
+    "description": "Sommige van uw tekeningen hebben het versiebeheerproces niet doorstaan. U kunt de mislukte versies hier opnieuw proberen.",
+    "retryFailedVersions": "Probeer mislukte versies opnieuw",
+    "failures": "Mislukkingen",
+    "close": "Sluiten" 
   },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",
