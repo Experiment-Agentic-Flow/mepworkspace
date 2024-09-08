@@ -85,7 +85,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
           return quickLists !== undefined && selectedProject !== undefined
         }),
         map(([quickLists, selectedProject]) => {
-          return quickLists[this.selectedProject?.id] || [];
+          return quickLists[selectedProject.id] || [];
         }),
         takeUntil(this.unsubscribe$)
       )
@@ -154,17 +154,8 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     return this.innerWidth > DeviceWidth.mobileMaxWidth;
   }
 
-  addToQuickList(productItem, i) {
-    this.purchaseListItems = this.purchaseListItems.map((item, index) => {
-      if (productItem.id === item.id) {
-        return {
-          ...item,
-          amount: 1
-        };
-      }
-      return item;
-    });
-    this.projectsFacade.addToQuickList(this.selectedProject?.id, this.purchaseListItems[i]);
+  addToQuickList(productItem) {
+    this.projectsFacade.addToQuickList(this.selectedProject?.id, productItem);
     this.toastService.success(
       'Product was added to the Quick List successfully',
       null,
@@ -172,17 +163,8 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     );
   }
 
-  removeFromQuickList(productItem, i) {
-    this.purchaseListItems = this.purchaseListItems.map((item, index) => {
-      if (productItem.id === item.id) {
-        return {
-          ...item,
-          amount: 0
-        };
-      }
-      return item;
-    });
-    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.purchaseListItems[i]);
+  removeFromQuickList(productItem) {
+    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, productItem.id);
     this.toastService.success(
       'Product was removed from Quick List successfully',
       null,
@@ -190,14 +172,22 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     );
   }
 
-  getAmount(product) {
-    return this.quickList.find(item => product.id === item.id)?.amount;
+  findProductInQuickList(product: ProductItem) {
+    return this.quickList.find(item => product.id === item.id);
   }
 
-  handleCounterChange(amount, product) {
-    this.projectsFacade.changeProductAmount(this.selectedProject?.id, product, amount);
+  getCounterConfig(product: ProductItem) {
+    const quickListProduct = this.findProductInQuickList(product);
+    if (!quickListProduct) {
+      return undefined;
+    }
+    const { quantity, quantityUom } = quickListProduct;
+    return { counter: quantity, uom: quantityUom, step: 100 };
   }
 
+  handleCounterChange(quantity: number, product: ProductItem) {
+    this.projectsFacade.changeProductQuantity(this.selectedProject?.id, product.id, quantity);
+  }
 
   isInQuickList(product) {
     return !!this.quickList.find(item => product.id === item.id);

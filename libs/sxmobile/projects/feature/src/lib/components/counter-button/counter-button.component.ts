@@ -1,4 +1,6 @@
-import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from "@angular/core";
+import { QuantityUom } from "@hcworkspace/sxmobile/projects/model";
+import { CounterConfig } from "./counter-config";
 
 @Component({
   selector: 'mep-counter-button',
@@ -7,17 +9,53 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
 })
 export class CounterButtonComponent {
 
-  @Input() counter: number = 1;
+  @Input() config: CounterConfig = {
+    counter: 0,
+    uom: QuantityUom.EA,
+    step: 100
+  };
   @Output() counterChange: EventEmitter<number> = new EventEmitter<number>();
+  @ViewChild('counterInput') counterInput!: ElementRef<HTMLInputElement>;
+  isEditing: boolean = false;
 
-  increment() {
-    this.counter++;
-    this.counterChange.emit(this.counter);
+  increment(): void {
+    this.config.counter = this.config.counter + this.config.step;
+    this.counterChange.emit(this.config.counter);
   }
 
-  decrement() {
-    if (this.counter < 2) return;
-    this.counter--;
-    this.counterChange.emit(this.counter);
+  decrement(): void {
+    this.config.counter = this.config.counter - this.config.step;
+    if (this.config.counter < 1) this.config.counter = 0;
+    this.counterChange.emit(this.config.counter);
+  }
+
+  toggleEdit(): void {
+    this.isEditing = true;
+    setTimeout(() => {
+      this.counterInput.nativeElement.focus();
+      this.counterInput.nativeElement.select();
+    });
+  }
+
+  onCounterInputChange(event: Event): void {
+    const inputElement = event.target as HTMLInputElement;
+    const value = +inputElement.value;
+    this.config.counter = isNaN(value) ? this.config.counter : value;
+    this.isEditing = false;
+    this.counterChange.emit(this.config.counter);
+  }
+
+  onBlurOrEnter(event: KeyboardEvent | FocusEvent): void {
+    if (event.type === 'blur' || (event as KeyboardEvent).key === 'Enter') {
+      this.onCounterInputChange(event);
+    }
+  }
+
+  validateInput(event: Event): void {
+    const inputElement = event.target as HTMLInputElement;
+    const inputValue = inputElement.value;
+    if (!/^\d*$/.test(inputValue)) {
+      inputElement.value = inputValue.replace(/[^0-9]/g, '');
+    }
   }
 }

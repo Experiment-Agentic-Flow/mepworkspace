@@ -1,3 +1,5 @@
+import { QuantityUom } from "./quantity-uom.enam";
+
 export interface ProductItem {
   id: string;
   commodityName?: string;
@@ -11,5 +13,6 @@ export interface ProductItem {
   material?: string;
   thumbnail?: string;
   image?: string;
-  amount?: number;
+  quantity?: number;
+  quantityUom?: QuantityUom;
 }
