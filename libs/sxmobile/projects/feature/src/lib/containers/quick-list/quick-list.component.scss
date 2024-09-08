@@ -4,6 +4,7 @@
   .quick-list-page-container {
     padding: 24px 32px;
     position: relative;
+    height: 100%;
 
     .close-btn {
       border: none;
@@ -97,5 +98,21 @@
 
   ng-select {
     min-height: 48px;
+  }
+
+  .quick-list-empty-container {
+    height: 60%;
+    justify-content: center;
+    align-items: center;
+
+    .icon-quick-list {
+      background-size: contain;
+    }
+
+    .quick-list-empty-container-title {
+      font-size: $font-size-14;
+      color: $col_neutral_gray_6;
+      line-height: 21px;
+    }
   }
 }
