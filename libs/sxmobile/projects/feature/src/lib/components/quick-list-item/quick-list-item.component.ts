@@ -63,12 +63,14 @@ export class QuickListItemComponent implements OnInit, OnDestroy {
   }
 
   onFocusOut(): void {
-    if (this.comment) {
-      this.projectsFacade.addQuickListItemComment(this.selectedProject?.id, this.productItem, this.comment);
-    } else if (!!this.comment.length && this.productItem?.comment) {
-      this.projectsFacade.addQuickListItemComment(this.selectedProject?.id, this.productItem, this.comment);
+    if (!this.comment.length && this.productItem.comment.length) {
+      this.projectsFacade.addQuickListItemComment(this.selectedProject?.id, this.productItem, '');
+      this.isEditing = !this.isEditing;
+
+      return;
     }
 
+    this.projectsFacade.addQuickListItemComment(this.selectedProject?.id, this.productItem, this.comment);
     this.isEditing = !this.isEditing;
   }
 
