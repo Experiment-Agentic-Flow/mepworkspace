@@ -30,30 +30,29 @@ export class CounterButtonComponent {
 
   toggleEdit() {
     this.isEditing = true;
-    // Use setTimeout to ensure Angular finishes rendering before focusing
     setTimeout(() => {
-      this.counterInput.nativeElement.focus(); // Automatically focus on input
-      this.counterInput.nativeElement.select(); // Select the text in the input
+      this.counterInput.nativeElement.focus();
+      this.counterInput.nativeElement.select();
     });
   }
 
-  onCounterInputChange(event: any) {
-    const value = +event.target.value; // Convert input value to number
+  onCounterInputChange(event) {
+    const value = +event.target.value;
     this.config.counter = isNaN(value) ? this.config.counter : value;
-    this.isEditing = false; // Close edit mode
-    this.counterChange.emit(this.config.counter); // Emit new value
+    this.isEditing = false;
+    this.counterChange.emit(this.config.counter);
   }
 
-  onBlurOrEnter(event: any) {
+  onBlurOrEnter(event) {
     if (event.type === 'blur' || (event.type === 'keydown' && event.key === 'Enter')) {
       this.onCounterInputChange(event);
     }
   }
 
-  validateInput(event: any) {
+  validateInput(event) {
     const inputValue = event.target.value;
     if (!/^\d*$/.test(inputValue)) {
-      event.target.value = inputValue.replace(/[^0-9]/g, ''); // Remove non-numeric characters
+      event.target.value = inputValue.replace(/[^0-9]/g, '');
     }
   }
 }
