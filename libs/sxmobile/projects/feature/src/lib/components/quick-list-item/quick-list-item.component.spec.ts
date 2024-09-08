@@ -17,17 +17,17 @@ describe('QuickListItemComponent', () => {
       managerName: 'Tom Green',
       formattedAddress: '123 A St. Beverly Hills, CA 90210',
       createdAt: new Date('01 July 2001').toDateString(),
-      startDate: new Date('17 July 2001').toDateString()
-    }
+      startDate: new Date('17 July 2001').toDateString(),
+    },
   ];
 
   const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
     selectedProject$: EMPTY,
     allUserProjectsItems$: EMPTY,
-      getQuickLists$: EMPTY,
-      changeProductAmount: jest.fn(),
-      addQuickListItemComment: jest.fn(),
-      removeFromQuickList: jest.fn(),
+    getQuickLists$: EMPTY,
+    changeProductAmount: jest.fn(),
+    addQuickListItemComment: jest.fn(),
+    removeFromQuickList: jest.fn(),
   });
 
   const toastService: MepToastService = <any>{
@@ -81,7 +81,7 @@ describe('QuickListItemComponent', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const changeProductAmountSpy = jest.spyOn(projectsFacade, 'changeProductAmount');
     component.selectedProject = mockProjects[0];
-    component.productItem = {id: '2', productName: 'prodName'};
+    component.productItem = { id: '2', productName: 'prodName' };
     component.handleCounterChange(2);
 
     expect(changeProductAmountSpy).toHaveBeenCalledWith(component.selectedProject.id, component.productItem, 2);
@@ -95,7 +95,7 @@ describe('QuickListItemComponent', () => {
     jest.spyOn(toastService, 'success');
 
     component.selectedProject = mockProjects[0];
-    component.productItem = {id: '2', productName: 'prodName'};
+    component.productItem = { id: '2', productName: 'prodName' };
     component.removeFromQuickList();
 
     expect(removeFromQuickListSpy).toHaveBeenCalledWith(component.selectedProject.id, component.productItem);
@@ -126,49 +126,37 @@ describe('QuickListItemComponent', () => {
     });
   });
 
-    it('should call addQuickListItemComment when comment is set and productItem has a comment', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      const addQuickListItemCommentSpy = jest.spyOn(projectsFacade, 'addQuickListItemComment');
+  it('should call addQuickListItemComment when comment is set and productItem has a comment', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const addQuickListItemCommentSpy = jest.spyOn(projectsFacade, 'addQuickListItemComment');
 
-      component.productItem = { comment: 'Existing comment', id: '5' } as ProductItem;
-      component.comment = 'Test comment';
-      component.selectedProject = mockProjects[0];
-      component.isEditing = true;
+    component.productItem = { comment: 'Existing comment', id: '5' } as ProductItem;
+    component.comment = 'Test comment';
+    component.selectedProject = mockProjects[0];
+    component.isEditing = true;
 
-      component.onFocusOut();
+    component.onFocusOut();
 
-      expect(addQuickListItemCommentSpy).toHaveBeenCalledWith(component.selectedProject.id, component.productItem, component.comment);
-      expect(component.isEditing).toBe(false);
-    });
+    expect(addQuickListItemCommentSpy).toHaveBeenCalledWith(
+      component.selectedProject.id,
+      component.productItem,
+      component.comment
+    );
+    expect(component.isEditing).toBe(false);
+  });
 
-    it('should not call addQuickListItemComment when comment is empty', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      const addQuickListItemCommentSpy = jest.spyOn(projectsFacade, 'addQuickListItemComment');
+  it('should not call addQuickListItemComment when comment is empty', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const addQuickListItemCommentSpy = jest.spyOn(projectsFacade, 'addQuickListItemComment');
 
-      component.selectedProject = mockProjects[0];
-      component.productItem = { id: '2', comment: 'test' };
-      component.comment = '';
+    component.selectedProject = mockProjects[0];
+    component.productItem = { id: '2', comment: 'test' };
+    component.comment = '';
 
-      component.onFocusOut();
+    component.onFocusOut();
 
-      expect(addQuickListItemCommentSpy).toHaveBeenCalled();
-    });
-    //
-    // it('should not call addQuickListItemComment when comment is set but productItem has no comment', () => {
-    //   const component = fixture.componentInstance;
-    //   const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    //   const addQuickListItemCommentSpy = jest.spyOn(projectsFacade, 'addQuickListItemComment');
-    //
-    //   component.comment = 'Test comment';
-    //   component.productItem = { id: '2', productName: 'test'} as ProductItem;
-    //   component.selectedProject = mockProjects[0];
-    //   component.isEditing = true;
-    //
-    //   component.onFocusOut();
-    //
-    //   expect(addQuickListItemCommentSpy).not.toHaveBeenCalled();
-    //   expect(component.isEditing).toBe(false);
-    // });
+    expect(addQuickListItemCommentSpy).toHaveBeenCalled();
+  });
 
   it('should set isEditing to true in startEdit', () => {
     component.isEditing = false;
