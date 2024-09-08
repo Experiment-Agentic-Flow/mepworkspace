@@ -469,6 +469,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.dockedState.fittingList = this.fittingList;
     this.categoryFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.updateManageDest();
+    this.cdr.detectChanges();
   }
 
   public caseNotAvailableDefault(itemName: string): void {

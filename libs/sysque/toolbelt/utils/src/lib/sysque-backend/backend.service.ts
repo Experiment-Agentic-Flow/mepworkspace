@@ -111,12 +111,12 @@ export class BackendService {
     );
   }
 
-  public updateTreeViewNodeOnExpansionChanged(treeViewItem: FittingTreeView): Observable<FittingTreeView> {
-    return from(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateNodeOnExpansionChanged, [
+  public updateTreeViewNodeOnExpansionChanged(treeViewItem: FittingTreeView): Promise<FittingTreeView> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.UpdateNodeOnExpansionChanged, [
       convertTreeViewItemToFileOrFolder(treeViewItem)
-    ])).pipe(
-      take(1),
-      map(response => convertFileOrFolderItemToTreeView(response as FileOrFolder))
+    ]).then(
+      response => convertFileOrFolderItemToTreeView(response as FileOrFolder)
+     
     );
   }
 

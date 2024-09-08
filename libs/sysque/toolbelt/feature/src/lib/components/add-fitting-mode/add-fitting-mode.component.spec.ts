@@ -210,15 +210,15 @@ describe('AddFittingPopupComponent', () => {
     expect(component.warningMessage).toBe('');
   });
 
-  it('should switch to the second tab and perform other actions', () => {
-    const item = { itemPath: 'text' } as Item;
+  it('should switch to the second tab and perform other actions in onShowInEnclosingFolder', async () => {
+    const item = { itemPath: 'path\\to\\item' } as Item;
     const parentItem = {
       id: 'id',
       text: 'text',
       items: [
         {
           id: 'id',
-          text: 'text',
+          text: 'item',
           items: [],
           expanded: false,
           isFolder: false,
@@ -244,23 +244,49 @@ describe('AddFittingPopupComponent', () => {
     component.tabPanel = mockTabPanel;
 
     jest.spyOn(component.fittingTreeView.treeView.instance, 'option');
-
-    jest.spyOn(component.fittingTreeView, 'expandItem').mockReturnValue(parentItem);
+    jest.spyOn(component.fittingTreeView, 'expandItem').mockReturnValue(Promise.resolve(parentItem));
+    jest.spyOn(component.fittingTreeView, 'showInEnclosingFolder');
+    jest.spyOn(component.fittingTreeView, 'onItemClick');
+    jest.spyOn(component.fittingTreeView.treeView.instance, 'selectItem');
 
     // Call the method
-    component.onShowInEnclosingFolder(item);
+    await component.onShowInEnclosingFolder(item);
 
     // Expectations
     expect(component.tabPanel.addFittingtabPanel.dxTabPanel.instance.option).toHaveBeenCalledWith('selectedIndex', 1);
-    expect(mockFacade.getTreeViewItem).toHaveBeenCalled();
+    expect(mockFacade.getTreeViewItem).toHaveBeenCalledWith(component.fittingTreeView.dataSource, 'path\\to');
     expect(component.fittingTreeView.expandItem).toHaveBeenCalledWith(parentItem);
-    expect(component.fittingTreeView.treeView.instance.option).toHaveBeenCalledWith(
-      'items',
-      component.fittingTreeView.dataSource
-    );
-    expect(component.fittingTreeView.onItemClick).toHaveBeenCalled();
-    expect(component.fittingTreeView.treeView.instance.selectItem).toHaveBeenCalled();
-    expect(component.fittingTreeView.showInEnclosingFolder).toHaveBeenCalled();
+    expect(component.fittingTreeView.treeView.instance.option).toHaveBeenCalledWith('items', component.fittingTreeView.dataSource);
+    expect(component.fittingTreeView.onItemClick).toHaveBeenCalledWith(parentItem.items[0]);
+    expect(component.fittingTreeView.treeView.instance.selectItem).toHaveBeenCalledWith(parentItem.items[0]);
+    expect(component.fittingTreeView.showInEnclosingFolder).toHaveBeenCalledWith(parentItem.items[0]);
+  });
+
+  it('should return early if parentItem is not found in onShowInEnclosingFolder', async () => {
+    const item = { itemPath: 'path\\to\\item' } as Item;
+
+    // Assign mock facade and tabPanel to the component
+    mockFacade.getTreeViewItem = jest.fn().mockReturnValue(null);
+    (component as any).facade = mockFacade;
+    component.tabPanel = mockTabPanel;
+
+    jest.spyOn(component.fittingTreeView.treeView.instance, 'option');
+    jest.spyOn(component.fittingTreeView, 'expandItem');
+    jest.spyOn(component.fittingTreeView, 'showInEnclosingFolder');
+    jest.spyOn(component.fittingTreeView, 'onItemClick');
+    jest.spyOn(component.fittingTreeView.treeView.instance, 'selectItem');
+
+    // Call the method
+    await component.onShowInEnclosingFolder(item);
+
+    // Expectations
+    expect(component.tabPanel.addFittingtabPanel.dxTabPanel.instance.option).toHaveBeenCalledWith('selectedIndex', 1);
+    expect(mockFacade.getTreeViewItem).toHaveBeenCalledWith(component.fittingTreeView.dataSource, 'path\\to');
+    expect(component.fittingTreeView.expandItem).not.toHaveBeenCalled();
+    expect(component.fittingTreeView.treeView.instance.option).not.toHaveBeenCalled();
+    expect(component.fittingTreeView.onItemClick).not.toHaveBeenCalled();
+    expect(component.fittingTreeView.treeView.instance.selectItem).not.toHaveBeenCalled();
+    expect(component.fittingTreeView.showInEnclosingFolder).not.toHaveBeenCalled();
   });
 
   it('should handle storage event for execute paste logic', () => {

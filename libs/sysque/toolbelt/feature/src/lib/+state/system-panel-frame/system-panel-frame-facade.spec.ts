@@ -601,4 +601,23 @@ describe('SystemPanelFrameFacade', () => {
       done();
     });
   });
+
+  it('should call localStorageService.getStorage with the correct key and return the value for current window', () => {
+    const expectedValue = true;
+    const spy = jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedValue);
+
+    const result = facade.checkLocalStorageValueForCurrentWindow();
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.IS_SYSTEM_PANEL_FRAME_WINDOW);
+    expect(result).toBe(expectedValue);
+  });
+
+  it('should return false if localStorageService.getStorage returns false for current window', () => {
+    const expectedValue = false;
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedValue);
+
+    const result = facade.checkLocalStorageValueForCurrentWindow();
+
+    expect(result).toBe(expectedValue);
+  });
 });
