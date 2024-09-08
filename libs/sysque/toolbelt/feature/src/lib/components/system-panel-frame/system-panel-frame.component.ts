@@ -168,6 +168,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.isPanelSystem = false;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.selectedSystem = '';
+    this.facade.updateLocalStorage(GlobalConstants.IS_SYSTEM_PANEL_FRAME_WINDOW, true);
 
     this.proccessingService.systemsInfo$
       .pipe(
@@ -215,7 +216,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public onValueChanged(e: any): void {
-    if (e.value === undefined || e.value === '') {
+    if (e.value === undefined || e.value === '' || !this.facade.checkLocalStorageValueForCurrentWindow()) {
       return;
     }
     this.system = e.value;
@@ -586,8 +587,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public storageEventListener(event: StorageEvent): void {
     if (!event) return;
     switch (event.key) {
-      case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
+      case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:      
         this.dockedState = event.newValue && JSON.parse(event.newValue);
+        if(!this.facade.checkLocalStorageValueForCurrentWindow()){
+        this.cd.detectChanges();
+        }
         break;
       case GlobalConstants.CONFIGURATION_LOCATION:
         this.showApplyBtn = false;

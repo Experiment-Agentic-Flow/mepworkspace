@@ -116,6 +116,7 @@ export class GlobalConstants {
   public static SHOW_ACRYLIC_SURFACE = 'showAcrylicSurface';
   public static EXISTING_DOCK_STATE = 'existingDockState';
   public static PANEL_DATA_VALIDATION_RESPONSE = 'applyPanelDataValidationResponse';
+  public static IS_SYSTEM_PANEL_FRAME_WINDOW = 'isSystemPanelFrameMode';
 
   //#region Annotation Settings data
 

@@ -72,6 +72,7 @@ describe('SystemPanelFrameComponent', () => {
   facade.applyPanelDataLogic = jest.fn();
   facade.executePasteItemsAction = jest.fn();
   facade.checkForDuplicateItems = jest.fn().mockReturnValue(of([]));
+  facade.checkLocalStorageValueForCurrentWindow = jest.fn().mockReturnValue(false);
 
   const item1: Item = {
     descriptionInstance: 'Test Description',
@@ -560,6 +561,7 @@ describe('SystemPanelFrameComponent', () => {
     jest.spyOn(facade, 'selectFitting').mockReturnValue(of([{ tooltipItems: [] }] as unknown as Item[]));
     jest.spyOn(component, 'clearFittingsAndCategories').mockImplementation(() => {});
     jest.spyOn(component, 'checkIfMissingFamilies');
+    jest.spyOn(facade, 'checkLocalStorageValueForCurrentWindow').mockReturnValue(true);
     component.dockedState = mockDockedState;
 
     component.onValueChanged(event);
@@ -649,6 +651,7 @@ describe('SystemPanelFrameComponent', () => {
         sendPopupRoutingAction: jest.fn(),
         getFittings: jest.fn().mockReturnValue(of([])),
         getSystems: jest.fn(),
+        checkLocalStorageValueForCurrentWindow : jest.fn().mockReturnValue(false),
       } as unknown as ISystemPanelFrameFacade;
 
       processingService = {
@@ -746,13 +749,16 @@ describe('SystemPanelFrameComponent', () => {
         key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
         newValue: JSON.stringify({ test: 'test' }),
       });
-      jest.spyOn(facade, 'getFittings').mockReturnValue(of([]));
+      fixture.detectChanges();
+
+      jest.spyOn(facade, 'checkLocalStorageValueForCurrentWindow').mockReturnValue(true);
+      jest.spyOn(facade, 'getFittings').mockReturnValue(of([]));     
 
       component.storageEventListener(event);
 
       expect(component.dockedState).toEqual({ test: 'test' });
     });
-  });
+  }); 
 
   it('should call syncState when event key is acrylicOverlay', () => {
     event = new StorageEvent(GlobalConstants.STORAGE, {

@@ -4,7 +4,7 @@
 
 import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
-import { Subscription } from 'rxjs';
+import { Subscription, take } from 'rxjs';
 import {
   FITTING_TREE_VIEW_FACADE_TOKEN,
   IFittingTreeViewFacade,
@@ -22,7 +22,7 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
   dataSource: FittingTreeView[] = [];
   subscription: Subscription;
 
-  constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade) { }
+  constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade) {}
 
   ngOnInit(): void {
     this.fittingTreeViewFacade.getTreeViewItems().subscribe((items) => {
@@ -38,37 +38,34 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
     this.fittingTreeViewFacade.setFittingTreeViewInstance(this);
   }
 
-  onItemExpanded(e: any) {
+  async onItemExpanded(e: any) {
     this.fittingTreeViewFacade.updateSelectorForResult();
     let item = e.itemData === undefined ? e : e.itemData;
-    item = this.expandItem(item);
+    item = await this.expandItem(item);
+    console.log(item);
     e.component?.option('items', this.dataSource);
 
     const validItems = (item as FittingTreeView).items.filter((x) => x.image !== null && !x.isFolder);
-    if (
-      item.scheduleID != null ||
-      item.id.includes('\\Custom\\') ||
-      item.id.includes('\\Assemblies\\')
-    ) {
+    if (item.scheduleID != null || item.id.includes('\\Custom\\') || item.id.includes('\\Assemblies\\')) {
       this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder(validItems);
     }
     localStorage.setItem('selectorForResult', 'treeView');
   }
 
-  expandItem(item: FittingTreeView): FittingTreeView {
-   
-    if (item.scheduleID != null) {
-      this.subscription = this.fittingTreeViewFacade.updateTreeViewNodeOnExpansionChanged(item).subscribe((x) => {
-        var currentItem = item as FittingTreeView;
-        if (currentItem.id === x.id) {
-          currentItem.items = new Array<FittingTreeView>();
-          for (let index = 0; index < x.items.length; index++) {
-            x.items[index].expanded = true;
-            currentItem.items.push(x.items[index]);
-          }
+  async expandItem(item: FittingTreeView): Promise<FittingTreeView> {
+    if (item.scheduleID !== null) {
+      let result = await this.fittingTreeViewFacade.updateTreeViewNodeOnExpansionChanged(item);
+      var currentItem = item as FittingTreeView;
+
+      if (currentItem.id === result.id) {
+        currentItem.items = new Array<FittingTreeView>();
+        for (let index = 0; index < result.items.length; index++) {
+          result.items[index].expanded = true;
+          currentItem.items.push(result.items[index]);
         }
-      });
+      }
     }
+
     return item;
   }
 
