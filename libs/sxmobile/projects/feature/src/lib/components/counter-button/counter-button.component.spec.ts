@@ -59,7 +59,7 @@ describe('CounterButtonComponent', () => {
   });
 
   it('should update counter on valid input change', () => {
-    const event = { target: { value: '150' } };
+    const event = { target: { value: '150' } } as any as Event;
     jest.spyOn(component.counterChange, 'emit');
 
     component.onCounterInputChange(event);
@@ -70,16 +70,16 @@ describe('CounterButtonComponent', () => {
   });
 
   it('should not update counter on invalid input change', () => {
-    const event = { target: { value: 'abc' } };
+    const event = { target: { value: 'abc' } } as any as Event;
     const initialCounter = component.config.counter;
 
     component.onCounterInputChange(event);
 
-    expect(component.config.counter).toBe(initialCounter); // Counter should remain unchanged
+    expect(component.config.counter).toBe(initialCounter);
   });
 
   it('should handle blur event and update the counter', () => {
-    const event = { type: 'blur', target: { value: '250' } };
+    const event = { type: 'blur', target: { value: '250' } } as any as FocusEvent;
     jest.spyOn(component, 'onCounterInputChange');
 
     component.onBlurOrEnter(event);
@@ -88,7 +88,7 @@ describe('CounterButtonComponent', () => {
   });
 
   it('should handle Enter keydown and update the counter', () => {
-    const event = { type: 'keydown', key: 'Enter', target: { value: '300' } };
+    const event = { type: 'keydown', key: 'Enter', target: { value: '300' } } as any as KeyboardEvent;
     jest.spyOn(component, 'onCounterInputChange');
 
     component.onBlurOrEnter(event);
@@ -97,7 +97,7 @@ describe('CounterButtonComponent', () => {
   });
 
   it('should not update the counter on other keydown events', () => {
-    const event = { type: 'keydown', key: 'Escape', target: { value: '350' } };
+    const event = { type: 'keydown', key: 'Escape', target: { value: '350' } } as any as KeyboardEvent;
     jest.spyOn(component, 'onCounterInputChange');
 
     component.onBlurOrEnter(event);
@@ -106,11 +106,11 @@ describe('CounterButtonComponent', () => {
   });
 
   it('should remove non-numeric characters from input', () => {
-    const event = { target: { value: '12a3b' } };
+    const event = { target: { value: '12a3b' } } as any;
 
     component.validateInput(event);
 
-    expect(event.target.value).toBe('123'); // Non-numeric characters removed
+    expect(event.target.value).toBe('123');
   });
 
 });

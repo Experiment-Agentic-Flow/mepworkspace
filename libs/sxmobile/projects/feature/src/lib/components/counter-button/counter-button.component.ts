@@ -46,7 +46,7 @@ export class CounterButtonComponent {
   }
 
   onBlurOrEnter(event: KeyboardEvent | FocusEvent): void {
-    if (event.type === 'blur' || (event instanceof KeyboardEvent && event.key === 'Enter')) {
+    if (event.type === 'blur' || (event as KeyboardEvent).key === 'Enter') {
       this.onCounterInputChange(event);
     }
   }
