@@ -102,9 +102,10 @@
   .quick-list-empty-container {
     justify-content: center;
     align-items: center;
+    height: 60%;
 
-    @media screen and (max-width: 767px) and (orientation: portrait) {
-      height: 60%;
+    @media screen and (max-width: 920px) and (orientation: landscape) {
+      height: initial;
     }
 
     @media screen and (min-width: 768px) {
