@@ -5,7 +5,6 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
 import { combineLatest, map, Subject, takeUntil } from 'rxjs';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/projects/model';
 import { RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
-import { MOCK_PRODUCT_MATERIALS } from '../../assets/constants/product-info.contstans';
 import { filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 
@@ -79,5 +78,4 @@ export class QuickListComponent implements OnInit, OnDestroy {
   }
 
   protected readonly statusList = RelationshipStatusEnum;
-  protected readonly MOCK_PRODUCT_MATERIALS = MOCK_PRODUCT_MATERIALS;
 }

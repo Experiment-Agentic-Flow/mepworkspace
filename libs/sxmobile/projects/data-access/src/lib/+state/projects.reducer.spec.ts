@@ -572,5 +572,31 @@ describe('Projects Reducer', () => {
         expect(result.quickLists).toEqual(initialStateWithProduct.quickLists);
       });
     });
+
+    describe('addQuickListItemComment', () => {
+      it('should add a comment of the product', () => {
+        const initialStateWithProduct = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: [{ ...mockProductItem, comment: "comment" }]
+          },
+        };
+
+        const newAmount = 5;
+        const action = ProjectsActions.addQuickListItemComment({
+          projectId: mockProjectId,
+          productItem: mockProductItem,
+          comment: 'comment',
+        });
+
+        const result = projectsReducer(initialStateWithProduct, action);
+        const expectedQuickList = {
+          [mockProjectId]: [{ ...mockProductItem, comment: 'comment' }]
+        };
+
+        expect(result.quickLists).toEqual(expectedQuickList);
+      });
+
+    });
   });
 });
