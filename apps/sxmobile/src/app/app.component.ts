@@ -79,8 +79,6 @@ export class AppComponent implements OnInit, OnDestroy {
     });
   }
 
-
-
   private updateBadge(iconElement: HTMLElement, itemCount: number): void {
     let badgeElement = this.el.nativeElement.querySelector('.quick-list-badge');
 
@@ -111,7 +109,6 @@ export class AppComponent implements OnInit, OnDestroy {
     }
 
     this.showSpinner = true;
-
   }
 
   getProjectById(projectId: string): ProcurementProject {

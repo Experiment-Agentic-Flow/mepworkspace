@@ -1,25 +1,25 @@
 <div class="product-details-container flex-column justify-content-between">
   <div class="product-main-info">
     <div class="product-image">
-      <img [src]="'/assets/images/placeholders/'+ productItem.thumbnail + '.png'" alt="Product Image"
+      <img [src]="'/assets/images/placeholders/'+ productItem?.thumbnail + '.png'" alt="Product Image"
            class="img-fluid">
     </div>
     <div class="product-info">
       <div class="product-name mb-2">
-        {{ productItem.productName }}
+        {{ productItem?.productName }}
       </div>
       <div class="product-options">
         <ul class="list-unstyled">
           <li>
             <div class="product-option">
               <div class="product-option-label">Manufacturer:</div>
-              <div class="product-option-value">{{ productItem.manufacturerName }}</div>
+              <div class="product-option-value">{{ productItem?.manufacturerName }}</div>
             </div>
           </li>
           <li>
             <div class="product-option">
               <div class="product-option-label">Catalog Code:</div>
-              <div class="product-option-value">{{ productItem.manufacturerCatalogCode }}</div>
+              <div class="product-option-value">{{ productItem?.manufacturerCatalogCode }}</div>
             </div>
           </li>
         </ul>
