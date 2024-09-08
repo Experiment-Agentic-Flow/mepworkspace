@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import {
@@ -18,15 +18,22 @@ import { TypicalItemsGridExtensionMethods } from './configuration/typical-items-
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { BehaviorSubject, map, take } from 'rxjs';
 import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeFactory } from '../transloco.scope';
 
 @Component({
   selector: 'mep-typical-items-grid',
-  standalone: true,
-  imports: [CommonModule, SharedUserInterfaceMepGridModule],
   templateUrl: './typical-items-grid.component.html',
   styleUrl: './typical-items-grid.component.scss',
+  standalone: true,
+  imports: [
+    CommonModule,
+    SharedUserInterfaceMepGridModule,
+    TranslocoDirective,
+    HcuiSharedLegacyUiModule,
+    TranslocoModule
+  ],
   providers: [
     TypicalItemsGridConfig,
     TypicalItemsGridColumnDefinition,
@@ -36,6 +43,7 @@ import { featureScopeFactory } from '../transloco.scope';
       multi: true,
     },
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   @Input() items: EstimateLineItem[];
@@ -44,6 +52,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
   sourceValues: CatalogTranslated[] = [];
+  itemsStorageKey = 'typicals-items';
   alive = true;
   dataSource: DataSource;
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
@@ -71,7 +80,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
-        data: this.items,
+        data: [...this.items],
       }),
     });
 
