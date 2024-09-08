@@ -101,9 +101,16 @@
   }
 
   .quick-list-empty-container {
-    height: 60%;
     justify-content: center;
     align-items: center;
+
+    @media screen and (max-width: 767px) and (orientation: portrait) {
+      height: 60%;
+    }
+
+    @media screen and (min-width: 768px) {
+      margin-top: 20px;
+    }
 
     .icon-quick-list {
       background-size: contain;
@@ -113,6 +120,12 @@
       font-size: $font-size-14;
       color: $col_neutral_gray_6;
       line-height: 21px;
+      text-align: center;
+      max-width: 60%;
     }
+  }
+
+  #goToProjectBtn {
+    min-width: 312px;
   }
 }
