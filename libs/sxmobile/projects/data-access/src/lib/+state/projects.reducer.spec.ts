@@ -582,7 +582,6 @@ describe('Projects Reducer', () => {
           },
         };
 
-        const newAmount = 5;
         const action = ProjectsActions.addQuickListItemComment({
           projectId: mockProjectId,
           productItem: mockProductItem,
