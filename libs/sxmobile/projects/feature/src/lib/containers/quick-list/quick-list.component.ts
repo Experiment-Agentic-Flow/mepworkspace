@@ -7,6 +7,7 @@ import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/projects/
 import { RelationshipStatusEnum } from '@hcworkspace/sxui/manage-contractors/model';
 import { MOCK_PRODUCT_MATERIALS } from '../../assets/constants/product-info.contstans';
 import { filter } from 'rxjs/operators';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-quick-list',
@@ -25,11 +26,16 @@ export class QuickListComponent implements OnInit, OnDestroy {
   constructor(
     private location: Location,
     private fb: FormBuilder,
+    private router: Router,
     private projectFacade: SxmobileProjectsFacade
   ) {}
 
   navigateBack(): void {
     this.location.back();
+  }
+
+  goToProject(): void {
+    this.router.navigate([`/projects/${this.selectedProject.id}`]);
   }
 
   ngOnInit() {

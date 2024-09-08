@@ -100,3 +100,8 @@ export const addQuickListItemComment = createAction(
   '[Projects] Add quick list item comment',
   props<{ projectId: string, productItem: ProductItem, comment: string }>()
 );
+
+export const addQuickListComment = createAction(
+  '[Projects] Add quick list comment',
+  props<{ projectId: string, comment: string }>()
+);

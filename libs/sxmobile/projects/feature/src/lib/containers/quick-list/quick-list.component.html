@@ -6,71 +6,94 @@
       <i class="d-inline-block icon icon-close"></i>
     </button>
   </div>
-  <div class="quick-list-wrapper overflow-auto">
-    <ng-container *ngFor="let item of quickList">
-      <mep-quick-list-item [productItem]="item" [selectedProject]="selectedProject"></mep-quick-list-item>
-    </ng-container>
-  </div>
-  <div class="quick-list-comment mt-2">
-    <div class="form-group m-0">
-      <div class="fx-layout-align-space-between-center no-padding">
-        <label class="theme-input-label font-weight-bold">
-          Comment (optional)
-        </label>
+  <ng-container *ngIf="quickList?.length > 0; else noData">
+    <div class="quick-list-wrapper overflow-auto">
+      <ng-container *ngFor="let item of quickList">
+        <mep-quick-list-item [productItem]="item" [selectedProject]="selectedProject"></mep-quick-list-item>
+      </ng-container>
+    </div>
+    <div class="quick-list-comment mt-2">
+      <div class="form-group m-0">
+        <div class="fx-layout-align-space-between-center no-padding">
+          <label class="theme-input-label font-weight-bold">
+            Comment (optional)
+          </label>
 
-        <label class="theme-input-label font-weight-normal"> {{ form.get('comment').value?.length || 0 }} / 150 </label>
+          <label class="theme-input-label font-weight-normal"> {{ form.get('comment').value?.length || 0 }} /
+            150 </label>
+        </div>
+        <textarea
+          id="comment"
+          class="theme-input"
+          maxlength="150"
+          formControlName="comment"
+        ></textarea>
       </div>
-      <textarea
-        id="comment"
-        class="theme-input"
-        maxlength="150"
-        formControlName="comment"
-      ></textarea>
     </div>
-  </div>
-  <div class="quick-list-footer">
-    <div class="form-group m-0 delivery-details-container">
-      <div class="fx-layout-align-space-between-center no-padding">
-        <label class="theme-input-label font-weight-bold" for="deliverTo">
-          Deliver to
-        </label>
-      </div>
-      <ng-select
-        id='deliverTo'
-        [searchable]='false'
-        [clearable]='false'
-        labelForId="deliverTo"
-        formControlName="deliverTo"
-      >
+    <div class="quick-list-footer">
+      <div class="form-group m-0 delivery-details-container">
+        <div class="fx-layout-align-space-between-center no-padding">
+          <label class="theme-input-label font-weight-bold" for="deliverTo">
+            Deliver to
+          </label>
+        </div>
+        <ng-select
+          id='deliverTo'
+          [searchable]='false'
+          [clearable]='false'
+          labelForId="deliverTo"
+          formControlName="deliverTo"
+        >
 
-      </ng-select>
-    </div>
-    <div class="form-group delivery-date-container" *transloco="let t; read: 'orders'">
-      <div class="fx-layout-align-space-between-center no-padding">
-        <label class="theme-input-label font-weight-bold">
-          Need by Date
-        </label>
+        </ng-select>
       </div>
-      <dx-date-box
-        id="needByDate"
-        [inputAttr]="{id: 'inputRequiredByDate'}"
-        type="date"
-        name="needByDate"
-        formControlName="needByDate"
-        [useMaskBehavior]="true"
-        placeholder=""
-        displayFormat="dd/MM/yyyy"
-        pickerType="calendar"
-        [min]="today"
-        [showClearButton]="false"
-      >
-      </dx-date-box>
+      <div class="form-group delivery-date-container" *transloco="let t; read: 'orders'">
+        <div class="fx-layout-align-space-between-center no-padding">
+          <label class="theme-input-label font-weight-bold">
+            Need by Date
+          </label>
+        </div>
+        <dx-date-box
+          id="needByDate"
+          [inputAttr]="{id: 'inputRequiredByDate'}"
+          type="date"
+          name="needByDate"
+          formControlName="needByDate"
+          [useMaskBehavior]="true"
+          placeholder=""
+          displayFormat="dd/MM/yyyy"
+          pickerType="calendar"
+          [min]="today"
+          [showClearButton]="false"
+        >
+        </dx-date-box>
+      </div>
+      <div class="form-group submit-container">
+        <button id='submitRequestButton' class='theme-button-primary w-100' type='submit'
+                (click)='onFormSubmit()'>
+          Submit request
+        </button>
+      </div>
     </div>
-    <div class="form-group submit-container">
-      <button id='submitRequestButton' class='theme-button-primary w-100' type='submit'
-              (click)='onFormSubmit()'>
-        Submit request
-      </button>
-    </div>
-  </div>
+  </ng-container>
 </div>
+
+<ng-template #noData>
+  <div class="quick-list-empty-container d-flex flex-column">
+    <i class="icon icon-large icon-quick-list"></i>
+    <h4 class="quick-list-empty-container-title">Your Quick List is empty. Go to Project to add items</h4>
+    <button id='goToProjectBtn' class='theme-button-primary w-100 justify-content-center align-items-center d-flex mt-3'
+            type='submit'
+            (click)='goToProject()'>
+      <i class="icon icon-folder-outline-white d-inline-block mr-2"></i>
+      Go to Project
+    </button>
+    <p class="mt-4 mb-4">or</p>
+
+    <button id='addCustomItem'
+            class='theme-button-ghost w-100 justify-content-center align-items-center d-flex mt-3'
+            type='submit'>
+      + Add Custom Item
+    </button>
+  </div>
+</ng-template>
