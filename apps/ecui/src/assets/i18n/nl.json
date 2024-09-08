@@ -108,7 +108,7 @@
     "findPrevious": "nl - Find Previous",
     "matchCase": "nl - Match Case",
     "matchWholeWord": "nl - Match Whole Word"
-  },  
+  },
   "costItems": {
     "placeHolders": {
       "labEqDatabase": "nl - Choose",
@@ -120,7 +120,7 @@
   },
   "labor": {
     "chooseCrew": "nl - Choose Crew",
-    "chooseLabEqLabor": "nl - Choose Crew and Labor Rate Table Fields",   
+    "chooseLabEqLabor": "nl - Choose Crew and Labor Rate Table Fields",
     "onlyCrewAssignabledMessage": "nl - The below fields are not assigned to the Cost Library Item, but a Rate can be calculated.",
     "crew": "nl - Labor Crew",
     "database": "nl - Labor Database",
@@ -432,7 +432,7 @@
     "addVariable": "nl - Add Variable",
     "formula": "nl - Formula",
     "unit": "nl - Unit",
-    "testCalculation": "nl - Test Calculation",        
+    "testCalculation": "nl - Test Calculation",
     "emptyCard": {
       "noVariable1": "nl - Add Variables",
       "noVariable2": "nl - Click the Add Variable button at the top right of this card to start adding to your formula."
@@ -694,7 +694,7 @@
   "itemsContainer": {
     "code": "nl - Item code",
     "description": "Beschrijving",
-    "partNumber": "nl - Part Nuumber",    
+    "partNumber": "nl - Part Nuumber",
     "takeoffQuantity": "nl - Takeoff Quantity",
     "takeoffQuantityMultiplier": "nl - Multiplier",
     "takeoffQuantityAdjusted": "nl - Adjusted Quantity",
@@ -859,7 +859,7 @@
     "unknown": "nl - Unknown"
   },
   "takeoffCalculator": {
-    "busyCalculatingTryAgain": "nl - Calculation is not complete, please try again.",    
+    "busyCalculatingTryAgain": "nl - Calculation is not complete, please try again.",
     "calculating": "nl - Calculating...",
     "loading": "nl - Loading...",
     "definitionErrorLabel": "nl - Error",
@@ -899,7 +899,7 @@
     "applyButton": "nl - Apply",
     "selectAllButton": "nl - Select All",
     "clearAllButton": "nl - Clear All"
-  },  
+  },
   "groupSort": {
     "manageGroup": "nl - Manage Group/Sort",
     "addGroupSort": "nl - Add Group/Sort",
@@ -928,8 +928,8 @@
     "showGridlines": "nl - Show gridlines",
     "indentLevels": "nl - Indent levels",
     "includeGrandTotal": "nl - Include Grand Total row",
-    "useSpreadsheetColors": "nl - Use spreadsheet colors"  
-  },  
+    "useSpreadsheetColors": "nl - Use spreadsheet colors"
+  },
   "adjustmentMethod": {
     "none": "nl - None",
     "multiply": "nl - Multiply",
@@ -938,7 +938,7 @@
     "discountPercent": "nl - Discount Percent",
     "discountAmount": "nl - Discount Amount",
     "marginPercent": "nl - Margin Percent"
-  },  
+  },
   "passes": {
     "conversionErrorSnackbar": "nl - Could not apply the change to the Takeoff Quantity because of a unit conversion error.",
     "linkedToCanvas": "nl - (2D Link)",
@@ -983,16 +983,16 @@
     "duplicateItemTitle": "nl - Duplicate Item",
     "duplicateAssemblyTitle": "nl - Duplicate Assembly",
     "duplicateItemCount": "nl - How many times would you like to duplicate this Item?",
-    "duplicateAssemblyCount": "nl - How many times would you like to duplicate this Assembly?",        
+    "duplicateAssemblyCount": "nl - How many times would you like to duplicate this Assembly?",
     "searchBarPlaceholderItems": "nl - Search in Item Description or Code or Part Number, or WBS Item Name or Code",
     "searchBarPlaceholderAssemblies": "nl - Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
     "clearButtonTooltip": "nl - Clear the search text and results",
-    "searchResultsLabel": "nl - Search Results",    
+    "searchResultsLabel": "nl - Search Results",
     "itemCountLabel": "nl - Item count: {{count}}",
     "assemblyCountLabel": "nl - Assembly count: {{count}}",
     "assembliesRadioButton": "nl - Assemblies",
     "itemsRadioButton": "nl - Items",
-    "chooseItemForAssembly": "nl - Choose Item for Assembly",    
+    "chooseItemForAssembly": "nl - Choose Item for Assembly",
     "browseLabel": "nl - Browse:",
     "costLibrary": "nl - Cost Library:",
     "organizedBy": "nl - Organized By:",
@@ -1004,7 +1004,7 @@
     "estimate": {
       "newItemDefaultDescription": "nl - (New Item)",
       "addItemsFromCostLibraryButton": "nl - Add Items from Cost Library",
-      "addItemsFromCostLibraryTooltip": "nl - Add Items or Assemblies from Cost Library to Estimate",        
+      "addItemsFromCostLibraryTooltip": "nl - Add Items or Assemblies from Cost Library to Estimate",
       "manageTotalsPage": {
         "defaultNetCostsName": "nl - Net Costs",
         "defaultGrandTotalName": "nl - Grand Total",
@@ -1252,7 +1252,7 @@
       "duplicateItemTooltip": "nl - Duplicate Item",
       "duplicateAssemblyTooltip": "nl - Duplicate Assembly",
       "deleteItemTooltip": "nl - Delete Item",
-      "deleteAssemblyTooltip": "nl - Delete Assembly",      
+      "deleteAssemblyTooltip": "nl - Delete Assembly",
       "editItemDescriptionTooltip": "nl - Edit description for Item",
       "editAssemblyDescriptionTooltip": "nl - Edit description for Assembly Header"
     },
@@ -1431,7 +1431,7 @@
       "laborGrossTotal": "nl - Gross Total",
       "laborQuantityAdjustment": "nl - Factor",
       "laborCostAdjustment": "nl - Cost Adjustment",
-      "laborCostAdjustmentMethod": "nl - Adjustment Method",      
+      "laborCostAdjustmentMethod": "nl - Adjustment Method",
       "laborConversionAdjusted": "nl - Productivity - Factored",
       "laborQuantityAdjusted": "nl - Hours - Factored",
       "laborRateAdjusted": "nl - Rate - Adjusted",
@@ -1450,7 +1450,7 @@
       "materialGrossTotal": "nl - Gross Total",
       "materialQuantityAdjustment": "nl - Waste",
       "materialCostAdjustment": "nl - Cost Adjustment",
-      "materialCostAdjustmentMethod": "nl - Adjustment Method",      
+      "materialCostAdjustmentMethod": "nl - Adjustment Method",
       "materialConversionAdjusted": "nl - Conversion with Waste",
       "materialQuantityAdjusted": "nl - Quantity with Waste",
       "materialRateAdjusted": "nl - Price - Adjusted",
@@ -1471,7 +1471,7 @@
       "equipmentGrossTotal": "nl - Gross Total",
       "equipmentQuantityAdjustment": "nl - Factor",
       "equipmentCostAdjustment": "nl - Cost Adjustment",
-      "equipmentCostAdjustmentMethod": "nl - Adjustment Method",      
+      "equipmentCostAdjustmentMethod": "nl - Adjustment Method",
       "equipmentConversionAdjusted": "nl - Productivity - Factored",
       "equipmentQuantityAdjusted": "nl - Hours - Factored",
       "equipmentRateAdjusted": "nl - Rate - Adjusted",
@@ -1487,7 +1487,7 @@
       "subcontractorGrossTotal": "nl - Gross Total",
       "subcontractorQuantityAdjustment": "nl - Factor",
       "subcontractorCostAdjustment": "nl - Cost Adjustment",
-      "subcontractorCostAdjustmentMethod": "nl - Adjustment Method",      
+      "subcontractorCostAdjustmentMethod": "nl - Adjustment Method",
       "subcontractorConversionAdjusted": "nl - Productivity - Factored",
       "subcontractorQuantityAdjusted": "nl - Hours - Factored",
       "subcontractorUnitCostAdjusted": "nl - Unit Cost - Adjusted",
@@ -1498,7 +1498,7 @@
       "otherGrossUnitCost": "nl - Gross Unit Cost",
       "otherGrossTotal": "nl - Gross Total",
       "otherCostAdjustment": "nl - Cost Adjustment",
-      "otherCostAdjustmentMethod": "nl - Adjustment Method",      
+      "otherCostAdjustmentMethod": "nl - Adjustment Method",
       "otherUnitCostAdjusted": "nl - Unit Cost - Adjusted",
       "otherTotalAdjusted": "nl - Total - Adjusted"
     }
@@ -1660,9 +1660,7 @@
       "setActiveLayer": "nl - Set Active Layer"
     },
     "drawingScale": {
-      "noScale": "nl - No Scale",
-      "noScaleSet": "nl - No Scale Set",
-      "calibrateDrawing": "nl - Calibrate Drawing"
+      "noScale": "nl - No Scale"
     }
   },
   "error": {
@@ -1880,7 +1878,6 @@
   },
   "graphicalTakeoff": {
     "drawingScale": {
-      "noScaleSet": "nl - No Scale Set",
       "isometricScaleName": "nl - Not To Scale",
       "meters": "nl - Meter",
       "feet": "nl - Feet"
@@ -2146,7 +2143,7 @@
     "notes": "nl - Notes",
     "currency": "nl - Currency",
     "multiplierMessage": "nl - This will multiply ALL values in the Rate Table.",
-    "baseRateNameLabel":  "nl - Base Rate Name",
+    "baseRateNameLabel": "nl - Base Rate Name",
     "allTrades": "nl - All Trades",
     "allEquipment": "nl - All Equipment",
     "title": "nl - Labor Rate Table"
@@ -2193,5 +2190,4 @@
       "503": "nl - Service Unavailable"
     }
   }
-
 }
