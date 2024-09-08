@@ -1,4 +1,4 @@
-<div class="product-details-container justify-content-between">
+<div class="product-details-container flex-column justify-content-between">
   <div class="product-main-info">
     <div class="product-image">
       <img [src]="'/assets/images/placeholders/'+ productItem.thumbnail + '.png'" alt="Product Image"
@@ -40,8 +40,8 @@
         <i class="d-inline-block icon icon-trash-bin"></i>
       </button>
     </div>
-
-    <div class="d-flex comment-wrapper w-100 mt-2" *ngIf="isCommentFieldVisible">
+  </div>
+  <div class="d-flex comment-wrapper w-100 mt-2" *ngIf="isCommentFieldVisible">
       <textarea
         *ngIf="isEditing; else commentTmpl"
         [(ngModel)]="comment"
@@ -51,12 +51,11 @@
         placeholder="Enter your comment...">
       </textarea>
 
-      <ng-template #commentTmpl>
-        <div class="d-flex w-100 comment-text-container align-items-center" (click)="startEdit()">
-          <i class="d-inline-block icon icon-comment mr-4"></i>
-          <span class="comment-text">{{ comment }}</span>
-        </div>
-      </ng-template>
-    </div>
+    <ng-template #commentTmpl>
+      <div class="d-flex w-100 comment-text-container align-items-center" (click)="startEdit()">
+        <i class="d-inline-block icon icon-comment mr-4"></i>
+        <span class="comment-text">{{ comment }}</span>
+      </div>
+    </ng-template>
   </div>
 </div>
