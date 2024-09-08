@@ -583,9 +583,6 @@
     "takeoff": {
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change"
     },
-    "drawingScale": {
-      "noScaleSet": "Kein Massstab gesetzt"
-    },
     "annotationMergeToast": {
       "toastContent": "Zusammenzuführende Anmerkung auswählen",
       "cancelButton": "Abbrechen"
@@ -720,9 +717,7 @@
       "meters": "Meter",
       "feet": "Füße",
       "drawNotificationMessage": "Klicken Sie, um zwei Punkte einer bekannten Entfernung zu zeichnen.",
-      "noScale": "Kein Masstab",
-      "noScaleSet": "Kein Massstab gesetzt",
-      "calibrateDrawing": "Zeichnung kalibrieren"
+      "noScale": "Kein Masstab"
     },
     "assemblyLibraryUnavailable": "[Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>]"
   },

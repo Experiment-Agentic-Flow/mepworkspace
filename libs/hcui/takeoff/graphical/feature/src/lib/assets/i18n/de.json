@@ -1,14 +1,13 @@
 {
   "addTakeoffButton": "Hinzufügen",
   "drawingScale": {
-    "noScaleSet": "Kein Massstab gesetzt",
     "isometricScaleName": "Nicht massstabsgetreu",
     "meters": "Meter",
     "feet": "Füße"
   },
   "loading": "Laden",
   "takeoff": {
-    "failedTakeoff": "Kommentare und Offerten-Artikel konnten nicht an die Mengenermittlung übergeben werden",    
+    "failedTakeoff": "Kommentare und Offerten-Artikel konnten nicht an die Mengenermittlung übergeben werden",
     "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change",
     "saveAnnotationsFailed": "Failed to save the annotations",
     "updateAnnotationsFailed": "Failed to update annotations",
