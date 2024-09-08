@@ -32,6 +32,10 @@ export class AppComponent implements OnInit, OnDestroy {
     private el: ElementRef
   ) {}
 
+  get isQuickListRoute(): boolean {
+    return this.router.url === `/projects/${this.selectedProjectId}/quick-list`;
+  }
+
   ngOnInit() {
     this.tabletView = this.navigationStateService.tabletView;
     this.navigationStateService.projectId$.subscribe((projectId) => {
@@ -68,12 +72,14 @@ export class AppComponent implements OnInit, OnDestroy {
       });
 
     this.navigationStateService.clickedIcon$.subscribe((iconName) => {
-      if (iconName === 'quick-list') {
+      if (iconName === 'quick-list' && !this.isQuickListRoute) {
         this.router.navigate([`/projects/${this.selectedProjectId}/quick-list`]);
         this.showSpinner = true;
       }
     });
   }
+
+
 
   private updateBadge(iconElement: HTMLElement, itemCount: number): void {
     let badgeElement = this.el.nativeElement.querySelector('.quick-list-badge');
