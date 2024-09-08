@@ -23,18 +23,6 @@
     color: $col_black;
     width: 60px;
     padding: 0;
-
-    // Hide the arrows for input[type="number"] in most browsers
-    -moz-appearance: textfield; /* Firefox */
-    -webkit-appearance: none; /* Chrome, Safari, Edge, Opera */
-    appearance: none;
-
-    // Hide arrows in Chrome, Safari, Edge
-    &::-webkit-inner-spin-button,
-    &::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0; /* Safari fix */
-    }
   }
 }
 

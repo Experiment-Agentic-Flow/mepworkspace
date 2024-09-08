@@ -2,8 +2,15 @@ import { initialState, projectsReducer, SxmobileProjectsState } from '@hcworkspa
 import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
-import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import {
+  Paginated,
+  PresetList,
+  ProcurementProject,
+  PurchaseList,
+  QuantityUom
+} from '@hcworkspace/sxmobile/projects/model';
 import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
+import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [
@@ -430,6 +437,21 @@ describe('Projects Reducer', () => {
     });
   });
 
+  describe('changeSelectedIndustry', () => {
+    it('should change Selected Industry', () => {
+      const action = ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry: DistributorIndustry.P });
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          selectedPresetListsIndustry: DistributorIndustry.P,
+        },
+        action
+      );
+
+      expect(result.selectedPresetListsIndustry).toEqual(DistributorIndustry.P);
+    });
+  });
+
   describe('setSelectedProduct', () => {
     it('should set selected product', () => {
       const action = ProjectsActions.setSelectedProduct({ product: mockProductItem });
@@ -450,7 +472,7 @@ describe('Projects Reducer', () => {
     const mockProductItem = { id: 'p1', name: 'Product 1' };
 
     describe('addToQuickList', () => {
-      it('should add a product to the quick list', () => {
+      it('should add a product to the quick list with default quantity and quantityUom', () => {
         const action = ProjectsActions.addToQuickList({
           projectId: mockProjectId,
           productItem: mockProductItem,
@@ -458,7 +480,25 @@ describe('Projects Reducer', () => {
 
         const result = projectsReducer(initialState, action);
         const expectedQuickList = {
-          [mockProjectId]: [{ ...mockProductItem, quantity: 100 }]
+          [mockProjectId]: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }]
+        };
+
+        expect(result.quickLists).toEqual(expectedQuickList);
+      });
+
+      it('should add a product to the quick list with productItem quantity and quantityUom', () => {
+        const action = ProjectsActions.addToQuickList({
+          projectId: mockProjectId,
+          productItem: {
+            ...mockProductItem,
+            quantity: 500,
+            quantityUom: QuantityUom.FT
+          },
+        });
+
+        const result = projectsReducer(initialState, action);
+        const expectedQuickList = {
+          [mockProjectId]: [{ ...mockProductItem, quantity: 500, quantityUom: QuantityUom.FT }]
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -468,7 +508,7 @@ describe('Projects Reducer', () => {
         const state: SxmobileProjectsState = {
           ...initialState,
           quickLists: {
-            [mockProjectId]: [{ ...mockProductItem, quantity: 100 }]
+            [mockProjectId]: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }]
           },
         };
 
@@ -480,7 +520,7 @@ describe('Projects Reducer', () => {
 
         const result = projectsReducer(state, action);
         const expectedQuickList = {
-          [mockProjectId]: [{ ...mockProductItem, quantity: 100 }, { ...mockProductItem, quantity: 100 }],
+          [mockProjectId]: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }, { ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }],
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);

@@ -172,11 +172,11 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     );
   }
 
-  findProductInQuickList(product) {
+  findProductInQuickList(product: ProductItem) {
     return this.quickList.find(item => product.id === item.id);
   }
 
-  getCounterConfig(product) {
+  getCounterConfig(product: ProductItem) {
     const quickListProduct = this.findProductInQuickList(product);
     if (!quickListProduct) {
       return undefined;
@@ -185,10 +185,9 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     return { counter: quantity, uom: quantityUom, step: 100 };
   }
 
-  handleCounterChange(quantity, product) {
+  handleCounterChange(quantity: number, product: ProductItem) {
     this.projectsFacade.changeProductQuantity(this.selectedProject?.id, product.id, quantity);
   }
-
 
   isInQuickList(product) {
     return !!this.quickList.find(item => product.id === item.id);
