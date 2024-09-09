@@ -56,6 +56,7 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
+import { AlertStatus, IAlert } from 'libs/sysque/shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-system-panel-frame',
@@ -142,6 +143,35 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public destSelectedSystem: string;
   public destSelectedCategory: string;
   private readonly closed$ = new Subject<void>();
+
+  public errorAlert: IAlert = {
+    type: AlertStatus.Error,
+    title: 'Critical Error',
+    message: 'This is a critical error that occurred during the operation. Please contact support if the issue persists.',
+    isDismissable: true
+  };
+
+  warningAlert: IAlert = {
+    type: AlertStatus.Warning,
+    title: 'Warning Alert',
+    message: 'Please be aware of the potential risks before proceeding. This is a warning to check your inputs.',
+    isDismissable: false
+  };
+
+  infoAlert: IAlert = {
+    type: AlertStatus.Info,
+    title: 'Information Alert',
+    message: 'This is a short informational message.',
+    isDismissable: false
+  };
+
+  successAlert: IAlert = {
+    type: AlertStatus.Success,
+    title: 'Success Alert',
+    message: 'Operation successful!',
+    isDismissable: false
+  };
+
 
   //#endregion
 
