@@ -6,7 +6,7 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-eslint/builder:lint",
+      "executor": "@nx/jest:jest",
       "options": {
         "lintFilePatterns": [
           "libs/shared/platform/terms-of-service/ui/**/*.ts",
@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/platform/terms-of-service/ui/src/test.ts",
         "tsConfig": "libs/shared/platform/terms-of-service/ui/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/platform/terms-of-service/ui/karma.conf.js"
+        "jestConfig": "libs/shared/platform/terms-of-service/ui/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-platform-terms-of-service-ui"]
     }
