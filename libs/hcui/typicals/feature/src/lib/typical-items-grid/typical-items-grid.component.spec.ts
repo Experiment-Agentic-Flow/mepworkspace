@@ -10,6 +10,7 @@ import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { By } from '@angular/platform-browser';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import DataSource from 'devextreme/data/data_source';
 
 describe('TypicalItemsGridComponent', () => {
   let component: TypicalItemsGridComponent;
@@ -372,5 +373,45 @@ describe('TypicalItemsGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.mepGrid.dxGrid.instance.getSelectedRowKeys).toHaveBeenCalled();
+  });
+
+  it('should set hasItems true if there is minimum one item when onContentReady is called', () => {
+    initComponent();
+
+    component.dataSource = new DataSource({
+      store: {
+        type: 'array',
+        key: 'id',
+        data: [
+          <any>{ id: '1', catalogNumber: 'test1' },
+          <any>{ id: '2', catalogNumber: 'test2' },
+          <any>{ id: '3', catalogNumber: 'test3' },
+        ],
+      },
+    });
+
+    fixture.detectChanges();
+
+    component.gridOptions.onContentReady({} as any);
+
+    expect(component.hasItems).toBeTruthy();
+  });
+
+  it('should set hasItems false if there is no items when onContentReady is called', () => {
+    initComponent();
+
+    component.dataSource = new DataSource({
+      store: {
+        type: 'array',
+        key: 'id',
+        data: [],
+      },
+    });
+
+    fixture.detectChanges();
+
+    component.gridOptions.onContentReady({} as any);
+
+    expect(component.hasItems).toBeFalsy();
   });
 });
