@@ -40,6 +40,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         pageSize: undefined,
       },
       onContentReady: undefined,
+      onEditingStart: undefined,
       onEditorPreparing: undefined,
       onOptionChanged: undefined,
       onSelectionChanged: undefined,
@@ -96,8 +97,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isUnlinkedSuccessfully$() {
         return of(false);
       },
-      unlinkLineItemAnnotation() {},
-      startDeleteTakeoff() {},
+      unlinkLineItemAnnotation() { },
+      startDeleteTakeoff() { },
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
       },
@@ -112,7 +113,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       updateScaleInformation$: of({ success: false }),
       isAnnotationGroupUpdated$: of(false),
-      deleteLineItem() {},
+      deleteLineItem() { },
       isTypicalsEnabled$: of(false),
     };
 
@@ -123,8 +124,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getGridOptions() {
         return getMockGridOptions();
       },
-      getSourceFilterValues() {},
-      getOriginValues: () => {},
+      getSourceFilterValues() { },
+      getOriginValues: () => { },
     };
 
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
@@ -140,7 +141,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       workBreakdownExtendedColumns: [],
     };
     const router: Router = {
-      navigate: () => {},
+      navigate: () => { },
+      get queryParams() { return of({ isEditTypicals: false }) },
     } as any;
 
     TestBed.configureTestingModule({
@@ -274,6 +276,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     { dataField: 'workBreakdown3', treeId: 'id3', name: 'WorkBreakdown3', color: 'blue' },
     { dataField: 'workBreakdown4', treeId: 'id4', name: 'WorkBreakdown4', color: 'green' },
   ].forEach((testCase) =>
+
     it('loadWbsLookUpData() should return category nodes and color for any wbs datafield', () => {
       const wbsNodes: WbsNode[] = [
         <WbsNode>{
@@ -306,7 +309,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const result = component.loadWbsLookUpData({ column: { dataField: testCase.dataField } });
 
-      expect(result).toEqual({ wbsNodes: wbsNodes, color: testCase.color });
+      expect(result).toEqual({ wbsNodes: wbsNodes, color: testCase.color, isReadOnly: false});
     })
   );
 
@@ -339,7 +342,42 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const result = component.loadWbsLookUpData({ column: { dataField: dataField } });
 
-    expect(result).toEqual({ wbsNodes: [], color: color });
+    expect(result).toEqual({ wbsNodes: [], color: color, isReadOnly: false });
+  });
+
+  it('wbs cells should be read only when typical header item', () => {
+    const wbsNodes: WbsNode[] = [
+      <WbsNode>{
+        forestId: 'testForestId',
+        treeId: 'id1',
+        nodeName: 'Area 7',
+      },
+    ];
+
+    const estimateWbsTrees: WorkBreakdownTree[] = [
+      <WorkBreakdownTree>{
+        id: 'workBreakdown1',
+        name: 'Work Breakdown',
+        color: 'red',
+      },
+    ];
+
+    const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+    columnDefinitions.workBreakdownExtendedColumns = [{ dataField: 'workBreakdown1'}];
+    columnDefinitions.length = { dataField: 'length' };
+    columnDefinitions.count = { dataField: 'count' };
+
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateWbsTrees));
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    component.wbsTreeActiveNodesDictionary['Work Breakdown'] = wbsNodes;
+    fixture.detectChanges();
+
+    const result = component.loadWbsLookUpData({ column: { dataField: 'workBreakdown1' }, data: { catalog: Catalog.Typical}} );
+
+    expect(result).toEqual({ wbsNodes: wbsNodes, color: 'red', isReadOnly: true});
   });
 
   it('should clear the selection while clearRowSelection is called', () => {
@@ -355,7 +393,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
     fixture.detectChanges();
 
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
     component.clearRowSelection();
 
@@ -381,7 +419,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
       fixture.detectChanges();
 
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
       const refreshGridSpy = spyOn(component, 'refreshGrid');
       component.refreshGrid();
 
@@ -521,6 +559,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
       expect(mepGrid.gridOptions.onOptionChanged).toBeDefined();
       expect(mepGrid.gridOptions.onSelectionChanged).toBeDefined();
+      expect(mepGrid.gridOptions.onEditingStart).toBeDefined();
       expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
       expect(mepGrid.gridOptions.filterRow).toBeDefined();
       expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
@@ -768,6 +807,46 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(await (component.gridOptions.dataSource as DataSource).store().totalCount({})).toEqual(3);
   });
 
+  describe('onEditingStart', () => {
+    it('should cancel discount multiplier edit when is typical item', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'discountMultiplier',
+        cancel: false,
+        data: { catalog: Catalog.Typical },
+        component: { cancelEditData() {} },
+      };
+      spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditingStart(editingEvent);
+
+      expect(editingEvent.cancel).toBeTrue();
+      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
+
+    it('should not allow quantity to be edited when is typical item', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'quantity',
+        cancel: false,
+        data: { catalog: Catalog.Typical },
+        component: { cancelEditData() {} },
+      };
+      spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditingStart(editingEvent);
+
+      expect(editingEvent.cancel).toBeTrue();
+      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
+  });
+
   describe('onEditorPreparing', () => {
     it('should cancel discount multiplier edit when unitPrice is zero', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -777,7 +856,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { unitPrice: 0 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -794,7 +873,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
         row: { data: { price: 1 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -811,7 +890,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'quantity',
         row: { data: { annotationGroupId: 1 } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -841,7 +920,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           name: testcase.name,
           dataField: 'quantity',
           row: { data: { measureType: testcase.measureType } },
-          component: { cancelEditData() {} },
+          component: { cancelEditData() { } },
         };
         spyOn(editingEvent.component, 'cancelEditData');
 
@@ -859,7 +938,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const editingEvent = <any>{
         dataField: 'quantity',
         row: { data: { annotationGroupId: null } },
-        component: { cancelEditData() {} },
+        component: { cancelEditData() { } },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -877,7 +956,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const component = fixture.componentInstance;
 
     const dataGridStub = { dxGrid: { instance: { columnOption: jasmine.createSpy('columnOption') } } };
-    Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
+    Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => { } });
 
     fixture.detectChanges();
 
@@ -897,7 +976,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = <any>{};
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
 
     fixture.detectChanges();
 
@@ -914,7 +993,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = <any>{};
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
 
     fixture.detectChanges();
 
@@ -930,7 +1009,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = <any>{};
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
 
     fixture.detectChanges();
 
@@ -969,43 +1048,43 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
         expect(buttonIsDisabled).toBeTruthy();
-    })
-  });
+      })
+    });
 
-  [
-    {
-      tooltip: 'estimateTakeoffFeature.deleteButtonTooltip',
-      selectedRowsData: [{ id: '1', catalog: Catalog.Assemblies }],
-    },
-    {
-      tooltip: 'estimateTakeoffFeature.deleteButtonTooltip',
-      selectedRowsData: [{ id: '1', catalog: Catalog.ItemLibrary }],
-    },
-    {
-      tooltip: 'estimateTakeoffFeature.deleteButtonTooltip',
-      selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
-    }
-  ].forEach((testcase) => {
-    it(`should provide a translated tooltip of delete item button if button is enabled `, () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      fixture.detectChanges();
+    [
+      {
+        tooltip: 'estimateTakeoffFeature.deleteButtonTooltip',
+        selectedRowsData: [{ id: '1', catalog: Catalog.Assemblies }],
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.deleteButtonTooltip',
+        selectedRowsData: [{ id: '1', catalog: Catalog.ItemLibrary }],
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.deleteButtonTooltip',
+        selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
+      }
+    ].forEach((testcase) => {
+      it(`should provide a translated tooltip of delete item button if button is enabled `, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        component.isAlive = true;
+        fixture.detectChanges();
 
-      let buttonIsDisabled = true;
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
-      item.tooltipText$.subscribe();
-      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
-      fixture.detectChanges();
+        let buttonIsDisabled = true;
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+        item.tooltipText$.subscribe();
+        item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
+        fixture.detectChanges();
 
-      expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-      expect(buttonIsDisabled).toBeFalsy();
+        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
+        expect(buttonIsDisabled).toBeFalsy();
+      });
     });
   });
-});
 
   describe('duplicate audit trail item button', () => {
     it('should ONLY be enabled when a single rows is selected and is not Typical item', () => {
@@ -1056,49 +1135,49 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-     })
-  });
+      })
+    });
 
-  [
-    {
-      tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
-      selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
-    },
-    {
-      tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
-      selectedRowsData: [
-        { id: '1', catalog: Catalog.ItemLibrary },
-        { id: '2', catalog: Catalog.Assemblies }
-      ],
-    },
-    {
-      tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
-      selectedRowsData: [
-        { id: '1', catalog: Catalog.ItemLibrary },
-        { id: '2', catalog: Catalog.Typical }
-      ],
-    },
-    {
-      tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
-      selectedRowsData: [],
-    }
-  ].forEach((testcase) => {
-    it('should provide a translated tooltip of duplicate button when disabled', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      fixture.detectChanges();
+    [
+      {
+        tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
+        selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
+        selectedRowsData: [
+          { id: '1', catalog: Catalog.ItemLibrary },
+          { id: '2', catalog: Catalog.Assemblies }
+        ],
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
+        selectedRowsData: [
+          { id: '1', catalog: Catalog.ItemLibrary },
+          { id: '2', catalog: Catalog.Typical }
+        ],
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
+        selectedRowsData: [],
+      }
+    ].forEach((testcase) => {
+      it('should provide a translated tooltip of duplicate button when disabled', () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        component.isAlive = true;
+        fixture.detectChanges();
 
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
-      item.tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: testcase.selectedRowsData });
-      fixture.detectChanges();
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
+        item.tooltipText$.subscribe();
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: testcase.selectedRowsData });
+        fixture.detectChanges();
 
-      expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-    })
-  });
+        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
+      })
+    });
 
     it('should be visible while isDuplicateRowAuditTrailEnabled is enabled', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -1431,39 +1510,39 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-    })
-  });
+      })
+    });
 
-  [
-    {
-      tooltip: 'estimateTakeoffFeature.disabledTypicalsButtonTooltip',
-      selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
-    },
-    {
-      tooltip: 'estimateTakeoffFeature.disabledTypicalsButtonTooltip',
-      selectedRowsData: [{ id: '1', catalog: Catalog.ItemLibrary }, { id: '2', catalog: Catalog.Typical }],
-    },
-    {
-      tooltip: 'estimateTakeoffFeature.disabledTypicalsButtonTooltip',
-      selectedRowsData: [],
-    }
-  ].forEach((testcase) => {
-    it(`should provide a translated tooltip of typicals button if button is disabled `, () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      fixture.detectChanges();
+    [
+      {
+        tooltip: 'estimateTakeoffFeature.disabledTypicalsButtonTooltip',
+        selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.disabledTypicalsButtonTooltip',
+        selectedRowsData: [{ id: '1', catalog: Catalog.ItemLibrary }, { id: '2', catalog: Catalog.Typical }],
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.disabledTypicalsButtonTooltip',
+        selectedRowsData: [],
+      }
+    ].forEach((testcase) => {
+      it(`should provide a translated tooltip of typicals button if button is disabled `, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        component.isAlive = true;
+        fixture.detectChanges();
 
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
-      item.tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: testcase.selectedRowsData });
-      fixture.detectChanges();
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
+        item.tooltipText$.subscribe();
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: testcase.selectedRowsData });
+        fixture.detectChanges();
 
-      expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-    })
-  });
+        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
+      })
+    });
 
     it('should be visible while isTypicalsEnabled is enabled', () => {
       const stateService = TestBed.inject(StateService);
@@ -1510,17 +1589,17 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  describe("openTypicalsMenu", () => {
+  describe("openCreateTypicalsDialog", () => {
     it('should call router.navigate', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ getSelectedRowsData() {} } } };
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ getSelectedRowsData() { } } } };
 
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
 
-      component.openTypicalsMenu();
+      component.openCreateTypicalsDialog();
 
       expect(routerSpy).toHaveBeenCalledOnceWith([{ outlets: { aux: 'takeoff-typicals' } }]);
     });
@@ -1551,9 +1630,31 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
 
-      component.openTypicalsMenu();
+      component.openCreateTypicalsDialog();
 
       expect(estimateTakeoffFacade.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
+    });
+  });
+
+  describe("openEditTypicalsDialog", () => {
+    it('should call router.navigate with isEditTypicals param set with true', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const selectedTypical = {
+        id: 'id',
+        itemDescription: 'typicalName'
+      }
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.setSelectedTypical = jasmine.createSpy('setSelectedTypical');
+
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      component.openEditTypicalsDialog(selectedTypical);
+
+      expect(routerSpy).toHaveBeenCalledOnceWith([{ outlets: { aux: 'takeoff-typicals' } }], { queryParams: { isEditTypicals: true } });
     });
   });
 
@@ -1599,7 +1700,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fullName: 'filterValue',
         component: {
           getSelectedRowKeys: () => ['1'],
-          deselectRows: (param) => {},
+          deselectRows: (param) => { },
         },
       };
       spyOn(optionChangeArgs.component, 'deselectRows');
@@ -1754,8 +1855,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
 
         expect(buttonIsDisabled).toEqual(false);
-    })
-  });
+      })
+    });
 
     it('should always be visible', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -1923,6 +2024,37 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const result = component.lengthAndCountCellLookupData(testcase);
 
         expect(result).toEqual({ cellText: null, isReadOnly: true, showAnnotationIcon: false });
+      });
+    });
+
+    [
+      {
+        column: {
+          dataField: 'length',
+          name: 'length',
+        },
+        data: { measureType: ItemMeasureType.Length, quantity: 4, catalog: Catalog.Typical },
+      },
+      {
+        column: {
+          dataField: 'count',
+          name: 'count',
+        },
+        data: {  measureType: ItemMeasureType.Count, quantity: 5, catalog: Catalog.Typical },
+      },
+    ].forEach((testcase) => {
+      it('should set readonly for quantity length and count cells when typical header item', () => {
+        const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+        columnDefinitions.length = { dataField: 'length' };
+        columnDefinitions.count = { dataField: 'count' };
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const result = component.lengthAndCountCellLookupData(testcase);
+
+        expect(result).toEqual({ cellText: testcase.data.quantity, isReadOnly: true, showAnnotationIcon: false });
       });
     });
   });
@@ -2109,8 +2241,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
 
         expect(buttonIsDisabled).toEqual(false);
-    })
-  });
+      })
+    });
 
     it('should be disabled if row has origin Automatic', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -2206,7 +2338,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const selectedRow = { id: '1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRow] });
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
@@ -2241,7 +2373,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         const component = fixture.componentInstance;
         component.refreshGrid = jasmine.createSpy('refreshGrid');
-        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
 
         fixture.detectChanges();
 
@@ -2269,7 +2401,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
-        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
         const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner');
 
         fixture.detectChanges();
@@ -2309,7 +2441,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         const component = fixture.componentInstance;
         component.refreshGrid = jasmine.createSpy('refreshGrid');
-        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
 
         fixture.detectChanges();
 
@@ -2323,7 +2455,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
       fixture.detectChanges();
@@ -2443,33 +2575,33 @@ describe('TakeoffAuditTrailGridComponent', () => {
       })
     });
 
-  [
-    {
-      message: 'selected row is an assembly and is unliked',
-      selectedRowsData: [{ id: '1', catalog: Catalog.Assemblies, annotationGroupId: null }],
-    },
-    {
-      message: 'selected row is any item except typicals and is unlinked',
-      selectedRowsData: [{ id: '1', catalog: Catalog.Custom, annotationGroupId: null }],
-    }
-  ].forEach((testcase) => {
-    it(`should be enabled if ${testcase.message}`, () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      fixture.detectChanges();
+    [
+      {
+        message: 'selected row is an assembly and is unliked',
+        selectedRowsData: [{ id: '1', catalog: Catalog.Assemblies, annotationGroupId: null }],
+      },
+      {
+        message: 'selected row is any item except typicals and is unlinked',
+        selectedRowsData: [{ id: '1', catalog: Catalog.Custom, annotationGroupId: null }],
+      }
+    ].forEach((testcase) => {
+      it(`should be enabled if ${testcase.message}`, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
-      let buttonIsDisabled = false;
-      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+        let buttonIsDisabled = false;
+        item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
-      mepGrid.gridOptions.onSelectionChanged(<any>{
-        selectedRowsData: testcase.selectedRowsData,
-      });
-      fixture.detectChanges();
+        mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: testcase.selectedRowsData,
+        });
+        fixture.detectChanges();
 
-      expect(buttonIsDisabled).toEqual(false);
-    })
-  });
+        expect(buttonIsDisabled).toEqual(false);
+      })
+    });
 
     [
       {
@@ -2676,7 +2808,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
 
       const component = fixture.componentInstance;
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
       fixture.detectChanges();
@@ -2722,7 +2854,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedRowData]),
-            refresh() {},
+            refresh() { },
           },
         },
       };
@@ -2761,7 +2893,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedRowData]),
-            refresh() {},
+            refresh() { },
           },
         },
       };
@@ -2805,7 +2937,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedRowData]),
-            deselectAll() {},
+            deselectAll() { },
           },
         },
       };
@@ -2831,7 +2963,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
 
     const component = fixture.componentInstance;
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
     const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
     fixture.detectChanges();
@@ -2882,8 +3014,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(onToggleSpinnerSpy).toHaveBeenCalled();
   });
 
-  describe('can editAssembly', () => {
-    it('should call assemblySelectedForEdit (or not, depending on data) when itemClicked', () => {
+  describe('can editAssemblyOrTypical', () => {
+    it('should call assemblySelectedForEdit (or not, depending on data) when itemClicked and item selected is an assembly', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
@@ -2891,7 +3023,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
-      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssembly');
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssemblyOrTypical');
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -2912,7 +3044,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(assemblyTakeoffFacade.assemblySelectedForEdit).toHaveBeenCalled();
     });
 
-    it('should enable editAssembly if grid row selected and isAssembly', () => {
+    it('should enable editAssemblyOrTypical if grid row selected and isAssembly', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.dataSource = new DataSource({
@@ -2926,7 +3058,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       let buttonIsDisabled = false;
-      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssembly');
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssemblyOrTypical');
       toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
@@ -2945,37 +3077,114 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(buttonIsDisabled).toBeFalsy();
     });
 
+    it('should enable editAssemblyOrTypical if grid row selected and is typical', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
+        },
+      });
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      let buttonIsDisabled = false;
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssemblyOrTypical');
+      toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      fixture.detectChanges();
+      expect(buttonIsDisabled).toBeTruthy();
+
+      buttonIsDisabled = false;
+      toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ isAssembly: false, catalog: Catalog.Typical }] });
+      fixture.detectChanges();
+      expect(buttonIsDisabled).toBeFalsy();
+    });
+
+    it('should call openEditTypicalsDialog when itemClicked and item selected is a typical', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssemblyOrTypical');
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '1', itemDescription: 'typicalName', catalog: Catalog.Typical }]),
+        },
+      };
+
+      const selectedTypical = {
+        id: '1',
+        itemDescription: 'typicalName',
+        catalog: Catalog.Typical
+      };
+
+      spyOn(component, 'openEditTypicalsDialog');
+
+
+      toolbarItem.itemClicked({});
+      expect(component.openEditTypicalsDialog).toHaveBeenCalledWith(selectedTypical);
+    });
+
     [
       {
         tooltip: 'estimateTakeoffFeature.disabledEditAssemblyButtonTooltip',
         state: 'disabled',
         selectedRowsData: [{ id: '1', isAssembly: false }],
+        isTypicalEnable: false
       },
       {
         tooltip: 'estimateTakeoffFeature.disabledEditAssemblyButtonTooltip',
         state: 'disabled',
         selectedRowsData: [{ id: '1', catalog: Catalog.ItemLibrary }],
+        isTypicalEnable: false
       },
       {
         tooltip: 'estimateTakeoffFeature.editAssemblyButtonTooltip',
         state: 'enabled',
         selectedRowsData: [{ id: '1', isAssembly: true }],
+        isTypicalEnable: false
       },
-      {
-        tooltip: 'estimateTakeoffFeature.editAssemblyButtonTooltip',
-        state: 'enabled',
-        selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
-      },
-      { tooltip: 'estimateTakeoffFeature.disabledEditAssemblyButtonTooltip', state: 'disabled', selectedRowsData: [] },
       {
         tooltip: 'estimateTakeoffFeature.disabledEditAssemblyButtonTooltip',
         state: 'disabled',
         selectedRowsData: [
           { id: '1', catalog: Catalog.Typical },
-          { id: '2', isAssembly: true  }
-        ] },
+          { id: '2', isAssembly: true }
+        ],
+        isTypicalEnable: false
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.disabledEditAssemblyOrTypicalButtonTooltip',
+        state: 'disabled',
+        selectedRowsData: [{ id: '1', isAssembly: false, catalog: Catalog.TopazComponent }],
+        isTypicalEnable: true
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.editAssemblyOrTypicalButtonTooltip',
+        state: 'enabled',
+        selectedRowsData: [{ id: '1', isAssembly: false, catalog: Catalog.Typical }],
+        isTypicalEnable: true
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.disabledEditAssemblyOrTypicalButtonTooltip',
+        state: 'disabled',
+        selectedRowsData: [],
+        isTypicalEnable: true
+      },
     ].forEach((testcase) => {
-      it(`should provide a translated tooltip of edit assembly button if button is ${testcase.state} `, () => {
+      it(`should provide a translated tooltip of edit assembly or typical button if button is ${testcase.state} and isTypicalEnable is ${testcase.isTypicalEnable}`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isTypicalsEnabled$ = of(testcase.isTypicalEnable);
+
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
         const translateService = TestBed.inject(TranslocoService);
@@ -2983,7 +3192,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
-        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssemblyOrTypical');
         let buttonTooltipText = '';
         item.tooltipText$.subscribe((tooltipText) => (buttonTooltipText = tooltipText));
         mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
