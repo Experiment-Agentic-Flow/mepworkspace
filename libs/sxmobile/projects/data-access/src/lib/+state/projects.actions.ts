@@ -95,3 +95,13 @@ export const changeProductQuantity = createAction(
   '[Projects] Change product quantity in quick list',
   props<{ projectId: string, productId: string, quantity: number }>()
 );
+
+export const addQuickListItemComment = createAction(
+  '[Projects] Add quick list item comment',
+  props<{ projectId: string, productItem: ProductItem, comment: string }>()
+);
+
+export const addQuickListComment = createAction(
+  '[Projects] Add quick list comment',
+  props<{ projectId: string, comment: string }>()
+);

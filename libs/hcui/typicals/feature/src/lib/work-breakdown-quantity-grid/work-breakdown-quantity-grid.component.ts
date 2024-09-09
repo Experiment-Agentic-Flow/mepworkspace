@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnChanges, OnInit, Output } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Output } from '@angular/core';
 import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-grid-config';
 import { WorkBreakdownQuantityGridColumnDefinition } from './configuration/work-breakdown-quantity-grid-column-definition';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -62,7 +62,7 @@ export class WorkBreakdownQuantityGridComponent {
         id: category.id,
         name: this.translocoService.translate('typicals.workBreakdown.treeNames.' + category.name),
       }));
-      this.wbsCategories = this.wbsCategories.sort((a, b) => a.name.localeCompare(b.name));
+      this.wbsCategories.sort((a, b) => a.name.localeCompare(b.name));
     });
 
     this.gridOptions = this.typicalWbsGridConfig.getGridOptions();

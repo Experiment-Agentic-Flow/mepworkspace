@@ -13,6 +13,7 @@ export interface ProductItem {
   material?: string;
   thumbnail?: string;
   image?: string;
+  comment?: string;
   quantity?: number;
   quantityUom?: QuantityUom;
 }
