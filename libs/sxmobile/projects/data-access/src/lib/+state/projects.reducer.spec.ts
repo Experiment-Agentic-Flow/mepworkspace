@@ -657,7 +657,137 @@ describe('Projects Reducer', () => {
 
         expect(result.quickLists).toEqual(expectedQuickList);
       });
+    });
 
+    describe('updateQuickListComment', () => {
+      it('should add a comment of the quickList', () => {
+        const initialStateWithProduct = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [{ ...mockProductItem }],
+              comment: 'comment',
+            }
+          },
+        };
+
+        const action = ProjectsActions.updateQuickListComment({
+          projectId: mockProjectId,
+          comment: 'comment',
+        });
+
+        const result = projectsReducer(initialStateWithProduct, action);
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [{ ...mockProductItem }],
+            comment: 'comment',
+          }
+        };
+
+        expect(result.quickLists).toEqual(expectedQuickList);
+      });
+    });
+
+    describe('updateQuickListDate', () => {
+      it('should handle case where quickLists is undefined and add a new date entry', () => {
+        const timestamp = new Date().getTime();
+
+        const initialStateWithoutQuickLists = {
+          ...initialState,
+          quickLists: undefined,
+        };
+
+        const action = ProjectsActions.updateQuickListDate({
+          projectId: mockProjectId,
+          date: timestamp,
+        });
+
+        const result = projectsReducer(initialStateWithoutQuickLists, action);
+
+        const expectedQuickList = [];
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList);
+      });
+
+      it('should create an empty array for items if quickList entry exists without items', () => {
+        const timestamp = new Date().getTime();
+
+        const initialStateWithEmptyQuickList = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [],
+              date: null,
+            }
+          },
+        };
+
+        const action = ProjectsActions.updateQuickListDate({
+          projectId: mockProjectId,
+          date: timestamp,
+        });
+
+        const result = projectsReducer(initialStateWithEmptyQuickList, action);
+
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [],
+            date: timestamp,
+          }
+        };
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
+      });
+
+      it('should update an existing quickList entry with a new date', () => {
+        const timestamp = new Date().getTime();
+
+        const initialStateWithExistingQuickList = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [{ ...mockProductItem }],
+              date: null,
+            }
+          },
+        };
+
+        const action = ProjectsActions.updateQuickListDate({
+          projectId: mockProjectId,
+          date: timestamp,
+        });
+
+        const result = projectsReducer(initialStateWithExistingQuickList, action);
+
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [{ ...mockProductItem }],
+            date: timestamp,
+          }
+        };
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
+      });
+
+      it('should create an empty quickList if no entry exists for the projectId', () => {
+        const timestamp = new Date().getTime();
+
+        const initialStateWithoutProject = {
+          ...initialState,
+          quickLists: {},
+        };
+
+        const action = ProjectsActions.updateQuickListDate({
+          projectId: mockProjectId,
+          date: timestamp,
+        });
+
+        const result = projectsReducer(initialStateWithoutProject, action);
+
+        const expectedQuickList = []
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList);
+      });
     });
   });
 });

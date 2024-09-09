@@ -254,5 +254,44 @@ export const projectsReducer = createReducer(
         },
       },
     };
+  }),
+  on(projectsActions.updateQuickListComment, (state, { projectId, comment }) => {
+    const updatedQuickLists = state.quickLists || {};
+    let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
+
+    if (existingList.length) {
+      existingList = {
+        ...existingList[0],
+        comment
+      }
+    }
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList
+      },
+    };
+  }),
+
+  on(projectsActions.updateQuickListDate, (state, { projectId, date }) => {
+    const updatedQuickLists = state.quickLists || {};
+    let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
+
+    if (existingList.length) {
+      existingList = {
+        ...existingList[0],
+        date
+      }
+    }
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList
+      },
+    };
   })
 );

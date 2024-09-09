@@ -101,7 +101,12 @@ export const addQuickListItemComment = createAction(
   props<{ projectId: string, productItem: ProductItem, comment: string }>()
 );
 
-export const addQuickListComment = createAction(
-  '[Projects] Add quick list comment',
+export const updateQuickListComment = createAction(
+  '[Projects] Update quick list comment',
   props<{ projectId: string, comment: string }>()
+);
+
+export const updateQuickListDate = createAction(
+  '[Projects] Update quick list date',
+  props<{ projectId: string, date: number }>()
 );
