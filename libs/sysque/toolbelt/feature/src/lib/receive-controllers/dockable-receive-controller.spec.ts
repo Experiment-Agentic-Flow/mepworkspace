@@ -15,12 +15,11 @@ import { DockableMessagesService } from '../../../../utils/src/lib/sysque-dockab
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
+import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
-  let localStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
-    updateDispatchLocalStorage: jest.fn(),
-  });
+  let localStorageService: jest.Mocked<LocalStorageService>;
 
   let worksharingService: WorksharingService = <WorksharingService>(<unknown>{
     setWorksharingInProgress: jest.fn(),
@@ -66,6 +65,9 @@ describe('DockableReceiveController', () => {
     acrylicSurfaceService = {
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
+    localStorageService = {
+      updateDispatchLocalStorage: jest.fn(),
+    } as unknown as jest.Mocked<LocalStorageService>;
     controller = new DockableReceiveController(localStorageService, worksharingService, processingService, dockableMessagesService, acrylicSurfaceService);
   });
 
@@ -76,17 +78,6 @@ describe('DockableReceiveController', () => {
     controller.UpdateSelectionChangesStatus(response);
 
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
-  });
-
-  it('should update the download generic families status in local storage', () => {
-    // Arrange
-    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
-
-    // Act
-    controller.DownloadGenericFittings();
-
-    // Assert
-    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'true');
   });
 
   it('should transform and set systems info correctly', () => {
@@ -412,5 +403,28 @@ describe('DockableReceiveController', () => {
     controller.SysQueConnectResult(response);
   
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
+  });
+
+  it('should update the download generic families status in local storage', () => {
+    // Arrange
+    const response: DownloadFamiliesReturnCodes = DownloadFamiliesReturnCodes.Download;
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.DownloadGenericFittingsStart(response);
+
+    // Assert
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START, response);
+  });
+
+  it('should trigger when ended downloading generic families status in local storage', () => {
+    // Arrange
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.DownloadGenericFittingsEnd();
+
+    // Assert
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_END, 'true');
   });
 });

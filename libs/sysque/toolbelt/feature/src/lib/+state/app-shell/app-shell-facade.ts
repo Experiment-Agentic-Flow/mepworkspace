@@ -124,10 +124,6 @@ export class AppShellFacade implements IAppShellFacade {
     return this.backendService.downloadMissingFamilies();
   }
 
-  public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
-    return this.backendService.checkIfMissingFamilies();
-  }
-
   public checkInvalidShortcuts(): Observable<ElectricalSettingsReturnCodes> {
     this.store.dispatch(CheckInvalidShortcuts());
     return this.store.select(selectInvalidShortcut);

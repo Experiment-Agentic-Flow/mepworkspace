@@ -65,7 +65,6 @@ describe('AppShellComponent', () => {
     getLocalStorage: jest.fn(),
     onDoneAction: jest.fn(),
     dispatchShowSysquePopupAction: jest.fn(),
-    checkIfMissingFamilies: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
     checkInvalidShortcuts: jest.fn().mockReturnValue(ElectricalSettingsReturnCodes.Success),
     sendPopupRoutingAction: jest.fn(),
@@ -313,7 +312,6 @@ describe('AppShellComponent', () => {
   });
 
   it('should create', () => {
-    jest.spyOn(appShellFacade, 'checkIfMissingFamilies');
     expect(component).toBeTruthy();
   });
 
@@ -1676,34 +1674,6 @@ describe('AppShellComponent', () => {
     expect(onDoneActionSpy).toHaveBeenCalled();
   });
 
-  it('should set areMissing to true and isError to false on checkIfMissingFamilies when families are missing', () => {
-    const spy = jest
-      .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
-
-    component.checkIfMissingFamilies();
-
-    fixture.detectChanges();
-
-    expect(spy).toHaveBeenCalled();
-    expect(component.areMissing).toBe(true);
-    expect(component.isError).toBe(false);
-  });
-
-  it('should call checkIfMissingFamilies return error', () => {
-    const spy = jest
-      .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.Error));
-
-    component.checkIfMissingFamilies();
-
-    fixture.detectChanges();
-
-    expect(spy).toHaveBeenCalled();
-    expect(component.dialogBody).toBe(GlobalConstants.BodyForUnableToDownloadMissingFamilies);
-    expect(component.dialogTitle).toBe(GlobalConstants.TitleForUnableToDownloadMissingFamilies);
-  });
-
   it('should set alertMessage to "" when onCloseButtonAlertClicked called', () => {
     component.alertMessage = 'Some warning message';
 
@@ -2529,14 +2499,12 @@ describe('AppShellComponent', () => {
     expect(component.dialogBody).toBe(GlobalConstants.NoUnreferencedFamiliesBody);
   });
 
-  it('should handle UPDATE_FAMILIES event', fakeAsync(() => {
+  it('should handle DOWNLOAD_GENERIC_FAMILIES event', fakeAsync(() => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES,
-      newValue: JSON.stringify('true'),
+      key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START,
+      newValue: '0',
     });
-    const spy1 = jest.spyOn(appShellFacade, 'downloadGenericFamilies').mockReturnValue(of(true));
-    const spy2 = jest.spyOn(appShellFacade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
     
     // Act
     component.handleStorageEvent(event);
@@ -2546,22 +2514,41 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
     
     // Assert
-    expect(spy1).toBeCalled();
-    expect(spy2).toBeCalled();
+    expect(component.isLoading).toBeTruthy();
+    expect(component.missingFamiliesCodes).toBe(DownloadFamiliesReturnCodes.Download);
+    expect(component.progressBarTitle).toBe(GlobalConstants.Downloading);
+    expect(component.progressBarBody).toBe(GlobalConstants.GenericFamilies);
+  }));
+
+  it('should handle ENDED_DOWNLOADING_GENERIC_FAMILIES event', fakeAsync(() => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_END,
+      newValue: JSON.stringify('0'),
+    });
+    component.missingFamiliesCodes = DownloadFamiliesReturnCodes.Download;
+    
+    // Act
+    component.handleStorageEvent(event);
+
+    tick(1501);
+    discardPeriodicTasks();
+    fixture.detectChanges();
+    
+    // Assert
+    expect(component.isLoading).toBeFalsy();
+    expect(component.dialogTitle).toBe(GlobalConstants.DownloadMissingFamiliesTitle);
+    expect(component.dialogBody).toBe(GlobalConstants.DownloadMissingFamiliesBody);
   }));
 
   it('should download missing families', fakeAsync(() => {
     // Arrange
-    const spy = jest
-      .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
     component.confirmationButton = GlobalConstants.Yes;
     component.downloadType = GlobalConstants.MissingFamiliesType;
     jest.spyOn(component.facade, 'downloadMissingFamilies').mockReturnValue(of(true));
     jest.spyOn(component.facade, 'checkInvalidShortcuts').mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
 
     // Act
-    component.checkIfMissingFamilies();
     component.onConfirmationClick();
 
     // Assert
@@ -2573,21 +2560,16 @@ describe('AppShellComponent', () => {
     discardPeriodicTasks();
     fixture.detectChanges();
     
-    expect(spy).toHaveBeenCalled();
     expect(component.facade.checkInvalidShortcuts).toHaveBeenCalled();
   }));
 
   it('should fail when download missing families', fakeAsync(() => {
     // Arrange
-    const spy = jest
-      .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
     component.confirmationButton = GlobalConstants.Yes;
     component.downloadType = GlobalConstants.MissingFamiliesType;
     jest.spyOn(component.facade, 'downloadMissingFamilies').mockReturnValue(of(false));
 
     // Act
-    component.checkIfMissingFamilies();
     component.onConfirmationClick();
 
     // Assert
@@ -2599,7 +2581,6 @@ describe('AppShellComponent', () => {
     discardPeriodicTasks();
     fixture.detectChanges();
     
-    expect(spy).toHaveBeenCalled();
     expect(component.dialogTitle).toBe(GlobalConstants.TitleForUnableToDownloadMissingFamilies);
     expect(component.dialogBody).toBe(GlobalConstants.BodyForUnableToDownloadMissingFamilies);
   }));

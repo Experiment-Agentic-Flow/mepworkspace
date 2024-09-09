@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { BackendService, LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
+import { LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
 import { GlobalConstants } from '../constants/global-constants';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { FamilyInformationItem } from '../models/family-information-model';
@@ -14,6 +14,7 @@ import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/s
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
+import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 
 export class DockableReceiveController {
   constructor(
@@ -48,8 +49,12 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
   }
 
-  public DownloadGenericFittings(): void{
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'true');
+  public DownloadGenericFittingsStart(response: DownloadFamiliesReturnCodes): void{
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START, response);
+  }
+
+  public DownloadGenericFittingsEnd(): void{
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_END, 'true');
   }
 
   public ApplyPanelDataStatus(response: PanelCircuitDataReturnCodes, fittingCount: number): void {
