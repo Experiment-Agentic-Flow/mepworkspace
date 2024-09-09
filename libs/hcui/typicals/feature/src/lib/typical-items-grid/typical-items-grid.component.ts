@@ -32,7 +32,7 @@ import { featureScopeFactory } from '../transloco.scope';
     SharedUserInterfaceMepGridModule,
     TranslocoDirective,
     HcuiSharedLegacyUiModule,
-    TranslocoModule
+    TranslocoModule,
   ],
   providers: [
     TypicalItemsGridConfig,
@@ -43,7 +43,7 @@ import { featureScopeFactory } from '../transloco.scope';
       multi: true,
     },
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   @Input() items: EstimateLineItem[];
@@ -55,6 +55,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   itemsStorageKey = 'typicals-items';
   alive = true;
   dataSource: DataSource;
+  hasItems = true;
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -102,6 +103,15 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
       lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
       loadWbsLookUpData: this.loadWbsLookUpData,
     });
+
+    this.gridOptions.onContentReady = () => {
+      this.dataSource
+        .store()
+        .totalCount({})
+        .then((count) => {
+          this.hasItems = count > 0;
+        });
+    };
 
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
 
