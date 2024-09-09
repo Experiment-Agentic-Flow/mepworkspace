@@ -37,7 +37,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   @Output() elementUpdated: EventEmitter<string> = new EventEmitter();
   isRowSelected: boolean;
   isItemRowSelected: boolean;
-  triggerOnSelectionChanged: boolean;
+  doNotTriggerOnSelectionChanged = false;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -59,10 +59,11 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
           this.selectedRow?.parentId !== null &&
           this.selectedRow?.parentId !== row.parentId // takeoff element from a different parent is selected
         ) {
+          this.doNotTriggerOnSelectionChanged = true;
           this.elementGrid.dxGrid?.instance?.deselectRows([this.selectedRow.id]);
-          this.triggerOnSelectionChanged = true;
+          this.doNotTriggerOnSelectionChanged = false;
         }
-        // this.selectedRow = row;
+        this.selectedRow = row;
       }
     });
   }
@@ -147,15 +148,11 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private onSelectionChanged(e) {
-    if (
-      this.triggerOnSelectionChanged
-    ) {
-      this.triggerOnSelectionChanged = false;
+    if (this.doNotTriggerOnSelectionChanged) {
       return;
     }
     if (this.isRowSelected || this.rowDeselected(e)) {
       const selectedData = e.selectedRowsData[0];
-
       this.quantityTakeoffManagerFacade.rowSelected(selectedData);
       this.selectedRows.next(e.selectedRowsData || []);
       this.selectedRow = selectedData;

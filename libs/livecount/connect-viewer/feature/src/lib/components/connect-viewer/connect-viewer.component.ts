@@ -52,6 +52,10 @@ export class ConnectViewerComponent implements OnInit {
         }
       });
 
+    if (!this.quantityTakeoffApi.objects3DToHighlight$) {
+      return;
+    }
+
     this.quantityTakeoffApi.objects3DToHighlight$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((objects3DToBeHighlighted) => {
@@ -81,7 +85,6 @@ export class ConnectViewerComponent implements OnInit {
     }
   }
   async highlight3DElement() {
-    if(!this.objects3DToHighlight) return;
     await this.wsApi.viewer.setSelection(
       {
         modelObjectIds: [
