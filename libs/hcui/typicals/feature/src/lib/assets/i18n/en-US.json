@@ -1,5 +1,5 @@
 ﻿{
- "manageTypicals": {
+  "manageTypicals": {
     "createNewTypicals": "Create Typical",
     "editTypicals": "Edit Typical",
     "create": "Create",
@@ -26,7 +26,9 @@
     "grid": {
       "name": "Name",
       "quantity": "Quantity",
-      "tagsQuantity": "Quantity must be a number greater than or equal to 0"
+      "tagsQuantity": "Quantity must be a number greater than or equal to 0",
+      "typicalItemsEmpty": "There are no Items to Display",
+      "noItemsDescription": "To add items and assemblies to this Typical, select them on<br>the Audit Trail and select <b>Add to Existing Typical<b>"
     },
     "createTypicalSuccess": "Typical successfully saved"
   },
@@ -73,6 +75,6 @@
     "deleteButtonTooltip": "Delete",
     "disabledDeleteButtonTooltip": "To delete item(s), select one or more rows"
   },
-  "createTypical":"Create New Typical",
-  "addToExistingTypical":"Add to Existing Typical"
+  "createTypical": "Create New Typical",
+  "addToExistingTypical": "Add to Existing Typical"
 }
