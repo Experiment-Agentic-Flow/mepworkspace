@@ -31,35 +31,43 @@
   .col.text-truncate {
     padding-left: 0.3rem;
   }
-  .restore-icon-container {
-    display: flex;
-    align-items: center;
-    .restore-button {
-      position: relative;
-      display: flex;
-      align-items: center;
-      width: 24px;
-      margin-right: 16px;
-      justify-self: start;
-    }
 
+  .restore-icon-container{
+    display: flex;
+  
     .restore-button i {
       display: none;
     }
-
-    :hover.restore-button:hover i {
-      display: inline;
+    
+    &:hover {
+      .restore-button i {
+        display: block;
+      }
     }
-
-    .col.static-icon {
-      margin-right: 0px;
-      color: $col_trimble_brand_blue;
-    }
-
-    .modus-icons {
-      font-size: $font-size-18;
-      color: $col_trimble_brand_blue;
-    }
+  }
+  
+  .restore-button{
+    top: 10px;
+    height: 10px;
+    width: 10px;
+    align-items: center;
+    display: flex;
+  }
+  .undo-icon{
+    font-size: $font-size-18;
+    color: $col_trimble_brand_blue;
+    position: relative;
+    bottom: 1px;
+    right: 10px;
+  }
+  .edited-quantityValue{
+    position: relative;
+    display: flex;
+    top: 2px;
+    right: 10px;
+  }
+  .editedcellcontainer {
+    justify-content: flex-end;
   }
 }
 
@@ -67,3 +75,5 @@
   white-space: normal;
   max-width: 160px;
 }
+
+
