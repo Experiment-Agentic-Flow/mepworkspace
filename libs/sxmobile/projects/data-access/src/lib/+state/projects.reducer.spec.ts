@@ -2,8 +2,15 @@ import { initialState, projectsReducer, SxmobileProjectsState } from '@hcworkspa
 import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
-import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import {
+  Paginated,
+  PresetList,
+  ProcurementProject,
+  PurchaseList,
+  QuantityUom
+} from '@hcworkspace/sxmobile/projects/model';
 import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
+import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [
@@ -430,6 +437,21 @@ describe('Projects Reducer', () => {
     });
   });
 
+  describe('changeSelectedIndustry', () => {
+    it('should change Selected Industry', () => {
+      const action = ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry: DistributorIndustry.P });
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          selectedPresetListsIndustry: DistributorIndustry.P,
+        },
+        action
+      );
+
+      expect(result.selectedPresetListsIndustry).toEqual(DistributorIndustry.P);
+    });
+  });
+
   describe('setSelectedProduct', () => {
     it('should set selected product', () => {
       const action = ProjectsActions.setSelectedProduct({ product: mockProductItem });
@@ -450,7 +472,7 @@ describe('Projects Reducer', () => {
     const mockProductItem = { id: 'p1', name: 'Product 1' };
 
     describe('addToQuickList', () => {
-      it('should add a product to the quick list', () => {
+      it('should add a product to the quick list with default quantity and quantityUom', () => {
         const action = ProjectsActions.addToQuickList({
           projectId: mockProjectId,
           productItem: mockProductItem,
@@ -458,7 +480,29 @@ describe('Projects Reducer', () => {
 
         const result = projectsReducer(initialState, action);
         const expectedQuickList = {
-          [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+          [mockProjectId]: {
+            items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }]
+          }
+        };
+
+        expect(result.quickLists).toEqual(expectedQuickList);
+      });
+
+      it('should add a product to the quick list with productItem quantity and quantityUom', () => {
+        const action = ProjectsActions.addToQuickList({
+          projectId: mockProjectId,
+          productItem: {
+            ...mockProductItem,
+            quantity: 500,
+            quantityUom: QuantityUom.FT
+          },
+        });
+
+        const result = projectsReducer(initialState, action);
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [{ ...mockProductItem, quantity: 500, quantityUom: QuantityUom.FT }]
+          }
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -468,7 +512,9 @@ describe('Projects Reducer', () => {
         const state: SxmobileProjectsState = {
           ...initialState,
           quickLists: {
-            [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+            [mockProjectId]: {
+              items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }]
+            }
           },
         };
 
@@ -480,7 +526,9 @@ describe('Projects Reducer', () => {
 
         const result = projectsReducer(state, action);
         const expectedQuickList = {
-          [mockProjectId]: [{ ...mockProductItem, amount: 1 }, { ...mockProductItem, amount: 1 }],
+          [mockProjectId]: {
+            items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }, { ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }]
+          },
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -492,13 +540,15 @@ describe('Projects Reducer', () => {
         const initialStateWithProduct = {
           ...initialState,
           quickLists: {
-            [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+            [mockProjectId]: {
+              items: [{ ...mockProductItem, quantity: 1 }]
+            }
           },
         };
 
         const action = ProjectsActions.removeFromQuickList({
           projectId: mockProjectId,
-          productItem: mockProductItem,
+          productId: mockProductItem.id,
         });
 
         const result = projectsReducer(initialStateWithProduct, action);
@@ -511,14 +561,16 @@ describe('Projects Reducer', () => {
         const initialStateWithProduct = {
           ...initialState,
           quickLists: {
-            [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+            [mockProjectId]: {
+              items: [{ ...mockProductItem, quantity: 1 }]
+            }
           },
         };
 
         const nonExistingProductItem = { id: 'non-existing', name: 'Non-existing product' };
         const action = ProjectsActions.removeFromQuickList({
           projectId: mockProjectId,
-          productItem: nonExistingProductItem,
+          productId: nonExistingProductItem.id,
         });
 
         const result = projectsReducer(initialStateWithProduct, action);
@@ -527,25 +579,29 @@ describe('Projects Reducer', () => {
       });
     });
 
-    describe('changeProductAmount', () => {
-      it('should change the amount of a product in the quick list', () => {
+    describe('changeProductQuantity', () => {
+      it('should change the quantity of a product in the quick list', () => {
         const initialStateWithProduct = {
           ...initialState,
           quickLists: {
-            [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+            [mockProjectId]: {
+              items: [{ ...mockProductItem, quantity: 1 }]
+            }
           },
         };
 
-        const newAmount = 5;
-        const action = ProjectsActions.changeProductAmount({
+        const newQuantity = 5;
+        const action = ProjectsActions.changeProductQuantity({
           projectId: mockProjectId,
-          productItem: mockProductItem,
-          amount: newAmount,
+          productId: mockProductItem.id,
+          quantity: newQuantity,
         });
 
         const result = projectsReducer(initialStateWithProduct, action);
         const expectedQuickList = {
-          [mockProjectId]: [{ ...mockProductItem, amount: newAmount }]
+          [mockProjectId]: {
+            items: [{ ...mockProductItem, quantity: newQuantity }]
+          }
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -555,21 +611,182 @@ describe('Projects Reducer', () => {
         const initialStateWithProduct = {
           ...initialState,
           quickLists: {
-            [mockProjectId]: [{ ...mockProductItem, amount: 1 }]
+            [mockProjectId]: {
+              items: [{ ...mockProductItem, quantity: 1 }]
+            }
           },
         };
 
         const nonExistingProductItem = { id: 'non-existing', name: 'Non-existing product' };
-        const newAmount = 5;
-        const action = ProjectsActions.changeProductAmount({
+        const newQuantity = 5;
+        const action = ProjectsActions.changeProductQuantity({
           projectId: mockProjectId,
-          productItem: nonExistingProductItem,
-          amount: newAmount,
+          productId: nonExistingProductItem.id,
+          quantity: newQuantity,
         });
 
         const result = projectsReducer(initialStateWithProduct, action);
 
         expect(result.quickLists).toEqual(initialStateWithProduct.quickLists);
+      });
+    });
+
+    describe('addQuickListItemComment', () => {
+      it('should add a comment of the product', () => {
+        const initialStateWithProduct = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [{ ...mockProductItem, comment: "comment" }]
+            }
+          },
+        };
+
+        const action = ProjectsActions.addQuickListItemComment({
+          projectId: mockProjectId,
+          productItem: mockProductItem,
+          comment: 'comment',
+        });
+
+        const result = projectsReducer(initialStateWithProduct, action);
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [{ ...mockProductItem, comment: 'comment' }]
+          }
+        };
+
+        expect(result.quickLists).toEqual(expectedQuickList);
+      });
+    });
+
+    describe('updateQuickListComment', () => {
+      it('should add a comment of the quickList', () => {
+        const initialStateWithProduct = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [{ ...mockProductItem }],
+              comment: 'comment',
+            }
+          },
+        };
+
+        const action = ProjectsActions.updateQuickListComment({
+          projectId: mockProjectId,
+          comment: 'comment',
+        });
+
+        const result = projectsReducer(initialStateWithProduct, action);
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [{ ...mockProductItem }],
+            comment: 'comment',
+          }
+        };
+
+        expect(result.quickLists).toEqual(expectedQuickList);
+      });
+    });
+
+    describe('updateQuickListDate', () => {
+      it('should handle case where quickLists is undefined and add a new date entry', () => {
+        const timestamp = new Date().getTime();
+
+        const initialStateWithoutQuickLists = {
+          ...initialState,
+          quickLists: undefined,
+        };
+
+        const action = ProjectsActions.updateQuickListDate({
+          projectId: mockProjectId,
+          date: timestamp,
+        });
+
+        const result = projectsReducer(initialStateWithoutQuickLists, action);
+
+        const expectedQuickList = [];
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList);
+      });
+
+      it('should create an empty array for items if quickList entry exists without items', () => {
+        const timestamp = new Date().getTime();
+
+        const initialStateWithEmptyQuickList = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [],
+              date: null,
+            }
+          },
+        };
+
+        const action = ProjectsActions.updateQuickListDate({
+          projectId: mockProjectId,
+          date: timestamp,
+        });
+
+        const result = projectsReducer(initialStateWithEmptyQuickList, action);
+
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [],
+            date: timestamp,
+          }
+        };
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
+      });
+
+      it('should update an existing quickList entry with a new date', () => {
+        const timestamp = new Date().getTime();
+
+        const initialStateWithExistingQuickList = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [{ ...mockProductItem }],
+              date: null,
+            }
+          },
+        };
+
+        const action = ProjectsActions.updateQuickListDate({
+          projectId: mockProjectId,
+          date: timestamp,
+        });
+
+        const result = projectsReducer(initialStateWithExistingQuickList, action);
+
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [{ ...mockProductItem }],
+            date: timestamp,
+          }
+        };
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
+      });
+
+      it('should create an empty quickList if no entry exists for the projectId', () => {
+        const timestamp = new Date().getTime();
+
+        const initialStateWithoutProject = {
+          ...initialState,
+          quickLists: {},
+        };
+
+        const action = ProjectsActions.updateQuickListDate({
+          projectId: mockProjectId,
+          date: timestamp,
+        });
+
+        const result = projectsReducer(initialStateWithoutProject, action);
+
+        const expectedQuickList = []
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList);
       });
     });
   });
