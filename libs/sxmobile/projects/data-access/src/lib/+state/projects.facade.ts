@@ -16,6 +16,7 @@ export class SxmobileProjectsFacade {
   allPurchaseListItems$ = this.store.select(projectsQuery.getPurchaseListItems);
   allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
+  allListProducts$ = this.store.select(projectsQuery.getListProducts);
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
   selectedPurchaseList$ = this.store.select(projectsQuery.getSelectedPurchaseList);
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
@@ -102,4 +103,13 @@ export class SxmobileProjectsFacade {
   addQuickListItemComment(projectId: string, productItem: ProductItem, comment: string  ) {
     this.store.dispatch(ProjectsActions.addQuickListItemComment({ projectId, productItem, comment }));
   }
+
+  refreshListProducts() {
+    this.store.dispatch(ProjectsActions.refreshListProducts());
+  }
+
+  loadListProducts(pageNumber: number, pageSize: number) {
+    this.store.dispatch(ProjectsActions.loadListProducts({ pageNumber, pageSize }));
+  }
+
 }

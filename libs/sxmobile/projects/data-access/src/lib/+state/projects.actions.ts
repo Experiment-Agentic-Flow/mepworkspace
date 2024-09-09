@@ -30,6 +30,7 @@ export const loadProjectsFailure = createAction('[Projects] Load Projects Failur
 export const resetProjects = createAction('[Projects] Reset Projects');
 export const refreshPresetLists = createAction('[Projects] Refresh Preset Lists');
 export const refreshPurchaseLists = createAction('[Projects] Refresh Purchase Lists');
+export const refreshListProducts = createAction('[Projects] Refresh List Products');
 
 export const loadPresetLists = createAction(
   '[Projects] Load Preset Lists',
@@ -105,3 +106,15 @@ export const addQuickListComment = createAction(
   '[Projects] Add quick list comment',
   props<{ projectId: string, comment: string }>()
 );
+
+export const loadListProducts = createAction(
+  '[Projects] Load List Products',
+  props<{ pageNumber: number; pageSize: number }>()
+);
+
+export const loadListProductsSuccess = createAction(
+  '[Projects] Load List Products Success',
+  props<{ products: Paginated<ProductItem> }>()
+);
+
+export const loadListProductsFailure = createAction('[Projects] Load List Products Failure', props<{ errorMessage: any }>());

@@ -2,10 +2,16 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { SxmobileProjectsFacade } from './projects.facade';
 import * as ProjectsActions from './projects.actions';
-import { catchError, concatMap, map } from 'rxjs/operators';
+import { catchError, concatMap, map, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SxmobileProjectsService } from '../services/projects.service';
-import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import {
+  Paginated,
+  PresetList,
+  ProcurementProject,
+  ProductItem,
+  PurchaseList
+} from '@hcworkspace/sxmobile/projects/model';
 
 const mockProjectsResponse = {
   items: [],
@@ -33,6 +39,15 @@ const mockPurchaseListsResponse = {
   pageNumber: 1,
   pageSize: 100,
 } as Paginated<PurchaseList>;
+
+const mockProductsResponse = {
+  items: [],
+  itemCount: 0,
+  totalPages: 1,
+  totalItems: 0,
+  pageNumber: 1,
+  pageSize: 100,
+} as Paginated<ProductItem>;
 
 @Injectable()
 export class SxmobileProjectsEffects {
@@ -102,6 +117,30 @@ export class SxmobileProjectsEffects {
           catchError((error) => {
             return of(
               ProjectsActions.loadPurchaseListsFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  loadProducts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.loadListProducts),
+      withLatestFrom(this.projectsFacade.selectedPurchaseList$),
+      concatMap(([action, selectedList]) => {
+        return this.projectsService.getProducts(selectedList.id, action.pageNumber, action.pageSize).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              return ProjectsActions.loadListProductsSuccess({ products: mockProductsResponse });
+            }
+            return ProjectsActions.loadListProductsSuccess({ products: response.body as any });
+          }),
+          catchError((error) => {
+            return of(
+              ProjectsActions.loadListProductsFailure({
                 errorMessage: error,
               })
             );

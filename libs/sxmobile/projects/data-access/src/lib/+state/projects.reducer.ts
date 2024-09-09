@@ -19,6 +19,7 @@ export interface SxmobileProjectsState {
   projects: Paginated<ProcurementProject>;
   presetLists: Paginated<PresetList>;
   purchaseLists: Paginated<PurchaseList>;
+  listProducts: Paginated<ProductItem>;
   presetListsIndustries: string[];
   selectedPresetListsIndustry: string;
   selectedProject: ProcurementProject;
@@ -62,7 +63,15 @@ export const initialState: SxmobileProjectsState = {
   selectedProject: null,
   selectedPurchaseList: null,
   selectedProduct: null,
-  quickLists: {}
+  quickLists: {},
+  listProducts: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+  },
 };
 
 export const projectsReducer = createReducer(
@@ -235,4 +244,8 @@ export const projectsReducer = createReducer(
       },
     };
   }),
+  on(projectsActions.loadListProductsSuccess, (state, action) => ({
+    ...state,
+    products: action.products.items,
+  })),
 );
