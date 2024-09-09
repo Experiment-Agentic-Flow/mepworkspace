@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { skip } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -63,6 +62,26 @@ export class ProjectsService {
     return new Promise((resolve) => {
       this.projectsFacade.loadPurchaseLists(pageNumber, pageSize);
       this.projectsFacade.allPurchaseLists$.subscribe((response) => {
+        if (response?.totalPages) {
+          resolve({ totalPages: response.totalPages });
+        }
+      });
+    });
+  }
+
+  async loadAllListProducts(pageNumber = 1, pageSize = 100) {
+    this.projectsFacade.refreshListProducts();
+
+    const response = await this.loadListProductsPerPage(pageNumber, pageSize);
+    for (let index = 2; index <= response.totalPages; index++) {
+      await this.loadListProductsPerPage(index, pageSize);
+    }
+  }
+
+  async loadListProductsPerPage(pageNumber: number, pageSize: number): Promise<{ totalPages: number }> {
+    return new Promise((resolve) => {
+      this.projectsFacade.loadListProducts(pageNumber, pageSize);
+      this.projectsFacade.allListProducts$.subscribe((response) => {
         if (response?.totalPages) {
           resolve({ totalPages: response.totalPages });
         }
