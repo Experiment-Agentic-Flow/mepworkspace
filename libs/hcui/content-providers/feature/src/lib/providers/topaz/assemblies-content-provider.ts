@@ -122,6 +122,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
               contentItemWithExtendedData
             );
 
+            //TODO: will be replace with this.trimbleContentExplorerHelperService.calculateCustomProperties in HON-27781
             item.netPrice = extendedDiscoveryItem.netPrice;
             item.discountMultiplier = extendedDiscoveryItem.discountMultiplier;
             item.priceOrigin = extendedDiscoveryItem.netPriceManuallyChanged ? PriceOrigin.CompanyDefined : null;
