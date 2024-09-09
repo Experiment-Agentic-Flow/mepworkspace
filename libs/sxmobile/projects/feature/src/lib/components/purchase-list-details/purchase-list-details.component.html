@@ -101,7 +101,7 @@
             class="mobile-btn-outlined quick-list-btn"
             type="default"
             *ngIf="!isInQuickList(item)"
-            (pointerdown)="addToQuickList(item)"
+            (touchend)="addToQuickList(item)"
           >
             <img src="/assets/images/quick-list-white.svg" class="chevron-icon"/>
           </dx-button>
@@ -112,7 +112,7 @@
               stylingMode="outlined"
               class="mobile-btn-outlined quick-list-btn"
               type="default"
-              (pointerdown)="removeFromQuickList(item)"
+              (touchend)="removeFromQuickList(item)"
             >
               <img src="/assets/images/bin-white.svg" class="chevron-icon"/>
             </dx-button>
@@ -130,6 +130,7 @@
             type="default"
             *ngIf="!isInQuickList(item)"
             (pointerdown)="addToQuickList(item)"
+            (touchend)="addToQuickList(item)"
           >
             <img src="/assets/images/quick-list-white.svg" class="chevron-icon"/>
           </dx-button>
@@ -141,6 +142,7 @@
               class="mobile-btn-outlined quick-list-btn"
               type="default"
               (pointerdown)="removeFromQuickList(item)"
+              (touchend)="removeFromQuickList(item)"
             >
               <img src="/assets/images/bin-white.svg" class="chevron-icon"/>
             </dx-button>
