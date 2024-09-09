@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnDestroy, OnInit, ViewChild, EventEmitter, Output } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import {
@@ -47,6 +47,7 @@ import { featureScopeFactory } from '../transloco.scope';
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   @Input() items: EstimateLineItem[];
+  @Output() onItemRemoved: EventEmitter<string> = new EventEmitter<string>();
 
   gridOptions: MEPGridOptions;
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
@@ -216,6 +217,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
 
     Promise.all(removePromises).then(() => {
       dataSource.reload();
+      this.onItemRemoved.emit(selectedRowKeys[0]);
     });
   }
 
