@@ -282,7 +282,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
   });
 
   describe('getAllDocumentNames', () => {
-    let drawing: Drawing = {
+    let drawing = {
       id: '1',
       name: 'drawing 1',
       connectFileId: '',
@@ -302,7 +302,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
       isNoDrawing: false,
       status: StatusType.None,
       hasAnnotations: false,
-    };
+    } as Drawing;
     let model3D: Model3D = {
       id: 'modelID',
       estimateId: '',
