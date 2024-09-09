@@ -6,6 +6,7 @@ import {
   AuthenticatedLogin,
   Authorize,
   ClearSession,
+  DeleteSession,
   GetSession,
   Login,
   Logout,
@@ -133,6 +134,21 @@ describe('MepAuthenticateFacade', () => {
       expect(action).toEqual(jasmine.any(GetSession));
     });
   });
+
+  describe('deleteSession', () => {
+    it('should dispatch a deleteSession action', () => {
+      const storeStub = TestBed.inject(Store);
+
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+      const facade = new MepAuthenticateFacade(storeStub);
+      facade.deleteSession();
+
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(jasmine.any(DeleteSession));
+    });
+  });
+
 
   describe('setToken', () => {
     it('should dispatch a SetToken action with the current session token', () => {

@@ -136,6 +136,29 @@
       .custom-card-footer {
         padding: 10px 16px;
         height: 70px;
+
+        .quick-list-btn-wrapper {
+
+          @media screen and (max-width: 534px) {
+            display: flex;
+            width: 100%;
+            flex-direction: row;
+
+            mep-counter-button {
+              flex: 1;
+
+              ::ng-deep {
+                .mobile-btn-outlined {
+                  width: 100% !important;
+                }
+              }
+            }
+
+            .quick-list-btn {
+              margin-left: auto;
+            }
+          }
+        }
       }
     }
 

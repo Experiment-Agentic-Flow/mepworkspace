@@ -82,12 +82,7 @@ namespace liveCount_e2e.Steps.SymbolPoints
     [Then(@"the estimator deletes the company symbol point")]
     public void ThenTheEstimatorDeletesTheCompanySymbolPoint()
     {
-      // select all symbol points
-      _symbolPointsPage.ClickSettingsSymbolSelectAllCheckBox();
-      _symbolPointsPage.ClickDeleteSymbolPointButton();
-      _symbolPointsPage.ClickConfirmPointDeletion();
-      _waitHelper.PowerNap("large");
-      _symbolPointsPage.WaitForNoCompanySymbolMessage();
+      _symbolPointsHelper.DeleteAllCompanySymbolPoints();
       Assert.Equal("No company symbols have been added", _symbolPointsPage.ReturnTextNoCompanySymbolMessage());
     }
 
@@ -95,6 +90,8 @@ namespace liveCount_e2e.Steps.SymbolPoints
     public void ThenTheEstimatorValidatesASampleOfTheDefaultSymbolPoints()
     {
       _symbolPointsPage.ClickDefaultSymbolPointsTab();
+      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
       Assert.Equal("GFI", _symbolPointsPage.ReturnTextSymbolName(0));
       Assert.Equal("Box", _symbolPointsPage.ReturnTextSymbolName(3));
       Assert.Equal("Box, Floor", _symbolPointsPage.ReturnTextSymbolName(4));
@@ -115,7 +112,7 @@ namespace liveCount_e2e.Steps.SymbolPoints
       // return to settings and validate under Company Symbol Points tab
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings");
-      _symbolPointsPage.ClickSymbolPointsLink();
+      _symbolPointsPage.ClickSymbolPointsLink(3);
       _waitHelper.PowerNap("large");
       Assert.True(_symbolPointsPage.IsSymbolPointEnabled());
       Assert.Equal("_TestSymbolPoint", _symbolPointsPage.ReturnTextSymbolName(0));
@@ -128,6 +125,7 @@ namespace liveCount_e2e.Steps.SymbolPoints
       PointCoords[] singlePointCoords = { new(85, 85) };
 
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
+      _symbolPointsHelper.DeleteCompanySymbolPointIfOneExists();
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(singlePointCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(singlePointCoords);
       _symbolPointsHelper.CreateCustomSymbolPointFromDrawing();

@@ -55,6 +55,11 @@ export class MepCredentialService {
       .pipe(catchError(() => of(null)));
   }
 
+  public deleteSession(accessToken: string) {
+    return this.http
+      .delete(`${this.authorizationBaseURI}/session/${accessToken}`);      
+  }
+
   /**
    * Updates the session for the new access token with the claims found for the old access token.
    */

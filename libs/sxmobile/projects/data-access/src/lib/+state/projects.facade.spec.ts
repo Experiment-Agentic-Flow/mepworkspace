@@ -214,18 +214,18 @@ describe('ProjectsFacade', () => {
   describe('removeFromQuickList', () => {
     it('should dispatch a removeFromQuickList action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.removeFromQuickList('projectId', MOCK_PURCHASE_LIST_ITEMS[0]);
+      projectsFacade.removeFromQuickList('projectId', MOCK_PURCHASE_LIST_ITEMS[0].id);
 
-      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.removeFromQuickList({ projectId: 'projectId', productItem: MOCK_PURCHASE_LIST_ITEMS[0] }));
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.removeFromQuickList({ projectId: 'projectId', productId: MOCK_PURCHASE_LIST_ITEMS[0].id }));
     });
   });
 
-  describe('changeProductAmount', () => {
-    it('should dispatch a changeProductAmount action', () => {
+  describe('changeProductQuantity', () => {
+    it('should dispatch a changeProductQuantity action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.changeProductAmount('projectId', MOCK_PURCHASE_LIST_ITEMS[0], 2);
+      projectsFacade.changeProductQuantity('projectId', MOCK_PURCHASE_LIST_ITEMS[0].id, 2);
 
-      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.changeProductAmount({ projectId: 'projectId', productItem: MOCK_PURCHASE_LIST_ITEMS[0], amount: 2 }));
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.changeProductQuantity({ projectId: 'projectId', productId: MOCK_PURCHASE_LIST_ITEMS[0].id, quantity: 2 }));
     });
   });
 });
