@@ -25,7 +25,7 @@ import { featureScopeFactory } from '../transloco.scope';
 @Component({
   selector: 'mep-typical-items-grid',
   templateUrl: './typical-items-grid.component.html',
-  styleUrls: ['./typical-items-grid.component.scss'],
+  styleUrl: './typical-items-grid.component.scss',
   standalone: true,
   imports: [
     CommonModule,
