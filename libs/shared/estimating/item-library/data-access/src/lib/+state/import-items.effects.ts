@@ -106,8 +106,8 @@ export class ImportItemsEffects {
                 return ImportItemsActions.dataStagingInProgress();
               case ImportItemsStatus.dataStagingFailed:
                   return ImportItemsActions.dataStagingFailed();
-              case ImportItemsStatus.awaitingConfirmation:
-                return ImportItemsActions.awaitingConfirmation();
+              case ImportItemsStatus.dataStaged:
+                return ImportItemsActions.dataStaged();
               case ImportItemsStatus.confirmingImport:
                 return ImportItemsActions.confirmingImport();
                 case ImportItemsStatus.confirmingImportFailed:
@@ -146,8 +146,8 @@ export class ImportItemsEffects {
         const timeoutInMillis = 30000;
         return this.importItemsService.startImport(selectedFile.id).pipe(
           timeout(timeoutInMillis),
-          map((url) => {
-            return ImportItemsActions.startImportSuccess({ url });
+          map((response) => {
+            return ImportItemsActions.startImportSuccess({ fileUploadUrl: response.fileUploadUrl });
           }),
           catchError(() => {
             return of(ImportItemsActions.startImportFailed());
@@ -181,7 +181,7 @@ export class ImportItemsEffects {
       ofType(ImportItemsActions.startImportSuccess),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
       mergeMap(([action, selectedFile]) => {
-        return this.createUploadObservable(action.url, selectedFile.file).pipe(
+        return this.createUploadObservable(action.fileUploadUrl, selectedFile.file).pipe(
           map((event) => {
             if (event.success) {
               // Disptaching success action for traceability over function
