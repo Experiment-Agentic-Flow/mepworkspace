@@ -3,13 +3,13 @@ import { By } from '@angular/platform-browser';
 import { AutomaticFittingsToggleFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { ToggleButtonComponent } from 'libs/shared/user-interface/toggle-button/src/lib/components/toggle-button/toggle-button.component';
+import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TakeoffAutoFittingsToggleComponent } from './auto-fittings-toggle.component';
 
 describe('TakeoffAutoFittingsToggleComponent', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     const toggleFacade = MockService(AutomaticFittingsToggleFacade);
 
     const coreTakeoffFacadeStub = {
@@ -18,7 +18,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
       },
     };
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -52,7 +52,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
 
   it('should notify that the toggle component has been initialized', () => {
     const toggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
-    spyOn(toggleFacade, 'generateFittingsToggleInit');
+    jest.spyOn(toggleFacade, 'generateFittingsToggleInit');
     setupFixture();
 
     expect(toggleFacade.generateFittingsToggleInit).toHaveBeenCalled();
@@ -85,7 +85,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
   it('should notify that the toggle value was changed', () => {
     const toggleFacade = TestBed.inject(AutomaticFittingsToggleFacade);
     toggleFacade.isFittingGenerationEnabled$ = of(true);
-    spyOn(toggleFacade, 'generateFittingsToggled');
+    jest.spyOn(toggleFacade, 'generateFittingsToggled');
     const fixture = setupFixture();
 
     const toggle = fixture.debugElement
@@ -99,7 +99,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
 
   it('should display the automatic fittings toggle disabled', () => {
     const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    spyOnProperty(coreTakeoffFacade, 'isMeasureLinked$').and.returnValue(of(true));
+    jest.spyOn(coreTakeoffFacade, 'isMeasureLinked$', 'get').mockReturnValue(of(true));
     const fixture = setupFixture();
 
     const toggle = fixture.debugElement
@@ -111,7 +111,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
 
   it('should display the automatic fittings toggle not disabled', () => {
     const coreTakeoffFacade: CoreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    spyOnProperty(coreTakeoffFacade, 'isMeasureLinked$').and.returnValue(of(false));
+    jest.spyOn(coreTakeoffFacade, 'isMeasureLinked$', 'get').mockReturnValue(of(false));
     const fixture = setupFixture();
 
     const toggle = fixture.debugElement
