@@ -1,7 +1,12 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { createAction, props } from '@ngrx/store';
-import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
+import {
+  Paginated,
+  PresetList,
+  ProcurementProject,
+  ProductItem,
+  PurchaseList,
+} from '@hcworkspace/sxmobile/projects/model';
 
 export const setProjectsBreadcrumbs = createAction(
   '[Projects] Set Projects BreadCrumbs',
@@ -108,5 +113,7 @@ export const updateQuickListComment = createAction(
 
 export const updateQuickListDate = createAction(
   '[Projects] Update quick list date',
-  props<{ projectId: string, date: number }>()
+  props<{ projectId: string; date: number }>()
 );
+
+export const submitQuickList = createAction('[Projects] Submit Quick List', props<{ projectId: string }>());

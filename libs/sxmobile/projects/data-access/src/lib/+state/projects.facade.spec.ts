@@ -276,12 +276,25 @@ describe('ProjectsFacade', () => {
     it('should dispatch a updateQuickListDate action', () => {
       const timestamp = new Date().getTime();
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.updateQuickListDate('projectId',  timestamp);
+      projectsFacade.updateQuickListDate('projectId', timestamp);
 
       expect(store.dispatch).toHaveBeenCalledWith(
         ProjectsActions.updateQuickListDate({
           projectId: 'projectId',
           date: timestamp,
+        })
+      );
+    });
+  });
+
+  describe('submitQuickList', () => {
+    it('should dispatch a submitQuickList action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.submitQuickList('projectId');
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.submitQuickList({
+          projectId: 'projectId',
         })
       );
     });

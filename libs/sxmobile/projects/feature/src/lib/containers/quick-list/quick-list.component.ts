@@ -6,6 +6,7 @@ import { combineLatest, debounceTime, distinctUntilChanged, map, Subject, takeUn
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/projects/model';
 import { filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-quick-list',
@@ -25,7 +26,8 @@ export class QuickListComponent implements OnInit, OnDestroy {
     private location: Location,
     private fb: FormBuilder,
     private router: Router,
-    private projectFacade: SxmobileProjectsFacade
+    private projectFacade: SxmobileProjectsFacade,
+    private toastService: MepToastService,
   ) {}
 
   navigateBack(): void {
@@ -118,7 +120,16 @@ export class QuickListComponent implements OnInit, OnDestroy {
       });
   }
 
-  onFormSubmit(): void {}
+  onFormSubmit(): void {
+    this.projectFacade.submitQuickList(this.selectedProject.id);
+
+    //TODO: replace with API call response action
+    this.toastService.success(
+      'Request was submitted successfully.',
+      null,
+      1000
+    );
+  }
 
   ngOnDestroy() {
     this.unsubscribe$.next();
