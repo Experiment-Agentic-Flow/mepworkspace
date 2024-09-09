@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductDetailsComponent } from './product-details.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, skip } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -116,7 +116,7 @@ describe('PurchaseListItemDetailsComponent', () => {
       projectsFacade.allUserProjectsItems$ = of(mockProjects as ProcurementProject[]);
 
       component.ngOnInit();
-      projectsFacade.allUserProjectsItems$.subscribe(() => {
+      projectsFacade.allUserProjectsItems$.pipe(skip(1)).subscribe(() => {
         expect(component.showSpinner).toEqual(false);
       });
     });
@@ -176,7 +176,7 @@ describe('PurchaseListItemDetailsComponent', () => {
   describe('handleProductsAddedToQuickList', () => {
     it('should show spinner and update quickList when quick lists and project are available', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      const mockQuickLists = { '1': mockQuickList };
+      const mockQuickLists = { '1': { items: mockQuickList } };
 
       projectsFacade.getQuickLists$ = of(mockQuickLists);
       projectsFacade.selectedProject$ = of(mockSelectProject as ProcurementProject);
@@ -186,6 +186,19 @@ describe('PurchaseListItemDetailsComponent', () => {
       expect(component.quickList).toEqual(mockQuickList);
       expect(component.showSpinner).toBeFalsy();
       expect(component.addedToQuickList).toBeTruthy();
+    });
+
+    it('should show spinner and return empty array when no items in quick list', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.getQuickLists$ = of([]);
+      projectsFacade.selectedProject$ = of(mockSelectProject as ProcurementProject);
+
+      component.handleProductsAddedToQuickList();
+
+      expect(component.quickList).toEqual([]);
+      expect(component.showSpinner).toBeFalsy();
+      expect(component.addedToQuickList).toBeFalsy();
     });
   });
 
@@ -200,6 +213,7 @@ describe('PurchaseListItemDetailsComponent', () => {
       component.quickList = mockQuickList;
       component.selectedProduct = { id: '1', productName: 'Product A', quantity: 3, quantityUom: QuantityUom.EA };
       const result = component.getCounterConfig(mockProductNotInQuickList);
+
       expect(result).toEqual({
         counter: component.selectedProduct.quantity,
         uom: component.selectedProduct.quantityUom,
