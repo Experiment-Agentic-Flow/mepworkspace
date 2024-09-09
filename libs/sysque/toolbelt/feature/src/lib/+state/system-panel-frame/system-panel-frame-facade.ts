@@ -50,7 +50,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private stateManager: SystemStateManager,
     private backendService: BackendService,
     private dataInitializerService: DataInitializerService
-  ) {}
+  ) {}  
 
   public getWireFillList(projectName: string, categoryName: string): Promise<string[]> {
     return this.dataInitializerService.initializeWireList(projectName, categoryName);
@@ -192,6 +192,6 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   public checkLocalStorageValueForCurrentWindow(): boolean {
-    return this.localStorageService.getStorage(GlobalConstants.IS_SYSTEM_PANEL_FRAME_WINDOW);
+    return this.localStorageService.getStorage(GlobalConstants.DockableKey);
   }
 }

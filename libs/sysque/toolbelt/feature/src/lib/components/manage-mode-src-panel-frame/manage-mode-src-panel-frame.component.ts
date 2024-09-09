@@ -106,6 +106,13 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
     this.defaultCategory = this.state.selectedCategory;
+
+    this.state.fittingList.forEach((fitting) => {
+      if (this.copyPasteService.getCopiedItemsList().includes(fitting)) {
+        fitting.isCopyState = false;
+      }
+    });
+
     this.fittingList = this.state.fittingList;
     this.fittingList$ = of(this.fittingList);
     this.menuItems = [

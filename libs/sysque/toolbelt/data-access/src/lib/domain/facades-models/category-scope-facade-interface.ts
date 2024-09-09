@@ -25,7 +25,6 @@ export interface ICategoryScopeFacade {
   getFittings(systemName: string, categoryName: string): Promise<Item[]>;
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
   setRemoveDefaultFitting(menuItemProperties: MenuItemProperties, isDefault: boolean): Promise<FittingDefaultReturnCodes>;
-  getLocalStorageUpdateForManageDest(state : SysqueElectricalState): void;
   enableDisableFitting(menuItemProperties: MenuItemProperties): Promise<FittingEnableDisableReturnCodes>;
   updateLocalStorage(key: string, value: any): void;
   deleteItem(menuItemProperties: MenuItemProperties): Observable<DeleteItemReturnCodes>;
@@ -36,7 +35,8 @@ export interface ICategoryScopeFacade {
   getSrcState(): SysqueElectricalState;
   setSrcState(srcState : SysqueElectricalState): void;
   getDockedState(isManageMode: boolean): SysqueElectricalState;
-  updateManageDestForCopyFittingList(state: SysqueElectricalState): void;
+  updateManageDestSateForCopyFittingList(state: SysqueElectricalState, item: Item): void;
+  updateManageDestSate(state: SysqueElectricalState): void;
   updateLocalStorageForEditDuplicateAlert(key: string, value: any): void;
 }
 

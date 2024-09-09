@@ -55,29 +55,18 @@ export class SystemStateManager {
   }
 
   public fromAddFittingModeToDockedMode(): void {
-    let state = this.sysqueStateService.getElectricalState();
-    state.fittingList.forEach((item) => {
-      item.isCopyState = false;
-    });
+    const state = this.sysqueStateService.getElectricalState();
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
   }
 
   public fromAddFittingModeToManageMode(): void {
     this.addFittingModeState = this.sysqueStateService.getElectricalState();
-    localStorage.setItem(GlobalConstants.CURRENT_DEST_STATE, JSON.stringify(null));
-    this.addFittingModeState.fittingList.forEach((item) => {
-      item.isCopyState = false;
-    });
     this.sysqueStateService.setManageSrcState(this.addFittingModeState);
     this.sysqueStateService.setManageDestState(this.addFittingModeState);
   }
 
   public fromManageModeToAddFittingMode(): void {
-    let state = this.sysqueStateService.getManageSrcState();
-    state.fittingList.forEach((item) => {
-      item.isCopyState = false;
-    });
-    localStorage.setItem(GlobalConstants.CURRENT_DEST_STATE, JSON.stringify(null));
+    const state = this.sysqueStateService.getManageSrcState();
     this.addFittingModeState = state;
     this.sysqueStateService.setElectricalState(state);
   }
@@ -146,6 +135,7 @@ export class SystemStateManager {
 
   public setDockedState(state: SysqueElectricalState): void {
     localStorage.setItem(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, JSON.stringify(state));
+    this.sysqueStateService.setElectricalState(state);
   }
 
   public setAddFittingState(addFittingState: SysqueElectricalState): void {

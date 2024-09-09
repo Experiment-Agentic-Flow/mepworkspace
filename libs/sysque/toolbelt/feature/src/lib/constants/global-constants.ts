@@ -77,7 +77,6 @@ export class GlobalConstants {
   public static REORDERED_FITTINGS_SUCCESS = 'reorderedFittingsSuccess';
   public static LINE_GRAPHICS_SUCCESS = 'lineGraphicsSuccess';
   public static SHOW_LINKED_PROJECT_MESSAGE = 'TetheredConfigurationApplied';
-  public static CURRENT_DEST_STATE = 'currentDestState';
 
   public static ACRYLIC_SURFACE = 'ShowAcrylicSurface';
   public static MANAGE_MODE_WINDOW = 'ManageModeOperations';
@@ -116,7 +115,6 @@ export class GlobalConstants {
   public static SHOW_ACRYLIC_SURFACE = 'showAcrylicSurface';
   public static EXISTING_DOCK_STATE = 'existingDockState';
   public static PANEL_DATA_VALIDATION_RESPONSE = 'applyPanelDataValidationResponse';
-  public static IS_SYSTEM_PANEL_FRAME_WINDOW = 'isSystemPanelFrameMode';
 
   //#region Annotation Settings data
 
@@ -696,7 +694,7 @@ export class GlobalConstants {
   public static NoRootPath = 'No Root Path selected';
   public static SelectRootPath = 'Please select Root Path for the families.';
   public static TitleForEditDuplicateElectricalItem = 'New Electrical Type creation';
-  public static BodyForEditDuplicateElectricalItem = 'Do you want to Create new Electrical Type by duplicating?';
+  public static BodyForEditDuplicateElectricalItem = 'Do you want to create a new Electrical Type by duplicating?';
 
   //#endregion
 
