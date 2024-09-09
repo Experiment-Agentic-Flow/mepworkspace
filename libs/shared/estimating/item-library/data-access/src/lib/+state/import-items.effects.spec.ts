@@ -123,8 +123,8 @@ describe('ImportItemsEffects', () => {
         action: ImportItemsActions.dataStagingFailed(),
       },
       {
-        importStatus: ImportItemsStatus.awaitingConfirmation,
-        action: ImportItemsActions.awaitingConfirmation(),
+        importStatus: ImportItemsStatus.dataStaged,
+        action: ImportItemsActions.dataStaged(),
       },
       {
         importStatus: ImportItemsStatus.confirmingImport,
@@ -239,7 +239,7 @@ describe('ImportItemsEffects', () => {
     [ImportItemsActions.importSignalRHubConnected()].forEach((testTriggerAction) => {
       it('should start file import and return no action', () => {
         const importItemsService = TestBed.inject(ImportItemsService);
-        jest.spyOn(importItemsService, 'startImport').mockReturnValue(of('url'));
+        jest.spyOn(importItemsService, 'startImport').mockReturnValue(of({ fileUploadUrl: 'url' }));
 
         const subject = TestBed.inject(ImportItemsEffects);
         const store = TestBed.inject(MockStore);
@@ -254,7 +254,7 @@ describe('ImportItemsEffects', () => {
 
         // Assert
         expect(importItemsService.startImport).toHaveBeenCalledWith(selectedFile.id);
-        expect(emits[0]).toEqual(ImportItemsActions.startImportSuccess({ url: 'url' }));
+        expect(emits[0]).toEqual(ImportItemsActions.startImportSuccess({ fileUploadUrl: 'url' }));
       });
 
       it('should return a failure action when an error occurs while starting the import', () => {
@@ -283,7 +283,7 @@ describe('ImportItemsEffects', () => {
 
         const importItemsService = TestBed.inject(ImportItemsService);
         jest.spyOn(importItemsService, 'startImport').mockImplementation(() => {
-          return of('').pipe(delay(timeoutInMillis + 1));
+          return of({ fileUploadUrl: ''}).pipe(delay(timeoutInMillis + 1));
         });
 
         const subject = TestBed.inject(ImportItemsEffects);
@@ -323,7 +323,7 @@ describe('ImportItemsEffects', () => {
       const emits = [];
       subject.uploadFileWithProgress$.subscribe((action) => emits.push(action));
 
-      actions$.next(ImportItemsActions.startImportSuccess({ url: 'url' }));
+      actions$.next(ImportItemsActions.startImportSuccess({ fileUploadUrl: 'url' }));
       tick(100);
 
       expect(blockBlobClient.uploadData).toHaveBeenCalled();
@@ -353,7 +353,7 @@ describe('ImportItemsEffects', () => {
       const emits = [];
       subject.uploadFileWithProgress$.subscribe((action) => emits.push(action));
 
-      actions$.next(ImportItemsActions.startImportSuccess({ url: 'url' }));
+      actions$.next(ImportItemsActions.startImportSuccess({ fileUploadUrl: 'url' }));
       tick(100);
 
       expect(emits[0]).toEqual(ImportItemsActions.fileUploadSuccess());
@@ -377,7 +377,7 @@ describe('ImportItemsEffects', () => {
       const emits = [];
       subject.uploadFileWithProgress$.subscribe((action) => emits.push(action));
 
-      actions$.next(ImportItemsActions.startImportSuccess({ url: 'url' }));
+      actions$.next(ImportItemsActions.startImportSuccess({ fileUploadUrl: 'url' }));
       tick(100);
 
       expect(emits[0]).toEqual(ImportItemsActions.fileUploadFailed());

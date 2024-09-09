@@ -16,7 +16,10 @@
     "continue": "Fortsetzen",
     "selectSystems": "Weiter: Systeme",
     "nextTakeOff": "Weiter: Stückliste erstellen",
-    "noScaleSet": "Kein Massstab gesetzt"
+    "noScaleSet": "Kein Massstab gesetzt",
+    "scaleDetected": "Scale was automatically detected",
+    "scaleNotDetected": "Scale could not be detected automatically",
+    "calibrateDrawing": "Zeichnung kalibrieren"
   },
   "takeoff": {
     "uploadNewDrawing": "Neue Zeichnung hochladen",
@@ -76,7 +79,11 @@
     "linkButton": "[Link]",
     "linkButtonTooltip": "[Verknüpfen der ausgewählten aktuellen Zeichnungsversion mit der ausgewählten neuen Zeichnungsversion]",
     "unlinkButtonTooltip": "[Remove link]",
-    "drawingVersioning": "[Drawing Versioning]"
+    "drawingVersioning": "[Drawing Versioning]",
+    "description": "[Some of your drawings failed the versioning process. You can retry the failed versions here.]",
+    "retryFailedVersions": "[Retry Failed Versions]",
+    "failures": "[Failures]",
+    "close": "[Close]"
   },
   "noDrawingList": {
     "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",
