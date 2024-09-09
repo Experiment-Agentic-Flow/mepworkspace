@@ -4,13 +4,23 @@ import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
 import { MockComponent } from 'ng-mocks';
 import { WbsSelectedTagsViewComponent } from './wbs-selected-tags-view.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('WbsSelectedTagsViewComponent', () => {
   let component: WbsSelectedTagsViewComponent;
   let fixture: ComponentFixture<WbsSelectedTagsViewComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
       declarations: [WbsSelectedTagsViewComponent, MockComponent(ChipComponent)],
     }).compileComponents();
   });
@@ -45,7 +55,7 @@ describe('WbsSelectedTagsViewComponent', () => {
       component.items = items;
       fixture.detectChanges();
 
-      spyOn(component.itemRemoved, 'emit');
+      jest.spyOn(component.itemRemoved, 'emit');
       const chipComponent = fixture.debugElement.query(By.directive(ChipComponent)).injector.get(ChipComponent);
       const removedTag = items[0];
 
