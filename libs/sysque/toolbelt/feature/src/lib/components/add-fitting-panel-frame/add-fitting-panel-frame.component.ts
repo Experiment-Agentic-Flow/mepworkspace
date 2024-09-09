@@ -91,7 +91,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
   public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    this.facade.updateLocalStorage(GlobalConstants.IS_SYSTEM_PANEL_FRAME_WINDOW, false);
+    this.facade.updateLocalStorage(GlobalConstants.DockableKey, false);
 
     // Set initial state for sysqueStateService
     this.sysqueStateService.setElectricalState(this.facade.getDockedState());

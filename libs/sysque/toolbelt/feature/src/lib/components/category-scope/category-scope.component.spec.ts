@@ -52,7 +52,6 @@ describe('CategoryScopeComponent', () => {
     downloadFitting: jest.fn(),
     setRemoveDefaultFitting: jest.fn().mockReturnValue(FittingDefaultReturnCodes.SetAsDefault),
     getTooltipItemInfo: jest.fn().mockReturnValue([]),
-    getLocalStorageUpdateForManageDest: jest.fn(),
     enableDisableFitting: jest.fn().mockReturnValue(FittingEnableDisableReturnCodes.Enable),
     getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([]),
     updateLocalStorage: jest.fn().mockReturnValue([]),
@@ -66,6 +65,7 @@ describe('CategoryScopeComponent', () => {
     getSrcState: jest.fn().mockReturnValue(dockedState),
     setSrcState: jest.fn(),
     updateLocalStorageForEditDuplicateAlert: jest.fn(),
+    updateManageDestSate: jest.fn(),
     windowKey: {
       next: jest.fn(),
     },
@@ -1026,18 +1026,22 @@ describe('CategoryScopeComponent', () => {
     component.fittingList = [fittingItem1];
     component.fittingList = [fittingItem1];
     component.key = 'src';
+    const dockedState = {
+      selectedSystem: 'system',
+      selectedCategory: 'category',
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      isSysQueConnectOn: false,
+    }; 
+    jest.spyOn(mockCategoryScopeFacade, 'getLocalStorage').mockReturnValue(dockedState);
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
-    const spy1 = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
-    const spy2 = jest.spyOn(component, 'updateManageDest');
     jest.spyOn(component, 'setRemoveDefaultLogic');
     jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
 
     component.onContextMenuItemClick(event, fittingItem1, index);
 
     expect(component.setRemoveDefaultLogic).toHaveBeenCalledWith(event, fittingItem1, index);
-    expect(spy1).toHaveBeenCalled();
-    expect(spy2).toHaveBeenCalled();
   });
 
 
@@ -1220,16 +1224,7 @@ it('should handle "remove default"', () => {
     component.onOkClick();
 
     expect(component.isError).toBeFalsy();
-  });
-
-  it('should update manade dest if key is "src"', () => {
-    component.key = 'src';
-    const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
-
-    component.updateManageDest();
-
-    expect(spy).toHaveBeenCalled();
-  });
+  });  
 
   it('should call deleteFittingYes when button is YES and option Delete', () => {
     component.buttonName = GlobalConstants.Yes;
@@ -1287,16 +1282,12 @@ it('should handle "remove default"', () => {
     component.key = 'src';
     const event = { itemData: { text: GlobalConstants.Enable } };
     const index = 0;
-    const spy1 = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
-    const spy2 = jest.spyOn(component, 'updateManageDest');
     jest.spyOn(component, 'enableDisableFittingLogic');
     jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
 
     component.onContextMenuItemClick(event, fittingItem1, index);
 
     expect(component.enableDisableFittingLogic).toHaveBeenCalledWith(event, fittingItem1, index);
-    expect(spy1).toHaveBeenCalled();
-    expect(spy2).toHaveBeenCalled();
   });
 
   it('should handle "disable"', () => {

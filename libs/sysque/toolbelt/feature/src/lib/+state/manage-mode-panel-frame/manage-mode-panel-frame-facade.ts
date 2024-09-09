@@ -27,15 +27,10 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     public localStorageService: LocalStorageService,
     private backendService: BackendService,
     private stateManager: SystemStateManager
-  ) {}
-
-  public geCurrentLocalStorage(): SysqueElectricalState {
-    return this.localStorageService.getStorage(GlobalConstants.CURRENT_DEST_STATE);
-  }
+  ) {} 
 
   public setCurrentManageModeDestinationState(state: SysqueElectricalState): void {
-    this.localStorageService.updateStorage(GlobalConstants.CURRENT_DEST_STATE, state);
-    this.stateManager.setManageModeDestinationState(state);
+     this.stateManager.setManageModeDestinationState(state);
   }
 
   public logicToExecuteForCopyCategory(isReplace: boolean): void {

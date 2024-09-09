@@ -168,7 +168,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.isPanelSystem = false;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.selectedSystem = '';
-    this.facade.updateLocalStorage(GlobalConstants.IS_SYSTEM_PANEL_FRAME_WINDOW, true);
+    this.facade.updateLocalStorage(GlobalConstants.DockableKey, true);
 
     this.proccessingService.systemsInfo$
       .pipe(
@@ -234,7 +234,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         fittings.push(item);
       });
       this.dockedState.fittingList = fittings;
-
       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     });
     
@@ -627,10 +626,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       case GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE:
         this.showAlertWindow(event);
         break;
-      case GlobalConstants.ADD_FITTING_MODE_CLICKED:
-        this.dockedState.fittingList.forEach((item) => {
-          item.isCopyState = false;
-        });
+      case GlobalConstants.ADD_FITTING_MODE_CLICKED:       
         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
         break;
       case GlobalConstants.CanExecutePasteLogic:

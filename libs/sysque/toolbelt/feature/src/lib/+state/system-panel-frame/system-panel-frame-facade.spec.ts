@@ -608,7 +608,7 @@ describe('SystemPanelFrameFacade', () => {
 
     const result = facade.checkLocalStorageValueForCurrentWindow();
 
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.IS_SYSTEM_PANEL_FRAME_WINDOW);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DockableKey);
     expect(result).toBe(expectedValue);
   });
 

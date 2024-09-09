@@ -41,7 +41,7 @@ describe('AddFamilyInformationFacade', () => {
     backendService = TestBed.inject(BackendService);
     sysqueStateService = TestBed.inject(SysQueStateService);
     store = TestBed.inject(MockStore);
-    facade = new AddFamilyInformationFacade(store, messageService, localStorageService, backendService,sysqueStateService);
+    facade = new AddFamilyInformationFacade(store, messageService, localStorageService, backendService, sysqueStateService);
   });
 
   it('should call registerControllers of ReceiveMessageHandler when registerControllers is called', () => {

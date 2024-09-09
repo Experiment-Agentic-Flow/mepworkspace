@@ -90,6 +90,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   private dialogTypeSubscription: Subscription;
   private dockedState: SysqueElectricalState;
+  isCopyState: boolean;
   public duplicateFitting: Item;
 
   private readonly closed$ = new Subject<void>();
@@ -239,7 +240,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   private contextMenuDrawingOption(optionClicked: { parentId: string; text: string }, item: Item): boolean {
-    this.dockedState = this.retrieveDockedState();
+    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
     let dockableDrawingObjectProperties: DockableDrawingObject = {
       systemSelected: this.dockedState.selectedSystem,
@@ -280,7 +281,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public onContextMenuItemClick($event, item: Item, i: number): void {
     const itemClicked = $event.itemData;
-    this.dockedState = this.retrieveDockedState();
+    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    this.isCopyState = false;
     this.selectedCategory = this.dockedState.selectedCategory;
     if (this.contextMenuDrawingOption(itemClicked, item)) {
       return;
@@ -293,18 +295,17 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       case GlobalConstants.SetAsDefault:
       case GlobalConstants.RemoveDefault: {
         this.setRemoveDefaultLogic($event, item, i);
-        this.updateManageDest();
         break;
       }
       case GlobalConstants.Enable:
       case GlobalConstants.Disable: {
         this.enableDisableFittingLogic($event, item, i);
-        this.updateManageDest();
         break;
       }
       case GlobalConstants.Copy: {
         this.setStyle(item);
-        this.updateManageDestForCopyFittings();
+        this.isCopyState = true;
+        this.updateManageDest(item);
         this.copiedItemListChanged.emit(item);
         break;
       }
@@ -322,8 +323,6 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
           GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_ALERT,
           JSON.stringify(true)
         );
-
-        break;
       }
       case GlobalConstants.Delete: {
         this.deleteItemlogic(item.name);
@@ -336,26 +335,18 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     }
   }
 
-  public updateManageDest(): void {
-    if (this.key === GlobalConstants.ManageSrcKey) {
-      this.dockedState = this.retrieveDockedState();
-      this.dockedState.fittingList = this.fittingList;
-      this.categoryFacade.getLocalStorageUpdateForManageDest(this.dockedState);
-    }
-  }
-
   private retrieveDockedState() {
-    if (this.key === GlobalConstants.ManageSrcKey) {
-      return this.categoryFacade.getDockedState(true);
-    } else {
-      return this.categoryFacade.getDockedState(false);
-    }
+    return this.categoryFacade.getDockedState(null);
   }
 
-  private updateManageDestForCopyFittings(): void {
+  public updateManageDest(item?: Item): void {
     if (this.key === GlobalConstants.ManageSrcKey) {
-      this.categoryFacade.updateManageDestForCopyFittingList(this.dockedState);
       this.categoryFacade.setSrcState(this.dockedState);
+      if (!this.isCopyState) {
+        this.categoryFacade.updateManageDestSate(this.dockedState);
+      } else {
+        this.categoryFacade.updateManageDestSateForCopyFittingList(this.dockedState, item);
+      }
     }
   }
 
@@ -403,6 +394,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
     }
+
+    this.dockedState = this.categoryFacade.getDockedState(null);
+    this.dockedState.fittingList = this.fittingList;
+    this.updateManageDest();
+
+    this.categoryFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   public setErrorDialogMessages(): void {
@@ -458,7 +455,6 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public async updateItemsList(): Promise<void> {
-    this.dockedState = this.retrieveDockedState();
     this.fittingList = await this.categoryFacade.getFittings(this.selectedSystem, this.selectedCategory);
     for (let index = 0; index < this.fittingList.length; index++) {
       this.fittingList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(
@@ -466,10 +462,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         this.defaultCategory
       );
     }
+    this.dockedState = this.categoryFacade.getDockedState(null);
     this.dockedState.fittingList = this.fittingList;
-    this.categoryFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+
     this.updateManageDest();
-    this.cdr.detectChanges();
+
+    this.categoryFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   public caseNotAvailableDefault(itemName: string): void {
@@ -780,4 +778,3 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     }
   }
 }
-

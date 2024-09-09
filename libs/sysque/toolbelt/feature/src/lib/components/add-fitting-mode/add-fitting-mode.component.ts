@@ -98,7 +98,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   }
 
   public onDoneClick(): void {
-    this.facade.updateLocalStorage(GlobalConstants.IS_SYSTEM_PANEL_FRAME_WINDOW, true);
+    this.facade.updateLocalStorage(GlobalConstants.DockableKey, true);
     this.notifyDoneClick.emit();
   }
 

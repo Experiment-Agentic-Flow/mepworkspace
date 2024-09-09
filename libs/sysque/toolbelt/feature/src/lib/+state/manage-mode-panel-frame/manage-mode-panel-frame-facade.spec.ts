@@ -558,16 +558,6 @@ describe('ManageModePanelFrameFacade', () => {
     );
   });
 
-  it('should return the current destination state from local storage', () => {
-    const mockState: SysqueElectricalState = new SysqueElectricalState();
-   jest.spyOn(localStorageService,'getStorage').mockReturnValue(mockState);
-
-    const result = facade.geCurrentLocalStorage();
-
-    expect(result).toBe(mockState);
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.CURRENT_DEST_STATE);
-  });
-
   it('should update the current manage mode destination state', () => {
     // Arrange
     const state: SysqueElectricalState = new SysqueElectricalState();
@@ -578,7 +568,6 @@ describe('ManageModePanelFrameFacade', () => {
     facade.setCurrentManageModeDestinationState(state);
 
     // Assert
-    expect(updateStorageSpy).toHaveBeenCalledWith(GlobalConstants.CURRENT_DEST_STATE, state);
     expect(setManageModeDestinationStateSpy).toHaveBeenCalledWith(state);
   });
 

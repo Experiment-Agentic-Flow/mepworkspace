@@ -94,6 +94,13 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
     this.system = this.state.selectedSystem;
     this.categoryList$ = of(this.state.categoryList);
     this.fittingList$ = of(this.state.fittingList);
+
+    this.state.fittingList.forEach((fitting) => {
+      if (this.copyPasteService.getCopiedItemsList().includes(fitting)) {
+        fitting.isCopyState = false;
+      }
+    });
+
     this.fittingList = this.state.fittingList;
     this.defaultCategory = this.state.selectedCategory;
     this.state.selectedSystem = this.system;
@@ -161,9 +168,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
     this.fittingList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
       this.fittingList = response;
       this.sysqueStateService.updateDestProperty('fittingList', this.fittingList);
-      let currentState = this.facade.geCurrentLocalStorage();
-      currentState.fittingList = this.fittingList;
-      this.facade.updateLocalStorage(GlobalConstants.CURRENT_DEST_STATE, currentState);
     });
    
     this.cd.detectChanges();
@@ -367,9 +371,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
 
   public updateState(): void {
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
-     
-      this.facade.updateLocalStorage(GlobalConstants.CURRENT_DEST_STATE, this.state);
-  }
+   }
 
   public validateCopyCategory(): void {
     this.sourceState = this.sysqueStateService.getManageSrcState();
