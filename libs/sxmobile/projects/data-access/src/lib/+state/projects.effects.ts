@@ -129,14 +129,17 @@ export class SxmobileProjectsEffects {
   loadProducts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.loadListProducts),
-      withLatestFrom(this.projectsFacade.selectedPurchaseList$),
-      concatMap(([action, selectedList]) => {
-        return this.projectsService.getProducts(selectedList.id, action.pageNumber, action.pageSize).pipe(
+      withLatestFrom(
+        this.projectsFacade.selectedPurchaseList$,
+        this.projectsFacade.selectedPresetListsIndustry$
+      ),
+      concatMap(([action, selectedList, industry]) => {
+        return this.projectsService.getProducts(selectedList.id, action.pageNumber, action.pageSize, industry).pipe(
           map((response) => {
             if (response.status === 204) {
-              return ProjectsActions.loadListProductsSuccess({ products: mockProductsResponse });
+              return ProjectsActions.loadListProductsSuccess({ listProducts: mockProductsResponse });
             }
-            return ProjectsActions.loadListProductsSuccess({ products: response.body as any });
+            return ProjectsActions.loadListProductsSuccess({ listProducts: response.body as any });
           }),
           catchError((error) => {
             return of(

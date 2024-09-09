@@ -47,12 +47,12 @@ export class SxmobileProjectsService {
     });
   }
 
-  getProducts(listId: string, pageNumber: number, pageSize: number) {
+  getProducts(listId: string, pageNumber: number, pageSize: number, industryType: IndustryType) {
     const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
 
     const payload: ListSearchRequest = {
-      industryType: IndustryType.P
+      industryType
     };
 
     return this.httpClient.post(

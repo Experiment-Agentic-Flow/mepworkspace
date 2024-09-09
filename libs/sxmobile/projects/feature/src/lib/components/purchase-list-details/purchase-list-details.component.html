@@ -78,7 +78,7 @@
           'flex-row':!cardView
         }">
         <div class="card-image-wrapper" [ngClass]="{ 'd-flex':!cardView }" (click)="navigateToDetails(item)">
-          <img [src]="'/assets/images/placeholders/'+ item.thumbnail + '.png'"
+          <img [src]="item.thumbnail"
                [ngClass]="{ 'w-100':!cardView }"
                class="card-image">
         </div>

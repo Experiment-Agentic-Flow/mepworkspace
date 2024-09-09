@@ -3,14 +3,13 @@ import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { IndustryType, ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
 import { DeviceWidth } from '../../assets/constants/device-width.constants';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
 import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants';
 import { PURCHASE_LIST_DROPDOWN_BUTTONS } from '../../assets/constants/purchase-list-dropdown-buttons.contants';
-import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
 import { filter } from "rxjs/operators";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 
@@ -48,7 +47,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   ];
   innerWidth: number;
   toggleVisible = false;
-  purchaseListItems: ProductItem[] = MOCK_PURCHASE_LIST_ITEMS;
+  purchaseListItems: ProductItem[] = [];
   cardView = true;
   selectedProject: ProcurementProject;
   showSpinner: boolean = true;
@@ -75,6 +74,16 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.setBreadcrumbs();
     this.setIndustry();
     this.handleProductsAddedToQuickList();
+
+    this.projectsFacade.allListProductsItems$
+      .pipe(
+        filter(listProducts => listProducts !== undefined),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((listProducts: ProductItem[]) => {
+        this.purchaseListItems = [...this.purchaseListItems, ...listProducts];
+        this.showSpinner = false;
+      });
   }
 
   handleProductsAddedToQuickList() {
@@ -193,7 +202,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     return !!this.quickList.find(item => product.id === item.id);
   }
 
-  handleIndustryChange($event: string) {
+  handleIndustryChange($event: IndustryType) {
     this.projectsFacade.changeSelectedIndustry($event);
   }
 

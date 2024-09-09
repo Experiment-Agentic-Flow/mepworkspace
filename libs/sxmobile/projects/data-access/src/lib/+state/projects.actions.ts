@@ -1,6 +1,12 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { createAction, props } from '@ngrx/store';
-import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import {
+  IndustryType,
+  Paginated,
+  PresetList,
+  ProcurementProject,
+  PurchaseList
+} from '@hcworkspace/sxmobile/projects/model';
 import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
 
 export const setProjectsBreadcrumbs = createAction(
@@ -79,7 +85,7 @@ export const setSelectedPurchaseList = createAction(
 
 export const changeSelectedIndustry = createAction(
   '[Projects] Change Selected Industry',
-  props<{ selectedPresetListsIndustry: string }>()
+  props<{ selectedPresetListsIndustry: IndustryType }>()
 );
 
 export const addToQuickList = createAction(
@@ -114,7 +120,7 @@ export const loadListProducts = createAction(
 
 export const loadListProductsSuccess = createAction(
   '[Projects] Load List Products Success',
-  props<{ products: Paginated<ProductItem> }>()
+  props<{ listProducts: Paginated<ProductItem> }>()
 );
 
 export const loadListProductsFailure = createAction('[Projects] Load List Products Failure', props<{ errorMessage: any }>());
