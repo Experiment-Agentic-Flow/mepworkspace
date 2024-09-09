@@ -13,7 +13,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
-    private By _byCalibrateDrawingScaleButton = By.Id("btnCalibrateDrawingButton");
+    private By _byCalibrateDrawingScaleButton = By.Id("calibrateDrawingButton");
     private By _byCanvasScaleDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
     private By _byExpandedScaleListCanvas = By.CssSelector("[class=\"ng-option-label\"]");
 

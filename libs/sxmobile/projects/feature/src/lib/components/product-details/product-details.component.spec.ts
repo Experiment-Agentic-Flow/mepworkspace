@@ -8,7 +8,7 @@ import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-i
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, PurchaseList, QuantityUom } from '@hcworkspace/sxmobile/projects/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -49,6 +49,23 @@ describe('PurchaseListItemDetailsComponent', () => {
       description: 'Various kitchen appliances like a blender, toaster, and coffee maker.',
     },
   ];
+
+  const mockSelectProject = {
+    id: '1',
+    projectName: 'Westminster Building',
+    managerName: 'Tom Green',
+    formattedAddress: '123 A St. Beverly Hills, CA 90210',
+    createdAt: new Date('01 July 2001').toDateString(),
+    startDate: new Date('17 July 2001').toDateString(),
+  };
+
+  const mockQuickList = [
+    { id: '1', name: 'Product A', quantity: 3, quantityUom: QuantityUom.FT },
+    { id: '2', name: 'Product B', quantity: 5, quantityUom: QuantityUom.FT },
+  ];
+
+  const mockProduct = { id: '1', name: 'Product A', quantity: 3 };
+  const mockProductNotInQuickList = { id: '3', name: 'Product C', quantity: null };
 
   beforeEach(async () => {
     const formBuilder: FormBuilder = new FormBuilder();
@@ -155,4 +172,53 @@ describe('PurchaseListItemDetailsComponent', () => {
 
     expect(projectsFacade.projectBreadcrumbsChanged).toHaveBeenCalled();
   });
+
+  describe('handleProductsAddedToQuickList', () => {
+    it('should show spinner and update quickList when quick lists and project are available', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const mockQuickLists = { '1': mockQuickList };
+
+      projectsFacade.getQuickLists$ = of(mockQuickLists);
+      projectsFacade.selectedProject$ = of(mockSelectProject as ProcurementProject);
+
+      component.handleProductsAddedToQuickList();
+
+      expect(component.quickList).toEqual(mockQuickList);
+      expect(component.showSpinner).toBeFalsy();
+      expect(component.addedToQuickList).toBeTruthy();
+    });
+  });
+
+  describe('getCounterConfig', () => {
+    it('should return the correct counter configuration for a product in the quick list', () => {
+      component.quickList = mockQuickList;
+      const result = component.getCounterConfig(mockProduct);
+      expect(result).toEqual({ counter: 3, uom: QuantityUom.FT, step: 100 });
+    });
+
+    it('should return default values if the product is not in the quick list', () => {
+      component.quickList = mockQuickList;
+      component.selectedProduct = { id: '1', productName: 'Product A', quantity: 3, quantityUom: QuantityUom.EA };
+      const result = component.getCounterConfig(mockProductNotInQuickList);
+      expect(result).toEqual({
+        counter: component.selectedProduct.quantity,
+        uom: component.selectedProduct.quantityUom,
+        step: 100
+      });
+    });
+  });
+
+  describe('handleCounterChange', () => {
+    it('should call changeProductQuantity with correct arguments', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const changeProductQuantitySpy = jest.spyOn(projectsFacade, 'changeProductQuantity');
+      const quantity = 4;
+      component.selectedProject = { id: '123' } as ProcurementProject;
+
+      component.handleCounterChange(quantity, mockProduct);
+
+      expect(changeProductQuantitySpy).toHaveBeenCalledWith('123', '1', 4);
+    });
+  });
+
 });

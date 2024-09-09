@@ -46,7 +46,9 @@ namespace MEP.automation.settings.Pages
 
     public void ClickSettingsSymbolSelectAllCheckBox() => ActionsHelper.Click(_bySettingsSymbolSelectAllCheckBox);
 
-    public void ClickSymbolPointsLink() => ActionsHelper.Click(_bySettingsSymbolPointsLink, 3);
+    public void ClickSymbolPointsLink(int index) => ActionsHelper.Click(_bySettingsSymbolPointsLink, index: index);
+
+    public bool IsCompanySymbolPointVisible() => ActionsHelper.IsElementVisible(_bySettingsSymbolNameText, 75000);
 
     public bool IsSymbolPointEnabled() => ActionsHelper.IsElementDisplayed(_bySymbolPointToggleEnabled);
 
