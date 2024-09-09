@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CANVAS_CALLBACK_NAME,
@@ -19,6 +20,9 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { AnnotationTool } from './tool.annotation';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class AutoCountTakeoffAnnotationTool extends AnnotationTool {
   protected readonly objectsToSave: FabricAutoCountTakeoffAnnotation[] = [];
   private additionStarts = 0;

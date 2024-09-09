@@ -40,5 +40,8 @@
       "splitCannotBeOtherAnnotation": "Veuillez sélectionner une section de l'annotation que vous essayez de fractionner",
       "splitSelectADifferentPoint": "Pour terminer l'opération de division, veuillez sélectionner un autre point que celui utilisé pour initier l'opération de division"
     }
+  },
+  "keyboardShortcut": {
+    "toggleAddersAndElevations": "Basculer les additionneurs ou l'élévation"
   }
 }

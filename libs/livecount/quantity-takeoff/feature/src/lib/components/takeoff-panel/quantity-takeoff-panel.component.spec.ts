@@ -7,7 +7,7 @@ import {
   QuantityTakeoffItemQuantitiesFacade,
   QuantityTakeoffPanelFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { QuantityTakeoffItemType, QuantityTakeoffItem} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItemType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -30,7 +30,7 @@ describe('TakeoffPanelComponent', () => {
     commitTakeoffSubject = new Subject<void>();
     cancelTakeoffSubject = new Subject<void>();
 
-    const drawing: Drawing = {
+    const drawing = {
       id: '1',
       name: 'drawing 1',
       connectFileId: '',
@@ -50,7 +50,7 @@ describe('TakeoffPanelComponent', () => {
       isNoDrawing: false,
       status: StatusType.None,
       hasAnnotations: false,
-    };
+    } as Drawing;
 
     const takeoffPanelFacade = MockService(QuantityTakeoffPanelFacade, {
       isQuantityTakeoffPanelOpen$: of(true),
@@ -79,11 +79,13 @@ describe('TakeoffPanelComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
-          langs: { en: {
-            'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElement': 'Add Takeoff Element',
-            'quantityTakeoffFeature.addTakeoff.addTakeoffPanel.panelHeader': 'New Takeoff Item',
-            'quantityTakeoffFeature.addTakeoff.addTakeoffPanel.addTakeoff':'Add Takeoff'
-          } },
+          langs: {
+            en: {
+              'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElement': 'Add Takeoff Element',
+              'quantityTakeoffFeature.addTakeoff.addTakeoffPanel.panelHeader': 'New Takeoff Item',
+              'quantityTakeoffFeature.addTakeoff.addTakeoffPanel.addTakeoff': 'Add Takeoff',
+            },
+          },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
@@ -320,5 +322,4 @@ describe('TakeoffPanelComponent', () => {
     expect(component.headerTitle).toBe('New Takeoff Item');
     expect(component.buttonText).toBe('Add Takeoff');
   });
-
 });

@@ -1,5 +1,7 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -19,7 +21,6 @@ import Utilities from '../core/utilities';
 import { PatternUtils } from '../core/utilities.pattern';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { PatternSearchTool } from './pattern-search.tool';
-import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('PatternSearchTool', () => {
   let patternSearchTool: PatternSearchTool;
@@ -84,7 +85,13 @@ describe('PatternSearchTool', () => {
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
 
-    patternSearchTool = new PatternSearchTool(patternUtils, workspaceUtil, utilities);
+    patternSearchTool = TestBed.configureTestingModule({
+      providers: [
+        { provide: PatternUtils, useValue: patternUtils },
+        { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
+      ],
+    }).inject(PatternSearchTool);
     patternSearchTool.initialize(canvas);
   });
 
