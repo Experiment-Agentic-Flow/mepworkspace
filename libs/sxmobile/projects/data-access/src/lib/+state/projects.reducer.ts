@@ -5,12 +5,12 @@ import {
   Paginated,
   PresetList,
   ProcurementProject,
+  ProductItem,
   PurchaseList,
   QuantityUom
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
-import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -207,6 +207,24 @@ export const projectsReducer = createReducer(
       existingList[index] = {
         ...existingList[index],
         quantity
+      }
+    }
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList
+      },
+    };
+  }),
+  on(projectsActions.addQuickListItemComment, (state, { projectId, productItem, comment }) => {
+    const updatedQuickLists = state.quickLists  || {};
+    const existingList = updatedQuickLists[projectId]?.length ? [...updatedQuickLists[projectId]] : [];
+    const index = existingList.findIndex(item => item.id === productItem.id);
+    if (index !== -1) {
+      existingList[index] = {
+        ...existingList[index],
+        comment
       }
     }
     return {
