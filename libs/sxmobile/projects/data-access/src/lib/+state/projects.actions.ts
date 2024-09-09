@@ -5,9 +5,9 @@ import {
   Paginated,
   PresetList,
   ProcurementProject,
-  PurchaseList
+  ProductItem,
+  PurchaseList,
 } from '@hcworkspace/sxmobile/projects/model';
-import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
 
 export const setProjectsBreadcrumbs = createAction(
   '[Projects] Set Projects BreadCrumbs',
@@ -108,10 +108,17 @@ export const addQuickListItemComment = createAction(
   props<{ projectId: string, productItem: ProductItem, comment: string }>()
 );
 
-export const addQuickListComment = createAction(
-  '[Projects] Add quick list comment',
+export const updateQuickListComment = createAction(
+  '[Projects] Update quick list comment',
   props<{ projectId: string, comment: string }>()
 );
+
+export const updateQuickListDate = createAction(
+  '[Projects] Update quick list date',
+  props<{ projectId: string; date: number }>()
+);
+
+export const submitQuickList = createAction('[Projects] Submit Quick List', props<{ projectId: string }>());
 
 export const loadListProducts = createAction(
   '[Projects] Load List Products',
