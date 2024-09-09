@@ -37,6 +37,15 @@
           [menuItems]="menuItems"
         ></sysque-context-menu>
       </div>
+      <div class="d-flex flex-column">
+        <new-alert [alert]="errorAlert"></new-alert>
+  
+        <new-alert [alert]="warningAlert"></new-alert>
+  
+        <new-alert [alert]="infoAlert"></new-alert>
+  
+        <new-alert [alert]="successAlert"></new-alert>
+      </div>
 
       <div *ngIf="isLoading" class="loading-overlay">
         <div style="z-index: 2; width: 70%">

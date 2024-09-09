@@ -1,0 +1,8 @@
+<div class="d-flex flex-row" [ngClass]="alertClass">
+  <i class="modus-icons" aria-hidden="true">{{icon}}</i>
+  <div>
+    <h4>{{title}}</h4>
+    <p>{{message}}</p>
+  </div>
+  <i *ngIf="isCloseButtonVisible" (click)="hideAlert()" class="modus-icons" aria-hidden="true">close</i>
+</div>
