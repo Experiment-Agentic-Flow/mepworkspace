@@ -13,11 +13,15 @@
   >
     <ng-container
       *ngIf="
-        cell.data[cell.column.name]?.hasAnnotation || cell.data[cell.column.name]?.isManuallyEdited;
+        cell.data[cell.column.name]?.hasAnnotation ||
+          (cell.data[cell.column.name]?.isManuallyEdited && cell.data.parentId && cell.data.origin === '3D Model');
         else unlinkedQuantity
       "
     >
-      <div class="row" [ngClass]="{editedcellcontainer:cell.data[cell.column.name]?.isManuallyEdited && cell.data.parentId}">
+      <div
+        class="row"
+        [ngClass]="{ editedcellcontainer: cell.data[cell.column.name]?.isManuallyEdited && cell.data.parentId }"
+      >
         <div
           #takeoffQuantityAnnotationIcon
           id="takeoffQuantityAnnotationIcon"
@@ -75,22 +79,28 @@
           <span id="editedquantityValue" class="edited-quantityValue">
             <span>*</span>
             <span>
-          {{
-            cell.data[cell.column.name]?.value
-              | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-          }}
-         </span>
+              {{
+                cell.data[cell.column.name]?.value
+                  | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+              }}
+            </span>
           </span>
           <dx-tooltip
-          *ngIf="cell.data[cell.column.name]?.isManuallyEdited && cell.data.parentId !== null && !cell.data[cell.column.name]?.hasAnnotation"
-          id="manualQuantityValueTooltip"
-          target="#editedquantityValue"
-          position="top"
-          showEvent="dxhoverstart"
-          hideEvent="dxhoverend"
-        >
-          <div *dxTemplate="let data of 'content'" class="takeoff-quantity-floating-tooltip">{{ t('manualOverwrittenValue') }}</div>
-        </dx-tooltip>
+            *ngIf="
+              cell.data[cell.column.name]?.isManuallyEdited &&
+              cell.data.parentId !== null &&
+              !cell.data[cell.column.name]?.hasAnnotation
+            "
+            id="manualQuantityValueTooltip"
+            target="#editedquantityValue"
+            position="top"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+          >
+            <div *dxTemplate="let data of 'content'" class="takeoff-quantity-floating-tooltip">
+              {{ t('manualOverwrittenValue') }}
+            </div>
+          </dx-tooltip>
         </div>
       </div>
     </ng-container>
