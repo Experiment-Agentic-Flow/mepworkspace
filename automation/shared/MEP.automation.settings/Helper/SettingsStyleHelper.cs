@@ -74,9 +74,13 @@ namespace MEP.automation.settings.Helper
       _waitHelper.PowerNap("large");
       _settingsStylePage.IsLcnCustomStyleVisible();
       _settingsStylePage.ClickCustomLcnStyle();
+      _waitHelper.PowerNap("large");
       _settingsStylePage.ClickDeleteStyleButton();
       _settingsStylePage.ClickConfirmDeleteStyleButton();
       _settingsStylePage.WaitUntilCustomStyleElementRemoved();
+      // adding a small sleep to ensure style is actually deleted server side for next run
+      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
     }
 
     public void DeleteCustomJobAndCompanyStyle()
@@ -96,6 +100,8 @@ namespace MEP.automation.settings.Helper
       if (_scenarioContext.ScenarioInfo.Tags.Contains("companyStyles"))
       {
         _settingsStylePage.ClickCompanyStylesLink();
+        // small sleep to allow grid to load
+        _waitHelper.PowerNap("large");
       }
 
       var customStyleVisible = _settingsStylePage.IsLcnCustomStyleVisible();
@@ -106,6 +112,8 @@ namespace MEP.automation.settings.Helper
         _settingsStylePage.ClickCustomLcnStyle();
         _settingsStylePage.ClickDeleteStyleButton();
         _settingsStylePage.ClickConfirmDeleteStyleButton();
+        _waitHelper.PowerNap("large");
+        // small sleep to allow grid to load
         _waitHelper.PowerNap("large");
       }
       if (customStyleVisible == false)
