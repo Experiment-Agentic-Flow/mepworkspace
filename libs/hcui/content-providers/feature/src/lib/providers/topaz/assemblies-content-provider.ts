@@ -122,11 +122,9 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
               contentItemWithExtendedData
             );
 
-            item.netPrice = extendedDiscoveryItem.netPrice;
-            item.discountMultiplier = extendedDiscoveryItem.discountMultiplier;
-            item.priceOrigin = extendedDiscoveryItem.isCompanyDefined ? PriceOrigin.CompanyDefined : null;
+            const configuredChildData = this.trimbleContentExplorerHelperService.configureContentItem(item, extendedDiscoveryItem, this.laborUnits);
 
-            return item;
+            return configuredChildData;
           });
           return resolve(data);
         });

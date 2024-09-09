@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { Guid } from "guid-typescript";
+import { Guid } from 'guid-typescript';
 
 @Injectable({
   providedIn: 'root',
@@ -46,7 +46,9 @@ export class AssemblyMapperService {
       unitPrice: assemblyItemContent.unitPrice,
       discountMultiplier: assemblyItemContent.discountMultiplier,
       netPrice: assemblyItemContent.netPrice,
-      priceOrigin: assemblyItemContent.priceOrigin
+      priceOrigin: assemblyItemContent.priceOrigin,
+      laborOrigin: assemblyItemContent.laborOrigin,
+      laborType: assemblyItemContent.laborType,
     };
 
     return item;
@@ -105,14 +107,15 @@ export class AssemblyMapperService {
       quantity: assemblyItem.totalQuantity,
       sizeString: assemblyItem.size,
       unitPrice: assemblyItem.unitPrice,
-       netPrice: assemblyItem.netPrice,
-       discountMultiplier: assemblyItem.discountMultiplier,
-       priceOrigin: assemblyItem.priceOrigin
+      netPrice: assemblyItem.netPrice,
+      discountMultiplier: assemblyItem.discountMultiplier,
+      priceOrigin: assemblyItem.priceOrigin,
+      laborOrigin: assemblyItem.laborOrigin,
+      laborType: assemblyItem.laborType,
     };
 
     return lineItem;
   };
-
 
   mapEstimateLineItemToAssembly(item: Partial<EstimateLineItem>, content: EstimateLineItem[]): Assembly {
     return {
@@ -129,15 +132,19 @@ export class AssemblyMapperService {
       estimateLineItemId: item.id,
     } as Assembly;
   }
-  
-  private mapEstimateLineItemToAssemblyItem(item: EstimateLineItem, assemblyCount: number, assemblyLength: number): AssemblyItem {
+
+  private mapEstimateLineItemToAssemblyItem(
+    item: EstimateLineItem,
+    assemblyCount: number,
+    assemblyLength: number
+  ): AssemblyItem {
     return {
       assemblyItemId: item.id ?? Guid.create().toString(),
       catalog: item.catalog,
       catalogNumber: item.catalogNumber,
-      calculationBase: item.assemblyProperties?.calculationBase,  //calculation base
+      calculationBase: item.assemblyProperties?.calculationBase, //calculation base
       frequency: item.assemblyProperties?.itemFrequency, //howOften
-      frequencyManuallyChanged: false, 
+      frequencyManuallyChanged: false,
       itemDescription: item.itemDescription,
       itemId: item.itemId,
       itemType: item.itemType,
@@ -156,12 +163,15 @@ export class AssemblyMapperService {
     } as AssemblyItem;
   }
 
-  private mapEstimateLineItemsToAssemblyContentItems(content: EstimateLineItem[], assemblyCount: number, assemblyLength: number): AssemblyItem[] {
+  private mapEstimateLineItemsToAssemblyContentItems(
+    content: EstimateLineItem[],
+    assemblyCount: number,
+    assemblyLength: number
+  ): AssemblyItem[] {
     const assemblyItems: AssemblyItem[] = content.map((item) => {
       return this.mapEstimateLineItemToAssemblyItem(item, assemblyCount, assemblyLength);
     });
-  
+
     return assemblyItems;
   }
-
 }
