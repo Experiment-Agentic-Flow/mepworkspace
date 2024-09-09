@@ -120,10 +120,6 @@ export class BackendService {
     );
   }
 
-  public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
-    return from<Promise<DownloadFamiliesReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.CheckMissingFamilies));
-  }
-
   public downloadMissingFamilies(): Observable<boolean> {
     return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.DownloadMissingFamilies));
   }

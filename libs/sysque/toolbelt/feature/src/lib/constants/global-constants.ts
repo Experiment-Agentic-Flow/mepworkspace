@@ -118,7 +118,8 @@ export class GlobalConstants {
   public static DOWNLOAD_MISSING_FAMILIES = 'downloadMissingFamilies';
   public static UPDATE_FAMILIES = 'updateFamilies';
   public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
-  public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
+  public static DOWNLOAD_GENERIC_FAMILIES_START = 'downloadGenericFamiliessStart';
+  public static DOWNLOAD_GENERIC_FAMILIES_END = 'downloadGenericFamiliesEnd';
   public static PANEL_DATA_VALIDATION_RESPONSE = 'applyPanelDataValidationResponse';
 
   //#region Annotation Settings data
@@ -446,7 +447,6 @@ export class GlobalConstants {
   public static DrawingCommand = 'OnDrawingCommand';
   public static CheckCustomContentFamilies = 'CheckIfMissingCustomFamilies';
   public static DownloadCustomContentFamilies = 'DownloadCustomContentFamilies';
-  public static CheckMissingFamilies = 'CheckIfMissingFamilies';
   public static DownloadMissingFamilies = 'DownloadMissingFamilies';
   public static CheckUnreferencedFamilies = 'CheckIfUnreferencedFamilies';
   public static DownloadUnreferencedFamilies = 'DownloadUnreferencedFamilies';

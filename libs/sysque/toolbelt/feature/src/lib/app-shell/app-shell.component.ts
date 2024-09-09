@@ -71,6 +71,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public isTetherConfiguration = false;
   public downloadType: string;
   public selectedSystem = '';
+  public missingFamiliesCodes = DownloadFamiliesReturnCodes.NotDownload;
 
   //#region Copy/Paste members
 
@@ -308,39 +309,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
   }
 
-  public checkIfMissingFamilies(): void {
-    this.facade
-      .checkIfMissingFamilies()
-      .pipe(takeUntil(this.closed$))
-      .subscribe((downloadResponse) => {
-        switch (downloadResponse) {
-          case DownloadFamiliesReturnCodes.Download:
-            this.areMissing = true;
-            this.isError = false;
-            this.confirmationButton = GlobalConstants.Yes;
-            this.isDisapprovalButtonDisabled = false;
-            this.disapprovalButton = GlobalConstants.No;
-            this.dialogTitle = GlobalConstants.DownloadMissingFamiliesTitle;
-            this.dialogBody = GlobalConstants.DownloadMissingFamiliesBody;
-            this.downloadType = GlobalConstants.MissingFamiliesType;
-            break;
-          case DownloadFamiliesReturnCodes.NotDownload:
-            this.areMissing = false;
-            this.isError = false;
-            this.checkInvalidShortcuts();
-            break;
-          case DownloadFamiliesReturnCodes.Error:
-            this.areMissing = false;
-            this.isError = true;
-            this.dialogTitle = GlobalConstants.TitleForUnableToDownloadMissingFamilies;
-            this.dialogBody = GlobalConstants.BodyForUnableToDownloadMissingFamilies;
-            this.confirmationButton = GlobalConstants.Dismiss;
-            this.isDisapprovalButtonDisabled = true;
-            break;
-        }
-      });
-  }
-
   public onConfirmationClick(): void {
     this.areMissing = false;
     if (this.confirmationButton === GlobalConstants.Yes) {
@@ -543,9 +511,18 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.downloadUnreferencedFamiliesDialog();
     }
 
-    if (event.key === GlobalConstants.DOWNLOAD_GENERIC_FAMILIES) {
-      this.downloadGenericFamilies();
-      this.checkIfMissingFamilies();
+    if (event.key === GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START) {
+      this.isLoading = true;
+      this.cd.detectChanges();
+      this.missingFamiliesCodes = this.getDownloadFamiliesReturnCodes(event.newValue);
+      this.progressBarTitle = GlobalConstants.Downloading;
+      this.progressBarBody = GlobalConstants.GenericFamilies;
+      this.cd.detectChanges();
+    }
+
+    if(event.key === GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_END) {
+      this.isLoading = false;
+      this.setMissingFamiliesDialogProperties();
       this.cd.detectChanges();
     }
 
@@ -1098,6 +1075,59 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
   }
 
+  //#region Download logic
+
+  /**
+   * Convert string value to DownloadFamiliesReturnCodes
+   * @param value - the string value that indicates the return code
+   * @returns - the DownloadFamiliesReturnCodes
+   */
+  private getDownloadFamiliesReturnCodes(value: string): DownloadFamiliesReturnCodes {
+    switch (value) {
+      case '0':
+        return DownloadFamiliesReturnCodes.Download;
+      case '1':
+        return DownloadFamiliesReturnCodes.NotDownload;
+      case '2':
+        return DownloadFamiliesReturnCodes.Error;
+      case '3':
+        return DownloadFamiliesReturnCodes.NoRootPath;
+      case '4':
+        return DownloadFamiliesReturnCodes.NoInternet;
+    }
+  }
+
+  /**
+   * Sets the dialog properties for the missing families
+   */
+  private setMissingFamiliesDialogProperties(): void {
+    switch (this.missingFamiliesCodes) {
+      case DownloadFamiliesReturnCodes.Download:
+        this.areMissing = true;
+        this.isError = false;
+        this.confirmationButton = GlobalConstants.Yes;
+        this.isDisapprovalButtonDisabled = false;
+        this.disapprovalButton = GlobalConstants.No;
+        this.dialogTitle = GlobalConstants.DownloadMissingFamiliesTitle;
+        this.dialogBody = GlobalConstants.DownloadMissingFamiliesBody;
+        this.downloadType = GlobalConstants.MissingFamiliesType;
+        break;
+      case DownloadFamiliesReturnCodes.NotDownload:
+        this.areMissing = false;
+        this.isError = false;
+        this.checkInvalidShortcuts();
+        break;
+      case DownloadFamiliesReturnCodes.Error:
+        this.areMissing = false;
+        this.isError = true;
+        this.dialogTitle = GlobalConstants.TitleForUnableToDownloadMissingFamilies;
+        this.dialogBody = GlobalConstants.BodyForUnableToDownloadMissingFamilies;
+        this.confirmationButton = GlobalConstants.Dismiss;
+        this.isDisapprovalButtonDisabled = true;
+        break;
+    }
+  }
+
   /**
    * Sets the dialog properties for the update generic fittings
    */
@@ -1242,32 +1272,5 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }, 1000);
   }
 
-  /**
-   * Logic for download generic families
-   */
-  private downloadGenericFamilies(): void {
-    this.isLoading = true;
-    this.progressBarTitle = GlobalConstants.Downloading;
-    this.progressBarBody = GlobalConstants.GenericFamilies;
-    this.cd.detectChanges();
-
-    setTimeout(() => {
-      this.facade
-        .downloadGenericFamilies()
-        .pipe(takeUntil(this.closed$))
-        .subscribe((response) => {
-          this.isError = !response;
-          if (this.isError) {
-            this.dialogTitle = GlobalConstants.UnableToDownloadGenericFamiliesTitle;
-            this.dialogBody = GlobalConstants.UnableToDownloadGenericFamiliesBody;
-            this.confirmationButton = GlobalConstants.Dismiss;
-            this.isDisapprovalButtonDisabled = true;
-          }
-          this.isLoading = false;
-          this.progressBarTitle = '';
-          this.progressBarBody = '';
-          this.cd.detectChanges();
-        });
-    }, 1000);
-  }
+  //#endregion
 }
