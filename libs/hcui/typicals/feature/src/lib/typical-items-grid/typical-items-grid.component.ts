@@ -105,9 +105,12 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     });
 
     this.gridOptions.onContentReady = () => {
-      const arrayStore = this.dataSource.store() as any;
-      const totalCount = arrayStore._array.length; // Manually count items in the ArrayStore
-      this.hasItems = totalCount > 0;
+      this.dataSource
+        .store()
+        .totalCount({})
+        .then((count) => {
+          this.hasItems = count > 0;
+        });
     };
 
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);

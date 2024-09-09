@@ -28,7 +28,7 @@
       "quantity": "Quantité",
       "tagsQuantity": "La quantité doit être un nombre supérieur ou égal à 0",
       "typicalItemsEmpty": "Il n'y a pas d'articles à afficher",
-      "noItemsDescription": "Pour ajouter des articles et des assemblages à ce typique, sélectionnez-les dans<br>la liste d'articles et choisissez <b>Ajouter au typique existant.<b>"
+      "noItemsDescription": "Pour ajouter des articles et des assemblages à ce typique, sélectionnez-les dans<br>la liste d'articles et choisissez <b>Ajouter au typique existant<b>"
     },
     "createTypicalSuccess": "Le typique a été enregistré avec succès"
   },
