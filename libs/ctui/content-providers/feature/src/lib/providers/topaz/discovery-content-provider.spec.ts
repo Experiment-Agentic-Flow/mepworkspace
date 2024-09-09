@@ -3,18 +3,12 @@ import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
-import {
-  TOPAZ_COMPONENT_PROVIDER_KEY,
-  TopazComponentProvider,
-} from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { DiscoveryNAContentProvider } from './discovery-na-content-provider';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { signal } from '@angular/core';
-import { Region } from '@hcworkspace/shared/application-settings/model';
+import { DiscoveryContentProvider } from './discovery-content-provider';
 
 describe('Discovery NA Content Provider', () => {
   beforeEach(() => {
@@ -23,44 +17,35 @@ describe('Discovery NA Content Provider', () => {
         return EMPTY;
       },
     });
-    const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => EMPTY });
-
-    const applicationSettingsApi = MockService(ApplicationSettingsApi, {
-      region: signal('US' as Region)
-    });
-
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        DiscoveryNAContentProvider,
-        { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
+        DiscoveryContentProvider,
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
-        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
       ],
     });
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(DiscoveryNAContentProvider);
+    const subject = TestBed.inject(DiscoveryContentProvider);
 
     expect(subject).toBeDefined();
   });
 
   it('should declare the provider key', () => {
-    const subject = TestBed.inject(DiscoveryNAContentProvider);
+    const subject = TestBed.inject(DiscoveryContentProvider);
 
     expect(subject.providerKey).toEqual(TOPAZ_COMPONENT_PROVIDER_KEY);
   });
 
-  it('should provide NA search configuration', () => {
-    const expectedConfig = { provider: 'na' } as any;
-    const configFactory = TestBed.inject(ComponentSearchConfigFactory);
-    jest.spyOn(configFactory, 'getSearchConfig').mockReturnValue(of(expectedConfig));
+  it('should subscribe and set search configuration', () => {
+    const expectedConfig = { providerKey: 'TopazComponent' } as ContentSearchProviderConfig;
+    const expectedConfig$ = of(expectedConfig);
 
-    const subject = TestBed.inject(DiscoveryNAContentProvider);
+    const subject = TestBed.inject(DiscoveryContentProvider);
+    subject.initializeContentSearchProviderConfig(expectedConfig$);
 
     expect(subject.contentSearchConfig).toEqual(expectedConfig);
-    expect(configFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, 'US' as Region);
   });
 
   describe('Content Details', () => {
@@ -84,7 +69,7 @@ describe('Discovery NA Content Provider', () => {
           size: 'size-1',
           unitPrice: 1000,
         });
-        const subject = TestBed.inject(DiscoveryNAContentProvider);
+        const subject = TestBed.inject(DiscoveryContentProvider);
 
         let item: ContentItem;
         subject.getContentDetails('id-1').subscribe((content) => (item = content));
@@ -104,7 +89,10 @@ describe('Discovery NA Content Provider', () => {
           unitPrice: 1000,
           laborValues: {},
         });
-        expect(discoveryItemMapper.mapToDiscoveryItem).toHaveBeenCalledWith(expect.any(Object), LaborUnits.TrimbleLabor);
+        expect(discoveryItemMapper.mapToDiscoveryItem).toHaveBeenCalledWith(
+          expect.any(Object),
+          LaborUnits.TrimbleLabor
+        );
       });
     });
   });

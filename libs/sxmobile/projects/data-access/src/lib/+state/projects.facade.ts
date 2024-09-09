@@ -91,11 +91,11 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.addToQuickList({ projectId, productItem }));
   }
 
-  removeFromQuickList(projectId: string, productItem: ProductItem) {
-    this.store.dispatch(ProjectsActions.removeFromQuickList({ projectId, productItem }));
+  removeFromQuickList(projectId: string, productId: string) {
+    this.store.dispatch(ProjectsActions.removeFromQuickList({ projectId, productId }));
   }
 
-  changeProductAmount(projectId: string, productItem: ProductItem, amount: number) {
-    this.store.dispatch(ProjectsActions.changeProductAmount({ projectId, productItem, amount }));
+  changeProductQuantity(projectId: string, productId: string, quantity: number) {
+    this.store.dispatch(ProjectsActions.changeProductQuantity({ projectId, productId, quantity }));
   }
 }
