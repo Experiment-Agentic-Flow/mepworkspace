@@ -3,20 +3,17 @@ import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estima
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles/es6';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
@@ -71,15 +68,6 @@ describe('SharedAnnotationStateService', () => {
     layers$: of(),
   };
 
-  const autocountFacadeStub = {
-    setSelectedSearchId() {},
-    selectedSearchId$: of(),
-    updateSelectedMatches() {},
-    updateCounts() {},
-    activeDrawingSearches$: of(),
-    isCountedUpdated$: of(),
-  };
-
   const drawingsService = {
     getDrawingsForEstimate() {},
   };
@@ -115,7 +103,6 @@ describe('SharedAnnotationStateService', () => {
           useFactory: () => sharedGraphicalTakeoffSettingsStateService,
         },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
-        { provide: AutocountFacade, useFactory: () => autocountFacadeStub },
         { provide: DrawingsService, useFactory: () => drawingsService },
         { provide: ViewsFacade, useFactory: () => viewsFacade },
         { provide: AnnotationsFacade, useFactory: () => MockService(AnnotationsFacade) },
@@ -193,47 +180,6 @@ describe('SharedAnnotationStateService', () => {
     subject.canDeleteLinkedAnnotations();
 
     expect(subject.canDeleteLinkedAnnotations()).toBeTruthy();
-  });
-
-  describe('AutocountFacade', () => {
-    it('should call the setSelectedSearchId on the AutocountFacade when setSelectedSearchId is called', () => {
-      const autocountFacadeStub = TestBed.inject(AutocountFacade);
-      const facadeSpy = spyOn(autocountFacadeStub, 'setSelectedSearchId');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      subject.setSelectedSearchId('searchId');
-
-      expect(facadeSpy).toHaveBeenCalledWith('searchId');
-    });
-
-    it('should call the updateSelectedMatches on the AutocountFacade when updateSelectedMatches is called', () => {
-      const autocountFacadeStub = TestBed.inject(AutocountFacade);
-      const facadeSpy = spyOn(autocountFacadeStub, 'updateSelectedMatches');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      const selectedMatches: MatchSelection[] = [
-        {
-          searchId: 'search-Id1',
-          className: 'match1',
-          selected: false,
-        },
-      ];
-
-      subject.updateSelectedMatches(selectedMatches);
-
-      expect(facadeSpy).toHaveBeenCalledWith(selectedMatches);
-    });
-
-    it('should call the updateCounts on the AutocountFacade when updateCounts is called', () => {
-      const autocountFacadeStub = TestBed.inject(AutocountFacade);
-      const facadeSpy = spyOn(autocountFacadeStub, 'updateCounts');
-      const subject = TestBed.inject(SharedAnnotationStateService);
-      const counts: Count[] = [];
-
-      subject.updateCounts('_test_', counts);
-
-      expect(facadeSpy).toHaveBeenCalledWith('_test_', counts);
-    });
   });
 
   describe('loadViewsForEstimate', () => {
