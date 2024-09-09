@@ -4,10 +4,9 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
-import { hot } from 'jasmine-marbles';
-import { AssembliesContentProviderFactory } from '../services/factories/assemblies-content-provider.factory';
-import { AssembliesStateService } from './assemblies-state.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AssembliesSearchConfigFactory } from '../services/factories/assemblies-search-config.factory';
+import { AssembliesStateService } from './assemblies-state.service';
 
 describe('AssembliesStateService', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -30,7 +29,7 @@ describe('AssembliesStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         AssembliesStateService,
-        { provide: AssembliesContentProviderFactory, useValue: {} },
+        { provide: AssembliesSearchConfigFactory, useValue: { getSearchConfigs: () => {} } },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },

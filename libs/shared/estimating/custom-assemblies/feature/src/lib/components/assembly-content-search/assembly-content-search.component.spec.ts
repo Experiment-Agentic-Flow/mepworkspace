@@ -2,22 +2,27 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyItemUi, CalculationBaseType, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import {
+  AssemblyItemUi,
+  CalculationBaseType,
+  ItemSourceType,
+  MeasureType,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
-import { AssemblyContentSearchComponent } from './assembly-content-search.component';
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
-import { Guid } from 'guid-typescript';
-import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { StateService } from '../../application-services/state.service';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { Guid } from 'guid-typescript';
+import { StateService } from '../../application-services/state.service';
+import { AssemblyContentSearchComponent } from './assembly-content-search.component';
 
 describe('AssemblyContentSearchComponent', () => {
   let component: AssemblyContentSearchComponent;
@@ -28,19 +33,19 @@ describe('AssemblyContentSearchComponent', () => {
   jest.spyOn(Guid, 'create').mockReturnValue(fakeGuidAsGuid);
 
   const stateServiceStub = MockService(StateService, {
-    contentProviders$: EMPTY,
+    contentSearchProvidersConfig$: EMPTY,
   });
 
   const toastServiceStub = MockService(MepToastService, {
-    error(msg: string, id: string = 'toastError', duration: number = 2000, msgArray: string[] = null) { }
+    error(msg: string, id: string = 'toastError', duration: number = 2000, msgArray: string[] = null) {},
   });
 
   const assembliesFacadeStub = {
-    addAssemblyItem() { },
+    addAssemblyItem() {},
   };
 
   const applicationSettingsApi = MockService(ApplicationSettingsApi, {
-    region: signal('US' as Region)
+    region: signal('US' as Region),
   });
 
   beforeEach(async () => {
@@ -60,11 +65,7 @@ describe('AssemblyContentSearchComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [
-        AssemblyContentSearchComponent,
-        AngularSvgIconModule.forRoot(),
-        HttpClientTestingModule,
-      ],
+      imports: [AssemblyContentSearchComponent, AngularSvgIconModule.forRoot(), HttpClientTestingModule],
       providers: [
         {
           provide: MepToastService,
@@ -77,23 +78,28 @@ describe('AssemblyContentSearchComponent', () => {
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
-        { provide: ItemLibrarySearchConfigFactory, useValue: { getSearchConfig() { return EMPTY; } } },
+        {
+          provide: ItemLibrarySearchConfigFactory,
+          useValue: {
+            getSearchConfig() {
+              return EMPTY;
+            },
+          },
+        },
       ],
     }).compileComponents();
 
     TestBed.overrideComponent(AssemblyContentSearchComponent, {
       set: {
-        imports: [
-          TranslocoTestingModule,
-        ],
+        imports: [TranslocoTestingModule],
         providers: [
           {
             provide: MepToastService,
             useFactory: () => toastServiceStub,
           },
         ],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
     });
   });
 
@@ -105,7 +111,7 @@ describe('AssemblyContentSearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should add the content search configuration for each content provider', () => {
+  it('should add the content search configuration for each configuration', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const assemblyItems = [
       {
@@ -121,44 +127,41 @@ describe('AssemblyContentSearchComponent', () => {
       } as AssemblyItemUi,
     ];
 
-
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
     assembliesFacade.assemblyItems$ = of(assemblyItems);
-    stateService.contentProviders$ = of(<ContentProvider[]>[
-      { providerKey: "first", contentSearchConfig: { providerName: 'first' } },
-      { providerKey: "ItemLibrary", contentSearchConfig: { providerName: 'ItemLibrary' } },
-
+    stateService.contentSearchProvidersConfig$ = of(<ContentSearchProviderConfig[]>[
+      { providerName: 'first' } as ContentSearchProviderConfig,
+      { providerName: 'TrimbleLibrary' } as ContentSearchProviderConfig,
     ]);
     const itemLibrarySearchConfigFactory = TestBed.inject(ItemLibrarySearchConfigFactory);
-    jest.spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
-      .mockReturnValue(
-        of({
-          providerName: 'ItemLibrary',
-        } as ContentSearchProviderConfig)
-      );
+    jest.spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig').mockReturnValue(
+      of({
+        providerName: 'ItemLibrary',
+      } as ContentSearchProviderConfig)
+    );
 
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.contentSearchOptions.providers).toEqual(
-      [{ providerName: 'first' }, { providerName: 'ItemLibrary' }]
-    );
+    expect(fixture.componentInstance.contentSearchOptions.providers).toEqual([
+      { providerName: 'first' },
+      { providerName: 'TrimbleLibrary' },
+      { providerName: 'ItemLibrary' },
+    ]);
   });
 
-
-  it("onContentSearchReady- toast error", () => {
-    const assemblyItem =
-      {
-        id: '1',
-        quantity: 2,
-        source: ItemSourceType.Topaz,
-        sourceId: '23',
-        labor: 1,
-        price: 3,
-        size: '1/2',
-        itemDescription: 'description',
-        calculationBase: CalculationBaseType.Count,
-      } as AssemblyItemUi;
+  it('onContentSearchReady- toast error', () => {
+    const assemblyItem = {
+      id: '1',
+      quantity: 2,
+      source: ItemSourceType.Topaz,
+      sourceId: '23',
+      labor: 1,
+      price: 3,
+      size: '1/2',
+      itemDescription: 'description',
+      calculationBase: CalculationBaseType.Count,
+    } as AssemblyItemUi;
     const item = {
       id: 'component ID',
       itemDescription: 'description',
@@ -208,7 +211,7 @@ describe('AssemblyContentSearchComponent', () => {
       price: 0,
       labor: 0,
       priceUnit: 1,
-      laborUnit: 1
+      laborUnit: 1,
     };
 
     const itemUndefinedValues = {
@@ -236,7 +239,7 @@ describe('AssemblyContentSearchComponent', () => {
       price: 2,
       labor: 3,
       priceUnit: 3,
-      laborUnit: 5
+      laborUnit: 5,
     };
 
     const itemProvidedValue = {
@@ -264,7 +267,7 @@ describe('AssemblyContentSearchComponent', () => {
       price: 2,
       labor: 3,
       priceUnit: 5,
-      laborUnit: 5
+      laborUnit: 5,
     };
 
     const itemNoPriceQty = {
@@ -292,7 +295,7 @@ describe('AssemblyContentSearchComponent', () => {
       price: 2,
       labor: 3,
       priceUnit: 7,
-      laborUnit: 7
+      laborUnit: 7,
     };
 
     const itemNoLaborQty = {
@@ -307,26 +310,40 @@ describe('AssemblyContentSearchComponent', () => {
       modelSources: ['buildingData'],
     };
 
-    const assemblyItem =
-      {
-        id: '1',
-        quantity: 2,
-        source: ItemSourceType.Topaz,
-        sourceId: '23',
-        labor: 1,
-        price: 3,
-        size: '1/2',
-        itemDescription: 'description',
-        calculationBase: CalculationBaseType.Count,
-      } as AssemblyItemUi;
+    const assemblyItem = {
+      id: '1',
+      quantity: 2,
+      source: ItemSourceType.Topaz,
+      sourceId: '23',
+      labor: 1,
+      price: 3,
+      size: '1/2',
+      itemDescription: 'description',
+      calculationBase: CalculationBaseType.Count,
+    } as AssemblyItemUi;
     [
-      { expected: expectedAssemblyItemUndefinedValues, item: itemUndefinedValues, message: "should use default values when an assembly search result is added and the values are undefined" },
-      { expected: expectedAssemblyItemProvidedValue, item: itemProvidedValue, message: "should use the provided values when an topaz search result with values is added" },
-      { expected: expectedAssemblyItemNoPriceQty, item: itemNoPriceQty, message: "should use the laborQuantity value when an topaz search result with no priceQuantity value is added" },
-      { expected: expectedAssemblyItemNoLaborQty, item: itemNoLaborQty, message: "should use the priceQuantity value when an topaz search result with no laborQuantity value is added" },
-    ].forEach(testCase =>
+      {
+        expected: expectedAssemblyItemUndefinedValues,
+        item: itemUndefinedValues,
+        message: 'should use default values when an assembly search result is added and the values are undefined',
+      },
+      {
+        expected: expectedAssemblyItemProvidedValue,
+        item: itemProvidedValue,
+        message: 'should use the provided values when an topaz search result with values is added',
+      },
+      {
+        expected: expectedAssemblyItemNoPriceQty,
+        item: itemNoPriceQty,
+        message: 'should use the laborQuantity value when an topaz search result with no priceQuantity value is added',
+      },
+      {
+        expected: expectedAssemblyItemNoLaborQty,
+        item: itemNoLaborQty,
+        message: 'should use the priceQuantity value when an topaz search result with no laborQuantity value is added',
+      },
+    ].forEach((testCase) =>
       it(testCase.message, () => {
-
         const stateService: StateService = TestBed.inject(StateService);
 
         const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
@@ -349,7 +366,8 @@ describe('AssemblyContentSearchComponent', () => {
         addItemSubject.next({ data: [testCase.item] });
 
         expect(addAssemblyItemSpy).toHaveBeenCalledWith(testCase.expected);
-      }));
+      })
+    );
   });
 
   describe('onContentSearchReady- Custom item', () => {
@@ -366,7 +384,7 @@ describe('AssemblyContentSearchComponent', () => {
       price: 0,
       labor: 0,
       priceUnit: 1,
-      laborUnit: 1
+      laborUnit: 1,
     };
 
     const customItemUndefinedValues = {
@@ -380,7 +398,7 @@ describe('AssemblyContentSearchComponent', () => {
         laborUnit: 0,
         measureType: MeasureType.Count,
         modelSources: ['buildingData'],
-      }
+      },
     };
 
     const expectedAssemblyCustomItemProvidedValue: AssemblyItemUi = {
@@ -396,7 +414,7 @@ describe('AssemblyContentSearchComponent', () => {
       price: 2,
       labor: 3,
       priceUnit: 3,
-      laborUnit: 5
+      laborUnit: 5,
     };
 
     const customItemProvidedValue = {
@@ -410,7 +428,7 @@ describe('AssemblyContentSearchComponent', () => {
         laborQuantity: 5,
         measureType: MeasureType.Length,
         modelSources: ['buildingData'],
-      }
+      },
     };
 
     const expectedAssemblyCustomItemNoPriceQty: AssemblyItemUi = {
@@ -426,7 +444,7 @@ describe('AssemblyContentSearchComponent', () => {
       price: 2,
       labor: 3,
       priceUnit: 5,
-      laborUnit: 5
+      laborUnit: 5,
     };
 
     const customItemNoPriceQty = {
@@ -440,7 +458,7 @@ describe('AssemblyContentSearchComponent', () => {
         laborQuantity: 5,
         measureType: MeasureType.Count,
         modelSources: ['buildingData'],
-      }
+      },
     };
 
     const expectedAssemblyCustomItemNoLaborQty: AssemblyItemUi = {
@@ -456,7 +474,7 @@ describe('AssemblyContentSearchComponent', () => {
       price: 2,
       labor: 3,
       priceUnit: 7,
-      laborUnit: 7
+      laborUnit: 7,
     };
 
     const expectedAssemblyCustomLenghtItemNoLaborQty: AssemblyItemUi = {
@@ -472,7 +490,7 @@ describe('AssemblyContentSearchComponent', () => {
       price: 2,
       labor: 3,
       priceUnit: 7,
-      laborUnit: 7
+      laborUnit: 7,
     };
 
     const customItemNoLaborQty = {
@@ -486,7 +504,7 @@ describe('AssemblyContentSearchComponent', () => {
         laborQuantity: 0,
         measureType: MeasureType.Count,
         modelSources: ['buildingData'],
-      }
+      },
     };
 
     const customLenghtItemNoLaborQty = {
@@ -500,29 +518,51 @@ describe('AssemblyContentSearchComponent', () => {
         laborQuantity: 0,
         measureType: MeasureType.Length,
         modelSources: ['buildingData'],
-      }
+      },
     };
 
-    const assemblyItem =
-      {
-        id: '1',
-        quantity: 2,
-        source: ItemSourceType.Topaz,
-        sourceId: '23',
-        labor: 1,
-        price: 3,
-        size: '1/2',
-        itemDescription: 'description',
-        calculationBase: CalculationBaseType.Count,
-      } as AssemblyItemUi;
+    const assemblyItem = {
+      id: '1',
+      quantity: 2,
+      source: ItemSourceType.Topaz,
+      sourceId: '23',
+      labor: 1,
+      price: 3,
+      size: '1/2',
+      itemDescription: 'description',
+      calculationBase: CalculationBaseType.Count,
+    } as AssemblyItemUi;
 
     [
-      { expected: expectedAssemblyCustomItemUndefinedValues, item: customItemUndefinedValues, message: "should use default values when an assembly search result is added and the values are undefined" },
-      { expected: expectedAssemblyCustomItemProvidedValue, item: customItemProvidedValue, message: "should use the provided values when an custom item search result with values is added" },
-      { expected: expectedAssemblyCustomItemNoPriceQty, item: customItemNoPriceQty, message: "should use the laborQuantity value when an custom item search result with no priceQuantity value is added" },
-      { expected: expectedAssemblyCustomItemNoLaborQty, item: customItemNoLaborQty, message: "should use the priceQuantity value when an custom item search result with no laborQuantity value is added" },
-      { expected: expectedAssemblyCustomLenghtItemNoLaborQty, item: customLenghtItemNoLaborQty, message: "should use the priceQuantity value when an custom lenght item search result with no laborQuantity value is added" },
-    ].forEach(testCase =>
+      {
+        expected: expectedAssemblyCustomItemUndefinedValues,
+        item: customItemUndefinedValues,
+        message: 'should use default values when an assembly search result is added and the values are undefined',
+      },
+      {
+        expected: expectedAssemblyCustomItemProvidedValue,
+        item: customItemProvidedValue,
+        message: 'should use the provided values when an custom item search result with values is added',
+      },
+      {
+        expected: expectedAssemblyCustomItemNoPriceQty,
+        item: customItemNoPriceQty,
+        message:
+          'should use the laborQuantity value when an custom item search result with no priceQuantity value is added',
+      },
+      {
+        expected: expectedAssemblyCustomItemNoLaborQty,
+        item: customItemNoLaborQty,
+        message:
+          'should use the priceQuantity value when an custom item search result with no laborQuantity value is added',
+      },
+      {
+        expected: expectedAssemblyCustomLenghtItemNoLaborQty,
+        item: customLenghtItemNoLaborQty,
+        message:
+          'should use the priceQuantity value when an custom lenght item search result with no laborQuantity value is added',
+      },
+    ].forEach((testCase) =>
       it(testCase.message, () => {
         const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
         fixture.detectChanges();
@@ -543,6 +583,7 @@ describe('AssemblyContentSearchComponent', () => {
         addItemSubject.next({ data: [testCase.item], providerKey: Catalog.ItemLibrary });
 
         expect(addAssemblyItemSpy).toHaveBeenCalledWith(testCase.expected);
-      }));
+      })
+    );
   });
 });
