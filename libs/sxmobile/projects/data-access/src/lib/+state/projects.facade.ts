@@ -6,6 +6,7 @@ import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { submitQuickList } from './projects.actions';
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -109,5 +110,9 @@ export class SxmobileProjectsFacade {
 
   updateQuickListDate(projectId: string, date: number) {
     this.store.dispatch(ProjectsActions.updateQuickListDate({ projectId, date }));
+  }
+
+  submitQuickList(projectId: string) {
+    this.store.dispatch(ProjectsActions.submitQuickList({ projectId }));
   }
 }

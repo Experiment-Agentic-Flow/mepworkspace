@@ -293,5 +293,16 @@ export const projectsReducer = createReducer(
         [projectId]: existingList
       },
     };
+  }),
+
+  on(projectsActions.submitQuickList, (state, { projectId }) => {
+    const updatedQuickLists = { ...state.quickLists };
+
+    delete updatedQuickLists[projectId];
+
+    return {
+      ...state,
+      quickLists: updatedQuickLists,
+    };
   })
 );
