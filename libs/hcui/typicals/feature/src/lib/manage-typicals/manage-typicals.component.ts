@@ -15,6 +15,8 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TypicalItemsGridComponent } from '../typical-items-grid/typical-items-grid.component';
 import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
+import { CreateTypicalRequest, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 @Component({
   selector: 'manage-typicals',
@@ -59,7 +61,11 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   trimOption: string;
   typicalExists: boolean;
   selectedTypical: { id: string; name: string };
-  items: EstimateLineItem[] = [];
+  estimateLineItemIds: string[];
+  selectedEstimateLineItems$: Observable<EstimateLineItem[]> ;
+  selectedWbsCategory: { id: string; name: string };
+  wbsTags: WbsTagForTypical[];
+  customerForestId: string;
 
   get typicalName() {
     return this.manageTypicalsForm.get('typicalsName') || null;
@@ -78,8 +84,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private typicalsFacade: TypicalsFacade,
     private estimatesApi: EstimatesApi,
-    private estimateTakeoffApi: EstimateTakeoffApi
+    private estimateTakeoffApi: EstimateTakeoffApi,
+    private wbsApi: HcuiWbsApi
   ) {
+    this.selectedEstimateLineItems$ = this.estimateTakeoffApi.selectedItems$;
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.estimateId = selectedEstimateId;
     });
@@ -87,6 +95,8 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.estimateTakeoffApi.selectedTypical$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedTypical) => {
       this.selectedTypical = selectedTypical;
     });
+
+    this.wbsApi.customerForestId$.pipe(take(1)).subscribe((forestId) => this.customerForestId = forestId);
   }
 
   ngOnInit(): void {
@@ -102,9 +112,14 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
         if (!typicalExists) {
           this.isSpinnerVisible$ = of(true);
-          const createTypicalRequest = {
+          const createTypicalRequest: CreateTypicalRequest = {
             estimateId: this.estimateId,
             name: this.typicalName?.value,
+            categoryId: this.selectedWbsCategory.id,
+            categoryName: this.selectedWbsCategory.name,
+            forestId: this.customerForestId,
+            wbsTagList: this.wbsTags,
+            typicalDefinitionIds: this.estimateLineItemIds
           };
           this.typicalsFacade.createTypical(createTypicalRequest);
         } else {
@@ -123,11 +138,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.isEditTypicals = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
 
     if (this.isEditTypicals) {
-      this.items = []; // will be loaded from api based on selected typical id
       this.manageTypicalsForm.get('typicalsName').setValue(this.selectedTypical.name);
     } else {
       this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {
-        this.items = items;
+        this.estimateLineItemIds = items.map(item => item.id);
       });
     }
 
@@ -172,7 +186,31 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     }
   }
 
+  onCategoryChanged(category: { id: string; name: string }) {
+    this.selectedWbsCategory = category;
+    this.wbsTags = [];
+  }
+
+  onWbsTagListUpdated(wbsTag: WbsTagForTypical) {
+    const index = this.wbsTags.findIndex((item) => item.id === wbsTag.id);
+    if (index === -1) {
+      this.wbsTags.push(wbsTag);
+    } else if (wbsTag.quantity === 0) {
+      this.wbsTags.splice(index, 1);
+    } else {
+      this.wbsTags[index] = wbsTag;
+    }
+  }
+
+  onItemRemoved(estimateLineItemId: string) {
+    const index = this.estimateLineItemIds.findIndex((id) => id === estimateLineItemId);
+    if(index != -1) {
+      this.estimateLineItemIds.splice(index, 1);
+    }
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
 }
+
