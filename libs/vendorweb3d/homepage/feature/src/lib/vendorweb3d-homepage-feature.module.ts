@@ -14,6 +14,7 @@ import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HomePageComponent } from './containers/homepage/home-page.component';
 import { HomePageHeaderComponent } from './components/home-page-header/home-page-header.component';
+import { HomePageFooterComponent } from './components/home-page-footer/home-page-footer.component';
 
 export const homePageRoutes: Route[] = [
   {
@@ -39,10 +40,12 @@ export const homePageRoutes: Route[] = [
     TranslocoDirective,
   ],
   declarations: [
-    HomePageHeaderComponent
+    HomePageHeaderComponent,
+    HomePageFooterComponent
   ],
   exports: [
-    HomePageHeaderComponent
+    HomePageHeaderComponent,
+    HomePageFooterComponent
   ],
   providers: [
     {
