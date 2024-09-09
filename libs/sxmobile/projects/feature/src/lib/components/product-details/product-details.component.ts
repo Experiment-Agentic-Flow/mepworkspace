@@ -106,7 +106,6 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-    this.projectsFacade.setSelectedProduct(null);
   }
 
   addToQuickList() {
