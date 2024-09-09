@@ -16,7 +16,7 @@
   }
 
   .product-name {
-    font-size: 14px;
+    font-size: $font-size-14;
     font-weight: $font-weight-bold;
     line-height: 19.07px;
     margin-top: 16px;
@@ -25,7 +25,7 @@
   }
 
   .product-manufacturer, .product-line {
-    font-size: 12px;
+    font-size: $font-size-12;
     font-weight: $font-weight-semi-bold;
     line-height: 16.34px;
     color: $col_neutral_gray_6;
