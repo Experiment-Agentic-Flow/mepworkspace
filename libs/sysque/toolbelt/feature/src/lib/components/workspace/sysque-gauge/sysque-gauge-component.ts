@@ -41,6 +41,7 @@ export class SysqueGaugeComponent implements OnInit {
    */
   public ngOnInit(): void {
     this.sysqueGaugeFacade.initializeSysQueGauge();
+    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, '');
 
     this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
   }

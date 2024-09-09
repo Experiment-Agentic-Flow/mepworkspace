@@ -45,7 +45,7 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
    * @param value - The value to be stored.
    */
   public updateLocalStorage(key: string, value: any): void {
-    this.localStorageService.updateStorage(key, value);
+    this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
   /**
