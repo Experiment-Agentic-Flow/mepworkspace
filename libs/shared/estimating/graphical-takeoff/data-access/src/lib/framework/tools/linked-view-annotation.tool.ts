@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CANVAS_CALLBACK_NAME,
@@ -22,10 +23,16 @@ import { AnnotationTool } from './tool.annotation';
  * Callbacks:
  *            CANVAS_CALLBACK_NAME.linkedViewPointPlaced
  */
+@Injectable({
+  providedIn: 'root',
+})
 export class LinkedViewAnnotationTool extends AnnotationTool {
   private currentLinkAnnotations: FabricLinkedViewAnnotation[] = [];
 
-  constructor(private dataSerializer: DataSerializer, utilities: Utilities) {
+  constructor(
+    private dataSerializer: DataSerializer,
+    utilities: Utilities
+  ) {
     super(utilities);
   }
 

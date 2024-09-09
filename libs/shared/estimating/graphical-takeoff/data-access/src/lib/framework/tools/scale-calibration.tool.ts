@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   CANVAS_CALLBACK_NAME,
@@ -21,16 +22,22 @@ import { AnnotationTool } from './tool.annotation';
 /**
  * Captures the distance in pixels between 2 points and calculates the ratio for use by the scale setting feature.
  *
- * @fires CALLBACK.calibrationCompleteCallBack
  * @fires CALLBACK.presentCalibratedScaleCallBack
  */
+@Injectable({
+  providedIn: 'root',
+})
 export class ScaleCalibrationTool extends AnnotationTool {
   private line: FabricScaleCalibrationLine;
   private circle: FabricScaleCalibrationCircle;
   private circle2: FabricScaleCalibrationCircle;
   private runStarted = false;
 
-  constructor(private connection: Connection, private objectFactory: ObjectFactory, utilities: Utilities) {
+  constructor(
+    private connection: Connection,
+    private objectFactory: ObjectFactory,
+    utilities: Utilities
+  ) {
     super(utilities);
   }
 
@@ -124,7 +131,6 @@ export class ScaleCalibrationTool extends AnnotationTool {
   cleanupCalibration(): void {
     this.resetToolState();
     this.canvas.requestRenderAll();
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.calibrationCompleteCallBack);
   }
 
   onObjectModified(): void {

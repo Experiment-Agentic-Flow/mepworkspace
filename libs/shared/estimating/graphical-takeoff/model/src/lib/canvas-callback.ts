@@ -10,7 +10,6 @@ export enum CANVAS_CALLBACK_NAME {
   activateSplitModeCallback = 'activateSplitModeCallback',
   addersOrElevationsModeCallback = 'addersOrElevationsModeCallback',
   calibrateWorkspaceCallback = 'calibrateWorkspaceCallback',
-  calibrationCompleteCallBack = 'calibrationCompleteCallBack',
   cancelDrawingCompareCallBack = 'cancelDrawingCompareCallBack',
   cancelRunCallBack = 'cancelRunCallBack',
   continueRunCallBack = 'continueRunCallBack',
