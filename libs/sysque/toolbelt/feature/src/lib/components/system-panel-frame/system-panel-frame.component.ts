@@ -642,6 +642,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       case 'acrylicOverlay':
         this.acrylicSurfaceService.syncState(event);
         break;
+      case GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME:
+        if (event.newValue !== null && event.newValue !== '' && event.newValue !== undefined) {
+          this.onValueChanged({ value:JSON.parse(event.newValue) });
+        }
+        break;
       default:
         console.log('Unhandled storage event key:', event.key);
     }
