@@ -100,7 +100,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       .subscribe((typicalExists) => {
         this.typicalExists = typicalExists;
 
-        if (!typicalExists) {
+        if (!typicalExists && !this.isEditTypicals) {
           this.isSpinnerVisible$ = of(true);
           const createTypicalRequest = {
             estimateId: this.estimateId,
@@ -143,6 +143,15 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           this.closePopUp();
         }
       });
+
+      this.typicalsFacade.isTypicalSuccessfullyUpdated$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isTypicalUpdated) => {
+        if (isTypicalUpdated) {
+          this.isSpinnerVisible$ = of(false);
+          this.closePopUp();
+        }
+      });
   }
 
   typicalsNameUniqueValidator(control: AbstractControl) {
@@ -172,7 +181,18 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   onSubmit(): void {
     this.isOnSubmit = true;
     if (this.manageTypicalsForm.valid) {
-      this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
+      if(!this.isEditTypicals) {
+        this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
+      } else {
+        this.isSpinnerVisible$ = of(true);
+
+        const editTypicalRequest = {
+          estimateId: this.estimateId,
+          name: this.typicalName?.value,
+        };
+
+        this.typicalsFacade.editTypical(editTypicalRequest);
+      }
     }
   }
 }

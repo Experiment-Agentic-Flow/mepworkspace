@@ -43,6 +43,34 @@ export class TypicalsEffects {
     { dispatch: false }
   );
 
+  editTypical$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TypicalsActions.editTypical),
+      switchMap((action) => {
+        return this.typicalsService.editTypical(action.typicalData).pipe(
+          map((result) => {
+            if (result) {
+              return TypicalsActions.editTypicalSuccess({ response: result });
+            } else {
+              return;
+            }
+          })
+        );
+      })
+    )
+  );
+
+  editTypicalSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TypicalsActions.editTypicalSuccess),
+        map(() =>
+          this.toastService.success(this.translocoService.translate('typicals.workBreakdown.createTypicalSuccess'))
+        )
+      ),
+    { dispatch: false }
+  );
+
   checkIsExistingTypical$ = createEffect(
     () =>
       this.actions$.pipe(
