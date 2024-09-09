@@ -39,7 +39,7 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
+export class WorkBreakdownQuantityGridComponent {
   @Output() onCategoryChanged: EventEmitter<{ id: string; name: string; }> = new EventEmitter<{ id: string; name: string; }>();
   @Output() onWbsTagListUpdated: EventEmitter<WbsTagForTypical> = new EventEmitter<WbsTagForTypical>();
 
@@ -68,12 +68,16 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
     this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
   }
 
-  ngOnInit() {
+  changeCategory(value: { id: string; name: string; }) {
+    this.selectedCategoryId = value.id;
     this.updateDataSource();
+
+    const category = { id: value.id, name: this.estimateWbsTreeList.find(item => item.id === value.id).name };
+    this.onCategoryChanged.emit(category);
   }
 
-  ngOnChanges(): void {
-    this.updateDataSource();
+  onSaved(event: any) {
+    this.onWbsTagListUpdated.emit(<WbsTagForTypical>event.changes[0].data);
   }
 
   private updateDataSource() {
@@ -94,16 +98,6 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
       this.gridOptions.onSaved = (event) => this.onSaved(event);
     }
   }
-
-  onSaved(event: any) {
-    this.onWbsTagListUpdated.emit(event.changes[0].data);
-  }
-
-  changeCategory(value: { id: string; name: string; }) {
-    this.selectedCategoryId = value.id;
-    const category = { id: value.id, name: this.estimateWbsTreeList.find(item => item.id === value.id).name };
-    this.onCategoryChanged.emit(category);
-  }
   
   private getTagsList(categoryId) {
     lastValueFrom(
@@ -111,7 +105,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
         take(1),
         map((nodes) => nodes.filter((node) => node.treeId === categoryId)),
         map((customerWbsNodes) => {
-          let tags: { id: string; name: string; quantity: number }[] = customerWbsNodes.map((tag) => ({
+          let tags: WbsTagForTypical[] = customerWbsNodes.map((tag) => ({
             id: tag.id,
             name: tag.nodeName,
             quantity: 0,
