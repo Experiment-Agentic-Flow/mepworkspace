@@ -1,10 +1,16 @@
 import { createReducer, on } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
-import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import {
+  Paginated,
+  PresetList,
+  ProcurementProject,
+  ProductItem,
+  PurchaseList,
+  QuantityUom
+} from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
-import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -154,9 +160,13 @@ export const projectsReducer = createReducer(
     selectedProduct: product,
   })),
   on(projectsActions.addToQuickList, (state, {projectId, productItem}) => {
-    const updatedQuickLists = state.quickLists  || {};
+    const updatedQuickLists = state.quickLists;
     const existingList = updatedQuickLists[projectId]?.length ? [...updatedQuickLists[projectId]] : [];
-    existingList.push({...productItem, amount: 1});
+    existingList.push({
+      ...productItem,
+      quantity: productItem.quantity ? productItem.quantity : 100,
+      quantityUom: productItem.quantityUom ? productItem.quantityUom : QuantityUom.EA,
+    });
     return {
       ...state,
       quickLists: {
@@ -165,10 +175,10 @@ export const projectsReducer = createReducer(
       },
     };
   }),
-  on(projectsActions.removeFromQuickList, (state, { projectId, productItem }) => {
-    const updatedQuickLists = state.quickLists  || {};
+  on(projectsActions.removeFromQuickList, (state, { projectId, productId }) => {
+    const updatedQuickLists = state.quickLists;
     const existingList = updatedQuickLists[projectId]?.length ? [...updatedQuickLists[projectId]] : [];
-    const index = existingList.findIndex(item => item.id === productItem.id);
+    const index = existingList.findIndex(item => item.id === productId);
     if (index !== -1) {
       existingList.splice(index, 1);
     }
@@ -189,14 +199,32 @@ export const projectsReducer = createReducer(
       },
     };
   }),
-  on(projectsActions.changeProductAmount, (state, { projectId, productItem, amount }) => {
+  on(projectsActions.changeProductQuantity, (state, { projectId, productId, quantity }) => {
+    const updatedQuickLists = state.quickLists;
+    const existingList = updatedQuickLists[projectId]?.length ? [...updatedQuickLists[projectId]] : [];
+    const index = existingList.findIndex(item => item.id === productId);
+    if (index !== -1) {
+      existingList[index] = {
+        ...existingList[index],
+        quantity
+      }
+    }
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList
+      },
+    };
+  }),
+  on(projectsActions.addQuickListItemComment, (state, { projectId, productItem, comment }) => {
     const updatedQuickLists = state.quickLists  || {};
     const existingList = updatedQuickLists[projectId]?.length ? [...updatedQuickLists[projectId]] : [];
     const index = existingList.findIndex(item => item.id === productItem.id);
     if (index !== -1) {
       existingList[index] = {
         ...existingList[index],
-        amount
+        comment
       }
     }
     return {
