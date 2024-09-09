@@ -76,6 +76,4 @@ export class QuickListComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
-
-  protected readonly statusList = RelationshipStatusEnum;
 }
