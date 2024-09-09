@@ -2,5 +2,6 @@ import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/man
 
 export enum IndustryType {
   E = DistributorIndustry.E,
-  P = DistributorIndustry.P
+  P = DistributorIndustry.P,
+  M = DistributorIndustry.M,
 }

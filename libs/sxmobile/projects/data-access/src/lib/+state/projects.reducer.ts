@@ -2,6 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 import {
+  IndustryType,
   Paginated,
   PresetList,
   ProcurementProject,
@@ -10,7 +11,6 @@ import {
   QuantityUom
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
-import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -21,7 +21,7 @@ export interface SxmobileProjectsState {
   purchaseLists: Paginated<PurchaseList>;
   listProducts: Paginated<ProductItem>;
   presetListsIndustries: string[];
-  selectedPresetListsIndustry: string;
+  selectedPresetListsIndustry: IndustryType;
   selectedProject: ProcurementProject;
   selectedPurchaseList: PurchaseList;
   selectedProduct: ProductItem;
@@ -111,21 +111,21 @@ export const projectsReducer = createReducer(
     purchaseLists: initialState.purchaseLists,
   })),
   on(projectsActions.loadPresetListsSuccess, (state, action) => {
-    const presetListsIndustries: string[] = [
+    const presetListsIndustries: IndustryType[] = [
       ...new Set([
         ...state?.presetLists?.items.map(item => item.industryType),
         ...(action?.presetLists?.items?.map(item => item.industryType) ?? [])
       ])
     ];
     // By default, when user first open the Purchase list switcher is set to "Electrical" (in case user has two industries available)
-    let selectedPresetListsIndustry = presetListsIndustries.length > 1 ? DistributorIndustry.E : presetListsIndustries[0];
+    let selectedPresetListsIndustry = presetListsIndustries.length > 1 ? IndustryType.E : presetListsIndustries[0];
 
     // todo: temp solution, plumbing industry name should be corrected in DB or API
     if (
-      selectedPresetListsIndustry === DistributorIndustry.P + DistributorIndustry.M ||
-      selectedPresetListsIndustry === DistributorIndustry.P
+      selectedPresetListsIndustry === IndustryType.P + IndustryType.M ||
+      selectedPresetListsIndustry === IndustryType.P
     ) {
-      selectedPresetListsIndustry = DistributorIndustry.P;
+      selectedPresetListsIndustry = IndustryType.P;
     }
 
     // When user make selection inside Purchase list for industry Electrical/Plumbing, it should be saved across Purchase lists
@@ -246,6 +246,13 @@ export const projectsReducer = createReducer(
   }),
   on(projectsActions.loadListProductsSuccess, (state, action) => ({
     ...state,
-    products: action.products.items,
+    listProducts: {
+      ...action.listProducts,
+      items: [...(action.listProducts?.items ?? [])],
+    },
+  })),
+  on(projectsActions.refreshListProducts, (state) => ({
+    ...state,
+    listProducts: initialState.listProducts,
   })),
 );
