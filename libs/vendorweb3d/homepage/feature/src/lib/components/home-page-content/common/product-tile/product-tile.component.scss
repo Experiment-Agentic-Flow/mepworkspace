@@ -17,16 +17,16 @@
 
   .product-name {
     font-size: 14px;
-    font-weight: 700;
+    font-weight: $font-weight-bold;
     line-height: 19.07px;
     margin-top: 16px;
     margin-bottom: 0;
-    color: #545F71;
+    color: $col_neutral_gray_7;
   }
 
   .product-manufacturer, .product-line {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: $font-weight-semi-bold;
     line-height: 16.34px;
     color: $col_neutral_gray_6;
     margin-top: 8px;
