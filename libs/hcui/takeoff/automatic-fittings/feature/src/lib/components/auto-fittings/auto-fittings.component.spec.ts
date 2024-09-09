@@ -14,10 +14,10 @@ describe('AutoFittingsComponent', () => {
   let component: AutoFittingsComponent;
   let fixture: ComponentFixture<AutoFittingsComponent>;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     const toggleFacade = MockService(AutomaticFittingsToggleFacade);
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
