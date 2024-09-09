@@ -17,7 +17,7 @@
         else unlinkedQuantity
       "
     >
-      <div class="row">
+      <div class="row" [ngClass]="{editedcellcontainer:cell.data[cell.column.name]?.isManuallyEdited && cell.data.parentId}">
         <div
           #takeoffQuantityAnnotationIcon
           id="takeoffQuantityAnnotationIcon"
@@ -40,6 +40,12 @@
           <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon
           ><svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
         </div>
+        <div *ngIf="cell.data[cell.column.name]?.hasAnnotation" class="col text-truncate">
+          {{
+            cell.data[cell.column.name]?.value
+              | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+          }}
+        </div>
         <div
           #manuallyEditedIcon
           id="manuallyEditedIcon"
@@ -53,7 +59,7 @@
             aria-label="Settings"
             (click)="onRestoreClick(cell)"
           >
-            <i class="modus-icons" aria-hidden="true">undo</i>
+            <i class="modus-icons undo-icon" aria-hidden="true">undo</i>
             <dx-tooltip
               id="restoreButtonTooltip"
               target="#restore-button"
@@ -61,29 +67,31 @@
               showEvent="dxhoverstart"
               hideEvent="dxhoverend"
             >
-              <div *dxTemplate="let data of 'content'">
+              <div *dxTemplate="let data of 'content'" class="takeoff-quantity-floating-tooltip">
                 {{ t('restoreQuantities') }}
               </div>
             </dx-tooltip>
           </button>
-          <div class="col static-icon">*</div>
-        </div>
-        <div class="col text-truncate" id="quantity-value">
+          <span id="editedquantityValue" class="edited-quantityValue">
+            <span>*</span>
+            <span>
           {{
             cell.data[cell.column.name]?.value
               | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
           }}
-        </div>
-        <dx-tooltip
+         </span>
+          </span>
+          <dx-tooltip
           *ngIf="cell.data[cell.column.name]?.isManuallyEdited && cell.data.parentId !== null && !cell.data[cell.column.name]?.hasAnnotation"
           id="manualQuantityValueTooltip"
-          target="#quantity-value"
+          target="#editedquantityValue"
           position="top"
           showEvent="dxhoverstart"
           hideEvent="dxhoverend"
         >
-          <div *dxTemplate="let data of 'content'">{{ t('manualOverwrittenValue') }}</div>
+          <div *dxTemplate="let data of 'content'" class="takeoff-quantity-floating-tooltip">{{ t('manualOverwrittenValue') }}</div>
         </dx-tooltip>
+        </div>
       </div>
     </ng-container>
     <ng-template #unlinkedQuantity>
