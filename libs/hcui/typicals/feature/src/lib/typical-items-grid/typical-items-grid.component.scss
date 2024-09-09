@@ -1,6 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
-#itemsSection {
+#typicalItemsSection {
   margin-top: 20px;
   width: 100%;
 
@@ -10,18 +10,18 @@
   }
 }
 
+:host #itemsAccordion ::ng-deep {
+  .dx-accordion-item-body {
+    padding: 0 0px 0 0 !important; /* Reset padding to default */
+    margin: 0 !important; /* Reset margin to default */
+  }
+}
+
 .typical-items-grid-container {
   height: 100%;
 
   ::ng-deep .dx-scrollable-container {
     max-height: 165px;
-  }
-}
-
-:host #itemsAccordion ::ng-deep {
-  .dx-accordion-item-body {
-    padding: 0 0px 0 0 !important; /* Reset padding to default */
-    margin: 0 !important; /* Reset margin to default */
   }
 }
 
