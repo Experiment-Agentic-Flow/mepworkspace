@@ -1,13 +1,14 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { StateService } from '../../application-services/state.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
-import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 
 @Component({
@@ -23,8 +24,6 @@ export class CreateWorkspacePopupComponent implements OnInit {
   private saveCallback: () => void;
   private cancelCallback: () => void;
 
-  isIsometricScale$: Observable<boolean>;
-
   isFormSubmitted: boolean;
   form: FormGroup;
   get label() {
@@ -39,16 +38,15 @@ export class CreateWorkspacePopupComponent implements OnInit {
   }
 
   constructor(
-    formBuilder: FormBuilder,
     private sessionStorage: SessionStorageService,
     translocoService: TranslocoService,
     scalesService: ScalesService,
     stateService: StateService
   ) {
-    this.form = formBuilder.group({
-      label: ['', [Validators.required]],
-      detailScale: [null, [Validators.required]],
-      skip: false,
+    this.form = new FormGroup({
+      label: new FormControl('', [Validators.required]),
+      detailScale: new FormControl(null, [Validators.required]),
+      skip: new FormControl(false),
     });
 
     const calibratedScale = {
@@ -57,7 +55,14 @@ export class CreateWorkspacePopupComponent implements OnInit {
     } as Scale;
 
     this.scales$ = scalesService.scales$.pipe(map((scales) => [...scales, calibratedScale]));
-    this.isIsometricScale$ = stateService.isCurrentDrawingScaleIsometric$;
+
+    stateService.isCurrentDrawingScaleIsometric$.pipe(takeUntilDestroyed()).subscribe((isIsometric) => {
+      if (isIsometric) {
+        this.detailScale.disable();
+      } else {
+        this.detailScale.enable();
+      }
+    });
   }
 
   ngOnInit(): void {

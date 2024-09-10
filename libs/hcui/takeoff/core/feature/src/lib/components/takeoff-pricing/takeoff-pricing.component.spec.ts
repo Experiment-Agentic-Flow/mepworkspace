@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TakeoffPricingFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -19,21 +19,23 @@ describe('TakeoffPricingComponent', () => {
     priceTotal: 78.45,
   });
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const takeoffPricingFacade = MockService(TakeoffPricingFacade, {
       takeoffPricing$: takeoffPricingSubject.asObservable(),
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule, FormsModule, ReactiveFormsModule
+        TranslocoLocaleModule,
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [TakeoffPricingComponent, MockComponent(MEPGridComponent)],
       providers: [
@@ -52,7 +54,7 @@ describe('TakeoffPricingComponent', () => {
         },
       })
       .compileComponents();
-  }));
+  });
 
   function initComponent() {
     fixture = TestBed.createComponent(TakeoffPricingComponent);

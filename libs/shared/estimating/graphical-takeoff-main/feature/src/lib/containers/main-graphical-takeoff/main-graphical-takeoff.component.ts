@@ -28,6 +28,7 @@ import {
   AnnotationGroupType,
   DetachedMessage,
   DrawingCompareConfig,
+  LinkedViewAnnotation,
   MeasurementReportRequest,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -40,7 +41,7 @@ import {
   MatchSelection,
   PatternSearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID, Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
@@ -87,7 +88,6 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -156,7 +156,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     id: 'drawingNewVersion',
     type: 'snack-feature',
     okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.drawingNewVersion.compareButton'),
-    icon: 'stars',
   } as FeatureSnackbarConfig;
 
   isDrawingCompareListDialogVisible = false;
@@ -354,7 +353,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private exportService: ExportService,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
-    private savedOverlaysService: SavedOverlaysService,
     private scalesService: ScalesService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private stateService: StateService,
@@ -517,7 +515,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
 
         this.drawingCompareApi.toggleNewVersionOverlay(false);
-        this.newVersionToast = (this.activeDrawing?.status == StatusType.NewVersion);
+        this.newVersionToast = this.activeDrawing?.status == StatusType.NewVersion;
       });
 
     this.estimatesApi.selectedEstimateId$
@@ -1142,9 +1140,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
       case CANVAS_CALLBACK_NAME.linkedViewPointPlaced:
-        const existingGroup = this.annotationGroups.find((g) => g.id === event.data.linkData[0].groupId);
+        const existingGroup = this.annotationGroups.find(
+          (g) => g.id === event.data.linkData[0].groupId
+        ) as AnnotationGroup<LinkedViewAnnotation>;
         this.linkedViewService.linkAdded(
-          this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+          this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup<LinkedViewAnnotation>(
             event.data.linkData,
             this.activeDrawing.id,
             this.selectedEstimateId,

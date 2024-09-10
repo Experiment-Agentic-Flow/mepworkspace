@@ -46,4 +46,43 @@ describe('SearchFacade', () => {
     projectsFacade.loadChildrenNodes(parentName);
     expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadNodes({ parentName }));
   });
+
+  describe('setSearchBreadcrumbs', () => {
+    it('should dispatch an action to set search breadcrumbs', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+
+      const subject = TestBed.inject(Vendorweb3dSearchFacade);
+      subject.setSearchBreadcrumbs([{ name: 'search', path: '/search' }]);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SearchActions.setSearchBreadcrumbs({ searchBreadcrumbs: [{ name: 'search', path: '/search' }] })
+      );
+    });
+  });
+
+  describe('addNewBreadcrumb', () => {
+    it('should dispatch an action to add new breadcrumb', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+      const subject = TestBed.inject(Vendorweb3dSearchFacade);
+      subject.addNewBreadcrumb({ name: 'search', path: '/search' });
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SearchActions.addNewBreadcrumb({ searchBreadcrumb: { name: 'search', path: '/search' } })
+      );
+    });
+  });
+
+  describe('searchBreadcrumbsChanged', () => {
+    it('should dispatch an action to change breadcrumbs', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+
+      const subject = TestBed.inject(Vendorweb3dSearchFacade);
+      subject.searchBreadcrumbsChanged(2);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SearchActions.searchBreadcrumbsChanged({ index: 2 }));
+    });
+  });
 });

@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Helpers.Estimates
 {
@@ -166,7 +167,7 @@ namespace hcui_e2e.Helpers.Estimates
     public void NavigateToAllEstimates()
     {
       _estimatesPage.IsAllEstimatesMenuVisible();
-      _waitHelper.PowerNap();
+      _waitHelper.PowerNap("large");
       _estimatesPage.ClickAllEstimatesLink();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _estimatesPage.IsEstimatesPageVisible();
@@ -212,10 +213,14 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.SelectStatus(createEstimateData.Status);
       createEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(createEstimateData.BidDateTime);
-      if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec")
+      if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec" || regionIndustry == "USPro")
       {
         _estimatePopUpPage.SelectLaborUnits(createEstimateData.LaborUnits);
         _estimatePopUpPage.SelectMeasurementUnits(createEstimateData.MeasurementUnits);
+      }
+      if (regionIndustry == "USPro")
+      {
+        _estimatePopUpPage.SelectIndustry("Electrical");
       }
     }
 
@@ -229,6 +234,7 @@ namespace hcui_e2e.Helpers.Estimates
       editEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(editEstimateData.BidDateTime);
     }
+
     public void CreateEstimateBasedOnExistingEstimate(CreateEstimateDataModel createEstimateBasedOnTemplateData, string templateEstimateName)
     {
       _estimatesPage.ClickCreateEstimateButton();
@@ -262,6 +268,7 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
+
     public void CreateTemplateEstimateFromProjectsPage(string randomEstimateName)
     {
       _projectHelper.NavigateToProjects();
@@ -271,8 +278,18 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
+
+    public void VerifyCreateEstimateRowInAllEstimatesPage(CreateEstimateDataModel estimateGridData, int rowIndex)
+    {
+      _estimatesPage.IsCreateEstimateButtonDisplayed();
+      Assert.Equal(estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateName(rowIndex));
+      Assert.Equal(estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForProjectName(rowIndex));
+      Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(rowIndex));
+      Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(rowIndex));
+    }
+
     private void CommonStepsToCreateATemplateEstimate
-    (string regionIndustry, CreateEstimateDataModel createEstimateData,string randomEstimateName)
+    (string regionIndustry, CreateEstimateDataModel createEstimateData, string randomEstimateName)
     {
       _waitHelper.PowerNap();
       _estimatePopUpPage.EnterEstimateName(randomEstimateName);
@@ -286,6 +303,7 @@ namespace hcui_e2e.Helpers.Estimates
         _estimatePopUpPage.SelectMeasurementUnits(createEstimateData.MeasurementUnits);
       }
     }
+
     #endregion Private Methods
   }
 }

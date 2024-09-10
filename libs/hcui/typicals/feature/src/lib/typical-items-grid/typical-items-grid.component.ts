@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import {
@@ -17,17 +17,23 @@ import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TypicalItemsGridExtensionMethods } from './configuration/typical-items-grid-extension-methods';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { BehaviorSubject, map, take } from 'rxjs';
-import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeFactory } from '../transloco.scope';
 
 @Component({
   selector: 'mep-typical-items-grid',
-  standalone: true,
-  imports: [CommonModule, SharedUserInterfaceMepGridModule],
   templateUrl: './typical-items-grid.component.html',
   styleUrl: './typical-items-grid.component.scss',
+  standalone: true,
+  imports: [
+    CommonModule,
+    SharedUserInterfaceMepGridModule,
+    TranslocoDirective,
+    HcuiSharedLegacyUiModule,
+    TranslocoModule,
+  ],
   providers: [
     TypicalItemsGridConfig,
     TypicalItemsGridColumnDefinition,
@@ -37,15 +43,19 @@ import { featureScopeFactory } from '../transloco.scope';
       multi: true,
     },
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy {
+  @Input() items: EstimateLineItem[];
+
   gridOptions: MEPGridOptions;
-  typicalItems: EstimateLineItem[] = [];
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
   sourceValues: CatalogTranslated[] = [];
+  itemsStorageKey = 'typicals-items';
   alive = true;
   dataSource: DataSource;
+  hasItems = true;
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -54,7 +64,6 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     private typicalItemsGridConfig: TypicalItemsGridConfig,
     private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition,
     private hcuiEstimatesApi: HcuiEstimatesApi,
-    private estimateTakeoffApi: EstimateTakeoffApi,
     private translocoService: TranslocoService
   ) {}
 
@@ -67,52 +76,45 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   }
 
   configureGrid() {
-    this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {
-      this.typicalItems = [...items];
+    this.gridOptions = this.typicalItemsGridConfig.getGridOptions();
 
-      this.gridOptions = this.typicalItemsGridConfig.getGridOptions();
-
-      this.dataSource = new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: this.typicalItems,
-        }),
-      });
-
-      this.gridOptions.dataSource = this.dataSource;
-      this.gridOptions.editing.mode = 'cell';
-      this.gridOptions.scrolling.showScrollbar = 'onHover';
-      this.gridOptions.scrolling.rowRenderingMode = 'virtual';
-      this.gridOptions.scrolling.mode = 'virtual';
-
-      this.gridOptions.selection = createSelectionOptions({
-        mode: 'multiple',
-        selectAllMode: 'page',
-        allowSelectAll: true,
-        showCheckBoxesMode: 'none',
-      });
-      this.gridOptions.selection.showRowSelector = true;
-
-      this.gridOptions.extensionMethods = createExtensionMethods(<TypicalItemsGridExtensionMethods>{
-        lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
-        loadWbsLookUpData: this.loadWbsLookUpData,
-      });
-
-      this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-
-      this.sourceValues = this.typicalItemsGridConfig.getSourceFilterValues();
-      this.gridOptions.columns.find((col) => col.dataField === 'catalog').lookup = {
-        dataSource: (options) => {
-          return {
-            store: this.sourceValues,
-            filter: options.data ? ['Catalog', '=', options.data.Catalog] : null,
-          };
-        },
-        valueExpr: 'key',
-        displayExpr: 'translation',
-      };
-      this.prepareGridToolBar();
+    this.dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [...this.items],
+      }),
     });
+
+    this.gridOptions.dataSource = this.dataSource;
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+    this.gridOptions.scrolling.mode = 'virtual';
+
+    this.gridOptions.selection = createSelectionOptions({
+      mode: 'multiple',
+      selectAllMode: 'page',
+      allowSelectAll: true,
+      showCheckBoxesMode: 'none',
+    });
+    this.gridOptions.selection.showRowSelector = true;
+
+    this.gridOptions.extensionMethods = createExtensionMethods(<TypicalItemsGridExtensionMethods>{
+      lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
+      loadWbsLookUpData: this.loadWbsLookUpData,
+    });
+
+    this.gridOptions.onContentReady = () => {
+      this.dataSource
+        .store()
+        .totalCount({})
+        .then((count) => {
+          this.hasItems = count > 0;
+        });
+    };
+
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.prepareGridToolBar();
   }
 
   lengthAndCountCellLookupData = (cell) => {
@@ -200,10 +202,9 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
 
     const removePromises = selectedRowKeys.map((key) => store.remove(key));
 
-    Promise.all(removePromises)
-      .then(() => {
-        dataSource.reload();
-      });
+    Promise.all(removePromises).then(() => {
+      dataSource.reload();
+    });
   }
 
   private prepareGridToolBar() {

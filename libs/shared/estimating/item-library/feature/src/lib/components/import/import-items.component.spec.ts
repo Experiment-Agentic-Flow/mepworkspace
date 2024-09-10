@@ -154,6 +154,16 @@ describe('ImportItemsComponent', () => {
 
       expect(importItemsFacade.startImport).not.toHaveBeenCalled();
     });
+
+    it('should not peform an upload using the uploader native functionality', () => {
+      const fileUploader = fixture.debugElement
+        .query(By.directive(DxFileUploaderComponent))
+        .injector.get(DxFileUploaderComponent);
+
+        // Setting use buttons prevents the control from immediately starting an upload request
+        // In our case we only use the control for file handling / visual purposes and will handle the actual upload
+      expect(fileUploader.uploadMode).toEqual('useButtons'); 
+    });
   });
 
   describe('Upload Area', () => {
@@ -395,7 +405,7 @@ describe('ImportItemsComponent', () => {
     it('should hide the estimated time remaining when awaiting confirmation i.e. processing complete', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile$ = of({ file: {} } as any);
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingConfirmation);
+      importItemsFacade.importStatus$ = of(ImportItemsStatus.dataStaged);
 
       initComponent();
 
@@ -598,7 +608,7 @@ describe('ImportItemsComponent', () => {
       { status: ImportItemsStatus.fileExtractionFailed, isDisabled: true },
       { status: ImportItemsStatus.dataStagingInProgress, isDisabled: true },
       { status: ImportItemsStatus.dataStagingFailed, isDisabled: true },
-      { status: ImportItemsStatus.awaitingConfirmation, isDisabled: false },
+      { status: ImportItemsStatus.dataStaged, isDisabled: false },
 
     ].forEach((testCase) => {
       it('should ONLY enable the import button when processing is complete', () => {
@@ -616,7 +626,7 @@ describe('ImportItemsComponent', () => {
     it('should confirm the import when the import button is clicked', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile$ = of({ file: {} } as any);
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingConfirmation);
+      importItemsFacade.importStatus$ = of(ImportItemsStatus.dataStaged);
       jest.spyOn(importItemsFacade, 'confirmImport');
 
       initComponent();
@@ -630,7 +640,7 @@ describe('ImportItemsComponent', () => {
     it('should close the dialog when the import button is clicked', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile$ = of({ file: {} } as any);
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingConfirmation);
+      importItemsFacade.importStatus$ = of(ImportItemsStatus.dataStaged);
       initComponent();
       jest.spyOn(component.importClicked, 'emit');
 

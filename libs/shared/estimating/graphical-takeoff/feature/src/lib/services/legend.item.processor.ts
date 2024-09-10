@@ -10,7 +10,7 @@ import {
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import sortBy from 'lodash/sortBy';
+import { sortBy } from 'lodash';
 
 export interface LegendItem {
   estimator: string;

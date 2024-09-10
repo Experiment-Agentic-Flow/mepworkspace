@@ -1,6 +1,6 @@
 import * as CoreTakeoffAction from '../core-takeoff.actions';
 import { TakeoffDetailState, initialDetailState, takeoffDetailReducer } from './takeoff-detail.reducer';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 describe('TakeoffDetailReducer', () => {
   let state: TakeoffDetailState;
@@ -40,7 +40,7 @@ describe('TakeoffDetailReducer', () => {
         catalogNumber: 'catalog-number',
         itemType: 'item-type',
         manufacturer: 'manufacturer',
-        isAssembly: true
+        isAssembly: true,
       } as any;
 
       const result = takeoffDetailReducer(
@@ -117,10 +117,7 @@ describe('TakeoffDetailReducer', () => {
     it('should set generate a new itemId', () => {
       const id = state.itemId;
 
-      const result = takeoffDetailReducer(
-        state,
-        CoreTakeoffAction.generateNewItemId()
-      );
+      const result = takeoffDetailReducer(state, CoreTakeoffAction.generateNewItemId());
       expect(result.itemId).not.toEqual(id);
     });
   });

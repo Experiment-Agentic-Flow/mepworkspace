@@ -19,7 +19,7 @@ import {
   CustomStoreProviderService,
   ListItemResolverProvider,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
+import { ContentListItem, ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   MepGridApi,
@@ -28,6 +28,8 @@ import {
   createEditingOptions,
   createGridOptions,
   createSelectionOptions,
+  amberCellNotificationOption,
+  createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { getDeleteToolbarItem, getPrimaryToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -36,8 +38,9 @@ import { take, takeUntil } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { OperationToastService } from '../../services/operation-toast.service';
 import { TooltipProvider } from './tooltip-provider/tooltip-provider';
-import { ApplicationSettingsApi } from "@hcworkspace/shared/application-settings/api";
-import { RegionService } from "@hcworkspace/shared/utilities/region";
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { Column } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -98,7 +101,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       deleted: {
         stream$: this.contentListItemFacade.itemDeletedSuccess$,
         translationKey: 'contentListsGrid.itemDeletedSuccess',
-        action: () => this.refreshGrid(),
       },
       updated: {
         stream$: this.contentListItemFacade.itemUpdatedSuccess$,
@@ -115,11 +117,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       this.mepGrid?.dxGrid.instance.cancelEditData();
       this.selectedListId = list?.id;
       this.isReadonlyContentList.set(list?.isSeeded);
-      this.refreshGrid();
-    });
-
-    this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.refreshGrid();
+      this.reloadGrid();
     });
   }
 
@@ -156,7 +154,9 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
 
-    this.gridOptions.currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region());
+    this.gridOptions.currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(
+      this.applicationSettingsApi.region()
+    );
 
     this.gridOptions.onSelectionChanged = (e) => {
       this.selectedItemId.set(e.selectedRowKeys.length > 0 ? e.selectedRowKeys[0] : null);
@@ -181,6 +181,10 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
     this.setupNoDataInfoGraphic();
     this.setupToolbarOptions();
+
+    this.gridOptions.extensionMethods = createExtensionMethods({
+      showCellNotification: this.showSanitizedDataCellNotification,
+    });
   }
 
   // HON-25726: Create delete item dialog service to handle this responsibility / standardize and reuse mep-dialog
@@ -200,7 +204,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
     result.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.contentListItemFacade.itemDeleted(this.selectedListId, this.selectedItemId());
+        this.mepGrid.dxGrid.instance.deleteRow(this.mepGrid.dxGrid.instance.getRowIndexByKey(this.selectedItemId()));
       }
     });
   }
@@ -223,7 +227,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     }
   }
 
-  private refreshGrid() {
+  private reloadGrid() {
     this.mepGrid?.dxGrid?.instance.refresh();
   }
 
@@ -235,11 +239,13 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         isDisabled: computed(
           () => this.isReadonlyContentList() || (!this.selectedItemId() && !this.mepGridApi.isNewRowActive())
         ),
-        tooltip: computed(() => this.tooltipProvider.getDeleteItemTooltip(
-          this.isReadonlyContentList,
-          this.selectedItemId,
-          this.mepGridApi?.isNewRowActive()
-        )),
+        tooltip: computed(() =>
+          this.tooltipProvider.getDeleteItemTooltip(
+            this.isReadonlyContentList,
+            this.selectedItemId,
+            this.mepGridApi?.isNewRowActive()
+          )
+        ),
         itemClicked: () => this.onDeleteItemClicked(),
       }),
       getPrimaryToolbarItem({
@@ -255,10 +261,9 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
         isDisabled: computed(() => this.mepGridApi.isNewRowActive() || this.isReadonlyContentList()),
         isVisible: this.listItemOptions.isCreateItemEnabled,
-        tooltip: computed(() => this.tooltipProvider.getCreateItemTooltip(
-          this.isReadonlyContentList,
-          this.mepGridApi?.isNewRowActive()
-        )),
+        tooltip: computed(() =>
+          this.tooltipProvider.getCreateItemTooltip(this.isReadonlyContentList, this.mepGridApi?.isNewRowActive())
+        ),
         itemClicked: () => this.mepGrid.dxGrid.instance.addRow(),
       }),
     ];
@@ -307,6 +312,25 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
     return canDeactivate$;
   }
+
+  private showSanitizedDataCellNotification = (cell: { data?: ContentListItem; column?: Column }) => {
+    if (Object.keys(cell.data.sanitizedProps || {}).length > 0) {
+      const propertyName = cell.column.dataField.replace('itemProps.', '');
+
+      if (cell.data.sanitizedProps.hasOwnProperty(propertyName) && cell.data.sanitizedProps[propertyName]) {
+        var notification = amberCellNotificationOption;
+        notification.visible = true;
+        notification.tooltip = this.translocoService.translate(
+          `${featureScopeName}.contentListsGrid.sanitizedTooltip`,
+          {
+            sanitizedValue: cell.data.sanitizedProps[propertyName],
+          }
+        );
+
+        return notification;
+      }
+    }
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

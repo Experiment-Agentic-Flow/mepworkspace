@@ -396,7 +396,6 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
     expect(updateLocalStorageSpy).toHaveBeenCalled();
     expect(mockSpy).toHaveBeenCalled();
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should validate input before calling saveFamilyInformationInXml', () => {

@@ -241,6 +241,63 @@ describe('FittingPrioritizationComponent', () => {
     expect(component.warningMessage).toBe('');
   });
 
+  it('should set draggedItemIndex on drag start', () => {
+    // Arrange
+    const mockEvent = { fromIndex: 2 } as any;
+
+    // Act
+    component.onDragStart(mockEvent);
+
+    // Assert
+    expect(component.draggedItemIndex).toBe(2);
+  });
+
+  it('should do nothing if start position is same with end position', () => {
+    // Arrange
+    const fittings: FittingPrioritizationRowVm[] = [
+      {
+        order: '1',
+        label: 'fitting 1',
+        index: '0',
+        shape: 'Conduit',
+        fittingType: 'fittingType1',
+      },
+      {
+        order: '2',
+        label: 'fitting 2',
+        index: '1',
+        shape: 'Conduit',
+        fittingType: 'fittingType2',
+      },
+      {
+        label: 'fitting 3',
+        order: '3',
+        index: '2',
+        shape: 'Conduit',
+        fittingType: 'fittingType3',
+      },
+    ];
+    component.fittingPrioritizationRows = fittings;
+    const eventMock: ReorderEvent = {
+      fromIndex: 0,
+      toIndex: 2,
+      component: undefined,
+      element: undefined,
+      itemElement: undefined,
+      fromComponent: undefined,
+      toComponent: undefined,
+      dropInsideItem: false,
+    };
+    component.draggedItemIndex = 2;
+
+    // Act
+    component.reorderLogic(eventMock);
+
+    // Assert
+    expect(component.draggedItemIndex).toBeNull();
+    expect(component.fittingPrioritizationRows).toEqual(fittings);
+  });
+
   it('should call dragAndDropFromTopToBottom when startIndex is less than endIndex', () => {
     // Arrange
     const fittings: FittingPrioritizationRowVm[] = [
@@ -277,14 +334,18 @@ describe('FittingPrioritizationComponent', () => {
       toComponent: undefined,
       dropInsideItem: false,
     };
+    component.draggedItemIndex = 0;
 
     // Act
     component.reorderLogic(eventMock);
 
     // Assert
     expect(component.fittingPrioritizationRows[0].label).toEqual('fitting 2');
+    expect(component.fittingPrioritizationRows[0].index).toEqual('1');
     expect(component.fittingPrioritizationRows[1].label).toEqual('fitting 3');
+    expect(component.fittingPrioritizationRows[1].index).toEqual('2');
     expect(component.fittingPrioritizationRows[2].label).toEqual('fitting 1');
+    expect(component.fittingPrioritizationRows[2].index).toEqual('3');
   });
 
   it('should call dragAndDropFromBottomToTop when startIndex is greater than endIndex', () => {
@@ -323,14 +384,18 @@ describe('FittingPrioritizationComponent', () => {
       toComponent: undefined,
       dropInsideItem: false,
     };
+    component.draggedItemIndex = 2;
 
     // Act
     component.reorderLogic(eventMock);
 
     // Assert
     expect(component.fittingPrioritizationRows[0].label).toEqual('fitting 3');
+    expect(component.fittingPrioritizationRows[0].index).toEqual('1');
     expect(component.fittingPrioritizationRows[1].label).toEqual('fitting 1');
+    expect(component.fittingPrioritizationRows[1].index).toEqual('2');
     expect(component.fittingPrioritizationRows[2].label).toEqual('fitting 2');
+    expect(component.fittingPrioritizationRows[2].index).toEqual('3');
   });
 
   it('should toggle selected fitting in visibleInvisibleSystems', () => {

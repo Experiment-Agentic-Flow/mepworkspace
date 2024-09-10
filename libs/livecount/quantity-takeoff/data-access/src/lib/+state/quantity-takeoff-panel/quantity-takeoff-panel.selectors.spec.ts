@@ -1,4 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { QUANTITY_TAKEOFF_FEATURE_KEY, QuantityTakeoffPartialState } from '../quantity-takeoff.reducer';
 import { QuantityTakeoffPanelState, initialPanelState } from './quantity-takeoff-panel.reducer';
 import * as QuantityTakeoffPanelQuery from './quantity-takeoff-panel.selectors';

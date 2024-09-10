@@ -1,12 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
-import {
-  MepAuthenticateGuard,
-  SharedMepAuthenticateDataAccessModule,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule, DxTreeViewModule } from 'devextreme-angular';
@@ -20,7 +18,6 @@ import { TreeSwitcherComponent } from './components/tree-switcher/tree-switcher.
 export const searchRoutes: Route[] = [
   {
     path: '',
-    canActivate: [MepAuthenticateGuard],
     component: SearchComponent,
   },
 ];
@@ -31,6 +28,7 @@ export const searchRoutes: Route[] = [
     SharedMepAuthenticateDataAccessModule,
     SharedLegacyUiModule,
     SharedLegacyUtilsCommonModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     DxTooltipModule,
     DxScrollViewModule,
     DxSelectBoxModule,

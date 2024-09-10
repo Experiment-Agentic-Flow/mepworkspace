@@ -8,11 +8,9 @@ import { ApplyPanelDataState } from './panel-data-reducer';
 import { TestBed } from '@angular/core/testing';
 import {
   ChangeApplyPanelDialogSize,
-  InitializeProjectData,
 } from './panel-data-actions';
 import {
   selectApplyPanelDataState,
-  selectProjectList,
 } from './panel-data-selector';
 import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/panel-data.service';
@@ -36,6 +34,7 @@ describe('PanelDataFacade', () => {
   let panelServiceMock = <PanelDataService>(<unknown>{
     OnCloseWindow: jest.fn().mockReturnValue(true),
     getPanelData: jest.fn().mockResolvedValue(['Panel 1', 'Panel 2', 'Panel 3']),
+    getProjectData: jest.fn().mockResolvedValue(['Project 1', 'Project 2', 'Project 3']),
     getCircuitData: jest.fn().mockResolvedValue([
       { circuitName: 'Circuit 1', isSelected: true },
       { circuitName: 'Circuit 2', isSelected: false },
@@ -67,13 +66,11 @@ describe('PanelDataFacade', () => {
     store.setState(state);
   });
 
-  it('should initialize project data', () => {
-    const dispatch = jest.spyOn(store, 'dispatch');
-    const selectSpy = jest.spyOn(store, 'select');
-    selectProjectList.projector(state);
-    facade.initializeProjectData();
-    expect(dispatch).toHaveBeenCalledWith(InitializeProjectData());
-    expect(selectSpy).toHaveBeenCalled();
+  it('should initialize project data', async () => {
+   const mockData = ['Project 1', 'Project 2', 'Project 3'];
+    const result = await facade.initializeProjectData();
+    expect(result).toEqual(mockData);
+    expect(panelServiceMock.getProjectData).toHaveBeenCalled();
   });
 
   it('should get panel data', async () => {

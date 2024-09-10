@@ -1,10 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import {
-  MepAuthenticateGuard,
-  MepLoginAuthenticateGuard,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepLoginAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
@@ -37,12 +34,10 @@ const routes: Routes = [
   },
   {
     path: 'homePage',
-    canActivate: [MepAuthenticateGuard],
     children: [...homePageRoutes],
   },
   {
     path: 'search',
-    canActivate: [MepAuthenticateGuard],
     children: [...searchRoutes],
   },
 ];

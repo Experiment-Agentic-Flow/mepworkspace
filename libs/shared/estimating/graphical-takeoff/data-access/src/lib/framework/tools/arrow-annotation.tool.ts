@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   FabricArrowAnnotation,
@@ -18,6 +19,9 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { AnnotationTool } from './tool.annotation';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class ArrowAnnotationTool extends AnnotationTool {
   private runStarted = false;
   private line: FabricArrowLineAnnotation;

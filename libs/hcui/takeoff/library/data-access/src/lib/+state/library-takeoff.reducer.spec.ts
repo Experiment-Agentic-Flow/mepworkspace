@@ -1,10 +1,11 @@
+import { ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { Action } from '@ngrx/store';
+import { cloneDeep } from 'lodash';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { initialState, libraryTakeoffReducer, LibraryTakeoffState } from './library-takeoff.reducer';
-import cloneDeep from 'lodash/cloneDeep';
-import { ContentItem } from '@hcworkspace/data-models/estimate-models';
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('LibraryTakeoffReducer', () => {
   let state: LibraryTakeoffState;
@@ -130,11 +131,11 @@ describe('LibraryTakeoffReducer', () => {
     [0, 1, 0.5].forEach((discountMultiplier) => {
       it('should set discount multiplier', () => {
         const content = { discountMultiplier } as ContentItem;
-  
+
         const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
-  
+
         expect(result.discountMultiplier).toEqual(discountMultiplier);
-      });  
+      });
     });
 
     [null, undefined].forEach((discountMultiplier) => {
@@ -161,6 +162,22 @@ describe('LibraryTakeoffReducer', () => {
       const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
 
       expect(result.unitPrice).toEqual(20);
+    });
+
+    it('should set laborOrigin', () => {
+      const content = { laborOrigin: LaborOrigin.Trimble } as ContentItem;
+
+      const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
+
+      expect(result.laborOrigin).toEqual(LaborOrigin.Trimble);
+    });
+
+    it('should set laborType', () => {
+      const content = { laborType: LaborUnits.TrimbleLabor } as ContentItem;
+
+      const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentDetailsLoaded({ content }));
+
+      expect(result.laborType).toEqual(LaborUnits.TrimbleLabor);
     });
   });
 

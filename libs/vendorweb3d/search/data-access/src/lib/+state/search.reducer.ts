@@ -1,12 +1,15 @@
 import { createReducer, on } from '@ngrx/store';
 import * as searchActions from './search.actions';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+
 export const SEARCH_FEATURE_KEY = 'search';
 
 export interface Vendorweb3dSearchState {
   treeData: TreeNode[];
   selectedSchedulePath: string | null;
   toggleTreeView: boolean;
+  searchBreadcrumbs: Breadcrumb[],
 }
 
 export interface SearchPartialState {
@@ -16,7 +19,8 @@ export interface SearchPartialState {
 export const initialState: Vendorweb3dSearchState = {
   treeData: [],
   selectedSchedulePath: null,
-  toggleTreeView: true
+  toggleTreeView: true,
+  searchBreadcrumbs: [],
 };
 
 export const searchReducer = createReducer(
@@ -42,5 +46,20 @@ export const searchReducer = createReducer(
     ...state,
     toggleTreeView,
   })),
-  on(searchActions.selectSchedule, (state, { path }) => ({ ...state, selectedSchedulePath: path }))
+  on(searchActions.selectSchedule, (state, { path }) => ({ ...state, selectedSchedulePath: path })),
+  on(searchActions.setSearchBreadcrumbs, (state, { searchBreadcrumbs }) => ({
+    ...state,
+    searchBreadcrumbs,
+  })),
+  on(searchActions.addNewBreadcrumb, (state, { searchBreadcrumb }) => {
+    const isAlreadyLast = state.searchBreadcrumbs[state.searchBreadcrumbs.length - 1]?.id === searchBreadcrumb.id;
+    return {
+      ...state,
+      searchBreadcrumbs: isAlreadyLast ? state.searchBreadcrumbs : [...state.searchBreadcrumbs, searchBreadcrumb],
+    };
+  }),
+  on(searchActions.searchBreadcrumbsChanged, (state, { index }) => ({
+    ...state,
+    searchBreadcrumbs: state.searchBreadcrumbs.slice(0, index + 1),
+  }))
 );

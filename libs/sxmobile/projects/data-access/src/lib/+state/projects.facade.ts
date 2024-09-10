@@ -6,6 +6,7 @@ import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { submitQuickList } from './projects.actions';
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -21,6 +22,8 @@ export class SxmobileProjectsFacade {
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
   selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
+  getQuickLists$ = this.store.select(projectsQuery.getQuickLists);
+  getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
   isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
@@ -83,5 +86,33 @@ export class SxmobileProjectsFacade {
 
   changeSelectedIndustry(selectedPresetListsIndustry: string) {
     this.store.dispatch(ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry }));
+  }
+
+  addToQuickList(projectId: string, productItem: ProductItem) {
+    this.store.dispatch(ProjectsActions.addToQuickList({ projectId, productItem }));
+  }
+
+  removeFromQuickList(projectId: string, productId: string) {
+    this.store.dispatch(ProjectsActions.removeFromQuickList({ projectId, productId }));
+  }
+
+  changeProductQuantity(projectId: string, productId: string, quantity: number) {
+    this.store.dispatch(ProjectsActions.changeProductQuantity({ projectId, productId, quantity }));
+  }
+
+  addQuickListItemComment(projectId: string, productItem: ProductItem, comment: string) {
+    this.store.dispatch(ProjectsActions.addQuickListItemComment({ projectId, productItem, comment }));
+  }
+
+  updateQuickListComment(projectId: string, comment: string) {
+    this.store.dispatch(ProjectsActions.updateQuickListComment({ projectId, comment }));
+  }
+
+  updateQuickListDate(projectId: string, date: number) {
+    this.store.dispatch(ProjectsActions.updateQuickListDate({ projectId, date }));
+  }
+
+  submitQuickList(projectId: string) {
+    this.store.dispatch(ProjectsActions.submitQuickList({ projectId }));
   }
 }

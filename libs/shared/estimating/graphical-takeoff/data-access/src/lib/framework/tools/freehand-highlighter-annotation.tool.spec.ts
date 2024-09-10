@@ -1,5 +1,5 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { ObjectUtils } from '../core/utilities.object';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -14,6 +14,7 @@ import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { ObjectUtils } from '../core/utilities.object';
 import { FreehandHighlighterAnnotationTool } from './freehand-highlighter-annotation.tool';
 
 describe('HighlighterTool', () => {
@@ -33,10 +34,16 @@ describe('HighlighterTool', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
-    tool = new FreehandHighlighterAnnotationTool(annotationObjectStyler, dataSerializer, utilities);
-
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
+
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(FreehandHighlighterAnnotationTool);
     tool.initialize(ActiveCanvas.foregroundCanvas);
 
     ActiveTool.setDefaultTool();

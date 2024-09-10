@@ -88,4 +88,21 @@ describe('TypicalsService', () => {
     expect(result).toBeDefined();
     expect(result.filter()).toEqual(expectedFilterOptions);
   });
+
+  it('should emit a true response when a typical exists', fakeAsync(() => {
+    const estimateLineItemURI = 'http://estimate-line-item.com';
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: TypicalsService = TestBed.inject(TypicalsService);
+    const typicalData = { estimateId: '1012', name: 'room1' };
+
+    let response = [];
+    subject.checkIsExistingTypical({ estimateId: typicalData.estimateId, name: typicalData.name }).subscribe((r) => response.push(r));
+
+    const req = httpTestingController.expectOne(`${estimateLineItemURI}/typicals/exists?name=${typicalData.name}&estimateId=${typicalData.estimateId}`);
+    req.flush(true);
+
+    expect(response[0]).toBeDefined();
+    expect(response[0]).toEqual(true);
+    expect(req.request.method).toEqual('GET');
+  }));
 });

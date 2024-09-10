@@ -1,46 +1,25 @@
 import { TestBed } from '@angular/core/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { of, ReplaySubject } from 'rxjs';
-import { provideMockActions } from '@ngrx/effects/testing';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { LicenseApiService } from './license-api.service';
-import { LicenseFacade, MepLicenseConfig, SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 describe('LicenseApiService', () => {
-  let actions$: ReplaySubject<any>;
-  let mockLicenseFacade;
+  let licenseFacade: LicenseFacade;
+
   beforeEach(() => {
-    actions$ = new ReplaySubject(1);
-    mockLicenseFacade = { featureFlagData$: of({ testFeature: false }) };
+    licenseFacade = MockService(LicenseFacade, {
+      licenseAccountId$: of('customer-id'),
+    });
     TestBed.configureTestingModule({
-      providers: [
-        LicenseApiService,
-        provideMockStore({}),
-        provideMockActions(() => actions$),
-        { provide: LicenseFacade, useValue: mockLicenseFacade },
-      ],
+      providers: [LicenseApiService, { provide: LicenseFacade, useValue: licenseFacade }],
     });
   });
 
-  afterEach(() => {
-    TestBed.inject(MockStore).resetSelectors();
-  });
-
-  describe('SharedMepLicenseDataAccessModule', () => {
-    it('should provide the LicenseApi when forRoot is called', () => {
-      const config: MepLicenseConfig = {
-        features: [],
-        maxPooledLicenseRenewalLimit: 1,
-        useLicenseV4: LicenseV4Using.On,
-      };
-      const moduleWithProviders = SharedMepLicenseDataAccessModule.forRoot(config);
-
-      expect(moduleWithProviders.ngModule).toBe(SharedMepLicenseDataAccessModule);
-      expect(moduleWithProviders.providers).toEqual([
-        { provide: MepLicenseConfig, useValue: config },
-        { provide: LicenseApi, useExisting: LicenseApiService }
-      ]);
+  describe('licenseAccountId$', () => {
+    it('should be LicenseFacade.licenseAccountId$', () => {
+      const service = TestBed.inject(LicenseApiService);
+      expect(service.licenseAccountId$).toBe(licenseFacade.licenseAccountId$);
     });
   });
 });

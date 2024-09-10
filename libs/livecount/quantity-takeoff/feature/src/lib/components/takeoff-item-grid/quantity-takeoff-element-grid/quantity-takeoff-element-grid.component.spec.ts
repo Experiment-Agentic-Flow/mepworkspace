@@ -20,6 +20,7 @@ import { TakeoffElementGridComponent } from './quantity-takeoff-element-grid.com
 import { StateService } from '../../../application-services/state.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config';
 
 describe('TakeoffElementGridComponent', () => {
   let component: TakeoffElementGridComponent;
@@ -241,7 +242,7 @@ describe('TakeoffElementGridComponent', () => {
           name: 'documentName',
           dataType: 'string',
           filterOperations: ['contains'],
-          allowFiltering: true,
+          allowFiltering: false,
         })
       );
     });
@@ -262,7 +263,7 @@ describe('TakeoffElementGridComponent', () => {
         origin: OriginType.manual,
         estimateId: '1',
       };
-      component.gridOptions.onSelectionChanged({ selectedRowsData: row } as any);
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [row] } as any);
 
       expect(spy).toHaveBeenCalledWith(row);
       expect(component.isRowSelected).toBeFalsy();
@@ -293,17 +294,18 @@ describe('TakeoffElementGridComponent', () => {
       expect(emitterSpy).toHaveBeenCalledWith('1');
     });
 
-    it('should emit empty string when the selected takeoff id is undefined on cell click', () => {
+    it('should emit clearSelectedAnnotation when the selected takeoff id is undefined on cell click', () => {
       createComponent();
       fixture.detectChanges();
 
       const emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
+      let gridConfig = TestBed.inject(TakeoffItemGridConfig);
 
       component.onCellClick({
         column: { name: 'count' },
         data: { count: { annotationId: '1234' } },
       } as any);
-      expect(emitterSpy).toHaveBeenCalledWith('');
+      expect(emitterSpy).toHaveBeenCalledWith(gridConfig.clearSelectedAnnotation);
     });
   });
 
@@ -331,7 +333,7 @@ describe('TakeoffElementGridComponent', () => {
         estimateId: '1',
         parentId: null,
       };
-      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>row);
       component.ngOnInit();
 
       expect(component.elementGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(1);
@@ -348,7 +350,7 @@ describe('TakeoffElementGridComponent', () => {
         estimateId: '1',
         parentId: '2',
       };
-      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>row);
       component.ngOnInit();
 
       expect(component.elementGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(0);
@@ -373,7 +375,7 @@ describe('TakeoffElementGridComponent', () => {
         estimateId: '1',
         parentId: '22',
       };
-      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[selectedRow]);
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>selectedRow);
       component.ngOnInit();
 
       expect(component.elementGrid.dxGrid.instance.deselectRows).toHaveBeenCalledTimes(1);

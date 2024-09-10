@@ -35,6 +35,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
     private By _byAreaQuantity = By.CssSelector("#annotation-content div:nth-of-type(1) > .annotation-detail-value");
     private By _byColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
+    private By _byDuplicateStyleNameWarning = By.Id("duplicate-name-error-message-id");
     private By _byFillColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Fill')]//input");
     private By _byIncludeInCheckBox = By.CssSelector(".include-in-checkbox");
     private By _byJobStyleNameField = By.Id("create-style-input-popup-id");
@@ -95,6 +96,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickColorBlue() => ActionsHelper.Click(_byPresetColorPalette, index: 17);
 
+    public void ClickColorGray() => ActionsHelper.Click(_byPresetColorPalette, index: 43);
+
     public void ClickColorGreen() => ActionsHelper.Click(_byPresetColorPalette, index: 74);
 
     public void ClickColorOrange() => ActionsHelper.Click(_byPresetColorPalette, index: 12);
@@ -114,6 +117,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickHighlighterColorPicker() => ActionsHelper.Click(_byAnnotationPropertiesColorPicker, index: 0);
 
     public void ClickIncludeInCheckBox() => ActionsHelper.Click(_byIncludeInCheckBox);
+
+    public void ClickLengthLineColorPicker() => ActionsHelper.Click(_byAnnotationPropertiesColorPicker, index: 2);
 
     public void ClickLinePatternDropdown() => ActionsHelper.Click(_byLinePatternDropdown, 0);
 
@@ -196,6 +201,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextAnnotationType() => ActionsHelper.ReturnText(_byAnnotationType);
 
     public string ReturnTextAreaQuantity() => ActionsHelper.ReturnText(_byAreaQuantity);
+
+    public string ReturnTextDuplicateStyleNameWarning() => ActionsHelper.ReturnText(_byDuplicateStyleNameWarning);
 
     public string ReturnTextFillColorValue() => ActionsHelper.ReturnAttributeValue(_byFillColor, "value");
 
