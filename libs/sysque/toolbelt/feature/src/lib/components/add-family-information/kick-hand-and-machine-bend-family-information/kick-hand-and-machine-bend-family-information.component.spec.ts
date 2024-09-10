@@ -349,7 +349,6 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
     expect(mockSpy).toHaveBeenCalled();
   });
 

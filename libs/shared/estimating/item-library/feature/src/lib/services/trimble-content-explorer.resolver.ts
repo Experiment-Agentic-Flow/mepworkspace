@@ -5,7 +5,7 @@ import {
   TrimbleContentExplorerFacade,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { Actions, ofType } from '@ngrx/effects';
-import { flags } from '../../../../flags';
+import { FeatureFlags } from '../../../../flags';
 import { ResolveFn } from '@angular/router';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
@@ -16,7 +16,7 @@ export const TrimbleContentExplorerResolver: ResolveFn<boolean> = () => {
 
   return combineLatest([
     trimbleContentExplorerFacade.listId$,
-    featureFlagsApi.getFeatureFlagStatus(flags.TruEst_DEV_TopazUserPricing),
+    featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_TopazUserPricing),
   ]).pipe(
     take(1),
     switchMap(([listId, featureTopazUserPricing]) => {
