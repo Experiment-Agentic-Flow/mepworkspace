@@ -27,7 +27,7 @@ describe('TypicalsService', () => {
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [TypicalsService, 
+      providers: [TypicalsService,
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useValue: 'http://estimate-line-item.com' },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
@@ -64,15 +64,15 @@ describe('TypicalsService', () => {
       loadUrl: `estimateLineItemUri`,
       errorHandler: (error) => {},
     };
-  
+
     const typicalsService = TestBed.inject(TypicalsService);
-  
+
     (AspNetData.createStore as jest.Mock).mockReturnValue(getStore(options));
-  
+
     typicalsService.getDataSourceConfiguration(null);
     const beforeSendOptions = { headers: <any>{} };
     await (AspNetData.createStore as jest.Mock).mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
-  
+
     expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
   });
 
@@ -104,5 +104,21 @@ describe('TypicalsService', () => {
     expect(response[0]).toBeDefined();
     expect(response[0]).toEqual(true);
     expect(req.request.method).toEqual('GET');
+  }));
+
+  it('should emit a true response when successfully fetched from edit API endpoint', fakeAsync(() => {
+    const estimateLineItemURI = 'http://estimate-line-item.com';
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: TypicalsService = TestBed.inject(TypicalsService);
+
+    let response = [];
+    subject.editTypical({ estimateId: '10', name: 'name' }).subscribe((r) => response.push(r));
+
+    const req = httpTestingController.expectOne(`${estimateLineItemURI}/typicals/edit`);
+    req.flush(true);
+
+    expect(response[0]).toBeDefined();
+    expect(response[0]).toEqual(true);
+    expect(req.request.method).toEqual('POST');
   }));
 });
