@@ -5,7 +5,13 @@ import { Actions, ofType } from '@ngrx/effects';
 import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
-import { IndustryType, ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import {
+  IndustryType,
+  PresetList,
+  ProcurementProject,
+  ProductItem,
+  PurchaseList
+} from '@hcworkspace/sxmobile/projects/model';
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -19,7 +25,7 @@ export class SxmobileProjectsFacade {
   allListProducts$ = this.store.select(projectsQuery.getListProducts);
   allListProductsItems$ = this.store.select(projectsQuery.getListProductsItems);
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
-  selectedPurchaseList$ = this.store.select(projectsQuery.getSelectedPurchaseList);
+  selectedList$ = this.store.select(projectsQuery.getSelectedList);
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
   selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
@@ -81,8 +87,8 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.setSelectedProduct({ product }));
   }
 
-  setSelectedPurchaseList(purchaseList: PurchaseList): void {
-    this.store.dispatch(ProjectsActions.setSelectedPurchaseList({ purchaseList }));
+  setSelectedList(list: PurchaseList | PresetList): void {
+    this.store.dispatch(ProjectsActions.setSelectedList({ list }));
   }
 
   changeSelectedIndustry(selectedPresetListsIndustry: IndustryType) {

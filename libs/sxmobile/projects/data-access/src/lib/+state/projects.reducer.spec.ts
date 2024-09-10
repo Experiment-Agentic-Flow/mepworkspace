@@ -3,6 +3,7 @@ import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import {
+  IndustryType,
   Paginated,
   PresetList,
   ProcurementProject,
@@ -10,7 +11,6 @@ import {
   QuantityUom
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
-import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [
@@ -150,11 +150,12 @@ describe('Projects Reducer', () => {
           pageSize: null,
         },
         selectedProject: null,
-        selectedPurchaseList: null,
+        selectedList: null,
         presetListsIndustries: [],
         selectedPresetListsIndustry: null,
         selectedProduct: null,
-        quickLists: {}
+        quickLists: {},
+        listProducts: null,
       },
       action
     );
@@ -262,8 +263,8 @@ describe('Projects Reducer', () => {
   describe('loadPresetListsSuccess with presetListsIndustries', () => {
     const mockPresetListsResponseWithIndustries = {
       items: [
-        { id: '1', name: 'Office Supplies', industryType: 'Electrical' },
-        { id: '2', name: 'Kitchen Appliances', industryType: 'Plumbing' },
+        { id: '1', name: 'Office Supplies', industryType: IndustryType.E },
+        { id: '2', name: 'Kitchen Appliances', industryType: IndustryType.P },
       ],
       itemCount: 2,
       totalPages: 1,
@@ -274,8 +275,8 @@ describe('Projects Reducer', () => {
 
     const mockPresetListsResponseWithPlumbingIndustry = {
       items: [
-        { id: '1', name: 'Office Supplies', industryType: 'Plumbing' },
-        { id: '2', name: 'Kitchen Appliances', industryType: 'Plumbing' },
+        { id: '1', name: 'Office Supplies', industryType: IndustryType.P },
+        { id: '2', name: 'Kitchen Appliances', industryType: IndustryType.P },
       ],
       itemCount: 2,
       totalPages: 1,
@@ -287,8 +288,8 @@ describe('Projects Reducer', () => {
     const mockInitialStateWithIndustries = {
       ...initialState,
       presetLists: mockPresetListsResponseWithIndustries as Paginated<PresetList>,
-      presetListsIndustries: ['Electrical'],
-      selectedPresetListsIndustry: 'Electrical',
+      presetListsIndustries: [IndustryType.E],
+      selectedPresetListsIndustry: IndustryType.E,
     };
 
     it('should set presetListsIndustries and selectedPresetListsIndustry correctly when multiple industries are present', () => {
@@ -299,8 +300,8 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       expect(newState.presetLists.items.length).toBe(2);
-      expect(newState.presetListsIndustries).toEqual(['Electrical', 'Plumbing']);
-      expect(newState.selectedPresetListsIndustry).toEqual('Electrical');
+      expect(newState.presetListsIndustries).toEqual([IndustryType.E, IndustryType.P]);
+      expect(newState.selectedPresetListsIndustry).toEqual(IndustryType.E);
     });
 
     it('should handle Plumbing industry selection correctly', () => {
@@ -310,8 +311,8 @@ describe('Projects Reducer', () => {
 
       const newState = projectsReducer(initialState, action);
 
-      expect(newState.presetListsIndustries).toEqual(['Plumbing']);
-      expect(newState.selectedPresetListsIndustry).toEqual('Plumbing');
+      expect(newState.presetListsIndustries).toEqual([IndustryType.P]);
+      expect(newState.selectedPresetListsIndustry).toEqual(IndustryType.P);
     });
 
     it('should preserve the selectedPresetListsIndustry when industries are unchanged', () => {
@@ -321,7 +322,7 @@ describe('Projects Reducer', () => {
 
       const newState = projectsReducer(mockInitialStateWithIndustries, action);
 
-      expect(newState.selectedPresetListsIndustry).toEqual('Electrical');
+      expect(newState.selectedPresetListsIndustry).toEqual(IndustryType.E);
     });
 
     it('should merge preset lists and handle industry type when new lists are loaded', () => {
@@ -332,8 +333,8 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(mockInitialStateWithIndustries, action);
 
       expect(newState.presetLists.items.length).toBe(4);
-      expect(newState.presetListsIndustries).toEqual(['Electrical', 'Plumbing']);
-      expect(newState.selectedPresetListsIndustry).toEqual('Electrical');
+      expect(newState.presetListsIndustries).toEqual([IndustryType.E, IndustryType.P]);
+      expect(newState.selectedPresetListsIndustry).toEqual(IndustryType.E);
     });
   });
 
@@ -422,33 +423,33 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('setSelectedPurchaseList', () => {
+  describe('setSelectedList', () => {
     it('should set Purchase List', () => {
-      const action = ProjectsActions.setSelectedPurchaseList({ purchaseList: mockPurchaseLists[0] });
+      const action = ProjectsActions.setSelectedList({ list: mockPurchaseLists[0] });
 
       const result = projectsReducer(
         <SxmobileProjectsState>{
-          selectedPurchaseList: mockPurchaseLists[0],
+          selectedList: mockPurchaseLists[0],
         },
         action
       );
 
-      expect(result.selectedPurchaseList).toEqual(mockPurchaseLists[0]);
+      expect(result.selectedList).toEqual(mockPurchaseLists[0]);
     });
   });
 
   describe('changeSelectedIndustry', () => {
     it('should change Selected Industry', () => {
-      const action = ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry: DistributorIndustry.P });
+      const action = ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry: IndustryType.P });
 
       const result = projectsReducer(
         <SxmobileProjectsState>{
-          selectedPresetListsIndustry: DistributorIndustry.P,
+          selectedPresetListsIndustry: IndustryType.P,
         },
         action
       );
 
-      expect(result.selectedPresetListsIndustry).toEqual(DistributorIndustry.P);
+      expect(result.selectedPresetListsIndustry).toEqual(IndustryType.P);
     });
   });
 

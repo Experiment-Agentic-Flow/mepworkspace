@@ -1,7 +1,12 @@
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
 import { getProjectsState, projectsQuery } from './projects.selectors';
-import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  IndustryType,
+  Paginated,
+  PresetList,
+  ProcurementProject,
+  PurchaseList
+} from '@hcworkspace/sxmobile/projects/model';
 import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
 
 describe('Projects Selectors', () => {
@@ -64,13 +69,14 @@ describe('Projects Selectors', () => {
         projectBreadcrumbs: [],
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
         purchaseLists: { items: mockPurchaseLists } as Paginated<PurchaseList>,
-        presetListsIndustries: [DistributorIndustry.E, DistributorIndustry.P],
-        selectedPresetListsIndustry: DistributorIndustry.E,
+        presetListsIndustries: [IndustryType.E, IndustryType.P],
+        selectedPresetListsIndustry: IndustryType.E,
         presetLists: { items: mockPresetLists } as Paginated<PresetList>,
         selectedProject: mockProjects[0],
-        selectedPurchaseList: mockPurchaseLists[0],
+        selectedList: mockPurchaseLists[0],
         selectedProduct: mockProductItem,
-        quickLists: {}
+        quickLists: {},
+        listProducts: null
       },
     };
   });
@@ -81,13 +87,14 @@ describe('Projects Selectors', () => {
         projectBreadcrumbs: [],
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
         purchaseLists: { items: mockPurchaseLists } as Paginated<PurchaseList>,
-        presetListsIndustries: [DistributorIndustry.E, DistributorIndustry.P],
-        selectedPresetListsIndustry: DistributorIndustry.E,
+        presetListsIndustries: [IndustryType.E, IndustryType.P],
+        selectedPresetListsIndustry: IndustryType.E,
         presetLists: { items: mockPresetLists } as Paginated<PresetList>,
         selectedProject: undefined,
-        selectedPurchaseList: undefined,
+        selectedList: undefined,
         selectedProduct: mockProductItem,
-        quickLists: {}
+        quickLists: {},
+        listProducts: undefined
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
@@ -147,8 +154,8 @@ describe('Projects Selectors', () => {
     expect(result).toEqual(mockProjects[0]);
   });
 
-  it('getSelectedPurchaseList should return the selected Purchase List', () => {
-    const result = projectsQuery.getSelectedPurchaseList(storeState);
+  it('getSelectedList should return the selected Purchase List', () => {
+    const result = projectsQuery.getSelectedList(storeState);
     expect(result).toEqual(mockPurchaseLists[0]);
   });
 
@@ -159,12 +166,12 @@ describe('Projects Selectors', () => {
 
   it('getPresetListsIndustries should return the Preset Lists Industries', () => {
     const result = projectsQuery.getPresetListsIndustries(storeState);
-    expect(result).toEqual([DistributorIndustry.E, DistributorIndustry.P]);
+    expect(result).toEqual([IndustryType.E, IndustryType.P]);
   });
 
   it('getSelectedPresetListsIndustry should return the Selected Preset Lists Industry', () => {
     const result = projectsQuery.getSelectedPresetListsIndustry(storeState);
-    expect(result).toEqual(DistributorIndustry.E);
+    expect(result).toEqual(IndustryType.E);
   });
 
   it('getQuickLists should return the Quick Lists', () => {
