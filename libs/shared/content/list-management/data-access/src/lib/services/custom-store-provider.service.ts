@@ -25,7 +25,7 @@ export class CustomStoreProviderService {
         const failure$ = this.listItemFacade.itemUpdatedFailure$.pipe(filter((itemId) => itemId === key));
         return this.convertToPromise(success$, failure$);
       },
-      load: (loadOptions) => {
+      load: () => {
         const listId = listIdResolver();
         this.listItemFacade.loadListItems(listId);
         const success$ = this.listItemFacade.itemsLoadedSuccess$.pipe(
@@ -40,12 +40,19 @@ export class CustomStoreProviderService {
         );
         return this.convertToPromise(success$, failure$);
       },
+      remove: (key) => {
+        const listId = listIdResolver();
+        this.listItemFacade.itemDeleted(listId, key);
+        const success$ = this.listItemFacade.itemDeletedSuccess$.pipe(filter((itemId) => itemId === key));
+        const failure$ = this.listItemFacade.itemDeletedFailure$.pipe(filter((itemId) => itemId === key));
+        return this.convertToPromise(success$, failure$);
+      }
     });
     return dataSource;
   }
 
   private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
-    return new Promise((resolve, reject) => {
+    return new Promise<any>((resolve, reject) => {
       const observer: Observer<any> = {
         next: (item: T) => resolve(item),
         error: (e) => reject(e),

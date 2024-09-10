@@ -12,6 +12,7 @@ import {
   Observable,
   mergeMap,
   debounceTime,
+  takeUntil,
 } from 'rxjs';
 import { Store } from '@ngrx/store';
 import {
@@ -47,6 +48,7 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class ImportItemsEffects {
+
   constructor(
     private actions$: Actions,
     private actionsHub$: Actions<HubAction>,
@@ -106,12 +108,12 @@ export class ImportItemsEffects {
                 return ImportItemsActions.dataStagingInProgress();
               case ImportItemsStatus.dataStagingFailed:
                   return ImportItemsActions.dataStagingFailed();
-              case ImportItemsStatus.awaitingConfirmation:
-                return ImportItemsActions.awaitingConfirmation();
+              case ImportItemsStatus.dataStaged:
+                return ImportItemsActions.dataStaged();
               case ImportItemsStatus.confirmingImport:
                 return ImportItemsActions.confirmingImport();
-                case ImportItemsStatus.confirmingImportFailed:
-                  return ImportItemsActions.confirmingImportFailed();
+              case ImportItemsStatus.confirmingImportFailed:
+                return ImportItemsActions.confirmingImportFailed();
               case ImportItemsStatus.importSuccess:
                 return ImportItemsActions.importSuccess();
               case ImportItemsStatus.dataAlreadyExtracted:
@@ -146,8 +148,8 @@ export class ImportItemsEffects {
         const timeoutInMillis = 30000;
         return this.importItemsService.startImport(selectedFile.id).pipe(
           timeout(timeoutInMillis),
-          map((url) => {
-            return ImportItemsActions.startImportSuccess({ url });
+          map((response) => {
+            return ImportItemsActions.startImportSuccess({ fileUploadUrl: response.fileUploadUrl });
           }),
           catchError(() => {
             return of(ImportItemsActions.startImportFailed());
@@ -181,7 +183,7 @@ export class ImportItemsEffects {
       ofType(ImportItemsActions.startImportSuccess),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
       mergeMap(([action, selectedFile]) => {
-        return this.createUploadObservable(action.url, selectedFile.file).pipe(
+        return this.createUploadObservable(action.fileUploadUrl, selectedFile.file).pipe(
           map((event) => {
             if (event.success) {
               // Disptaching success action for traceability over function
@@ -194,7 +196,13 @@ export class ImportItemsEffects {
           }),
           catchError((_) => {
             return of(ImportItemsActions.fileUploadFailed());
-          })
+          }),
+          takeUntil( // terminate stream on cancel action receieved, which in turn unsubscribes and causes abort.
+            this.actions$.pipe(
+              
+              ofType(ImportItemsActions.fileImportCancelled, ImportItemsActions.fileUploadCancelled)
+            )
+          )
         );
       })
     )
@@ -231,6 +239,8 @@ export class ImportItemsEffects {
 
   createUploadObservable(uploadUrl: string, file: File): Observable<any> {
     const upload$ = new Observable((observer) => {
+      const abortController = new AbortController();
+      const { signal } = abortController;
       const blobClient = new BlockBlobClient(uploadUrl);
       blobClient
         .uploadData(file, {
@@ -242,6 +252,7 @@ export class ImportItemsEffects {
               totalBytes: file.size,
             });
           },
+          abortSignal: signal,
         })
         .then(() => {
           observer.next({ success: true });
@@ -250,6 +261,10 @@ export class ImportItemsEffects {
         .catch((error) => {
           observer.error(error);
         });
+
+      return () => {
+        abortController.abort(); // Called when the Observable is unsubscribed
+      };
     });
 
     // Azure client will notify a progress change when a failure occurs
