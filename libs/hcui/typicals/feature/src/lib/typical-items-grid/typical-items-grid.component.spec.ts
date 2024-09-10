@@ -7,10 +7,10 @@ import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate
 import { EMPTY, of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import DataSource from 'devextreme/data/data_source';
 
 describe('TypicalItemsGridComponent', () => {
   let component: TypicalItemsGridComponent;
@@ -104,6 +104,7 @@ describe('TypicalItemsGridComponent', () => {
   function initComponent() {
     fixture = TestBed.createComponent(TypicalItemsGridComponent);
     component = fixture.componentInstance;
+    component.items = [];
     fixture.detectChanges();
   }
 
@@ -126,9 +127,7 @@ describe('TypicalItemsGridComponent', () => {
       columnDefinitions.length = { dataField: 'length' };
       columnDefinitions.count = { dataField: 'count' };
 
-      const fixture = TestBed.createComponent(TypicalItemsGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      initComponent();
 
       const result = component.lengthAndCountCellLookupData(cellData);
 
@@ -148,9 +147,7 @@ describe('TypicalItemsGridComponent', () => {
       columnDefinitions.length = { dataField: 'length' };
       columnDefinitions.count = { dataField: 'count' };
 
-      const fixture = TestBed.createComponent(TypicalItemsGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      initComponent();
 
       const result = component.lengthAndCountCellLookupData(cellData);
 
@@ -178,9 +175,7 @@ describe('TypicalItemsGridComponent', () => {
         columnDefinitions.length = { dataField: 'length' };
         columnDefinitions.count = { dataField: 'count' };
 
-        const fixture = TestBed.createComponent(TypicalItemsGridComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
 
         const result = component.lengthAndCountCellLookupData(testcase);
 
@@ -209,9 +204,7 @@ describe('TypicalItemsGridComponent', () => {
         columnDefinitions.length = { dataField: 'length' };
         columnDefinitions.count = { dataField: 'count' };
 
-        const fixture = TestBed.createComponent(TypicalItemsGridComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
 
         const result = component.lengthAndCountCellLookupData(testcase);
 
@@ -252,9 +245,9 @@ describe('TypicalItemsGridComponent', () => {
         const hcuiEstimateApi = TestBed.inject(HcuiEstimatesApi);
         hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
 
-        const fixture = TestBed.createComponent(TypicalItemsGridComponent);
-        const component = fixture.componentInstance;
+        initComponent();
         component.wbsTreeActiveNodesDictionary[testCase.name] = wbsNodes;
+
         fixture.detectChanges();
 
         const result = component.loadWbsLookUpData({ column: { dataField: testCase.dataField } });
@@ -285,9 +278,9 @@ describe('TypicalItemsGridComponent', () => {
       const hcuiEstimateApi = TestBed.inject(HcuiEstimatesApi);
       hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
 
-      const fixture = TestBed.createComponent(TypicalItemsGridComponent);
-      const component = fixture.componentInstance;
+      initComponent();
       component.wbsTreeActiveNodesDictionary[treeName] = null;
+
       fixture.detectChanges();
 
       const result = component.loadWbsLookUpData({ column: { dataField: dataField } });
@@ -297,20 +290,14 @@ describe('TypicalItemsGridComponent', () => {
   });
 
   it('should set specific configuration to the grid', () => {
-    const fixture = TestBed.createComponent(TypicalItemsGridComponent);
-    const component = fixture.componentInstance;
+    initComponent();
 
-    component.dataSource = new DataSource({
-      store: {
-        type: 'array',
-        key: 'id',
-        data: [
-          <any>{ id: '1', catalogNumber: 'test1' },
-          <any>{ id: '2', catalogNumber: 'test2' },
-          <any>{ id: '3', catalogNumber: 'test3' },
-        ],
-      },
-    });
+    component.items = [
+      <any>{ id: '1', catalogNumber: 'test1' },
+      <any>{ id: '2', catalogNumber: 'test2' },
+      <any>{ id: '3', catalogNumber: 'test3' },
+    ];
+
     fixture.detectChanges();
 
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -328,29 +315,22 @@ describe('TypicalItemsGridComponent', () => {
 
   describe('delete typical items button', () => {
     it('should be disabled if no rows are selected', () => {
-      const fixture = TestBed.createComponent(TypicalItemsGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      initComponent();
 
       let buttonIsDisabled = false;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ });
+      component.gridOptions.onSelectionChanged(<any>{});
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeTruthy();
     });
 
     it('should enable if a row is selected', () => {
-      const fixture = TestBed.createComponent(TypicalItemsGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [<any>{ id: '1', catalogNumber: 'test1' }, <any>{ id: '2', catalogNumber: 'test2' }],
-        },
-      });
+      initComponent();
+
+      component.items = [<any>{ id: '1', catalogNumber: 'test1' }, <any>{ id: '2', catalogNumber: 'test2' }];
+
       fixture.detectChanges();
 
       let buttonIsDisabled = true;
@@ -363,20 +343,15 @@ describe('TypicalItemsGridComponent', () => {
     });
   });
 
-  it('should remove the row when delete icon is clicked', async() => {
-    const fixture = TestBed.createComponent(TypicalItemsGridComponent);
-    const component = fixture.componentInstance;
-    component.dataSource = new DataSource({
-      store: {
-        type: 'array',
-        key: 'id',
-        data: [
-          <any>{ id: '1', catalogNumber: "test1" },
-          <any>{ id: '2', catalogNumber: "test2" },
-          <any>{ id: '3', catalogNumber: "test3" },
-        ],
-      },
-    });
+  it('should remove the row when delete icon is clicked', async () => {
+    initComponent();
+
+    component.items = [
+      <any>{ id: '1', catalogNumber: 'test1' },
+      <any>{ id: '2', catalogNumber: 'test2' },
+      <any>{ id: '3', catalogNumber: 'test3' },
+    ];
+
     fixture.detectChanges();
 
     component.mepGrid.dxGrid = <any>{
@@ -398,5 +373,45 @@ describe('TypicalItemsGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.mepGrid.dxGrid.instance.getSelectedRowKeys).toHaveBeenCalled();
+  });
+
+  it('should set hasItems true if there is minimum one item when onContentReady is called', () => {
+    initComponent();
+
+    component.dataSource = new DataSource({
+      store: {
+        type: 'array',
+        key: 'id',
+        data: [
+          <any>{ id: '1', catalogNumber: 'test1' },
+          <any>{ id: '2', catalogNumber: 'test2' },
+          <any>{ id: '3', catalogNumber: 'test3' },
+        ],
+      },
+    });
+
+    fixture.detectChanges();
+
+    component.gridOptions.onContentReady({} as any);
+
+    expect(component.hasItems).toBeTruthy();
+  });
+
+  it('should set hasItems false if there is no items when onContentReady is called', () => {
+    initComponent();
+
+    component.dataSource = new DataSource({
+      store: {
+        type: 'array',
+        key: 'id',
+        data: [],
+      },
+    });
+
+    fixture.detectChanges();
+
+    component.gridOptions.onContentReady({} as any);
+
+    expect(component.hasItems).toBeFalsy();
   });
 });

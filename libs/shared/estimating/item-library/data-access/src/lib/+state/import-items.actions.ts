@@ -16,7 +16,7 @@ export const dataStagingInProgress = createAction('[ImportItems] Data Staging In
 
 export const dataStagingFailed = createAction('[ImportItems] Data Staging Failed');
 
-export const awaitingConfirmation = createAction('[ImportItems] Awaiting Confirmation');
+export const dataStaged = createAction('[ImportItems] Data Staged');
 
 export const confirmingImport = createAction('[ImportItems] Confirming Import');
 
@@ -36,7 +36,7 @@ export const fileUploadProgressChanged = createAction('[ImportItems] File Upload
 
 export const fileUploadCompleted = createAction('[ImportItems] Upload File Completed');
 
-export const startImportSuccess = createAction('[ImportItems] Start Import Success', props<{ url: string }>());
+export const startImportSuccess = createAction('[ImportItems] Start Import Success', props<{ fileUploadUrl: string }>());
 
 export const startImport = createAction('[ImportItems] Start Import', props<{ file: File }>());
 

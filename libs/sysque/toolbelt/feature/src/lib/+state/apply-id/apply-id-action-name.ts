@@ -3,8 +3,8 @@
  */
 
 export class ApplyIdActionsNames {
-  static ChangeDialogDimensions = (): string => '[ApplyId] ChangeDialogDimensions';
-  static ChangeDialogDimensionsSuccess = (): string => '[ApplyId] ChangeDialogDimensions Success';
+  static ChangeHeight = (): string => '[ApplyId] ChangeHeight';
+  static ChangeHeightSuccess = (): string => '[ApplyId] ChangeHeight Success';
 
   static ValidateSelection = (): string => '[ApplyId] ValidateSelection';
   static ValidateSelectionSuccess = (): string => '[ApplyId] ValidateSelection Success';

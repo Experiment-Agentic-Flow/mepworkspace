@@ -131,21 +131,6 @@ describe('DrawingService', () => {
       });
     });
 
-    describe('updateDrawingScale', () => {
-      it('should send a patch request to replace drawing scale', () => {
-        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-        const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject.updateDrawingScale('drawing-1', 5).subscribe((drawings) => {});
-
-        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
-        expect(req.request.method).toEqual('PATCH');
-        expect(req.request.body).toEqual([{ op: 'replace', path: '/scaleId', value: 5 }]);
-
-        req.flush([]);
-      });
-    });
-
     describe('updateDrawingFullScale', () => {
       it('should send a patch request to replace drawing full scale', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

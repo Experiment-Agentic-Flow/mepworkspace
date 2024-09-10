@@ -40,5 +40,8 @@
       "splitCannotBeOtherAnnotation": "Selecteer een gedeelte van de annotatie die u probeert te splitsen",
       "splitSelectADifferentPoint": "Om het splitsen te voltooien, selecteer een ander punt dan dat is gebruikt tijdens het initiëren van het splitsen"
     }
+  },
+  "keyboardShortcut": {
+    "toggleAddersAndElevations": "Verhogingen of hoogtes inschakelen"
   }
 }
