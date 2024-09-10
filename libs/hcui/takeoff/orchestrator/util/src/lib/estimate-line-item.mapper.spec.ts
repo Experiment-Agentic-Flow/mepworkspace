@@ -154,6 +154,8 @@ describe('Estimate Line Item Mapper', () => {
             priceTotal: 10.94,
             quantity: 11,
             unitPrice: 995.32,
+            laborType: LaborUnits.TrimbleLabor,
+            laborOrigin: LaborOrigin.CompanyDefined
           },
         ],
       };
@@ -186,6 +188,8 @@ describe('Estimate Line Item Mapper', () => {
               priceTotal: 10.94,
               quantity: 11,
               unitPrice: 995.32,
+              laborType: LaborUnits.TrimbleLabor,
+              laborOrigin: LaborOrigin.CompanyDefined
             }),
           ],
         })
@@ -478,6 +482,78 @@ describe('Estimate Line Item Mapper', () => {
               priceTotal: 10.94,
               quantity: 11,
               unitPrice: 995.32,
+            }),
+          ],
+        })
+      );
+    });
+
+    it('should set the child laborOrigin to the laborOrigin if it has been set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const partialLineItem = <any>{
+        children: [
+          {
+            id: 'Child_1234',
+            labor: 20.2,
+            laborOrigin: LaborOrigin.CompanyDefined,
+          },
+        ],
+      };
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              labor: 20.2,
+              laborOrigin: LaborOrigin.CompanyDefined,
+            }),
+          ],
+        })
+      );
+    });
+
+    it('should set the child laborType to the laborType if it has been set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = <any>{
+        id: 'draw_123',
+        name: 'Test Drawing',
+      };
+
+      const partialLineItem = <any>{
+        children: [
+          {
+            id: 'Child_1234',
+            labor: 20.2,
+            laborType: LaborUnits.TrimbleLabor,
+          },
+        ],
+      };
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              labor: 20.2,
+              laborType: LaborUnits.TrimbleLabor,
             }),
           ],
         })
