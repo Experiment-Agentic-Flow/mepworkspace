@@ -61,6 +61,8 @@ export interface ISysQueGaugeFacade {
    * @returns The selected element system name.
    */
    getSelectedElementSystemName(): Promise<string>
+
+   updateDockableState(state: SysqueElectricalState): void;
 }
 
 export const SYSQUE_GAUGE_FACADE_TOKEN = new InjectionToken<ISysQueGaugeFacade>('SYSQUE_GAUGE_FACADE_TOKEN');

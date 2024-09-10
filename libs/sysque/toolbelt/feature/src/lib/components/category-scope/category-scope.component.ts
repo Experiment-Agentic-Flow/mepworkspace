@@ -653,6 +653,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public onCategoryChanged(e: any): void {
     this.selectedCategory = e.value;
+    this.cdr.detectChanges();
     this.categoryChanged.emit(e);
   }
 

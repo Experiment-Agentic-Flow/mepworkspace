@@ -32,6 +32,7 @@ export class SysqueGaugeComponent implements OnInit {
   public width: number;
   public height: number;
   public familyPartTypeList = sysqueFamilyPartTypeList;
+  private isSystemMatched = true;
 
   constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade, private sysqueStateService : SysQueStateService) { }
 
@@ -107,14 +108,17 @@ export class SysqueGaugeComponent implements OnInit {
   public async applyGaugeValue(): Promise<void> {
     try {
       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
+      this.previousState = this.sysqueStateService.getElectricalState();
       const systemName = await this.sysqueGaugeFacade.getSelectedElementSystemName();
       if (systemName !== this.previousState.selectedSystem) {
-       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, systemName);
-       
-
-        this.sysqueStateService.getElectricalState();
+       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, systemName);    
+       const newState = this.sysqueStateService.getElectricalState();
+       console.log('System newState:', newState);
+       this.isSystemMatched = false;
       }
+      
       this.state = this.sysqueGaugeFacade.getSystemState();
+      console.log('System state:', this.state);
       this.displayUnit = this.state.systemList[0].unitType;
       this.getExistingFittings();
 
@@ -123,7 +127,10 @@ export class SysqueGaugeComponent implements OnInit {
         const sizeList: string[] = item.sizeRange.split(',');
         this.enableDisableSysQueConnect(item, sizeList);
       });
+      this.sysqueStateService.updateProperty('fittingList', this.state.fittingList);
+      if(this.isSystemMatched){
       this.sysqueGaugeFacade.updateSystemState(this.state);
+      }
       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
       this.sysqueGaugeFacade.closeWindow();
     } catch (error) {
