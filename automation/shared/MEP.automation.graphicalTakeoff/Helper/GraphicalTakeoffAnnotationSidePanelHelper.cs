@@ -1,6 +1,7 @@
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
 using System.Threading;
+using Xunit;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -33,11 +34,13 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     #endregion Constructor
 
-    public void CreateNewJobStyleFromCanvas(string styleName, string pointSize, string linePattern, string strokeWidth)
+    public void CreateNewJobStyleFromCanvas()
     {
-      UpdateCanvasStyleProperties(pointSize, linePattern, strokeWidth);
       _graphicalTakeoffAnnotationSidePanelPage.ClickSaveAsNewStyleButton();
-      _graphicalTakeoffAnnotationSidePanelPage.SendKeysJobStyleNameField(styleName);
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysJobStyleNameField("Default");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickSaveStyleChangesButton();
+      Assert.Equal("Please enter a unique style name", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextDuplicateStyleNameWarning());
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysJobStyleNameField("_CanvasStyle");
       _graphicalTakeoffAnnotationSidePanelPage.ClickSaveStyleChangesButton();
     }
 
@@ -116,6 +119,13 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
     }
 
+    public void SetLineColorGray()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickLengthLineColorPicker();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickColorGray();
+      _waitHelper.PowerNap("large");
+    }
+
     public void SetLinePattern(string linePattern)
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickLinePatternDropdown();
@@ -191,6 +201,19 @@ namespace MEP.automation.graphicalTakeoff.Helper
       SetPointSize(pointSize);
       SetLinePattern(linePattern);
       SetStrokeWidth(strokeWidth);
+    }
+
+    public void UpdateLengthStyleAnnotationProperties()
+    {
+      SetFillColorPink();
+      SetOutlineColorPurple();
+      SetLineColorGray();
+      SetPointStyleAnnotationProperties("Cross");
+      SetLinePattern("Dashed");
+      SetPointSize("25");
+      SetStrokeWidth("25");
+      SetPointTransparency(50);
+      SetPointText("LCN_Test");
     }
 
     public void UpdatePointStyleAnnotationProperties()

@@ -1,4 +1,3 @@
-import { TypicalItemsComponent } from './../typical-items/typical-items.component';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
@@ -8,13 +7,14 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { Observable, Subject, filter, of, take, takeUntil } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TypicalItemsGridComponent } from '../typical-items-grid/typical-items-grid.component';
+import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
 
 @Component({
   selector: 'manage-typicals',
@@ -31,8 +31,8 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
     NgxTrimDirectiveModule,
-    TypicalsWorkBreakdownQuantityComponent,
-    TypicalItemsComponent,
+    TypicalItemsGridComponent,
+    WorkBreakdownQuantityGridComponent,
   ],
   providers: [
     {
@@ -169,10 +169,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.router.navigate([{ outlets: outlets }]);
   }
 
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-  }
-
   onPopupHiding() {
     this.closePopUp();
     this.errorKey = null;
@@ -194,5 +190,9 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
         this.typicalsFacade.editTypical(editTypicalRequest);
       }
     }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

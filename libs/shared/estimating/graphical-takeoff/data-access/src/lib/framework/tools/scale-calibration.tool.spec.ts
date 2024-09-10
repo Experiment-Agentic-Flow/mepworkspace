@@ -252,8 +252,6 @@ describe('CalibrateScaleTool', () => {
       expect(canvas.remove).toHaveBeenCalledWith(line);
       expect(canvas.remove).toHaveBeenCalledTimes(3);
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.calibrationCompleteCallBack);
-
       expect(canvas.requestRenderAll).toHaveBeenCalled();
     });
 

@@ -30,9 +30,10 @@ describe('ImportItemsService', () => {
 
       subject.startImport('requestId').subscribe();
 
-      const expectedUrl = importItemsBaseURI + '/startImport/requestId';
+      const expectedUrl = importItemsBaseURI + '/startImport';
       const request = httpTestingController.expectOne(expectedUrl);
-      expect(request.request.method).toEqual('GET');
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toEqual({ requestId: 'requestId' });
     });
   });
 
