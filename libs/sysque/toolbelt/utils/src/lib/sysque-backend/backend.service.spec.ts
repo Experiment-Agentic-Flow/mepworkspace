@@ -473,18 +473,6 @@ describe('BackendService', () => {
     expect(spy).toHaveBeenCalledWith(GlobalConstants.OnExportButtonClicked, [selectedSystems]);
   });
 
-  it('should send DownloadGenericFamilies notification with the correct system', async () => {
-    // Arrange
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
-
-    // Act
-    const result = await firstValueFrom(service.downloadGenericFamilies());
-
-    // Assert
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.DownloadGenericFamilies);
-    expect(result).toEqual(true);
-  });
-
   it('should send UpdateGenericFittings notification', async () => {
     // Arrange
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
@@ -492,6 +480,20 @@ describe('BackendService', () => {
     const result = await firstValueFrom(service.updateGenericFittings());
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.UpdateGenericFittings);
+    expect(result).toEqual(DownloadFamiliesReturnCodes.Download);
+  });
+
+  it('should send CheckIfMissingFamilies notification', async () => {
+    // Arrange
+    const spy = jest
+      .spyOn(dotNetRequestMessageService, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
+
+    // Act
+    const result = await firstValueFrom(service.checkIfMissingFamilies());
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith('CheckIfMissingFamilies');
     expect(result).toEqual(DownloadFamiliesReturnCodes.Download);
   });
 });

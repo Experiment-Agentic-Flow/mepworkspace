@@ -120,6 +120,10 @@ export class AppShellFacade implements IAppShellFacade {
     this.store.dispatch(InitializeRootPath());
   }
 
+  public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
+    return this.backendService.checkIfMissingFamilies();
+  }
+
   public downloadMissingFamilies(): Observable<boolean> {
     return this.backendService.downloadMissingFamilies();
   }
@@ -147,9 +151,5 @@ export class AppShellFacade implements IAppShellFacade {
 
   public getLocalStorage(key: string): any {
     return this.localStorageService.getStorage(key);
-  }
-
-  public downloadGenericFamilies(): Observable<boolean> {
-    return this.backendService.downloadGenericFamilies();
   }
 }

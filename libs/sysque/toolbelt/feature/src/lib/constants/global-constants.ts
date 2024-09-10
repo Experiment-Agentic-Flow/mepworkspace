@@ -447,11 +447,11 @@ export class GlobalConstants {
   public static DrawingCommand = 'OnDrawingCommand';
   public static CheckCustomContentFamilies = 'CheckIfMissingCustomFamilies';
   public static DownloadCustomContentFamilies = 'DownloadCustomContentFamilies';
+  public static CheckMissingFamilies = 'CheckIfMissingFamilies';
   public static DownloadMissingFamilies = 'DownloadMissingFamilies';
   public static CheckUnreferencedFamilies = 'CheckIfUnreferencedFamilies';
   public static DownloadUnreferencedFamilies = 'DownloadUnreferencedFamilies';
   public static UpdateGenericFittings = 'UpdateGenericFittings';
-  public static DownloadGenericFamilies = 'DownloadGenericFamilies';
   public static CloseBtnClick = 'CloseBtnClick';
   public static ApplyBtnClick = 'ApplyBtnClick';
   public static UpdateRetainValue = 'UpdateRetainValue';

@@ -62,7 +62,6 @@ describe('SystemPanelFrameComponent', () => {
   facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
   facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.NotDownload));
   facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Error));
-  facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.NoRootPath));
   facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(true);
   facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(false);
   facade.getFittings = jest.fn().mockReturnValue(of([]));
@@ -508,19 +507,6 @@ describe('SystemPanelFrameComponent', () => {
     await component.checkIfMissingFamilies();
     expect(component.areMissing).toBe(false);
     expect(component.isError).toBe(false);
-  });
-
-  it('should handle DownloadFamiliesReturnCodes.NoRootPath', async () => {
-    jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.NoRootPath));
-    component.system = 'testSystem';
-
-    await component.checkIfMissingFamilies();
-    expect(component.areMissing).toBe(false);
-    expect(component.isError).toBe(true);
-    expect(component.dialogTitle).toBe(GlobalConstants.NoRootPath);
-    expect(component.dialogBody).toBe(GlobalConstants.SelectRootPath);
-    expect(component.buttonOkOrYes).toBe(GlobalConstants.Dismiss);
-    expect(component.isButtonNoDisabled).toBe(true);
   });
 
   it('should handle DownloadFamiliesReturnCodes.Error', async () => {

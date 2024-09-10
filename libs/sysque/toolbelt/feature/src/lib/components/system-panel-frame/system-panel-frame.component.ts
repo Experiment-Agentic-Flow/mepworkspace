@@ -302,14 +302,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
           this.areMissing = false;
           this.isError = false;
           break;
-        case DownloadFamiliesReturnCodes.NoRootPath:
-          this.areMissing = false;
-          this.isError = true;
-          this.dialogTitle = GlobalConstants.NoRootPath;
-          this.dialogBody = GlobalConstants.SelectRootPath;
-          this.buttonOkOrYes = GlobalConstants.Dismiss;
-          this.isButtonNoDisabled = true;
-          break;
         case DownloadFamiliesReturnCodes.Error:
           this.areMissing = false;
           this.isError = true;
@@ -632,8 +624,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         break;
       case GlobalConstants.DOWNLOAD_MISSING_FAMILIES_SUCCESS:
         this.onCategoryChanged({ value: this.selectedCategory });
-      default:
-        console.log('Unhandled storage event key:', event.key);
+        break;
     }
   }
 

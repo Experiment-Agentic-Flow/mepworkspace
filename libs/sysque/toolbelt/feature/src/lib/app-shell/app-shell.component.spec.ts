@@ -70,10 +70,10 @@ describe('AppShellComponent', () => {
     sendPopupRoutingAction: jest.fn(),
     updateLocalStorage: jest.fn(),
     getExistingFittings: jest.fn(),
+    checkIfMissingFamilies: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
     checkIfUnreferencedFamilies: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
     downloadUnreferencedFamilies: jest.fn().mockReturnValue(true),
-    updateGenericFittings: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Error)),
-    downloadGenericFamilies: jest.fn().mockReturnValue(true),
+    updateGenericFittings: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Error))
   };
 
   const item1: Item = {
@@ -2503,7 +2503,7 @@ describe('AppShellComponent', () => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START,
-      newValue: '0',
+      newValue: 'true',
     });
     
     // Act
@@ -2515,7 +2515,6 @@ describe('AppShellComponent', () => {
     
     // Assert
     expect(component.isLoading).toBeTruthy();
-    expect(component.missingFamiliesCodes).toBe(DownloadFamiliesReturnCodes.Download);
     expect(component.progressBarTitle).toBe(GlobalConstants.Downloading);
     expect(component.progressBarBody).toBe(GlobalConstants.GenericFamilies);
   }));
@@ -2526,7 +2525,7 @@ describe('AppShellComponent', () => {
       key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_END,
       newValue: JSON.stringify('0'),
     });
-    component.missingFamiliesCodes = DownloadFamiliesReturnCodes.Download;
+    jest.spyOn(appShellFacade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
     
     // Act
     component.handleStorageEvent(event);
@@ -2537,6 +2536,7 @@ describe('AppShellComponent', () => {
     
     // Assert
     expect(component.isLoading).toBeFalsy();
+    expect(component.areMissing).toBeTruthy();
     expect(component.dialogTitle).toBe(GlobalConstants.DownloadMissingFamiliesTitle);
     expect(component.dialogBody).toBe(GlobalConstants.DownloadMissingFamiliesBody);
   }));

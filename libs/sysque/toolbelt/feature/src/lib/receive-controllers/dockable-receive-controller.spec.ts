@@ -407,14 +407,13 @@ describe('DockableReceiveController', () => {
 
   it('should update the download generic families status in local storage', () => {
     // Arrange
-    const response: DownloadFamiliesReturnCodes = DownloadFamiliesReturnCodes.Download;
     const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
 
     // Act
-    controller.DownloadGenericFittingsStart(response);
+    controller.DownloadGenericFittingsStart();
 
     // Assert
-    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START, response);
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START, 'true');
   });
 
   it('should trigger when ended downloading generic families status in local storage', () => {
