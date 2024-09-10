@@ -1,0 +1,10 @@
+.categories-list-container {
+  margin-bottom: 50px;
+
+  .categories-list {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+  }
+}

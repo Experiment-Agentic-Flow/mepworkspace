@@ -17,17 +17,18 @@ export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
   selectedSearch: SearchResult;
   remainingSelectionCount: number;
   private readonly unsubscribe$ = new Subject<void>();
-  isSubSearch = false;
 
   addingMissedSymbols$ = this.autocountFacade.activeContext$.pipe(
     map((context) => context.type === AutocountContextType.AddingMissedSymbols),
     debounceTime(1) // HACK: debounce to prevent dx-switch from toggling back immediately after clicking
   );
 
-  constructor(private autocountFacade: AutocountFacade, private searchResultService: SearchResultService) {}
+  constructor(
+    private autocountFacade: AutocountFacade,
+    private searchResultService: SearchResultService
+  ) {}
 
   init(searchId: string, subSearchId: string, rotation: number) {
-    this.isSubSearch = !!subSearchId;
     this.autoDrawComponent.init(searchId, subSearchId, rotation);
 
     this.autocountFacade.selectedSearch$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSearch) => {
