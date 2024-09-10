@@ -26,12 +26,10 @@ import {
   Subscription,
   filter,
   from,
-  map,
   of,
   switchMap,
   take,
-  takeUntil,
-  tap
+  takeUntil
 } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
