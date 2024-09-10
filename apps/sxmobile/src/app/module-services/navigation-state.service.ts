@@ -5,10 +5,11 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
-import { filter, map, switchMap } from 'rxjs/operators';
+import { filter, map, mergeMap, switchMap } from 'rxjs/operators';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
-import { ActivationEnd, NavigationEnd, Params, Router } from '@angular/router';
+import { ActivatedRoute, ActivationEnd, NavigationEnd, Params, Router } from '@angular/router';
+import { SearchMode } from "@hcworkspace/sxmobile/projects/model";
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -27,6 +28,7 @@ export class NavigationStateService implements StateService {
     '/eula/download',
     '/eula'
   ];
+  searchMode: SearchMode;
   isEulaPage = false;
   projectId$ = new BehaviorSubject<string>('');
   navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
@@ -38,7 +40,8 @@ export class NavigationStateService implements StateService {
     private menuConfigFactory: MenuConfigFactory,
     private navigationFacade: NavigationFacade,
     private breakpointObserver: BreakpointObserver,
-    private router: Router
+    private router: Router,
+    private activatedRoute: ActivatedRoute
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
@@ -71,6 +74,34 @@ export class NavigationStateService implements StateService {
       )
       .subscribe((params: Params) => {
         this.projectId$.next(params.projectId);
+      });
+    this.handleSearchMode();
+  }
+
+  handleSearchMode() {
+    this.router.events
+      .pipe(
+        filter((e) => e instanceof NavigationEnd),
+        map(() => {
+          let route = this.activatedRoute.firstChild;
+          let child = route;
+
+          while (child) {
+            if (child.firstChild) {
+              child = child.firstChild;
+              route = child;
+            } else {
+              child = null;
+            }
+          }
+
+          return route;
+        }),
+        mergeMap((route) => route.data)
+      )
+      .subscribe((data) => {
+        console.log(data);
+        this.searchMode = data['searchMode'];
       });
   }
 
