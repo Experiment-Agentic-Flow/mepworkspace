@@ -8,7 +8,9 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
   encapsulation: ViewEncapsulation.None,
 })
 export class InvalidLicenseComponent {
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}
+  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {
+    this.mepAuthenticateFacade.deleteSession();
+  }
 
   logout() {
     this.mepAuthenticateFacade.logout();

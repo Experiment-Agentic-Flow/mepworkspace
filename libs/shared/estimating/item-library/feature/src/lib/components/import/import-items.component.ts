@@ -50,7 +50,7 @@ export class ImportItemsComponent {
     );
 
     this.isImportEnabled = toSignal(
-      this.importItemFacade.importStatus$.pipe(takeUntilDestroyed(), map((status) => status >= ImportItemsStatus.awaitingConfirmation))
+      this.importItemFacade.importStatus$.pipe(takeUntilDestroyed(), map((status) => status >= ImportItemsStatus.dataStaged))
     );
   }
 

@@ -40,5 +40,8 @@
       "splitCannotBeOtherAnnotation": "Please select a section of the annotation you are trying to split",
       "splitSelectADifferentPoint": "To complete the split operation, please select a different point than the one that was used to initiate the split operation"
     }
+  },
+  "keyboardShortcut": {
+    "toggleAddersAndElevations": "Toggle Adders or Elevations"
   }
 }

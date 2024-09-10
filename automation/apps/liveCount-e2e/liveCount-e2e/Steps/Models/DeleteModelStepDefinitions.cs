@@ -25,8 +25,8 @@ namespace liveCount_e2e.Steps.Models
       _modelsSetupHelper.AddAModelToJob();
     }
 
-    [When(@"the estimator click on the models and click on delete icon and click  Delete Model and Takeoff Items button in the prompt")]
-    public void WhenTheEstimatorClickOnTheModelsAndClickOnDeleteIconAndClickDeleteModelAndTakeoffItemsButtonInThePrompt()
+    [When(@"the estimator click on delete icon and click  Delete Model and Takeoff Items button in the prompt")]
+    public void WhenTheEstimatorClickOnDeleteIconAndClickDeleteModelAndTakeoffItemsButtonInThePrompt()
     {
       _modelsPage.DeleteModel();
     }
@@ -37,8 +37,8 @@ namespace liveCount_e2e.Steps.Models
       Assert.True(_modelsPage.IsNoModelMessageDisplayed());
     }
 
-    [When(@"the estimator click on the models and click on delete icon and click  Cancel button in the prompt")]
-    public void WhenTheEstimatorClickOnTheModelsAndClickOnDeleteIconAndClickCancelButtonInThePrompt()
+    [When(@"the estimator click on delete icon and click Cancel button in the prompt")]
+    public void WhenTheEstimatorClickOnDeleteIconAndClickCancelButtonInThePrompt()
     {
       _modelsPage.ClickCancelDelete();
     }

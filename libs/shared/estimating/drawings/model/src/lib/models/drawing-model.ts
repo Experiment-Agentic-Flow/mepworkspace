@@ -31,6 +31,17 @@ export interface Drawing {
   isConverting: boolean;
   createdDate: string;
   scale: Scale;
+  /**
+   * Possible values:
+   * * `undefined` if scale detection has not run (yet) for this drawing
+   * * `"DETECTED_SCALE_NAME_NOT_FOUND"` if scale detection ran but a scale could not be found
+   * * the name of the detected scale if a scale was found (e.g. `"1/32\" = 1'"`)
+   */
+  detectedScaleName: string;
+  /**
+   * `true` if a user has verified the detected scale, `false` otherwise.
+   */
+  isScaleDetectionVerified: boolean;
   isDigitalDrawing: boolean;
   isNoDrawing: boolean;
   status: StatusType;
@@ -63,3 +74,8 @@ export interface TransformMatrix {
   /** (dy) (f) Vertical translation (moving). */
   ty: number;
 }
+
+/**
+ * This value is set as the `detectedScaleName` for drawings where scale detection ran, but a scale could not be found.
+ */
+export const DETECTED_SCALE_NAME_NOT_FOUND = 'DETECTED_SCALE_NAME_NOT_FOUND';

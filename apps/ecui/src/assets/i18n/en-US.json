@@ -432,7 +432,7 @@
     "addVariable": "Add Variable",
     "formula": "Formula",
     "unit": "Unit",
-    "testCalculation": "Test Calculation",   
+    "testCalculation": "Test Calculation",
     "emptyCard": {
       "noVariable1": "Add Variables",
       "noVariable2": "Click the Add Variable button at the top right of this card to start adding to your formula."
@@ -929,8 +929,8 @@
     "showGridlines": "Show gridlines",
     "indentLevels": "Indent levels",
     "includeGrandTotal": "Include Grand Total row",
-    "useSpreadsheetColors": "Use spreadsheet colors"        
-  },  
+    "useSpreadsheetColors": "Use spreadsheet colors"
+  },
   "adjustmentMethod": {
     "none": "None",
     "multiply": "Multiply",
@@ -939,7 +939,7 @@
     "discountPercent": "Discount Percent",
     "discountAmount": "Discount Amount",
     "marginPercent": "Margin Percent"
-  },  
+  },
   "passes": {
     "conversionErrorSnackbar": "Could not apply the change to the Takeoff Quantity because of a unit conversion error.",
     "linkedToCanvas": "(2D Link)",
@@ -984,16 +984,16 @@
     "duplicateItemTitle": "Duplicate Item",
     "duplicateAssemblyTitle": "Duplicate Assembly",
     "duplicateItemCount": "How many times would you like to duplicate this Item?",
-    "duplicateAssemblyCount": "How many times would you like to duplicate this Assembly?",        
+    "duplicateAssemblyCount": "How many times would you like to duplicate this Assembly?",
     "searchBarPlaceholderItems": "Search in Item Description or Code or Part Number, or WBS Item Name or Code",
     "searchBarPlaceholderAssemblies": "Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
     "clearButtonTooltip": "Clear the search text and results",
-    "searchResultsLabel": "Search Results",    
+    "searchResultsLabel": "Search Results",
     "itemCountLabel": "Item count: {{count}}",
     "assemblyCountLabel": "Assembly count: {{count}}",
     "assembliesRadioButton": "Assemblies",
     "itemsRadioButton": "Items",
-    "chooseItemForAssembly": "Choose Item for Assembly",    
+    "chooseItemForAssembly": "Choose Item for Assembly",
     "browseLabel": "Browse:",
     "costLibrary": "Cost Library:",
     "organizedBy": "Organized By:",
@@ -1252,7 +1252,7 @@
       "duplicateItemTooltip": "Duplicate Item",
       "duplicateAssemblyTooltip": "Duplicate Assembly",
       "deleteItemTooltip": "Delete Item",
-      "deleteAssemblyTooltip": "Delete Assembly",      
+      "deleteAssemblyTooltip": "Delete Assembly",
       "editItemDescriptionTooltip": "Edit description for Item",
       "editAssemblyDescriptionTooltip": "Edit description for Assembly Header"
     },
@@ -1437,7 +1437,6 @@
       "laborUnitCostAdjusted": "Unit Cost - Adjusted",
       "laborTotalAdjusted": "Total - Adjusted",
       "laborSelectCrew": "Select Crew",
-
 
       "materialCode": "Price Link",
       "materialConversion": "Conversion",
@@ -1660,9 +1659,7 @@
       "setActiveLayer": "Set Active Layer"
     },
     "drawingScale": {
-      "noScale": "No Scale",
-      "noScaleSet": "No Scale Set",
-      "calibrateDrawing": "Calibrate Drawing"
+      "noScale": "No Scale"
     }
   },
   "error": {
@@ -1885,7 +1882,6 @@
   },
   "graphicalTakeoff": {
     "drawingScale": {
-      "noScaleSet": "No Scale Set",
       "isometricScaleName": "Not To Scale",
       "meters": "Meter",
       "feet": "Feet"
@@ -2028,10 +2024,10 @@
       "emptyStateNoRowsTitle": "No Crews to display",
       "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new Crew.",
 
-        "title": "Crews",
-        "titleForCreate": "Create New Crew",
-        "titleForEdit": "Edit Crew",
-        "crewCode": "Crew Code"
+      "title": "Crews",
+      "titleForCreate": "Create New Crew",
+      "titleForEdit": "Edit Crew",
+      "crewCode": "Crew Code"
     },
     "trades": {
       "emptyStateNoRowsTitle": "No Trades to display",
@@ -2198,5 +2194,4 @@
       "503": "Service Unavailable"
     }
   }
-
 }
