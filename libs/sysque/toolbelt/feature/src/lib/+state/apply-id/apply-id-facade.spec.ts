@@ -11,7 +11,7 @@ import { ApplyConduitIdReturnCodes } from '../../models/apply-id-return-codes';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ApplyIdReceiveController } from '../../receive-controllers/apply-id-receive-controller';
-import { ApplyIdClick, ChangeDialogDimensions } from './apply-id-actions';
+import { ApplyIdClick, ChangeHeight } from './apply-id-actions';
 import { selectValidSelection } from './apply-id-selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 
@@ -61,14 +61,13 @@ describe('ApplyIdFacade', () => {
   it('should resize the window', () => {
     // Arrange
     const height = 500;
-    const width = 200;
     const dispatch = jest.spyOn(store, 'dispatch');
 
     // Act
-    facade.windowResize(500, 200);
+    facade.windowResize(500);
 
     // Assert
-    expect(dispatch).toHaveBeenCalledWith(ChangeDialogDimensions({ height, width }));
+    expect(dispatch).toHaveBeenCalledWith(ChangeHeight({ height }));
   });
 
   it('should validate the selection', () => {

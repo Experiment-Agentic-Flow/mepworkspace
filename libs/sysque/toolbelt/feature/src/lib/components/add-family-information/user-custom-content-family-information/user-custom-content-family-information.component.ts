@@ -291,7 +291,6 @@ export class UserCustomContentFamilyInformation implements OnInit {
     );
     //dispatch saveFamilyInformationInXml - call the backend to save the information in the xml file
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
-    this.acrylicSurfaceService.hide();
   }
 
   public handleStorageEvent(event: StorageEvent): void {
