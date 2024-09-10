@@ -1,7 +1,12 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { createAction, props } from '@ngrx/store';
-import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
+import {
+  Paginated,
+  PresetList,
+  ProcurementProject,
+  ProductItem,
+  PurchaseList,
+} from '@hcworkspace/sxmobile/projects/model';
 
 export const setProjectsBreadcrumbs = createAction(
   '[Projects] Set Projects BreadCrumbs',
@@ -88,10 +93,27 @@ export const addToQuickList = createAction(
 
 export const removeFromQuickList = createAction(
   '[Projects] Remove from quick list',
-  props<{ projectId: string, productItem: ProductItem }>()
+  props<{ projectId: string, productId: string }>()
 );
 
-export const changeProductAmount = createAction(
-  '[Projects] Change product amount in quick list',
-  props<{ projectId: string, productItem: ProductItem, amount: number }>()
+export const changeProductQuantity = createAction(
+  '[Projects] Change product quantity in quick list',
+  props<{ projectId: string, productId: string, quantity: number }>()
 );
+
+export const addQuickListItemComment = createAction(
+  '[Projects] Add quick list item comment',
+  props<{ projectId: string, productItem: ProductItem, comment: string }>()
+);
+
+export const updateQuickListComment = createAction(
+  '[Projects] Update quick list comment',
+  props<{ projectId: string, comment: string }>()
+);
+
+export const updateQuickListDate = createAction(
+  '[Projects] Update quick list date',
+  props<{ projectId: string; date: number }>()
+);
+
+export const submitQuickList = createAction('[Projects] Submit Quick List', props<{ projectId: string }>());

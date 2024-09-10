@@ -11,8 +11,16 @@ export class ContentListItemFacade {
   itemAddedSuccess$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListSuccess));
   itemAddedFailure$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListFailure));
   isAddItemSpinnerVisible$ = this.store.select(getIsAddItemSpinnerVisible);
-  itemDeletedSuccess$ = this.actions$.pipe(ofType(ListItemActions.itemDeletedSuccess));
-  itemDeletedFailure$ = this.actions$.pipe(ofType(ListItemActions.itemDeletedFailure));
+
+  itemDeletedSuccess$ = this.actions$.pipe(
+    ofType(ListItemActions.itemDeletedSuccess),
+    map((action) => action.itemId)
+  );
+
+  itemDeletedFailure$ = this.actions$.pipe(
+    ofType(ListItemActions.itemDeletedFailure),
+    map((action) => action.itemId)
+  );
 
   itemsLoadedSuccess$ = this.actions$.pipe(
     ofType(ListItemActions.loadItemsSuccess),
@@ -69,5 +77,8 @@ export class ContentListItemFacade {
     this.store.dispatch(ListItemActions.loadItems({ listId }));
   }
 
-  constructor(private actions$: Actions, private store: Store) { }
+  constructor(
+    private actions$: Actions,
+    private store: Store
+  ) {}
 }

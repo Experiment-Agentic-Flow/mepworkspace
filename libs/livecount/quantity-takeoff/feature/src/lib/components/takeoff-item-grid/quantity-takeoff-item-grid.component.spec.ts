@@ -675,7 +675,7 @@ describe('TakeoffItemGridComponent', () => {
       fixture.detectChanges();
 
       expect(dialogServiceSpy).toHaveBeenCalledWith(deleteTakeoffItemDialog);
-      expect(deleteTakeoffItemSpy).toHaveBeenCalledWith(row1);
+      expect(deleteTakeoffItemSpy).toHaveBeenCalledWith(row1.id);
     });
     it('should delete the takeoff element when it is selected', () => {
       row1['parentId'] = 'parentId';
@@ -684,11 +684,10 @@ describe('TakeoffItemGridComponent', () => {
       const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
       const deleteTakeoffElementSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
       const dialogServiceSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+
       component.selectedRow = row1;
-
       component.deleteTakeoffItem();
-
-      expect(deleteTakeoffElementSpy).toHaveBeenCalledWith(component.selectedRow);
+      expect(deleteTakeoffElementSpy).toHaveBeenCalledWith(row1.id);
       expect(dialogServiceSpy).toHaveBeenCalledWith(deleteTakeoffItemDialog);
     });
   });

@@ -14,6 +14,29 @@ import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HomePageComponent } from './containers/homepage/home-page.component';
 import { HomePageHeaderComponent } from './components/home-page-header/home-page-header.component';
+import { HomePageFooterComponent } from './components/home-page-footer/home-page-footer.component';
+import {
+  ManufacturersListComponent
+} from './components/home-page-content/manufacturers-overview/manufacturers-list/manufacturers-list.component';
+import {
+  ManufacturersItemComponent
+} from './components/home-page-content/manufacturers-overview/manufacturers-item/manufacturers-item.component';
+import { HomeTitleComponent } from './components/home-page-content/common/home-title/home-title.component';
+import {
+  HomeReviewLinkComponent
+} from './components/home-page-content/common/home-review-link/home-review-link.component';
+import {
+  CategoriesItemComponent
+} from './components/home-page-content/categories-overview/categories-item/categories-item.component';
+import {
+  CategoriesListComponent
+} from './components/home-page-content/categories-overview/categories-list/categories-list.component';
+import {
+  LatestProductsComponent
+} from './components/home-page-content/products-overview/latest-products/latest-products.component';
+import { ProductTileComponent } from './components/home-page-content/common/product-tile/product-tile.component';
+import { HeaderWrapperComponent } from './components/home-page-content/common/header-wrapper/header-wrapper.component';
+import { HomePageContentComponent } from './components/home-page-content/home-page-content.component';
 
 export const homePageRoutes: Route[] = [
   {
@@ -39,10 +62,23 @@ export const homePageRoutes: Route[] = [
     TranslocoDirective,
   ],
   declarations: [
-    HomePageHeaderComponent
+    HomePageHeaderComponent,
+    HomePageFooterComponent,
+    HomePageContentComponent,
+    HomePageComponent,
+    ManufacturersListComponent,
+    ManufacturersItemComponent,
+    HomeTitleComponent,
+    HomeReviewLinkComponent,
+    CategoriesItemComponent,
+    CategoriesListComponent,
+    LatestProductsComponent,
+    ProductTileComponent,
+    HeaderWrapperComponent
   ],
   exports: [
-    HomePageHeaderComponent
+    HomePageHeaderComponent,
+    HomePageFooterComponent
   ],
   providers: [
     {
