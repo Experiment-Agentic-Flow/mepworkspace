@@ -1,12 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
-import {
-  MepAuthenticateGuard,
-  SharedMepAuthenticateDataAccessModule,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule } from 'devextreme-angular';
@@ -27,6 +25,7 @@ export const searchRoutes: Route[] = [
     SharedMepAuthenticateDataAccessModule,
     SharedLegacyUiModule,
     SharedLegacyUtilsCommonModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     DxTooltipModule,
     DxScrollViewModule,
     DxSelectBoxModule,
@@ -36,7 +35,7 @@ export const searchRoutes: Route[] = [
     TranslocoLocaleModule,
     TranslocoDirective,
   ],
-  declarations: [],
+  declarations: [SearchComponent],
   exports: [],
   providers: [
     {
