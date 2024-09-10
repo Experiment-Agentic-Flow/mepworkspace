@@ -46,8 +46,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         extendedDataId: undefined,
         customLaborManuallyChanged: false,
         netPriceManuallyChanged: false,
-        discountMultiplierManuallyChanged: false,
-        isCompanyDefined: false,
+        discountMultiplierManuallyChanged: false,        
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, undefined);
@@ -75,8 +74,7 @@ describe('Service: RegionsIndustriesHelper', () => {
           extendedDataId: undefined,
           customLaborManuallyChanged: false,
           netPriceManuallyChanged: false,
-          discountMultiplierManuallyChanged: false,
-          isCompanyDefined: false,
+          discountMultiplierManuallyChanged: false,          
         } as ExtendedDiscoveryItem;
 
         const result = service.calculateCustomProperties(discoveryItem, undefined);
@@ -105,8 +103,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         extendedDataId: '87269',
         customLaborManuallyChanged: true,
         netPriceManuallyChanged: false,
-        discountMultiplierManuallyChanged: false,
-        isCompanyDefined: false,
+        discountMultiplierManuallyChanged: false,        
       } as ExtendedDiscoveryItem;
 
       const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
@@ -135,8 +132,7 @@ describe('Service: RegionsIndustriesHelper', () => {
           extendedDataId: '87269',
           customLaborManuallyChanged: false,
           netPriceManuallyChanged: true,
-          discountMultiplierManuallyChanged: false,
-          isCompanyDefined: true,
+          discountMultiplierManuallyChanged: false,          
         } as ExtendedDiscoveryItem;
 
         const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
@@ -171,8 +167,7 @@ describe('Service: RegionsIndustriesHelper', () => {
           extendedDataId: '87269',
           customLaborManuallyChanged: false,
           netPriceManuallyChanged: true,
-          discountMultiplierManuallyChanged: false,
-          isCompanyDefined: true,
+          discountMultiplierManuallyChanged: false,          
         } as ExtendedDiscoveryItem;
 
         const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
@@ -202,8 +197,7 @@ describe('Service: RegionsIndustriesHelper', () => {
           extendedDataId: '87269',
           customLaborManuallyChanged: false,
           netPriceManuallyChanged: false,
-          discountMultiplierManuallyChanged: true,
-          isCompanyDefined: true,
+          discountMultiplierManuallyChanged: true,          
         } as ExtendedDiscoveryItem;
 
         const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
@@ -238,8 +232,7 @@ describe('Service: RegionsIndustriesHelper', () => {
           extendedDataId: '87269',
           customLaborManuallyChanged: false,
           netPriceManuallyChanged: false,
-          discountMultiplierManuallyChanged: true,
-          isCompanyDefined: true,
+          discountMultiplierManuallyChanged: true,          
         } as ExtendedDiscoveryItem;
 
         const result = service.calculateCustomProperties(discoveryItem, trimbleContentListItem);
@@ -274,8 +267,7 @@ describe('Service: RegionsIndustriesHelper', () => {
       const extendedItem: ExtendedDiscoveryItem = {
         netPrice: 2000,
         discountMultiplier: 2,
-        customLabor: 10,
-        isCompanyDefined: true,
+        customLabor: 10,        
         customLaborManuallyChanged: false,
       } as ExtendedDiscoveryItem;
 
@@ -335,8 +327,7 @@ describe('Service: RegionsIndustriesHelper', () => {
       const extendedItem: ExtendedDiscoveryItem = {
         netPrice: 1000,
         discountMultiplier: 1,
-        customLabor: 60,
-        isCompanyDefined: false,
+        customLabor: 60,        
         customLaborManuallyChanged: true,
       } as ExtendedDiscoveryItem;
 
@@ -396,8 +387,7 @@ describe('Service: RegionsIndustriesHelper', () => {
       const extendedItem: ExtendedDiscoveryItem = {
         netPrice: 2000,
         discountMultiplier: 2,
-        customLabor: 60,
-        isCompanyDefined: true,
+        customLabor: 60,        
         customLaborManuallyChanged: true,
       } as ExtendedDiscoveryItem;
 
