@@ -32,10 +32,12 @@ export class TypicalsEffects {
     )
   );
 
-  createTypicalSuccess$ = createEffect(
+  saveTypicalSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(TypicalsActions.createTypicalSuccess),
+        ofType(
+          TypicalsActions.createTypicalSuccess,
+          TypicalsActions.editTypicalSuccess),
         map(() =>
           this.toastService.success(this.translocoService.translate('typicals.workBreakdown.savedTypicalSuccess'))
         )
@@ -58,17 +60,6 @@ export class TypicalsEffects {
         );
       })
     )
-  );
-
-  editTypicalSuccess$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(TypicalsActions.editTypicalSuccess),
-        map(() =>
-          this.toastService.success(this.translocoService.translate('typicals.workBreakdown.savedTypicalSuccess'))
-        )
-      ),
-    { dispatch: false }
   );
 
   checkIsExistingTypical$ = createEffect(

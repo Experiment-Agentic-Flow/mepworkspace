@@ -100,7 +100,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       .subscribe((typicalExists) => {
         this.typicalExists = typicalExists;
 
-        if (!typicalExists && !this.isEditTypicals) {
+        if (!typicalExists) {
           this.isSpinnerVisible$ = of(true);
           const createTypicalRequest = {
             estimateId: this.estimateId,
