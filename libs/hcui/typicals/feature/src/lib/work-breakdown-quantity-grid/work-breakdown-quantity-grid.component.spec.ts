@@ -1,11 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WorkBreakdownQuantityGridComponent } from './work-breakdown-quantity-grid.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { WorkBreakdownQuantityGridColumnDefinition } from './configuration/work-breakdown-quantity-grid-column-definition';
 import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-grid-config';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { EMPTY, of } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('WorkBreakdownQuantityGridComponent', () => {
   let component: WorkBreakdownQuantityGridComponent;
@@ -45,6 +49,10 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     };
   };
 
+  const hcuiEstimatesApiStub: HcuiEstimatesApi = <any> {
+    estimateWbsTreeList$: EMPTY,
+  }
+
   beforeEach(() => {
     const columnDefinitionsStub = {
       name: {},
@@ -56,7 +64,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
         return getMockGridOptions();
       },
     };
-    
+
     const hcuiWbsApiStub = {
       wbsNodesList$: EMPTY
     };
@@ -76,6 +84,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
         { provide: TypicalWbsGridConfig, useFactory: () => gridConfigStub },
         { provide: WorkBreakdownQuantityGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: HcuiWbsApi, useFactory: () => hcuiWbsApiStub },
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiStub },
       ],
     })
       .overrideComponent(WorkBreakdownQuantityGridComponent, {
@@ -98,6 +107,80 @@ describe('WorkBreakdownQuantityGridComponent', () => {
   it('should create', () => {
     initComponent();
     expect(component).toBeTruthy();
+  });
+
+  it('should display the WBS categories', () => {
+    initComponent();
+    const region = 'UK';
+    const companyCategories = [
+      <WbsTreeResponse>{
+        forestId: 'forestId',
+        id: 'treeId1',
+        name: 'WorkBreakdown3',
+        industry: DiscriminatorIndustry.Electrical,
+        region: region,
+      },
+      <WbsTreeResponse>{
+        forestId: 'forestId',
+        id: 'treeId2',
+        name: 'WorkBreakdown4',
+        industry: DiscriminatorIndustry.Electrical,
+        region: region,
+      },
+    ];
+
+    const wbsTreeList = [
+      <WorkBreakdownTree>{
+        color: 'red',
+        id: 'treeId1',
+        name: 'WorkBreakdown3',
+      },
+      <WorkBreakdownTree>{
+        color: 'red',
+        id: 'treeId2',
+        name: 'WorkBreakdown4',
+      },
+    ];
+
+    const translocoService = TestBed.inject(TranslocoService);
+    jest.spyOn(translocoService, 'translate').mockImplementation((args) => {
+      if(args === 'typicals.workBreakdown.treeNames.WorkBreakdown3') {
+        return 'Phase';
+      } else if(args === 'typicals.workBreakdown.treeNames.WorkBreakdown4') {
+        return 'Area';
+      }
+    });
+
+    const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
+    hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTreeList);
+
+    initComponent();
+
+    expect(component.wbsList).toEqual([
+      { id: companyCategories[1].id, name: 'Area' },
+      { id: companyCategories[0].id, name: 'Phase' },
+    ]);
+  });
+
+  it('should set the selected category ', () => {
+    const wbsTreeList = [
+      <WorkBreakdownTree>{
+        color: 'red',
+        id: 'treeId1',
+        name: 'WorkBreakdown3',
+      },
+      <WorkBreakdownTree>{
+        color: 'red',
+        id: 'treeId2',
+        name: 'WorkBreakdown4',
+      },
+    ];
+
+    const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
+    hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTreeList);
+
+    component.changeCategory({ id: 'treeId2', name: 'WorkBreakdown4' });
+    expect(component.selectedCategoryId).toEqual('treeId2');
   });
 
   it('should set the gridOptions on ngOnInit', () => {

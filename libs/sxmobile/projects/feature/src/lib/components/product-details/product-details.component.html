@@ -93,7 +93,10 @@
 
   <div class="product-actions position-fixed w-100">
     <div class="counter-container">
-      <mep-counter-button class="w-100 d-flex"></mep-counter-button>
+      <mep-counter-button class="w-100 d-flex"
+                          [config]="getCounterConfig(selectedProduct)"
+                          (counterChange)="handleCounterChange($event, selectedProduct)"
+      ></mep-counter-button>
     </div>
     <div class="quick-list-btn-wrapper">
       <dx-button

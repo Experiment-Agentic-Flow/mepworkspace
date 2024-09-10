@@ -1,27 +1,20 @@
-import { TypicalItemsComponent } from './../typical-items/typical-items.component';
-import {
-  CUSTOM_ELEMENTS_SCHEMA,
-  Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
-  OnInit,
-  Output,
-} from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { featureScopeFactory } from '../transloco.scope';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
-import { Observable, Subject, filter, of, takeUntil } from 'rxjs';
-import { Router } from '@angular/router';
-import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
+import { Observable, Subject, filter, of, take, takeUntil } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TypicalItemsGridComponent } from '../typical-items-grid/typical-items-grid.component';
+import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
 
 @Component({
   selector: 'manage-typicals',
@@ -38,8 +31,8 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
     NgxTrimDirectiveModule,
-    TypicalsWorkBreakdownQuantityComponent,
-    TypicalItemsComponent,
+    TypicalItemsGridComponent,
+    WorkBreakdownQuantityGridComponent,
   ],
   providers: [
     {
@@ -50,24 +43,23 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
+export class ManageTypicalsComponent implements OnInit, OnDestroy {
   TYPICALS_OUTLET_NAME = 'aux';
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  @Input() isEditTypicals: boolean;
+  isEditTypicals: boolean;
   @Output() closeManageTypicalsPopUp: EventEmitter<boolean> = new EventEmitter();
-  @Output() typicalsCreated: EventEmitter<any> = new EventEmitter();
-  @Output() typicalsEdited: EventEmitter<any> = new EventEmitter();
 
   isOnSubmit = false;
   errorKey: string = null;
   isSpinnerVisible$: Observable<boolean>;
-  isDisabledSaveButton = false;
   manageTypicalsForm: FormGroup = new FormGroup({});
   estimateId: string;
   trimOption: string;
   typicalExists: boolean;
+  selectedTypical: { id: string; name: string };
+  items: EstimateLineItem[] = [];
 
   get typicalName() {
     return this.manageTypicalsForm.get('typicalsName') || null;
@@ -83,11 +75,17 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
 
   constructor(
     private router: Router,
+    private route: ActivatedRoute,
     private typicalsFacade: TypicalsFacade,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private estimateTakeoffApi: EstimateTakeoffApi
   ) {
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.estimateId = selectedEstimateId;
+    });
+
+    this.estimateTakeoffApi.selectedTypical$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedTypical) => {
+      this.selectedTypical = selectedTypical;
     });
   }
 
@@ -122,6 +120,17 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
       }),
     });
 
+    this.isEditTypicals = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
+
+    if (this.isEditTypicals) {
+      this.items = []; // will be loaded from api based on selected typical id
+      this.manageTypicalsForm.get('typicalsName').setValue(this.selectedTypical.name);
+    } else {
+      this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {
+        this.items = items;
+      });
+    }
+
     this.manageTypicalsForm.controls.typicalsName.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.manageTypicalsForm.controls.typicalsName.clearAsyncValidators();
     });
@@ -140,13 +149,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
     return this.typicalExists ? of({ notUniqueName: true }) : of(null);
   }
 
-  ngOnChanges(): void {
-    this.isDisabledSaveButton = false;
-    if (this.isEditTypicals) {
-      this.isDisabledSaveButton = true;
-    }
-  }
-
   closePopUp() {
     this.closeManageTypicalsPopUp.emit(false);
     this.manageTypicalsForm.reset();
@@ -156,10 +158,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
     const outlets = {};
     outlets[this.TYPICALS_OUTLET_NAME] = null;
     this.router.navigate([{ outlets: outlets }]);
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
   }
 
   onPopupHiding() {
@@ -172,5 +170,9 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
     if (this.manageTypicalsForm.valid) {
       this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
     }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

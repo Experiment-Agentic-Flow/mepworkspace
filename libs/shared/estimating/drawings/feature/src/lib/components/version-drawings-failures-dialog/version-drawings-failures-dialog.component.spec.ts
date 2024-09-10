@@ -1,0 +1,48 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { VersionDrawingsFailuresDialogComponent   } from './version-drawings-failures-dialog.component';
+
+describe('VersionDrawingsFailuresDialogComponent  ', () => {
+  let component: VersionDrawingsFailuresDialogComponent;
+  let fixture: ComponentFixture<VersionDrawingsFailuresDialogComponent>;
+ 
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [
+        VersionDrawingsFailuresDialogComponent,       
+      ],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+      providers: [ ],
+    }).compileComponents();
+  });
+
+  function createComponent() {
+    fixture = TestBed.createComponent(VersionDrawingsFailuresDialogComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
+
+  it('should create', () => {
+    createComponent();
+    expect(component).toBeTruthy();
+  });
+
+  describe('onCloseClicked', () => {
+    it('should emit that close was clicked', () => {
+      createComponent();
+      spyOn(component.closeClicked, 'emit');
+
+      component.onCloseClicked({});
+
+      expect(component.closeClicked.emit).toHaveBeenCalled();
+    });
+  });
+});

@@ -20,17 +20,19 @@ describe('CreateCustomItemComponent', () => {
     },
   };
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        MockModule(NgSelectModule), FormsModule, ReactiveFormsModule
+        NgSelectModule,
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [
         CreateCustomItemComponent,
