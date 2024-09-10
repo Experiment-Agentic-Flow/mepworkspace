@@ -1,5 +1,5 @@
-@CanvasStyle @ignore
-Feature: Canvas Style
+@CanvasStyle 
+Feature: Create style from the canvas
 
 @CanvasStyle
 Scenario: Create New Style from the Canvas
@@ -7,7 +7,3 @@ Scenario: Create New Style from the Canvas
   When the estimator creates a new style from the canvas
   Then the estimator validates the created job style
   
-  Examples: 
-    | unitOfMeasure                | 
-    | Imperial (feet, inches)      | 
-    | Metric (centimeters, meters) |

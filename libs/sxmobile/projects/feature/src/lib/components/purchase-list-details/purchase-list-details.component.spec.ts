@@ -180,7 +180,7 @@ describe('PurchaseListDetailsComponent', () => {
   describe('handleProductsAddedToQuickList', () => {
     it('should show spinner and update quickList when quick lists and project are available', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      const mockQuickLists = { '1': mockQuickList };
+      const mockQuickLists = { '1': { items: mockQuickList } };
 
       projectsFacade.getQuickLists$ = of(mockQuickLists);
       projectsFacade.selectedProject$ = of(mockSelectProject as ProcurementProject);
