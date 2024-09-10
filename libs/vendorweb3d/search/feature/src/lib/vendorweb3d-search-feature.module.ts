@@ -11,6 +11,7 @@ import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule } from 'devextre
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SearchComponent } from './containers/search/search.component';
+import { GeneralPageHeaderComponent } from './components/general-page-header.component';
 
 export const searchRoutes: Route[] = [
   {
@@ -35,7 +36,7 @@ export const searchRoutes: Route[] = [
     TranslocoLocaleModule,
     TranslocoDirective,
   ],
-  declarations: [SearchComponent],
+  declarations: [SearchComponent, GeneralPageHeaderComponent],
   exports: [],
   providers: [
     {
