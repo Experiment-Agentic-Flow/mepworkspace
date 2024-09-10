@@ -1,7 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { debounceTime, Subject, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
-import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, SearchMode } from '@hcworkspace/sxmobile/projects/model';
 import DevExpress from 'devextreme';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -23,8 +23,7 @@ export class AppComponent implements OnInit, OnDestroy {
   allUserProjectsItems: ProcurementProject[];
   showSpinner: boolean;
   searchVisible: boolean = false;
-  searchSubject = new Subject<string>();
-
+  searchSubject$ = new Subject<string>();
 
   constructor(
     private router: Router,
@@ -79,18 +78,34 @@ export class AppComponent implements OnInit, OnDestroy {
         this.router.navigate([`/projects/${this.selectedProjectId}/quick-list`]);
         this.showSpinner = true;
       } else if (iconName === 'search') {
-        this.navigationStateService.projectsDropdownVisible = !this.navigationStateService.projectsDropdownVisible;
-        this.searchVisible = !this.navigationStateService.projectsDropdownVisible;
+        this.navigationStateService.projectsDropdownVisible = false;
+        this.searchVisible = true;
       }
     });
+    this.subscribeOnSearch();
+  }
 
-    this.searchSubject.pipe(debounceTime(1000)).subscribe((searchText) => {
-      this.projectsService.loadListProducts(searchText);
+  private subscribeOnSearch() {
+    this.searchSubject$.pipe(debounceTime(1000)).subscribe((searchText) => {
+      switch (this.navigationStateService.searchMode) {
+        case SearchMode.Projects:
+          // todo: handle search for current search mode
+          break;
+        case SearchMode.Lists:
+          // todo: handle search for current search mode
+          break;
+        case SearchMode.ListProducts:
+          debugger;
+          this.projectsService.loadListProducts(searchText);
+          break;
+        default:
+          break;
+      }
     });
   }
 
   onSearch($event) {
-    this.searchSubject.next($event.event.target.value);
+    this.searchSubject$.next($event.event.target.value);
   }
 
   private updateBadge(iconElement: HTMLElement, itemCount: number): void {
