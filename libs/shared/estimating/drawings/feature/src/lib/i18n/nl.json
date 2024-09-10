@@ -16,7 +16,10 @@
     "continue": "Doorgaan",
     "selectSystems": "Volgende: Systemen",
     "nextTakeOff": "Volgende: Start hoeveelheden bepalen",
-    "noScaleSet": "Schaal vereist"
+    "noScaleSet": "Schaal vereist",
+    "scaleDetected": "Schaal werd automatisch herkend",
+    "scaleNotDetected": "Schaal kon niet automatisch worden herkend",
+    "calibrateDrawing": "Kalibreren"
   },
   "takeoff": {
     "uploadNewDrawing": "Nieuwe tekening uploaden",

@@ -52,9 +52,15 @@ export const itemDeleted = createAction(
   props<{ listId: string; itemId: string }>()
 );
 
-export const itemDeletedSuccess = createAction('[Content List Management] Item Deleted Success');
+export const itemDeletedSuccess = createAction(
+  '[Content List Management] Item Deleted Success',
+  props<{ itemId: string }>()
+);
 
-export const itemDeletedFailure = createAction('[Content List Management] Item Deleted Failure');
+export const itemDeletedFailure = createAction(
+  '[Content List Management] Item Deleted Failure',
+  props<{ itemId: string }>()
+);
 
 export const loadItems = createAction('[Content List Management] Load Items', props<{ listId: string }>());
 

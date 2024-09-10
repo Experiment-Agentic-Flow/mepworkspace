@@ -217,4 +217,26 @@ describe('TrimbleContentExplorerFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(TrimbleContentExplorerActions.deleteExtendedDataItem({ itemId }));
     });
   });
+
+  describe('extendedDataLoadedSuccessfully$', () => {
+    it('should provide extendedDataLoadedSuccessfully value from state', () => {
+      const extendedDataLoadedSuccessfully = true;
+
+      store.overrideSelector(trimbleContentExplorerQuery.getExtendedDataLoadedSuccessfully, extendedDataLoadedSuccessfully);
+
+      facade.extendedDataLoadedSuccessfully$.subscribe(value => {
+        expect(value).toEqual(extendedDataLoadedSuccessfully);
+      })
+    });
+  });
+
+  describe('resetLoadedExtendedDataSuccessfully', () => {
+    it('should dispatch resetLoadedExtendedDataSuccessfully action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.resetLoadedExtendedDataSuccessfully();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(TrimbleContentExplorerActions.resetLoadedExtendedDataSuccessfully());
+    });
+  });
 });

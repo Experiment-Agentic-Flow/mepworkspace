@@ -33,7 +33,7 @@ describe('TermsOfServiceFacade', () => {
 
   it('should dispatch an action to get terms of service url', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    mockStore.dispatch = jest.fn(() => 'dispatch');
     const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
 
     subject.getTermsOfService('sku', true);
@@ -43,7 +43,7 @@ describe('TermsOfServiceFacade', () => {
 
   it('should return the current terms of service download url', () => {
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake(selector => {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
       if (selector === termsQuery.getTermsDownloadUrl) {
         return of('http://test-downloadUrl');
       }
@@ -59,7 +59,7 @@ describe('TermsOfServiceFacade', () => {
 
   it('should return if terms of service is loaded', () => {
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake(selector => {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
       if (selector === termsQuery.isTermsLoaded) {
         return of(true);
       }
@@ -88,7 +88,7 @@ describe('TermsOfServiceFacade', () => {
   it('should log out on logout', () => {
     const termsOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
     const stateService = TestBed.inject(StateService);
-    const spy = spyOn(stateService, 'logout');
+    const spy = jest.spyOn(stateService, 'logout');
 
     termsOfServiceFacade.logout();
     expect(spy).toHaveBeenCalled();
@@ -97,7 +97,7 @@ describe('TermsOfServiceFacade', () => {
   it('should return the terms of service', () => {
     const mockStore = TestBed.inject(Store);
     const terms = { id: 'id1', productSku: 'sku' } as any;
-    spyOn(mockStore, 'select').and.callFake(selector => {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
       if (selector === termsQuery.getTermsOfService) {
         return of(terms);
       }
@@ -113,7 +113,7 @@ describe('TermsOfServiceFacade', () => {
 
   it('should return if terms of service were accepted', () => {
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake(selector => {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
       if (selector === termsQuery.getTermsAcceptedStatus) {
         return of(false);
       }
@@ -129,7 +129,7 @@ describe('TermsOfServiceFacade', () => {
 
   it('should dispatch acceptTermsOfService action to set the accepted terms of service', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    mockStore.dispatch = jest.fn(() => 'dispatch');
     const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
 
     subject.acceptTermsOfService({} as any);
@@ -139,7 +139,7 @@ describe('TermsOfServiceFacade', () => {
 
   it('should dispatch getAcceptanceTermsStatus action to return if the latest terms were accepted', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
+    mockStore.dispatch = jest.fn(() => 'dispatch');
     const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
 
     subject.getAcceptanceTermsStatus('sku', true);
