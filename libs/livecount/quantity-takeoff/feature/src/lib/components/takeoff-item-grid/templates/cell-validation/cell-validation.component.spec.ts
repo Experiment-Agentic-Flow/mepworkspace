@@ -172,6 +172,87 @@ describe('CellValidationComponent', () => {
     expect(cellTemplate.innerText).toEqual('266.53');
   }));
 
+  it('should display the restore icon when isManuallyEdited is true and parentId is not null', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      parentId: 'parentId',
+      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+    fixture.detectChanges();
+
+    const manuallyEditedIcon = fixture.debugElement.nativeElement.querySelector(
+      '#manuallyEditedIcon'
+    ) as HTMLDivElement;
+
+    expect(manuallyEditedIcon).toBeDefined();
+  }));
+
+  it('should not display the restore icon when isManuallyEdited is false', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      parentId: 'parentId',
+      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: false },
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+    fixture.detectChanges();
+
+    const manuallyEditedIcon = fixture.debugElement.nativeElement.querySelector(
+      '#manuallyEditedIcon'
+    ) as HTMLDivElement;
+
+    expect(manuallyEditedIcon).toBeNull();
+  }));
+
+  it('should not display the restore icon when parentId is null', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      parentId: undefined,
+      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+    fixture.detectChanges();
+
+    const manuallyEditedIcon = fixture.debugElement.nativeElement.querySelector(
+      '#manuallyEditedIcon'
+    ) as HTMLDivElement;
+
+    expect(manuallyEditedIcon).toBeNull();
+  }));
+  
   it('should call restoreQuantity', () => {
     createComponent();
     let cellData: { column: { name: string }; data: { id: string; count: any } } = {
