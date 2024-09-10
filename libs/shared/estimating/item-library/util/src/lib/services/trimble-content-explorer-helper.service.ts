@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { AssemblyItemUi } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import {
@@ -52,7 +53,36 @@ export class TrimbleContentExplorerHelperService {
     return resultItem;
   }
 
-  configureContentItem(baseContentItem: ContentItem,extendedDiscoveryItem: ExtendedDiscoveryItem, laborUnit: LaborUnits): ContentItem {
+  updateCustomPropertiesForAssemblyItem(
+    assemblyItem: AssemblyItemUi,
+    foundExtendedAttributesItem: TrimbleContentListItem
+  ): AssemblyItemUi {
+    let resultItem: AssemblyItemUi = {
+      ...assemblyItem,
+    };
+
+    if (foundExtendedAttributesItem?.itemProps.customLabor != null) {
+      resultItem.labor = foundExtendedAttributesItem.itemProps.customLabor;
+    }
+
+    if (foundExtendedAttributesItem?.itemProps.discountMultiplier != null) {
+      resultItem.price = assemblyItem.price
+        ? assemblyItem.price * foundExtendedAttributesItem.itemProps.discountMultiplier
+        : assemblyItem.price;
+    }
+
+    if (foundExtendedAttributesItem?.itemProps.netPrice != null) {
+      resultItem.price = foundExtendedAttributesItem.itemProps.netPrice;
+    }
+
+    return resultItem;
+  }
+
+  configureContentItem(
+    baseContentItem: ContentItem,
+    extendedDiscoveryItem: ExtendedDiscoveryItem,
+    laborUnit: LaborUnits
+  ): ContentItem {
     const netPrice = extendedDiscoveryItem.netPrice;
     const discountMultiplier = extendedDiscoveryItem.discountMultiplier;
     const priceOrigin = extendedDiscoveryItem.isCompanyDefined ? PriceOrigin.CompanyDefined : null;
@@ -60,7 +90,7 @@ export class TrimbleContentExplorerHelperService {
     const isCompanyDefinedLabor =
       extendedDiscoveryItem.customLaborManuallyChanged && laborUnit === LaborUnits.TrimbleLabor;
     const laborOrigin = isCompanyDefinedLabor ? LaborOrigin.CompanyDefined : null;
-    const laborHours = isCompanyDefinedLabor ? extendedDiscoveryItem.customLabor : baseContentItem.laborHours
+    const laborHours = isCompanyDefinedLabor ? extendedDiscoveryItem.customLabor : baseContentItem.laborHours;
 
     const item: ContentItem = {
       ...baseContentItem,
