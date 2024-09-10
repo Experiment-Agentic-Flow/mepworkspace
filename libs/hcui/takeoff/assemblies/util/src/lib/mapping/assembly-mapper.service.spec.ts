@@ -1,8 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { AssemblyMapperService } from './assembly-mapper.service';
-import { AssemblyType, CalculationBaseType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyType,
+  CalculationBaseType,
+  Catalog,
+  ContentItem,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { EstimateLineItem, Origin } from "@hcworkspace/takeoff/estimate/model";
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyMapperService } from './assembly-mapper.service';
 
 describe('AssemblyMapperService', () => {
   beforeEach(() => {
@@ -19,11 +25,11 @@ describe('AssemblyMapperService', () => {
       catalog: 'catalog',
       itemDescription: 'description',
       children: [mockAssemblyItemContent()],
-      measureType: ItemMeasureType.Count
+      measureType: ItemMeasureType.Count,
     } as ContentItem;
 
     return assemblyContent;
-  }
+  };
 
   const mockAssemblyItemContent = () => {
     const assemblyItemContent = {
@@ -48,26 +54,26 @@ describe('AssemblyMapperService', () => {
       netPrice: 0,
       priceOrigin: undefined,
       laborOrigin: undefined,
-      laborType: undefined
+      laborType: undefined,
     } as ContentItem;
 
     return assemblyItemContent;
-  }
+  };
 
   const mockEstimateLineItem = () => {
     const item = {
       id: 'item-id',
-      discountMultiplier : 1,
-      estimateId: "estimate-id",
+      discountMultiplier: 1,
+      estimateId: 'estimate-id',
       isAssembly: false,
       labor: 0,
       laborTotal: 0,
-      manufacturer: "manufacturer",
-      material: "material",
+      manufacturer: 'manufacturer',
+      material: 'material',
       netPrice: 0,
       origin: Origin.Manual,
       priceTotal: 0,
-      sizeString: "size-string",
+      sizeString: 'size-string',
       sizes: [],
       wbsMetadata: {},
       catalog: Catalog.Custom,
@@ -85,11 +91,11 @@ describe('AssemblyMapperService', () => {
       quantity: 10,
       size: 'item-size',
       unitPrice: 123,
-      laborValues: {}
+      laborValues: {},
     } as EstimateLineItem;
 
     return item;
-  }
+  };
 
   const mockComponentLineItem = () => {
     const componentLineItem = {
@@ -116,7 +122,7 @@ describe('AssemblyMapperService', () => {
     };
 
     return componentLineItem;
-  }
+  };
 
   it('should map a content item to an assembly', () => {
     const subject = TestBed.inject(AssemblyMapperService);
@@ -152,7 +158,7 @@ describe('AssemblyMapperService', () => {
     const result = subject.mapContentItemToAssembly(assemblyContent);
 
     // Assert
-    expect(result.items).toEqual([])
+    expect(result.items).toEqual([]);
   });
 
   it('should map a content item to an assembly item', () => {
@@ -188,7 +194,7 @@ describe('AssemblyMapperService', () => {
       netPrice: assemblyItemContent.netPrice,
       priceOrigin: assemblyItemContent.priceOrigin,
       laborOrigin: assemblyItemContent.laborOrigin,
-      laborType: assemblyItemContent.laborType
+      laborType: assemblyItemContent.laborType,
     });
   });
 
@@ -220,23 +226,23 @@ describe('AssemblyMapperService', () => {
       size: componentLine.sizeString,
       totalQuantity: 9,
       unitPrice: componentLine.unitPrice,
-      laborValues: {}
+      laborValues: {},
     });
   });
 
   it('should map a line item to an assembly', () => {
     const subject = TestBed.inject(AssemblyMapperService);
 
-    let assembly = {...mockEstimateLineItem(), assemblyCount: 10, assemblyLength: 100};
+    let assembly = { ...mockEstimateLineItem(), assemblyCount: 10, assemblyLength: 100 };
     let content = [
       {
         ...mockEstimateLineItem(),
         assemblyProperties: {
           itemFrequency: 3,
           itemQuantity: 2,
-          calculationBase: CalculationBaseType.Length
+          calculationBase: CalculationBaseType.Length,
         },
-        quantity: 14
+        quantity: 14,
       },
       {
         ...mockEstimateLineItem(),
@@ -244,8 +250,8 @@ describe('AssemblyMapperService', () => {
           itemFrequency: 5,
           itemQuantity: 4,
         },
-        quantity: 19
-      }
+        quantity: 19,
+      },
     ];
 
     //"old" assemblies don't have an assemblyItemFrequency property
@@ -290,7 +296,7 @@ describe('AssemblyMapperService', () => {
           size: assembly.sizeString,
           totalQuantity: 14,
           unitPrice: assembly.unitPrice,
-          laborValues: {}
+          laborValues: {},
         } as AssemblyItem,
         {
           assemblyItemId: result.items[1].assemblyItemId,
@@ -313,9 +319,9 @@ describe('AssemblyMapperService', () => {
           size: assembly.sizeString,
           totalQuantity: 19,
           unitPrice: assembly.unitPrice,
-          laborValues: {}
-        } as AssemblyItem
-      ]
+          laborValues: {},
+        } as AssemblyItem,
+      ],
     } as Assembly);
   });
 
@@ -350,15 +356,14 @@ describe('AssemblyMapperService', () => {
       size: componentLine.sizeString,
       totalQuantity: 9,
       unitPrice: componentLine.unitPrice,
-      laborValues: {}
+      laborValues: {},
     });
   });
-
 
   it('should map an assembly item to a line item', () => {
     const subject = TestBed.inject(AssemblyMapperService);
 
-    const assemblyItem : AssemblyItem = {
+    const assemblyItem: AssemblyItem = {
       estimateLineItemId: 'id',
       assemblyItemId: 'id',
       frequency: 10,
@@ -378,34 +383,36 @@ describe('AssemblyMapperService', () => {
       size: 'item-size',
       unitPrice: 123,
       totalQuantity: 5,
-      laborValues: {}
-    }
+      laborValues: {},
+    };
 
     // Act
     const result = subject.mapAssemblyItemToLineItem(assemblyItem);
 
     // Assert
-    expect(result).toEqual(jasmine.objectContaining({
-      id: assemblyItem.estimateLineItemId,
-      assemblyProperties:{
-        itemFrequency: assemblyItem.frequency,
-        itemQuantity: assemblyItem.quantity,
-        calculationBase: assemblyItem.calculationBase,
-      },
-      catalog: assemblyItem.catalog,
-      catalogNumber: assemblyItem.catalogNumber,
-      itemDescription: assemblyItem.itemDescription,
-      itemId: assemblyItem.itemId,
-      itemType: assemblyItem.itemType,
-      labor: assemblyItem.laborHours,
-      laborQuantity: assemblyItem.laborQuantity,
-      manufacturer: assemblyItem.manufacturer,
-      material: assemblyItem.material,
-      measureType: assemblyItem.measureType,
-      priceQuantity: assemblyItem.priceQuantity,
-      quantity: assemblyItem.totalQuantity,
-      sizeString: assemblyItem.size,
-      unitPrice: assemblyItem.unitPrice,
-    }));
+    expect(result).toEqual(
+      jasmine.objectContaining({
+        id: assemblyItem.estimateLineItemId,
+        assemblyProperties: {
+          itemFrequency: assemblyItem.frequency,
+          itemQuantity: assemblyItem.quantity,
+          calculationBase: assemblyItem.calculationBase,
+        },
+        catalog: assemblyItem.catalog,
+        catalogNumber: assemblyItem.catalogNumber,
+        itemDescription: assemblyItem.itemDescription,
+        itemId: assemblyItem.itemId,
+        itemType: assemblyItem.itemType,
+        labor: assemblyItem.laborHours,
+        laborQuantity: assemblyItem.laborQuantity,
+        manufacturer: assemblyItem.manufacturer,
+        material: assemblyItem.material,
+        measureType: assemblyItem.measureType,
+        priceQuantity: assemblyItem.priceQuantity,
+        quantity: assemblyItem.totalQuantity,
+        sizeString: assemblyItem.size,
+        unitPrice: assemblyItem.unitPrice,
+      })
+    );
   });
 });

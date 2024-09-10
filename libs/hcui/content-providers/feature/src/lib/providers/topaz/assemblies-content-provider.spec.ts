@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
@@ -15,7 +16,6 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AssembliesContentProvider } from './assemblies-content-provider';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 describe('AssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
