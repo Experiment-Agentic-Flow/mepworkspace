@@ -114,18 +114,6 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     };
 
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-
-    this.sourceValues = this.typicalItemsGridConfig.getSourceFilterValues();
-    this.gridOptions.columns.find((col) => col.dataField === 'catalog').lookup = {
-      dataSource: (options) => {
-        return {
-          store: this.sourceValues,
-          filter: options.data ? ['Catalog', '=', options.data.Catalog] : null,
-        };
-      },
-      valueExpr: 'key',
-      displayExpr: 'translation',
-    };
     this.prepareGridToolBar();
   }
 
