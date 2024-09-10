@@ -4,28 +4,38 @@ import { VersionDrawingsLinkComponent } from './version-drawings-link.component'
 import { MockComponent, MockService } from 'ng-mocks';
 import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
 import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selection-grid/version-drawings-selection-grid.component';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EMPTY, of } from 'rxjs';
 import { VersionDrawingsLinkedGridComponent } from '../version-drawings-linked-grid/version-drawings-linked-grid.component';
 import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExtendedDrawing } from '../../models/extended-drawing';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsLinkComponent;
   let fixture: ComponentFixture<VersionDrawingsLinkComponent>;
   let drawingsFacade: DrawingsFacade;
+  let versionDrawingsFacade: VersionDrawingsFacade;
+  let estimatesApi: EstimatesApi;
 
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade, {
       currentActiveDrawings$: EMPTY,
     });
 
+    versionDrawingsFacade = MockService(VersionDrawingsFacade, {
+      completedVersionDrawingRequest$: EMPTY,
+    });
+    estimatesApi = {
+      selectedEstimateId$: of('estimate-id')
+    } as EstimatesApi;
+
     await TestBed.configureTestingModule({
       declarations: [
         VersionDrawingsLinkComponent,
         MockComponent(NewVersionDrawingsGridComponent),
         MockComponent(VersionDrawingsSelectionGridComponent),  
-        MockComponent(VersionDrawingsLinkedGridComponent)      
+        MockComponent(VersionDrawingsLinkedGridComponent)  
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -38,6 +48,8 @@ describe('VersionDrawingsLinkComponent', () => {
       ],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
+        { provide: VersionDrawingsFacade, useFactory: () => versionDrawingsFacade },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
       ],
     }).compileComponents();
   });
@@ -55,6 +67,15 @@ describe('VersionDrawingsLinkComponent', () => {
     
     expect(component).toBeTruthy();
   });
+
+ describe('constructor', () => {
+    it('should set the selectedEstimateId', () => {
+      createComponent();
+
+      expect(component.estimateId).toEqual('estimate-id');
+    });
+  });
+
 
   describe('ngOnInit', () => {
     it('should set the selected Drawings quantity to 0 and drawingsSelectedOfQuantity to the lenth of the selected Drawings', () => {
@@ -108,12 +129,15 @@ describe('VersionDrawingsLinkComponent', () => {
   });
 
   describe('copyAnnotationsToNewVersions', () => {
-    it('should set the inProgressModelVisible to true ', () => {
+    it('should start the orchestration process with the first item in the array ', () => {
       createComponent();
+      component.selectedLinkedDrawings = [<any>{currentDrawing: <any>{id:'1234'}, newDrawing: <any>{id:'567'}}];
       component.inProgressDialogVisible = false;
+      spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
 
       component.copyAnnotationsToNewVersions();
 
+      expect(versionDrawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith('1234', '567', null);
       expect(component.inProgressDialogVisible).toEqual(true);
     });
   });
@@ -277,9 +301,11 @@ describe('VersionDrawingsLinkComponent', () => {
     it('should unsubscribe from all subscriptions', () => {
       createComponent();
       spyOn(component.unsubscribe$, 'next');
+      spyOn(versionDrawingsFacade, 'disconnectVersionDrawingHub');
       
       component.ngOnDestroy();
 
+      expect(versionDrawingsFacade.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');
       expect(component.unsubscribe$.next).toHaveBeenCalled();
     });
   });
