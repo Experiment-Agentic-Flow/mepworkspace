@@ -21,6 +21,7 @@ import { StoreModule } from '@ngrx/store';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { metaReducers, reducers } from './+state/app.reducer';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Vendorweb3dHomePageDataAccessModule } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
 import { Vendorweb3dSearchDataAccessModule } from '@hcworkspace/vendorweb3d/search/data-access';
@@ -46,6 +47,7 @@ import { Vendorweb3dSearchFeatureModule } from '@hcworkspace/vendorweb3d/search/
     }),
     EffectsModule.forRoot([MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     TranslocoModule,
     TranslocoLocaleModule,
     Vendorweb3dHomePageDataAccessModule,
@@ -77,7 +79,6 @@ import { Vendorweb3dSearchFeatureModule } from '@hcworkspace/vendorweb3d/search/
     }),
     provideTranslocoLocale(),
   ],
-  bootstrap: [AppComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  bootstrap: [AppComponent]
 })
 export class AppModule {}

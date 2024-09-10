@@ -8,8 +8,11 @@ const getTreeData = createSelector(getSearchState, (state) => state.treeData);
 const getToggleTreeView = createSelector(getSearchState, (state) => state.toggleTreeView);
 const getSelectSchedule = createSelector(getSearchState, (state) => state.selectedSchedulePath);
 
+const getSearchBreadcrumbs = createSelector(getSearchState, (state: Vendorweb3dSearchState) => state.searchBreadcrumbs);
+
 export const searchQuery = {
+  getSearchBreadcrumbs,
   getTreeData,
   getToggleTreeView,
-  getSelectSchedule
+  getSelectSchedule,
 };

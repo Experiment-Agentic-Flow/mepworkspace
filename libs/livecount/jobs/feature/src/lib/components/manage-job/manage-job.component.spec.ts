@@ -4,7 +4,7 @@ import { AbstractControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } 
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateStatus, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -94,6 +94,10 @@ describe('ManageJobComponent', () => {
   function createComponent() {
     fixture = TestBed.createComponent(ManageJobComponent);
     component = fixture.componentInstance;
+    component.statusOptions = [
+      { id: 'None', name: 'None' },
+      { id: 'InProgress', name: 'In progress' },
+    ];
     fixture.detectChanges();
 
     component.createNewProjectOption = <any>{
@@ -155,6 +159,11 @@ describe('ManageJobComponent', () => {
       component.ngOnInit();
       expect(component.currentIndustry).toEqual({ name: 'test', type: DiscriminatorIndustry.Mechanical });
     });
+    it('should set default status value', () => {
+      const component = createComponent();
+      component.ngOnInit();
+      expect(component.selectedStatusId).toEqual('None');
+    });
   });
 
   describe('closePopUp', () => {
@@ -165,6 +174,11 @@ describe('ManageJobComponent', () => {
       component.closePopUp();
 
       expect(component.close.emit).toHaveBeenCalledWith(true);
+    });
+    it('should set default status value', () => {
+      const component = createComponent();
+      component.closePopUp();
+      expect(component.selectedStatusId).toEqual('None');
     });
   });
 
@@ -281,7 +295,6 @@ describe('ManageJobComponent', () => {
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
       component.selectedProject = component.createNewProjectOption;
-
       component.onSubmit();
 
       const estimate = {
@@ -290,9 +303,23 @@ describe('ManageJobComponent', () => {
         projectId: undefined,
         industry: DiscriminatorIndustry.Mechanical,
         version: 2,
+        status: 'None',
       } as Estimate;
 
       expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledOnceWith(estimate);
+    });
+    it('should set selected status ', () => {
+      const component = createComponent();
+      spyOn(component.close, 'emit');
+      component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
+
+      component.jobForm.controls.name.setValue('test');
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.selectedStatusId = 'InProgress';
+      component.onSubmit();
+      let createdJob = component.jobForm.value as Estimate;
+      expect(component.close.emit).toHaveBeenCalledWith(true);
+      expect(createdJob.status).toEqual('InProgress');
     });
   });
 

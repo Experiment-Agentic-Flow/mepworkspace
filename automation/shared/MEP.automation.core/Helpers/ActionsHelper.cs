@@ -552,5 +552,14 @@ namespace MEP.automation.core.Helpers
       var absolutePath = Path.GetFullPath(filePath);
       elementName.SendKeys(absolutePath);
     }
+    public void ClickMultipleRows(By locator,int noofIndex, double maxWaitMs = Times.MINUTE)
+    {
+      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+      _actions.KeyDown(Keys.Control).Click().Build().Perform();
+      for (int index = 0; index < noofIndex; index++)
+      {
+        elements.ElementAt(index).Click();
+      }
+    }
   }
 }

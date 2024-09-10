@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Store } from '@ngrx/store';
 import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
@@ -13,6 +14,7 @@ export class Vendorweb3dSearchFacade {
   isLoadTreeDataCalled$ = this.actions$.pipe(ofType(SearchActions.loadTreeData));
   isLoadTreeDataSuccess$ = this.actions$.pipe(ofType(SearchActions.loadTreeDataSuccess));
   isLoadTreeDataFailure$ = this.actions$.pipe(ofType(SearchActions.loadTreeDataFailure));
+  searchBreadcrumbs$ = this.store.select(searchQuery.getSearchBreadcrumbs);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -23,13 +25,23 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.loadTreeData());
   }
 
-
   // loadChildren(parentName: string) {
   //   this.store.dispatch(SearchActions.loadTreeData({ parentName }));
   // }
 
-
   toggleTreeView(toggleTreeView: boolean): void {
     this.store.dispatch(SearchActions.toggleTreeView({ toggleTreeView }));
+  }
+  
+  setSearchBreadcrumbs(searchBreadcrumbs: Breadcrumb[]) {
+    this.store.dispatch(SearchActions.setSearchBreadcrumbs({ searchBreadcrumbs }));
+  }
+
+  addNewBreadcrumb(searchBreadcrumb: Breadcrumb) {
+    this.store.dispatch(SearchActions.addNewBreadcrumb({ searchBreadcrumb }));
+  }
+
+  searchBreadcrumbsChanged(index: number) {
+    this.store.dispatch(SearchActions.searchBreadcrumbsChanged({ index }));
   }
 }

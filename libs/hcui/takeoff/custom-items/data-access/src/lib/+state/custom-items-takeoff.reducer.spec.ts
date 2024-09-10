@@ -2,7 +2,7 @@ import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-mode
 import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Action } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import * as createCustomItemDetailActions from './create-custom-item-detail/create-custom-item-detail.actions';
 import { CustomItemsTakeoffState, customItemsTakeoffReducer, initialState } from './custom-items-takeoff.reducer';
 import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
@@ -68,10 +68,13 @@ describe('CustomItemsTakeoffReducer', () => {
           estimateId: 'estimateId',
           estimateLineItemId: 'estimateLineItemId',
         } as AnnotationGroup;
-        
+
         const annotationCount = annotationGroup?.annotations.length;
 
-        const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.recommendedContentSelected({ content, annotationCount }));
+        const result = customItemsTakeoffReducer(
+          state,
+          CustomItemsTakeoffAction.recommendedContentSelected({ content, annotationCount })
+        );
 
         expect(result.contentCatalog).toEqual(Catalog.Custom);
         expect(result.contentSize).toEqual('1x2x3');
@@ -110,8 +113,11 @@ describe('CustomItemsTakeoffReducer', () => {
 
   describe('updateSizeDimensions', () => {
     it('should set the size dimensions', () => {
-      const sizeDimensions : string[]= ['12','2','dim']
-      const result = customItemsTakeoffReducer(state, createCustomItemDetailActions.updateSizeDimensions({sizeDimensions}));
+      const sizeDimensions: string[] = ['12', '2', 'dim'];
+      const result = customItemsTakeoffReducer(
+        state,
+        createCustomItemDetailActions.updateSizeDimensions({ sizeDimensions })
+      );
 
       expect(result.sizeDimensions).toEqual(sizeDimensions);
     });
@@ -123,7 +129,10 @@ describe('CustomItemsTakeoffReducer', () => {
       { sizeDimensions: ["12'", '2', 'dim'], expectedResult: "12'x2xdim" },
     ].forEach(({ sizeDimensions, expectedResult }) => {
       it('should set the content size string', () => {
-        const result = customItemsTakeoffReducer( state, createCustomItemDetailActions.updateSizeDimensions({ sizeDimensions }));
+        const result = customItemsTakeoffReducer(
+          state,
+          createCustomItemDetailActions.updateSizeDimensions({ sizeDimensions })
+        );
 
         expect(result.contentSize).toEqual(expectedResult);
       });

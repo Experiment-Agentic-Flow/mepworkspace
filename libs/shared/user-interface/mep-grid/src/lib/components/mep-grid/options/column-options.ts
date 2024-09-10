@@ -2,7 +2,7 @@ import { Type } from '@angular/core';
 import { MEPCellTemplate } from '../templates/common/common-cell-templates.component';
 import { MEPHeaderCellTemplate } from '../templates/common/common-header-cell-templates.component';
 import { Column } from 'devextreme/ui/data_grid';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 export interface MEPColumnOptions extends Omit<Column, 'cellTemplate' | 'headerCellTemplate'> {
   /**
@@ -24,7 +24,7 @@ export interface MEPColumnOptions extends Omit<Column, 'cellTemplate' | 'headerC
   customEditCellTemplate?: { templateName: string; component: Type<any> };
   customHeaderCellTemplate?: { templateName: string; component: Type<any> };
   id?: string;
-  columnHeaderTooltip?: string;  
+  columnHeaderTooltip?: string;
 }
 
 export const defaultColumnOptions: MEPColumnOptions = {
@@ -34,7 +34,7 @@ export const defaultColumnOptions: MEPColumnOptions = {
   columns: undefined,
   dataField: undefined,
   name: undefined,
-  columnHeaderTooltip: undefined,  
+  columnHeaderTooltip: undefined,
   groupCellTemplate: 'groupedHeaderCell',
   headerCellTemplate: 'defaultHeaderCell',
   visible: true,
@@ -44,7 +44,7 @@ export const defaultColumnOptions: MEPColumnOptions = {
   allowReordering: true,
   allowEditing: false,
   allowGrouping: false,
-  showInColumnChooser: true
+  showInColumnChooser: true,
 };
 
 /**
@@ -77,5 +77,5 @@ export const rowSelectorColumn: MEPColumnOptions = createColumnOptions({
   allowResizing: false,
   allowReordering: false,
   cssClass: 'row-selector',
-  showInColumnChooser: false
+  showInColumnChooser: false,
 });

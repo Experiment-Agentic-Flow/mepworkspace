@@ -4,7 +4,7 @@ import * as ResultFilterActions from './result-filter.actions';
 import * as SearchActions from '../search/search.actions';
 import * as SearchFilterActions from '../filters/search-filter.actions';
 import * as SearchProviderActions from '../providers/search-provider.actions';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 export interface ResultFilterState {
   isPanelOpen: boolean;

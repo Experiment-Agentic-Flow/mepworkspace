@@ -6,59 +6,41 @@ describe('Search Selectors', () => {
   let storeState: {
     search: Vendorweb3dSearchState;
   };
-  const mockTreeData: TreeNode[] = [
-    {
-      folders: [
-        {
-          folders: [
-            {
-              folders: [],
-              name: 'Stainless Steel',
-              schedules: [
-                {
-                  id: '65299b4d043e3eaadcf1a6a6',
-                  name: 'Pressure',
-                  path: '.\\Imperial\\Accessories\\ABB\\SS Pressure Transmitter Thrd\\Stainless Steel\\Pressure',
-                },
-              ],
-            },
-          ],
-          name: 'SS Pressure Transmitter Thrd',
-          schedules: null,
-        },
-      ],
-      name: 'ABB',
-      schedules: null,
-    },
-  ];
 
   beforeEach(() => {
     storeState = {
       search: {
-        nodes: mockTreeData,
-        toggleTreeView: true,
-        selectedSchedulePath: 'ABB\\Pressure',
+        searchBreadcrumbs: [],
       },
     };
   });
-  describe('getProjectsState', () => {
+
+  describe('getSearchState', () => {
     it('should select the feature state', () => {
       const mockSearchState: Vendorweb3dSearchState = {
-        nodes: [],
-        toggleTreeView: true,
-        selectedSchedulePath: 'ABB\\Pressure',
+        searchBreadcrumbs: [],
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
       };
 
       const result = getSearchState(state);
+
       expect(result).toBe(mockSearchState);
     });
   });
 
-  it('getTreeData should return the current tree data', () => {
-    const result = searchQuery.getNodes(storeState);
-    expect(result).toEqual(mockTreeData);
+  describe('getSearchBreadcrumbs', () => {
+    it('should return search breadcrumbs', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          searchBreadcrumbs: [{ name: 'search', path: '/search' }],
+        },
+      };
+      const result = searchQuery.getSearchBreadcrumbs(storeState);
+
+      expect(result).toEqual([{ name: 'search', path: '/search' }]);
+    });
   });
 });

@@ -32,6 +32,7 @@
           [ngClass]="{ 'btn-disabled': disableDeleteButton$ | async }"
           (click)="deleteSymbolPoints()"
           [disabled]="disableDeleteButton$ | async"
+          title="{{ t('delete') }}"
         >
           <i class="modus-icons">delete</i>
         </button>

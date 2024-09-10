@@ -6,8 +6,7 @@ import {
   DrawingCount,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import groupBy from 'lodash/groupBy';
-import sortBy from 'lodash/sortBy';
+import { groupBy, sortBy } from 'lodash';
 import { AnnotationSerializer } from './annotation.serializer';
 import { AnnotationObjectInfo } from './canvas/annotation.object.info';
 
@@ -15,7 +14,10 @@ import { AnnotationObjectInfo } from './canvas/annotation.object.info';
   providedIn: 'root',
 })
 export class AnnotationQuantityProcessor {
-  constructor(private annotationSerializer: AnnotationSerializer, private annotationObjectInfo: AnnotationObjectInfo) {}
+  constructor(
+    private annotationSerializer: AnnotationSerializer,
+    private annotationObjectInfo: AnnotationObjectInfo
+  ) {}
 
   getGroupQuantities(annotationGroup: AnnotationGroup, includePendingRun = false): Quantities {
     const multiDrawingLink = this.annotationObjectInfo.getValidMultiDrawingLink(annotationGroup);

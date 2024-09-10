@@ -1,8 +1,7 @@
-import { createReducer, on, Action } from '@ngrx/store';
-import * as MepGridViewsActions from './mep-grid-views.actions';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
-import cloneDeep from 'lodash/cloneDeep';
-import { isGridViewUpdated } from './mep-grid-views.selectors';
+import { Action, createReducer, on } from '@ngrx/store';
+import { cloneDeep } from 'lodash';
+import * as MepGridViewsActions from './mep-grid-views.actions';
 
 export const MEP_GRID_VIEWS_FEATURE_KEY = 'mepGridViews';
 
@@ -38,7 +37,7 @@ const reducer = createReducer(
   })),
   on(MepGridViewsActions.getAllMepGridViews, (state, action) => ({
     ...state,
-    gridViewUpdated: false
+    gridViewUpdated: false,
   })),
   on(MepGridViewsActions.getAllMepGridViewsSuccess, (state, action) => ({
     ...state,
@@ -52,20 +51,20 @@ const reducer = createReducer(
     selectedView: action.view,
   })),
   on(MepGridViewsActions.updateMepGridView, (state, action) => ({
-      ...state,
-      gridViewUpdated: false
+    ...state,
+    gridViewUpdated: false,
   })),
   on(MepGridViewsActions.updateMepGridViewSuccess, (state, action) => {
     const views: View[] = cloneDeep(state.views);
-    let indexToUpdate = views.findIndex(view => view.id === action.view.id);
+    let indexToUpdate = views.findIndex((view) => view.id === action.view.id);
     views[indexToUpdate] = action.view;
 
     return {
       ...state,
       views,
       selectedView: action.view,
-      gridViewUpdated: true
-    }
+      gridViewUpdated: true,
+    };
   }),
   on(MepGridViewsActions.setSelectedView, (state, action) => ({
     ...state,
@@ -79,13 +78,13 @@ const reducer = createReducer(
     ...state,
     isApplicationSettingsGroupExists: action.isExists,
   })),
-  on(MepGridViewsActions.setIsGridUpdated, (state, action) =>({
+  on(MepGridViewsActions.setIsGridUpdated, (state, action) => ({
     ...state,
-    gridViewUpdated: action.isUpdated
+    gridViewUpdated: action.isUpdated,
   })),
   on(MepGridViewsActions.deleteMepGridViewSuccess, (state, action) => {
     const views: View[] = cloneDeep(state.views);
-    const indexToDelete = views.findIndex(view => view.id === action.deletedViewId);
+    const indexToDelete = views.findIndex((view) => view.id === action.deletedViewId);
     const deletedView = views[indexToDelete];
     views.splice(indexToDelete, 1);
 
@@ -94,11 +93,10 @@ const reducer = createReducer(
       views,
       selectedView: views[0],
       deletedView,
-    }
-  }),
+    };
+  })
 );
 
 export function mepGridViewsReducer(state: ViewsState | undefined, action: Action) {
   return reducer(state, action);
 }
-

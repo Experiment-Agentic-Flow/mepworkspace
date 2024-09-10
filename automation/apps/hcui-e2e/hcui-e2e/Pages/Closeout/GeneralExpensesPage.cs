@@ -26,19 +26,19 @@ namespace hcui_e2e.Pages.Closeout
     private By _byOverhead = By.CssSelector("[data-test-field='overhead']");
     private By _byQuantityTxtbox = By.CssSelector("[aria-colindex = '2'] [class='dx-texteditor-input']");
     private By _byQuantity = By.CssSelector("[data-test-field='quantity']");
-    private By _byGeneralExpensesviewLink = By.CssSelector("[ng-reflect-router-link='/estimate-closeout/general-exp']");
+    private By _byGeneralExpensesviewLink = By.CssSelector(".final-pricing-title .clickable-text.view-button");
     private By _bySelectRowIndex = By.CssSelector("[aria-rowindex = '3'] [aria-colindex = '1']");
     private By _byTaxTxtbox = By.CssSelector("[aria-colindex = '5'] [class='dx-texteditor-input']");
     private By _byTax = By.CssSelector("[data-test-field='tax']");
     private By _byTotalCost = By.CssSelector("div[class='closeout-footer-totalcost'] div[class='closeout-footer-value']");
 
-#endregion By locators
+    #endregion By locators
 
     #region methods
 
     public void ClickAddGeneralExpensesButton() => ActionsHelper.Click(_byAddGeneralExpensesButton);
 
-    public void ClickViewlinkinGeneralExpenses() => ActionsHelper.Click(_byGeneralExpensesviewLink);
+    public void ClickViewlinkinGeneralExpenses() => ActionsHelper.Click(_byGeneralExpensesviewLink, index: 1);
 
     public void DeleteGeneralExpensesRow(int index) => ActionsHelper.Click(_byDeleteGeneralExpensesButton, index);
 
@@ -88,36 +88,43 @@ namespace hcui_e2e.Pages.Closeout
     public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byDescription, Times.TEN_SECONDS);
 
     public string ReturnGeneralExpensesTotalCostInFooter() => ActionsHelper.ReturnText(_byTotalCost);
+
     public string ReturnCost(int index)
     {
       List<string> cost = ActionsHelper.ReturnTextFromWebElementsCollection(_byCost);
       return cost[index];
     }
+
     public string ReturnQuantity(int index)
     {
       List<string> quantity = ActionsHelper.ReturnTextFromWebElementsCollection(_byQuantity);
       return quantity[index];
     }
+
     public string ReturnDescription(int index)
     {
       List<string> description = ActionsHelper.ReturnTextFromWebElementsCollection(_byDescription);
       return description[index];
     }
+
     public string ReturnMarkup(int index)
     {
       List<string> markup = ActionsHelper.ReturnTextFromWebElementsCollection(_byMarkup);
       return markup[index];
     }
+
     public string ReturnOverhead(int index)
     {
       List<string> overhead = ActionsHelper.ReturnTextFromWebElementsCollection(_byOverhead);
       return overhead[index];
     }
+
     public string ReturnTax(int index)
     {
       List<string> tax = ActionsHelper.ReturnTextFromWebElementsCollection(_byTax);
       return tax[index];
     }
-#endregion methods
+
+    #endregion methods
   }
 }

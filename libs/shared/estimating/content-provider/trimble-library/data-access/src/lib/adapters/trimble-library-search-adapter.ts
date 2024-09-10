@@ -9,6 +9,7 @@ import {
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import { TrimbleContentListItem } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { filter, map, Observable, switchMap, take } from 'rxjs';
 
@@ -20,7 +21,8 @@ export class TrimbleLibrarySearchAdapter implements ContentSearchAdapter {
 
   constructor(
     private trimbleContentExplorerApi: TrimbleContentExplorerApi,
-    private discoverySearchAdapter: DiscoverySearchAdapter
+    private discoverySearchAdapter: DiscoverySearchAdapter,
+    private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService
   ) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
@@ -54,13 +56,20 @@ export class TrimbleLibrarySearchAdapter implements ContentSearchAdapter {
           const data = topazData.map((item) => {
             const foundExtendedAttributesItem = customItemsListMap.get(item.id);
 
+            const extendedDiscoveryItem = this.trimbleContentExplorerHelperService.calculateCustomProperties(
+              item,
+              foundExtendedAttributesItem
+            );
+
             return {
               ...item,
-              unitPrice: foundExtendedAttributesItem?.itemProps.netPrice ?? item.unitPrice,
-              laborHours: this.getLaborForItem(foundExtendedAttributesItem, item),
+              unitPrice: extendedDiscoveryItem.netPrice,
+              laborHours:
+                this.discoverySearchAdapter.laborUnits === LaborUnits.TrimbleLabor
+                  ? extendedDiscoveryItem.customLabor
+                  : extendedDiscoveryItem.laborHours,
             };
           });
-
           return resolve(data);
         });
     });
@@ -72,15 +81,6 @@ export class TrimbleLibrarySearchAdapter implements ContentSearchAdapter {
       map.set(item.sourceIdentifier, item);
     });
     return map;
-  }
-
-  private getLaborForItem(extendedAttributesItem: TrimbleContentListItem, topazItem: DiscoveryItem): number {
-    let topazItemLaborHours = topazItem.laborHours != null ? Number(topazItem.laborHours) : topazItem.laborHours; //laborHours is string in topaz;
-
-    if (this.discoverySearchAdapter.laborUnits === LaborUnits.TrimbleLabor) {
-      topazItemLaborHours = extendedAttributesItem?.itemProps.customLabor ?? topazItemLaborHours;
-    }
-    return topazItemLaborHours;
   }
 
   loadResultFilters(

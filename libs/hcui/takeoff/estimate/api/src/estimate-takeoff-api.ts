@@ -3,7 +3,6 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 export abstract class EstimateTakeoffApi {
-
   abstract linkAnnotation$: Observable<{
     selectedLineItemId: string;
     itemDescription: string;
@@ -12,4 +11,5 @@ export abstract class EstimateTakeoffApi {
 
   abstract toggleTakeoff$: Observable<{ toggleTakeoff: boolean }>;
   abstract selectedItems$: Observable<EstimateLineItem[]>;
+  abstract selectedTypical$: Observable<{ id: string; name: string }>;
 }

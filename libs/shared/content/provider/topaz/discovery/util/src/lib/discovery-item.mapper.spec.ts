@@ -162,6 +162,46 @@ describe('Discovery Item Mapper', () => {
     );
   });
 
+  it(`should handle undefined references from discovery item response`, () => {
+    const discoveryItemResponse = <DiscoveryItemResponse>{
+      componentId: 'component-id-1',
+      componentName: 'NULL',
+      product: {
+        type: 'type-1',
+        description: 'description-1',
+        name: 'name-1',
+        manufacturerName: 'manufacturer-name-1',
+      },
+      attributes: {
+        measureType: 'measure-type-1',
+        material: 'material-1',
+        finish: 'finish-1',
+        color: 'color-1',
+      },
+      contributors: undefined,
+    };
+
+    expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.TrimbleLabor)).toEqual(
+      jasmine.objectContaining({
+        catalogNumber: undefined,
+        id: 'component-id-1',
+        itemDescription: 'name-1',
+        itemType: 'type-1',
+        laborHours: undefined,
+        laborQuantity: undefined,
+        manufacturerName: 'manufacturer-name-1',
+        measureType: 'measure-type-1',
+        size: 'No Size',
+        priceQuantity: undefined,
+        unitPrice: undefined,
+        material: 'material-1',
+        color: 'color-1',
+        finish: 'finish-1',
+        modelSources: [],
+      })
+    );
+  });
+
   describe('Revert Component Size', () => {
     it(`should revert 'No Size' string to 'NULL'`, () => {
       expect(discoveryItemMapper.revertComponentSize('No Size')).toEqual('NULL');

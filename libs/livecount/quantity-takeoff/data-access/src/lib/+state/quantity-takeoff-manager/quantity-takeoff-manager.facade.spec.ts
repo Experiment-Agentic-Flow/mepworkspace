@@ -102,12 +102,11 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should delete Item', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
-      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, parentId: 'parentId', properties:[] } as QuantityTakeoffItem;
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.deleteQuantityTakeoffItem(row);
+      subject.deleteQuantityTakeoffItem('1');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemDelete({takeoffItem : row}));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemDelete({id : '1'}));
     });
   });
 
@@ -135,6 +134,31 @@ describe('QuantityTakeoffManagerFacade', () => {
       subject.setGridEdited(edited);
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.setGridEdited({ edited }));
+    });
+  });
+
+  describe('set3DObjectsToHighlight', () => {
+    it('should dispatch set3DObjectsToHighlight action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const value = [1, 2, 3];
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.set3DObjectsToHighlight(value);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value }));
+    });
+  })
+
+  describe('clear3DObjectsToHighlight', () => {
+    it('should dispatch clear3DObjectsToHighlight action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.clear3DObjectsToHighlight();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clear3DObjectsToHighlight());
     });
   });
 });
