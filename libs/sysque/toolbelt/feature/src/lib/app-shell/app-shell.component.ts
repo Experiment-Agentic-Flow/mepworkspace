@@ -511,7 +511,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
 
     if (event.key === GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START) {
-      console.log('app-shell.component.ts: DOWNLOAD_GENERIC_FAMILIES_START');
       this.isLoading = true;
       this.progressBarTitle = GlobalConstants.Downloading;
       this.progressBarBody = GlobalConstants.GenericFamilies;
@@ -519,7 +518,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
 
     if (event.key === GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_END) {
-      console.log('app-shell.component.ts: DOWNLOAD_GENERIC_FAMILIES_END');
+      this.isLoading = false;
       this.checkIfMissingFamilies();
     }
 
@@ -1103,7 +1102,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
             this.isDisapprovalButtonDisabled = true;
             break;
         }
-        this.isLoading = false;
         this.cd.detectChanges();
       });
   }
