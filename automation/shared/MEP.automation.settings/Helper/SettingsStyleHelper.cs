@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace MEP.automation.settings.Helper
 {
@@ -205,6 +206,21 @@ namespace MEP.automation.settings.Helper
       _waitHelper.PowerNap("large");
       _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(customStyleProperties.pointType);
       _waitHelper.PowerNap("medium");
+    }
+
+    public void ValidatePropertiesOnEditExistingStyleModal()
+    {
+      Assert.Equal("_CanvasStyle", _settingsStylePage.ReturnTextStyleName(0));
+      Assert.Equal("Cross", _settingsStylePage.ReturnTextPointStyle());
+      Assert.Equal("Dashed", _settingsStylePage.ReturnTextLineStyle(0));
+      Assert.Equal("25", _settingsStylePage.ReturnTextPointSize(0));
+      Assert.Equal("25", _settingsStylePage.ReturnTextStrokeWidth(0));
+      Assert.Equal("20", _settingsStylePage.ReturnStyleHighlighterWidth(0));
+      Assert.Equal("LCN_Test", _settingsStylePage.ReturnTextPointTextField());
+      Assert.Equal("#999999", _settingsStylePage.ReturnTextLineColorValue());
+      Assert.Equal("#FFD200", _settingsStylePage.ReturnTextHighlighterColorValue());
+      Assert.Equal("#9900ff", _settingsStylePage.ReturnTextPointColorValue());
+      Assert.Equal("#ff00ff", _settingsStylePage.ReturnTextFillColorValue());
     }
   }
 }
