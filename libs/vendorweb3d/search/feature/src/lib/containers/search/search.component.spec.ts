@@ -4,6 +4,7 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { EMPTY, of } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
+import { GeneralPageHeaderComponent } from '../../components/general-page-header.component';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -15,7 +16,7 @@ describe('SearchComponent', () => {
     });
     await TestBed.configureTestingModule({
       imports: [],
-      declarations: [SearchComponent, MockComponent(MepBreadcrumbComponent)],
+      declarations: [SearchComponent, MockComponent(MepBreadcrumbComponent), GeneralPageHeaderComponent],
       providers: [
         {
           provide: Vendorweb3dSearchFacade,
