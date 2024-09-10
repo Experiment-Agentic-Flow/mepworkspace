@@ -108,7 +108,6 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     DxSelectBoxModule,
     DxTemplateModule,
     SharedUserInterfaceMepSpinnerModule,
-    DxTextBoxModule
   ],
   providers: [
     {

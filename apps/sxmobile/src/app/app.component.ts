@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { debounceTime, Subject, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 import { ProcurementProject, SearchMode } from '@hcworkspace/sxmobile/projects/model';
@@ -78,15 +78,14 @@ export class AppComponent implements OnInit, OnDestroy {
         this.router.navigate([`/projects/${this.selectedProjectId}/quick-list`]);
         this.showSpinner = true;
       } else if (iconName === 'search') {
-        this.navigationStateService.projectsDropdownVisible = false;
-        this.searchVisible = true;
+        this.onSearchIconClick();
       }
     });
     this.subscribeOnSearch();
   }
 
   private subscribeOnSearch() {
-    this.searchSubject$.pipe(debounceTime(1000)).subscribe((searchText) => {
+    this.searchSubject$.pipe(debounceTime(300)).subscribe((searchText) => {
       switch (this.navigationStateService.searchMode) {
         case SearchMode.Projects:
           // todo: handle search for current search mode
@@ -104,8 +103,23 @@ export class AppComponent implements OnInit, OnDestroy {
     });
   }
 
+  @HostListener('document:keydown.enter', ['$event'])
+  handleEnterKeyPress(event: KeyboardEvent) {
+    this.onSearchIconClick();
+  }
+
+  onSearchIconClick() {
+    let searchIcon = this.el.nativeElement.querySelector('#search').parentNode;
+    let projectsDropdown = this.el.nativeElement.querySelector('#projectsDropdown');
+
+    this.renderer.setStyle(searchIcon, 'display', 'none');
+    this.renderer.setStyle(projectsDropdown, 'display', 'none');
+
+    this.searchVisible = true;
+  }
+
   onSearch($event) {
-    this.searchSubject$.next($event.event.target.value);
+    this.searchSubject$.next($event.target.value);
   }
 
   private updateBadge(iconElement: HTMLElement, itemCount: number): void {

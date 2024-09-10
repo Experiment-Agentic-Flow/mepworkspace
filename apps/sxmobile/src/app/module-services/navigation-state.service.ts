@@ -33,6 +33,19 @@ export class NavigationStateService implements StateService {
   projectId$ = new BehaviorSubject<string>('');
   navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
   clickedIcon$ = new BehaviorSubject<string>('');
+  imgPath = '../assets/images/';
+  get searchIcon() {
+    return {
+      path: this.imgPath + 'search.svg',
+      name: 'search',
+    };
+  }
+  get quickListIcon() {
+    return {
+      path: this.imgPath + 'quick-list-black.svg',
+      name: 'quick-list',
+    };
+  }
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -100,7 +113,6 @@ export class NavigationStateService implements StateService {
         mergeMap((route) => route.data)
       )
       .subscribe((data) => {
-        console.log(data);
         this.searchMode = data['searchMode'];
       });
   }
@@ -118,16 +130,7 @@ export class NavigationStateService implements StateService {
   }
 
   setNavSettingsIcons() {
-    const path = '../assets/images/';
-    const search = {
-      path: path + 'search.svg',
-      name: 'search',
-    };
-    const quickList = {
-      path: path + 'quick-list-black.svg',
-      name: 'quick-list',
-    };
-    this.navSettingsIcons$.next(this.projectsDropdownVisible ? [search, quickList] : (this.isEulaPage ? [] : [search]));
+    this.navSettingsIcons$.next(this.projectsDropdownVisible ? [this.searchIcon, this.quickListIcon] : (this.isEulaPage ? [] : [this.searchIcon]));
   }
 
   getNavSettingsIcons() {
