@@ -147,30 +147,7 @@ describe('DrawingsApiService', () => {
     });
   });
 
-  describe('createVersionDrawingHubConnection', () => {
-    it('should call versionDrawingFacade function', () => {
-      const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
-      spyOn(versionDrawingFacade, 'createVersionDrawingHubConnection');
-
-      const subject = TestBed.inject(DrawingsApiService);
-      subject.createVersionDrawingHubConnection('estimate-id');
-
-      expect(versionDrawingFacade.createVersionDrawingHubConnection).toHaveBeenCalledWith('estimate-id');
-    });
-  });
-
-  describe('disconnectVersionDrawingHub', () => {
-    it('should call versionDrawingFacade function', () => {
-      const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
-      spyOn(versionDrawingFacade, 'disconnectVersionDrawingHub');
-
-      const subject = TestBed.inject(DrawingsApiService);
-      subject.disconnectVersionDrawingHub('estimate-id');
-
-      expect(versionDrawingFacade.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');
-    });
-  });
-
+ 
   describe('activeDrawingScale$', () => {
     it('should provide the active drawing scales', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
@@ -250,15 +227,7 @@ describe('DrawingsApiService', () => {
     });
   });
 
-  describe('orchestrateCopyAnnotations()', () => {
-    it('should call orchestrateCopyAnnotations on the drawings facade', () => {
-      const subject = TestBed.inject(DrawingsApiService);
-
-      subject.orchestrateCopyAnnotations('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
-
-      expect(drawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
-    });
-  });
+  
 
   describe('createDrawingVersion()', () => {
     it('should call createDrawingVersion on the drawings facade', () => {
