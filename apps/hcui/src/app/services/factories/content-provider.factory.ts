@@ -121,11 +121,16 @@ export class ContentProviderFactory {
 
     this.libraryContentProviders$ = combineLatest([
       this.featureFlagsApi.isUkLicenseFlag$,
+      this.featureFlagsApi.featureTopazUserPricing$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {
-        return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
+      map(([isUKLicense, featureTopazUserPricing, selectedEstimate]: [boolean, boolean, Estimate]) => {
+        if (!featureTopazUserPricing) {
+          return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
+        } else {
+          return this.getLibraryContentProviders();
+        }
       })
     );
 
