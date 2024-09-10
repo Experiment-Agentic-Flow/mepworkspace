@@ -16,7 +16,10 @@
     "continue": "Continuer",
     "selectSystems": "Suivant : Systèmes",
     "nextTakeOff": "Suivant : Commencer la saisie",
-    "noScaleSet": "Aucune échelle définie"
+    "noScaleSet": "Aucune échelle définie",
+    "scaleDetected": "L'échelle a été détectée automatiquement",
+    "scaleNotDetected": "L'échelle n'a pas pu être détectée automatiquement",
+    "calibrateDrawing": "Calibrer le dessin"
   },
   "takeoff": {
     "uploadNewDrawing": "Télécharger un nouveau dessin",
@@ -81,7 +84,7 @@
     "description": "Certains de vos dessins n'ont pas réussi le processus de gestion des versions. Vous pouvez réessayer les versions ayant échoué ici.",
     "retryFailedVersions": "Réessayer les versions ayant échoué",
     "failures": "Les échecs",
-    "close": "Fermer"       
+    "close": "Fermer"
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",

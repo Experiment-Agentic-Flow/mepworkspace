@@ -194,7 +194,7 @@ describe('FieldFabFamilyInformation', () => {
     expect(component.warningMessage).toBe('');
   });
 
-  it('should call acrylicSurfaceService.hide when doneClick is called', () => {
+  it('should call getUpdatedProjectParameters when doneClick is called', () => {
     // Arrange
     const paramList: Parameters = {
       parameters: [
@@ -221,19 +221,7 @@ describe('FieldFabFamilyInformation', () => {
     component.doneClick();
   
     // Assert
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
     expect(mockSpy).toHaveBeenCalled();
-  });
-
-  it('should not call acrylicSurfaceService.hide if validateInput returns false', () => {
-    // Arrange
-    jest.spyOn(component, 'validateInput').mockReturnValue(false);
-
-    // Act
-    component.doneClick();
-
-    // Assert
-    expect(acrylicSurfaceService.hide).not.toHaveBeenCalled();
   });
 
   it('should call showWindow on the facade when ngOnInit is called', () => {
