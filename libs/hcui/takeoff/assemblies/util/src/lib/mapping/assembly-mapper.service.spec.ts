@@ -23,7 +23,7 @@ describe('AssemblyMapperService', () => {
     } as ContentItem;
 
     return assemblyContent;
-  } 
+  }
 
   const mockAssemblyItemContent = () => {
     const assemblyItemContent = {
@@ -46,9 +46,11 @@ describe('AssemblyMapperService', () => {
       laborValues: {},
       discountMultiplier: 1,
       netPrice: 0,
-priceOrigin: undefined
+      priceOrigin: undefined,
+      laborOrigin: undefined,
+      laborType: undefined
     } as ContentItem;
-    
+
     return assemblyItemContent;
   }
 
@@ -63,10 +65,10 @@ priceOrigin: undefined
       manufacturer: "manufacturer",
       material: "material",
       netPrice: 0,
-      origin: Origin.Manual, 
-      priceTotal: 0, 
-      sizeString: "size-string", 
-      sizes: [], 
+      origin: Origin.Manual,
+      priceTotal: 0,
+      sizeString: "size-string",
+      sizes: [],
       wbsMetadata: {},
       catalog: Catalog.Custom,
       catalogNumber: 'item-catalog-number',
@@ -81,14 +83,14 @@ priceOrigin: undefined
       measureType: ItemMeasureType.Length,
       priceQuantity: 1,
       quantity: 10,
-      size: 'item-size',      
+      size: 'item-size',
       unitPrice: 123,
-      laborValues: {},
+      laborValues: {}
     } as EstimateLineItem;
-    
+
     return item;
   }
-  
+
   const mockComponentLineItem = () => {
     const componentLineItem = {
       id: 'id',
@@ -112,14 +114,14 @@ priceOrigin: undefined
       quantity: 9,
       laborValues: {},
     };
-    
+
     return componentLineItem;
-  } 
+  }
 
   it('should map a content item to an assembly', () => {
     const subject = TestBed.inject(AssemblyMapperService);
     spyOn(subject, 'mapContentItemToAssemblyItem');
-    
+
     const assemblyContent = mockAssemblyContent();
 
     // Act
@@ -142,7 +144,7 @@ priceOrigin: undefined
   it('should default the assembly items to be an empty array', () => {
     const subject = TestBed.inject(AssemblyMapperService);
     spyOn(subject, 'mapContentItemToAssemblyItem');
-    
+
     const assemblyContent = mockAssemblyContent();
     assemblyContent.children = undefined;
 
@@ -155,7 +157,7 @@ priceOrigin: undefined
 
   it('should map a content item to an assembly item', () => {
     const subject = TestBed.inject(AssemblyMapperService);
-    
+
     const assemblyItemContent = mockAssemblyItemContent();
 
     // Act
@@ -184,13 +186,15 @@ priceOrigin: undefined
       laborValues: {},
       discountMultiplier: assemblyItemContent.discountMultiplier,
       netPrice: assemblyItemContent.netPrice,
-      priceOrigin: assemblyItemContent.priceOrigin
+      priceOrigin: assemblyItemContent.priceOrigin,
+      laborOrigin: assemblyItemContent.laborOrigin,
+      laborType: assemblyItemContent.laborType
     });
   });
 
   it('should map a line item to an assembly item', () => {
     const subject = TestBed.inject(AssemblyMapperService);
-    
+
     const componentLine = mockComponentLineItem();
 
     // Act
@@ -222,23 +226,23 @@ priceOrigin: undefined
 
   it('should map a line item to an assembly', () => {
     const subject = TestBed.inject(AssemblyMapperService);
-    
+
     let assembly = {...mockEstimateLineItem(), assemblyCount: 10, assemblyLength: 100};
     let content = [
       {
         ...mockEstimateLineItem(),
         assemblyProperties: {
-          itemFrequency: 3, 
+          itemFrequency: 3,
           itemQuantity: 2,
-          calculationBase: CalculationBaseType.Length 
-        }, 
+          calculationBase: CalculationBaseType.Length
+        },
         quantity: 14
-      }, 
+      },
       {
-        ...mockEstimateLineItem(), 
+        ...mockEstimateLineItem(),
         assemblyProperties: {
-          itemFrequency: 5, 
-          itemQuantity: 4, 
+          itemFrequency: 5,
+          itemQuantity: 4,
         },
         quantity: 19
       }
@@ -317,7 +321,7 @@ priceOrigin: undefined
 
   it('should map a line item to an assembly item from Custom Item', () => {
     const subject = TestBed.inject(AssemblyMapperService);
-    
+
     const componentLine = mockComponentLineItem();
 
     // make this look like custom item
@@ -349,11 +353,11 @@ priceOrigin: undefined
       laborValues: {}
     });
   });
-  
+
 
   it('should map an assembly item to a line item', () => {
     const subject = TestBed.inject(AssemblyMapperService);
-    
+
     const assemblyItem : AssemblyItem = {
       estimateLineItemId: 'id',
       assemblyItemId: 'id',
@@ -401,7 +405,7 @@ priceOrigin: undefined
       priceQuantity: assemblyItem.priceQuantity,
       quantity: assemblyItem.totalQuantity,
       sizeString: assemblyItem.size,
-      unitPrice: assemblyItem.unitPrice,      
+      unitPrice: assemblyItem.unitPrice,
     }));
   });
 });
