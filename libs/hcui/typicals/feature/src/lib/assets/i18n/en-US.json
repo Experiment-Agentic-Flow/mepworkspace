@@ -28,7 +28,7 @@
       "quantity": "Quantity",
       "tagsQuantity": "Quantity must be a number greater than or equal to 0"
     },
-    "createTypicalSuccess": "Typical successfully saved"
+    "savedTypicalSuccess": "Typical successfully saved"
   },
   "typicalItems": {
     "items": "Items",

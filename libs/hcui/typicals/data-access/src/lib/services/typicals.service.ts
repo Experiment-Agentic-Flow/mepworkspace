@@ -24,7 +24,7 @@ export class TypicalsService {
     });
   }
 
-  createTypical(typicalData: { estimateId: string; name: string }): Observable<any> {
+  createTypical(typicalData: { estimateId: string; name: string }): Observable<boolean> {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals', typicalData);
   }
 
