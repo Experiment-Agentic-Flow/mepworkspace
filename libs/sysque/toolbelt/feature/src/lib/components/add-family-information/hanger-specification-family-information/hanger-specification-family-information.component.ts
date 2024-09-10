@@ -389,7 +389,6 @@ export class HangerSpecificationFamilyInformation {
       this.isProjectDataBtnDisabled
     );
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
-    this.acrylicSurfaceService.hide();
   }
 
   public handleStorageEvent(event: StorageEvent): void {
