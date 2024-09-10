@@ -452,6 +452,7 @@ describe('ContentProviderFactory ', () => {
         when the when the license is non-eu and the estimate industry is Electrical`, () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.isUkLicenseFlag$ = of(false);
+      featureFlagsApi.featureTopazUserPricing$ = of(false);
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -478,6 +479,7 @@ describe('ContentProviderFactory ', () => {
     it('should return Discovery NA Mechanical provider and Item Library Provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.isUkLicenseFlag$ = of(false);
+      featureFlagsApi.featureTopazUserPricing$ = of(false);
 
       const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
       discoveryNAMechanicalProvider.providerKey = Catalog.TopazComponent;
@@ -488,6 +490,23 @@ describe('ContentProviderFactory ', () => {
 
       expect(providers).toEqual([discoveryNAMechanicalProvider, mockItemLibraryContentProvider]);
     });
+
+    it('should return TrimbleLibraryContentProvider and ItemLibraryProvider when featureTopazUserPricing is active', (done) => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
+      featureFlagsApi.featureTopazUserPricing$ = of(true);
+      
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+     
+      subject.libraryContentProviders$.subscribe((configs) => {        
+        expect(configs).toEqual([trimbleLibraryContentProvider, mockItemLibraryContentProvider]);
+        done();
+      });
+    });
+    
   });
 
   describe('favoriteItemsContentProviders$', () => {

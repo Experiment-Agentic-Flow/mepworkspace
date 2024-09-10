@@ -8,7 +8,7 @@ import {
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountOrigin, EstimateLineItem, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AssemblyMapperService', () => {
   beforeEach(() => {
@@ -240,6 +240,8 @@ describe('AssemblyMapperService', () => {
           itemQuantity: 2,
           calculationBase: CalculationBaseType.Length,
         },
+        netPrice: 100,
+        priceOrigin: PriceOrigin.CompanyDefined,
         quantity: 14,
       },
       {
@@ -248,7 +250,17 @@ describe('AssemblyMapperService', () => {
           itemFrequency: 5,
           itemQuantity: 4,
         },
+        netPrice: 100,
+        discountOrigin: DiscountOrigin.CompanyDefined,
         quantity: 19,
+      },
+      {
+        ...mockEstimateLineItem(),
+        assemblyProperties: {
+          itemFrequency: 5,
+          itemQuantity: 4,
+        },
+        quantity: 12,
       },
     ];
 
@@ -293,7 +305,7 @@ describe('AssemblyMapperService', () => {
           quantityManuallyChanged: false,
           size: assembly.sizeString,
           totalQuantity: 14,
-          unitPrice: assembly.unitPrice,
+          unitPrice: 100,
           laborValues: {},
         } as AssemblyItem,
         {
@@ -316,6 +328,29 @@ describe('AssemblyMapperService', () => {
           quantityManuallyChanged: false,
           size: assembly.sizeString,
           totalQuantity: 19,
+          unitPrice: 100,
+          laborValues: {},
+        } as AssemblyItem,
+        {
+          assemblyItemId: result.items[2].assemblyItemId,
+          catalog: assembly.catalog,
+          catalogNumber: assembly.catalogNumber,
+          calculationBase: undefined,
+          frequency: 5,
+          frequencyManuallyChanged: false,
+          itemDescription: assembly.itemDescription,
+          itemId: assembly.itemId,
+          itemType: assembly.itemType,
+          laborHours: assembly.labor,
+          laborQuantity: assembly.laborQuantity,
+          manufacturer: assembly.manufacturer,
+          material: assembly.material,
+          measureType: assembly.measureType,
+          priceQuantity: assembly.priceQuantity,
+          quantity: 4,
+          quantityManuallyChanged: false,
+          size: assembly.sizeString,
+          totalQuantity: 12,
           unitPrice: assembly.unitPrice,
           laborValues: {},
         } as AssemblyItem,
