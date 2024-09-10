@@ -194,7 +194,7 @@ describe('AppShellFacade', () => {
 
   it('should call backendService.checkIfMissingFamilies and return the result', (done) => {
     // Arrange
-    const spy = jest.spyOn(facade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+    const spy = jest.spyOn(backendServiceMock, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
   
     // Act
     facade.checkIfMissingFamilies().subscribe(result => {
@@ -206,8 +206,12 @@ describe('AppShellFacade', () => {
   });
 
   it('should call backendService.downloadMissingFamilies and return the result', (done) => {
-    const spy = jest.spyOn(facade, 'downloadMissingFamilies').mockReturnValue(of(true));
+    // Arrange
+    const spy = jest.spyOn(backendServiceMock, 'downloadMissingFamilies').mockReturnValue(of(true));
+
+    // Act
     facade.downloadMissingFamilies().subscribe(result => {
+      // Assert
       expect(spy).toHaveBeenCalled();
       expect(result).toBe(true);
       done();
@@ -283,9 +287,12 @@ describe('AppShellFacade', () => {
   });
 
   it('should call backendService.updateGenericFittings and return the result', (done) => {
-    const spy = jest.spyOn(facade, 'updateGenericFittings').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+    // Arrange
+    const spy = jest.spyOn(backendServiceMock, 'updateGenericFittings').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
   
+    // Act
     facade.updateGenericFittings().subscribe(result => {
+      // Assert
       expect(spy).toHaveBeenCalled();
       expect(result).toBe(DownloadFamiliesReturnCodes.Download);
       done();

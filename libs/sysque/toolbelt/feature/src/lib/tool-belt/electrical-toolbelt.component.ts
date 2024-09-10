@@ -255,13 +255,13 @@ export class ElectricalToolbeltComponent implements OnInit {
   public isItemDisabled(item: MenuItem): boolean {
     let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
-    if (['Convert System', 'Place Coupling', 'Apply Equipment Details', 'Apply System Data', 'Apply Nominal Size',
-      'Reporting', 'Direct Take Off', 'Add Data Parameters', 'Code Checking'].includes(item.itemName))
+    if ([GlobalConstants.ConvertSystem, GlobalConstants.PlaceCoupling, GlobalConstants.ApplyEquipmentDetails, GlobalConstants.ApplySystemData, GlobalConstants.ApplyNominalSize,
+        GlobalConstants.Reporting, GlobalConstants.DirectTakeOff, GlobalConstants.AddDataParameters, GlobalConstants.CodeChecking].includes(item.itemName))
     {
       let shouldBeDisabled = true;
 
-      if (this.selectionExists && ([GlobalConstants.ApplyEquipmentDetails, 'Add Data Parameters', 'Code Checking', 'Reporting'].includes(item.itemName) 
-        || dockedState.selectedSystem)) {
+      if (this.selectionExists && ([GlobalConstants.ApplyEquipmentDetails, GlobalConstants.AddDataParameters, GlobalConstants.CodeChecking, 
+        GlobalConstants.Reporting].includes(item.itemName) || dockedState.selectedSystem)) {
         shouldBeDisabled = false;
       }
       if (item.itemName === GlobalConstants.DirectTakeOff && dockedState.selectedSystem) {
