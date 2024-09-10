@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
 import {
-  MepAuthenticateGuard,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -41,7 +40,6 @@ import { HomePageContentComponent } from './components/home-page-content/home-pa
 export const homePageRoutes: Route[] = [
   {
     path: '',
-    canActivate: [MepAuthenticateGuard],
     component: HomePageComponent,
   },
 ];
