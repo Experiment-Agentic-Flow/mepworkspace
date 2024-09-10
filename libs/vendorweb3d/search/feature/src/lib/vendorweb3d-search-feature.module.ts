@@ -14,6 +14,7 @@ import { SearchComponent } from './containers/search/search.component';
 import { TreeViewComponent } from './components/tree-view/tree-view.component';
 import { FiltersComponent } from './components/filters/filters.component';
 import { TreeSwitcherComponent } from './components/tree-switcher/tree-switcher.component';
+import { GeneralPageHeaderComponent } from './components/general-page-header.component';
 
 export const searchRoutes: Route[] = [
   {
@@ -39,7 +40,7 @@ export const searchRoutes: Route[] = [
     TranslocoLocaleModule,
     TranslocoDirective,
   ],
-  declarations: [SearchComponent, TreeViewComponent, FiltersComponent, TreeSwitcherComponent],
+  declarations: [SearchComponent, TreeViewComponent, FiltersComponent, TreeSwitcherComponent, GeneralPageHeaderComponent],
   exports: [],
   providers: [
     {
