@@ -118,8 +118,7 @@ export class GlobalConstants {
   public static DOWNLOAD_MISSING_FAMILIES = 'downloadMissingFamilies';
   public static UPDATE_FAMILIES = 'updateFamilies';
   public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
-  public static DOWNLOAD_GENERIC_FAMILIES_START = 'downloadGenericFamiliessStart';
-  public static DOWNLOAD_GENERIC_FAMILIES_END = 'downloadGenericFamiliesEnd';
+  public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
   public static PANEL_DATA_VALIDATION_RESPONSE = 'applyPanelDataValidationResponse';
 
   //#region Annotation Settings data
@@ -709,13 +708,12 @@ export class GlobalConstants {
     this.TitleForUnableToDownloadUnreferencedamilies + '. Please contact administrator';
   public static NoRootPath = 'No Root Path selected';
   public static SelectRootPath = 'Please select Root Path for the families.';
-  public static TitleForUpdateGenericFittings = 'Update Generic Fittings';
-  public static BodyForUpdateGenericFittings = 'Do you want to Update Generic Fittings? It takes a bit of time depending on number of generic families and internet speed.';
-  public static BodyForUpdateGenericFittingsNoInternet =  'Connection to the internet is not detected and is required. Please Update Generics when connected to the internet.';
+  public static TitleForUpdateGenericFittings = 'Update generic fittings';
+  public static BodyForUpdateGenericFittings = 'Do you want to update generic fittings? It takes a bit of time depending on the number of generic families and internet speed.';
   public static BodyForUpdateGenericFittingsError = 'Unable to download generic families';
   public static GenericFamilies = 'Generic families';
-  public static UnreferencedFamiliesType = 'Unreferenced Families';
-  public static MissingFamiliesType = 'Missing Families';
+  public static UnreferencedFamiliesType = 'Unreferenced families';
+  public static MissingFamiliesType = 'Missing families';
   public static NoUnreferencedFamiliesTitle = 'Download unreference families';
   public static NoUnreferencedFamiliesBody = 'Unreferenced families not found';
   public static UnableToDownloadGenericFamiliesTitle = 'Unable to download generic families';

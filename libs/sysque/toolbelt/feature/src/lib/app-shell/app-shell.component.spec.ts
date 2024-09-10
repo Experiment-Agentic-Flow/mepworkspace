@@ -2505,8 +2505,8 @@ describe('AppShellComponent', () => {
   it('should handle DOWNLOAD_GENERIC_FAMILIES event', fakeAsync(() => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START,
-      newValue: 'true',
+      key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES,
+      newValue: JSON.stringify('true')
     });
     
     // Act
@@ -2525,8 +2525,8 @@ describe('AppShellComponent', () => {
   it('should handle ENDED_DOWNLOADING_GENERIC_FAMILIES event with status Download', fakeAsync(() => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_END,
-      newValue: JSON.stringify('true'),
+      key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES,
+      newValue: JSON.stringify('false')
     });
     jest.spyOn(appShellFacade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
     
@@ -2547,8 +2547,8 @@ describe('AppShellComponent', () => {
   it('should handle ENDED_DOWNLOADING_GENERIC_FAMILIES event with status NotDownload', fakeAsync(() => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_END,
-      newValue: JSON.stringify('true'),
+      key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES,
+      newValue: JSON.stringify('false')
     });
     const spy = jest.spyOn(appShellFacade, 'checkInvalidShortcuts').mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
     jest.spyOn(appShellFacade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.NotDownload));
@@ -2569,8 +2569,8 @@ describe('AppShellComponent', () => {
   it('should handle ENDED_DOWNLOADING_GENERIC_FAMILIES event with status Error', fakeAsync(() => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_END,
-      newValue: JSON.stringify('true'),
+      key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES,
+      newValue: JSON.stringify('false')
     });
     jest.spyOn(appShellFacade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Error));
     
@@ -2698,30 +2698,6 @@ describe('AppShellComponent', () => {
     
     expect(component.areMissing).toBeFalsy();
     expect(component.isLoading).toBeFalsy();
-  }));
-
-  it('should not found internet connection on download generic families', fakeAsync(() => {
-    // Arrange
-    component.confirmationButton = GlobalConstants.Yes;
-    component.downloadType = GlobalConstants.GenericFamilies;
-    jest.spyOn(appShellFacade, 'updateGenericFittings').mockReturnValue(of(DownloadFamiliesReturnCodes.NoInternet));
-
-    // Act
-    component.onConfirmationClick();
-
-    // Assert
-    expect(component.isLoading).toBeTruthy();
-    expect(component.progressBarTitle).toBe(GlobalConstants.Downloading);
-    expect(component.progressBarBody).toBe(GlobalConstants.GenericFamilies);
-
-    tick(1501);
-    discardPeriodicTasks();
-    fixture.detectChanges();
-    
-    expect(component.areMissing).toBeFalsy();
-    expect(component.isLoading).toBeTruthy();
-    expect(component.dialogTitle).toBe(GlobalConstants.TitleForUpdateGenericFittings);
-    expect(component.dialogBody).toBe(GlobalConstants.BodyForUpdateGenericFittingsNoInternet);
   }));
 
   it('should fail on download generic families', fakeAsync(() => {

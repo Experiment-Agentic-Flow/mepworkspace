@@ -510,16 +510,17 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.downloadUnreferencedFamiliesDialog();
     }
 
-    if (event.key === GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START) {
-      this.isLoading = true;
-      this.progressBarTitle = GlobalConstants.Downloading;
-      this.progressBarBody = GlobalConstants.GenericFamilies;
-      this.cd.detectChanges();
-    }
-
-    if (event.key === GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_END) {
-      this.isLoading = false;
-      this.checkIfMissingFamilies();
+    if(event.key === GlobalConstants.DOWNLOAD_GENERIC_FAMILIES){
+      const response = JSON.parse(event.newValue);
+      if(response === 'true') {
+        this.isLoading = true;
+        this.progressBarTitle = GlobalConstants.Downloading;
+        this.progressBarBody = GlobalConstants.GenericFamilies;
+        this.cd.detectChanges();
+      } else if(response === 'false') {
+        this.isLoading = false;
+        this.checkIfMissingFamilies();
+      }
     }
 
     if (event.key === GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE) {
@@ -1109,7 +1110,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   /**
    * Sets the dialog properties for the update generic fittings
    */
-  private genericFittingsDialog() {
+  private genericFittingsDialog(): void {
     this.areMissing = true;
     this.confirmationButton = GlobalConstants.Yes;
     this.isDisapprovalButtonDisabled = false;
@@ -1163,12 +1164,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
             case DownloadFamiliesReturnCodes.Download:
               this.areMissing = false;
               this.isLoading = false;
-              break;
-            case DownloadFamiliesReturnCodes.NoInternet:
-              this.areMissing = false;
-              this.isError = true;
-              this.dialogTitle = GlobalConstants.TitleForUpdateGenericFittings;
-              this.dialogBody = GlobalConstants.BodyForUpdateGenericFittingsNoInternet;
               break;
             case DownloadFamiliesReturnCodes.Error:
               this.areMissing = false;
