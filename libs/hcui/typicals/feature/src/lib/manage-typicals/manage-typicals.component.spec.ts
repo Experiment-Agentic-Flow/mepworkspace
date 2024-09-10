@@ -266,29 +266,32 @@ describe('ManageTypicalsComponent', () => {
     });
   });
 
-  it('should close PopUp when typical is created successfully', () => {
-    const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
-    typicalsFacade.isTypicalSuccessfullyCreated$ = of(true);
-    const spy = jest.spyOn(component, 'closePopUp');
+  [
+    {
+      case: 'created',
+      isSuccessfullyCreated: of(true),
+      isSuccessfullyUpdated: of(false) },
+    {
+      case: 'updated',
+      isSuccessfullyCreated: of(false),
+      isSuccessfullyUpdated: of(true)
+    }
+  ].forEach((testcase) =>{
+    it(`should close PopUp and stop spinner when typical is ${testcase.case} successfully`, () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.isTypicalSuccessfullyCreated$ = testcase.isSuccessfullyCreated;
+      typicalsFacade.isTypicalSuccessfullyUpdated$ = testcase.isSuccessfullyUpdated;
+      const spy = jest.spyOn(component, 'closePopUp');
 
-    component.ngOnInit();
+      component.ngOnInit();
 
-    expect(spy).toHaveBeenCalled();
-  });
+      const result = [];
+        component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
+          result.push(isSpinnerVisible);
+        });
+        expect(result[0]).toEqual(false);
 
-  it('should close PopUp and stop spinner when typical is updated successfully', () => {
-    const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
-    typicalsFacade.isTypicalSuccessfullyUpdated$ = of(true);
-    const spy = jest.spyOn(component, 'closePopUp');
-
-    component.ngOnInit();
-
-    const result = [];
-      component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
-        result.push(isSpinnerVisible);
-      });
-      expect(result[0]).toEqual(false);
-
-    expect(spy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalled();
+    });
   });
 });

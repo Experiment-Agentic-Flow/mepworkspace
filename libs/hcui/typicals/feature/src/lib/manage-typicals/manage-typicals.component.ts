@@ -5,7 +5,7 @@ import { featureScopeFactory } from '../transloco.scope';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
-import { Observable, Subject, filter, of, take, takeUntil } from 'rxjs';
+import { Observable, Subject, combineLatest, filter, of, take, takeUntil } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
@@ -135,19 +135,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       this.manageTypicalsForm.controls.typicalsName.clearAsyncValidators();
     });
 
-    this.typicalsFacade.isTypicalSuccessfullyCreated$
+    combineLatest([this.typicalsFacade.isTypicalSuccessfullyCreated$, this.typicalsFacade.isTypicalSuccessfullyUpdated$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isTypicalCreated) => {
-        if (isTypicalCreated) {
-          this.isSpinnerVisible$ = of(false);
-          this.closePopUp();
-        }
-      });
-
-      this.typicalsFacade.isTypicalSuccessfullyUpdated$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isTypicalUpdated) => {
-        if (isTypicalUpdated) {
+      .subscribe(([isTypicalCreated, isTypicalUpdated]) => {
+        if(isTypicalCreated || isTypicalUpdated) {
           this.isSpinnerVisible$ = of(false);
           this.closePopUp();
         }
