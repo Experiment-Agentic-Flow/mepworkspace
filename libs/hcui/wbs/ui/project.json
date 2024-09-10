@@ -6,7 +6,7 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@nx/jest:jest",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": ["libs/hcui/wbs/ui/**/*.ts", "libs/hcui/wbs/ui/**/*.html"]
       }
