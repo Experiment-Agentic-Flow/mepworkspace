@@ -317,7 +317,11 @@ export class AutocountEffects {
       ofType(AutocountActions.commitPendingMissedSymbols),
       concatMap((action) => {
         return this.autocountService
-          .addMatchesToSearch(action.pendingMissedSymbols.searchId, action.addMatchesRequest)
+          .addMatchesToSearch(
+            action.pendingMissedSymbols.searchId,
+            action.addMatchesRequest,
+            action.pendingMissedSymbols.subSearchId
+          )
           .pipe(
             map(() => {
               this.toastService.success(

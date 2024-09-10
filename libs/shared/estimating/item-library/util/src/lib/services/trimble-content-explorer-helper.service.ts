@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
+import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import {
   ExtendedDiscoveryItem,
   TrimbleContentListItem,
@@ -47,5 +50,27 @@ export class TrimbleContentExplorerHelperService {
     }
 
     return resultItem;
+  }
+
+  configureContentItem(baseContentItem: ContentItem,extendedDiscoveryItem: ExtendedDiscoveryItem, laborUnit: LaborUnits): ContentItem {
+    const netPrice = extendedDiscoveryItem.netPrice;
+    const discountMultiplier = extendedDiscoveryItem.discountMultiplier;
+    const priceOrigin = extendedDiscoveryItem.isCompanyDefined ? PriceOrigin.CompanyDefined : null;
+    const laborType = laborUnit;
+    const isCompanyDefinedLabor =
+      extendedDiscoveryItem.customLaborManuallyChanged && laborUnit === LaborUnits.TrimbleLabor;
+    const laborOrigin = isCompanyDefinedLabor ? LaborOrigin.CompanyDefined : null;
+    const laborHours = isCompanyDefinedLabor ? extendedDiscoveryItem.customLabor : baseContentItem.laborHours
+
+    const item: ContentItem = {
+      ...baseContentItem,
+      netPrice,
+      priceOrigin,
+      discountMultiplier,
+      laborHours,
+      laborType,
+      laborOrigin,
+    };
+    return item;
   }
 }

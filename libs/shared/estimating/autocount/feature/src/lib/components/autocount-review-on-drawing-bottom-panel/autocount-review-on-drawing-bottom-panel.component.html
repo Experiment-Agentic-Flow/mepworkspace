@@ -13,14 +13,12 @@
     </section>
 
     <section class="inputs">
-      @if (!isSubSearch) {
-        <mep-toggle-button
-          id="addMissedSymbolsToggle"
-          [labelValue]="t('addMissedSymbols')"
-          [value]="addingMissedSymbols$ | async"
-          (valueChanged)="onToggleAddingMissedSymbols($event)"
-        ></mep-toggle-button>
-      }
+      <mep-toggle-button
+        id="addMissedSymbolsToggle"
+        [labelValue]="t('addMissedSymbols')"
+        [value]="addingMissedSymbols$ | async"
+        (valueChanged)="onToggleAddingMissedSymbols($event)"
+      ></mep-toggle-button>
 
       <button
         id="autoCountReviewSymbolsInGridButton"

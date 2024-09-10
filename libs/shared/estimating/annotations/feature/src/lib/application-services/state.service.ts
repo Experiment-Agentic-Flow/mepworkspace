@@ -1,7 +1,5 @@
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
-import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -22,10 +20,7 @@ export abstract class StateService {
   abstract currentDrawingScale$: Observable<any>;
   abstract enableAddersElevation$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
-  abstract selectedSearchId$: Observable<string>;
   abstract isMetric$: Observable<boolean>;
-  abstract activeDrawingSearches$: Observable<SearchResult[]>;
-  abstract isCountedUpdated$: Observable<boolean>;
   abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
   abstract showFlyoutForCurrentRun$: Observable<boolean>;
   abstract currentAdderOrElevationValue$: Observable<number>;
@@ -36,9 +31,6 @@ export abstract class StateService {
   abstract selectDrawing(drawingId: any): any;
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
-  abstract setSelectedSearchId(searchId: string);
-  abstract updateSelectedMatches(matchSelections: MatchSelection[]);
-  abstract updateCounts(drawingUrl: string, counts: Count[]);
   abstract canDeleteLinkedAnnotations();
   abstract loadViewsForEstimate(estimateId);
   abstract getDrawingsForEstimate(estimateId: string);

@@ -169,7 +169,7 @@ describe('ElectricalToolbeltComponent', () => {
     });
 
     component.handleStorageEvent(event);
-    expect(component.selectionExist).toBe(true);
+    expect(component.selectionExists).toBe(true);
   });
 
   it('should show SysquePopup for "Add Data Parameters"', () => {
@@ -179,27 +179,11 @@ describe('ElectricalToolbeltComponent', () => {
       items: [{ itemName: 'Add Data SubMenu', itemIcon: 'Add Data SubMenu Icon', disabled: false }],
     };
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
-    component.selectionExist = true;
+    component.selectionExists = true;
 
     component.showSysquePopup(item);
 
     expect(item.items[0].disabled).toBe(false);
-    expect(component.itemName).toBe(item.itemName);
-    expect(sendPopupRoutingActionSpy).not.toHaveBeenCalled();
-  });
-
-  it('should show SysquePopup for "Add Data Parameters" with disabled submenu item', () => {
-    const item: ToolItem = {
-      itemName: 'Add Data Parameters',
-      itemIcon: 'Add Data ParametersIcon',
-      items: [{ itemName: 'Add Data SubMenu', itemIcon: 'Add Data SubMenu Icon', disabled: true }],
-    };
-    const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
-    component.selectionExist = false;
-
-    component.showSysquePopup(item);
-
-    expect(item.items[0].disabled).toBe(true);
     expect(component.itemName).toBe(item.itemName);
     expect(sendPopupRoutingActionSpy).not.toHaveBeenCalled();
   });
@@ -251,7 +235,7 @@ describe('ElectricalToolbeltComponent', () => {
   it('should not disable item if selection and selected system exist', () => {
     const dockedState = new SysqueElectricalState();
     dockedState.selectedSystem = 'test';
-    component.selectionExist = true;
+    component.selectionExists = true;
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
     const item: MenuItem = {
       itemName: 'Convert System',

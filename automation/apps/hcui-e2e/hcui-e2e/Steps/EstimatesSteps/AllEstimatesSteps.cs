@@ -52,5 +52,12 @@ namespace hcui_e2e.Steps.EstimatesSteps
       bool value = _estimatesPage.IsEstimateDisplayedInGrid(_createEstimateData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"));
       Assert.False(value);
     }
+
+    [Then(@"estimate details with the project are displayed in all estimates page")]
+    public void ThenEstimateDetailsWithTheProjectAreDisplayedInAllEstimatesPage()
+    {
+      _estimateHelper.VerifyCreateEstimateRowInAllEstimatesPage(_createEstimateData, 0);
+      _projectHelper.DeleteAllProjects();
+    }
   }
 }
