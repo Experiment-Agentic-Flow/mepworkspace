@@ -676,7 +676,7 @@ describe('TakeoffItemGridComponent', () => {
       fixture.detectChanges();
 
       expect(dialogServiceSpy).toHaveBeenCalledWith(deleteTakeoffItemDialog);
-      expect(deleteTakeoffItemSpy).toHaveBeenCalledWith(row1);
+      expect(deleteTakeoffItemSpy).toHaveBeenCalledWith(row1.id);
     });
     it('should delete the takeoff element when it is selected', () => {
       row1['parentId'] = 'parentId';
@@ -689,7 +689,7 @@ describe('TakeoffItemGridComponent', () => {
 
       component.deleteTakeoffItem();
 
-      expect(deleteTakeoffElementSpy).toHaveBeenCalledWith(component.selectedRow);
+      expect(deleteTakeoffElementSpy).toHaveBeenCalledWith(row1.id);
       expect(dialogServiceSpy).toHaveBeenCalledWith(deleteTakeoffItemDialog);
     });
   });

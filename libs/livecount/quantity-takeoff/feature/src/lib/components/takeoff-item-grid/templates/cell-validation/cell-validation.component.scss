@@ -41,10 +41,9 @@
     position: relative;
     .restore-icon-container {
       display: flex;
-      position: absolute;
-      left: -10px;
-      top: 50%;
-      transform: translateY(-50%);
+      align-items: center;
+      margin-left: -5px;
+      margin-right: 5px;
       .restore-button {
         top: 5px;
         height: 10px;
@@ -71,10 +70,9 @@
       }
     }
 
-    .asterik-symbol{
+    .asterik-symbol {
       color: $col_trimble_brand_blue;
     }
-
   }
 
   .quantity-value-container {
