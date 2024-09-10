@@ -37,7 +37,7 @@ export class TypicalsEffects {
       this.actions$.pipe(
         ofType(TypicalsActions.createTypicalSuccess),
         map(() =>
-          this.toastService.success(this.translocoService.translate('typicals.workBreakdown.createTypicalSuccess'))
+          this.toastService.success(this.translocoService.translate('typicals.workBreakdown.savedTypicalSuccess'))
         )
       ),
     { dispatch: false }
@@ -65,7 +65,7 @@ export class TypicalsEffects {
       this.actions$.pipe(
         ofType(TypicalsActions.editTypicalSuccess),
         map(() =>
-          this.toastService.success(this.translocoService.translate('typicals.workBreakdown.createTypicalSuccess'))
+          this.toastService.success(this.translocoService.translate('typicals.workBreakdown.savedTypicalSuccess'))
         )
       ),
     { dispatch: false }
