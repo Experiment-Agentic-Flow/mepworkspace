@@ -35,11 +35,11 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
       _toastsPage = toastsPage;
     }
 
-    [Given(@"hidden the Count column from the user-defined view")]
-    [Given(@"hidden the Count column from the Default view")]
-    public void GivenHiddenTheCountColumnFromTheDefaultView()
+    [Given(@"hidden the ItemType column from the user-defined view")]
+    [Given(@"hidden the ItemType column from the Default view")]
+    public void GivenHiddenTheItemTypeColumnFromTheDefaultView()
     {
-      _takeoffManagerTableHelper.HideColumnFromTheCurrentView(TakeoffManagerGridColumnNames.Count);
+      _takeoffManagerTableHelper.HideColumnFromTheCurrentView(TakeoffManagerGridColumnNames.ItemType);
     }
 
     [Then(@"the Count column is still hidden from the Default view")]
@@ -94,7 +94,6 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     {
       _takeoffManagerTablePage.EnterViewNameInSaveAsPopup(ViewName);
       _takeoffManagerTablePage.ClickSaveViewButtonInSaveAsPopup();
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
     }
 
     [When(@"the estimator clicks the View Options button, and selects the Save As option")]

@@ -5,9 +5,9 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
 import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selection-grid/version-drawings-selection-grid.component';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { EMPTY, of } from 'rxjs';
 import { VersionDrawingsLinkedGridComponent } from '../version-drawings-linked-grid/version-drawings-linked-grid.component';
 import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
+import { EMPTY, of } from 'rxjs';
 import { ExtendedDrawing } from '../../models/extended-drawing';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
@@ -64,7 +64,7 @@ describe('VersionDrawingsLinkComponent', () => {
 
   it('should create', () => {
     createComponent();
-    
+
     expect(component).toBeTruthy();
   });
 
@@ -80,44 +80,39 @@ describe('VersionDrawingsLinkComponent', () => {
   describe('ngOnInit', () => {
     it('should set the selected Drawings quantity to 0 and drawingsSelectedOfQuantity to the lenth of the selected Drawings', () => {
       createComponent();
-      component.drawingsSelectedQuantity = "";
-      component.drawingsSelectedOfQuantity = "0";
-      component.selectedDrawings = <any>[{id:'1234'}, {id:'5678'}];
+      component.drawingsSelectedQuantity = '';
+      component.drawingsSelectedOfQuantity = '0';
+      component.selectedDrawings = <any>[{ id: '1234' }, { id: '5678' }];
       fixture.detectChanges();
-      
+
       component.ngOnInit();
 
-      expect(component.drawingsSelectedQuantity).toEqual("0");
-      expect(component.drawingsSelectedOfQuantity).toEqual("2");
+      expect(component.drawingsSelectedQuantity).toEqual('0');
+      expect(component.drawingsSelectedOfQuantity).toEqual('2');
     });
 
     it(`should set the available new drawings to the current active drawings minus the selected drawings that are being compared 
-      which is an array of ExtendedDrawing objects which includes a showLinkButton property which is set to false `, () => {     
+      which is an array of ExtendedDrawing objects which includes a showLinkButton property which is set to false `, () => {
       createComponent();
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      component.selectedDrawings  = [<any>
-        { id: '1' }, 
-        { id: '4' }
-      ];
+      component.selectedDrawings = [<any>{ id: '1' }, { id: '4' }];
       drawingsFacade.currentActiveDrawings$ = of(<any>[
         { id: '1', isDigitalDrawing: true, hasAnnotations: false },
         { id: '2', isDigitalDrawing: false, hasAnnotations: false },
         { id: '3', isDigitalDrawing: true, hasAnnotations: true },
         { id: '4', isDigitalDrawing: true, hasAnnotations: false },
         { id: '5', isDigitalDrawing: false, hasAnnotations: false },
-        { id: '6', isDigitalDrawing: true, hasAnnotations: false }
-
+        { id: '6', isDigitalDrawing: true, hasAnnotations: false },
       ]);
       fixture.detectChanges();
 
       component.ngOnInit();
 
       expect(component.availableNewDrawings).toEqual(<any>[
-        { id: '6', isDigitalDrawing: true, hasAnnotations: false, showLinkButton: false}
+        { id: '6', isDigitalDrawing: true, hasAnnotations: false, showLinkButton: false },
       ]);
     });
   });
-
 
   describe('cancelClicked', () => {
     it('should close the Version Drawings modal', () => {
@@ -180,10 +175,10 @@ describe('VersionDrawingsLinkComponent', () => {
     it('should set the current selected Drawing', () => {
       createComponent();
       spyOn(component, 'addLinkedDrawingItem').and.returnValue();
-      
-      component.onCurrentDrawingSelected(<any>{id:'5678'});
 
-      expect(component.selectedCurrentDrawing).toEqual(<any>{id:'5678'});
+      component.onCurrentDrawingSelected(<any>{ id: '5678' });
+
+      expect(component.selectedCurrentDrawing).toEqual(<any>{ id: '5678' });
     });
   });
 
@@ -191,9 +186,9 @@ describe('VersionDrawingsLinkComponent', () => {
     it('should set the new selected Drawing only if a current drawing has already been selected', () => {
       createComponent();
       spyOn(component, 'addLinkedDrawingItem').and.returnValue();
-      component.selectedCurrentDrawing = <any>{id:'1234'};
-      
-      component.onNewDrawingLinkClicked(<any>{id:'5678'});
+      component.selectedCurrentDrawing = <any>{ id: '1234' };
+
+      component.onNewDrawingLinkClicked(<any>{ id: '5678' });
 
       expect(component.addLinkedDrawingItem).toHaveBeenCalled();
     });
@@ -203,7 +198,7 @@ describe('VersionDrawingsLinkComponent', () => {
       spyOn(component, 'addLinkedDrawingItem').and.returnValue();
       component.selectedCurrentDrawing = null;
 
-      component.onNewDrawingLinkClicked(<any>{id:'5678'});
+      component.onNewDrawingLinkClicked(<any>{ id: '5678' });
 
       expect(component.addLinkedDrawingItem).not.toHaveBeenCalled();
     });
@@ -212,79 +207,71 @@ describe('VersionDrawingsLinkComponent', () => {
   describe('addLinkedDrawingItem', () => {
     it(`should add a new linkedDrawings item when the selectedCurrentDrawing and selectedNewDrawing have been set
       and remove the current drawing from the list to pick from and remove the new drawing from the list to pick from `, () => {
-      createComponent(); 
-      const arrowRight = '\u2B9E';      
-      const selectedCurrentDrawing = <any>{id:'1234', name: '1234'};
-      const newDrawingSelected = <any>{id:'5678', name: '5678', showLinkButton: false};
-      component.allCurrentDrawings = [selectedCurrentDrawing]; 
-      component.availableCurrentDrawings = [...component.allCurrentDrawings]; 
+      createComponent();
+      const arrowRight = '\u2B9E';
+      const selectedCurrentDrawing = <any>{ id: '1234', name: '1234' };
+      const newDrawingSelected = <any>{ id: '5678', name: '5678', showLinkButton: false };
+      component.allCurrentDrawings = [selectedCurrentDrawing];
+      component.availableCurrentDrawings = [...component.allCurrentDrawings];
       component.availableNewDrawings = [newDrawingSelected];
-      component.selectedCurrentDrawing = selectedCurrentDrawing
+      component.selectedCurrentDrawing = selectedCurrentDrawing;
       component.selectedLinkedDrawings = [];
-      component.drawingsSelectedQuantity = "0";
-     
+      component.drawingsSelectedQuantity = '0';
+
       component.addLinkedDrawingItem(selectedCurrentDrawing, newDrawingSelected);
 
-      expect(component.selectedLinkedDrawings).toEqual(
-        [{
-          currentDrawing: <any>{id:'1234', name: '1234'},
-          newDrawing: <any>{id:'5678', name: '5678', showLinkButton: false},
+      expect(component.selectedLinkedDrawings).toEqual([
+        {
+          currentDrawing: <any>{ id: '1234', name: '1234' },
+          newDrawing: <any>{ id: '5678', name: '5678', showLinkButton: false },
           drawingNamesTooltip: selectedCurrentDrawing.name + '  ' + arrowRight + '  ' + newDrawingSelected.name,
-          showUnlinkButton: false 
-        }]
-      );
+          showUnlinkButton: false,
+        },
+      ]);
       expect(component.availableCurrentDrawings).toEqual([]);
       expect(component.availableNewDrawings).toEqual([]);
       expect(component.selectedCurrentDrawing).toBeNull();
-      expect(component.drawingsSelectedQuantity).toEqual("1");
+      expect(component.drawingsSelectedQuantity).toEqual('1');
     });
 
     it('should getDrawingByIndex', () => {
       createComponent();
-      let drawings  = [
-        { id: '1' }, 
-        { id: '2' }, 
-        { id: '3' }, 
-      ] as Drawing[];
+      let drawings = [{ id: '1' }, { id: '2' }, { id: '3' }] as Drawing[];
 
       let drawing = component.getDrawingByIndex(drawings, 0);
       expect(drawing.id).toBe('1');
-      
+
       drawing = component.getDrawingByIndex(drawings, 5);
       expect(drawing.id).toBe('3');
 
       drawing = component.getDrawingByIndex([], 0);
       expect(drawing).toBeNull();
-    });    
+    });
   });
 
   describe('onUnlinkDrawingsClicked', () => {
     it('should return the linked drawings to where they came from', () => {
       createComponent();
-      let allCurrentDrawings  = [
-        { id: '1' }, 
-        { id: '2' }, 
-        { id: '3' }, 
-      ] as Drawing[];
-      let availableNewDrawings  = [
-        { id: '5', showLinkButton: false }, 
-        { id: '6', showLinkButton: false }, 
-        { id: '7', showLinkButton: false }, 
+      let allCurrentDrawings = [{ id: '1' }, { id: '2' }, { id: '3' }] as Drawing[];
+      let availableNewDrawings = [
+        { id: '5', showLinkButton: false },
+        { id: '6', showLinkButton: false },
+        { id: '7', showLinkButton: false },
       ] as ExtendedDrawing[];
 
       let linkedDrawingItem: LinkedDrawingItem = {
         currentDrawing: allCurrentDrawings[2],
         newDrawing: availableNewDrawings[2],
         drawingNamesTooltip: '',
-        showUnlinkButton: true
+        showUnlinkButton: true,
       };
 
       component.allCurrentDrawings = [...allCurrentDrawings];
       component.availableNewDrawings = [availableNewDrawings[0], availableNewDrawings[1]];
-      component.selectedLinkedDrawings = [ linkedDrawingItem ];
+      component.selectedLinkedDrawings = [linkedDrawingItem];
       component.availableCurrentDrawings = component.getAvailableCurrentDrawings();
-      component.drawingsSelectedQuantity = "1";
-      
+      component.drawingsSelectedQuantity = '1';
+
       component.onUnlinkDrawingsClicked(linkedDrawingItem);
 
       expect(component.availableCurrentDrawings.length).toBe(3);
@@ -292,17 +279,15 @@ describe('VersionDrawingsLinkComponent', () => {
       expect(component.availableNewDrawings.length).toBe(3);
       expect(component.availableNewDrawings[2].id).toBe('7');
       expect(component.selectedLinkedDrawings.length).toBe(0);
-      expect(component.drawingsSelectedQuantity).toBe("0");
+      expect(component.drawingsSelectedQuantity).toBe('0');
     });
   });
-
 
   describe('ngOnDestroy', () => {
     it('should unsubscribe from all subscriptions', () => {
       createComponent();
       spyOn(component.unsubscribe$, 'next');
       spyOn(versionDrawingsFacade, 'disconnectVersionDrawingHub');
-      
       component.ngOnDestroy();
 
       expect(versionDrawingsFacade.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');

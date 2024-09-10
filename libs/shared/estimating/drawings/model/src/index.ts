@@ -1,7 +1,6 @@
 export * from './lib/models/connect-file-or-folder-item';
 export * from './lib/models/conversion';
 export * from './lib/models/document-to-convert';
-export * from './lib/models/drawing-list.model';
 export * from './lib/models/drawing-model';
 export * from './lib/models/drawing-overlay.model';
 export * from './lib/models/drawings-selection';

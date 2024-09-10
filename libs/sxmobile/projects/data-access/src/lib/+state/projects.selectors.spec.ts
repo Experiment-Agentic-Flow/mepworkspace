@@ -174,7 +174,9 @@ describe('Projects Selectors', () => {
 
   it('getQuickListItemCount should return the Quick List Item Count', () => {
     const quickLists = {
-      '1': MOCK_PURCHASE_LIST_ITEMS
+      '1': {
+        items: MOCK_PURCHASE_LIST_ITEMS
+      }
     };
     const state = {
       projects: {
