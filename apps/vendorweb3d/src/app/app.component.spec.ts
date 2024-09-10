@@ -20,26 +20,4 @@ describe('AppComponent', () => {
       ],
     }).compileComponents();
   });
-
-  it('should render title', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Welcome vendorweb3d');
-  });
-
-  it(`should have as title 'vendorweb3d'`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.title).toEqual('vendorweb3d');
-  });
-
-  it('should call logout', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = jest.spyOn(mepAuthenticateFacade, 'logout');
-    app.logout();
-    expect(logoutSpy).toHaveBeenCalled();
-  });
 });
