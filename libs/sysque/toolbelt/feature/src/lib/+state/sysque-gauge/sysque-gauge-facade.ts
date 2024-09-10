@@ -8,6 +8,7 @@ import { SysQueGaugeService } from '../../../../../utils/src/lib/sysque-backend/
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { SystemStateManager } from 'libs/sysque/toolbelt/utils/src/lib/system-state-manager.service';
 
 @Injectable({
   providedIn: 'root',
@@ -19,8 +20,13 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 export class SysQueGaugeFacade implements ISysQueGaugeFacade {
   constructor(
     private gaugeService: SysQueGaugeService,
-    private localStorageService: LocalStorageService
+    private localStorageService: LocalStorageService,
+    private stateMangerSvc: SystemStateManager
   ) {}
+
+  updateDockableState(state: SysqueElectricalState): void {
+    this.stateMangerSvc.setDockedState(state);
+  }
 
   /**
    * Retrieves the existing dockable state from the local storage.
