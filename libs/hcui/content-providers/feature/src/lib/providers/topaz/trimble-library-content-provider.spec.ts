@@ -11,7 +11,7 @@ import {
   ExtendedDiscoveryItem,
   TrimbleContentListItem,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
-import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountOrigin, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { TopazComponentContentProvider } from './topaz-component-content-provider';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
@@ -49,7 +49,7 @@ describe('TrimbleLibraryContentProvider', () => {
 
     trimbleContentExplorerHelperService = MockService(TrimbleContentExplorerHelperService, {
       calculateCustomProperties(topazData, foundExtendedAttributesItem) {
-        return { netPrice: 1000, discountMultiplier: 1,customLabor: 15, isCompanyDefined: false } as ExtendedDiscoveryItem;
+        return { netPrice: 1000, discountMultiplier: 1 } as ExtendedDiscoveryItem;        
       },
       configureContentItem(contentItem, foundExtendedAttributesItem, laborUnits) {
         return {
@@ -143,8 +143,7 @@ describe('TrimbleLibraryContentProvider', () => {
       const extendedDiscoveryItem: ExtendedDiscoveryItem = {
         netPrice: 1000,
         discountMultiplier: 1,
-        customLabor: 60,
-        isCompanyDefined: false,
+        customLabor: 60,        
         customLaborManuallyChanged: true
       } as ExtendedDiscoveryItem
 
