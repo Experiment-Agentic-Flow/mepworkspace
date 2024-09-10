@@ -59,7 +59,6 @@
   },
   "graphicalTakeoff": {
     "drawingScale": {
-      "noScaleSet": "Aucune échelle définie",
       "isometricScaleName": "Pas à l'échelle",
       "meters": "Mètre",
       "feet": "Pieds"
@@ -133,9 +132,7 @@
       "setActiveLayer": "Définir le calque actif"
     },
     "drawingScale": {
-      "noScale": "Aucune échelle",
-      "noScaleSet": "Aucune échelle définie",
-      "calibrateDrawing": "Calibrer le dessin"
+      "noScale": "Aucune échelle"
     }
   },
   "canvas": {
@@ -248,5 +245,5 @@
   "calendar": {
     "today": "Aujourd'hui"
   },
-  "allJobsTitle": "Tous les travaux"  
+  "allJobsTitle": "Tous les travaux"
 }
