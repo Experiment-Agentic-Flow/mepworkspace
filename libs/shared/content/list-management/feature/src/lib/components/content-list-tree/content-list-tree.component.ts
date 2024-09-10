@@ -40,7 +40,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];
   @Input() isListManagementDisabled: boolean = false;
   @Input() isSelectionChangeDisabled: boolean = false;
-  @Input() customDataTesteField: string = undefined;
+  @Input() customDataTestField: string = undefined;
   isImportEnabled = input(false);
 
   @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
