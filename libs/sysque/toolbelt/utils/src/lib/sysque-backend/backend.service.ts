@@ -120,6 +120,10 @@ export class BackendService {
     );
   }
 
+  public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
+    return from<Promise<DownloadFamiliesReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.CheckMissingFamilies));
+  }
+
   public downloadMissingFamilies(): Observable<boolean> {
     return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.DownloadMissingFamilies));
   }
@@ -130,10 +134,6 @@ export class BackendService {
 
   public downloadUnreferencedFamilies(system: string): Observable<boolean> {
     return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.DownloadUnreferencedFamilies, [system]));
-  }
-
-  public downloadGenericFamilies(): Observable<boolean>{
-    return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.DownloadGenericFamilies));
   }
 
   public updateGenericFittings(): Observable<DownloadFamiliesReturnCodes>{

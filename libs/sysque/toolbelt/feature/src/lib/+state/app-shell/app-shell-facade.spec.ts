@@ -35,10 +35,10 @@ describe('AppShellFacade', () => {
   });
   let backendServiceMock = <BackendService>(<unknown>{
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
+    checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
     updateGenericFittings: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
     checkIfUnreferencedFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
-    downloadUnreferencedFamilies: jest.fn().mockReturnValue(true),
-    downloadGenericFamilies: jest.fn().mockReturnValue(of(true))
+    downloadUnreferencedFamilies: jest.fn().mockReturnValue(true)
   });
   let appShellFacade = {
     notifySelectorChange: {
@@ -192,6 +192,19 @@ describe('AppShellFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(InitializeRootPath());
   });
 
+  it('should call backendService.checkIfMissingFamilies and return the result', (done) => {
+    // Arrange
+    const spy = jest.spyOn(facade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+  
+    // Act
+    facade.checkIfMissingFamilies().subscribe(result => {
+      // Assert
+      expect(spy).toHaveBeenCalled();
+      expect(result).toBe(DownloadFamiliesReturnCodes.Download);
+      done();
+    });
+  });
+
   it('should call backendService.downloadMissingFamilies and return the result', (done) => {
     const spy = jest.spyOn(facade, 'downloadMissingFamilies').mockReturnValue(of(true));
     facade.downloadMissingFamilies().subscribe(result => {
@@ -321,20 +334,5 @@ describe('AppShellFacade', () => {
     // Assert
     expect(spy).toHaveBeenCalledWith(key);
     expect(result).toBe(value);
-  });
-
-  it('should call backendService.downloadGenericFamilies and return the result', (done) => {
-    // Arrange
-    const spy = jest
-      .spyOn(backendServiceMock, 'downloadGenericFamilies')
-      .mockReturnValue(of(true));
-  
-    // Act
-    facade.downloadGenericFamilies().subscribe(result => {
-      // Assert
-      expect(spy).toHaveBeenCalled();
-      expect(result).toBeTruthy();
-      done();
-    });
   });
 });

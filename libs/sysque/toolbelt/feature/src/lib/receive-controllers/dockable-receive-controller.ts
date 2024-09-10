@@ -14,7 +14,6 @@ import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/s
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
-import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 
 export class DockableReceiveController {
   constructor(
@@ -49,11 +48,13 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
   }
 
-  public DownloadGenericFittingsStart(response: DownloadFamiliesReturnCodes): void{
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START, response);
+  public DownloadGenericFittingsStart(): void{
+    console.log(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START);
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START, 'true');
   }
 
   public DownloadGenericFittingsEnd(): void{
+    console.log(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_END);
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_END, 'true');
   }
 
