@@ -1,7 +1,9 @@
 <div id="createSearchContainer" *transloco="let t; read: 'autoCount.search'">
   <div id="createSearchLeftSide">
     <h2>{{ t('autoCountLabel') }}</h2>
-    <h3 *ngIf="!isEditSearch" id="createSearchLabel">{{ t(isSecondary() ? 'secondarySearchLabel' : 'primarySearchLabel') }}</h3>
+    <h3 *ngIf="!isEditSearch" id="createSearchLabel">
+      {{ t(isSecondary() ? 'secondarySearchLabel' : 'primarySearchLabel') }}
+    </h3>
     <h3 *ngIf="isEditSearch" id="editSearchLabel">{{ t('editPrimarySearchLabel') }}</h3>
 
     <div class="form-group">
@@ -45,17 +47,16 @@
       <label for="createSearchConfidence" class="theme-input-label">
         {{ t('confidenceLabel') }}
       </label>
-
-      <div class="dx-field">
-        <dx-slider
-          id="createSearchConfidence"
+      <div class="confidence-slider-container slider-container">
+        <input
+          type="range"
+          class="theme-input p-0"
           [min]="1"
           [max]="100"
           [(value)]="selectedConfidence"
-          [rtlEnabled]="false"
-        >
-          <dxo-tooltip [enabled]="true" [format]="formatConfidence" showMode="always" position="top"></dxo-tooltip>
-        </dx-slider>
+          (change)="onChangedSelectedConfidence($event.target.value)"
+        />
+        <div class="label-font">{{ formatConfidence(selectedConfidence) }}</div>
       </div>
     </div>
 
@@ -82,37 +83,57 @@
       <label id="customRotationResultsLabel" class="theme-input-label">
         {{ t('customRotationResultsLabel') }}: <span>{{ customRotationResults }} </span></label
       >
+      <div>
+        <label for="createSearchCustomRotationStart" class="theme-input-label">
+          {{ t('customRotationStartLabel') }}
+        </label>
+        <div class="custom-rotatior-start-slider-container slider-container">
+          <input
+            id="createSearchCustomRotationStart"
+            type="range"
+            class="theme-input p-0"
+            [min]="0"
+            [max]="360"
+            [(value)]="customRotationStart"
+            (change)="onChangedCustomRotationStart($event.target.value)"
+          />
+          <div class="label-font">{{ formatDegrees(customRotationStart) }}</div>
+        </div>
+      </div>
 
-      <div class="dx-field">
-        <dx-range-slider
-          #rangeSlider
-          [min]="0"
-          [max]="360"
-          [(start)]="customRotationStart"
-          [(end)]="customRotationEnd"
-          (onValueChanged)="onChangedInterval()"
-        >
-          <dxo-label [visible]="true" [format]="formatRangeSliderLabel" position="top"></dxo-label>
-          <dxo-tooltip [enabled]="true" [format]="formatDegrees" showMode="always" position="top"></dxo-tooltip>
-        </dx-range-slider>
+      <div>
+        <label for="createSearchCustomRotationEnd" class="theme-input-label">
+          {{ t('customRotationEndLabel') }}
+        </label>
+        <div class="custom-rotatior-end-slider-container slider-container">
+          <input
+            id="createSearchCustomRotationEnd"
+            type="range"
+            class="theme-input p-0"
+            [min]="0"
+            [max]="360"
+            [(value)]="customRotationEnd"
+            (change)="onChangedCustomRotationEnd($event.target.value)"
+          />
+          <div class="label-font">{{ formatDegrees(customRotationEnd) }}</div>
+        </div>
       </div>
 
       <div>
         <label for="createSearchCustomRotationInterval" class="theme-input-label">
           {{ t('customRotationIntervalLabel') }}
         </label>
-
-        <div class="dx-field custom-height-slider">
-          <dx-slider
+        <div class="custom-interval-slider-container slider-container">
+          <input
             id="createSearchCustomRotationInterval"
+            type="range"
+            class="theme-input p-0"
             [min]="1"
-            [max]="customRotationEnd - customRotationStart"
+            [max]="100"
             [(value)]="customRotationInterval"
-            [rtlEnabled]="false"
-            (onValueChanged)="onChangedInterval()"
-          >
-            <dxo-tooltip [enabled]="true" [format]="formatDegrees" showMode="always" position="top"></dxo-tooltip>
-          </dx-slider>
+            (change)="onChangedCustomRotationInterval($event.target.value)"
+          />
+          <div class="label-font">{{ customRotationInterval }}°</div>
         </div>
       </div>
 
@@ -125,7 +146,13 @@
       <button id="createSearchCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">
         {{ t('cancelButton') }}
       </button>
-      <button id="createSearchButton" type="submit" class="theme-button-primary" (click)="search()">
+      <button
+        id="createSearchButton"
+        type="submit"
+        class="theme-button-primary"
+        (click)="search()"
+        [disabled]="isSearchDisabled()"
+      >
         {{ isEditSearch ? t('rerunButton') : t('searchButton') }}
       </button>
     </div>
