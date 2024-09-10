@@ -130,7 +130,7 @@ export class SxmobileProjectsEffects {
     this.actions$.pipe(
       ofType(ProjectsActions.loadListProducts),
       withLatestFrom(
-        this.projectsFacade.selectedPurchaseList$,
+        this.projectsFacade.selectedList$,
         this.projectsFacade.selectedPresetListsIndustry$
       ),
       concatMap(([action, selectedList, industry]) => {

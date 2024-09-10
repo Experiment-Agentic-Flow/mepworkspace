@@ -4,7 +4,7 @@
                     maxItemsShown="2"></mep-breadcrumb>
   </div>
   <div class="purchase-list-details-header d-flex flex-row justify-content-between">
-    <h5 class="purchase-list-name">{{ selectedPurchaseList?.name }}</h5>
+    <h5 class="purchase-list-name">{{ selectedList?.name }}</h5>
     <div class="header-buttons d-flex">
       <div class="switcher-btn-wrapper">
         <mep-switcher
@@ -56,8 +56,8 @@
     </div>
   </div>
 </div>
-<div class="purchase-list-details-body-container" *ngIf="productsVisible; else noData" [mepSpinner]="showSpinner" mepSpinnerSize="large">
-  <div class="results-text">5 results matched criteria</div>
+<div class="purchase-list-details-body-container" *ngIf="purchaseListItems?.length; else noData" [mepSpinner]="showSpinner" mepSpinnerSize="large">
+  <div class="results-text">{{ purchaseListItems?.length }} results matched criteria</div>
   <mep-card
     [id]="'id'"
     [showBorders]="false"

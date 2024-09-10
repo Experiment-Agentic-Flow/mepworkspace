@@ -23,7 +23,7 @@ export interface SxmobileProjectsState {
   presetListsIndustries: string[];
   selectedPresetListsIndustry: IndustryType;
   selectedProject: ProcurementProject;
-  selectedPurchaseList: PurchaseList;
+  selectedList: PurchaseList | PresetList;
   selectedProduct: ProductItem;
   quickLists: {};
 }
@@ -61,7 +61,7 @@ export const initialState: SxmobileProjectsState = {
   presetListsIndustries: [],
   selectedPresetListsIndustry: null,
   selectedProject: null,
-  selectedPurchaseList: null,
+  selectedList: null,
   selectedProduct: null,
   quickLists: {},
   listProducts: {
@@ -156,9 +156,9 @@ export const projectsReducer = createReducer(
     ...state,
     selectedProject: project,
   })),
-  on(projectsActions.setSelectedPurchaseList, (state, { purchaseList }) => ({
+  on(projectsActions.setSelectedList, (state, { list }) => ({
     ...state,
-    selectedPurchaseList: purchaseList,
+    selectedList: list,
   })),
   on(projectsActions.changeSelectedIndustry, (state, { selectedPresetListsIndustry }) => ({
     ...state,

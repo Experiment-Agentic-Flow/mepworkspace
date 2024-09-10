@@ -78,9 +78,9 @@ export const setSelectedProduct = createAction(
   props<{ product: ProductItem }>()
 );
 
-export const setSelectedPurchaseList = createAction(
-  '[Projects] Set Selected Purchase List',
-  props<{ purchaseList: PurchaseList }>()
+export const setSelectedList = createAction(
+  '[Projects] Set Selected Purchase or Preset List',
+  props<{ list: PurchaseList | PresetList }>()
 );
 
 export const changeSelectedIndustry = createAction(
