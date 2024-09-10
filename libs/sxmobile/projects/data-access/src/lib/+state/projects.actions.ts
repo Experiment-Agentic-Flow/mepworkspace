@@ -122,7 +122,7 @@ export const submitQuickList = createAction('[Projects] Submit Quick List', prop
 
 export const loadListProducts = createAction(
   '[Projects] Load List Products',
-  props<{ pageNumber: number; pageSize: number }>()
+  props<{ searchQuery: string, pageNumber: number; pageSize: number }>()
 );
 
 export const loadListProductsSuccess = createAction(

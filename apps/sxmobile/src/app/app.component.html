@@ -16,5 +16,14 @@
       </div>
     </dx-select-box>
   </ng-container>
+  <ng-container *ngIf="searchVisible">
+    <dx-text-box
+      id="searchBox"
+      placeholder="Search for item description within your list"
+      mode="search"
+      (onInput)="onSearch($event)"
+    >
+    </dx-text-box>
+  </ng-container>
   <mep-layout [navSettingsIconsVisible]="true"></mep-layout>
 </div>

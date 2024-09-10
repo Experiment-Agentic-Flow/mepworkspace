@@ -317,7 +317,7 @@ export const projectsReducer = createReducer(
     ...state,
     listProducts: {
       ...action.listProducts,
-      items: [...(action.listProducts?.items ?? [])],
+      items: [...state.listProducts?.items, ...(action.listProducts?.items ?? [])],
     },
   })),
   on(projectsActions.refreshListProducts, (state) => ({

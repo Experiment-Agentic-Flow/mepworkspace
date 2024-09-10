@@ -15,7 +15,7 @@ export class ListResolverService {
   ) {}
 
   resolve() {
-    this.projectsService.loadAllListProducts();
+    this.projectsService.loadListProducts();
 
     const loadPresetSuccess$ = this.actions$.pipe(ofType(SxmobileProjectsActions.loadListProductsSuccess), mapTo(true));
 
