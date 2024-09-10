@@ -1,7 +1,7 @@
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff, TakeoffLabor, TakeoffPricing } from '@hcworkspace/hcui/takeoff/core/model';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem, LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { mapToEstimateLineItem } from './estimate-line-item.mapper';
 
@@ -495,12 +495,12 @@ describe('Estimate Line Item Mapper', () => {
         labor: <TakeoffLabor>{},
       };
 
-      const drawing = <any>{
+      const drawing: Drawing = {
         id: 'draw_123',
         name: 'Test Drawing',
-      };
+      } as Drawing;
 
-      const partialLineItem = <any>{
+      const partialLineItem:Partial<EstimateLineItem> = {
         children: [
           {
             id: 'Child_1234',
@@ -508,7 +508,7 @@ describe('Estimate Line Item Mapper', () => {
             laborOrigin: LaborOrigin.CompanyDefined,
           },
         ],
-      };
+      } as Partial<EstimateLineItem>;
 
       expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
         expect.objectContaining({
@@ -531,12 +531,12 @@ describe('Estimate Line Item Mapper', () => {
         labor: <TakeoffLabor>{},
       };
 
-      const drawing = <any>{
+      const drawing: Drawing = {
         id: 'draw_123',
         name: 'Test Drawing',
-      };
+      } as Drawing;
 
-      const partialLineItem = <any>{
+      const partialLineItem: Partial<EstimateLineItem> ={
         children: [
           {
             id: 'Child_1234',
@@ -544,7 +544,7 @@ describe('Estimate Line Item Mapper', () => {
             laborType: LaborUnits.TrimbleLabor,
           },
         ],
-      };
+      } as Partial<EstimateLineItem>;
 
       expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
         expect.objectContaining({
