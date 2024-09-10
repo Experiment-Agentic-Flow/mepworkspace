@@ -25,16 +25,26 @@
       display: none;
     }
 
-    dx-select-box, dx-text-box {
+    dx-select-box {
       left: 66px;
       width: 130px;
+    }
+
+    .search-input {
+      left: 66px;
+      width: calc(100% - 175px);
     }
   }
 
   .tablet-view {
-    dx-select-box, dx-text-box {
+    dx-select-box {
       left: 300px;
       width: 200px;
+    }
+
+    .search-input {
+      left: 300px;
+      width: calc(100% - 420px);
     }
   }
 
@@ -48,9 +58,11 @@
     }
   }
 
-  #searchBox {
+  .search-input {
     position: absolute !important;
-    top: 10px !important;
+    top: 4px !important;
+    margin: 0 !important;
+    height: 48px !important;
   }
 
   .dx-dropdowneditor-active {
