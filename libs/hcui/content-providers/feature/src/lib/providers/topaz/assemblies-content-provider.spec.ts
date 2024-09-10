@@ -11,6 +11,7 @@ import {
   ExtendedDiscoveryItem,
   TrimbleContentListItem,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
+import { DiscountOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -43,7 +44,7 @@ describe('AssembliesContentProvider', () => {
 
     trimbleContentExplorerHelperService = MockService(TrimbleContentExplorerHelperService, {
       calculateCustomProperties(topazData, foundExtendedAttributesItem) {
-        return { netPrice: 1000, discountMultiplier: 1, isCompanyDefined: false } as ExtendedDiscoveryItem;
+        return { netPrice: 1000, discountMultiplier: 1 } as ExtendedDiscoveryItem;
       },
     });
 
@@ -263,41 +264,62 @@ describe('AssembliesContentProvider', () => {
         });
       });
 
-      [
-        { property: 'netPrice', itemProps: { netPrice: 4, isCompanyDefined: true }, expectedValue: 4 },
-        {
-          property: 'discountMultiplier',
-          itemProps: { discountMultiplier: 5, isCompanyDefined: true },
-          expectedValue: 5,
-        },
-      ].forEach((testCase) => {
-        it('should add ' + testCase.property + ' custom property to item', (done) => {
-          const subject = TestBed.inject(AssembliesContentProvider);
-          const searchService = TestBed.inject(AssemblySearchService);
-          searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(
-            of({
-              assemblyId: '42336',
-              name: '100A 480V SERVICE',
-              components: [
-                {
-                  productName: 'Test1',
-                  componentId: '99',
-                },
-              ],
-            })
-          );
-          spyOn(trimbleContentExplorerHelperService, 'calculateCustomProperties').and.returnValue(
-            testCase.itemProps as ExtendedDiscoveryItem
-          );
-          featureFlagsApi.featureTopazUserPricing$ = of(true);
+      it('should set netPrice and priceOrigin when have a custom net price that was manually changed', (done) => {
+        const subject = TestBed.inject(AssembliesContentProvider);
+        const searchService = TestBed.inject(AssemblySearchService);
+        searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(
+          of({
+            assemblyId: '42336',
+            name: '100A 480V SERVICE',
+            components: [
+              {
+                productName: 'Test1',
+                componentId: '99',
+              },
+            ],
+          })
+        );
+        spyOn(trimbleContentExplorerHelperService, 'calculateCustomProperties').and.returnValue(
+          { netPrice: 4 , netPriceManuallyChanged: true } as ExtendedDiscoveryItem
+        );
+        featureFlagsApi.featureTopazUserPricing$ = of(true);
 
-          subject.getContentDetails('42336').subscribe((assemblyDetail) => {
-            expect(assemblyDetail.children[0].priceOrigin).toBe('CompanyDefined');
-            expect(assemblyDetail.children[0][testCase.property]).toEqual(testCase.expectedValue);
-            done();
-          });
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => {
+          expect(assemblyDetail.children[0].priceOrigin).toEqual(PriceOrigin.CompanyDefined);
+          expect(assemblyDetail.children[0].discountOrigin).toBeNull();
+          expect(assemblyDetail.children[0]['netPrice']).toEqual(4);
+          done();
         });
       });
+
+      it('should set discountMultiplier and discountOrigin when have a custom discount multiplier that was manually changed', (done) => {
+        const subject = TestBed.inject(AssembliesContentProvider);
+        const searchService = TestBed.inject(AssemblySearchService);
+        searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(
+          of({
+            assemblyId: '42336',
+            name: '100A 480V SERVICE',
+            components: [
+              {
+                productName: 'Test1',
+                componentId: '99',
+              },
+            ],
+          })
+        );
+        spyOn(trimbleContentExplorerHelperService, 'calculateCustomProperties').and.returnValue(
+          { discountMultiplier: 5, discountMultiplierManuallyChanged: true } as ExtendedDiscoveryItem
+        );
+        featureFlagsApi.featureTopazUserPricing$ = of(true);
+
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => {
+          expect(assemblyDetail.children[0].discountOrigin).toEqual(DiscountOrigin.CompanyDefined);
+          expect(assemblyDetail.children[0].priceOrigin).toBeNull();
+          expect(assemblyDetail.children[0]['discountMultiplier']).toEqual(5);
+          done();
+        });
+      });
+      
     });
 
     describe('Assembly components size mapping', () => {
