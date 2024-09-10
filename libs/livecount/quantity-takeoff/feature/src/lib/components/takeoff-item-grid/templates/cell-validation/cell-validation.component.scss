@@ -63,13 +63,18 @@
       .restore-button i {
         display: none;
       }
+    }
 
-      &:hover {
-        .restore-button i {
-          display: block;
-        }
+    &:hover {
+      .restore-button i {
+        display: block !important;
       }
     }
+
+    .asterik-symbol{
+      color: $col_trimble_brand_blue;
+    }
+
   }
 
   .quantity-value-container {
