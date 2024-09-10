@@ -40,6 +40,9 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];
   @Input() isListManagementDisabled: boolean = false;
   @Input() isSelectionChangeDisabled: boolean = false;
+
+  // This input was added to avoid duplicated data field attributes for multiple components in E2E tests.
+  // For example, the content list tree and the mep grid have the same data field 'description', which causes issues in E2E tests.
   @Input() customDataTestField: string = undefined;
   isImportEnabled = input(false);
 
