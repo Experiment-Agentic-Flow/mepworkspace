@@ -134,7 +134,7 @@ export class SxmobileProjectsEffects {
         this.projectsFacade.selectedPresetListsIndustry$
       ),
       concatMap(([action, selectedList, industry]) => {
-        return this.projectsService.getProducts(selectedList.id, action.pageNumber, action.pageSize, industry).pipe(
+        return this.projectsService.getProducts(action.searchQuery, selectedList.id, action.pageNumber, action.pageSize, industry).pipe(
           map((response) => {
             if (response.status === 204) {
               return ProjectsActions.loadListProductsSuccess({ listProducts: mockProductsResponse });

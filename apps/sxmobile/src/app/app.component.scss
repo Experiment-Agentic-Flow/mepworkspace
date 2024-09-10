@@ -25,14 +25,14 @@
       display: none;
     }
 
-    dx-select-box {
+    dx-select-box, dx-text-box {
       left: 66px;
       width: 130px;
     }
   }
 
   .tablet-view {
-    dx-select-box {
+    dx-select-box, dx-text-box {
       left: 300px;
       width: 200px;
     }
@@ -46,6 +46,11 @@
     .dx-dropdowneditor-icon {
       background-color: transparent !important;
     }
+  }
+
+  #searchBox {
+    position: absolute !important;
+    top: 10px !important;
   }
 
   .dx-dropdowneditor-active {

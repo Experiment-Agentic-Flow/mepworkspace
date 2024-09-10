@@ -121,7 +121,7 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.refreshListProducts());
   }
 
-  loadListProducts(pageNumber: number, pageSize: number) {
-    this.store.dispatch(ProjectsActions.loadListProducts({ pageNumber, pageSize }));
+  loadListProducts(searchQuery: string, pageNumber: number, pageSize: number) {
+    this.store.dispatch(ProjectsActions.loadListProducts({ searchQuery, pageNumber, pageSize }));
   }
 }

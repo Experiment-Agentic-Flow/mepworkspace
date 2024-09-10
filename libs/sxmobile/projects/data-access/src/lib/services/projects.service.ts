@@ -10,6 +10,7 @@ import {
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { Observable } from 'rxjs';
+import { Property } from "@hcworkspace/sxmobile/projects/model";
 
 @Injectable({
   providedIn: 'root',
@@ -47,12 +48,21 @@ export class SxmobileProjectsService {
     });
   }
 
-  getProducts(listId: string, pageNumber: number, pageSize: number, industryType: IndustryType) {
+  getProducts(searchQuery: string, listId: string, pageNumber: number, pageSize: number, industryType: IndustryType) {
     const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
 
+    const filters = [];
+    if (searchQuery) {
+      filters.push({
+        property: Property.D,
+        values: [searchQuery]
+      });
+    }
+
     const payload: ListSearchRequest = {
-      industryType
+      industryType,
+      filters
     };
 
     return this.httpClient.post(

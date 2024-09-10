@@ -81,7 +81,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((listProducts: ProductItem[]) => {
-        this.purchaseListItems = [...this.purchaseListItems, ...listProducts];
+        this.purchaseListItems = [...listProducts];
         this.showSpinner = false;
       });
   }

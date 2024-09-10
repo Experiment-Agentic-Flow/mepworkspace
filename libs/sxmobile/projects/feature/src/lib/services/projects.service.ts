@@ -69,18 +69,18 @@ export class ProjectsService {
     });
   }
 
-  async loadAllListProducts(pageNumber = 1, pageSize = 100) {
+  async loadListProducts(searchQuery = '', pageNumber = 1, pageSize = 100) {
     this.projectsFacade.refreshListProducts();
 
-    const response = await this.loadListProductsPerPage(pageNumber, pageSize);
+    const response = await this.loadListProductsPerPage(searchQuery, pageNumber, pageSize);
     for (let index = 2; index <= response.totalPages; index++) {
-      await this.loadListProductsPerPage(index, pageSize);
+      await this.loadListProductsPerPage(searchQuery, index, pageSize);
     }
   }
 
-  async loadListProductsPerPage(pageNumber: number, pageSize: number): Promise<{ totalPages: number }> {
+  async loadListProductsPerPage(searchQuery: string, pageNumber: number, pageSize: number): Promise<{ totalPages: number }> {
     return new Promise((resolve) => {
-      this.projectsFacade.loadListProducts(pageNumber, pageSize);
+      this.projectsFacade.loadListProducts(searchQuery, pageNumber, pageSize);
       this.projectsFacade.allListProducts$.subscribe((response) => {
         if (response?.totalPages) {
           resolve({ totalPages: response.totalPages });

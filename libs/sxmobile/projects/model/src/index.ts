@@ -6,3 +6,4 @@ export * from './lib/models/product-item.model';
 export * from './lib/models/quantity-uom.enam';
 export * from './lib/models/list-search-request.model';
 export * from './lib/models/industry-type.enum';
+export * from './lib/models/property.enum';
