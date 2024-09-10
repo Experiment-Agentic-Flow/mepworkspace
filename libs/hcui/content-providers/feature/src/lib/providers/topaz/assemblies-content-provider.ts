@@ -18,9 +18,9 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { DiscountOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
 import { filter, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -68,10 +68,10 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
           (item.assemblyType as string) === 'Count'
             ? AssemblyType.Count
             : (item.assemblyType as string) === 'Length'
-              ? AssemblyType.Length
-              : (item.assemblyType as string) === 'Length & Count'
-                ? AssemblyType.LengthAndCount
-                : item.assemblyType;
+            ? AssemblyType.Length
+            : (item.assemblyType as string) === 'Length & Count'
+            ? AssemblyType.LengthAndCount
+            : item.assemblyType;
         item.assemblyType = assemblyType;
 
         switch (item.assemblyType) {
@@ -122,9 +122,13 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
               contentItemWithExtendedData
             );
 
+            //TODO: will be replace with this.trimbleContentExplorerHelperService.calculateCustomProperties in HON-27781
             item.netPrice = extendedDiscoveryItem.netPrice;
             item.discountMultiplier = extendedDiscoveryItem.discountMultiplier;
-            item.priceOrigin = extendedDiscoveryItem.isCompanyDefined ? PriceOrigin.CompanyDefined : null;
+            item.priceOrigin = extendedDiscoveryItem.netPriceManuallyChanged ? PriceOrigin.CompanyDefined : null;
+            item.discountOrigin = extendedDiscoveryItem.discountMultiplierManuallyChanged
+              ? DiscountOrigin.CompanyDefined
+              : null;
 
             return item;
           });
