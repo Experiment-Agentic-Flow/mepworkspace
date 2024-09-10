@@ -301,7 +301,7 @@ describe('ContentListItemEffects', () => {
 
       expect(subject.itemDeleted$).toBeObservable(
         hot('-a', {
-          a: ListItemActions.itemDeletedSuccess(),
+          a: ListItemActions.itemDeletedSuccess({itemId: '2345'}),
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
@@ -325,7 +325,7 @@ describe('ContentListItemEffects', () => {
         }),
       }) as any;
 
-      expect(subject.itemDeleted$).toBeObservable(hot('-a', { a: ListItemActions.itemDeletedFailure() }));
+      expect(subject.itemDeleted$).toBeObservable(hot('-a', { a: ListItemActions.itemDeletedFailure({itemId: '2345'}) }));
     });
   });
 
