@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { HcuiTakeoffAutomaticFittingsFeatureModule } from './hcui-takeoff-automatic-fittings-feature.module';
 
 describe('HcuiTakeoffAutomaticFittingsFeatureModule', () => {
-  beforeEach(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [HcuiTakeoffAutomaticFittingsFeatureModule],
     }).compileComponents();
   });

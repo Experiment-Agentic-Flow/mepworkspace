@@ -41,8 +41,8 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
     contentSize$: EMPTY,
   });
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },

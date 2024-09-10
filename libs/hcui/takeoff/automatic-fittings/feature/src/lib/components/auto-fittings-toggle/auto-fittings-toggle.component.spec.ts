@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 import { TakeoffAutoFittingsToggleComponent } from './auto-fittings-toggle.component';
 
 describe('TakeoffAutoFittingsToggleComponent', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     const toggleFacade = MockService(AutomaticFittingsToggleFacade);
 
     const coreTakeoffFacadeStub = {
@@ -18,7 +18,7 @@ describe('TakeoffAutoFittingsToggleComponent', () => {
       },
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
