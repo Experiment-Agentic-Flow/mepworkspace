@@ -49,13 +49,11 @@ export class DockableReceiveController {
   }
 
   public DownloadGenericFittingsStart(): void{
-    console.log(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START);
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START, 'true');
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'true');
   }
 
   public DownloadGenericFittingsEnd(): void{
-    console.log(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_END);
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_END, 'true');
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'false');
   }
 
   public ApplyPanelDataStatus(response: PanelCircuitDataReturnCodes, fittingCount: number): void {

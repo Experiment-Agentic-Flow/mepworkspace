@@ -413,7 +413,7 @@ describe('DockableReceiveController', () => {
     controller.DownloadGenericFittingsStart();
 
     // Assert
-    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_START, 'true');
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'true');
   });
 
   it('should trigger when ended downloading generic families status in local storage', () => {
@@ -424,6 +424,6 @@ describe('DockableReceiveController', () => {
     controller.DownloadGenericFittingsEnd();
 
     // Assert
-    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES_END, 'true');
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'false');
   });
 });
