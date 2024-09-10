@@ -10,8 +10,8 @@ describe('WbsSelectedTagsViewComponent', () => {
   let component: WbsSelectedTagsViewComponent;
   let fixture: ComponentFixture<WbsSelectedTagsViewComponent>;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
