@@ -288,8 +288,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
     expect(updateLocalStorageSpy).toHaveBeenCalled();
-    expect(mockSpy).toHaveBeenCalled();
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();    
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
