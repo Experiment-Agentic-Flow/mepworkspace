@@ -31,43 +31,60 @@
   .col.text-truncate {
     padding-left: 0.3rem;
   }
-
-  .restore-icon-container{
+  .editedCellContainer {
+    justify-content: flex-end;
+  }
+  .grid-cell {
     display: flex;
-  
-    .restore-button i {
-      display: none;
-    }
-    
-    &:hover {
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    .restore-icon-container {
+      display: flex;
+      position: absolute;
+      left: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      .restore-button {
+        top: 5px;
+        height: 10px;
+        width: 10px;
+        align-items: center;
+        display: flex;
+      }
+      .undo-icon {
+        font-size: $font-size-18;
+        color: $col_trimble_brand_blue;
+        position: relative;
+        bottom: 1px;
+        right: 10px;
+      }
+
       .restore-button i {
-        display: block;
+        display: none;
+      }
+
+      &:hover {
+        .restore-button i {
+          display: block;
+        }
       }
     }
   }
-  
-  .restore-button{
-    top: 10px;
-    height: 10px;
-    width: 10px;
+
+  .quantity-value-container {
+    display: flex;
     align-items: center;
-    display: flex;
-  }
-  .undo-icon{
-    font-size: $font-size-18;
-    color: $col_trimble_brand_blue;
-    position: relative;
-    bottom: 1px;
-    right: 10px;
-  }
-  .edited-quantityValue{
-    position: relative;
-    display: flex;
-    top: 2px;
-    right: 10px;
-  }
-  .editedcellcontainer {
-    justify-content: flex-end;
+    margin-left: auto;
+    margin-right: -10px;
+    .edited-quantityValue {
+      display: flex;
+      align-items: center;
+      position: relative;
+      display: flex;
+      top: 2px;
+      right: 10px;
+    }
   }
 }
 
@@ -75,5 +92,3 @@
   white-space: normal;
   max-width: 160px;
 }
-
-
