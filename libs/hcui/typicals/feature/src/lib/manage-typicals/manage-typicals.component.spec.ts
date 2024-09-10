@@ -7,8 +7,9 @@ import { of } from 'rxjs';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -44,6 +45,10 @@ describe('ManageTypicalsComponent', () => {
       selectedTypical$: of({ id: 'id91292', name: 'name' }),
     };
 
+    const wbsHcuiApiStub = {
+      customerForestId$: of('123456'),
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         ManageTypicalsComponent,
@@ -66,6 +71,7 @@ describe('ManageTypicalsComponent', () => {
         },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: EstimateTakeoffApi, useFactory: () => estimateTakeoffApiStub },
+        { provide: HcuiWbsApi, useFactory: () => wbsHcuiApiStub },
       ],
     }).compileComponents();
 
@@ -99,7 +105,9 @@ describe('ManageTypicalsComponent', () => {
       component.ngOnInit();
 
       expect(component.manageTypicalsForm.controls['typicalsName'].value).toEqual('typicalName');
-      expect(component.items).toEqual([]);
+      component.selectedEstimateLineItems$.subscribe(data => {
+        expect(data).toEqual([]);
+      })
     });
 
     it('should set items list when isEditTypicals is false', () => {
@@ -111,7 +119,9 @@ describe('ManageTypicalsComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.items).toEqual(items);
+      component.selectedEstimateLineItems$.subscribe(data => {
+        expect(data).toEqual(items);
+      })
     });
   });
 
@@ -208,13 +218,31 @@ describe('ManageTypicalsComponent', () => {
     it('should call createTypical from typicals facade when typical name not exists', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
       const createTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
+      component.selectedWbsCategory = {
+        id: '123',
+        name: 'categoryName',
+      };
+
+      component.isEditTypicals = false;
+
+      const wbsApi: HcuiWbsApi = TestBed.inject(HcuiWbsApi);
+      wbsApi.customerForestId$ = of('123456');
+
+      const wbsTag: WbsTagForTypical = { id: '123', name: 'tag', quantity: 3 };
+      component.wbsTags = [wbsTag];
+      component.onWbsTagListUpdated(wbsTag);
 
       component.ngOnInit();
 
       expect(createTypicalSpy).toHaveBeenCalledTimes(1);
       expect(createTypicalSpy).toHaveBeenCalledWith({
+        categoryId: component.selectedWbsCategory.id,
+        categoryName: component.selectedWbsCategory.name,
         estimateId: component.estimateId,
+        forestId: '123456',
         name: component.manageTypicalsForm.get('typicalsName').value,
+        wbsTagList: [wbsTag],
+        typicalDefinitionIds: [],
       });
     });
 
