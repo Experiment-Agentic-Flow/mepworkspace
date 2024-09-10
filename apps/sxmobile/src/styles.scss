@@ -19,14 +19,16 @@ body {
 }
 
 .icon {
-  width: 24px;
-  height: 24px;
+  width: 24px !important;
+  height: 24px !important;
   justify-content: center;
   align-content: center;
+  background-repeat: no-repeat;
+  background-size: contain;
 
   &-large {
-    width: 48px;
-    height: 48px;
+    width: 48px !important;
+    height: 48px !important;
   }
 }
 
@@ -40,6 +42,30 @@ body {
 
 .icon-folder-outline {
   background-image: url('./assets/icons/sxmobile-icon-folder-outline.svg');
+}
+
+.icon-folder-outline-white {
+  background-image: url('./assets/icons/sxmobile-icon-folder-outline-white.svg');
+}
+
+.icon-close {
+  background-image: url('./assets/icons/sxmobile-icon-close.svg');
+}
+
+.icon-comment {
+  background-image: url('./assets/icons/sxmobile-icon-comment.svg');
+}
+
+.icon-comment-empty {
+  background-image: url('./assets/icons/sxmobile-icon-comment-empty.svg');
+}
+
+.icon-trash-bin {
+  background-image: url('./assets/icons/sxmobile-icon-trash-bin.svg');
+}
+
+.icon-quick-list {
+  background-image: url('./assets/images/quick-list-black.svg');
 }
 
 .dropdown-checkbox-icon-checked {

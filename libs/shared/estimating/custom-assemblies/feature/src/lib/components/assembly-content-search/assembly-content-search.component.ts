@@ -1,40 +1,42 @@
 import { Component, OnInit } from '@angular/core';
-import { ContentSearchOptions, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import {
+  ContentSearchOptions,
+  SharedContentUnifiedSearchFeatureModule,
+} from '@hcworkspace/shared/content/unified-search/feature';
+import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyItemUi, CalculationBaseType, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import {
+  AssemblyItemUi,
+  CalculationBaseType,
+  ItemSourceType,
+  MeasureType,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
-import { map, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
-import { featureScopeFactory } from '../../transloco.scope';
 import { Guid } from 'guid-typescript';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { combineLatest } from 'rxjs';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-
+import { map, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-assembly-content-search',
   templateUrl: './assembly-content-search.component.html',
   styleUrls: ['./assembly-content-search.component.scss'],
   standalone: true,
-  imports: [
-    TranslocoDirective,
-    AngularSvgIconModule,
-    DxToolbarModule,
-    SharedContentUnifiedSearchFeatureModule
-  ],
+  imports: [TranslocoDirective, AngularSvgIconModule, DxToolbarModule, SharedContentUnifiedSearchFeatureModule],
   providers: [
     MepToastService,
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
-  ]
+    },
+  ],
 })
 export class AssemblyContentSearchComponent implements OnInit {
   contentSearchOptions = new ContentSearchOptions();
@@ -46,7 +48,7 @@ export class AssemblyContentSearchComponent implements OnInit {
     private assembliesFacade: AssembliesFacade,
     private toastService: MepToastService,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
-    private applicationSettingsApi: ApplicationSettingsApi,
+    private applicationSettingsApi: ApplicationSettingsApi
   ) {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'assemblies.assembliesContentSearch.addButtonText'
@@ -61,40 +63,37 @@ export class AssemblyContentSearchComponent implements OnInit {
   }
 
   ngOnInit() {
-    const searchConfigs = this.stateService.contentProviders$.pipe(
-      map((providers) =>
-        providers
-          .filter((provider) => provider.providerKey !== Catalog.ItemLibrary && provider.providerKey !== Catalog.Assemblies)
-          .map((provider) => provider.contentSearchConfig)
-      )
-    );
     const itemLibrarySearchConfig = this.itemLibrarySearchConfigFactory
       .getSearchConfig(this.applicationSettingsApi.region())
       .pipe(map((searchConfig) => [searchConfig]));
 
-    return combineLatest([searchConfigs, itemLibrarySearchConfig]).pipe(
-      map(([config1, config2]) => [...config1, ...config2])
-    ).subscribe((providers) => {
-      this.contentSearchOptions.providers.push(...providers);
-
-    });
+    return combineLatest([this.stateService.contentSearchProvidersConfig$, itemLibrarySearchConfig])
+      .pipe(map(([config1, config2]) => [...config1, ...config2]))
+      .subscribe((providers) => {
+        this.contentSearchOptions.providers.push(...providers);
+      });
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemsAdded$.pipe(withLatestFrom(this.assembliesFacade.assemblyItems$)).subscribe(([item, assemblyItems]) => {
-
-      if (assemblyItems.length >= this.Items_Limit) {
-        this.toastService.error(this.translocoService.translate('assemblies.assembliesContentSearch.addItemFailMessage', { limit: this.Items_Limit }));
-      } else {
-        let assemblyItem: AssemblyItemUi;
-        if (item.providerKey === Catalog.ItemLibrary) {
-          assemblyItem = this.convertFromItemLibraryItemToAssemblyItem(item);
+    options.api.events.searchItemsAdded$
+      .pipe(withLatestFrom(this.assembliesFacade.assemblyItems$))
+      .subscribe(([item, assemblyItems]) => {
+        if (assemblyItems.length >= this.Items_Limit) {
+          this.toastService.error(
+            this.translocoService.translate('assemblies.assembliesContentSearch.addItemFailMessage', {
+              limit: this.Items_Limit,
+            })
+          );
         } else {
-          assemblyItem = this.convertFromTopazToAssemblyItem(item);
+          let assemblyItem: AssemblyItemUi;
+          if (item.providerKey === Catalog.ItemLibrary) {
+            assemblyItem = this.convertFromItemLibraryItemToAssemblyItem(item);
+          } else {
+            assemblyItem = this.convertFromTopazToAssemblyItem(item);
+          }
+          this.assembliesFacade.addAssemblyItem(assemblyItem);
         }
-        this.assembliesFacade.addAssemblyItem(assemblyItem);
-      }
-    });
+      });
   }
 
   private convertFromTopazToAssemblyItem(topazItem: any) {
@@ -117,7 +116,8 @@ export class AssemblyContentSearchComponent implements OnInit {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: itemData0.id,
       source: ItemSourceType.Topaz,
-      calculationBase: itemData0.measureType === MeasureType.Length ? CalculationBaseType.Length : CalculationBaseType.Count,
+      calculationBase:
+        itemData0.measureType === MeasureType.Length ? CalculationBaseType.Length : CalculationBaseType.Count,
       measureType: itemData0.measureType, //Used to display proper icon in the grid
       quantity: 1,
       frequency: 1,
@@ -126,7 +126,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       price: itemData0.unitPrice ?? 0,
       labor: itemData0.laborHours ?? 0,
       priceUnit: priceUnit,
-      laborUnit: laborUnit
+      laborUnit: laborUnit,
     };
 
     return assemblyItem;
@@ -152,8 +152,12 @@ export class AssemblyContentSearchComponent implements OnInit {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: itemData0.id,
       source: ItemSourceType.ContentListManager,
-      calculationBase: itemData0.itemProps.measureType === MeasureType.Length ? CalculationBaseType.Length : CalculationBaseType.Count,
-      measureType: itemData0.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase() ? MeasureType.Count : MeasureType.Length, //Used to display proper icon in the grid
+      calculationBase:
+        itemData0.itemProps.measureType === MeasureType.Length ? CalculationBaseType.Length : CalculationBaseType.Count,
+      measureType:
+        itemData0.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase()
+          ? MeasureType.Count
+          : MeasureType.Length, //Used to display proper icon in the grid
       quantity: 1,
       frequency: 1,
       itemDescription: itemData0.description,
@@ -161,8 +165,8 @@ export class AssemblyContentSearchComponent implements OnInit {
       price: itemData0.itemProps.unitPrice ?? 0,
       labor: itemData0.itemProps.laborHours ?? 0,
       priceUnit: priceUnit,
-      laborUnit: laborUnit
-    }
+      laborUnit: laborUnit,
+    };
 
     return assemblyItem;
   }
