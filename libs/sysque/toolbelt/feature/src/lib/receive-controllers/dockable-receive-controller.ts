@@ -243,4 +243,8 @@ export class DockableReceiveController {
   public ApplyPanelDataValidationResult(response: PanelCircuitDataReturnCodes): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE, response);
   }
+
+  public UnableToProcessFittingsError(): void {
+    this.dockableMessagesService.setUnableToProcessFittingsError(true);
+  }
 }
