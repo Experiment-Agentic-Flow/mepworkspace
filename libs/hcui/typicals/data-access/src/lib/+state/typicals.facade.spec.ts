@@ -15,6 +15,7 @@ describe('Typicals Facade', () => {
 
   const initialState: TypicalsState = {
     isTypicalSuccessfullyCreated: false,
+    isTypicalSuccessfullyUpdated: false,
     isExistingTypical: undefined
   };
 
@@ -88,5 +89,32 @@ describe('Typicals Facade', () => {
     subject.isExistingTypical(typicalData);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.checkIsExistingTypical({ typicalData }));
+  });
+
+  it('editTypical() should dispatch editTypical action', () => {
+    const storeMock = TestBed.inject(Store);
+    jest.spyOn(storeMock, 'dispatch');
+    const subject = TestBed.inject(TypicalsFacade);
+
+    const typicalData = { estimateId: '111', name: 'typicalName' };
+    subject.editTypical(typicalData);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.editTypical({ typicalData }));
+  });
+
+  it('isTypicalSuccessfullyUpdated$ should return if the typical is updated based on selector from store', () => {
+    const expected = true;
+
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
+      if (selector === typicalsQuery.getIsTypicalSuccessfullyUpdated) {
+        return of(expected);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(TypicalsFacade);
+    const emits = [];
+    subject.isTypicalSuccessfullyUpdated$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expected);
   });
 });

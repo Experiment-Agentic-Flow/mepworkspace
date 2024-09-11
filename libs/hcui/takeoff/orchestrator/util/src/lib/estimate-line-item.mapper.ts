@@ -58,6 +58,8 @@ const mapChildEstimateLineItems = (
       origin: Origin.Manual,
       priceOrigin: childItem.priceOrigin,
       unitPrice: childItem.unitPrice,
+      laborType: childItem.laborType,
+      laborOrigin: childItem.laborOrigin,
     };
     return child;
   });

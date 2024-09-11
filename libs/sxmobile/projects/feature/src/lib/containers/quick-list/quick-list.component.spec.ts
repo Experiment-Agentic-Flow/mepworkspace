@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { QuickListComponent } from './quick-list.component';
 import { MockService } from 'ng-mocks';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -79,9 +79,6 @@ describe('QuickListComponent', () => {
   describe('OnInit block', () => {
     const mockProjectId = '1';
     const mockProductItem = { id: 'p1', name: 'Product 1' };
-    const mockQuickList = {
-      [mockProjectId]: [mockProductItem],
-    };
 
     it('should set selected project', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
@@ -97,32 +94,124 @@ describe('QuickListComponent', () => {
       });
     });
 
-    it('should handle case where quickList have an entries for the selected project', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    describe('quick list actions', () => {
+      let projectsFacade: SxmobileProjectsFacade;
+      let mockQuickList;
 
-      projectsFacade.selectedProject$ = of(mockProjects[0]);
-      projectsFacade.getQuickLists$ = of(mockQuickList);
-
-      component.ngOnInit();
-
-      projectsFacade.getQuickLists$.subscribe((quickList) => {
-        expect(component.quickList).toEqual(quickList);
+      beforeEach(() => {
+        projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+        mockQuickList = {
+          [mockProjectId]: [{ id: 'p1', name: 'Product 1', comment: 'Project 1 comment', date: '2024-09-08' }],
+        };
       });
-    });
 
-    it('should handle case where quickList does not have an entry for the selected project', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      it('should handle case where quickList have an entries for the selected project', () => {
+        const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
-      projectsFacade.selectedProject$ = of(mockProjects[0]);
-      projectsFacade.getQuickLists$ = of({});
+        projectsFacade.selectedProject$ = of(mockProjects[0]);
+        projectsFacade.getQuickLists$ = of(mockQuickList);
 
-      component.ngOnInit();
+        component.ngOnInit();
 
-      projectsFacade.getQuickLists$.subscribe((quickList) => {
-        expect(component.quickList).toEqual(quickList);
+        projectsFacade.getQuickLists$.subscribe((quickList) => {
+          expect(component.quickList).toEqual(quickList);
+        });
+      });
+
+      it('should handle case where quickList has an entry for the selected project', () => {
+        projectsFacade.selectedProject$ = of(mockProjects[0]);
+        projectsFacade.getQuickLists$ = of(mockQuickList);
+
+        component.ngOnInit();
+
+        projectsFacade.getQuickLists$.subscribe((quickList) => {
+          expect(component.quickList).toEqual(mockQuickList['1'].items);
+          expect(component.form.get('comment').value).toBe(mockQuickList['1'].comment);
+          expect(component.form.get('needByDate').value).toEqual(
+            new Date(mockQuickList['1'].date).setHours(0, 0, 0, 0)
+          );
+        });
+      });
+
+      it('should handle case where quickList does not have an entry for the selected project', () => {
+        projectsFacade.selectedProject$ = of(mockProjects[0]);
+        projectsFacade.getQuickLists$ = of({});
+
+        component.ngOnInit();
+
+        projectsFacade.getQuickLists$.subscribe(() => {
+          expect(component.quickList).toEqual([]);
+          expect(component.form.get('comment').value).toBeNull();
+          expect(component.form.get('needByDate').value).toBeNull();
+        });
+      });
+
+      it('should handle case where quickList has an entry for the selected project with a date mismatch', () => {
+        const selectedProject = mockProjects[0];
+        const quickListWithDateMismatch = {
+          [selectedProject.id]: {
+            items: [mockProductItem],
+            comment: 'Project 1 comment',
+            date: '2024-09-10'
+          }
+        };
+
+        component.form.get('needByDate')?.setValue(new Date('2024-09-09').setHours(0, 0, 0, 0));
+
+        projectsFacade.selectedProject$ = of(selectedProject);
+        projectsFacade.getQuickLists$ = of(quickListWithDateMismatch);
+
+        component.ngOnInit();
+
+        projectsFacade.getQuickLists$.subscribe(() => {
+          expect(component.quickList).toEqual(quickListWithDateMismatch[selectedProject.id].items);
+
+          expect(component.form.get('comment').value).toBe(quickListWithDateMismatch[selectedProject.id].comment);
+
+          expect(component.form.get('needByDate').value).toEqual(new Date(quickListWithDateMismatch[selectedProject.id].date).setHours(0, 0, 0, 0));
+        });
       });
     });
   });
+
+  describe('initForm', () => {
+    let component: QuickListComponent;
+
+    let projectsFacade: SxmobileProjectsFacade;
+
+    beforeEach(() => {
+      projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      component = TestBed.createComponent(QuickListComponent).componentInstance;
+      component.today = new Date().setHours(0, 0, 0, 0);
+      component.selectedProject = mockProjects[0];
+      component.initForm();
+    });
+
+    it('should initialize the form with default values', () => {
+      expect(component.form.get('comment').value).toBeNull();
+      expect(component.form.get('deliverTo').value).toBe('');
+      expect(component.form.get('needByDate').value).toBe(component.today);
+    });
+
+    it('should call updateQuickListComment when comment value changes', fakeAsync(() => {
+      const spy = jest.spyOn(projectsFacade, 'updateQuickListComment');
+
+      component.form.get('comment').setValue('New Comment');
+      tick(300);
+
+      expect(spy).toHaveBeenCalledWith('1', 'New Comment');
+    }));
+
+    it('should call updateQuickListDate when needByDate value changes', fakeAsync(() => {
+      const spy = jest.spyOn(projectsFacade, 'updateQuickListDate');
+
+      component.form.get('needByDate').setValue(new Date('2024-09-10').setHours(0, 0, 0, 0));
+      tick(300);
+
+      expect(spy).toHaveBeenCalledWith('1', new Date('2024-09-10').setHours(0, 0, 0, 0));
+    }));
+  });
+
 
   describe('navigateBack', () => {
     it('should navigate back if account is undefined', () => {

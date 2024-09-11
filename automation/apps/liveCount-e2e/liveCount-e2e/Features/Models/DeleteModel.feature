@@ -8,7 +8,7 @@ Scenario: Delete model
    And Created a job within an existing project
    And the estimator opens the recently created Job, and clicks the Add Model button in the Models page
    And added a model into a job
-   When the estimator click on the models and click on delete icon and click  Delete Model and Takeoff Items button in the prompt
+   When the estimator click on delete icon and click  Delete Model and Takeoff Items button in the prompt
    Then the selected model is removed from the table and takeoff items are removed from the takeoff manager
 
   Examples: 
@@ -22,7 +22,7 @@ Scenario: Cancel delete Model
   And Created a job within an existing project
   And the estimator opens the recently created Job, and clicks the Add Model button in the Models page
   And added a model into a job
-  When the estimator click on the models and click on delete icon and click  Cancel button in the prompt
+  When the estimator click on delete icon and click Cancel button in the prompt
   Then the selected model is not removed from the table and takeoff items are not removed from the takeoff manager
 
   Examples: 

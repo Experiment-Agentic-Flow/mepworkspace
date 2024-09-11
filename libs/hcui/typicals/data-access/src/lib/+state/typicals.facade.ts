@@ -10,12 +10,17 @@ import { CreateTypicalRequest } from '@hcworkspace/hcui/typicals/model';
 })
 export class TypicalsFacade {
   isTypicalSuccessfullyCreated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyCreated);
+  isTypicalSuccessfullyUpdated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyUpdated);
   isExistingTypical$ = this.store.select(typicalsQuery.getIsExistingTypical);
 
   constructor(private store: Store<TypicalsPartialState>) {}
 
   createTypical(typicalData: CreateTypicalRequest) {
     this.store.dispatch(TypicalsActions.createTypical({ typicalData }));
+  }
+
+  editTypical(typicalData: { estimateId: string; name: string}) {
+    this.store.dispatch(TypicalsActions.editTypical({ typicalData }));
   }
 
   resetTypicalCreated() {
