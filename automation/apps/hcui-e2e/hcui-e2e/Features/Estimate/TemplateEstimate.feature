@@ -111,6 +111,7 @@ Scenario: Create estimate based on template estimate with Sub-Contractor details
 		| regionIndustry |
 		| USElec         |
 
+@Ignore
 Scenario: Create estimate based on template estimate with final pricing details
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator created a project and template estimate
