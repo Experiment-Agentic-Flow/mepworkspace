@@ -8,7 +8,11 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
-import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  ActiveCanvasService,
+  MODES,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -27,6 +31,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   let drawingsApi: DrawingsApi;
   let legendProcessor: LegendProcessor;
   let scalesService: ScalesService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
   let toolsService: ToolsService;
 
@@ -91,6 +96,8 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       setActiveStyle: jasmine.createSpy('stateService.setActiveStyle'),
     });
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {});
+
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
     (toolsService.getWorkspaceTools as jasmine.Spy).and.returnValue([
@@ -119,6 +126,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: ToolsService, useValue: toolsService },
         { provide: ScalesService, useValue: scalesService },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useFactory: () => stateService },
       ],
     }).compileComponents();
@@ -233,12 +241,14 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   });
 
   it('should emit calibrateClickedEvent event when onCalibrateClicked() is called and should call scaleSelector.close', () => {
-    createComponent();
-    const calibrateSpy = spyOn(component.calibrateClickedEvent, 'emit');
+    createComponent({
+      activeDrawing: { id: 'testId' } as Drawing,
+    });
+    const calibrateSpy = spyOn(sharedGraphicalTakeoffFacade, 'setPendingCalibration');
     component.onCalibrateClicked();
     fixture.detectChanges();
 
-    expect(calibrateSpy).toHaveBeenCalled();
+    expect(calibrateSpy).toHaveBeenCalledWith({ drawingId: component.activeDrawing().id });
   });
 
   it('should call scaleSelector.open when openScaleSelector() is called if isScaleSelectorDisabled is false', () => {
