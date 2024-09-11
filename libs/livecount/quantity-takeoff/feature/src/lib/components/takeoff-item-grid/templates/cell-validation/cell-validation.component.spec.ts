@@ -252,7 +252,56 @@ describe('CellValidationComponent', () => {
 
     expect(manuallyEditedIcon).toBeNull();
   }));
-  
+  it('should display tooltip on the restore icon when isManuallyEdited is true', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      parentId: 'parentId',
+      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+    fixture.detectChanges();
+    tick(100);
+
+    const restoreIconTooltip = fixture.debugElement.nativeElement.querySelector(
+      '#restoreButtonTooltip'
+    ) as HTMLElement;
+
+    expect(restoreIconTooltip).toBeDefined();
+  }));
+  it('should display tooltip on the updated value when isManuallyEdited is true', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      parentId: 'parentId',
+      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+    fixture.detectChanges();
+    tick(100);
+
+    const updatedValueTooltip = fixture.debugElement.nativeElement.querySelector(
+      '#manualQuantityValueTooltip'
+    ) as HTMLElement;
+
+    expect(updatedValueTooltip).toBeDefined();
+  }));
   it('should call restoreQuantity', () => {
     createComponent();
     let cellData: { column: { name: string }; data: { id: string; count: any } } = {
