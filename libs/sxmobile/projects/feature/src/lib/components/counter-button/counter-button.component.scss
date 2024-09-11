@@ -5,6 +5,10 @@
   width: 147px;
   padding: 0 8px !important;
 
+  .disabled-decrement {
+    opacity: 0.5;
+  }
+
   .toggle-click-wrapper {
     height: 48px;
     width: 50%;
@@ -12,15 +16,12 @@
     display: flex;
     align-items: center;
 
-    .disabled-decrement {
-      opacity: 0.5;
-    }
-
     .item-counter, .item-counter-input {
       font-size: 14px;
       font-style: normal;
       font-weight: 400;
       letter-spacing: 0.021px;
+      color: $col_gray_13;
 
       &-uom {
         margin-left: 3px;
@@ -31,7 +32,6 @@
       border: none;
       outline: none;
       text-align: center;
-      color: $col_black;
       width: 100%;
       padding: 0;
     }

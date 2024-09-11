@@ -4,6 +4,7 @@ import { Store, StoreModule } from "@ngrx/store";
 import { provideMockStore } from "@ngrx/store/testing";
 import { VersionDrawingsFacade, ngrxSignalr } from "./version-drawings.facade";
 import { ISignalRHub } from "ngrx-signalr-core";
+import { orchestrateCopyAnnotationsToNewDrawing } from "./version-drawings.actions";
 
 describe('VersionDrawingsFacade', () => {
   const versionDrawingsSagaHub = {
@@ -59,5 +60,23 @@ describe('VersionDrawingsFacade', () => {
       url: `${takeoffOrchestratorConfig.url}?estimateId=${estimateId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
+  });
+
+  describe('orchestrateCopyAnnotations', () => {
+    it('should dispatch a orchestrateCopyAnnotationsToNewDrawing action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(VersionDrawingsFacade);
+
+      subject.orchestrateCopyAnnotations('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        orchestrateCopyAnnotationsToNewDrawing({
+          originalDrawingId: 'drawing1',
+          revisedDrawingId: 'drawing2',
+          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        })
+      );
+    });
   });
 });
