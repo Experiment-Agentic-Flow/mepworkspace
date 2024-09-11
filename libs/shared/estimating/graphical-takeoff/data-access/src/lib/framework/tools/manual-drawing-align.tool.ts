@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import {
   CANVAS_CALLBACK_NAME,
   FabricManualDrawingAlignPoint,
@@ -11,10 +12,18 @@ import { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';
 import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { AnnotationTool } from './tool.annotation';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class ManualDrawingAlignTool extends AnnotationTool {
+  constructor(utilities: Utilities) {
+    super(utilities);
+  }
+
   onMouseUp(event) {
     if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
       return;

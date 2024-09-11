@@ -1,9 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-
+import { FormsModule } from '@angular/forms';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -12,6 +8,11 @@ import {
   AnnotationGroup,
   AnnotationGroupUser,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { AnnotationFiltersPanelComponent } from './annotation-filters-panel.component';
 
 describe('AnnotationFiltersPanelComponent', () => {
@@ -41,9 +42,10 @@ describe('AnnotationFiltersPanelComponent', () => {
             defaultLang: 'en',
           },
         }),
+        FormsModule,
         TranslocoLocaleModule,
       ],
-      declarations: [AnnotationFiltersPanelComponent],
+      declarations: [AnnotationFiltersPanelComponent, MockComponent(ToggleButtonComponent)],
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },

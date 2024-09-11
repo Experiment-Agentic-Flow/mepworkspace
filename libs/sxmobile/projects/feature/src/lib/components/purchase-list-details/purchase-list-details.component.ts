@@ -1,6 +1,6 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
@@ -11,6 +11,8 @@ import { Router } from '@angular/router';
 import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants';
 import { PURCHASE_LIST_DROPDOWN_BUTTONS } from '../../assets/constants/purchase-list-dropdown-buttons.contants';
 import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
+import { filter } from "rxjs/operators";
+import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -49,17 +51,19 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   purchaseListItems: ProductItem[] = MOCK_PURCHASE_LIST_ITEMS;
   cardView = true;
   selectedProject: ProcurementProject;
-  showSpinner: boolean;
+  showSpinner: boolean = true;
   selectedPurchaseList: PurchaseList;
   industrySwitcherVisible = false;
   selectedIndustry: string;
   productsVisible = true;
   filterButtons = FILTER_BUTTONS;
   dropdownButtons = PURCHASE_LIST_DROPDOWN_BUTTONS;
+  quickList = [];
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
-    private router: Router
+    private router: Router,
+    private toastService: MepToastService,
   ) {}
 
   ngOnInit() {
@@ -70,6 +74,25 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     });
     this.setBreadcrumbs();
     this.setIndustry();
+    this.handleProductsAddedToQuickList();
+  }
+
+  handleProductsAddedToQuickList() {
+    this.showSpinner = true;
+    combineLatest([this.projectsFacade.getQuickLists$, this.projectsFacade.selectedProject$])
+      .pipe(
+        filter(([quickLists, selectedProject]) => {
+          return quickLists !== undefined && selectedProject !== undefined
+        }),
+        map(([quickLists, selectedProject]) => {
+          return quickLists[selectedProject.id]?.items || [];
+        }),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(entries => {
+        this.quickList = entries;
+        this.showSpinner = false;
+      });
   }
 
   setBreadcrumbs() {
@@ -131,14 +154,43 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     return this.innerWidth > DeviceWidth.mobileMaxWidth;
   }
 
-  addToQuickList(item, i) {
-    this.purchaseListItems[i].addedToQuickList = true;
-    this.purchaseListItems[i].amount = 1;
+  addToQuickList(productItem) {
+    this.projectsFacade.addToQuickList(this.selectedProject?.id, productItem);
+    this.toastService.success(
+      'Product was added to the Quick List successfully',
+      null,
+      750
+    );
   }
 
-  removeFromQuickList(item, i) {
-    this.purchaseListItems[i].addedToQuickList = false;
-    this.purchaseListItems[i].amount = 0;
+  removeFromQuickList(productItem) {
+    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, productItem.id);
+    this.toastService.success(
+      'Product was removed from Quick List successfully',
+      null,
+      750
+    );
+  }
+
+  findProductInQuickList(product: ProductItem) {
+    return this.quickList.find(item => product.id === item.id);
+  }
+
+  getCounterConfig(product: ProductItem) {
+    const quickListProduct = this.findProductInQuickList(product);
+    if (!quickListProduct) {
+      return undefined;
+    }
+    const { quantity, quantityUom } = quickListProduct;
+    return { counter: quantity, uom: quantityUom, step: 100 };
+  }
+
+  handleCounterChange(quantity: number, product: ProductItem) {
+    this.projectsFacade.changeProductQuantity(this.selectedProject?.id, product.id, quantity);
+  }
+
+  isInQuickList(product) {
+    return !!this.quickList.find(item => product.id === item.id);
   }
 
   handleIndustryChange($event: string) {

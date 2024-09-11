@@ -415,7 +415,7 @@ describe('Import Item Reduced', () => {
     });
   });
 
-  describe('awaitingConfirmation', () => {
+  describe('dataStaged', () => {
     it('should increase file progress value to 100 and update the status', () => {
       const result = importItemsReducer(
         {
@@ -427,11 +427,11 @@ describe('Import Item Reduced', () => {
             importStatus: undefined,
           } as any,
         },
-        ImportItemsActions.awaitingConfirmation()
+        ImportItemsActions.dataStaged()
       );
 
       expect(result.selectedFile.progressValue).toEqual(100);
-      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.awaitingConfirmation);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataStaged);
     });
   });
 

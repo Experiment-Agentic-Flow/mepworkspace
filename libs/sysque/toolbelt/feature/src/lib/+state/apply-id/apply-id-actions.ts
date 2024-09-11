@@ -5,13 +5,13 @@
 import { createAction, props } from '@ngrx/store';
 import { ApplyIdActionsNames } from './apply-id-action-name';
 
-export const ChangeDialogDimensions = createAction(
-  ApplyIdActionsNames.ChangeDialogDimensions(),
-  props<{ width: number; height: number }>()
+export const ChangeHeight = createAction(
+  ApplyIdActionsNames.ChangeHeight(),
+  props<{ height: number}>()
 );
 
-export const ChangeDialogDimensionsSuccess = createAction(
-  ApplyIdActionsNames.ChangeDialogDimensionsSuccess(),
+export const ChangeHeightSuccess = createAction(
+  ApplyIdActionsNames.ChangeHeightSuccess(),
   props<{ response: string }>()
 );
 

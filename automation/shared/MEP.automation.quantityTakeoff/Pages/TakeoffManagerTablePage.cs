@@ -1,3 +1,4 @@
+using Io.Cucumber.Messages;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
@@ -13,11 +14,13 @@ namespace MEP.automation.quantityTakeoff.Pages
   {
     private Actions _actions;
     private WebDriverManager _webDriverManager;
+    private WaitHelper _waitHelper;
 
-    public TakeoffManagerTablePage(WebDriverManager webDriverManager) : base(webDriverManager)
+    public TakeoffManagerTablePage(WebDriverManager webDriverManager, WaitHelper waitHelper) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _actions = new Actions(_webDriverManager.WebDriver);
+      _waitHelper = waitHelper;
     }
 
     #region By Elements
@@ -36,9 +39,9 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byExpandCollapseIconViewGroupViewSelectorDropdown = By.CssSelector("div[role=\"listbox\"] div[role=\"group\"] div i");
     private By _byFixedColumnHeaderNames = By.CssSelector("table[class='dx-datagrid-table dx-datagrid-table-fixed dx-pointer-events-none'] tbody tr td[class*='dx-datagrid-action dx-cell-focus-disabled']  div div");
     private By _byGroupHeaderDescription = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr td div[data-test-group-header=\"itemType\"]");
-    private By _byItemDescriptionCell = By.CssSelector("td[class='item-description-class'] div[data-test-field='itemDescription']");
-    private By _byItemDescriptionCellWhenTakeoffItemRowIsInEditMode = By.CssSelector("td[class='item-description-class dx-datagrid-validator dx-validator dx-visibility-change-handler'] div[data-test-field='itemDescription']");
-    private By _byItemGrabber = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr[class='dx-row dx-data-row dx-column-lines'] td[class=\"row-selector read-only-cell\"]");
+    private By _byItemDescriptionCell = By.CssSelector("td[class='item-description-class'] div[class='custom-cell-template dx-template-wrapper']");
+    private By _byItemDescriptionCellWhenTakeoffItemRowIsInEditMode = By.CssSelector("td[class='item-description-class'] div[class='custom-cell-template dx-template-wrapper'] span");
+    private By _byItemGrabber = By.CssSelector("table[class='dx-datagrid-table dx-pointer-events-none dx-datagrid-table-fixed'] tbody tr[class='dx-row dx-data-row dx-column-lines'] td[class=\"row-selector read-only-cell\"][aria-colindex=\"1\"]");
     private By _byItemTypeGroupingChip = By.CssSelector("div[class=\"item-type-class dx-group-panel-item dx-datagrid-action dx-datagrid-drag-action\"]");
     private By _byItemTypeSelected = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-hidden-cell'] div");
     private By _byItemTypeTextInputCell = By.CssSelector("table[style='table-layout: fixed;'] tbody tr td[class='item-type-class dx-editor-cell dx-hidden-cell'] div dx-select-box div div div input");
@@ -55,10 +58,14 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byViewSelectorDropdown = By.CssSelector("div[id='selectView'] div div ng-select");
     private By _byViewSelectorDropdownOptions = By.CssSelector("div[role=\"option\"] div span[class=\"view-name\"]");
     private By _byViewSelectorDropdownValue = By.CssSelector("ng-select[groupby=\"childItems\"] div div div[class=\"ng-value\"]");
+    private By _byDeleteModelSubmit = By.Id("modalSubmit");
+    private By _byColumnHeader = By.CssSelector("tr[class='dx-row dx-column-lines dx-header-row'] td[role='columnheader']");
 
     #endregion By Elements
 
     #region Methods
+
+    public void ClickColumnHeaderToSort(int index) => ActionsHelper.Click(_byColumnHeader, index);
 
     public void ClickAddTakeoffButton() => ActionsHelper.Click(_byAddTakeoffButton);
 
@@ -111,6 +118,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     public void EditTakeoffItemDescription(string description, int index)
     {
       ClickTakeoffItemDescriptionCellByIndex(index);
+      _waitHelper.PowerNap("large");
       _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(description);
     }
 
@@ -219,7 +227,7 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public string ReturnGroupHeaderDescription(int index) => ActionsHelper.ReturnText(_byGroupHeaderDescription, index);
 
-    public string ReturnItemDescriptionWhenthatTakeoffItemRowIsInEditMode() => ActionsHelper.ReturnAttributeValue(_byItemDescriptionCellWhenTakeoffItemRowIsInEditMode, "title");
+    public string ReturnItemDescriptionWhenthatTakeoffItemRowIsInEditMode() => ActionsHelper.ReturnText(_byItemDescriptionCellWhenTakeoffItemRowIsInEditMode);
 
     public string ReturnItemTypeSelectedByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemTypeSelected, "title", index);
 
@@ -252,7 +260,7 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public void SelectDiscardChangesFromViewOptionsMenu() => ActionsHelper.Click(_byViewOptionsDiscardChanges);
 
-    public void SelectFirstItemInTheTakeoffManagerTable() => ActionsHelper.Click(_byItemGrabber);
+    public void SelectFirstItemInTheTakeoffManagerTable(int index) => ActionsHelper.Click(_byItemGrabber, index);
 
     public void SelectSaveAsFromViewOptionsMenu() => ActionsHelper.Click(_byViewOptionSaveAs);
 
@@ -263,6 +271,8 @@ namespace MEP.automation.quantityTakeoff.Pages
     public void WaitUntilColumnPickerPopoverIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byColumnPickerPopover);
 
     public void WaitUntilColumnPickerPopoverIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnPickerPopover);
+
+    public void ClickDeleteModalSubmit() => ActionsHelper.Click(_byDeleteModelSubmit);
 
     #endregion Methods
   }

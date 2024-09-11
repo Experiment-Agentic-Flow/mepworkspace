@@ -1,7 +1,5 @@
 [
-  //This is a  dummy comment
-
-  //Create a new estimate
+  // 0 Create a new estimate
   {
     "EstimateName": "Estimate Name",
     "EstimateId": "Estimate ID",
@@ -10,14 +8,14 @@
     "Status": "Draft",
     "BidDateTime": ""
   },
-  // Edit an estimate
+  // 1 Edit an estimate
   {
     "EstimateName": "Estimate Name Edit",
     "EstimateId": "Estimate New ID",
     "Status": "Won",
     "BidDateTime": ""
   },
-  //Create a new Mechanical - MCAA estimate
+  // 2 Create a new Mechanical - MCAA estimate
   {
     "EstimateName": "MCAA Estimate",
     "EstimateId": "Estimate ID",
@@ -26,7 +24,7 @@
     "Status": "Draft",
     "BidDateTime": ""
   },
-  //Template Estimate
+  // 3 Template Estimate
   {
     "EstimateName": "TemplateEstimate",
     "EstimateId": "Template1",
@@ -36,7 +34,7 @@
     "Industry": "Electrical",
     "BidDateTime": ""
   },
-  //Create Estimate Based On Existing Estimate - Sample Data1
+  // 4 Create Estimate Based On Existing Estimate - Sample Data1
   {
     "EstimateName": "EstimateBasedOnExisting1",
     "EstimateId": "EstimateBasedOnExistingId1",
@@ -46,7 +44,7 @@
     "Industry": "Electrical",
     "BidDateTime": ""
   },
-  //Create Estimate Based On Existing Estimate - Sample Data2
+  // 5 Create Estimate Based On Existing Estimate - Sample Data2
   {
     "EstimateName": "EstimateBasedOnExisting2",
     "EstimateId": "EstimateBasedOnExistingId2",
@@ -56,7 +54,7 @@
     "Industry": "Electrical",
     "BidDateTime": ""
   },
-  //Create a new Electrical - NECA Normal estimate
+  // 6 Create a new Electrical - NECA Normal estimate
   {
     "EstimateName": "NECA Normal Estimate",
     "EstimateId": "Estimate ID",
@@ -65,7 +63,7 @@
     "Status": "Draft",
     "BidDateTime": ""
   },
-  //Create a new Electrical - NECA Difficult estimate
+  // 7 Create a new Electrical - NECA Difficult estimate
   {
     "EstimateName": "NECA Difficult Estimate",
     "EstimateId": "Estimate ID",
@@ -74,7 +72,7 @@
     "Status": "Draft",
     "BidDateTime": ""
   },
-  //Create a new Electrical - NECA Very Difficult estimate
+  // 8 Create a new Electrical - NECA Very Difficult estimate
   {
     "EstimateName": "NECA Very Difficult Estimate",
     "EstimateId": "Estimate ID",
