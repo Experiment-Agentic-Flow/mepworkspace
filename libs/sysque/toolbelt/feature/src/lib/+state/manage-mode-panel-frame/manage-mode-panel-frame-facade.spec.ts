@@ -565,7 +565,7 @@ describe('ManageModePanelFrameFacade', () => {
     const setManageModeDestinationStateSpy = jest.spyOn(stateManager, 'setManageModeDestinationState');
 
     // Act
-    facade.setCurrentManageModeDestinationState(state);
+    facade.setManageModeDestinationState(state);
 
     // Assert
     expect(setManageModeDestinationStateSpy).toHaveBeenCalledWith(state);

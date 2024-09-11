@@ -61,11 +61,11 @@ describe('CategoryScopeComponent', () => {
     getLocalStorage: jest.fn(),
     getSysqueConnectState: jest.fn().mockReturnValue(true),
     getDockedState: jest.fn().mockReturnValue(dockedState),
-    updateManageDestForCopyFittingList: jest.fn(),
+    updateManageDestStateFittingListPropertyForCopiedItem: jest.fn(),
     getSrcState: jest.fn().mockReturnValue(dockedState),
-    setSrcState: jest.fn(),
+    updateManageSrcStateFittingListProperty: jest.fn(),
     updateLocalStorageForEditDuplicateAlert: jest.fn(),
-    updateManageDestSate: jest.fn(),
+    updateManageDestStateFittingListProperty: jest.fn(),
     windowKey: {
       next: jest.fn(),
     },
@@ -1632,4 +1632,15 @@ it('should handle "remove default"', () => {
     expect(spy).toHaveBeenCalledWith(component.duplicateFitting);
   });
 
+it('should remove the item from itemIdList and update copyPasteService when cancelClick is called', () => {
+    const itemIdList = ['s_1', 's_2', 's_3'];
+    const item: Item = { displayPosition: '2', isCopyState: true } as Item;
+    const spy = jest.spyOn(component.copyPasteService, 'setCopiedItemsName');
+
+    component.cancelClick(itemIdList, item);
+
+    expect(itemIdList).toEqual(['s_1', 's_3']);
+    expect(spy).toHaveBeenCalledWith(['s_1', 's_3']);
+    expect(item.isCopyState).toBeFalsy();
+  }); 
 });

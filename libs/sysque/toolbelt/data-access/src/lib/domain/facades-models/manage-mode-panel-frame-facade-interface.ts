@@ -40,7 +40,7 @@ export interface IManageModePanelFrameFacade {
   checkForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): Observable<boolean>;
   logicToExecuteForCopyCategory(isReplace: boolean): void;
   getLocalStorageForDuplicateKeyStatus(): boolean;
-  setCurrentManageModeDestinationState(state: SysqueElectricalState): void
+  setManageModeDestinationState(state: SysqueElectricalState): void
 }
 
 export const MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IManageModePanelFrameFacade>(

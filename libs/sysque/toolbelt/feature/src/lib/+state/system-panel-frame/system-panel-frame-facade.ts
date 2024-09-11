@@ -191,7 +191,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     );
   }
 
-  public checkLocalStorageValueForCurrentWindow(): boolean {
+  public checkIfCurrentWindowIsDockable(): boolean {
     return this.localStorageService.getStorage(GlobalConstants.DockableKey);
   }
 }

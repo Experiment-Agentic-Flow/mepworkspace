@@ -106,12 +106,15 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
     this.defaultCategory = this.state.selectedCategory;
+    const copiedItemList = this.copyPasteService.getCopiedItemsList();
 
-    this.state.fittingList.forEach((fitting) => {
-      if (this.copyPasteService.getCopiedItemsList().includes(fitting)) {
-        fitting.isCopyState = false;
-      }
-    });
+    if (Array.isArray(this.state.fittingList)) {
+      this.state.fittingList.forEach((fitting) => {
+        if (copiedItemList.includes(fitting)) {
+          fitting.isCopyState = false;
+        }
+      });
+    }
 
     this.fittingList = this.state.fittingList;
     this.fittingList$ = of(this.fittingList);
@@ -516,6 +519,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
 
   public updateState(): void {
     this.sysqueStateService.setManageSrcState(this.state);
+    this.sysqueStateService.setElectricalState(this.state);
+    this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state);
     this.cd.detectChanges();
   }
 }

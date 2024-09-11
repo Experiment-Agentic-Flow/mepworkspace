@@ -99,6 +99,13 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     // Subscribe to electricalState changes
     this.sysqueStateService.electricalState$.pipe(takeUntil(this.closed$)).subscribe((state) => {
       this.addFittingState = state;
+
+      if (Array.isArray(this.addFittingState.fittingList)) {
+        this.addFittingState.fittingList.forEach((item) => {
+          item.isCopyState = false;
+        });
+      }
+
       this.updateData();
       this.tempSystemList = this.addFittingState.systemList;
     });
@@ -119,6 +126,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.system = this.addFittingState.selectedSystem;
     this.selectedCategory = this.addFittingState.selectedCategory;
     this.fittingList = this.addFittingState.fittingList;
+    
 
     const isSystemEmpty = this.system === '';
     const isCategoryElectrical = this.electricalCategoryNames.includes(this.selectedCategory.toLocaleLowerCase());
@@ -532,11 +540,11 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
     switch (event.key) {
       case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
-        if( !localStorage.getItem('ManageModeOperations')){
-        const data = JSON.parse(event.newValue);
-        this.sysqueStateService.setElectricalState(data);
-        this.fittingList$ = of(this.addFittingState.fittingList);
-        this.cdr.detectChanges();     
+        if (!localStorage.getItem('ManageModeOperations')) {
+          const data = JSON.parse(event.newValue);
+          this.sysqueStateService.setElectricalState(data);
+          this.fittingList$ = of(this.addFittingState.fittingList);
+          this.cdr.detectChanges();
         }
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:

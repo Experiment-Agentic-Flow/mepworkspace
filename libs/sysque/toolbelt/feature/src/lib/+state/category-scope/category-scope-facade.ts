@@ -42,36 +42,36 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     private backendService: BackendService,
     private store: Store,
     private sysqueStateService: SysQueStateService,
-    private stateMangerSvc : SystemStateManager
+    private stateMangerSvc: SystemStateManager
   ) {}
 
-  public updateManageDestSateForCopyFittingList(state: SysqueElectricalState, item: Item): void {
+  public updateManageDestStateFittingListPropertyForCopiedItem(state: SysqueElectricalState, item: Item): void {
     let currentState = this.sysqueStateService.getManageDestState();
-    if(currentState.selectedSystem === state.selectedSystem){
-     currentState.fittingList.find((fitting) => fitting.id === item.id).isCopyState = true;
-    this.sysqueStateService.updateDestProperty('fittingList', state.fittingList);
+    if (currentState.selectedSystem === state.selectedSystem) {
+      currentState.fittingList.find((fitting) => fitting.id === item.id).isCopyState = false;
+      this.sysqueStateService.updateDestProperty('fittingList', state.fittingList);
     }
   }
- 
-  public updateManageDestSate(state: SysqueElectricalState): void {
+
+  public updateManageDestStateFittingListProperty(state: SysqueElectricalState): void {
     const currentState = this.sysqueStateService.getManageDestState();
-    if(currentState.selectedSystem === state.selectedSystem){
-    this.sysqueStateService.updateDestProperty('fittingList', state.fittingList);
+    if (currentState.selectedSystem === state.selectedSystem) {
+      this.sysqueStateService.updateDestProperty('fittingList', state.fittingList);
     }
   }
- 
-  public setSrcState(srcState: SysqueElectricalState): void {
+
+  public updateManageSrcStateFittingListProperty(srcState: SysqueElectricalState): void {
     this.sysqueStateService.updateSrcProperty('fittingList', srcState.fittingList);
   }
 
-  public getSrcState(): SysqueElectricalState {
+  public getManageSrcState(): SysqueElectricalState {
     return this.sysqueStateService.getManageSrcState();
   }
 
-  public getDockedState(): SysqueElectricalState {   
-    return this.stateMangerSvc.getDockedModeState();   
-  }    
-  
+  public getDockedState(): SysqueElectricalState {
+    return this.stateMangerSvc.getDockedModeState();
+  }
+
   public updateLocalStorageForEditDuplicateAlert(key: string, value: any): void {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
@@ -113,21 +113,22 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
   }
 
   public getFittings(systemName: string, categoryName: string): Promise<Item[]> {
-    return (
-      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
-        systemName,
-        categoryName,
-      ])
-    );
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+      systemName,
+      categoryName,
+    ]);
   }
 
   public getTooltipItemInfo(item: Item, category: string): TooltipItem[] {
     return new TooltipItemInfo().getTooltipItemInfo(item, category);
   }
 
-  public setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): Promise<FittingDefaultReturnCodes> {
+  public setRemoveDefaultFitting(
+    menuItemFitting: MenuItemProperties,
+    isDefault: boolean
+  ): Promise<FittingDefaultReturnCodes> {
     return this.backendService.setRemoveDefaultFitting(menuItemFitting, isDefault);
-  }  
+  }
 
   public enableDisableFitting(menuItemFitting: MenuItemProperties): Promise<FittingEnableDisableReturnCodes> {
     return this.backendService.enableDisableFitting(menuItemFitting);
@@ -188,56 +189,56 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
           })
         );
         break;
-        case AddFamilyInformationTypeDialog.FieldFabDialog:
-          createDialog(sysquePopupConfig, GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG);
-          this.store.dispatch(
-            sendPopupRoutingAction({
-              route: GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG,
-              width: sysquePopupConfig.width,
-              height: sysquePopupConfig.height,
-            })
-          );
-          break;
-        case AddFamilyInformationTypeDialog.HandAndMachineBendFamilyInformationDialog:
-          createDialog(sysquePopupConfig, GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
-          this.store.dispatch(
-            sendPopupRoutingAction({
-              route: GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
-              width: sysquePopupConfig.width,
-              height: sysquePopupConfig.height,
-            })
-          );
-          break;
-        case AddFamilyInformationTypeDialog.KickHandAndMachineBendFamilyInformationDialog:
-          createDialog(sysquePopupConfig, GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
-          this.store.dispatch(
-            sendPopupRoutingAction({
-              route: GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
-              width: sysquePopupConfig.width,
-              height: sysquePopupConfig.height,
-            })
-          );
-          break;
-          case AddFamilyInformationTypeDialog.UserCustomContentDialog:
-            createDialog(sysquePopupConfig, GlobalConstants.USER_CUSTOM_CONTENT_FAMILY_INFORMATION_DIALOG);
-            this.store.dispatch(
-              sendPopupRoutingAction({
-                route: GlobalConstants.USER_CUSTOM_CONTENT_FAMILY_INFORMATION_DIALOG,
-                width: sysquePopupConfig.width,
-                height: sysquePopupConfig.height,
-              })
-            );
-            break;
-            case AddFamilyInformationTypeDialog.HangerSpecificationDialog:
-              createDialog(sysquePopupConfig, GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG);
-              this.store.dispatch(
-                sendPopupRoutingAction({
-                  route: GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG,
-                  width: sysquePopupConfig.width,
-                  height: sysquePopupConfig.height,
-                })
-              );
-              break;
+      case AddFamilyInformationTypeDialog.FieldFabDialog:
+        createDialog(sysquePopupConfig, GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height,
+          })
+        );
+        break;
+      case AddFamilyInformationTypeDialog.HandAndMachineBendFamilyInformationDialog:
+        createDialog(sysquePopupConfig, GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height,
+          })
+        );
+        break;
+      case AddFamilyInformationTypeDialog.KickHandAndMachineBendFamilyInformationDialog:
+        createDialog(sysquePopupConfig, GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height,
+          })
+        );
+        break;
+      case AddFamilyInformationTypeDialog.UserCustomContentDialog:
+        createDialog(sysquePopupConfig, GlobalConstants.USER_CUSTOM_CONTENT_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.USER_CUSTOM_CONTENT_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height,
+          })
+        );
+        break;
+      case AddFamilyInformationTypeDialog.HangerSpecificationDialog:
+        createDialog(sysquePopupConfig, GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.HANGER_SPECIFICATION_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height,
+          })
+        );
+        break;
       default:
         break;
     }

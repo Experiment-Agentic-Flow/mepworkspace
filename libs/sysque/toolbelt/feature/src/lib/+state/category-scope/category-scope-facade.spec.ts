@@ -979,14 +979,14 @@ describe('CategoryScopeFacade', () => {
   
     jest.spyOn(electricalServiceState, 'getManageSrcState').mockReturnValue(dockedState);
   
-    const result = facade.getSrcState();
+    const result = facade.getManageSrcState();
   
     expect(result).toEqual(dockedState);
   });
   
   it('should set the src state in the sysqueStateService', () => {
       // Act
-      facade.setSrcState(dockedState);
+      facade.updateManageSrcStateFittingListProperty(dockedState);
   
       // Assert
       expect(electricalServiceState.updateSrcProperty).toHaveBeenCalled();
@@ -1048,9 +1048,9 @@ describe('CategoryScopeFacade', () => {
       jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(destState);
       const updateDestPropertySpy = jest.spyOn(electricalServiceState, 'updateDestProperty');
 
-      facade.updateManageDestSateForCopyFittingList(state, item);
+      facade.updateManageDestStateFittingListPropertyForCopiedItem(state, item);
 
-      expect(destState.fittingList[0].isCopyState).toBe(true);
+      expect(destState.fittingList[0].isCopyState).toBe(false);
   });
 
   it('should update the fitting list when selectedSystem matches', () => {
@@ -1082,7 +1082,7 @@ describe('CategoryScopeFacade', () => {
       jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(state);
       const updateDestPropertySpy = jest.spyOn(electricalServiceState, 'updateDestProperty');
 
-      facade.updateManageDestSate(state);
+      facade.updateManageDestStateFittingListProperty(state);
 
       expect(updateDestPropertySpy).toHaveBeenCalledWith('fittingList', state.fittingList);
   });
@@ -1112,7 +1112,7 @@ describe('CategoryScopeFacade', () => {
       const updateSrcPropertySpy = jest.spyOn(electricalServiceState, 'updateSrcProperty');
 
       // Act
-      facade.setSrcState(srcState);
+      facade.updateManageSrcStateFittingListProperty(srcState);
 
       // Assert
       expect(updateSrcPropertySpy).toHaveBeenCalledWith('fittingList', srcState.fittingList);
@@ -1143,7 +1143,7 @@ describe('CategoryScopeFacade', () => {
       const updateSrcPropertySpy = jest.spyOn(electricalServiceState, 'updateSrcProperty');
 
       // Act
-      facade.setSrcState(srcState);
+      facade.updateManageSrcStateFittingListProperty(srcState);
 
       // Assert
       expect(updateSrcPropertySpy).toHaveBeenCalledWith('fittingList', srcState.fittingList);
@@ -1172,7 +1172,7 @@ describe('CategoryScopeFacade', () => {
 
       jest.spyOn(electricalServiceState, 'getManageSrcState').mockReturnValue(mockSrcState);
 
-      const result = facade.getSrcState();
+      const result = facade.getManageSrcState();
 
       expect(result).toEqual(mockSrcState);
       expect(electricalServiceState.getManageSrcState).toHaveBeenCalled();

@@ -214,7 +214,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public onValueChanged(e: any): void {
-    if (e.value === undefined || e.value === '' || !this.facade.checkLocalStorageValueForCurrentWindow()) {
+    if (e.value === undefined || e.value === '' || !this.facade.checkIfCurrentWindowIsDockable()) {
       return;
     }
     this.system = e.value;
@@ -584,10 +584,10 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public storageEventListener(event: StorageEvent): void {
     if (!event) return;
     switch (event.key) {
-      case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:      
+      case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
         this.dockedState = event.newValue && JSON.parse(event.newValue);
-        if(!this.facade.checkLocalStorageValueForCurrentWindow()){
-        this.cd.detectChanges();
+        if (!this.facade.checkIfCurrentWindowIsDockable()) {
+          this.cd.detectChanges();
         }
         break;
       case GlobalConstants.CONFIGURATION_LOCATION:
@@ -624,7 +624,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       case GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE:
         this.showAlertWindow(event);
         break;
-      case GlobalConstants.ADD_FITTING_MODE_CLICKED:       
+      case GlobalConstants.ADD_FITTING_MODE_CLICKED:
         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
         break;
       case GlobalConstants.CanExecutePasteLogic:
