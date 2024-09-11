@@ -55,24 +55,24 @@ export class TrimbleContentExplorerHelperService {
 
   updateCustomPropertiesForAssemblyItem(
     assemblyItem: AssemblyItemUi,
-    foundExtendedAttributesItem: TrimbleContentListItem
+    extendedAttributesItem: TrimbleContentListItem
   ): AssemblyItemUi {
     let resultItem: AssemblyItemUi = {
       ...assemblyItem,
     };
 
-    if (foundExtendedAttributesItem?.itemProps.customLabor != null) {
-      resultItem.labor = foundExtendedAttributesItem.itemProps.customLabor;
+    if (extendedAttributesItem?.itemProps.customLabor != null) {
+      resultItem.labor = extendedAttributesItem.itemProps.customLabor;
     }
 
-    if (foundExtendedAttributesItem?.itemProps.discountMultiplier != null) {
+    if (extendedAttributesItem?.itemProps.discountMultiplier != null) {
       resultItem.price = assemblyItem.price
-        ? assemblyItem.price * foundExtendedAttributesItem.itemProps.discountMultiplier
+        ? assemblyItem.price * extendedAttributesItem.itemProps.discountMultiplier
         : assemblyItem.price;
     }
 
-    if (foundExtendedAttributesItem?.itemProps.netPrice != null) {
-      resultItem.price = foundExtendedAttributesItem.itemProps.netPrice;
+    if (extendedAttributesItem?.itemProps.netPrice != null) {
+      resultItem.price = extendedAttributesItem.itemProps.netPrice;
     }
 
     return resultItem;

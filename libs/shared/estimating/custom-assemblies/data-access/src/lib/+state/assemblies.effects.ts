@@ -147,7 +147,6 @@ export class AssembliesEffects {
                   const topazResponses = items.map((item) => AssembliesHelper.convertToTopazData(item));
                   const modifiedItems = topazItems.map((item) => {
                     const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
-
                     let assemblyItem = AssembliesHelper.convertTopazItemToAssemblyItemUi(matchingTopazItem, item);
 
                     return assemblyItem;
