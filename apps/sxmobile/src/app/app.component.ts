@@ -1,5 +1,5 @@
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { debounceTime, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, debounceTime, Subject, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 import { ProcurementProject, SearchMode } from '@hcworkspace/sxmobile/projects/model';
 import DevExpress from 'devextreme';
@@ -22,7 +22,7 @@ export class AppComponent implements OnInit, OnDestroy {
   selectedProjectId: string;
   allUserProjectsItems: ProcurementProject[];
   showSpinner: boolean;
-  searchSubject$ = new Subject<string>();
+  searchSubject$ = new BehaviorSubject<string>('');
 
   constructor(
     private router: Router,
@@ -39,6 +39,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   get searchVisible(): boolean {
     return this.navigationStateService.searchVisible;
+  }
+
+  set searchVisible(value: boolean) {
+    this.navigationStateService.searchVisible = value;
   }
 
   ngOnInit() {
@@ -97,7 +101,6 @@ export class AppComponent implements OnInit, OnDestroy {
           // todo: handle search for current search mode
           break;
         case SearchMode.ListProducts:
-          debugger;
           this.projectsService.loadListProducts(searchText);
           break;
         default:
@@ -111,18 +114,24 @@ export class AppComponent implements OnInit, OnDestroy {
     this.onSearchIconClick();
   }
 
-  onSearchIconClick() {
+  onSearchIconClick(searchVisible: boolean = true) {
     let searchIcon = this.el.nativeElement.querySelector('#search').parentNode;
     let projectsDropdown = this.el.nativeElement.querySelector('#projectsDropdown');
+    this.renderer.setStyle(searchIcon, 'display', searchVisible ? 'none' : 'flex');
+    this.renderer.setStyle(projectsDropdown, 'display', searchVisible ? 'none' : 'block');
 
-    this.renderer.setStyle(searchIcon, 'display', 'none');
-    this.renderer.setStyle(projectsDropdown, 'display', 'none');
-
-    this.navigationStateService.searchVisible = true;
+    this.searchVisible = searchVisible;
   }
 
   onSearch($event) {
     this.searchSubject$.next($event.target.value);
+  }
+
+  onSearchCloseIconClick() {
+    if (this.searchSubject$.value !== '') {
+      this.searchSubject$.next('');
+    }
+    this.onSearchIconClick( false);
   }
 
   private updateBadge(iconElement: HTMLElement, itemCount: number): void {
