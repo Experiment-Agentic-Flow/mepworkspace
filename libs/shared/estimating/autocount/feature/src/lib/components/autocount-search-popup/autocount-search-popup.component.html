@@ -53,10 +53,10 @@
           class="theme-input p-0"
           [min]="1"
           [max]="100"
-          [(value)]="selectedConfidence"
+          [(ngModel)]="selectedConfidence"
           (change)="onChangedSelectedConfidence($event.target.value)"
         />
-        <div class="label-font">{{ formatConfidence(selectedConfidence) }}</div>
+        <div class="label-font">{{ selectedConfidence }}%</div>
       </div>
     </div>
 
@@ -93,11 +93,11 @@
             type="range"
             class="theme-input p-0"
             [min]="0"
-            [max]="360"
-            [(value)]="customRotationStart"
-            (change)="onChangedCustomRotationStart($event.target.value)"
+            [max]="customRotationEnd"
+            [(ngModel)]="customRotationStart"
+            (change)="onChangedInterval()"
           />
-          <div class="label-font">{{ formatDegrees(customRotationStart) }}</div>
+          <div class="label-font">{{ customRotationStart }}°</div>
         </div>
       </div>
 
@@ -112,10 +112,10 @@
             class="theme-input p-0"
             [min]="0"
             [max]="360"
-            [(value)]="customRotationEnd"
-            (change)="onChangedCustomRotationEnd($event.target.value)"
+            [(ngModel)]="customRotationEnd"
+            (change)="onChangedInterval()"
           />
-          <div class="label-font">{{ formatDegrees(customRotationEnd) }}</div>
+          <div class="label-font">{{ customRotationEnd }}°</div>
         </div>
       </div>
 
@@ -130,8 +130,8 @@
             class="theme-input p-0"
             [min]="1"
             [max]="100"
-            [(value)]="customRotationInterval"
-            (change)="onChangedCustomRotationInterval($event.target.value)"
+            [(ngModel)]="customRotationInterval"
+            (change)="onChangedInterval()"
           />
           <div class="label-font">{{ customRotationInterval }}°</div>
         </div>
