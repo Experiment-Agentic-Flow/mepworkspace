@@ -1,8 +1,13 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { SearchService } from '@hcworkspace/vendorweb3d/search/data-access';
 import { map } from 'rxjs';
-import { ProductCore, ProductTilePosition, ProductTileType, VirtualProduct } from '@hcworkspace/vendorweb3d/common';
-import { ProductListScrollService } from '@hcworkspace/vendorweb3d/common';
+import {
+  ProductCore,
+  ProductTilePosition,
+  ProductTileType,
+  VirtualProduct,
+} from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-products-grid',
@@ -30,7 +35,10 @@ export class ProductsGridComponent implements OnInit {
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductTilePosition = ProductTilePosition;
-  constructor(private searchService: SearchService, private productListScrollService: ProductListScrollService) {}
+  constructor(
+    private searchService: SearchService,
+    private productListScrollService: ProductListScrollService
+  ) {}
   ngOnInit() {
     this.endIndex = this.rows * this.columns;
     this.loadItems(this.startFrom, this.perPage);
@@ -63,7 +71,7 @@ export class ProductsGridComponent implements OnInit {
         this.virtualItems.push({
           offsetTop,
           offsetLeft,
-          data
+          data,
         });
       }
       this.loadNext(index);
@@ -72,35 +80,40 @@ export class ProductsGridComponent implements OnInit {
   loadNext(index: number) {
     if (index + 1 === this.startFrom + this.perPage) {
       this.isLoading = true;
-      this.loadItems(this.startFrom, this.perPage)
+      this.loadItems(this.startFrom, this.perPage);
       this.startFrom += this.perPage;
     } else {
       this.isLoading = false;
     }
   }
   loadItems(startIndex: number, perPage: number) {
-    this.searchService.getItems(startIndex, perPage).pipe(
-      map(response => response.data.documents.map((doc: any) => ({
-        _id: doc._id,
-        materialName: doc.materialName,
-        longDescription: doc.longDescription,
-        manufacturerName: doc.manufacturerName,
-        productLine: doc.productLine,
-        base64Image: doc.base64Image
-      })))
-    ).subscribe((items: ProductCore[]) => {
-      this.items.push(...items);
-      this.isLoading = false;
-      this.productListScrollService.init(
-        this.itemHeight,
-        this.itemWidth,
-        this.columns,
-        this.rows,
-        this.margin,
-        this.items.length
-      );
-      this.buildContainer();
-    });
+    this.searchService
+      .getItems(startIndex, perPage)
+      .pipe(
+        map((response) =>
+          response.data.documents.map((doc: any) => ({
+            _id: doc._id,
+            materialName: doc.materialName,
+            longDescription: doc.longDescription,
+            manufacturerName: doc.manufacturerName,
+            productLine: doc.productLine,
+            base64Image: doc.base64Image,
+          }))
+        )
+      )
+      .subscribe((items: ProductCore[]) => {
+        this.items.push(...items);
+        this.isLoading = false;
+        this.productListScrollService.init(
+          this.itemHeight + this.margin,
+          this.itemWidth,
+          this.columns,
+          this.rows,
+          this.margin,
+          this.items.length
+        );
+        this.buildContainer();
+      });
   }
   buildContainer() {
     this.totalHeight += this.productListScrollService.getTotalHeight();

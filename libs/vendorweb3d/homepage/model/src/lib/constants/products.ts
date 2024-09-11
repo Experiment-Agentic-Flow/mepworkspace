@@ -1,4 +1,4 @@
-import { VirtualProduct } from '@hcworkspace/vendorweb3d/common';
+import { VirtualProduct } from '@hcworkspace/vendorweb3d/shared/model';
 
 export const productsData: VirtualProduct[] = [
   {
@@ -7,8 +7,8 @@ export const productsData: VirtualProduct[] = [
       materialName: '261GSLKTNS1-ED-L1-B4 Pressure Transmitter MPT',
       manufacturerName: 'ABB',
       productLine: 'SS Pressure Transmitter',
-      base64Image: '/assets/images/latest-products/Pressure.png'
-    }
+      base64Image: '/assets/images/latest-products/Pressure.png',
+    },
   },
   {
     data: {
@@ -16,8 +16,8 @@ export const productsData: VirtualProduct[] = [
       materialName: '261GSLKTNS1-ED-L1-B4 Conduit 300S',
       manufacturerName: 'ABB',
       productLine: 'Conduit',
-      base64Image: '/assets/images/latest-products/Conduit.png'
-    }
+      base64Image: '/assets/images/latest-products/Conduit.png',
+    },
   },
   {
     data: {
@@ -25,8 +25,8 @@ export const productsData: VirtualProduct[] = [
       materialName: '261GSLKTNS1-ED-L1-B4 Pressure Transmitter MPT',
       manufacturerName: 'Caleffi',
       productLine: 'Valves',
-      base64Image: '/assets/images/latest-products/Caleffi.png'
-    }
+      base64Image: '/assets/images/latest-products/Caleffi.png',
+    },
   },
   {
     data: {
@@ -34,15 +34,15 @@ export const productsData: VirtualProduct[] = [
       materialName: '261GSLKTNS1-ED-L1-B4 Pressure Transmitter MPT',
       manufacturerName: 'ABB',
       productLine: 'SS Pressure Transmitter',
-      base64Image: '/assets/images/latest-products/Hanger.png'
-    }
-  }
+      base64Image: '/assets/images/latest-products/Hanger.png',
+    },
+  },
 ];
 
-export const productsTitleText = "Latest Products";
-export const productsTitleIcon = "/assets/images/icons/cube.svg";
-export const productsLinkText = "Review All";
-export const productsLinkIcon = "/assets/images/icons/arrow-narrow-right.svg";
+export const productsTitleText = 'Latest Products';
+export const productsTitleIcon = '/assets/images/icons/cube.svg';
+export const productsLinkText = 'Review All';
+export const productsLinkIcon = '/assets/images/icons/arrow-narrow-right.svg';
 
-export const productTileLinkText = "Review";
-export const productTileLinkIcon = "/assets/images/icons/arrow-narrow-right.svg";
+export const productTileLinkText = 'Review';
+export const productTileLinkIcon = '/assets/images/icons/arrow-narrow-right.svg';

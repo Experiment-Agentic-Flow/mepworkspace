@@ -26,7 +26,6 @@ import { Vendorweb3dHomePageDataAccessModule } from '@hcworkspace/vendorweb3d/ho
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
 import { Vendorweb3dSearchDataAccessModule } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Vendorweb3dSearchFeatureModule } from '@hcworkspace/vendorweb3d/search/feature';
-import { Vendorweb3dCommonModule } from '@hcworkspace/vendorweb3d/common';
 
 @NgModule({
   declarations: [AppComponent],
@@ -55,7 +54,6 @@ import { Vendorweb3dCommonModule } from '@hcworkspace/vendorweb3d/common';
     Vendorweb3dHomePageFeatureModule,
     Vendorweb3dSearchDataAccessModule,
     Vendorweb3dSearchFeatureModule,
-    Vendorweb3dCommonModule
   ],
   providers: [
     {
@@ -81,6 +79,6 @@ import { Vendorweb3dCommonModule } from '@hcworkspace/vendorweb3d/common';
     }),
     provideTranslocoLocale(),
   ],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
 })
 export class AppModule {}

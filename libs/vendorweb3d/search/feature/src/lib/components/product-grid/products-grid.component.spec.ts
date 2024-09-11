@@ -2,9 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ProductsGridComponent } from './products-grid.component';
 import { SearchService } from '@hcworkspace/vendorweb3d/search/data-access';
-import { ProductListScrollService } from '@hcworkspace/vendorweb3d/common';
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -13,8 +13,22 @@ class MepSpinnerDirectiveStub {
 }
 
 const MOCK_ITEMS = [
-  { _id: '1', materialName: 'Material 1', longDescription: 'Description 1', manufacturerName: 'Manufacturer 1', productLine: 'Line 1', base64Image: 'Image 1' },
-  { _id: '2', materialName: 'Material 2', longDescription: 'Description 2', manufacturerName: 'Manufacturer 2', productLine: 'Line 2', base64Image: 'Image 2' },
+  {
+    _id: '1',
+    materialName: 'Material 1',
+    longDescription: 'Description 1',
+    manufacturerName: 'Manufacturer 1',
+    productLine: 'Line 1',
+    base64Image: 'Image 1',
+  },
+  {
+    _id: '2',
+    materialName: 'Material 2',
+    longDescription: 'Description 2',
+    manufacturerName: 'Manufacturer 2',
+    productLine: 'Line 2',
+    base64Image: 'Image 2',
+  },
 ];
 
 const PER_PAGE = 2;
@@ -39,7 +53,7 @@ describe('ProductsGridComponent', () => {
 
   beforeEach(async () => {
     const searchServiceMock = {
-      getItems: jest.fn().mockReturnValue(of({ data: { documents: MOCK_ITEMS } }))
+      getItems: jest.fn().mockReturnValue(of({ data: { documents: MOCK_ITEMS } })),
     };
 
     const productListScrollServiceMock = {
@@ -52,7 +66,7 @@ describe('ProductsGridComponent', () => {
       getOffsetLeft: jest.fn().mockReturnValue(OFFSET_LEFT),
       getOffsetTop: jest.fn().mockReturnValue(OFFSET_TOP),
       getRow: jest.fn().mockReturnValue(START_INDEX),
-      getCol: jest.fn().mockReturnValue(START_INDEX)
+      getCol: jest.fn().mockReturnValue(START_INDEX),
     };
 
     await TestBed.configureTestingModule({
@@ -60,7 +74,7 @@ describe('ProductsGridComponent', () => {
       imports: [HttpClientTestingModule],
       providers: [
         { provide: SearchService, useValue: searchServiceMock },
-        { provide: ProductListScrollService, useValue: productListScrollServiceMock }
+        { provide: ProductListScrollService, useValue: productListScrollServiceMock },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -87,7 +101,14 @@ describe('ProductsGridComponent', () => {
   it('should initialize properties correctly on ngOnInit', () => {
     expect(component.endIndex).toBe(END_INDEX * ITEMS_PER_ROW);
     expect(searchService.getItems).toHaveBeenCalledWith(START_INDEX, PER_PAGE);
-    expect(productListScrollService.init).toHaveBeenCalledWith(ITEM_HEIGHT, ITEM_WIDTH, ITEMS_PER_ROW, COLUMN_COUNT, MARGIN, PER_PAGE);
+    expect(productListScrollService.init).toHaveBeenCalledWith(
+      ITEM_HEIGHT + MARGIN,
+      ITEM_WIDTH,
+      ITEMS_PER_ROW,
+      COLUMN_COUNT,
+      MARGIN,
+      PER_PAGE
+    );
   });
 
   it('should handle scroll event correctly', () => {
@@ -103,5 +124,4 @@ describe('ProductsGridComponent', () => {
     expect(component.containerWidth).toBe(CONTAINER_WIDTH);
     expect(component.containerHeight).toBe(CONTAINER_HEIGHT);
   });
-
 });

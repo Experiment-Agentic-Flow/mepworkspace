@@ -694,6 +694,9 @@
       "@hcworkspace/vendorweb3d/search/data-access": ["libs/vendorweb3d/search/data-access/src/index.ts"],
       "@hcworkspace/vendorweb3d/search/feature": ["libs/vendorweb3d/search/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/search/model": ["libs/vendorweb3d/search/model/src/index.ts"],
+      "@hcworkspace/vendorweb3d/shared/data-access": ["libs/vendorweb3d/shared/data-access/src/index.ts"],
+      "@hcworkspace/vendorweb3d/shared/feature": ["libs/vendorweb3d/shared/feature/src/index.ts"],
+      "@hcworkspace/vendorweb3d/shared/model": ["libs/vendorweb3d/shared/model/src/index.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "devextreme-validator": ["devextreme-license-validator.ts"],
@@ -708,8 +711,7 @@
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "@hcworkspace/livecount/quantity-takeoff/api": ["libs/livecount/quantity-takeoff/api/src/index.ts"],
-      "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"],
-      "@hcworkspace/vendorweb3d/common": ["libs/vendorweb3d/common/src/index.ts"]
+      "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
