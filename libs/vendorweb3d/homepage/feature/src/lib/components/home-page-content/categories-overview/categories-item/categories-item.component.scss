@@ -1,0 +1,21 @@
+@import 'trimbleThemes/theme.scss';
+
+.category-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  background-color: $col_neutral_white;
+  height: 164px;
+  width: 130px;
+  padding-bottom: 16px;
+  text-decoration: none;
+
+  p {
+    font-size: $font-size-14;
+    font-weight: $font-weight-bold;
+    line-height: 17.7px;
+    margin: 0;
+    color: $col_trimble_brand_neutral_gray;
+  }
+}

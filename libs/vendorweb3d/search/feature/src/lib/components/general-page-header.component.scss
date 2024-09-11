@@ -1,0 +1,88 @@
+@import 'trimbleThemes/theme.scss';
+
+.home-page-header {
+  height: 64px;
+  background: $col_trimble_brand_blue_dark;
+  color: $col_neutral_white;
+}
+
+.container-wrapper {
+  padding: 8px 64px 8px 64px;
+  align-items: center;
+}
+
+.buildable-logo {
+  cursor: pointer;
+}
+
+.list-icon {
+  margin-right: 24px;
+  cursor: pointer;
+}
+
+.sign-in {
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+  cursor: pointer;
+}
+
+.search-container {
+  display: flex;
+  align-items: center;
+  width: 525px;
+  margin: 0 auto;
+  background:$col_neutral_white;
+  border-radius: 4px;
+  height: 48px;
+}
+
+.search-dropdown {
+  outline: none;
+  border: none;
+  border-radius: 4px 0 0 4px;
+  padding: 0 8px 0 16px;
+  font-size: $font-size-16;
+  font-weight: $font-weight-bold;
+  height: 48px;
+  width: 225px;
+  color: $col_trimble_brand_neutral_gray;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.search-input {
+  border: none;
+  padding: 8px;
+  flex-grow: 1;
+  font-size: 16px;
+  height: 48px;
+  outline: none;
+
+  &::placeholder {
+    font-size: $font-size-16;
+    font-family: $sans-serif;
+    font-weight: $font-weight-regular;
+    font-style: normal;
+  }
+}
+
+.search-button {
+  border: none;
+  border-radius: 4px;
+  background-color: $col_blue_light;
+  color: white;
+  padding: 0 10px;
+  margin-right: 4px;
+  cursor: pointer;
+  outline: none;
+  width: 40px;
+  height: 40px;
+}
+
+.search-separator {
+  width: 1px;
+  background-color: $col_neutral_gray_6;;
+  margin-left: 16px;
+  height: 24px;
+}

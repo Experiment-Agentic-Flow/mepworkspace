@@ -37,8 +37,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
   }
 
-  deleteQuantityTakeoffItem(takeoffItem: QuantityTakeoffItem) {
-    this.store.dispatch(quantityTakeoffManagerAction.itemDelete({ takeoffItem }));
+  deleteQuantityTakeoffItem(id: string) {
+    this.store.dispatch(quantityTakeoffManagerAction.itemDelete({ id }));
   }
 
   setCurrentGridState(gridState: any) {
