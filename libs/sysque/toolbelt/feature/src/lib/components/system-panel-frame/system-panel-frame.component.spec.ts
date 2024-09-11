@@ -11,7 +11,7 @@ import { SystemPanelFrameComponent } from './system-panel-frame.component';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { By } from '@angular/platform-browser';
-import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, NgZone } from '@angular/core';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { RootPathSelectorComponent } from '../root-path-selector/root-path-selector.component';
@@ -984,8 +984,8 @@ describe('SystemPanelFrameComponent', () => {
       },
     ];
     component.dockedState.systemList = [];
-    jest.spyOn(component.facade, 'updateSystemList');
-    jest.spyOn(component.facade, 'selectSystems').mockReturnValue(of(systems));
+    component.proccessingService.systemsInfo$ = of(systems);
+    jest.spyOn(component.facade, 'updateLocalStorage');
 
     component.storageEventListener(event);
 
@@ -1018,8 +1018,8 @@ describe('SystemPanelFrameComponent', () => {
       },
     ];
     component.dockedState.systemList = [];
-    jest.spyOn(component.facade, 'updateSystemList');
-    jest.spyOn(component.facade, 'selectSystems').mockReturnValue(of(systems));
+    component.proccessingService.systemsInfo$ = of(systems);
+    jest.spyOn(component.facade, 'updateLocalStorage');
 
     component.storageEventListener(event);
 
@@ -1028,7 +1028,7 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should update systems list if key is REORDERED_SYSTEMS_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.REORDERED_SYSTEMS_SUCCESS,
+      key: GlobalConstants.SYSTEM_MANAGER_OPERATIONS_SUCCESS,
       newValue: 'true',
     });
     const systems: SystemInfo[] = [
@@ -1052,8 +1052,8 @@ describe('SystemPanelFrameComponent', () => {
       },
     ];
     component.dockedState.systemList = [];
-    jest.spyOn(component.facade, 'updateSystemList');
-    jest.spyOn(component.facade, 'selectSystems').mockReturnValue(of(systems));
+    component.proccessingService.systemsInfo$ = of(systems);
+    jest.spyOn(component.facade, 'updateLocalStorage');
 
     component.storageEventListener(event);
 

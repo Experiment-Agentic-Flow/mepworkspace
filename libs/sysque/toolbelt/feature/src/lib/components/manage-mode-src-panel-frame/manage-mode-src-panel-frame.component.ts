@@ -357,7 +357,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
         break;
       case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
-      case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
+      case GlobalConstants.SYSTEM_MANAGER_OPERATIONS_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventDuplicateImportReorderedSystem();
         }

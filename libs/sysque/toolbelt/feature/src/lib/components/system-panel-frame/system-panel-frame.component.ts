@@ -152,7 +152,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   constructor(
     @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) public facade: ISystemPanelFrameFacade,
     public copyPasteService: SysQueCopyPasteService,
-    private proccessingService: ProcessingService,
+    public proccessingService: ProcessingService,
     private zone: NgZone,
     private cd: ChangeDetectorRef,
     private acrylicSurfaceService: AcrylicSurfaceService
@@ -609,7 +609,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         break;
       case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
-      case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
+      case GlobalConstants.SYSTEM_MANAGER_OPERATIONS_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventDuplicateImportReorderedSystem();
         }
@@ -755,11 +755,20 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
    * This method updates the systems list in the state
    */
   private updateSystemsList(): void {
-    this.facade.updateSystemList();
-    this.stateSystemInfo$ = this.facade.selectSystems();
-    this.stateSystemInfo$.subscribe((response) => {
-      this.dockedState.systemList = response;
-    });
+    this.proccessingService.systemsInfo$
+      .pipe(
+        takeUntil(this.closed$),
+        switchMap((value) => {
+          if (value.length === 0) {
+            return this.facade.getSystems().pipe(take(1));
+          } else {
+            return of(value);
+          }
+        })
+      )
+      .subscribe((systems) => {
+        this.setProperties(systems);
+      });
   }
 
   //#endregion

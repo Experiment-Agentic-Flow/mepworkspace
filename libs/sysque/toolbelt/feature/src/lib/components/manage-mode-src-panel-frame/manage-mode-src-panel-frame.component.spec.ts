@@ -527,7 +527,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
 
   it('should update systems list if key is REORDERED_SYSTEMS_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.REORDERED_SYSTEMS_SUCCESS,
+      key: GlobalConstants.SYSTEM_MANAGER_OPERATIONS_SUCCESS,
       newValue: 'true',
     });
     const systems: SystemInfo[] = [
