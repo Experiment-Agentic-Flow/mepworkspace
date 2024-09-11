@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Subject } from 'rxjs';
 import { ProcurementProject, ProductItem, QuantityUom } from '@hcworkspace/sxmobile/projects/model';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -9,7 +9,9 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   templateUrl: './quick-list-item.component.html',
   styleUrl: './quick-list-item.component.scss',
 })
-export class QuickListItemComponent implements OnInit, OnDestroy {
+export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestroy {
+  @ViewChild('editIconEl') editIconEl!: ElementRef;
+
   @Input() selectedProject: ProcurementProject;
   private _productItem: ProductItem;
   isEditing = false;
@@ -39,6 +41,15 @@ export class QuickListItemComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {}
+
+  // Focus textarea after view is updated
+  ngAfterViewChecked() {
+    if (this.isEditing) {
+      setTimeout(() => {
+        this.editIconEl?.nativeElement.focus();
+      });
+    }
+  }
 
   ngOnDestroy() {
     this.unsubscribe$.next();
@@ -76,6 +87,11 @@ export class QuickListItemComponent implements OnInit, OnDestroy {
 
   startEdit() {
     this.isEditing = true;
+
+    // Wait for the next change detection cycle to set focus
+    setTimeout(() => {
+      this.editIconEl?.nativeElement.focus();
+    }, 100);
   }
 
   getCounterConfig() {
