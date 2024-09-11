@@ -47,6 +47,7 @@ export class AssemblyMapperService {
       discountMultiplier: assemblyItemContent.discountMultiplier,
       netPrice: assemblyItemContent.netPrice,
       priceOrigin: assemblyItemContent.priceOrigin,
+      discountOrigin: assemblyItemContent.discountOrigin,
       laborOrigin: assemblyItemContent.laborOrigin,
       laborType: assemblyItemContent.laborType,
     };
@@ -107,11 +108,12 @@ export class AssemblyMapperService {
       quantity: assemblyItem.totalQuantity,
       sizeString: assemblyItem.size,
       unitPrice: assemblyItem.unitPrice,
-      netPrice: assemblyItem.netPrice,
-      discountMultiplier: assemblyItem.discountMultiplier,
-      priceOrigin: assemblyItem.priceOrigin,
-      laborOrigin: assemblyItem.laborOrigin,
-      laborType: assemblyItem.laborType,
+       netPrice: assemblyItem.netPrice,
+       discountMultiplier: assemblyItem.discountMultiplier,
+       priceOrigin: assemblyItem.priceOrigin,
+       discountOrigin: assemblyItem.discountOrigin,
+       laborOrigin: assemblyItem.laborOrigin,
+       laborType: assemblyItem.laborType,
     };
 
     return lineItem;
