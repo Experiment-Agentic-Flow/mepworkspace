@@ -5,10 +5,12 @@
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { AppShellFacade } from './app-shell-facade';
 import {
+  CheckInvalidShortcuts,
   InitializeHangerSpecifications,
   InitializeRootPath,
   InitializeSystemInfo,
   InitializeToolbeltAccordionGroups,
+  sendPopupRoutingAction,
   setAddFittingModeAction,
 } from '../toolbelt.actions';
 import { showAddFittingResultPanelAction } from '../curate-search/curate-search-actions';
@@ -16,7 +18,7 @@ import { from, of } from 'rxjs';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { TestBed } from '@angular/core/testing';
 import { APP_SHELL_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
-import { selectAddFittingMode, selectSysquePopup, selectToolBeltItems } from '../tool-belt.selector';
+import { selectAddFittingMode, selectInvalidShortcut, selectSysquePopup, selectToolBeltItems } from '../tool-belt.selector';
 import { selectShowAddFittingResultPanel } from '../curate-search/curate-search-selector';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { jest } from '@jest/globals';
@@ -24,6 +26,8 @@ import { DownloadFamiliesReturnCodes } from '../../models/download-families-retu
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ImageDescriptionType }  from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-return-codes';
 
 describe('AppShellFacade', () => {
   let facade: AppShellFacade;
@@ -286,6 +290,81 @@ describe('AppShellFacade', () => {
     expect(result).toEqual(fittings);
   });
 
+  it('should return the existing fittings from local storage when fittings exist', () => {
+    const fittings: Item[] = [{
+      name: 'test',
+      itemType: 'type',
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceTypeColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCoupling: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorHangerRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offsetType: '',
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+      centerRadius: '',
+      height: ''
+    }];
+    const sysqueElectricalState: SysqueElectricalState = {
+      fittingList: fittings,
+      systemList: [],
+      categoryList: [],
+      selectedCategory: '',
+      selectedSystem: '',
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: ''
+    };
+    jest.spyOn(facade.localStorageService, 'getStorage').mockReturnValue(sysqueElectricalState);
+
+    const result = facade.getExistingFittings();
+
+    expect(result).toEqual(fittings);
+  });
+
   it('should call backendService.updateGenericFittings and return the result', (done) => {
     // Arrange
     const spy = jest.spyOn(backendServiceMock, 'updateGenericFittings').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
@@ -341,5 +420,56 @@ describe('AppShellFacade', () => {
     // Assert
     expect(spy).toHaveBeenCalledWith(key);
     expect(result).toBe(value);
+  });
+
+  it('should return undefined when no fittings exist in local storage', () => {
+    jest.spyOn(facade.localStorageService, 'getStorage').mockReturnValue(undefined);
+
+    const result = facade.getExistingFittings();
+
+    expect(result).toBeUndefined();
+  });
+
+  it('should call backendService.downloadMissingFamilies and return the result', (done) => {
+    const spy = jest.spyOn(backendServiceMock, 'downloadMissingFamilies').mockReturnValue(of(true));
+
+    facade.downloadMissingFamilies().subscribe(result => {
+      expect(spy).toHaveBeenCalled();
+      expect(result).toBe(true);
+      done();
+    });
+  });
+
+  it('should call backendService.checkIfMissingFamilies and return the result', (done) => {
+    const spy = jest.spyOn(backendServiceMock, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+
+    facade.checkIfMissingFamilies().subscribe(result => {
+      expect(spy).toHaveBeenCalled();
+      expect(result).toBe(DownloadFamiliesReturnCodes.Download);
+      done();
+    });
+  });
+
+  it('should dispatch CheckInvalidShortcuts and return the result on checkInvalidShortcuts call', (done) => {
+    const dispatchSpy = jest.spyOn(facade.store, 'dispatch');
+    const selectSpy = jest.spyOn(facade.store, 'select').mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
+
+    facade.checkInvalidShortcuts().subscribe(result => {
+      expect(dispatchSpy).toHaveBeenCalledWith(CheckInvalidShortcuts());
+      expect(selectSpy).toHaveBeenCalledWith(selectInvalidShortcut);
+      expect(result).toBe(ElectricalSettingsReturnCodes.Success);
+      done();
+    });
+  });
+
+  it('should dispatch sendPopupRoutingAction on sendPopupRoutingAction call', () => {
+    const itemName = 'testItem';
+    const width = 100;
+    const height = 200;
+    const dispatchSpy = jest.spyOn(facade.store, 'dispatch');
+
+    facade.sendPopupRoutingAction(itemName, width, height);
+
+    expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: itemName, width: width, height: height }));
   });
 });
