@@ -248,4 +248,46 @@ describe('WorkBreakdownQuantityGridComponent', () => {
 
     expect(await (component.gridOptions.dataSource as DataSource).store().totalCount({})).toEqual(expectedTagsList.length);
   });
+
+  it('should emit the wbs tag list updated when onSaved is called ', () => {
+    const wbsTreeList = [
+      <WorkBreakdownTree>{
+        color: 'red',
+        id: '123',
+        name: 'WorkBreakdown3',
+      },
+      <WorkBreakdownTree>{
+        color: 'red',
+        id: '123',
+        name: 'WorkBreakdown4',
+      },
+    ];
+    
+    const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
+    hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTreeList);
+
+    initComponent();
+    jest.spyOn(component.onWbsTagListUpdated, 'emit');
+    component.gridOptions.onSaved = null;
+
+    const event = <any>{
+      changes: [{ data: { id: '1', name: 'tag1', quantity: 3 } }],
+    };
+
+    const tagsList = [
+      { id: '1', nodeName: 'tag1', forestId: '485', treeId: '123', quantity: 0 },
+      { id: '5', nodeName: 'tag5', forestId: '485', treeId: '789', quantity: 0 },
+      { id: '2', nodeName: 'tag2', forestId: '485', treeId: '123', quantity: 0 },
+      { id: '3', nodeName: 'tag3', forestId: '485', treeId: '123', quantity: 0 },
+    ];
+
+    const hcuiWbsApi = TestBed.inject(HcuiWbsApi);
+    hcuiWbsApi.wbsNodesList$ = of(tagsList);
+
+    component.changeCategory({ id: '123', name: 'WorkBreakdown3' });
+
+    component.gridOptions.onSaved(event);
+
+    expect(component.onWbsTagListUpdated.emit).toHaveBeenCalledWith({ id: '1', name: 'tag1', quantity: 3 });
+  });
 });
