@@ -16,6 +16,8 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
+import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -31,6 +33,7 @@ describe('AssembliesGridComponent', () => {
   let fixture: ComponentFixture<AssembliesGridComponent>;
   let component: AssembliesGridComponent;
   let mepDialogService: MepDialogService;
+  let contentListManagementApiMock: ContentListManagementApi;
 
   beforeEach(async () => {
     const mockGridOptions = {
@@ -46,13 +49,16 @@ describe('AssembliesGridComponent', () => {
       stateStoring: { enabled: true },
     } as MEPGridOptions;
 
+    contentListManagementApiMock = MockService(ContentListManagementApiService, {
+      selectedList$: EMPTY,
+      lists$: of([]),
+    });
+
     const gridConfigStub = MockService(AssembliesGridConfig, {
       getGridOptions: () => mockGridOptions,
     });
 
     assembliesFacade = MockService(AssembliesFacade);
-    assembliesFacade.selectedList$ = EMPTY;
-    assembliesFacade.lists$ = of([]);
     assembliesFacade.assemblies$ = of([]);
     assembliesFacade.selectedAssembly$ = EMPTY;
     assembliesFacade.assembliesLoaded$ = of(false);
@@ -95,6 +101,10 @@ describe('AssembliesGridComponent', () => {
           },
           multi: true,
         },
+        {
+          provide: ContentListManagementApiService, 
+          useValue: contentListManagementApiMock
+        },
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssembliesGridComponent, {
@@ -119,16 +129,17 @@ describe('AssembliesGridComponent', () => {
 
   describe('ngOnInit', () => {
     it('should set hasNoLists on true if there are no lists in the tree', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
       const lists = [];
-      assembliesFacade.lists$ = of(lists);
+      
+      contentListManagementApi.lists$ = of(lists);
       initializeComponent();
 
       expect(component.hasNoLists).toEqual(true);
     });
 
     it('should set hasNoLists on false if there are lists in the tree', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
       const lists = [
         {
           id: '1',
@@ -145,7 +156,8 @@ describe('AssembliesGridComponent', () => {
           isSeeded: false,
         },
       ];
-      assembliesFacade.lists$ = of(lists);
+
+      contentListManagementApi.lists$ = of(lists);
       initializeComponent();
 
       expect(component.hasNoLists).toEqual(false);
@@ -202,9 +214,10 @@ describe('AssembliesGridComponent', () => {
         description: 'name',
       };
 
+      
       assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>([assembly]);
       assembliesFacade.selectedAssembly$ = of(null);
-      assembliesFacade.selectedList$ = of({
+      contentListManagementApiMock.selectedList$ = of({
         id: '1',
         description: 'fName',
       } as ContentList);
@@ -233,7 +246,7 @@ describe('AssembliesGridComponent', () => {
           hasChildren: false,
         };
 
-        assembliesFacade.selectedList$ = of(item);
+        contentListManagementApiMock.selectedList$ = of(item);
         initializeComponent();
 
         expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.viewAssemblyInList', {
@@ -249,11 +262,20 @@ describe('AssembliesGridComponent', () => {
           isSeeded: false,
           hasChildren: false,
         };
-        assembliesFacade.selectedList$ = of(item);
+        contentListManagementApiMock.selectedList$ = of(item);
 
         initializeComponent();
 
         expect(component.selectedListId).toEqual(item.id);
+      });
+
+      it('should set hasNoList to true if there are no remainign lists', () => {
+        contentListManagementApiMock.lists$ = of([{id: "1"} as ContentList]);
+        contentListManagementApiMock.selectedList$ = of(undefined);
+
+        initializeComponent();
+
+        expect(component.hasNoLists).toEqual(true);
       });
 
       it('should call assembliesFacade to loadAssemblies', () => {
@@ -264,7 +286,7 @@ describe('AssembliesGridComponent', () => {
           isSeeded: false,
           hasChildren: false,
         };
-        assembliesFacade.selectedList$ = of(item);
+        contentListManagementApiMock.selectedList$ = of(item);
         jest.spyOn(assembliesFacade, 'loadAssemblies');
 
         initializeComponent();
@@ -274,7 +296,7 @@ describe('AssembliesGridComponent', () => {
 
       [null, undefined].forEach((testCase) => {
         it(`should set selected list id on falsy when selected list is ${JSON.stringify(testCase)}`, () => {
-          assembliesFacade.selectedList$ = of(testCase);
+          contentListManagementApiMock.selectedList$ = of(testCase);
 
           initializeComponent();
 
@@ -293,7 +315,7 @@ describe('AssembliesGridComponent', () => {
             isSeeded: false,
             hasChildren: false,
           };
-          assembliesFacade.selectedList$ = new BehaviorSubject<ContentList>(item);
+          contentListManagementApiMock.selectedList$ = new BehaviorSubject<ContentList>(item);
 
           initializeComponent();
 
@@ -301,7 +323,7 @@ describe('AssembliesGridComponent', () => {
           component.hasAssemblies = true;
           component.gridOptions.dataSource = [{}, {}] as any;
 
-          (assembliesFacade.selectedList$ as BehaviorSubject<ContentList>).next(testCase);
+          (contentListManagementApiMock.selectedList$ as BehaviorSubject<ContentList>).next(testCase);
 
           expect(component.hasAssemblies).toBe(false);
           expect(component.isSpinnerVisible).toBe(false);
@@ -381,7 +403,7 @@ describe('AssembliesGridComponent', () => {
 
         assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>([assembly]);
         assembliesFacade.selectedAssembly$ = of(assembly);
-        assembliesFacade.selectedList$ = of({
+        contentListManagementApiMock.selectedList$ = of({
           id: '1',
           description: 'fName',
         } as ContentList);
@@ -406,7 +428,7 @@ describe('AssembliesGridComponent', () => {
 
       assembliesFacade.assemblies$ = of([assembly]);
       assembliesFacade.selectedAssembly$ = of(assembly);
-      assembliesFacade.selectedList$ = of({ id: 'testList' } as ContentList);
+      contentListManagementApiMock.selectedList$ = of({ id: 'testList' } as ContentList);
 
       initializeComponent();
       component.hasNoLists = false;
@@ -541,7 +563,7 @@ describe('AssembliesGridComponent', () => {
           isSeeded: false,
           hasChildren: false,
         };
-        assembliesFacade.selectedList$ = of(assemblyList);
+        contentListManagementApiMock.selectedList$ = of(assemblyList);
 
         initializeComponent();
 

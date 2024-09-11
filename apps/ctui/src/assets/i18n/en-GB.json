@@ -25,5 +25,7 @@
     },
     "companySettings": "Company Settings"
   },
-  "permanentlyDeleteItem": " "
+  "permanentlyDeleteItem": " ",
+  "cancelButton": "Cancel",
+  "yesDelete": "Yes, Delete"
 }

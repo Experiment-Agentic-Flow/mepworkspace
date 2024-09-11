@@ -15,7 +15,9 @@ using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Infrastructure;
 using Xunit.Abstractions;
 using System.Text;
+using Xunit;
 
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
 namespace liveCount_e2e.Hooks
 {
   [Binding]

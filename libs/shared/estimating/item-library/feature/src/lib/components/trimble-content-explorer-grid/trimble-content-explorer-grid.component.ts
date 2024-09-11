@@ -18,6 +18,7 @@ import {
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
 import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import {
   MEPColumnOptions,
   MEPGridComponent,
@@ -37,9 +38,10 @@ import {
   TrimbleContentProps,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Observable, filter, first, map, raceWith, take } from 'rxjs';
+import { BehaviorSubject, Observable, filter, first, map, raceWith, take, withLatestFrom } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
-import { TrimbleContentExplorerHelperService } from '../../services/trimble-content-explorer-helper.service';
+import isEqual from 'lodash/isEqual';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -82,6 +84,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
   selectedItems = [];
+  extendedDataLoadedSuccessfully: boolean;
+  private ids: string[];
 
   constructor(
     private translocoService: TranslocoService,
@@ -91,7 +95,11 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     private regionService: RegionService,
     private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService,
     private viewContainerRef: ViewContainerRef
-  ) {}
+  ) {
+    this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$.pipe(takeUntilDestroyed()).subscribe((value) => {
+      this.extendedDataLoadedSuccessfully = value;
+    });
+  }
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
@@ -230,6 +238,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     // When data is received due to actions from outside of the component i.e. not from having changed page,
     // we need to notify the grid to load the data into the store.
     if (!this.isPageLoading) {
+      this.trimbleContentExplorerFacade.resetLoadedExtendedDataSuccessfully();
       this.gridDataSource.reload();
     }
   }
@@ -336,16 +345,19 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   private setCustomProperties(topazData: DiscoveryItem[]): Promise<ExtendedDiscoveryItem[]> {
     const currentIds = topazData.map((item) => item.id);
-
-    this.trimbleContentExplorerFacade.getExtendedData(currentIds);
+    if (!isEqual(this.ids, currentIds) || !this.extendedDataLoadedSuccessfully) {
+      this.ids = topazData.map((item) => item.id);
+      this.trimbleContentExplorerFacade.getExtendedData(currentIds);
+    }
 
     return new Promise((resolve, reject) => {
       this.trimbleContentExplorerFacade.extendedData$
         .pipe(
-          filter((extendedData) => extendedData !== undefined),
+          withLatestFrom(this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$),
+          filter(([extendedData, _]) => extendedData !== undefined),
           take(1),
-          map((extendedData) => {
-            if (extendedData === null) {
+          map(([extendedData, extendedDataLoadedSuccessfully]) => {
+            if (!extendedDataLoadedSuccessfully) {
               this.displayUnableLoadDataWarning();
               throw new Error('Unable to load extended data');
             }

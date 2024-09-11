@@ -232,6 +232,10 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
   }
 
+  public ApplyPanelDataValidationResult(response: PanelCircuitDataReturnCodes): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE, response);
+  }
+
   public ConnectivityCheckingError(): void {
     this.dockableMessagesService.setConnectivityCheckingError(true);
   }

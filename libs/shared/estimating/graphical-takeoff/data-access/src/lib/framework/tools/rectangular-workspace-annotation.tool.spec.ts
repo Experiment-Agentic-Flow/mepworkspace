@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { MockService } from 'ng-mocks';
@@ -54,7 +55,12 @@ describe('RectangleWorkspaceTool', () => {
     ActiveMode.isPanning = false;
     ActiveMode.mode.name = MODES.select;
 
-    tool = new RectangularWorkspaceAnnotationTool(annotationObjectStyler, utilities);
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(RectangularWorkspaceAnnotationTool);
     const proto = Object.getPrototypeOf(tool);
     spyOn(proto, 'endWorkspaceRun');
     tool.initialize(canvas);

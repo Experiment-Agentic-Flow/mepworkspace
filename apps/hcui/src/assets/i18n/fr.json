@@ -402,7 +402,7 @@
       "fringeRequired": "La margoration est une valeur requise",
       "addDirectLabor": "Ajouter la main d'œuvre directe",
       "directLaborTab": {
-        "deleteDirectLabor":"Supprimer la main d'œuvre directe"
+        "deleteDirectLabor": "Supprimer la main d'œuvre directe"
       },
       "indirectLaborTab": {
         "addIndirectLabor": "Ajouter de la main d'œuvre indirecte",
@@ -596,9 +596,6 @@
     "takeoff": {
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change"
     },
-    "drawingScale": {
-      "noScaleSet": "Aucune échelle définie"
-    },
     "annotationMergeToast": {
       "toastContent": "Sélectionner l'annotation à fusionner",
       "cancelButton": "Annuler"
@@ -736,9 +733,7 @@
       "meters": "Mètres",
       "feet": "Pieds",
       "drawNotificationMessage": "Cliquez pour dessiner deux points d'une distance connue.",
-      "noScale": "Aucune échelle",
-      "noScaleSet": "Aucune échelle définie",
-      "calibrateDrawing": "Calibrer le dessin"
+      "noScale": "Aucune échelle"
     },
     "assemblyLibraryUnavailable": "[Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>]"
   },

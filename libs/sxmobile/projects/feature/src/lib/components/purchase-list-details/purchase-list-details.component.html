@@ -56,7 +56,7 @@
     </div>
   </div>
 </div>
-<div class="purchase-list-details-body-container" *ngIf="productsVisible; else noData">
+<div class="purchase-list-details-body-container" *ngIf="productsVisible; else noData" [mepSpinner]="showSpinner" mepSpinnerSize="large">
   <div class="results-text">5 results matched criteria</div>
   <mep-card
     [id]="'id'"
@@ -83,8 +83,7 @@
                class="card-image">
         </div>
         <div class="card-text-wrapper"
-             (click)="navigateToDetails(item)"
-             [ngClass]="{'card-text-wrapper-expanded': item.addedToQuickList}">
+             (click)="navigateToDetails(item)">
           <div class="card-title">{{ item.productName }}</div>
           <div class="card-manufacturer">
             <span>Manufacturer: </span>
@@ -101,19 +100,19 @@
             stylingMode="outlined"
             class="mobile-btn-outlined quick-list-btn"
             type="default"
-            *ngIf="!item.addedToQuickList"
-            (click)="addToQuickList(item, i)"
+            *ngIf="!isInQuickList(item)"
+            (touchend)="addToQuickList(item)"
           >
             <img src="/assets/images/quick-list-white.svg" class="chevron-icon"/>
           </dx-button>
-          <ng-container *ngIf="item.addedToQuickList">
-            <mep-counter-button [(counter)]="item.amount"></mep-counter-button>
+          <ng-container *ngIf="isInQuickList(item)">
+            <mep-counter-button [config]="getCounterConfig(item)" (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
             <dx-button
               [id]="'listViewBinBtn-'+i"
               stylingMode="outlined"
               class="mobile-btn-outlined quick-list-btn"
               type="default"
-              (click)="removeFromQuickList(item, i)"
+              (touchend)="removeFromQuickList(item)"
             >
               <img src="/assets/images/bin-white.svg" class="chevron-icon"/>
             </dx-button>
@@ -129,19 +128,21 @@
             stylingMode="outlined"
             class="mobile-btn-outlined quick-list-btn"
             type="default"
-            *ngIf="!item.addedToQuickList"
-            (click)="addToQuickList(item, i)"
+            *ngIf="!isInQuickList(item)"
+            (pointerdown)="addToQuickList(item)"
+            (touchend)="addToQuickList(item)"
           >
             <img src="/assets/images/quick-list-white.svg" class="chevron-icon"/>
           </dx-button>
-          <ng-container *ngIf="item.addedToQuickList">
-            <mep-counter-button [(counter)]="item.amount"></mep-counter-button>
+          <ng-container *ngIf="isInQuickList(item)">
+            <mep-counter-button [config]="getCounterConfig(item)" (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
             <dx-button
               [id]="'cardViewBinBtn-'+i"
               stylingMode="outlined"
               class="mobile-btn-outlined quick-list-btn"
               type="default"
-              (click)="removeFromQuickList(item, i)"
+              (pointerdown)="removeFromQuickList(item)"
+              (touchend)="removeFromQuickList(item)"
             >
               <img src="/assets/images/bin-white.svg" class="chevron-icon"/>
             </dx-button>
