@@ -280,4 +280,47 @@ describe('ManageTypicalsComponent', () => {
 
     expect(spy).toHaveBeenCalled();
   });
+
+  it('should set selectedWbsCategory when the category is changed', () => {
+    const newCategory = {id: '1234', name: 'categoryName'}
+    component.onCategoryChanged(newCategory);
+
+    expect(component.selectedWbsCategory).toEqual(newCategory);
+    expect(component.wbsTags).toEqual([]);
+  });
+
+  describe('onWbsTagListUpdated', () => {
+    it('should remove the wbs with quantity 0', () => {
+      const wbsTag: WbsTagForTypical = { id: '123', name: 'tag2', quantity: 0 };
+      const wbsTags: WbsTagForTypical[] = [ { id: '245', name: 'tag1', quantity: 8 }, { id: '123', name: 'tag2', quantity: 0 }];
+      component.wbsTags = wbsTags;
+      component.onWbsTagListUpdated(wbsTag);
+
+      component.ngOnInit();
+
+      expect(component.wbsTags).toEqual([{ id: '245', name: 'tag1', quantity: 8 }])
+    });
+
+    it('should add the wbs tag in the list if it does not exist', () => {
+      const wbsTag: WbsTagForTypical = { id: '123', name: 'tag2', quantity: 3 };
+      const wbsTags: WbsTagForTypical[] = [ { id: '245', name: 'tag1', quantity: 8 }];
+      component.wbsTags = wbsTags;
+      component.onWbsTagListUpdated(wbsTag);
+
+      component.ngOnInit();
+
+      expect(component.wbsTags).toEqual([{ id: '245', name: 'tag1', quantity: 8 }, { id: '123', name: 'tag2', quantity: 3 }])
+    });
+  });
+
+  it('should remove the estimateLineItemId from the list when the item is removed', () => {
+    const items: any[] = [{ id: '1', itemDescription: 'item1' }, { id: '2', itemDescription: 'item2' }, { id: '3', itemDescription: 'item3' }];
+    const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
+    estimateTakeoffApi.selectedItems$ = of(items);
+    component.ngOnInit();
+
+    component.onItemRemoved('2');
+
+    expect(component.estimateLineItemIds).toEqual(['1', '3'])
+  });
 });
