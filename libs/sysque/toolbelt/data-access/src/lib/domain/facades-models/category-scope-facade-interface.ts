@@ -25,7 +25,6 @@ export interface ICategoryScopeFacade {
   getFittings(systemName: string, categoryName: string): Promise<Item[]>;
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
   setRemoveDefaultFitting(menuItemProperties: MenuItemProperties, isDefault: boolean): Promise<FittingDefaultReturnCodes>;
-  getLocalStorageUpdateForManageDest(): void;
   enableDisableFitting(menuItemProperties: MenuItemProperties): Promise<FittingEnableDisableReturnCodes>;
   updateLocalStorage(key: string, value: any): void;
   deleteItem(menuItemProperties: MenuItemProperties): Observable<DeleteItemReturnCodes>;
@@ -33,6 +32,12 @@ export interface ICategoryScopeFacade {
   createAddFamilyInformationBasedOnItemType(dialogType: AddFamilyInformationTypeDialog): void;
   sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): void;
   getSysqueConnectState(): boolean;
+  getManageSrcState(): SysqueElectricalState;
+  updateManageSrcStateFittingListProperty(srcState : SysqueElectricalState): void;
+  getDockedState(isManageMode: boolean): SysqueElectricalState;
+  updateManageDestStateFittingListPropertyForCopiedItem(state: SysqueElectricalState, item: Item): void;
+  updateManageDestStateFittingListProperty(state: SysqueElectricalState): void;
+  updateLocalStorageForEditDuplicateAlert(key: string, value: any): void;
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');

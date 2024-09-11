@@ -247,30 +247,6 @@ describe('ToolbeltEffects', () => {
     ] as FittingTreeView[])
   );
 
-  backendService.updateTreeViewNodeOnExpansionChanged = jest.fn(() =>
-    of({
-      id: '1',
-      text: 'label1',
-      expanded: false,
-      isFolder: true,
-      scheduleID: null,
-      fittingEntryID: 1,
-      manufacturerName: 'manufacturer1',
-      items: [
-        {
-          id: '1_1',
-          text: 'label1_1',
-          expanded: false,
-          isFolder: false,
-          scheduleID: '123',
-          fittingEntryID: 1,
-          manufacturerName: 'manufacturer1',
-          items: [],
-        },
-      ],
-    } as FittingTreeView)
-  );
-
   curateSearchService.getResultInformationFromTreeViewFolderItems = jest.fn(async () => []);
 
   beforeEach(() => {
