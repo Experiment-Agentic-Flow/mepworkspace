@@ -231,4 +231,12 @@ export class DockableReceiveController {
   public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
   }
+
+  public ConnectivityCheckingError(): void {
+    this.dockableMessagesService.setConnectivityCheckingError(true);
+  }
+
+  public UnableToProcessFittingsError(): void {
+    this.dockableMessagesService.setUnableToProcessFittingsError(true);
+  }
 }
