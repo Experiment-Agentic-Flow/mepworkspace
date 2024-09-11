@@ -3,32 +3,44 @@
 .mobile-btn-outlined {
   height: 48px;
   width: 147px;
+  padding: 0 8px !important;
 
-  .disabled-decrement {
-    opacity: 0.5;
+  .toggle-click-wrapper {
+    height: 48px;
+    width: 50%;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+
+    .disabled-decrement {
+      opacity: 0.5;
+    }
+
+    .item-counter, .item-counter-input {
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 400;
+      letter-spacing: 0.021px;
+      color: $col_gray_13;
+
+      &-uom {
+        margin-left: 3px;
+      }
+    }
+
+    .item-counter-input {
+      border: none;
+      outline: none;
+      text-align: center;
+      width: 100%;
+      padding: 0;
+    }
   }
 
-  .item-counter, .item-counter-input {
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 21px;
-    letter-spacing: 0.021px;
-  }
-
-  .item-counter-input {
-    border: none;
-    outline: none;
-    text-align: center;
-    color: $col_black;
-    width: 60px;
-    padding: 0;
-  }
 }
 
 :host ::ng-deep .dx-button .dx-button-content {
   justify-content: space-between !important;
-  padding: 8px 12px !important;
 }
 
 

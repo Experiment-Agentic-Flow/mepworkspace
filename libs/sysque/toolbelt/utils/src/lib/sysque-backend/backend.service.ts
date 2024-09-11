@@ -136,6 +136,11 @@ export class BackendService {
     return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.DownloadUnreferencedFamilies, [system]));
   }
 
+  public updateGenericFittings(): Observable<DownloadFamiliesReturnCodes>{
+    return from<Promise<DownloadFamiliesReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateGenericFittings));
+  }
+
+  // Apply ID
   public changeDialogDimensions(width: number, height: number): void {
     this.messageHandler.sendRequestAsync(GlobalConstants.ChangeDialogDimensions, [width, height]);
   }

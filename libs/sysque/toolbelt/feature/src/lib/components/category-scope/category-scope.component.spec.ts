@@ -4,14 +4,13 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
-import { DevExtremeModule, DxContextMenuComponent, DxContextMenuModule, DxPopupModule, DxProgressBarModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
-import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
+import { DxContextMenuComponent, DxContextMenuModule, DxPopupModule, DxProgressBarModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { BehaviorSubject, of } from 'rxjs';
 import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-codes';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingEnableDisableReturnCodes } from '../../models/fitting-enable-disable-return-codes';
 import { DeleteItemReturnCodes } from '../../models/delete-item-return-codes';
@@ -33,7 +32,6 @@ describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
   let fixture: ComponentFixture<CategoryScopeComponent>;
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
-  let cdr: ChangeDetectorRef;
 
   const mockCategoryScopeFacade = {
     registerControllers: jest.fn(),
@@ -1007,8 +1005,8 @@ describe('CategoryScopeComponent', () => {
 
     component.onContextMenuItemClick($event, fittingItem1, i);
 
-    expect(component.alertType).toBe(AlertType.Info);
-    expect(component.loadingMessage).toBe(fittingItem1.name);
+    expect(component.progressBarTitle).toBe(GlobalConstants.Downloading);
+    expect(component.progressBarBody).toBe(fittingItem1.name);
   });
 
   it('should handle "set as default"', () => {

@@ -23,6 +23,7 @@ export interface IToolbeltFacade {
   processEnable(isEnable: boolean): void;
   updateLocalStorage(key: string, value: any): any;
   getLocalStorage(key: string): any;
+  updateDispatchLocalStorage(key: string, value: any): void;
 }
 
 export const TOOLBELT_FACADE_TOKEN = new InjectionToken<IToolbeltFacade>('TOOLBELT_FACADE_TOKEN');
