@@ -592,6 +592,7 @@ describe('TakeoffItemGridComponent', () => {
       };
 
       createComponent();
+      quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
       fixture.detectChanges();
 
       const optionChangedArgs = <any>{
