@@ -10,7 +10,6 @@ import {
   HostListener,
   Inject,
   Input,
-  NgZone,
   OnDestroy,
   OnInit,
   Output,
@@ -42,7 +41,6 @@ import {
 } from '../../../../../data-access/src/lib/domain/facades-models/system-panel-frame-facade-interface';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { RootPathSelectorComponent } from '../root-path-selector/root-path-selector.component';
 import { PanelDetails } from '../../models/panel-detail';
@@ -110,10 +108,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public buttonOkOrYes = '';
   public buttonNo = GlobalConstants.No;
   public isButtonNoDisabled = true;
-  public alertType: string;
-  public alertMessage: string;
-  public showClose = false;
-  public downloadProgress = 10;
+  public progressBarTitle: string;
+  public progressBarBody: string;
   public disableApplyBtn = true;
   public selectedItem: SelectedPanelDataItem;
   public selectedCircuits: CircuitList[] = [];
@@ -153,7 +149,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) public facade: ISystemPanelFrameFacade,
     public copyPasteService: SysQueCopyPasteService,
     private proccessingService: ProcessingService,
-    private zone: NgZone,
     private cd: ChangeDetectorRef,
     private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
@@ -307,14 +302,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
           this.areMissing = false;
           this.isError = false;
           break;
-        case DownloadFamiliesReturnCodes.NoRootPath:
-          this.areMissing = false;
-          this.isError = true;
-          this.dialogTitle = GlobalConstants.NoRootPath;
-          this.dialogBody = GlobalConstants.SelectRootPath;
-          this.buttonOkOrYes = GlobalConstants.Dismiss;
-          this.isButtonNoDisabled = true;
-          break;
         case DownloadFamiliesReturnCodes.Error:
           this.areMissing = false;
           this.isError = true;
@@ -331,21 +318,16 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.areMissing = false;
     if (this.buttonOkOrYes === GlobalConstants.Yes) {
       this.isLoading = true;
-      this.showClose = false;
-      this.alertType = AlertType.Info;
-      this.alertMessage = '<strong>Downloading</strong>  ' + GlobalConstants.UnreferencedFamilies + this.system;
-      this.downloadProgress = 10;
-      const intervalId = setInterval(() => {
-        this.zone.run(() => {
-          this.downloadProgress = (this.downloadProgress || 0) + 20;
-          if (this.downloadProgress >= 100) {
-            clearInterval(intervalId);
-            this.facade
-              .downloadUnreferencedFamilies(this.system)
-              .pipe(takeUntil(this.closed$))
-              .subscribe((response) => {
-                this.isError = !response;
-              });
+      this.progressBarTitle = GlobalConstants.Downloading;
+      this.progressBarBody = GlobalConstants.UnreferencedFamilies + this.system;
+      this.cd.detectChanges();
+      
+      setTimeout(() => {
+        this.facade
+          .downloadUnreferencedFamilies(this.system)
+          .pipe(takeUntil(this.closed$))
+          .subscribe((response) => {
+            this.isError = !response;
             if (this.isError) {
               this.dialogTitle = GlobalConstants.TitleForUnableToDownloadUnreferencedamilies;
               this.dialogBody = GlobalConstants.BodyForUnableToDownloadUnreferencedFamilies;
@@ -355,9 +337,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
               this.onCategoryChanged({ value: this.selectedCategory });
             }
             this.isLoading = false;
-          }
-        });
-      }, 1500);
+          });
+      }, 1000); 
+
     } else {
       this.isError = false;
     }
@@ -641,11 +623,12 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       case GlobalConstants.LINE_GRAPHICS_SUCCESS:
         this.onCategoryChanged({ value: this.selectedCategory });
         break;
-      case 'acrylicOverlay':
+      case GlobalConstants.ACRYLIC_OVERLAY:
         this.acrylicSurfaceService.syncState(event);
         break;
-      default:
-        console.log('Unhandled storage event key:', event.key);
+      case GlobalConstants.DOWNLOAD_MISSING_FAMILIES_SUCCESS:
+        this.onCategoryChanged({ value: this.selectedCategory });
+        break;
     }
   }
 

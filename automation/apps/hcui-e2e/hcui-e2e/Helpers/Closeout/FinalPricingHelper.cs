@@ -109,6 +109,7 @@ namespace hcui_e2e.Helpers.AuditTrail
     }
     public void AddFinalPricingDetails(CloseoutLineItemData finalPricingData)
     {
+      _waitHelper.PowerNap("large");
       _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _waitHelper.PowerNap("large");

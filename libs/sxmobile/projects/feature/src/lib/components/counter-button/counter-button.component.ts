@@ -32,8 +32,8 @@ export class CounterButtonComponent {
   toggleEdit(): void {
     this.isEditing = true;
     setTimeout(() => {
-      this.counterInput.nativeElement.focus();
-      this.counterInput.nativeElement.select();
+      this.counterInput?.nativeElement.focus();
+      this.counterInput?.nativeElement.select();
     });
   }
 

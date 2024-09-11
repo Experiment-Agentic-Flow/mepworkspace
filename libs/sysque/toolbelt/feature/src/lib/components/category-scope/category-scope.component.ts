@@ -10,7 +10,6 @@ import {
   HostListener,
   Inject,
   Input,
-  NgZone,
   OnDestroy,
   OnInit,
   Output,
@@ -26,7 +25,6 @@ import {
   CATEGORY_SCOPE_FACADE_TOKEN,
   ICategoryScopeFacade,
 } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { MenuItemProperties } from 'libs/sysque/toolbelt/feature/src/lib/models/menu-item-properties';
 import { FittingDefaultReturnCodes } from '../../models/fitting-default-return-codes';
@@ -67,11 +65,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public isMenuUpdated = false;
   public isLoading = false;
   public isError = false;
-  public loadingMessage = '';
-  public alertType: string;
-  public alertMessage: string;
-  public showClose = false;
-  public downloadProgress = 10;
+  public progressBarTitle: string;
+  public progressBarBody: string;
   public dialogTitle = '';
   public dialogBody = '';
   public buttonName = '';
@@ -98,7 +93,6 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   constructor(
     @Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade,
     public copyPasteService: SysQueCopyPasteService,
-    private zone: NgZone,
     public cdr: ChangeDetectorRef,
     private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
@@ -351,32 +345,23 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public downloadFittingLogic(item: Item, i: number): void {
     this.setDialogProperties(item.name);
+    this.cdr.detectChanges();
 
-    this.downloadProgress = 10;
-    const intervalId = setInterval(() => {
-      this.zone.run(() => {
-        this.downloadProgress = (this.downloadProgress || 0) + 20;
-        if (this.downloadProgress >= 100) {
-          clearInterval(intervalId);
-          this.isError = !this.categoryFacade.downloadFitting(item.id);
-          if (!this.isError) {
-            this.updateTootltip(item.name, i);
-          } else {
-            this.setErrorDialogMessages();
-          }
-          this.isLoading = false;
-        }
-        this.cdr.detectChanges();
-      });
-    }, 1500);
+    setTimeout(() => {
+      this.isError = !this.categoryFacade.downloadFitting(item.id);
+      if (!this.isError) {
+        this.updateTootltip(item.name, i);
+      } else {
+        this.setErrorDialogMessages();
+      }
+      this.isLoading = false;
+    });
   }
 
   public setDialogProperties(itemName: string): void {
     this.isLoading = true;
-    this.loadingMessage = itemName;
-    this.showClose = false;
-    this.alertType = AlertType.Info;
-    this.alertMessage = '<strong>Downloading</strong>' + '  ' + itemName;
+    this.progressBarTitle = GlobalConstants.Downloading;
+    this.progressBarBody = itemName;
   }
 
   public async updateTootltip(itemName: string, i: number): Promise<void> {
