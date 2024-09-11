@@ -59,10 +59,11 @@
           type="date"
           name="needByDate"
           formControlName="needByDate"
-          [useMaskBehavior]="true"
           displayFormat="dd/MM/yyyy"
           [pickerType]="isMobile || isTablet ? 'native' : 'calendar'"
           [min]="today"
+          [useMaskBehavior]="false"
+          [acceptCustomValue]="false"
           [showClearButton]="false"
         >
         </dx-date-box>
