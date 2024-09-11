@@ -89,8 +89,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public hoveredItemIndex: number | null = null;
 
   private dialogTypeSubscription: Subscription;
-  private dockedState: SysqueElectricalState;
-  isCopyState: boolean;
+  private dockedState: SysqueElectricalState = new SysqueElectricalState();
+  public isCopyState: boolean;
   public duplicateFitting: Item;
 
   private readonly closed$ = new Subject<void>();
@@ -281,7 +281,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public onContextMenuItemClick($event, item: Item, i: number): void {
     const itemClicked = $event.itemData;
-    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    this.dockedState = this.categoryFacade.getDockedState(null);
     this.isCopyState = false;
     this.selectedCategory = this.dockedState.selectedCategory;
     if (this.contextMenuDrawingOption(itemClicked, item)) {
@@ -323,6 +323,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
           GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_ALERT,
           JSON.stringify(true)
         );
+        break;
       }
       case GlobalConstants.Delete: {
         this.deleteItemlogic(item.name);
@@ -333,19 +334,15 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
     }
-  }
-
-  private retrieveDockedState() {
-    return this.categoryFacade.getDockedState(null);
-  }
+  }  
 
   public updateManageDest(item?: Item): void {
     if (this.key === GlobalConstants.ManageSrcKey) {
-      this.categoryFacade.setSrcState(this.dockedState);
+      this.categoryFacade.updateManageSrcStateFittingListProperty(this.dockedState);
       if (!this.isCopyState) {
-        this.categoryFacade.updateManageDestSate(this.dockedState);
+        this.categoryFacade.updateManageDestStateFittingListProperty(this.dockedState);
       } else {
-        this.categoryFacade.updateManageDestSateForCopyFittingList(this.dockedState, item);
+        this.categoryFacade.updateManageDestStateFittingListPropertyForCopiedItem(this.dockedState, item);
       }
     }
   }
@@ -394,12 +391,10 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
     }
-
-    this.dockedState = this.categoryFacade.getDockedState(null);
     this.dockedState.fittingList = this.fittingList;
-    this.updateManageDest();
-
     this.categoryFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    this.dockedState = this.categoryFacade.getDockedState(null);
+    this.updateManageDest();
   }
 
   public setErrorDialogMessages(): void {
@@ -462,12 +457,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         this.defaultCategory
       );
     }
-    this.dockedState = this.categoryFacade.getDockedState(null);
     this.dockedState.fittingList = this.fittingList;
+    this.categoryFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    this.dockedState = this.categoryFacade.getDockedState(null);
 
     this.updateManageDest();
-
-    this.categoryFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    this.cdr.detectChanges();
   }
 
   public caseNotAvailableDefault(itemName: string): void {
@@ -577,13 +572,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public replaceItems(itemIdList: string[]): void {
     if (this.key === GlobalConstants.ManageDestKey) {
-      let state = this.categoryFacade.getSrcState();
+      let state = this.categoryFacade.getManageSrcState();
       itemIdList.forEach((element) => {
         const displayPosition = element.split('_')[1];
         state.fittingList.find((item) => item.displayPosition === displayPosition).isCopyState = false;
       });
 
-      this.categoryFacade.setSrcState(state);
+      this.categoryFacade.updateManageSrcStateFittingListProperty(state);
     } else {
       itemIdList.forEach((element) => {
         const displayPosition = element.split('_')[1];

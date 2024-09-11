@@ -46,7 +46,7 @@ export interface ISystemPanelFrameFacade {
   applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void;
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
   checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]>;
-  checkLocalStorageValueForCurrentWindow(): boolean;
+  checkIfCurrentWindowIsDockable(): boolean;
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(

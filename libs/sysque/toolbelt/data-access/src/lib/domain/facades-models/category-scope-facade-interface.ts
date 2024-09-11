@@ -32,11 +32,11 @@ export interface ICategoryScopeFacade {
   createAddFamilyInformationBasedOnItemType(dialogType: AddFamilyInformationTypeDialog): void;
   sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): void;
   getSysqueConnectState(): boolean;
-  getSrcState(): SysqueElectricalState;
-  setSrcState(srcState : SysqueElectricalState): void;
+  getManageSrcState(): SysqueElectricalState;
+  updateManageSrcStateFittingListProperty(srcState : SysqueElectricalState): void;
   getDockedState(isManageMode: boolean): SysqueElectricalState;
-  updateManageDestSateForCopyFittingList(state: SysqueElectricalState, item: Item): void;
-  updateManageDestSate(state: SysqueElectricalState): void;
+  updateManageDestStateFittingListPropertyForCopiedItem(state: SysqueElectricalState, item: Item): void;
+  updateManageDestStateFittingListProperty(state: SysqueElectricalState): void;
   updateLocalStorageForEditDuplicateAlert(key: string, value: any): void;
 }
 

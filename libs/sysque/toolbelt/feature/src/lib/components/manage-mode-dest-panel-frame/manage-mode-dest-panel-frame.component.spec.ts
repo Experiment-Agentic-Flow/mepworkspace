@@ -24,13 +24,6 @@ describe('ManageModeDestPanelFrameComponent', () => {
   let electricalStateService = <SysQueStateService>(<unknown>{
     getManageSrcState: jest.fn(),
   });
-  let copyPasteService = new SysQueCopyPasteService();
-  copyPasteService.setDuplicateItemsList = jest.fn();
-  copyPasteService.setCopiedItemsName = jest.fn();
-  copyPasteService.setCopiedItemsList = jest.fn();
-  copyPasteService.getUniqueCopiedItemsList = jest.fn();
-  copyPasteService.setUniqueCopiedItemsList = jest.fn();
-  copyPasteService.copiedItemsList$ = of([]);
   const item1: Item = {
     descriptionInstance: 'Test Description',
     descriptionType: '',
@@ -80,6 +73,14 @@ describe('ManageModeDestPanelFrameComponent', () => {
     centerRadius: '',
     height: ''
   };
+  let copyPasteService = new SysQueCopyPasteService();
+  copyPasteService.setDuplicateItemsList = jest.fn();
+  copyPasteService.setCopiedItemsName = jest.fn();
+  copyPasteService.setCopiedItemsList = jest.fn().mockReturnValue([item1]);
+  copyPasteService.getUniqueCopiedItemsList = jest.fn();
+  copyPasteService.setUniqueCopiedItemsList = jest.fn();
+  copyPasteService.copiedItemsList$ = of([]);
+  
 
   const item2: Item = {
     descriptionInstance: 'Test Description',
@@ -198,7 +199,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       checkForDuplicateItemsInDestination: jest.fn().mockReturnValue([]),
       logicToExecuteForCopyCategory: jest.fn().mockReturnValue([]),
       checkForDuplicateItemsInDestForCopyCategory: jest.fn().mockReturnValue([]),
-      setCurrentManageModeDestinationState: jest.fn(),
+      setManageModeDestinationState: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -259,6 +260,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
 
   it('should handle category change', () => {
     const testValue = 'testValue';
+    component.state.fittingList = [];
     const spy = jest.spyOn(facade, 'notifyGetFittingsListAction').mockReturnValue(of([]));
     component.onCategoryChanged({ value: testValue, event: { key: 'test' } });
     expect(spy).toHaveBeenCalledWith(component.state.selectedSystem, testValue);
@@ -266,6 +268,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
 
   it('should set default category and fitting list', (done) => {
     const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'true' }];
+    component.state.fittingList = [];
     const mockFittings = [];
     jest.spyOn(facade, 'getFittings').mockReturnValue(mockFittings);
     component.categoryList$ = of(mockCategories);

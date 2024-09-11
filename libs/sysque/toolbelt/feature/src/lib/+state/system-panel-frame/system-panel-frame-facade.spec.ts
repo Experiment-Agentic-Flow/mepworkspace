@@ -606,7 +606,7 @@ describe('SystemPanelFrameFacade', () => {
     const expectedValue = true;
     const spy = jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedValue);
 
-    const result = facade.checkLocalStorageValueForCurrentWindow();
+    const result = facade.checkIfCurrentWindowIsDockable();
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.DockableKey);
     expect(result).toBe(expectedValue);
@@ -616,7 +616,7 @@ describe('SystemPanelFrameFacade', () => {
     const expectedValue = false;
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedValue);
 
-    const result = facade.checkLocalStorageValueForCurrentWindow();
+    const result = facade.checkIfCurrentWindowIsDockable();
 
     expect(result).toBe(expectedValue);
   });

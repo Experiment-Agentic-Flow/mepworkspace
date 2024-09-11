@@ -29,7 +29,7 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     private stateManager: SystemStateManager
   ) {} 
 
-  public setCurrentManageModeDestinationState(state: SysqueElectricalState): void {
+  public setManageModeDestinationState(state: SysqueElectricalState): void {
      this.stateManager.setManageModeDestinationState(state);
   }
 

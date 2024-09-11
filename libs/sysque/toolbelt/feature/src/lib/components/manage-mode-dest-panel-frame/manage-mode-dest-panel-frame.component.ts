@@ -86,7 +86,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
      });
     this.IsCopyCategory = false;
     this.updateData();
-    this.facade.setCurrentManageModeDestinationState(this.state);
+    this.facade.setManageModeDestinationState(this.state);
   }
 
   private updateData(): void {
@@ -94,12 +94,14 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
     this.system = this.state.selectedSystem;
     this.categoryList$ = of(this.state.categoryList);
     this.fittingList$ = of(this.state.fittingList);
-
+    const copiedItemList = this.copyPasteService.getCopiedItemsList();
+    if (Array.isArray(this.state.fittingList)) {
     this.state.fittingList.forEach((fitting) => {
-      if (this.copyPasteService.getCopiedItemsList().includes(fitting)) {
+      if (copiedItemList.includes(fitting)) {
         fitting.isCopyState = false;
       }
     });
+  }
 
     this.fittingList = this.state.fittingList;
     this.defaultCategory = this.state.selectedCategory;
@@ -370,6 +372,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   //#endregion
 
   public updateState(): void {
+    this.sysqueStateService.setManageDestState(this.state);
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
    }
 

@@ -1703,6 +1703,20 @@ describe('AppShellComponent', () => {
     expect(component.dialogTitle).toBe(GlobalConstants.TitleForUnableToDownloadMissingFamilies);
   });
 
+  it('should call checkIfMissingFamilies return NotDownload', () => {
+    const spy = jest
+      .spyOn(component.facade, 'checkIfMissingFamilies')
+      .mockReturnValue(of(DownloadFamiliesReturnCodes.NotDownload));
+
+    component.checkIfMissingFamilies();
+
+    fixture.detectChanges();
+
+    expect(spy).toHaveBeenCalled();
+    expect(component.areMissing).toBe(false);
+    expect(component.isError).toBe(false);
+  });
+
   it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onConfirmationClick', fakeAsync(() => {
     const spy = jest
       .spyOn(component.facade, 'checkIfMissingFamilies')
@@ -2516,5 +2530,59 @@ describe('AppShellComponent', () => {
     expect(component.isMsgPopupVisible).toBe(true);
     expect(component.dialogTitle).toBe(GlobalConstants.SelectApplyPanelSelectionMismatch);
     expect(component.dialogBody).toBe(GlobalConstants.SelectApplyPanelSelectConduit);
+  });
+
+  it('should reset elementMovementDialog and showElementMovement when onShiftValueOk is called', () => {
+    // Arrange
+    component.elementMovementDialog = 'Some dialog';
+    component.showElementMovement = true;
+
+    // Act
+    component.onShiftValueOk();
+
+    // Assert
+    expect(component.elementMovementDialog).toBe('');
+    expect(component.showElementMovement).toBe(false);
+  });
+
+  it('should handle confirmation click when confirmationButton is Dismiss', () => {
+    component.confirmationButton = GlobalConstants.Dismiss;
+    jest.spyOn(component, 'checkInvalidShortcuts');
+  
+    component.onConfirmationClick();
+  
+    expect(component.isError).toBe(false);
+    expect(component.checkInvalidShortcuts).toHaveBeenCalled();
+  });
+
+  it('should hide the alert and clear the alert message when okClick is called and isAlertShown is true', () => {
+    // Arrange
+    component.isAlertShown = true;
+    component.alertMessage = 'Test Alert Message';
+
+    // Act
+    component.okClick();
+
+    // Assert
+    expect(component.isAlertShown).toBe(false);
+    expect(component.alertMessage).toBe('');
+  });
+
+  it('should hide the message popup and clear the storage and dialog properties when okClick is called', () => {
+    // Arrange
+    component.isMsgPopupVisible = true;
+    component.dialogTitle = 'Test Title';
+    component.dialogBody = 'Test Body';
+    jest.spyOn(component.facade, 'updateStorage');
+
+    // Act
+    component.okClick();
+
+    // Assert
+    expect(component.isMsgPopupVisible).toBe(false);
+    expect(component.facade.updateStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, '');
+    expect(component.facade.updateStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, '');
+    expect(component.dialogTitle).toBe('');
+    expect(component.dialogBody).toBe('');
   });
 });

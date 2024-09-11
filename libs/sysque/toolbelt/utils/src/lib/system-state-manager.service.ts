@@ -135,7 +135,6 @@ public getAddFittingModeState(): SysqueElectricalState {
 
   public setDockedState(state: SysqueElectricalState): void {
     localStorage.setItem(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, JSON.stringify(state));
-    this.sysqueStateService.setElectricalState(state);
   }
 
   public setAddFittingState(addFittingState: SysqueElectricalState): void {

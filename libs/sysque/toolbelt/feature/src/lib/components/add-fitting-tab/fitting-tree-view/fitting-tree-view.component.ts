@@ -24,7 +24,7 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
 
   constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade) {}
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     this.fittingTreeViewFacade.getTreeViewItems().subscribe((items) => {
       this.dataSource = items;
     });
@@ -38,7 +38,7 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
     this.fittingTreeViewFacade.setFittingTreeViewInstance(this);
   }
 
-  async onItemExpanded(e: any) {
+  public async onItemExpanded(e: any): Promise<void> {
     this.fittingTreeViewFacade.updateSelectorForResult();
     let item = e.itemData === undefined ? e : e.itemData;
     item = await this.expandItem(item);
@@ -52,7 +52,7 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
     localStorage.setItem('selectorForResult', 'treeView');
   }
 
-  async expandItem(item: FittingTreeView): Promise<FittingTreeView> {
+  public async expandItem(item: FittingTreeView): Promise<FittingTreeView> {
     if (item.scheduleID !== null) {
       let result = await this.fittingTreeViewFacade.updateTreeViewNodeOnExpansionChanged(item);
       var currentItem = item as FittingTreeView;
@@ -69,7 +69,7 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
     return item;
   }
 
-  onItemClick(e: any) {
+  public onItemClick(e: any): void {
     //show each fitting information file
     const item = e.itemData === undefined ? e : e.itemData;
     if (!item.isFolder) {
@@ -81,7 +81,7 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  onItemCollapsed(e: any) {
+  public onItemCollapsed(e: any): void {
     const selectedNode = e.node.itemData.items;
 
     this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder([]);
@@ -93,11 +93,11 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  showInEnclosingFolder(item: FittingTreeView): void {
+  public showInEnclosingFolder(item: FittingTreeView): void {
     this.treeView.instance.scrollToItem(item);
   }
 
-  ngOnDestroy(): void {
+  public ngOnDestroy(): void {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
