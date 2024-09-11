@@ -1,0 +1,48 @@
+@import 'trimbleThemes/theme.scss';
+
+dx-date-box.dx-texteditor.dx-editor-outlined {
+  border: 1px solid $col_gray_13;
+  border-radius: 4px !important;
+
+  &.dx-dropdowneditor-active {
+    border-color: $col_trimble_blue_light;
+  }
+
+  .dx-texteditor-container {
+    height: 48px;
+  }
+
+  .dx-dropdowneditor-input-wrapper .dx-texteditor-input {
+    color: $col_trimble_gray;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+  }
+
+  .dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-icon {
+    background-color: transparent;
+    border: none;
+  }
+}
+
+.dx-datebox-wrapper {
+  .dx-popup-title.dx-toolbar {
+    display: none;
+  }
+
+  .dx-widget {
+    &.dx-calendar-navigator {
+      .dx-button {
+        background-color: $col_blue;
+        color: $col_white;
+        height: 40px;
+        font-size: $font-size-14;
+        font-weight: $font-weight-bold;
+        border: none;
+
+        .dx-icon {
+          color: $col_white;
+        }
+      }
+    }
+  }
+}
