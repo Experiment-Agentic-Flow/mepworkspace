@@ -994,6 +994,7 @@ export class GlobalConstants {
   public static WIRE_FILL_SPEC_INFORMATION_NOT_AVAILABLE = 'WireFillSpecInformationNotAvailable';
   public static COMMENTS_OR_CONDUIT_ID_MISSING = 'CommentsOrConduitIdMissing';
   public static CONDUITFILL_EXCEEDING_40PERCENT_CHECKING = 'ConduitFillExceeds40PercentCheckingOrNotError';
+  public static UNABLE_TO_PROCESS_FITTINGS_ERROR = 'UnableToProcessFittingsError';
 
   public static SelectionMismatchCableTrayTitle = 'Selection mismatch';
   public static SelectionMismatchCableTrayBody = 'Selection has Cable Trays. Please select Conduits only and try again.';
@@ -1023,7 +1024,10 @@ export class GlobalConstants {
 
   public static CommentsOrConduitIdMissingTitle = 'Comments/ConduitID missing';
   public static CommentsOrConduitIdMissingBody = 'Please apply Comments/ConduitID with \'Apply Conduit ID\' menu option.';
- 
+
+  public static UnableToProcessFittingsErrorTitle = '"Extend/Trim"';
+  public static UnableToProcessFittingsErrorBody = "We're unable to process the fitting(s) because it is trying to connect to two different service types.";
+
   public static ConduitFillExceeds40PercentCheckingOrNotErrorTitle = 'Conduit fill';
   public static ConduitFillExceeds40PercentCheckingErrorBody = 'Conduit fill exceeds 40% checking.';
   public static ConduitFillNotExceeds40PercentCheckingErrorBody = 'Conduit fill does not exceed 40% checking.';

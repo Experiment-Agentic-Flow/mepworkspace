@@ -121,6 +121,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public isWireFillSpecInformationNotAvailable = false;
   public isCommentsOrConduitIdMissing = false;
   public isConduitFillExceeds40PercentCheckingOrNotError = false;
+  public isUnableToProcessFittingsError = false;
   //#endregion
 
   //#region popup dialog and progress bar members
@@ -179,7 +180,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.isCodeCheckingExceedingMaximumAngle ||
       this.isWireFillSpecInformationNotAvailable ||
       this.isCommentsOrConduitIdMissing ||
-      this.isConduitFillExceeds40PercentCheckingOrNotError
+      this.isConduitFillExceeds40PercentCheckingOrNotError ||
+      this.isUnableToProcessFittingsError
     );
   }
 
@@ -234,6 +236,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
     if (this.isConduitFillExceeds40PercentCheckingOrNotError) {
       return GlobalConstants.CONDUITFILL_EXCEEDING_40PERCENT_CHECKING;
+    }
+    if(this.isUnableToProcessFittingsError){
+      return GlobalConstants.UNABLE_TO_PROCESS_FITTINGS_ERROR;
     }
   }
 
@@ -432,6 +437,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
         break;
       case GlobalConstants.CONDUITFILL_EXCEEDING_40PERCENT_CHECKING:
         this.dockableMessagesService.setConduitFillExceeds40PercentCheckingOrNotError(false, false);
+        break;
+      case GlobalConstants.UNABLE_TO_PROCESS_FITTINGS_ERROR:
+        this.dockableMessagesService.setUnableToProcessFittingsError(false);
         break;
     }
   }
@@ -728,6 +736,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
         }
       });
 
+    this.dockableMessagesService.unableToProcessFittingsError$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'UnableToProcessFittingsError'));
+
     this.worksharingService.worksharingInProgress$.pipe(takeUntil(this.closed$)).subscribe((value) => {
       this.isWorksharingSyncInProgress = value;
       if (value) {
@@ -902,6 +914,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       | 'ConduitRunsBendAngleError'
       | 'ConduitRunsAngleError'
       | 'ConduitFillExceeds40PercentCheckingOrNotError'
+      | 'UnableToProcessFittingsError'
   ): void {
     let titleKey = '';
     let bodyKey = '';
@@ -1011,6 +1024,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
           bodyKey = 'CommentsOrConduitIdMissingBody';
           this.isCommentsOrConduitIdMissing = true;
           break;
+        case GlobalConstants.UNABLE_TO_PROCESS_FITTINGS_ERROR:
+            titleKey = 'UnableToProcessFittingsErrorTitle';
+            bodyKey = 'UnableToProcessFittingsErrorBody';
+            this.isUnableToProcessFittingsError = true;
+            break;
         case GlobalConstants.CONDUITFILL_EXCEEDING_40PERCENT_CHECKING:
           this.popupDialogTitle = GlobalConstants.ConduitFillExceeds40PercentCheckingOrNotErrorTitle;
 
@@ -1044,6 +1062,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.isWireFillSpecInformationNotAvailable = false;
       this.isCommentsOrConduitIdMissing = false;
       this.isConduitFillExceeds40PercentCheckingOrNotError = false;
+      this.isUnableToProcessFittingsError = false;
     }
 
     this.popupDialogTitle = value ? GlobalConstants[titleKey] : '';
