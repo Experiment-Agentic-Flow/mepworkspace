@@ -207,6 +207,12 @@ describe('TrimbleLibrarySearchAdapter', () => {
       };
       const expectedLabor = 15;
       const pagedSearchParams = { pageNumber: 1, pageSize: 10, searchTerm: 'cable' } as PagedSearchParams;
+      discoverySearchAdapter = MockService(DiscoverySearchAdapter, { laborUnits: LaborUnits.TrimbleLabor });
+      adapter = new TrimbleLibrarySearchAdapter(
+        trimbleContentExplorerApi,
+        discoverySearchAdapter,
+        trimbleContentExplorerHelperService
+      );
       jest
         .spyOn(trimbleContentExplorerHelperService, 'calculateCustomProperties')
         .mockReturnValue({ netPrice: 900, customLabor: expectedLabor } as ExtendedDiscoveryItem);
