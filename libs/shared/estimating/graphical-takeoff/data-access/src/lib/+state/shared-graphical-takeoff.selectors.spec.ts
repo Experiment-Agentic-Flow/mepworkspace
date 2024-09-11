@@ -31,6 +31,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
           loaded: true,
           isMigratingCompanyStylesInProgress: true,
           showAddImageNoProjectPopup: true,
+          setPendingCalibration: { drawingId: 'drawingId' },
         }
       ),
     };
@@ -45,5 +46,10 @@ describe('SharedGraphicalTakeoff Selectors', () => {
   it('getShowAddImageNoProjectPopup() should return showAddImageNoProjectPopup value', () => {
     const result = SharedGraphicalTakeoffSelectors.getShowAddImageNoProjectPopup(state);
     expect(result).toBe(true);
+  });
+
+  it('getPendingCalibration() should return showScaleCalibratePane value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getPendingCalibration(state);
+    expect(result).toEqual({ drawingId: 'drawingId' });
   });
 });

@@ -8,6 +8,8 @@ import { firstValueFrom, map, withLatestFrom } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 @Injectable()
 export class SharedGraphicalTakeoffFacade {
   constructor(
@@ -16,6 +18,10 @@ export class SharedGraphicalTakeoffFacade {
     private readonly activeCanvasService: ActiveCanvasService,
     private readonly annotationsApi: AnnotationsApi
   ) {}
+
+  getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
+
+  pendingCalibration = toSignal(this.getPendingCalibration$);
 
   nextTakeoff$ = this.activeCanvasService.nextTakeoff$;
   get nextTakeoff() {
@@ -96,5 +102,9 @@ export class SharedGraphicalTakeoffFacade {
 
   clearNextTakeoff(): void {
     this.activeCanvasService.clearNextTakeoff();
+  }
+
+  setPendingCalibration(calibration: PendingCalibration) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setPendingCalibration({ calibration }));
   }
 }

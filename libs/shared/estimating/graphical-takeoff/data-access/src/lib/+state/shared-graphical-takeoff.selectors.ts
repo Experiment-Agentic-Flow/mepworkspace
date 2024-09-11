@@ -14,3 +14,8 @@ export const getShowAddImageNoProjectPopup = createSelector(
   getSharedGraphicalTakeoffState,
   (state) => state.showAddImageNoProjectPopup
 );
+
+export const getPendingCalibration = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.setPendingCalibration
+);

@@ -5,6 +5,7 @@ import {
   AnnotationGroupType,
   AnnotationPropertiesToUpdate,
   AnnotationType,
+  AnnotationWith,
   CalibrationKnownLength,
   CountTakeoffAnnotation,
   CrudOperation,
@@ -1421,14 +1422,19 @@ export class CanvasManager {
         obj.dirty = true;
 
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
-          const workspace: SaveWorkspaceCallbackData = {
+          const data: SaveWorkspaceCallbackData = {
             workspace: obj,
-            saveCallback: () => {
+            saveCallback: (detailScale: AnnotationWith<'detailScale'>['detailScale']) => {
+              if (detailScale) {
+                obj.detailScale = detailScale;
+              }
               this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
             },
-            cancelCallback: () => {},
+            cancelCallback: () => {
+              this.clearSelection();
+            },
           };
-          CallbackInvoker.invokeCalibrateWorkspaceCallback(workspace);
+          CallbackInvoker.invokeCalibrateWorkspaceCallback(data);
         } else {
           canSave = true;
           objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);

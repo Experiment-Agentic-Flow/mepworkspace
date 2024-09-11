@@ -73,7 +73,7 @@ describe('WorkspaceAnnotationTool', () => {
         });
 
         it('should request render', () => {
-          const workspace = { id: 'workspaceId' };
+          const workspace = { id: 'workspaceId', detailScale: { id: 'not' + SCALE_TO_BE_CALIBRATED_ID } };
 
           subject.testEndRun(workspace);
           const data = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
@@ -133,37 +133,48 @@ describe('WorkspaceAnnotationTool', () => {
               expect(canvas.requestRenderAll).toHaveBeenCalled();
             });
           });
+        });
+        describe('if optional detail scale is to be calibrated', () => {
+          function buildCalibrateData() {
+            const workspace = { id: 'workspaceId' } as any;
 
-          describe('cancelCallback', () => {
-            it('should remove workspace', () => {
-              const workspace = { id: 'workspaceId', canvas: FabricCanvasMock.getCanvas() };
+            subject.testEndRun(workspace);
+            const createData = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
+              .args[0] as SaveWorkspaceCallbackData;
 
-              subject.testEndRun(workspace);
-              const data = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
-                .args[0] as SaveWorkspaceCallbackData;
+            workspace.detailScale = { id: 'Old Detail Scale' };
+            const detailScale = { id: SCALE_TO_BE_CALIBRATED_ID };
+            createData.saveCallback(detailScale);
 
-              data.cancelCallback();
+            expect(CallbackInvoker.invokeCalibrateWorkspaceCallback).toHaveBeenCalled();
+            return {
+              workspace,
+              createData,
+              calibrateData: (CallbackInvoker.invokeCalibrateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
+                .args[0] as SaveWorkspaceCallbackData,
+            };
+          }
 
-              expect(workspace.canvas.remove).toHaveBeenCalledWith(workspace as any);
-              expect(workspace.canvas.remove).toHaveBeenCalledBefore(workspace.canvas.requestRenderAll as jasmine.Spy);
-            });
+          it('it should invoke calibrate workspace callback with the optional detail scale', () => {
+            const { calibrateData, createData } = buildCalibrateData();
+            expect(calibrateData.workspace).toBe(createData.workspace);
+            expect(calibrateData.workspace.detailScale).toBe(createData.workspace.detailScale);
           });
         });
       });
+    });
+    describe('cancelCallback', () => {
+      it('should remove workspace', () => {
+        const workspace = { id: 'workspaceId', canvas: FabricCanvasMock.getCanvas() };
 
-      describe('cancelCallback', () => {
-        it('should remove workspace', () => {
-          const workspace = { id: 'workspaceId', canvas: FabricCanvasMock.getCanvas() };
+        subject.testEndRun(workspace);
+        const data = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
+          .args[0] as SaveWorkspaceCallbackData;
 
-          subject.testEndRun(workspace);
-          const data = (CallbackInvoker.invokeCreateWorkspaceCallback as jasmine.Spy).calls.mostRecent()
-            .args[0] as SaveWorkspaceCallbackData;
+        data.cancelCallback();
 
-          data.cancelCallback();
-
-          expect(workspace.canvas.remove).toHaveBeenCalledWith(workspace as any);
-          expect(workspace.canvas.remove).toHaveBeenCalledBefore(workspace.canvas.requestRenderAll as jasmine.Spy);
-        });
+        expect(workspace.canvas.remove).toHaveBeenCalledWith(workspace as any);
+        expect(workspace.canvas.remove).toHaveBeenCalledBefore(workspace.canvas.requestRenderAll as jasmine.Spy);
       });
     });
   });
