@@ -29,6 +29,7 @@ export class NavigationStateService implements StateService {
     '/eula'
   ];
   searchMode: SearchMode;
+  searchVisible: boolean = false;
   isEulaPage = false;
   projectId$ = new BehaviorSubject<string>('');
   navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
@@ -73,6 +74,7 @@ export class NavigationStateService implements StateService {
         this.isEulaPage = [this.projectsDropdownHiddenUrls[1], this.projectsDropdownHiddenUrls[2]].some(
           (url) => this.router.url === url
         );
+        this.searchVisible = false;
         this.setNavSettingsIcons();
       });
     this.breakpointObserver

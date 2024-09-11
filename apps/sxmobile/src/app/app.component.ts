@@ -22,7 +22,6 @@ export class AppComponent implements OnInit, OnDestroy {
   selectedProjectId: string;
   allUserProjectsItems: ProcurementProject[];
   showSpinner: boolean;
-  searchVisible: boolean = false;
   searchSubject$ = new Subject<string>();
 
   constructor(
@@ -36,6 +35,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   get isQuickListRoute(): boolean {
     return this.router.url === `/projects/${this.selectedProjectId}/quick-list`;
+  }
+
+  get searchVisible(): boolean {
+    return this.navigationStateService.searchVisible;
   }
 
   ngOnInit() {
@@ -115,7 +118,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.renderer.setStyle(searchIcon, 'display', 'none');
     this.renderer.setStyle(projectsDropdown, 'display', 'none');
 
-    this.searchVisible = true;
+    this.navigationStateService.searchVisible = true;
   }
 
   onSearch($event) {
