@@ -1,9 +1,11 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Constants, { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
@@ -14,10 +16,16 @@ import { NoteAnnotationTool } from './note-annotation.tool';
 describe('NoteAnnotationTool', () => {
   let noteAnnotationTool: NoteAnnotationTool;
   let canvas: fabric.Canvas;
-
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
 
   beforeEach(() => {
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -49,11 +57,13 @@ describe('NoteAnnotationTool', () => {
     }));
 
     noteAnnotationTool = TestBed.configureTestingModule({
-      providers: [{ provide: Utilities, useValue: utilities }],
+      providers: [
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+      ],
     }).inject(NoteAnnotationTool);
     noteAnnotationTool.initialize(canvas);
 
-    ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationGroupType.note;
     ActiveMode.isPanning = false;
   });
@@ -72,7 +82,7 @@ describe('NoteAnnotationTool', () => {
 
     it('should return false if ActiveMode.mode.name has value MODES.pan', () => {
       //Arrange
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
 
       //Act
       const result = noteAnnotationTool.isActive();
@@ -84,7 +94,6 @@ describe('NoteAnnotationTool', () => {
     it('should return true if tool name is stickyNote and mode is select', () => {
       //Arrange
       ActiveTool.tool.name = AnnotationGroupType.note;
-      ActiveMode.mode.name = MODES.select;
 
       //Act
       const result = noteAnnotationTool.isActive();

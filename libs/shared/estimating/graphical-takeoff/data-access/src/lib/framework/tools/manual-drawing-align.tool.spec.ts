@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -11,6 +12,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
@@ -21,22 +23,30 @@ import { ManualDrawingAlignTool } from './manual-drawing-align.tool';
 
 describe('ManualDrawingAlignTool', () => {
   let tool: ManualDrawingAlignTool;
-
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
 
   beforeEach(() => {
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
     tool = TestBed.configureTestingModule({
-      providers: [{ provide: Utilities, useValue: utilities }],
+      providers: [
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+      ],
     }).inject(ManualDrawingAlignTool);
     tool.initialize(ActiveCanvas.canvas);
 
     ActiveTool.setDefaultTool();
-    ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
     ActiveTool.tool.name = MiscFabricGroupType.manualDrawingAlign;
 
@@ -55,22 +65,22 @@ describe('ManualDrawingAlignTool', () => {
   describe('isActive', () => {
     it('should only return true if active tool is compare point group and is not panning', () => {
       ActiveTool.tool.name = MiscFabricGroupType.manualDrawingAlign;
-      ActiveMode.mode.name = MODES.select;
       ActiveMode.isPanning = false;
       expect(tool.isActive()).toBe(true);
 
       ActiveTool.tool.name = MiscFabricGroupType.manualDrawingAlign;
-      ActiveMode.mode.name = MODES.select;
       ActiveMode.isPanning = true;
       expect(tool.isActive()).toBe(false);
 
       ActiveTool.tool.name = MiscFabricGroupType.manualDrawingAlign;
-      ActiveMode.mode.name = MODES.pan;
+      const canvasModeSpy = spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(
+        signal<MODES>(MODES.pan)
+      );
       ActiveMode.isPanning = false;
       expect(tool.isActive()).toBe(false);
 
       ActiveTool.tool.name = AnnotationGroupType.manualCountTakeoff;
-      ActiveMode.mode.name = MODES.select;
+      canvasModeSpy.and.returnValue(signal<MODES>(MODES.select));
       ActiveMode.isPanning = false;
       expect(tool.isActive()).toBe(false);
     });

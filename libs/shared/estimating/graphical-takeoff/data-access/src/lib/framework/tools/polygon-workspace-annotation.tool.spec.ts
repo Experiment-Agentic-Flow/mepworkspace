@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -6,6 +7,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
@@ -22,6 +24,7 @@ import { PolygonWorkspaceAnnotationTool } from './polygon-workspace-annotation.t
 
 describe('PolygonWorkspaceAnnotationTool', () => {
   let tool: PolygonWorkspaceAnnotationTool;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let spyResults: any;
@@ -35,6 +38,12 @@ describe('PolygonWorkspaceAnnotationTool', () => {
   ];
 
   beforeEach(() => {
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -47,6 +56,7 @@ describe('PolygonWorkspaceAnnotationTool', () => {
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: LocalizationUtilities, useValue: localizationUtilities },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
@@ -80,7 +90,6 @@ describe('PolygonWorkspaceAnnotationTool', () => {
     tool.initialize(ActiveCanvas.canvas);
 
     ActiveTool.setDefaultTool();
-    ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationGroupType.polygonWorkspace;
     ActiveMode.isPanning = false;
 
@@ -198,7 +207,7 @@ describe('PolygonWorkspaceAnnotationTool', () => {
 
     it('should do nothing when panMode is active', () => {
       event = new MouseEvent('test', { button: 2 });
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       tool.onMouseUp({ e: event });
 
       expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();

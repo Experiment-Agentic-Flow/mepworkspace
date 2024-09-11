@@ -21,10 +21,10 @@ import {
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { StateService } from '../../application-services/state.service';
@@ -50,6 +50,7 @@ describe('Utilities', () => {
   let stateService: StateService;
   let activeCanvasService: ActiveCanvasService;
   let localizationUtilities: LocalizationUtilities;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     autocountApi = MockService(AutocountApi, {
@@ -72,10 +73,17 @@ describe('Utilities', () => {
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
-    stateService = MockService(StateService);
+    stateService = MockService(StateService, {
+      canvasSettings$: EMPTY,
+    });
     spyOnAllFunctions(stateService);
 
-    stateService.canvasSettings$ = EMPTY;
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
@@ -104,13 +112,14 @@ describe('Utilities', () => {
 
     utilities = TestBed.configureTestingModule({
       providers: [
-        { provide: AutocountApi, useValue: autocountApi },
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
+        { provide: AutocountApi, useValue: autocountApi },
         { provide: Connection, useValue: connection },
         { provide: Decoration, useValue: decoration },
-        { provide: StateService, useValue: stateService },
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: LocalizationUtilities, useValue: localizationUtilities },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: StateService, useValue: stateService },
       ],
     }).inject(Utilities);
   });
@@ -935,6 +944,7 @@ describe('Utilities', () => {
         connection,
         decoration,
         activeCanvasService,
+        sharedGraphicalTakeoffFacade,
         stateService,
         localizationUtilities
       );
@@ -961,6 +971,7 @@ describe('Utilities', () => {
         connection,
         decoration,
         activeCanvasService,
+        sharedGraphicalTakeoffFacade,
         stateService,
         localizationUtilities
       );
@@ -992,6 +1003,7 @@ describe('Utilities', () => {
         connection,
         decoration,
         activeCanvasService,
+        sharedGraphicalTakeoffFacade,
         stateService,
         localizationUtilities
       );
@@ -1010,29 +1022,29 @@ describe('Utilities', () => {
 
     [true, false].forEach((inProgress) => {
       it('should set pan cursors for pan mode', () => {
-        ActiveMode.mode.name = MODES.pan;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal(MODES.pan));
         ActiveRun.inProgress = inProgress;
-        Utilities.resetCursorForActiveMode();
+        utilities.resetCursorForActiveMode();
 
         expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.pan, CURSORS.pan);
       });
     });
 
-    [MODES.crosshair, MODES.select].forEach((mode) => {
+    [MODES.select].forEach((mode) => {
       it('should set activeTool cursors when active run is in progress', () => {
-        ActiveMode.mode.name = mode;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal(mode));
         ActiveRun.inProgress = true;
-        Utilities.resetCursorForActiveMode();
+        utilities.resetCursorForActiveMode();
 
         expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.activeTool, CURSORS.activeTool);
       });
     });
 
-    [MODES.crosshair, MODES.select].forEach((mode) => {
+    [MODES.select].forEach((mode) => {
       it('should set default cursors when no active run in progress ', () => {
-        ActiveMode.mode.name = mode;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal(mode));
         ActiveRun.inProgress = false;
-        Utilities.resetCursorForActiveMode();
+        utilities.resetCursorForActiveMode();
 
         expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.default, CURSORS.hover);
       });

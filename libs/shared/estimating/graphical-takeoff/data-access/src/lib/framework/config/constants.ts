@@ -1,5 +1,4 @@
 export enum MODES {
-  crosshair = 'crosshair',
   pan = 'pan',
   select = 'select',
 }

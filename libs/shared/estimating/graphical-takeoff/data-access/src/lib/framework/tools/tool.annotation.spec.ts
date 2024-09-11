@@ -1,5 +1,7 @@
+import { signal } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { MODES } from '../config/constants';
 import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
@@ -11,9 +13,16 @@ describe('AnnotationTool', () => {
     }
   }
 
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
 
   beforeEach(() => {
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
   });
@@ -28,7 +37,7 @@ describe('AnnotationTool', () => {
       }
     }
 
-    const tool = new TestTool(utilities);
+    const tool = new TestTool(sharedGraphicalTakeoffFacade, utilities);
     expect(tool.getOptions()).toEqual({ foo: 'bar' });
   });
 
@@ -45,7 +54,7 @@ describe('AnnotationTool', () => {
         }
       }
 
-      const tool = new TestTool(utilities);
+      const tool = new TestTool(sharedGraphicalTakeoffFacade, utilities);
       expect(tool.resetDirtyOptions()).toEqual({ foo: 'bar' });
     });
 
@@ -56,7 +65,7 @@ describe('AnnotationTool', () => {
         }
       }
 
-      const tool = new TestTool(utilities);
+      const tool = new TestTool(sharedGraphicalTakeoffFacade, utilities);
       tool.reset();
       expect(utilities.resetActiveTool).toHaveBeenCalled();
     });
@@ -70,7 +79,7 @@ describe('AnnotationTool', () => {
         }
       }
 
-      const tool = new TestTool(utilities);
+      const tool = new TestTool(sharedGraphicalTakeoffFacade, utilities);
       const canvas = { id: 'helloIAmACanvas' } as any;
 
       tool.initialize(canvas);
@@ -82,32 +91,30 @@ describe('AnnotationTool', () => {
   describe('isActive', () => {
     it('should return true if isPanning is false and active mode is not pan', () => {
       ActiveMode.isPanning = false;
-      ActiveMode.mode.name = MODES.select;
-      const tool = new BaseTestTool(utilities);
+      const tool = new BaseTestTool(sharedGraphicalTakeoffFacade, utilities);
 
       expect(tool.isActive()).toBeTruthy();
     });
 
     it('should return false if isPanning is false and active mode is pan', () => {
       ActiveMode.isPanning = false;
-      ActiveMode.mode.name = MODES.pan;
-      const tool = new BaseTestTool(utilities);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      const tool = new BaseTestTool(sharedGraphicalTakeoffFacade, utilities);
 
       expect(tool.isActive()).toBeFalsy();
     });
 
     it('should return false if isPanning is true and active mode is not pan', () => {
       ActiveMode.isPanning = true;
-      ActiveMode.mode.name = MODES.select;
-      const tool = new BaseTestTool(utilities);
+      const tool = new BaseTestTool(sharedGraphicalTakeoffFacade, utilities);
 
       expect(tool.isActive()).toBeFalsy();
     });
 
     it('should return false if isPanning is true and active mode is pan', () => {
       ActiveMode.isPanning = true;
-      ActiveMode.mode.name = MODES.pan;
-      const tool = new BaseTestTool(utilities);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      const tool = new BaseTestTool(sharedGraphicalTakeoffFacade, utilities);
 
       expect(tool.isActive()).toBeFalsy();
     });

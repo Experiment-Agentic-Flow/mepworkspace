@@ -1,5 +1,6 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Action } from '@ngrx/store';
+import { MODES } from '../framework/config/constants';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import {
   initialSharedGraphicalTakeoffState,
@@ -63,5 +64,17 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     );
 
     expect(result.showAddImageNoProjectPopup).toBe(true);
+  });
+
+  describe('changeCanvasMode', () => {
+    it('should change the canvas mode', () => {
+      const action = SharedGraphicalTakeoffActions.changeCanvasMode({
+        mode: MODES.select,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.canvasMode).toBe(MODES.select);
+    });
   });
 });
