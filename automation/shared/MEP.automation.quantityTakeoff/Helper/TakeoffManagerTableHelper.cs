@@ -2,6 +2,8 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.quantityTakeoff.Pages;
 using OpenQA.Selenium;
+using System.Threading;
+using Xunit.Sdk;
 
 namespace MEP.automation.quantityTakeoff.Helper
 {
@@ -10,15 +12,18 @@ namespace MEP.automation.quantityTakeoff.Helper
     private ActionsHelper _actionsHelper;
     private Spinners _spinner;
     private TakeoffManagerTablePage _takeoffManagerTablePage;
+    private WaitHelper _waitHelper;
 
     public TakeoffManagerTableHelper(
       TakeoffManagerTablePage takeoffManagerTablePage,
       ActionsHelper actionsHelper,
-      Spinners spinner)
+      Spinners spinner,
+      WaitHelper waitHelper)
     {
       _takeoffManagerTablePage = takeoffManagerTablePage;
       _actionsHelper = actionsHelper;
       _spinner = spinner;
+      _waitHelper = waitHelper;
     }
 
     public void DeleteTheCurrentView()
@@ -33,15 +38,15 @@ namespace MEP.automation.quantityTakeoff.Helper
     public void HideColumnFromTheCurrentView(string columnName)
     {
       _takeoffManagerTablePage.ClickColumnsOptionsButton();
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("medium");
       MoveColumnFromVisibleListToHiddenList(columnName);
       _takeoffManagerTablePage.ClickApplyChangesButtonColumnOptionsModal();
+      _waitHelper.PowerNap("xlarge");
     }
 
     public void MoveColumnFromVisibleListToHiddenList(string columnName)
     {
-      var removeIcon = By.XPath($"//as-split-area[@id='visiblePanelSplit']//descendant::label[contains(text(), '{columnName}')]//parent::div//child::div");
+      var removeIcon = By.XPath($"//as-split-area[@id='visiblePanelSplit']//descendant::label/span[contains(text(), '{columnName}')]/../../div");
       _actionsHelper.Click(removeIcon);
     }
 
