@@ -8,7 +8,7 @@
        class="chevron-icon" (click)="decrement()"
        [ngClass]="{'disabled-decrement': config?.counter === 0}"
   />
-  <div class="toggle-click-wrapper" (touchend)="toggleEdit()">
+  <div class="toggle-click-wrapper" (click)="toggleEdit()">
     <span class="item-counter" *ngIf="!isEditing">
       {{ config?.counter }}
     </span>
