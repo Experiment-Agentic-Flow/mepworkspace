@@ -1,10 +1,10 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { MODES } from '../config/constants';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';

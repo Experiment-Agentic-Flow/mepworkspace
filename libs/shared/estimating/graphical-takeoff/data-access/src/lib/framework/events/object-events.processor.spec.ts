@@ -12,6 +12,7 @@ import {
   FabricPolygonCircle,
   MiscFabricGroupType,
   MiscFabricType,
+  MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
@@ -20,7 +21,7 @@ import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';

@@ -8,6 +8,7 @@ import {
   FabricLengthTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
+  MODES,
   MultiPageRunInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepCanvas } from 'fabric/fabric-impl';
@@ -20,7 +21,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';

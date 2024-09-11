@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { FabricObjectWith, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricObjectWith, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -9,7 +9,6 @@ import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { MODES } from '../config/constants';
 import Selector from '../core/selector';
 
 export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;

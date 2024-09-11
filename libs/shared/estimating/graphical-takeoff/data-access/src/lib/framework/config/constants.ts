@@ -1,8 +1,3 @@
-export enum MODES {
-  pan = 'pan',
-  select = 'select',
-}
-
 export enum TOOLS {
   patternSearch = 'Pattern Search',
 }

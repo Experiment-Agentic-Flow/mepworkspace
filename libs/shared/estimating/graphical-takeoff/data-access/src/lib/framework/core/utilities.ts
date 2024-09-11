@@ -9,6 +9,7 @@ import {
   FabricObjectWith,
   MiscFabricGroupType,
   MiscFabricType,
+  MODES,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
@@ -22,7 +23,7 @@ import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
-import { CURSORS, MODES, TOOLS } from '../config/constants';
+import { CURSORS, TOOLS } from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import Calculate from './calculate';

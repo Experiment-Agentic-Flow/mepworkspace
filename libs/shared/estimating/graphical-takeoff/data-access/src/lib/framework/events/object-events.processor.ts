@@ -12,11 +12,12 @@ import {
   FabricTakeoffAnnotation,
   MiscFabricGroupType,
   MiscFabricType,
+  MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import Calculate from '../core/calculate';

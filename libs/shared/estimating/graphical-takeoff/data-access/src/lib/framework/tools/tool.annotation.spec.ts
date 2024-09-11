@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { MODES } from '../config/constants';
 import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
 

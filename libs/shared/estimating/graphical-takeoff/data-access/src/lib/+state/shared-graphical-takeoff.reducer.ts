@@ -1,6 +1,6 @@
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createEntityAdapter, EntityAdapter, EntityState } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
-import { MODES } from '../framework/config/constants';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEntity } from './shared-graphical-takeoff.models';
 
