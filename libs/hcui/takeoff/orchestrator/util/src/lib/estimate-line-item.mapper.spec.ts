@@ -1,7 +1,7 @@
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff, TakeoffLabor, TakeoffPricing } from '@hcworkspace/hcui/takeoff/core/model';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem, LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { mapToEstimateLineItem } from './estimate-line-item.mapper';
 
@@ -154,6 +154,8 @@ describe('Estimate Line Item Mapper', () => {
             priceTotal: 10.94,
             quantity: 11,
             unitPrice: 995.32,
+            laborType: LaborUnits.TrimbleLabor,
+            laborOrigin: LaborOrigin.CompanyDefined
           },
         ],
       };
@@ -186,6 +188,8 @@ describe('Estimate Line Item Mapper', () => {
               priceTotal: 10.94,
               quantity: 11,
               unitPrice: 995.32,
+              laborType: LaborUnits.TrimbleLabor,
+              laborOrigin: LaborOrigin.CompanyDefined
             }),
           ],
         })
@@ -478,6 +482,78 @@ describe('Estimate Line Item Mapper', () => {
               priceTotal: 10.94,
               quantity: 11,
               unitPrice: 995.32,
+            }),
+          ],
+        })
+      );
+    });
+
+    it('should set the child laborOrigin to the laborOrigin if it has been set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing: Drawing = {
+        id: 'draw_123',
+        name: 'Test Drawing',
+      } as Drawing;
+
+      const partialLineItem:Partial<EstimateLineItem> = {
+        children: [
+          {
+            id: 'Child_1234',
+            labor: 20.2,
+            laborOrigin: LaborOrigin.CompanyDefined,
+          },
+        ],
+      } as Partial<EstimateLineItem>;
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              labor: 20.2,
+              laborOrigin: LaborOrigin.CompanyDefined,
+            }),
+          ],
+        })
+      );
+    });
+
+    it('should set the child laborType to the laborType if it has been set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing: Drawing = {
+        id: 'draw_123',
+        name: 'Test Drawing',
+      } as Drawing;
+
+      const partialLineItem: Partial<EstimateLineItem> ={
+        children: [
+          {
+            id: 'Child_1234',
+            labor: 20.2,
+            laborType: LaborUnits.TrimbleLabor,
+          },
+        ],
+      } as Partial<EstimateLineItem>;
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              labor: 20.2,
+              laborType: LaborUnits.TrimbleLabor,
             }),
           ],
         })
