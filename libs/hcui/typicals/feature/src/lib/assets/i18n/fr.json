@@ -30,7 +30,7 @@
       "typicalItemsEmpty": "Il n'y a pas d'articles à afficher",
       "noItemsDescription": "Pour ajouter des articles et des assemblages à ce typique, sélectionnez-les dans<br>la liste d'articles et choisissez <b>Ajouter au typique existant<b>"
     },
-    "createTypicalSuccess": "Le typique a été enregistré avec succès"
+    "savedTypicalSuccess": "Le typique a été enregistré avec succès"
   },
   "typicalItems": {
     "items": "Articles",
