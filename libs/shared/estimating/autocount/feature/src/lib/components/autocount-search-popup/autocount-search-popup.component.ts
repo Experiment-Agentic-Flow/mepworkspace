@@ -184,46 +184,10 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     this.editSearchArea.emit(this.area?.secondarySearchArea);
   }
 
-  formatConfidence(value: number) {
-    return value + '%';
-  }
-
-  formatDegrees(value: number) {
-    return value + '°';
-  }
-
-  formatRangeSliderLabel = (value: number) => {
-    if (value === 0) {
-      return this.translocoService.translate(`${featureScopeName}.search.customRotationStartLabel`);
-    }
-
-    if (value === 360) {
-      return this.translocoService.translate(`${featureScopeName}.search.customRotationEndLabel`);
-    }
-
-    return value + '';
-  };
-
-  onChangedSelectedConfidence(value: number): void {
-    this.selectedConfidence = value;
-  }
-
-  onChangedCustomRotationInterval(value: number): void {
-    this.customRotationInterval = +value;
-    this.rotationChangeSubject.next();
-  }
-
-  onChangedCustomRotationStart(value: number): void {
-    this.customRotationStart = +value;
-    this.rotationChangeSubject.next();
-  }
-
-  onChangedCustomRotationEnd(value: number): void {
-    this.customRotationEnd = +value;
-    this.rotationChangeSubject.next();
-  }
-
   onChangedInterval(): void {
+    if (this.customRotationStart > this.customRotationEnd) {
+      this.customRotationStart = this.customRotationEnd;
+    }
     this.rotationChangeSubject.next();
   }
 

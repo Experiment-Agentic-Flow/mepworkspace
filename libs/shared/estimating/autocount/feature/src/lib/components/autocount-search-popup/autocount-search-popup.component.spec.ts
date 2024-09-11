@@ -553,51 +553,6 @@ describe('AutocountSearchPopupComponent', () => {
     });
   });
 
-  describe('formatConfidence()', () => {
-    it('result should contain %', () => {
-      createComponent();
-
-      expect(component.formatConfidence(80)).toEqual('80%');
-    });
-  });
-
-  describe('formatDegrees()', () => {
-    it('result should contain degrees char', () => {
-      createComponent();
-
-      expect(component.formatDegrees(10)).toEqual('10°');
-    });
-  });
-
-  describe('formatRangeSliderLabel()', () => {
-    it('should return "Start" if the value = 0', () => {
-      createComponent();
-
-      const value = 0;
-      const result = component.formatRangeSliderLabel(value);
-
-      expect(result).toEqual(`${featureScopeName}.search.customRotationStartLabel`);
-    });
-
-    it('should return "End" if the value = 360', () => {
-      createComponent();
-
-      const value = 360;
-      const result = component.formatRangeSliderLabel(value);
-
-      expect(result).toEqual(`${featureScopeName}.search.customRotationEndLabel`);
-    });
-
-    it('should return the value as string if value !== 0 or value !==360', () => {
-      createComponent();
-
-      const value = 10;
-      const result = component.formatRangeSliderLabel(value);
-
-      expect(result).toEqual('10');
-    });
-  });
-
   describe('editSelection()', () => {
     it('should reset search data', () => {
       createComponent();
@@ -717,59 +672,26 @@ describe('AutocountSearchPopupComponent', () => {
 
       tick(300);
 
+      expect(component.customRotationStart).toEqual(12);
       expect(component.rotations).toEqual([12, 22, 32, 42, 52, 62, 72, 82]);
       expect(component.customRotationResults).toEqual('12,22,32,42,52,62,72,82');
     }));
-  });
 
-  describe('onChangedSelectedConfidence()', () => {
-    it('should update selected confidence', () => {
+    it('should adjust customRotationStart if it is greater than customRotationEnd', fakeAsync(() => {
       createComponent();
 
-      component.onChangedSelectedConfidence(85);
+      component.selectedRotation = { value: 'custom', label: 'custom' };
+      component.customRotationStart = 100;
+      component.customRotationEnd = 90;
+      component.customRotationInterval = 10;
 
-      expect(component.selectedConfidence).toEqual(85);
-    });
-  });
-
-  describe('onChangedCustomRotationStart()', () => {
-    it('should update custom rotation start and trigger rotation change', fakeAsync(() => {
-      createComponent();
-
-      component.onChangedCustomRotationStart(10);
+      component.onChangedInterval();
 
       tick(300);
 
-      expect(component.customRotationStart).toEqual(10);
-      expect(component.rotations).toEqual([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90]);
-    }));
-  });
-
-  describe('onChangedCustomRotationEnd()', () => {
-    it('should update custom rotation end and trigger rotation change', fakeAsync(() => {
-      createComponent();
-
-      component.onChangedCustomRotationEnd(100);
-
-      tick(300);
-
-      expect(component.customRotationEnd).toEqual(100);
-      expect(component.rotations).toEqual([
-        0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100,
-      ]);
-    }));
-  });
-
-  describe('onChangedCustomRotationInterval()', () => {
-    it('should update custom rotation interval and trigger rotation change', fakeAsync(() => {
-      createComponent();
-
-      component.onChangedCustomRotationInterval(20);
-
-      tick(300);
-
-      expect(component.customRotationInterval).toEqual(20);
-      expect(component.rotations).toEqual([0, 20, 40, 60, 80]);
+      expect(component.customRotationStart).toEqual(90);
+      expect(component.rotations).toEqual([90]);
+      expect(component.customRotationResults).toEqual('90');
     }));
   });
 

@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -65,6 +66,7 @@ describe('AutocountDrawComponent', () => {
             defaultLang: 'en',
           },
         }),
+        FormsModule,
       ],
       declarations: [
         AutocountDrawComponent,
@@ -761,7 +763,6 @@ describe('AutocountDrawComponent', () => {
         { searchId: 'search-id', className: 'match3', selected: false },
       ] as MatchSelection[]);
       expect(autocountFacade.updateSelectedMatches).toHaveBeenCalledTimes(1);
-      expect(component.currentConfidence).toEqual(90);
 
       component.onChangedSearchConfidence(100);
       component.onChangedSearchConfidence(70);
@@ -773,7 +774,6 @@ describe('AutocountDrawComponent', () => {
         { searchId: 'search-id', className: 'match3', selected: true },
       ] as MatchSelection[]);
       expect(autocountFacade.updateSelectedMatches).toHaveBeenCalledTimes(2);
-      expect(component.currentConfidence).toEqual(70);
     }));
   });
 

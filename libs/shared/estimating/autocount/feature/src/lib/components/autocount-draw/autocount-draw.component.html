@@ -8,7 +8,7 @@
           class="theme-input p-0"
           [(min)]="currentSearchConfidence"
           [max]="100"
-          [(value)]="currentConfidence"
+          [(ngModel)]="currentConfidence"
           (change)="onChangedSearchConfidence($event.target.value)"
         />
         <div class="label-font">{{ currentConfidence }}%</div>

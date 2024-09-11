@@ -10,10 +10,10 @@
       type="range"
       [min]="5"
       [max]="12"
-      [value]="value"
+      [(ngModel)]="value"
       (change)="onZoomChanged($event.target.value)"
     />
-    <div class="label-font">{{ formatZoom(value) }}</div>
+    <div class="label-font">{{ value * 100 }}%</div>
   </div>
   <p class="warning">{{ t('maximumZoomLevelWarning') }}</p>
 </div>
