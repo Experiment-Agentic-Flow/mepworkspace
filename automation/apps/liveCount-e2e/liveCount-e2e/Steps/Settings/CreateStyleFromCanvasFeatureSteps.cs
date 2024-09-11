@@ -10,11 +10,12 @@ using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
+using MEP.automation.settings.Helper;
 
-namespace liveCount_e2e.Steps.Annotations.UpdateStyle
+namespace liveCount_e2e.Steps.Settings
 {
   [Binding]
-  internal class UpdateStyleFeatureSteps
+  public class CreateStyleFromCanvasFeatureSteps
   {
     #region Private Variables
 
@@ -23,23 +24,15 @@ namespace liveCount_e2e.Steps.Annotations.UpdateStyle
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private SettingsStyleHelper _settingsStyleHelper;
     private SettingsStylesPage _settingsStylesPage;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
 
-    #region Data
-
-    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private CustomStyleProperties customStyleProperties = JsonConvert.DeserializeObject<List<CustomStyleProperties>>(File.ReadAllText(@"TestData/CustomStyleProperties.json"))[0];
-    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-
-    #endregion Data
-
     #region Constructor
 
-    public UpdateStyleFeatureSteps
+    public CreateStyleFromCanvasFeatureSteps
      (
      CanvasAnnotationHelper canvasAnnotationHelper,
      CanvasSetupHelper canvasSetupHelper,
@@ -47,6 +40,7 @@ namespace liveCount_e2e.Steps.Annotations.UpdateStyle
      GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
      SettingsStylesPage settingsStylesPage,
+     SettingsStyleHelper settingsStyleHelper,
      WaitHelper waitHelper
      )
     {
@@ -56,6 +50,7 @@ namespace liveCount_e2e.Steps.Annotations.UpdateStyle
       _graphicalTakeoffAnnotationSidePanelHelper = graphicalTakeoffAnnotationSidePanelHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _settingsStylesPage = settingsStylesPage;
+      _settingsStyleHelper = settingsStyleHelper;
       _waitHelper = waitHelper;
     }
 
@@ -68,33 +63,25 @@ namespace liveCount_e2e.Steps.Annotations.UpdateStyle
       _settingsStylesPage.ClickSettingsStyleTab();
       _settingsStylesPage.ClickJobStylesLink();
       _waitHelper.PowerNap("large");
-      Assert.Equal(customStyleProperties.styleName, _settingsStylesPage.ReturnTextStyleName(0));
-      Assert.Equal(customStyleProperties.pointSize, _settingsStylesPage.ReturnTextPointSize(0));
-      Assert.Equal(customStyleProperties.strokeWidth, _settingsStylesPage.ReturnTextStrokeWidth(0));
-      Assert.Equal(customStyleProperties.linePattern, _settingsStylesPage.ReturnTextLineStyle(0));
-      Assert.Equal("20", _settingsStylesPage.ReturnStyleHighlighterWidth(0));
+      _settingsStylesPage.ClickFirstRowInStylesList();
+      _settingsStylesPage.ClickEditStyleButton();
+      _settingsStyleHelper.ValidatePropertiesOnEditExistingStyleModal();
     }
 
     [When(@"the estimator creates a new style from the canvas")]
     public void WhenTheEstimatorCreatesANewStyleFromTheCanvas()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
-      };
-      int[] xyCoords1 = { 85, 88 };
+      PointCoords[] lengthDrawCoords = { new(85, 85), new(200, 85) };
+      PointCoords[] selectCoords = { new(85, 85) };
+
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", lengthDrawCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectCoords);
       _waitHelper.PowerNap("medium");
-      _graphicalTakeoffAnnotationSidePanelHelper.CreateNewJobStyleFromCanvas
-        (customStyleProperties.styleName,
-        customStyleProperties.pointSize,
-        customStyleProperties.linePattern,
-        customStyleProperties.strokeWidth
-        );
+      _graphicalTakeoffAnnotationSidePanelHelper.UpdateLengthStyleAnnotationProperties();
       _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelHelper.CreateNewJobStyleFromCanvas();
     }
   }
 }

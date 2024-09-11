@@ -85,7 +85,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
           return quickLists !== undefined && selectedProject !== undefined
         }),
         map(([quickLists, selectedProject]) => {
-          return quickLists[selectedProject.id] || [];
+          return quickLists[selectedProject.id]?.items || [];
         }),
         takeUntil(this.unsubscribe$)
       )

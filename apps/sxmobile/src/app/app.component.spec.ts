@@ -16,8 +16,8 @@ import DevExpress from 'devextreme';
 import { Router } from '@angular/router';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { Directive, ElementRef, Input, Renderer2 } from '@angular/core';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
-import { Directive, ElementRef, Input, Renderer2 } from "@angular/core";
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -55,12 +55,14 @@ describe('AppComponent', () => {
   const navigationFacadeStub = {
     menuType$: EMPTY,
     isMenuTypeLoaded$: EMPTY,
+    clickedIcon$: EMPTY,
   };
   const navigationStateServiceStub = {
     tabletView: false,
     projectsDropdownVisible: false,
     projectsDropdownHiddenUrls: [],
     projectId$: new BehaviorSubject<string>('projectId'),
+    clickedIcon$: new BehaviorSubject<string>(''),
   };
 
   beforeEach(async () => {
@@ -144,14 +146,27 @@ describe('AppComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('it should change Project', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
+  describe('Project dropdown change', () => {
+    it('it should change Project', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
 
-    component.changeProject({ value: '4' } as ValueChangedEvent);
+      component.changeProject({ value: '4' } as ValueChangedEvent);
 
-    expect(routerSpy).toHaveBeenCalledWith(['/projects/4']);
-  });
+      expect(routerSpy).toHaveBeenCalledWith(['/projects/4']);
+    });
+
+    it('should change project and navigate to project quick-list if on quick-list route', () => {
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'navigate').mockResolvedValue(true);
+      component.selectedProjectId = '3';
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/projects/3/quick-list');
+
+      component.changeProject({ value: '4' } as ValueChangedEvent);
+
+      expect(router.navigate).toHaveBeenCalledWith(['/projects/4/quick-list']);
+    });
+  })
 
   it('should set allUserProjectsItems$', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
@@ -234,4 +249,22 @@ describe('AppComponent', () => {
       expect(setPropertySpy).toHaveBeenCalledWith(badgeElement, 'textContent', '0');
     });
   });
+
+  it('should navigate to quick-list when quick-list icon is clicked and not already on quick-list route', () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
+    const navigationStateService = TestBed.inject(NavigationStateService);
+
+    jest.spyOn(router, 'url', 'get').mockReturnValue('/projects/projectId');
+
+    component.selectedProjectId = 'projectId';
+
+    navigationStateService.clickedIcon$.next('quick-list');
+
+    fixture.detectChanges();
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/projects/projectId/quick-list']);
+    expect(component.showSpinner).toBe(true);
+  });
+
 });
