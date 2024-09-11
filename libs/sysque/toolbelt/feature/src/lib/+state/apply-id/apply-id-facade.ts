@@ -6,7 +6,7 @@ import { Injectable } from '@angular/core';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { Store } from '@ngrx/store';
 import { ApplyIdReceiveController } from '../../receive-controllers/apply-id-receive-controller';
-import { ApplyIdClick, ChangeDialogDimensions, ClosePopupAction, ValidateSelection } from './apply-id-actions';
+import { ApplyIdClick, ChangeHeight, ClosePopupAction, ValidateSelection } from './apply-id-actions';
 import { selectValidSelection } from './apply-id-selector';
 import { IApplyIdFacade } from '../../../../../data-access/src/lib/domain/facades-models/apply-id-facade-interface';
 import { Observable } from 'rxjs';
@@ -26,8 +26,8 @@ export class ApplyIdFacade implements IApplyIdFacade {
     this.receiveMessageHandler.registerController(new ApplyIdReceiveController(localStorage));
   }
 
-  public windowResize(height: number, width: number) {
-    this.store.dispatch(ChangeDialogDimensions({ height: height, width: width }));
+  public windowResize(height: number) {
+    this.store.dispatch(ChangeHeight({ height: height}));
   }
 
   public validateApplySelection(): Observable<any> {

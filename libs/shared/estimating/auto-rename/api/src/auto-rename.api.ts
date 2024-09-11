@@ -6,10 +6,9 @@ import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/mode
  * `AutoRenameApi` - Defines state and operations that are exposed as part of the libraries public interface
  */
 export abstract class AutoRenameApi {
-  
   abstract isAutoRenameSnapshotPanelOpen$: Observable<any | undefined>;
 
-  abstract autoRenameCancelled$:Observable<void>;
+  abstract autoRenameCancelled$: Observable<void>;
 
   abstract autoRenameCompleted$: Observable<void>;
 

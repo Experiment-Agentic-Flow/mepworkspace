@@ -98,7 +98,7 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
 
     it('should configure gridOptions', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.callFake((key) => {
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === 'takeoffAutomaticFittings.automaticFittingsGrid.noItems') {
           return 'No fittings generated yet' as any;
         }
@@ -265,7 +265,7 @@ describe('TakeoffAutoFittingsPreviewComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should unsubscribe', () => {
-      const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
+      const unsubscribeSpy = jest.spyOn(component.unsubscribe$, 'next');
       component.ngOnDestroy();
       expect(unsubscribeSpy).toHaveBeenCalled();
     });

@@ -45,7 +45,7 @@ describe('TermsOfServiceComponent', () => {
             availableLangs: ['en'],
             defaultLang: 'en',
           }
-        }), 
+        }),
         DevextremeTestDoublesModule
       ],
       declarations: [TermsOfServiceComponent, MepSpinnerDirectiveStub, MockComponent(TermsViewComponent)],
@@ -65,7 +65,7 @@ describe('TermsOfServiceComponent', () => {
 
   it('should log out on decline', () => {
     const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
-    const spy = spyOn(termsOfServiceFacade, 'logout');
+    const spy = jest.spyOn(termsOfServiceFacade, 'logout');
 
     fixture = TestBed.createComponent(TermsOfServiceComponent);
     component = fixture.componentInstance;
@@ -89,7 +89,7 @@ describe('TermsOfServiceComponent', () => {
     // the date needs to be mocked, otherwise the test fails due to the gap of milliseconds between the date set
     // in accept() method in terms-of-service component and the date set in the expectation of this test.
     const dateAccepted = new Date(1999,1,1);
-    jasmine.clock().mockDate(dateAccepted);
+    jest.useFakeTimers().setSystemTime(dateAccepted.getTime());
     const sku = 'sku';
     termsOfServiceFacade.termsOfService$ = of(<any>{
       id: 'termsId',
@@ -98,7 +98,7 @@ describe('TermsOfServiceComponent', () => {
       productSku: sku
     });
     termsOfServiceFacade.sku$ = of(sku);
-    const spyOnAcceptTerms = spyOn(termsOfServiceFacade, 'acceptTermsOfService');
+    const spyOnAcceptTerms = jest.spyOn(termsOfServiceFacade, 'acceptTermsOfService');
 
     fixture = TestBed.createComponent(TermsOfServiceComponent);
     component = fixture.componentInstance;

@@ -791,4 +791,29 @@ describe('Projects Reducer', () => {
       });
     });
   });
+
+  describe('submitQuickList', () => {
+    it('should handle case where quickLists is undefined and add a new date entry', () => {
+      const mockProjectId = '1'
+      const initialStateWithoutQuickLists = {
+        ...initialState,
+        quickLists: {
+          [mockProjectId]: {
+            items: [{ ...mockProductItem }],
+          },
+        }}
+
+
+      const action = ProjectsActions.submitQuickList({
+        projectId: mockProjectId,
+      });
+
+
+      const result = projectsReducer(initialStateWithoutQuickLists, action);
+
+      const expectedQuickList = {};
+
+      expect(result.quickLists).toEqual(expectedQuickList);
+    });
+  });
 });

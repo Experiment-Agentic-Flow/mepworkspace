@@ -136,7 +136,6 @@ export class BackendService {
     return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.DownloadUnreferencedFamilies, [system]));
   }
 
-  // Apply ID
   public changeDialogDimensions(width: number, height: number): void {
     this.messageHandler.sendRequestAsync(GlobalConstants.ChangeDialogDimensions, [width, height]);
   }
