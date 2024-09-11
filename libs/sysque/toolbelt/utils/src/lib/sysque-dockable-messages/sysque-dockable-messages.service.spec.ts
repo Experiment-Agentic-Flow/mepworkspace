@@ -114,6 +114,17 @@ describe('DockableMessagesService', () => {
         expect(result).toEqual([false,false]);
     });
 
+    it('should set and get UnableToProcessFittingsError', () => {
+        expect(service).toBeTruthy();
+        service.setUnableToProcessFittingsError(true);
+        let result = service.getUnableToProcessFittingsError();
+        expect(result).toEqual(true);
+
+        service.setUnableToProcessFittingsError(false);
+        result = service.getUnableToProcessFittingsError();
+        expect(result).toEqual(false);
+    });
+
     it('should set and get CodeCheckingExceedingMaximumAngle', () => {
         expect(service).toBeTruthy();
         service.setCodeCheckingExceedingMaximumAngle(true, 1, 2);

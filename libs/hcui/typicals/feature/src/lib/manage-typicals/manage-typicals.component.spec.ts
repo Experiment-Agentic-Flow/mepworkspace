@@ -7,8 +7,6 @@ import { of } from 'rxjs';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -29,8 +27,10 @@ describe('ManageTypicalsComponent', () => {
 
     const typicalsFacadeStub = {
       isTypicalSuccessfullyCreated$: of(false),
+      isTypicalSuccessfullyUpdated$: of(false),
       isExistingTypical$: of(false),
       createTypical() {},
+      editTypical() {},
       resetTypicalCreated() {},
       isExistingTypical() {},
     };
@@ -205,10 +205,11 @@ describe('ManageTypicalsComponent', () => {
   });
 
   describe('onSubmit', () => {
-    it('should call createTypical from typicals facade when typical name not exists', () => {
+    it('should call createTypical from typicals facade when typical name not exists and is not in edit mode', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
       const createTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
 
+      component.isEditTypicals = false;
       component.ngOnInit();
 
       expect(createTypicalSpy).toHaveBeenCalledTimes(1);
@@ -228,10 +229,11 @@ describe('ManageTypicalsComponent', () => {
       expect(result[0]).toEqual(true);
     });
 
-    it('should call isExistingTypical from typicals facade when form is valid', () => {
+    it('should call isExistingTypical from typicals facade when form is valid and is not edit typical', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
       const isExistingTypicalSpy = jest.spyOn(typicalsFacade, 'isExistingTypical');
       component.typicalName.setValue('typicalName');
+      component.isEditTypicals = false;
 
       component.onSubmit();
 
@@ -241,15 +243,55 @@ describe('ManageTypicalsComponent', () => {
         name: component.manageTypicalsForm.get('typicalsName').value,
       });
     });
+
+    it('should call editTypical and start the spinner when isEditTypicals', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const editTypicalSpy = jest.spyOn(typicalsFacade, 'editTypical');
+
+      component.isEditTypicals = true;
+      component.typicalName.setValue('typicalName');
+      component.onSubmit();
+
+      expect(editTypicalSpy).toHaveBeenCalledTimes(1);
+      expect(editTypicalSpy).toHaveBeenCalledWith({
+        estimateId: component.estimateId,
+        name: component.manageTypicalsForm.get('typicalsName').value,
+      });
+
+      const result = [];
+      component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
+        result.push(isSpinnerVisible);
+      });
+      expect(result[0]).toEqual(true);
+    });
   });
 
-  it('should close PopUp when typical is created successfully', () => {
-    const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
-    typicalsFacade.isTypicalSuccessfullyCreated$ = of(true);
-    const spy = jest.spyOn(component, 'closePopUp');
+  [
+    {
+      case: 'created',
+      isSuccessfullyCreated: of(true),
+      isSuccessfullyUpdated: of(false) },
+    {
+      case: 'updated',
+      isSuccessfullyCreated: of(false),
+      isSuccessfullyUpdated: of(true)
+    }
+  ].forEach((testcase) =>{
+    it(`should close PopUp and stop spinner when typical is ${testcase.case} successfully`, () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.isTypicalSuccessfullyCreated$ = testcase.isSuccessfullyCreated;
+      typicalsFacade.isTypicalSuccessfullyUpdated$ = testcase.isSuccessfullyUpdated;
+      const spy = jest.spyOn(component, 'closePopUp');
 
-    component.ngOnInit();
+      component.ngOnInit();
 
-    expect(spy).toHaveBeenCalled();
+      const result = [];
+        component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
+          result.push(isSpinnerVisible);
+        });
+        expect(result[0]).toEqual(false);
+
+      expect(spy).toHaveBeenCalled();
+    });
   });
 });
