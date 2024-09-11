@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import {
   DxSliderTestDoubleComponent,
   DxoTooltipTestDoubleComponent,
@@ -22,6 +23,7 @@ describe('MaximumZoomLevelComponent', () => {
             defaultLang: 'en',
           },
         }),
+        FormsModule,
       ],
       declarations: [DxSliderTestDoubleComponent, DxoTooltipTestDoubleComponent, MaximumZoomLevelComponent],
     }).compileComponents();
@@ -37,19 +39,13 @@ describe('MaximumZoomLevelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('formatZoom()', () => {
-    it('result should contain %', () => {
-      expect(component.formatZoom(12.34)).toEqual('1234%');
-    });
-  });
-
   describe('ngOnInit()', () => {
     it('should emit the latest value for canvas maximum zoom level', fakeAsync(() => {
       component.onZoomChanged(1234);
-      tick(400);
+      tick(200);
 
       component.onZoomChanged(5678);
-      tick(501);
+      tick(301);
 
       flush();
 
@@ -61,7 +57,7 @@ describe('MaximumZoomLevelComponent', () => {
   describe('onZoomChanged()', () => {
     it('should emit the changed value for zoom level', fakeAsync(() => {
       component.onZoomChanged(2345);
-      tick(501);
+      tick(301);
 
       flush();
 
