@@ -218,8 +218,8 @@ export class AutocountDrawComponent implements OnDestroy {
   }
 
   private updateSelectedMatchesTimeoutId: ReturnType<typeof setTimeout>;
+
   onChangedSearchConfidence(confidence: number) {
-    this.currentConfidence = confidence;
     // using timeout for a debounce because updating selections and drawing review results is expensive and blocks the UI
     clearTimeout(this.updateSelectedMatchesTimeoutId);
     const DEBOUNCE_TIME = 150;

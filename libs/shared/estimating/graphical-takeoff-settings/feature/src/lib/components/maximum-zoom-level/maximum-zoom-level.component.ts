@@ -15,12 +15,8 @@ export class MaximumZoomLevelComponent implements OnInit, OnDestroy {
 
   constructor() {}
 
-  formatZoom(value: number): string {
-    return value * 100 + '%';
-  }
-
   ngOnInit(): void {
-    this.zoomSubject.pipe(debounceTime(500)).subscribe((zoomValue) => {
+    this.zoomSubject.pipe(debounceTime(300)).subscribe((zoomValue) => {
       this.maximumZoomLevelChanged.emit(zoomValue);
     });
   }
