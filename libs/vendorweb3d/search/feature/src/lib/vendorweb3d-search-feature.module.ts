@@ -15,7 +15,7 @@ import { GeneralPageHeaderComponent } from './components/general-page-header.com
 import { ProductsGridComponent } from './components/product-grid/products-grid.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
-import { Vendorweb3dCommonModule } from '@hcworkspace/vendorweb3d/common';
+import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
 
 export const searchRoutes: Route[] = [
   {
@@ -41,7 +41,7 @@ export const searchRoutes: Route[] = [
     TranslocoDirective,
     SharedUserInterfaceMepSpinnerModule,
     Vendorweb3dHomePageFeatureModule,
-    Vendorweb3dCommonModule
+    Vendorweb3dSharedFeatureModule,
   ],
   declarations: [SearchComponent, GeneralPageHeaderComponent, ProductsGridComponent],
   exports: [],

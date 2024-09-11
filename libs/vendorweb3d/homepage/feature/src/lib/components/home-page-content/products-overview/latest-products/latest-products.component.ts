@@ -4,9 +4,9 @@ import {
   productsTitleText,
   productsTitleIcon,
   productsLinkText,
-  productsLinkIcon
+  productsLinkIcon,
 } from '@hcworkspace/vendorweb3d/homepage/model';
-import { ProductTilePosition, ProductTileType, VirtualProduct } from '@hcworkspace/vendorweb3d/common';
+import { ProductTilePosition, ProductTileType, VirtualProduct } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-latest-products',
@@ -18,7 +18,7 @@ export class LatestProductsComponent {
   titleIcon = productsTitleIcon;
   linkText = productsLinkText;
   linkIcon = productsLinkIcon;
-  products: VirtualProduct[] = productsData
+  products: VirtualProduct[] = productsData;
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductTilePosition = ProductTilePosition;
 }

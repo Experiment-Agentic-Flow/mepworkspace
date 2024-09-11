@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Observable } from 'rxjs';
-import { ProductListConfig } from '@hcworkspace/vendorweb3d/common';
+import { ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-search',
@@ -17,8 +17,8 @@ export class SearchComponent implements OnInit {
     itemWidth: 275,
     columns: 4,
     rows: 2,
-    margin: 16
-  }
+    margin: 16,
+  };
   constructor(private searchFacade: Vendorweb3dSearchFacade) {}
 
   ngOnInit() {
