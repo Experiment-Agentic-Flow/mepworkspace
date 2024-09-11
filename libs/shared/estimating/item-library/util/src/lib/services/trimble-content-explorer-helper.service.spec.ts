@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CalculationBaseType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { AssemblyItemUi, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import {
@@ -431,6 +432,95 @@ describe('Service: RegionsIndustriesHelper', () => {
           laborOrigin: null,
         })
       );
+    });
+  });
+
+  describe('updateCustomPropertiesForAssemblyItem', () => {
+    [
+      { itemProps: { netPrice: 900 }, expectedPrice: 900, expectedLabor: 30 },
+      { itemProps: { discountMultiplier: 1.2, customLabor: 35 }, expectedPrice: 1188, expectedLabor: 35 },
+    ].forEach((extendedTestItem) => {
+      it('should return the correctly mapped assembly item with custom labor and price from extendedAttributesItem', () => {
+        const assemblyItem = {
+          id: '1',
+          itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+          size: '3/8-16 x 2-1/4"',
+          price: 990,
+          labor: 30,
+          priceUnit: 2,
+          sourceId: 'id-1',
+          source: ItemSourceType.Topaz,
+          laborUnit: 3,
+          calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
+        } as AssemblyItemUi;
+
+        const extendedItem: TrimbleContentListItem = {
+          id: '1',
+          listId: '1',
+          itemProps: extendedTestItem.itemProps,
+        } as TrimbleContentListItem;
+
+        const result = service.updateCustomPropertiesForAssemblyItem(assemblyItem, extendedItem);
+
+        expect(result).toEqual(
+          expect.objectContaining({
+            id: '1',
+            itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+            size: '3/8-16 x 2-1/4"',
+            price: extendedTestItem.expectedPrice,
+            labor: extendedTestItem.expectedLabor,
+            priceUnit: 2,
+            sourceId: 'id-1',
+            source: ItemSourceType.Topaz,
+            laborUnit: 3,
+            calculationBase: CalculationBaseType.Count,
+            measureType: MeasureType.Count,
+          })
+        );
+      });
+    });
+
+    [null, undefined].forEach((testPrice) => {
+      it(`should return the mapped assembly item with price from input assemblyItem when price=${testPrice} and extended discount multiplier is set`, () => {
+        const assemblyItem = {
+          id: '1',
+          itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+          size: '3/8-16 x 2-1/4"',
+          price: testPrice,
+          labor: 30,
+          priceUnit: 2,
+          sourceId: 'id-1',
+          source: ItemSourceType.Topaz,
+          laborUnit: 3,
+          calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
+        } as AssemblyItemUi;
+
+        const extendedItem: TrimbleContentListItem = {
+          id: '1',
+          listId: '1',
+          itemProps: { discountMultiplier: 1.2, customLabor: 35 },
+        } as TrimbleContentListItem;
+
+        const result = service.updateCustomPropertiesForAssemblyItem(assemblyItem, extendedItem);
+
+        expect(result).toEqual(
+          expect.objectContaining({
+            id: '1',
+            itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+            size: '3/8-16 x 2-1/4"',
+            price: testPrice,
+            labor: 35,
+            priceUnit: 2,
+            sourceId: 'id-1',
+            source: ItemSourceType.Topaz,
+            laborUnit: 3,
+            calculationBase: CalculationBaseType.Count,
+            measureType: MeasureType.Count,
+          })
+        );
+      });
     });
   });
 });
