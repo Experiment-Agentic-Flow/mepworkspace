@@ -234,6 +234,10 @@ describe('AppShellComponent', () => {
     get conduitFillExceeds40PercentCheckingOrNotError$() {
       return EMPTY;
     },
+    setUnableToProcessFittingsError: jest.fn(),
+    get unableToProcessFittingsError$() {
+      return EMPTY;
+    },
     setConduitSelectionNominalSize: jest.fn(),
     get systemSelectionRequired$() {
       return EMPTY;
@@ -1263,6 +1267,42 @@ describe('AppShellComponent', () => {
     expect(component.isMaximumAngleExceeded).toBe(false);
     expect(component.isNecMaximumFill).toBe(false);
     expect(component.isConduitFillExceeds40PercentCheckingOrNotError).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should update isUnableToProcessFittingsError to true when unableToProcessFittingsError$ emits true', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'unableToProcessFittingsError$', {
+      get: jest.fn(() => of(true)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isUnableToProcessFittingsError).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.UnableToProcessFittingsErrorTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.UnableToProcessFittingsErrorBody);
+  });
+
+  it('should not update isUnableToProcessFittingsError when unableToProcessFittingsError$ emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'unableToProcessFittingsError$', {
+      get: jest.fn(() => of(false)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isUnableToProcessFittingsError).toBe(false);
     expect(component.popupDialogTitle).toBe('');
     expect(component.popupDialogBody).toBe('');
   });

@@ -57,7 +57,8 @@ describe('DockableReceiveController', () => {
     setWireFillSpecInformationNotAvailable: jest.fn(),
     setCommentsOrConduitIdMissing: jest.fn(),
     setConduitFillExceeds40PercentCheckingOrNotError: jest.fn(),
-    setUpdatingExtendedData: jest.fn()
+    setUpdatingExtendedData: jest.fn(),
+    setUnableToProcessFittingsError: jest.fn()
   });
 
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
@@ -386,6 +387,12 @@ describe('DockableReceiveController', () => {
     const spy = jest.spyOn(dockableMessagesService, 'setConduitFillExceeds40PercentCheckingOrNotError');
     controller.ConduitFillExceeds40PercentCheckingOrNotError(true, false);
     expect(spy).toHaveBeenCalledWith(true, false);
+  });
+
+  it('should call setUnableToProcessFittingsError when UnableToProcessFittingsError is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setUnableToProcessFittingsError');
+    controller.UnableToProcessFittingsError();
+    expect(spy).toHaveBeenCalledWith(true);
   });
 
   it('should call hide on acrylicSurfaceService when CloseAction is called', () => {

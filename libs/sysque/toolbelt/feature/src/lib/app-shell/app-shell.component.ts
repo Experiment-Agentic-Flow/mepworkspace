@@ -121,7 +121,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public isWireFillSpecInformationNotAvailable = false;
   public isCommentsOrConduitIdMissing = false;
   public isConduitFillExceeds40PercentCheckingOrNotError = false;
-  public isConnectivityCheckingError = false;
   public isUnableToProcessFittingsError = false;
   //#endregion
 
@@ -187,7 +186,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.isWireFillSpecInformationNotAvailable ||
       this.isCommentsOrConduitIdMissing ||
       this.isConduitFillExceeds40PercentCheckingOrNotError ||
-      this.isConnectivityCheckingError ||
       this.isUnableToProcessFittingsError
     );
   }
@@ -243,9 +241,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
     if (this.isConduitFillExceeds40PercentCheckingOrNotError) {
       return GlobalConstants.CONDUITFILL_EXCEEDING_40PERCENT_CHECKING;
-    }
-    if(this.isConnectivityCheckingError){
-      return GlobalConstants.CONNECTIVITY_CHECKING_ERROR;
     }
     if(this.isUnableToProcessFittingsError){
       return GlobalConstants.UNABLE_TO_PROCESS_FITTINGS_ERROR;
@@ -500,9 +495,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
         break;
       case GlobalConstants.CONDUITFILL_EXCEEDING_40PERCENT_CHECKING:
         this.dockableMessagesService.setConduitFillExceeds40PercentCheckingOrNotError(false, false);
-        break;
-      case GlobalConstants.CONNECTIVITY_CHECKING_ERROR:
-        this.dockableMessagesService.setConnectivityCheckingError(false);
         break;
       case GlobalConstants.UNABLE_TO_PROCESS_FITTINGS_ERROR:
         this.dockableMessagesService.setUnableToProcessFittingsError(false);
@@ -777,10 +769,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.dockableMessagesService.connectivityCheckingError$
-      .pipe(takeUntil(this.closed$))
-      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'ConnectivityCheckingError'));
-
     this.dockableMessagesService.unableToProcessFittingsError$
       .pipe(takeUntil(this.closed$))
       .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'UnableToProcessFittingsError'));
@@ -959,7 +947,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
       | 'ConduitRunsBendAngleError'
       | 'ConduitRunsAngleError'
       | 'ConduitFillExceeds40PercentCheckingOrNotError'
-      | 'ConnectivityCheckingError'
       | 'UnableToProcessFittingsError'
   ): void {
     let titleKey = '';
@@ -1070,15 +1057,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
           bodyKey = 'CommentsOrConduitIdMissingBody';
           this.isCommentsOrConduitIdMissing = true;
           break;
-        case GlobalConstants.CONNECTIVITY_CHECKING_ERROR:
-          titleKey = 'ConnectivityCheckingErrorTitle';
-          bodyKey = 'ConnectivityCheckingErrorBody';
-          this.isConnectivityCheckingError = true;
-          break;
         case GlobalConstants.UNABLE_TO_PROCESS_FITTINGS_ERROR:
             titleKey = 'UnableToProcessFittingsErrorTitle';
             bodyKey = 'UnableToProcessFittingsErrorBody';
-            this.isConnectivityCheckingError = true;
+            this.isUnableToProcessFittingsError = true;
             break;
         case GlobalConstants.CONDUITFILL_EXCEEDING_40PERCENT_CHECKING:
           this.popupDialogTitle = GlobalConstants.ConduitFillExceeds40PercentCheckingOrNotErrorTitle;
@@ -1113,7 +1095,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.isWireFillSpecInformationNotAvailable = false;
       this.isCommentsOrConduitIdMissing = false;
       this.isConduitFillExceeds40PercentCheckingOrNotError = false;
-      this.isConnectivityCheckingError = false;
       this.isUnableToProcessFittingsError = false;
     }
 

@@ -236,10 +236,6 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE, response);
   }
 
-  public ConnectivityCheckingError(): void {
-    this.dockableMessagesService.setConnectivityCheckingError(true);
-  }
-
   public UnableToProcessFittingsError(): void {
     this.dockableMessagesService.setUnableToProcessFittingsError(true);
   }
