@@ -46,8 +46,15 @@ namespace MEP.automation.graphicalTakeoff.Helper
         // retry once if stale element (TODO: HON-23591)
         _drawingsPage.ClickFirstDrawingThumbnail();
       }
-
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      try
+      {
+        _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      }
+      catch (System.Exception)
+      {
+        _waitHelper.WaitUntilUrlContains("quantity-takeoff");
+      }
+      
       _waitHelper.PowerNap();
       _canvasLeftHandNavigationToolbarPage.WaitUntilInvisibilityOfDisabledLeftHandToolBar();
       _spinner.WaitForBigBlueSpinnerToBeVisible();

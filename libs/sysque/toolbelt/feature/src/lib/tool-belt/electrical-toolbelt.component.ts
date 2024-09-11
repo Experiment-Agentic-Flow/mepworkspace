@@ -19,8 +19,6 @@ import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-segment-directions';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-
 @Component({
   selector: 'sysque-electrical-toolbelt',
   templateUrl: './electrical-toolbelt.component.html',
@@ -43,8 +41,9 @@ export class ElectricalToolbeltComponent implements OnInit {
   public showNonStandard = false;
   public processFittings = false;
   public selectedItem: ToolItem;
-  public selectionExist = false;
+  public selectionExists = false;
   public isReportingDialog = false;
+
   constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade,
     private cdr: ChangeDetectorRef,
     private acrylicSurfaceService: AcrylicSurfaceService) {
@@ -54,10 +53,14 @@ export class ElectricalToolbeltComponent implements OnInit {
   ngOnInit(): void {
     this.initializeProcessOnlyStatus();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    document.addEventListener('focusout', this.onFocusOut.bind(this), true);
+    document.addEventListener('mousedown', this.onFocusOut.bind(this), true);
   }
 
   ngOnDestroy(): void {
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
+    document.removeEventListener('focusout', this.onFocusOut.bind(this), true);
+    document.removeEventListener('mousedown', this.onFocusOut.bind(this), true);
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -77,7 +80,11 @@ export class ElectricalToolbeltComponent implements OnInit {
         }
         break;
       case GlobalConstants.ELEMENT_SELECTION_STATUS:
-        this.selectionExist = event.newValue === 'true';
+        this.selectionExists = event.newValue === 'true';
+        if (!this.selectionExists) {
+          this.resetSelection();
+          this.selectedItem = null;
+        }
         this.cdr.detectChanges();
         break;
       case GlobalConstants.SHOW_ACRYLIC_SURFACE:
@@ -94,7 +101,7 @@ export class ElectricalToolbeltComponent implements OnInit {
     }
   }
 
-  private initializeProcessOnlyStatus() {
+  private initializeProcessOnlyStatus(): void {
     this.facade.getProcessStatus();
     this.processStatus$ = this.facade.selectProcessFitting();
     this.processStatus$.subscribe((response) => {
@@ -109,7 +116,7 @@ export class ElectricalToolbeltComponent implements OnInit {
    * Handle the action of the toggle changes
    * @param event The event emitted when the toggle value change
    */
-  public onProcessToggleChange(event: any) {
+  public onProcessToggleChange(event: any): void {
     if (event[0] === GlobalConstants.ProcessFittingsOnlyKey) {
       this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
       this.processFittings = event[1];
@@ -152,6 +159,13 @@ export class ElectricalToolbeltComponent implements OnInit {
     }
   }
 
+  public onFocusOut(event: FocusEvent | MouseEvent): void {
+    if (!event.relatedTarget || !(event.relatedTarget as HTMLElement).closest('.pop-up-menu')) {
+      this.resetSelection();
+      this.selectedItem = null;      
+    }
+  }
+
   public resetSelection(): void {
     if (this.toolItems) {
       this.toolItems.forEach((tool) => {
@@ -191,9 +205,6 @@ export class ElectricalToolbeltComponent implements OnInit {
     if (item.itemName === 'Direct Take Off') {
       this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, true);
     }
-    if (item.itemName === GlobalConstants.AddDataParameters || item.itemName === GlobalConstants.CODE_CHECKING) {
-      item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !this.selectionExist));
-    }
 
     if (dialogConstants.includes(item.itemName)) {
       this.facade.sendPopupRoutingWpfDialogs(item.itemName, dockedState.selectedSystem);
@@ -226,21 +237,22 @@ export class ElectricalToolbeltComponent implements OnInit {
     ) {
       this.acrylicSurfaceService.show();
     }
-    if (item.items == undefined || item.items.length == 0) {
+    if (item.items == undefined || item.items.length == 0) {      
       this.facade.sendPopupRoutingAction(item.itemName, sysquePopupConfig.width, sysquePopupConfig.height);
       this.resetSelection();
     }
   }
 
-  isItemDisabled(item: MenuItem) {
+  public isItemDisabled(item: MenuItem): boolean {
     let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
-    if (['Convert System','Place Coupling','Apply Equipment Details','Apply System Data','Apply Nominal Size',
-        'Reporting', 'Direct Take Off'].includes(item.itemName)
-    ) {
+    if (['Convert System', 'Place Coupling', 'Apply Equipment Details', 'Apply System Data', 'Apply Nominal Size',
+      'Reporting', 'Direct Take Off', 'Add Data Parameters', 'Code Checking'].includes(item.itemName))
+    {
       let shouldBeDisabled = true;
 
-      if (this.selectionExist && (item.itemName !== 'Apply Equipment Details' ? dockedState.selectedSystem : true)) {
+      if (this.selectionExists && (['Apply Equipment Details', 'Add Data Parameters', 'Code Checking', 'Reporting'].includes(item.itemName) 
+        || dockedState.selectedSystem)) {
         shouldBeDisabled = false;
       }
       if (item.itemName === 'Direct Take Off' && dockedState.selectedSystem) {

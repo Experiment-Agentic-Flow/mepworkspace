@@ -262,7 +262,7 @@ describe('QuantityTakeoffService', () => {
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     service.restoreTakeoffQuantity(restoreRequest).subscribe();
   
-    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem/resetQuantity`);
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem/restoreQuantity`);
     expect(request.request.method).toEqual('PUT');
     expect(request.request.body).toEqual(restoreRequest);
   });
