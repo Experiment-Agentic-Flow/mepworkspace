@@ -54,6 +54,8 @@ describe('AssemblyMapperService', () => {
       netPrice: 0,
       priceOrigin: undefined,
       discountOrigin: undefined,
+      laborOrigin: undefined,
+      laborType: undefined,
     } as ContentItem;
 
     return assemblyItemContent;
@@ -193,6 +195,8 @@ describe('AssemblyMapperService', () => {
       netPrice: assemblyItemContent.netPrice,
       priceOrigin: assemblyItemContent.priceOrigin,
       discountOrigin: assemblyItemContent.discountOrigin,
+      laborOrigin: assemblyItemContent.laborOrigin,
+      laborType: assemblyItemContent.laborType,
     });
   });
 

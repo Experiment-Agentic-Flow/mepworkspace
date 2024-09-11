@@ -408,7 +408,6 @@ export class ConduitFamilyInformation implements OnInit {
     // Set the line graphics success flag to true to update items in dockable/add fitting windows
     localStorage.removeItem(GlobalConstants.LINE_GRAPHICS_SUCCESS);
     localStorage.setItem(GlobalConstants.LINE_GRAPHICS_SUCCESS, 'true');
-    this.acrylicSurfaceService.hide();
   }
 
   public handleStorageEvent(event: StorageEvent): void {
