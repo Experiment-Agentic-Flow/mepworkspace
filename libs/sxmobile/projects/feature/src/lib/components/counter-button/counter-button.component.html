@@ -8,11 +8,8 @@
        class="chevron-icon" (click)="decrement()"
        [ngClass]="{'disabled-decrement': config?.counter === 0}"
   />
-  <div>
-    <span class="item-counter"
-          *ngIf="!isEditing"
-          (click)="toggleEdit()"
-    >
+  <div class="toggle-click-wrapper" (touchend)="toggleEdit()">
+    <span class="item-counter" *ngIf="!isEditing">
       {{ config?.counter }}
     </span>
     <input class="item-counter-input"
@@ -25,7 +22,7 @@
            (keydown)="onBlurOrEnter($event)"
            (blur)="onBlurOrEnter($event)"
     />
-    <span class="item-counter"> {{ config?.uom }}</span>
+    <span class="item-counter item-counter-uom"> {{ config?.uom }}</span>
   </div>
   <img src="/assets/images/plus-black.svg"
        class="chevron-icon"
