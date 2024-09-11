@@ -14,7 +14,7 @@ namespace MEP.automation.assemblyLibrary.Pages.Assemblies
 
     private By _byAddTopFolder = By.Id("addTopLevelList");
     private By _byAllAssembliesDisplayed = By.CssSelector("[data-test-field='description']");
-    private By _byAllFoldersDisplayed = By.CssSelector("[data-test-field='description']");
+    private By _byAllFoldersDisplayed = By.CssSelector("[data-test-field='list-description']");
     private By _byArrowToCollapseFolder = By.CssSelector(".dx-treelist-empty-space.dx-treelist-collapsed");
     private By _byAssemblyDescription = By.CssSelector("[data-test-field='description']");
     private By _byCancelDeleteAssemblyButton = By.Id("modalCancel");
@@ -31,7 +31,7 @@ namespace MEP.automation.assemblyLibrary.Pages.Assemblies
     private By _byDuplicateAssemblyButton = By.Id("duplicateAssemblyButton");
     private By _byEditAssemblyButton = By.Id("editAssemblyButton");
     private By _byEditFolderButton = By.Id("editListButton");
-    private By _byFolderName = By.CssSelector("[data-test-field='description']");
+    private By _byFolderName = By.CssSelector("[data-test-field='list-description']");
     private By _byInputField = By.Id("listDescription");
     private By _byNoAssemblyCard = By.Id("noAssembliesCard");
     private By _byNoAssemblyMessage = By.Id("noAssembliesMessage");
