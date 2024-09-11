@@ -46,7 +46,7 @@ export class TakeoffItemToReplaceGridColumnDefinition {
 
   price = createColumnOptions({
     alignment: 'right',
-    dataField: 'unitPrice',
+    dataField: 'netPrice',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.price'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
