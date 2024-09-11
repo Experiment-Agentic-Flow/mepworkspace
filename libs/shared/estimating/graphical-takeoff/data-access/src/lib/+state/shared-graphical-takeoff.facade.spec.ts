@@ -2,14 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, Subject, of } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
-import { MODES } from '../framework/config/constants';
+
 import {
   activateAutoCountMissedSymbolsTool,
   activateAutoCountTool,

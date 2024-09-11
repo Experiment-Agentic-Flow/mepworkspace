@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Point } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
-import { CURSORS, MODES, MOUSE_EVENT_BUTTON, MOUSE_EVENT_BUTTONS } from '../config/constants';
+import { CURSORS, MOUSE_EVENT_BUTTON, MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Utilities from '../core/utilities';
 
 @Injectable({

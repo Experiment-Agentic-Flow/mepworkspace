@@ -7,6 +7,7 @@ import {
   FabricAnnotation,
   ManualAlignStep,
   MiscFabricGroupType,
+  MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -16,7 +17,6 @@ import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import { MODES } from '../config/constants';
 import { ContextInfo, ContextProcessor } from './context.processor';
 
 describe('ContextProcessor', () => {

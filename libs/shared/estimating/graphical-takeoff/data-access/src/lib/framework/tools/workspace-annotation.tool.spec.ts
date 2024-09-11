@@ -1,9 +1,10 @@
 import { signal } from '@angular/core';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { SaveWorkspaceCallbackData } from '../core/callback.data';
 import Utilities from '../core/utilities';

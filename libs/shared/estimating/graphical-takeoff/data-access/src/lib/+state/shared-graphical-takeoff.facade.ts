@@ -3,11 +3,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { firstValueFrom, map, withLatestFrom } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
-import { MODES } from '../framework/config/constants';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 @Injectable()

@@ -40,6 +40,7 @@ import {
   FabricReviewCircle,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
+  MODES,
   ManualAlignStep,
   MiscFabricGroupType,
   ObjectConnection,
@@ -58,7 +59,7 @@ import ActiveTool from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
-import Constants, { MODES, REVIEW_COLOR } from './config/constants';
+import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';

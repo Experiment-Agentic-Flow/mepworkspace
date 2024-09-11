@@ -4,10 +4,9 @@ import { By } from '@angular/platform-browser';
 import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import {
   ActiveCanvasService,
-  MODES,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND, CanvasCommand, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';

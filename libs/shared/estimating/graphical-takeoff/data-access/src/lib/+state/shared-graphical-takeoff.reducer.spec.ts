@@ -1,6 +1,6 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action } from '@ngrx/store';
-import { MODES } from '../framework/config/constants';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import {
   initialSharedGraphicalTakeoffState,

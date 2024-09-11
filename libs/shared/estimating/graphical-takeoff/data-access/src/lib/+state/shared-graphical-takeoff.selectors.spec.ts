@@ -1,4 +1,4 @@
-import { MODES } from '../framework/config/constants';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedGraphicalTakeoffEntity } from './shared-graphical-takeoff.models';
 import {
   initialSharedGraphicalTakeoffState,

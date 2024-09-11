@@ -22,7 +22,6 @@ import {
   ActiveCanvasService,
   AnnotationReverter,
   CanvasManager,
-  MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -30,6 +29,7 @@ import {
   COMMAND,
   CanvasCallback,
   CanvasCommand,
+  MODES,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';

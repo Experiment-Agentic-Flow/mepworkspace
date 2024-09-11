@@ -43,6 +43,7 @@ import {
   ISO_METRIC_SCALE_ID,
   ManualAlignStep,
   MiscFabricGroupType,
+  MODES,
   MultiPageRunInfo,
   ObjectConnection,
   ToolStyle,
@@ -63,7 +64,7 @@ import ActiveTool from './+state/active-tool';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
-import Constants, { MODES, REVIEW_COLOR } from './config/constants';
+import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';

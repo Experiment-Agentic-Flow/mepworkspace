@@ -1,8 +1,8 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction, props } from '@ngrx/store';
-import { MODES } from '../framework/config/constants';
 
 export const initSharedGraphicalTakeoff = createAction('[SharedGraphicalTakeoff Page] Init');
 

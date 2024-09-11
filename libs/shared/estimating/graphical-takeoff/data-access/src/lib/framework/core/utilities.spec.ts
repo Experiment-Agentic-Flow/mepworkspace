@@ -17,6 +17,7 @@ import {
   FabricDecoration,
   FabricObjectWith,
   MiscFabricGroupType,
+  MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -29,7 +30,7 @@ import AnnotationsHelper from '../../../../test/annotations/annotations-helper.s
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
-import { CURSORS, MODES, TOOLS } from '../config/constants';
+import { CURSORS, TOOLS } from '../config/constants';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';

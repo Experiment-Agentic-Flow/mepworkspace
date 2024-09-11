@@ -1,7 +1,7 @@
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Canvas, IEvent } from 'fabric/fabric-impl';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { MODES } from '../config/constants';
 import { CancelRunCallBackData } from '../core/callback.data';
 import Utilities from '../core/utilities';
 
