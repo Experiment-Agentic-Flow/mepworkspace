@@ -89,10 +89,10 @@ export class ContentListItemEffects {
       switchMap((action) =>
         this.contentListManagementService.deleteItem(action.listId, action.itemId).pipe(
           map(() => {
-            return ListItemActions.itemDeletedSuccess();
+            return ListItemActions.itemDeletedSuccess({itemId: action.itemId});
           }),
           catchError(() => {
-            return of(ListItemActions.itemDeletedFailure());
+            return of(ListItemActions.itemDeletedFailure({itemId: action.itemId}));
           })
         )
       )

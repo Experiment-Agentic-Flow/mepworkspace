@@ -11,8 +11,11 @@ export enum MepAuthenticateActionTypes {
   CLEAR_TOKEN = '[MepAuthenticate] ClearToken',
   CLEAR_TOKEN_FF = '[MepAuthenticate] ClearToken Under Feature Flag',
   GetSession = '[MepAuthenticate] GetSession',
+  DeleteSession = '[MepAuthenticate] DeleteSession',
+  SessionDeleted = '[MepAuthenticate] SessionDeleted',
   SessionAcquired = '[MepAuthenticate] SessionAcquired',
   GetSessionError = '[MepAuthenticate] GetSessionError',
+  DeleteSessionError = '[MepAuthenticate] DeleteSessionError',
   ClearSession = '[MepAuthenticate] ClearSession',
   Authorize = '[MepAuthenticate] Authorize',
   UpdateAccessToken = '[MepAuthenticate] Update Access Token',
@@ -66,6 +69,14 @@ export class GetSession implements Action {
   readonly type = MepAuthenticateActionTypes.GetSession;
 }
 
+export class DeleteSession implements Action {
+  readonly type = MepAuthenticateActionTypes.DeleteSession; 
+}
+
+export class SessionDeleted implements Action {
+  readonly type = MepAuthenticateActionTypes.SessionDeleted;
+}
+
 export class ClearSession implements Action {
   readonly type = MepAuthenticateActionTypes.ClearSession;
 }
@@ -77,6 +88,10 @@ export class SessionAcquired implements Action {
 export class GetSessionError implements Action {
   readonly type = MepAuthenticateActionTypes.GetSessionError;
   constructor(public payload: any) {}
+}
+
+export class DeleteSessionError implements Action {
+  readonly type = MepAuthenticateActionTypes.DeleteSessionError;
 }
 
 export class Authorize implements Action {
@@ -108,8 +123,11 @@ export type MepAuthenticateActionsUnion =
   | ClearToken
   | SetToken
   | GetSession
+  | DeleteSession
+  | SessionDeleted
   | SessionAcquired
   | GetSessionError
+  | DeleteSessionError
   | ClearSession
   | Login
   | AuthenticatedLogin

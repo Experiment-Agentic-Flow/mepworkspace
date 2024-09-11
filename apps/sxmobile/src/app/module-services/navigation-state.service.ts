@@ -7,8 +7,8 @@ import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
-import { BreakpointObserver, BreakpointState } from "@angular/cdk/layout";
-import { ActivationEnd, NavigationEnd, Params, Router } from "@angular/router";
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
+import { ActivationEnd, NavigationEnd, Params, Router } from '@angular/router';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -30,6 +30,7 @@ export class NavigationStateService implements StateService {
   isEulaPage = false;
   projectId$ = new BehaviorSubject<string>('');
   navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
+  clickedIcon$ = new BehaviorSubject<string>('');
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -37,7 +38,7 @@ export class NavigationStateService implements StateService {
     private menuConfigFactory: MenuConfigFactory,
     private navigationFacade: NavigationFacade,
     private breakpointObserver: BreakpointObserver,
-    private router: Router,
+    private router: Router
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
@@ -65,7 +66,7 @@ export class NavigationStateService implements StateService {
     });
     this.router.events
       .pipe(
-        filter(event => (event instanceof ActivationEnd) && (Object.keys(event.snapshot.params).length > 0)),
+        filter((event) => event instanceof ActivationEnd && Object.keys(event.snapshot.params).length > 0),
         map((event: ActivationEnd) => event.snapshot.params)
       )
       .subscribe((params: Params) => {
@@ -79,6 +80,10 @@ export class NavigationStateService implements StateService {
 
   getHeaderIcon() {
     return `../assets/images/sxmobile-logo${this.tabletView ? '-full' : ''}.svg`;
+  }
+
+  iconClick(iconName: string) {
+   this.clickedIcon$.next(iconName);
   }
 
   setNavSettingsIcons() {

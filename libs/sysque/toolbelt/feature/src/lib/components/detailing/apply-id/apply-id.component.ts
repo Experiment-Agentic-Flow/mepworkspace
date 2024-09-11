@@ -34,9 +34,7 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   public warningMessage: string;
 
   private alertHeight = 308;
-  private nonAlertHeight = 228;
-  private alertWidth = 386;
-  private nonAlertWidth = 320;
+  private nonAlertHeight = 210;
 
   private validSelection$: Observable<any>;
   private validSelectionSubscription: Subscription;
@@ -48,6 +46,7 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   ) {}
 
   public ngOnInit(): void {
+    this.hideAlert();
     this.data.buttonName = GlobalConstants.ApplyButton;
     this.route.data.subscribe((data) => {
       if (data.isConduitIdDialog === true) {
@@ -82,12 +81,14 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
         this.showAlert(GlobalConstants.ConduitIdSuccessfullyApplied, AlertType.Success);
         setTimeout(() => {
           this.applyIdFacade.closePopupAction();
-        }, 1000);
+          this.acrylicSurfaceService.hide();
+        }, 2000);
       } else if (response == ApplyEquipmentDeviceIdReturnCodes.Success) {
         this.showAlert(GlobalConstants.EquipmentIdSuccessfullyApplied, AlertType.Success);
         setTimeout(() => {
           this.applyIdFacade.closePopupAction();
-        }, 1000);
+          this.acrylicSurfaceService.hide();
+        }, 2000);
       } else if (
         response == ApplyConduitIdReturnCodes.NoSelection ||
         response == ApplyEquipmentDeviceIdReturnCodes.NoSelection
@@ -111,13 +112,13 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   }
 
   public showAlert(message: string, alertType: string): void {
-    this.applyIdFacade.windowResize(this.alertHeight, this.alertWidth);
+    this.applyIdFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
     this.alertType = alertType;
   }
 
   public hideAlert(): void {
-    this.applyIdFacade.windowResize(this.nonAlertHeight, this.nonAlertWidth);
+    this.applyIdFacade.windowResize(this.nonAlertHeight);
     this.warningMessage = '';
   }
 

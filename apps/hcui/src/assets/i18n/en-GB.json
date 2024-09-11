@@ -401,7 +401,7 @@
       "fringeRequired": "Fringe is a required value",
       "addDirectLabor": "Add Direct Labour",
       "directLaborTab": {
-        "deleteDirectLabor":"Delete Direct Labor"
+        "deleteDirectLabor": "Delete Direct Labor"
       },
       "indirectLaborTab": {
         "addIndirectLabor": "Add Indirect Labour",
@@ -595,9 +595,6 @@
     "takeoff": {
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change"
     },
-    "drawingScale": {
-      "noScaleSet": "No Scale Set"
-    },
     "annotationMergeToast": {
       "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
@@ -736,9 +733,7 @@
       "meters": "Metre",
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance.",
-      "noScale": "No Scale",
-      "noScaleSet": "No Scale Set",
-      "calibrateDrawing": "Calibrate Drawing"
+      "noScale": "No Scale"
     },
     "assemblyLibraryUnavailable": "Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>"
   },

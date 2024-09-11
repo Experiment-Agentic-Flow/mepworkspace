@@ -19,7 +19,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { AddMatchesRequest, AutocountService } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
 import { AutocountEffects } from './autocount.effects';
@@ -119,16 +119,14 @@ describe('AutocountEffects', () => {
       (autocountService.getPatternResults as jasmine.Spy).and.callFake(() => {
         return of({ data: [] });
       });
-    
+
       actions$ = hot('-a-|', { a: AutocountActions.reloadSearches() });
-    
+
       autocountFacade.activeDrawingUrl$ = hot('a', { a: null });
-      
+
       autocountEffects = TestBed.inject(AutocountEffects);
 
-      expect(autocountEffects.reloadSearches$).toBeObservable(
-        hot('---|')
-      );
+      expect(autocountEffects.reloadSearches$).toBeObservable(hot('---|'));
     });
   });
 
@@ -706,6 +704,7 @@ describe('AutocountEffects', () => {
       const pendingMissedSymbols = {
         searchId: 'testSearchId',
         searchName: 'Test Search Name',
+        subSearchId: 'testSubSearchId',
       } as PendingMissedSymbolsData;
 
       const matches = [
@@ -741,6 +740,11 @@ describe('AutocountEffects', () => {
 
       expect(autocountEffects.commitPendingMissedSymbols$).toBeObservable(
         hot('-a-|', { a: AutocountActions.commitPendingMissedSymbolsSuccess() })
+      );
+      expect(autocountService.addMatchesToSearch).toHaveBeenCalledWith(
+        pendingMissedSymbols.searchId,
+        addMatchesRequest,
+        pendingMissedSymbols.subSearchId
       );
       expect(toastService.success).toHaveBeenCalledWith('autoCount.action.commitPendingMissedSymbolsSuccess');
     });
