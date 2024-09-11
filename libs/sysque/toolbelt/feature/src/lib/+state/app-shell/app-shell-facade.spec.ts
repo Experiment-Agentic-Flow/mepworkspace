@@ -14,11 +14,11 @@ import {
   setAddFittingModeAction,
 } from '../toolbelt.actions';
 import { showAddFittingResultPanelAction } from '../curate-search/curate-search-actions';
-import { of } from 'rxjs';
+import { from, of } from 'rxjs';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { TestBed } from '@angular/core/testing';
 import { APP_SHELL_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
-import { selectAddFittingMode, selectInvalidShortcut, selectSysquePopup, selectSystemInfo, selectToolBeltItems } from '../tool-belt.selector';
+import { selectAddFittingMode, selectInvalidShortcut, selectSysquePopup, selectToolBeltItems } from '../tool-belt.selector';
 import { selectShowAddFittingResultPanel } from '../curate-search/curate-search-selector';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { jest } from '@jest/globals';
@@ -30,7 +30,6 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-return-codes';
 
 describe('AppShellFacade', () => {
-  let store: MockStore;
   let facade: AppShellFacade;
   let localStorageService = <LocalStorageService>(<unknown>{
     localStorageUpdate$: of('test'),
@@ -41,6 +40,9 @@ describe('AppShellFacade', () => {
   let backendServiceMock = <BackendService>(<unknown>{
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
     checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
+    updateGenericFittings: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
+    checkIfUnreferencedFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
+    downloadUnreferencedFamilies: jest.fn().mockReturnValue(true)
   });
   let appShellFacade = {
     notifySelectorChange: {
@@ -62,7 +64,6 @@ describe('AppShellFacade', () => {
         { provide: ReceiveMessageHandler, useValue: receiveMessageHandlerMock },
       ],
     });
-    store = TestBed.inject(MockStore);
     facade = TestBed.inject(AppShellFacade);
   });
 
@@ -195,21 +196,28 @@ describe('AppShellFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(InitializeRootPath());
   });
 
-  it('should call backendService.downloadMissingFamilies and return the result', (done) => {
-    const spy = jest.spyOn(facade, 'downloadMissingFamilies').mockReturnValue(of(true));
-    facade.downloadMissingFamilies().subscribe(result => {
+  it('should call backendService.checkIfMissingFamilies and return the result', (done) => {
+    // Arrange
+    const spy = jest.spyOn(backendServiceMock, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+  
+    // Act
+    facade.checkIfMissingFamilies().subscribe(result => {
+      // Assert
       expect(spy).toHaveBeenCalled();
-      expect(result).toBe(true);
+      expect(result).toBe(DownloadFamiliesReturnCodes.Download);
       done();
     });
   });
 
-  it('should call backendService.checkIfMissingFamilies and return the result', (done) => {
-    const spy = jest.spyOn(facade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
-  
-    facade.checkIfMissingFamilies().subscribe(result => {
+  it('should call backendService.downloadMissingFamilies and return the result', (done) => {
+    // Arrange
+    const spy = jest.spyOn(backendServiceMock, 'downloadMissingFamilies').mockReturnValue(of(true));
+
+    // Act
+    facade.downloadMissingFamilies().subscribe(result => {
+      // Assert
       expect(spy).toHaveBeenCalled();
-      expect(result).toBe(DownloadFamiliesReturnCodes.Download);
+      expect(result).toBe(true);
       done();
     });
   });
@@ -355,6 +363,63 @@ describe('AppShellFacade', () => {
     const result = facade.getExistingFittings();
 
     expect(result).toEqual(fittings);
+  });
+
+  it('should call backendService.updateGenericFittings and return the result', (done) => {
+    // Arrange
+    const spy = jest.spyOn(backendServiceMock, 'updateGenericFittings').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+  
+    // Act
+    facade.updateGenericFittings().subscribe(result => {
+      // Assert
+      expect(spy).toHaveBeenCalled();
+      expect(result).toBe(DownloadFamiliesReturnCodes.Download);
+      done();
+    });
+  });
+
+  it('should call backendService.downloadUnreferencedFamilies and return the result', (done) => {
+    // Arrange
+    const system: string = 'testSystem';
+    const spy = jest.spyOn(backendServiceMock, 'downloadUnreferencedFamilies').mockReturnValue(of(true));
+
+    // Act
+    facade.downloadUnreferencedFamilies(system).subscribe((result) => {
+      // Assert
+      expect(spy).toHaveBeenCalled();
+      expect(result).toBe(true);
+      done();
+    });
+  });
+
+  it('should call backendService.checkIfUnreferencedFamilies and return the result', (done) => {
+    // Arrange
+    const system: string = 'testSystem';
+    const spy = jest
+      .spyOn(backendServiceMock, 'checkIfUnreferencedFamilies')
+      .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
+
+    // Act
+    from(facade.checkIfUnreferencedFamilies(system)).subscribe((result) => {
+      // Assert
+      expect(spy).toHaveBeenCalled();
+      expect(result).toBe(DownloadFamiliesReturnCodes.Download);
+      done();
+    });
+  });
+
+  it('should call localStorageService.getStorage with the correct key and return the value', () => {
+    // Arrange
+    const key = 'testKey';
+    const value = 'testValue';
+    const spy = jest.spyOn(localStorageService, 'getStorage').mockReturnValue(value);
+
+    // Act
+    const result = facade.getLocalStorage(key);
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(key);
+    expect(result).toBe(value);
   });
 
   it('should return undefined when no fittings exist in local storage', () => {

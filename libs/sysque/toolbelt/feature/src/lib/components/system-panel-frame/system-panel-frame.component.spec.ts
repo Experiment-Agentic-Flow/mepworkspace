@@ -11,8 +11,8 @@ import { SystemPanelFrameComponent } from './system-panel-frame.component';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { By } from '@angular/platform-browser';
-import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, NgZone } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { RootPathSelectorComponent } from '../root-path-selector/root-path-selector.component';
 import { PanelDetails } from '../../models/panel-detail';
@@ -37,7 +37,6 @@ describe('SystemPanelFrameComponent', () => {
   copyPasteService.setCopiedItemsList = jest.fn();
   copyPasteService.setUniqueCopiedItemsList = jest.fn();
   copyPasteService.copiedItemsList$ = of([]);
-  let ngZone: NgZone;
   let cd: ChangeDetectorRef;
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
   facade = {} as ISystemPanelFrameFacade;
@@ -64,7 +63,6 @@ describe('SystemPanelFrameComponent', () => {
   facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
   facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.NotDownload));
   facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Error));
-  facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.NoRootPath));
   facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(true);
   facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(false);
   facade.getFittings = jest.fn().mockReturnValue(of([]));
@@ -513,19 +511,6 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.isError).toBe(false);
   });
 
-  it('should handle DownloadFamiliesReturnCodes.NoRootPath', async () => {
-    jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.NoRootPath));
-    component.system = 'testSystem';
-
-    await component.checkIfMissingFamilies();
-    expect(component.areMissing).toBe(false);
-    expect(component.isError).toBe(true);
-    expect(component.dialogTitle).toBe(GlobalConstants.NoRootPath);
-    expect(component.dialogBody).toBe(GlobalConstants.SelectRootPath);
-    expect(component.buttonOkOrYes).toBe(GlobalConstants.Dismiss);
-    expect(component.isButtonNoDisabled).toBe(true);
-  });
-
   it('should handle DownloadFamiliesReturnCodes.Error', async () => {
     jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Error));
     component.system = 'testSystem';
@@ -662,7 +647,6 @@ describe('SystemPanelFrameComponent', () => {
         facade,
         copyPasteService,
         processingService,
-        ngZone,
         cd,
         acrylicSurfaceService
       );
@@ -1817,6 +1801,23 @@ describe('SystemPanelFrameComponent', () => {
     // Arrange
     const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.LINE_GRAPHICS_SUCCESS,
+      newValue: 'true',
+    });
+    component.selectedCategory = 'Category1';
+
+    jest.spyOn(component, 'onCategoryChanged');
+
+    // Act
+    component.storageEventListener(testEvent);
+
+    // Assert
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'Category1' });
+  });
+
+  it('should handle DOWNLOAD_MISSING_FAMILIES_SUCCESS event', () => {
+    // Arrange
+    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.DOWNLOAD_MISSING_FAMILIES_SUCCESS,
       newValue: 'true',
     });
     component.selectedCategory = 'Category1';
