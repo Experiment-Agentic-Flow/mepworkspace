@@ -540,13 +540,6 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
           this.storageEventRenameSystem();
         }
         break;
-      case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
-      case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
-      case GlobalConstants.SYSTEM_MANAGER_OPERATIONS_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.storageEventDuplicateImportReorderedSystem();
-        }
-        break;
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
@@ -679,29 +672,6 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.onValueChanged({
       value: this.addFittingState.selectedSystem,
       event: 'delete',
-    });
-  }
-
-  /**
-   * Handle the events for Duplicate System, Import Systems and Reordered Systems
-   */
-  private storageEventDuplicateImportReorderedSystem(): void {
-    this.addFittingState = this.sysqueStateService.getElectricalState();
-    const systemSelected = this.addFittingState.selectedSystem;
-
-    this.updateSystemsList();
-
-    this.addFittingState.selectedSystem = systemSelected;
-  }
-
-  /**
-   * This method updates the systems list in the state
-   */
-  private updateSystemsList(): void {
-    this.facade.updateSystemList();
-    this.systemInfo$ = this.facade.selectSystems();
-    this.systemInfo$.subscribe((response) => {
-      this.addFittingState.systemList = response;
     });
   }
 
