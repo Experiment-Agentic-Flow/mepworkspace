@@ -27,6 +27,7 @@
           class="theme-input"
           maxlength="150"
           formControlName="comment"
+          placeholder="Please add your comment"
         ></textarea>
       </div>
     </div>
@@ -82,13 +83,13 @@
   <div class="quick-list-empty-container d-flex flex-column">
     <i class="icon icon-large icon-quick-list"></i>
     <h4 class="quick-list-empty-container-title">Your Quick List is empty. Go to Project to add items</h4>
-    <button id='goToProjectBtn' class='theme-button-primary justify-content-center align-items-center d-flex mt-3'
+    <button id='goToProjectBtn' class='theme-button-primary justify-content-center align-items-center d-flex mt-sm-2 mt-3'
             type='submit'
             (click)='goToProject()'>
       <i class="icon icon-folder-outline-white d-inline-block mr-2"></i>
       Go to Project
     </button>
-    <p class="mt-4 mb-3">or</p>
+    <p class="mt-3 mb-3">or</p>
 
     <button id='addCustomItem'
             class='theme-button-ghost w-100 justify-content-center align-items-center d-flex'
