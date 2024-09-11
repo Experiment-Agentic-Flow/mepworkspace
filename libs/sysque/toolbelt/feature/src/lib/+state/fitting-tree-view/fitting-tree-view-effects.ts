@@ -13,8 +13,6 @@ import {
   GetResultInformationFromTreeViewFolderSuccess,
   GetTreeViewRootDirectory,
   GetTreeViewRootDirectorySucces,
-  UpdateTreeViewNodeOnExpansionChanged,
-  UpdateTreeViewNodeOnExpansionChangedSuccess,
 } from './fitting-tree-view-actions';
 
 @Injectable()
@@ -34,18 +32,7 @@ export class FittingTreeViewEffects {
         )
       )
     );
-  });
-
-  updateTreeViewNodeOnExpansionChanged$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(UpdateTreeViewNodeOnExpansionChanged),
-      concatMap((action) =>
-        this.backendService
-          .updateTreeViewNodeOnExpansionChanged(action.treeViewItem)
-          .pipe(map((data) => UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: data })))
-      )
-    );
-  });
+  }); 
 
   getTreeViewRootDirectory$ = createEffect(() => {
     return this.actions$.pipe(

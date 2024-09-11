@@ -176,7 +176,7 @@ namespace hcui_e2e.Helpers.Estimates
     public void NavigateToEstimates()
     {
       _estimatesPage.IsEstimatesMenuVisible();
-      _waitHelper.PowerNap();
+      _estimatesPage.IsCreateEstimateButtonNotDisplayed();
       _estimatesPage.ClickEstimatesLink();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _estimatesPage.IsEstimatesPageVisible();
