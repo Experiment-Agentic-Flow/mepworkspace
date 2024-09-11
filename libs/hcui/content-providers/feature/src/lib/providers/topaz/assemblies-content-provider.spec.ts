@@ -355,7 +355,6 @@ describe('AssembliesContentProvider', () => {
           netPrice: 1000,
           discountMultiplier: 1,
           customLabor: 60,
-          isCompanyDefined: false,
           customLaborManuallyChanged: true,
         } as ExtendedDiscoveryItem;
 
