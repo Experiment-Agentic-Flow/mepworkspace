@@ -124,7 +124,7 @@ namespace hcui_e2e.Pages.Closeout
     {
       ActionsHelper.IsElementVisible(_byTaxTxtbox, index);
       ActionsHelper.Click(_byTaxTxtbox, index);
-      WaitHelper.PowerNap("large");
+      ActionsHelper.Clear(_byTaxTxtbox);
       ActionsHelper.SendKeys(_byTaxTxtbox, tax + Keys.Tab, index);
       WaitHelper.PowerNap("large");
     }
@@ -133,7 +133,7 @@ namespace hcui_e2e.Pages.Closeout
     {
       ActionsHelper.IsElementVisible(_byOverheadTxtbox, index);
       ActionsHelper.Click(_byOverheadTxtbox, index);
-      WaitHelper.PowerNap("large");
+      ActionsHelper.Clear(_byOverheadTxtbox);
       ActionsHelper.SendKeys(_byOverheadTxtbox, overhead + Keys.Tab, index);
       WaitHelper.PowerNap("large");
     }
@@ -142,8 +142,8 @@ namespace hcui_e2e.Pages.Closeout
     {
       ActionsHelper.IsElementVisible(_byMarkupTxtbox, index);
       ActionsHelper.Click(_byMarkupTxtbox, index);
-      WaitHelper.PowerNap("large");
-      ActionsHelper.SendKeys(_byMarkupTxtbox, markup + Keys.Enter, index);
+      ActionsHelper.Clear(_byMarkupTxtbox);
+      ActionsHelper.SendKeys(_byMarkupTxtbox, markup + Keys.Tab, index);
       WaitHelper.PowerNap("large");
     }
 
