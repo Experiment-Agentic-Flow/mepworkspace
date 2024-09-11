@@ -12,6 +12,10 @@ import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SearchComponent } from './containers/search/search.component';
 import { GeneralPageHeaderComponent } from './components/general-page-header.component';
+import { ProductsGridComponent } from './components/product-grid/products-grid.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
+import { Vendorweb3dCommonModule } from '@hcworkspace/vendorweb3d/common';
 
 export const searchRoutes: Route[] = [
   {
@@ -35,8 +39,11 @@ export const searchRoutes: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule,
     TranslocoDirective,
+    SharedUserInterfaceMepSpinnerModule,
+    Vendorweb3dHomePageFeatureModule,
+    Vendorweb3dCommonModule
   ],
-  declarations: [SearchComponent, GeneralPageHeaderComponent],
+  declarations: [SearchComponent, GeneralPageHeaderComponent, ProductsGridComponent],
   exports: [],
   providers: [
     {

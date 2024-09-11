@@ -1,0 +1,19 @@
+<div class="main" [mepSpinner]="isLoading" mepSpinnerSize="large">
+  <div class="product-container"
+       [style.height.px]="containerHeight"
+       [style.width.px]="containerWidth"
+       [ngClass]="{'disable': isLoading}"
+       (scroll)="onScroll($event)">
+    <div [style.height.px]="totalHeight" class="grid-container">
+      <ng-container *ngFor="let item of virtualItems">
+        <mep-product-tile
+          [item]="item"
+          [type]="ProductTileType.Search"
+          [position]="ProductTilePosition.Absolute"
+          [itemHeight]="itemHeight"
+        ></mep-product-tile>
+      </ng-container>
+    </div>
+  </div>
+</div>
+

@@ -708,7 +708,8 @@
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "@hcworkspace/livecount/quantity-takeoff/api": ["libs/livecount/quantity-takeoff/api/src/index.ts"],
-      "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"]
+      "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"],
+      "@hcworkspace/vendorweb3d/common": ["libs/vendorweb3d/common/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
