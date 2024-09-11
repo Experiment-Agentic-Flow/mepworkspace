@@ -63,7 +63,7 @@
           >
             <button
               type="button"
-              id="restore-button"
+              id="restore-button-{{ cell.data[cell.column.name]?.quantityTakeoffId }}"
               class="col-auto btn btn-icon-only restore-button"
               aria-label="Settings"
               (click)="onRestoreClick(cell)"
@@ -71,7 +71,7 @@
               <i class="modus-icons undo-icon" aria-hidden="true">undo</i>
               <dx-tooltip
                 id="restoreButtonTooltip"
-                target="#restore-button"
+                [target]="'#restore-button-' + cell.data[cell.column.name]?.quantityTakeoffId"
                 position="top"
                 showEvent="dxhoverstart"
                 hideEvent="dxhoverend"
@@ -83,7 +83,10 @@
             </button>
           </div>
           <div class="quantity-value-container">
-            <span id="editedquantityValue" class="edited-quantityValue">
+            <span
+              id="editedQuantityValue-{{ cell.data[cell.column.name]?.quantityTakeoffId }}"
+              class="edited-quantityValue"
+            >
               <span class="asterik-symbol">*</span>
               <span>
                 {{
@@ -99,7 +102,7 @@
                 !cell.data[cell.column.name]?.hasAnnotation
               "
               id="manualQuantityValueTooltip"
-              target="#editedquantityValue"
+              [target]="'#editedQuantityValue-' + cell.data[cell.column.name]?.quantityTakeoffId"
               position="top"
               showEvent="dxhoverstart"
               hideEvent="dxhoverend"

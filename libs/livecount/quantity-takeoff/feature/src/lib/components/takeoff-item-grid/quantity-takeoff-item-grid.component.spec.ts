@@ -1330,6 +1330,7 @@ describe('TakeoffItemGridComponent', () => {
   describe('onCellPrepared', () => {
     it('should show loader if the item row is expanded', fakeAsync(() => {
       createComponent();
+      quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
       let event = {
         rowType: 'data',
         row: { isExpanded: true, key: '1', data: { id: '1' } },
