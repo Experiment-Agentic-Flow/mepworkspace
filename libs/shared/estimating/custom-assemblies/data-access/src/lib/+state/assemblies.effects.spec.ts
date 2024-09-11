@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
@@ -212,9 +212,7 @@ describe('AssembliesEffects', () => {
   });
 
   describe('searchForItems', () => {
-    it('should dispatch addAssemblyItems action on success of Search For Items - topaz item', fakeAsync(async (
-      done
-    ) => {
+    it('should dispatch addAssemblyItems action on success of Search For Items - topaz item', () => {
       const topazItems = [
         {
           componentId: '1',
@@ -265,19 +263,16 @@ describe('AssembliesEffects', () => {
           ],
         }),
       });
-      const resultAction = AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] });
       const effect = TestBed.inject(AssembliesEffects);
-      tick(100);
 
-      await effect.searchForItems$.subscribe((data) => {
-        expect(data).toEqual(resultAction);
-        done();
+      expect(effect.searchForItems$).toSatisfyOnFlush(() => {
+        expect(effect.searchForItems$).toBeObservable(
+          hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
+        );
       });
-    }));
+    });
 
-    it('should dispatch addAssemblyItems action on success of Search For Items - contentList item', fakeAsync(async (
-      done
-    ) => {
+    it('should dispatch addAssemblyItems action on success of Search For Items - contentList item', () => {
       const assemblyItem = {
         id: '1',
         itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
@@ -320,19 +315,16 @@ describe('AssembliesEffects', () => {
 
       actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [assemblyItemToAdd] }) });
 
-      const resultAction = AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] });
       const effect = TestBed.inject(AssembliesEffects);
-      tick(100);
 
-      await effect.searchForItems$.subscribe((data) => {
-        expect(data).toEqual(resultAction);
-        done();
+      expect(effect.searchForItems$).toSatisfyOnFlush(() => {
+        expect(effect.searchForItems$).toBeObservable(
+          hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
+        );
       });
-    }));
+    });
 
-    it('should dispatch addAssemblyItems action on success of Search For Items default price and labor', fakeAsync(async (
-      done
-    ) => {
+    it('should dispatch addAssemblyItems action on success of Search For Items default price and labor', () => {
       const topazItem = {
         componentId: '1',
         product: {
@@ -393,15 +385,14 @@ describe('AssembliesEffects', () => {
 
       actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: assemblyItemsToAdd }) });
 
-      const resultAction = AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] });
       const effect = TestBed.inject(AssembliesEffects);
-      tick(100);
 
-      await effect.searchForItems$.subscribe((data) => {
-        expect(data).toEqual(resultAction);
-        done();
+      expect(effect.searchForItems$).toSatisfyOnFlush(() => {
+        expect(effect.searchForItems$).toBeObservable(
+          hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
+        );
       });
-    }));
+    });
 
     it('should dispatch searchForItemsFailure on failed to retrive item details from discovery service ', () => {
       const toastServiceStub = TestBed.inject(MepToastService);
@@ -468,7 +459,7 @@ describe('AssembliesEffects', () => {
       );
     });
 
-    it('should dispatch addTopazItem on success of Search For Items', fakeAsync(async (done) => {
+    it('should dispatch addTopazItem on success of Search For Items', () => {
       const topazItems = [
         {
           componentId: '1',
@@ -557,19 +548,18 @@ describe('AssembliesEffects', () => {
         }),
       });
 
-      const resultAction = AssembliesActions.addAssemblyItems({
-        assemblyItems: [assemblyItemTopaz, assemblyItemContent],
-      });
       const effect = TestBed.inject(AssembliesEffects);
-      tick(100);
 
-      await effect.searchForItems$.subscribe((data) => {
-        expect(data).toEqual(resultAction);
-        done();
+      expect(effect.searchForItems$).toSatisfyOnFlush(() => {
+        expect(effect.searchForItems$).toBeObservable(
+          hot('-a-|', {
+            a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItemTopaz, assemblyItemContent] }),
+          })
+        );
       });
-    }));
+    });
 
-    it('should dispatch addTopazItem on success of Search For Items, no content item', fakeAsync(async (done) => {
+    it('should dispatch addTopazItem on success of Search For Items, no content item', () => {
       const topazItems = [
         {
           componentId: '1',
@@ -622,23 +612,20 @@ describe('AssembliesEffects', () => {
         }),
       });
 
-      const resultAction = AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItemTopaz] });
       const effect = TestBed.inject(AssembliesEffects);
-      tick(100);
 
-      await effect.searchForItems$.subscribe((data) => {
-        expect(data).toEqual(resultAction);
-        done();
+      expect(effect.searchForItems$).toSatisfyOnFlush(() => {
+        expect(effect.searchForItems$).toBeObservable(
+          hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItemTopaz] }) })
+        );
       });
-    }));
+    });
 
     [
       { itemProps: { netPrice: 900 }, expectedPrice: 900, expectedLabor: 30 },
       { itemProps: { discountMultiplier: 1.2, customLabor: 15 }, expectedPrice: 2.4, expectedLabor: 15 },
     ].forEach((extendedData) => {
-      it('should dispatch addAssemblyItems action on success of Search For Assembly with topaz items having extended data', fakeAsync(async (
-        done
-      ) => {
+      it('should dispatch addAssemblyItems action on success of Search For Assembly with topaz items having extended data', () => {
         const topazItems = [
           {
             componentId: 'id-1',
@@ -695,15 +682,14 @@ describe('AssembliesEffects', () => {
             ],
           }),
         });
-        const resultAction = AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] });
         const effect = TestBed.inject(AssembliesEffects);
-        tick(100);
 
-        await effect.searchForItems$.subscribe((data) => {
-          expect(data).toEqual(resultAction);
-          done();
+        expect(effect.searchForItems$).toSatisfyOnFlush(() => {
+          expect(effect.searchForItems$).toBeObservable(
+            hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
+          );
         });
-      }));
+      });
     });
   });
 
