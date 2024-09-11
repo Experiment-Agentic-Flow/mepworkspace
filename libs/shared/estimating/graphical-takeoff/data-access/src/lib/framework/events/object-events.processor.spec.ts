@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -15,7 +16,6 @@ import {
 import { MepCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
@@ -64,12 +64,14 @@ describe('ObjectEventsProcessor', () => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
 
-    ActiveMode.mode.name = MODES.select;
-
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
@@ -146,7 +148,6 @@ describe('ObjectEventsProcessor', () => {
 
   describe('onObjectsModified events', () => {
     beforeEach(() => {
-      ActiveMode.mode = {} as any;
       ActiveCanvas.processEvent = {} as any;
     });
 
@@ -157,7 +158,7 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should not call Utilities.clearCanvasTextObjects() when pan mode is set', () => {
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       objectEventsProcessor.onObjectsModified({});
 
       expect(Utilities.clearCanvasTextObjects).not.toHaveBeenCalled();

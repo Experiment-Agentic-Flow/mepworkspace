@@ -1,7 +1,10 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import { MODES } from '../config/constants';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
@@ -28,12 +31,19 @@ import { ScaleCalibrationTool } from './scale-calibration.tool';
 describe('CanvasToolsProvider', () => {
   let provider: CanvasToolsProvider;
   let localizationUtilities: LocalizationUtilities;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
     localizationUtilities = MockService(LocalizationUtilities);
     spyOnAllFunctions(localizationUtilities);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -55,6 +65,7 @@ describe('CanvasToolsProvider', () => {
         CanvasToolsProvider,
         { provide: AutocountApi, useValue: {} },
         { provide: LocalizationUtilities, useValue: localizationUtilities },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],

@@ -1,9 +1,11 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Constants, { MODES } from '../config/constants';
@@ -16,6 +18,7 @@ import { RectangleAnnotationTool } from './rectangle-annotation.tool';
 
 describe('RectangleTool', () => {
   let spyResult: any;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let tool: RectangleAnnotationTool;
@@ -24,6 +27,12 @@ describe('RectangleTool', () => {
   beforeEach(() => {
     canvas = FabricCanvasMock.getCanvas();
     (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({ x: e.clientX + 500, y: e.clientY + 1000 }));
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -58,14 +67,14 @@ describe('RectangleTool', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
-        { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     }).inject(RectangleAnnotationTool);
     tool.initialize(canvas);
 
     ActiveTool.tool.name = AnnotationGroupType.rectangle;
-    ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
   });
 
@@ -78,7 +87,7 @@ describe('RectangleTool', () => {
     });
 
     it('should return false if mode name has value MODES.pan', () => {
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       const result = tool.isActive();
 
       expect(result).toBe(false);
@@ -86,7 +95,7 @@ describe('RectangleTool', () => {
 
     it('should return true if tool name is rectangle and mode name is not MODES.pan', () => {
       ActiveTool.tool.name = 'rectangle';
-      ActiveMode.mode.name = MODES.select;
+
       const result = tool.isActive();
 
       expect(result).toBe(true);

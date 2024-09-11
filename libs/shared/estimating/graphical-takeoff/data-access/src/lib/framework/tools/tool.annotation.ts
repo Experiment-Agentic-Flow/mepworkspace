@@ -1,5 +1,6 @@
 import { Canvas, IEvent } from 'fabric/fabric-impl';
 import ActiveMode from '../+state/active-mode';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { MODES } from '../config/constants';
 import { CancelRunCallBackData } from '../core/callback.data';
 import Utilities from '../core/utilities';
@@ -9,7 +10,10 @@ export abstract class AnnotationTool {
 
   protected options = this.resetOptions();
 
-  constructor(protected utilities: Utilities) {}
+  constructor(
+    protected sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    protected utilities: Utilities
+  ) {}
 
   initialize(canvas: Canvas) {
     this.canvas = canvas;
@@ -30,7 +34,7 @@ export abstract class AnnotationTool {
   cleanupCalibration?(): void;
 
   isActive(methodName?: string): boolean {
-    return !ActiveMode.isPanning && ActiveMode.mode.name !== MODES.pan;
+    return !ActiveMode.isPanning && this.sharedGraphicalTakeoffFacade.canvasMode() !== MODES.pan;
   }
 
   protected resetOptions(options = {}) {

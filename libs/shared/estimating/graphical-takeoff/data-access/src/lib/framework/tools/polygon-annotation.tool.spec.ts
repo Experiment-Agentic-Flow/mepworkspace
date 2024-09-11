@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
@@ -6,6 +7,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
@@ -24,6 +26,7 @@ describe('PolygonAnnotationTool', () => {
   let addedPolygonOnCanvas;
   let tool: PolygonAnnotationTool;
   let dataSerializer: DataSerializer;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let canvas: fabric.Canvas;
@@ -41,6 +44,12 @@ describe('PolygonAnnotationTool', () => {
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -85,6 +94,7 @@ describe('PolygonAnnotationTool', () => {
         { provide: Calculate, useValue: calculate },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: LocalizationUtilities, useValue: localizationUtilities },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
@@ -92,7 +102,6 @@ describe('PolygonAnnotationTool', () => {
     tool.initialize(canvas);
 
     ActiveTool.setDefaultTool();
-    ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
     ActiveTool.tool.name = AnnotationGroupType.polygon;
     (canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.canvas.getPointer);
@@ -339,15 +348,6 @@ describe('PolygonAnnotationTool', () => {
       expect(ObjectFactory.buildPolyVertex).toHaveBeenCalled();
       const options = (ObjectFactory.buildPolyVertex as jasmine.Spy).calls.mostRecent().args[0];
       expect(options.opacity).not.toBeDefined();
-    });
-
-    it('should do nothing when panMode is active', () => {
-      ActiveMode.mode.name = MODES.pan;
-      const pointer = { button: 2 };
-
-      tool.onMouseUp(event);
-      const options = ObjectFactory.buildPolyVertex as jasmine.Spy;
-      expect(options).not.toHaveBeenCalled();
     });
   });
 

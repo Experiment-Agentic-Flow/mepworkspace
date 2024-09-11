@@ -51,8 +51,8 @@ import { fabric } from 'fabric';
 import { includes, sortBy } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
+import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from './+state/active-canvas';
-import ActiveMode, { CanvasMode } from './+state/active-mode';
 import ActiveRun from './+state/active-run';
 import ActiveTool from './+state/active-tool';
 import ActiveUser from './+state/active-user';
@@ -147,6 +147,7 @@ export class CanvasManager {
     private objectFactory: ObjectFactory,
     private panZoomEventsHandler: PanZoomEventsHandler,
     private patternUtils: PatternUtils,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
@@ -418,7 +419,7 @@ export class CanvasManager {
 
     this.bindTools();
 
-    Utilities.resetCursorForActiveMode();
+    this.utilities.resetCursorForActiveMode();
     this.endRun(false);
 
     // reset texture size to default value in case was modified during drawing compare, etc
@@ -925,7 +926,7 @@ export class CanvasManager {
 
   changeTool(command: CanvasCommand) {
     const tool = { ...command.tool };
-    this.changeMode({ name: MODES.select });
+    this.changeMode(MODES.select);
 
     if (command.command === COMMAND.drawAnnotation) {
       this.clearSelection();
@@ -966,7 +967,7 @@ export class CanvasManager {
       this.utilities.enableAll();
     }
 
-    Utilities.resetCursorForActiveMode();
+    this.utilities.resetCursorForActiveMode();
 
     if (ActiveRun.inProgress) {
       ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
@@ -1005,28 +1006,26 @@ export class CanvasManager {
     ActiveCanvas.setPosition(positionSettings);
   }
 
-  changeMode(mode: CanvasMode) {
-    if (ActiveMode.mode.name === mode.name) {
-      ActiveMode.mode.name = MODES.select;
+  changeMode(mode: MODES) {
+    if (this.sharedGraphicalTakeoffFacade.canvasMode() === mode) {
+      this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
     } else {
-      ActiveMode.mode.name = mode.name;
+      this.sharedGraphicalTakeoffFacade.changeCanvasMode(mode);
     }
 
     if (!this.activeCanvasService.hideAnnotations) {
       Utilities.showAnnotations();
     }
 
-    if (ActiveMode.mode.name === MODES.pan) {
+    if (this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
       Utilities.disableAll();
     } else {
       this.utilities.enableAll();
     }
 
-    Utilities.resetCursorForActiveMode();
+    this.utilities.resetCursorForActiveMode();
 
-    this.activeCanvasService.setAnnotationMode(ActiveMode.mode.name);
-
-    ActiveCanvas.canvas.selection = ActiveMode.mode.name === MODES.select;
+    ActiveCanvas.canvas.selection = this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.select;
   }
 
   changeToolProperties(properties: Partial<ToolStyle>) {
@@ -1712,14 +1711,14 @@ export class CanvasManager {
   }
 
   endRun(continueRun: boolean) {
-    this.changeMode({ name: MODES.select });
+    this.changeMode(MODES.select);
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     this.resumeActiveTool();
   }
 
   endCurrentPageRun(continueRun: boolean) {
-    this.changeMode({ name: MODES.select });
+    this.changeMode(MODES.select);
     ActiveCanvas.canvas.fire(Constants.EVENTS.endCurrentPageRun, {
       continueRun: continueRun,
       isMultiPageRun: true,

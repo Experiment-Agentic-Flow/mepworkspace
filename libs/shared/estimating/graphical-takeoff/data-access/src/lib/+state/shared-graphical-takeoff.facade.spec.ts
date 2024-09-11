@@ -9,11 +9,13 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, Subject, of } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
+import { MODES } from '../framework/config/constants';
 import {
   activateAutoCountMissedSymbolsTool,
   activateAutoCountTool,
   activateAutoRenameDrawingTool,
   cancelRun,
+  changeCanvasMode,
   drawSearchResults,
   getExistingCounts,
   getExistingCountsResults,
@@ -339,6 +341,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.clearNextTakeoff();
       expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+    });
+  });
+
+  describe('changeCanvasMode', () => {
+    it('should dispatch action to change canvas mode', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.changeCanvasMode(MODES.select);
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(changeCanvasMode({ mode: MODES.select }));
     });
   });
 });

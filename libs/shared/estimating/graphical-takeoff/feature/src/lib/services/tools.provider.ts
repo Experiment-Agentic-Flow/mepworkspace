@@ -543,7 +543,6 @@ export class ToolsProvider {
       enabled: true,
       active: false,
       state: false,
-      tool: { name: MODES.crosshair },
       hotkey: KEY_BINDING_ACTION.crosshairs,
     };
   }

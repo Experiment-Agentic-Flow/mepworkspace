@@ -1,7 +1,9 @@
+import { signal } from '@angular/core';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockService } from 'ng-mocks';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { SaveWorkspaceCallbackData } from '../core/callback.data';
 import Utilities from '../core/utilities';
@@ -18,10 +20,19 @@ describe('WorkspaceAnnotationTool', () => {
   }
 
   let canvas: fabric.Canvas;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
+
   beforeEach(() => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
+
     canvas = FabricCanvasMock.getCanvas();
 
     spyOn(CallbackInvoker, 'invokeCalibrateWorkspaceCallback');
@@ -37,7 +48,7 @@ describe('WorkspaceAnnotationTool', () => {
 
     let subject: TestTool;
     beforeEach(() => {
-      subject = new TestTool(utilities);
+      subject = new TestTool(sharedGraphicalTakeoffFacade, utilities);
       subject.initialize(canvas);
     });
 

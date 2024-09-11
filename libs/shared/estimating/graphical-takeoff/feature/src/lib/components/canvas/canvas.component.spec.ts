@@ -12,6 +12,7 @@ import {
   ActiveCanvasService,
   AnnotationReverter,
   CanvasManager,
+  MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -731,8 +732,8 @@ describe('CanvasComponent', () => {
       commandArgs: 'args',
       category: TOOL_CATEGORY.commands,
       state: false,
-      name: 'mockymock',
-      tool: null,
+      name: MODES.pan,
+      tool: { name: MODES.pan },
     };
 
     component.processCommand(mockModeCommand);
