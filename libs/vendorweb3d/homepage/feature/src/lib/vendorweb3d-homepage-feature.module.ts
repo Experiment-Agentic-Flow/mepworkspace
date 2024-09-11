@@ -33,9 +33,9 @@ import {
 import {
   LatestProductsComponent
 } from './components/home-page-content/products-overview/latest-products/latest-products.component';
-import { ProductTileComponent } from './components/home-page-content/common/product-tile/product-tile.component';
 import { HeaderWrapperComponent } from './components/home-page-content/common/header-wrapper/header-wrapper.component';
 import { HomePageContentComponent } from './components/home-page-content/home-page-content.component';
+import { Vendorweb3dCommonModule } from '@hcworkspace/vendorweb3d/common';
 
 export const homePageRoutes: Route[] = [
   {
@@ -58,6 +58,7 @@ export const homePageRoutes: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule,
     TranslocoDirective,
+    Vendorweb3dCommonModule
   ],
   declarations: [
     HomePageHeaderComponent,
@@ -71,13 +72,9 @@ export const homePageRoutes: Route[] = [
     CategoriesItemComponent,
     CategoriesListComponent,
     LatestProductsComponent,
-    ProductTileComponent,
-    HeaderWrapperComponent
+    HeaderWrapperComponent,
   ],
-  exports: [
-    HomePageHeaderComponent,
-    HomePageFooterComponent
-  ],
+  exports: [HomePageHeaderComponent, HomePageFooterComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
