@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
@@ -14,14 +14,100 @@ import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { AddFittingsReceiveController } from '../../receive-controllers/add-fittings-receive-controller';
 import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
 
 describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;
   let receiveMessageHandlerMock: any;
   let localStorageServiceMock: any;
   let backendServiceMock: any;
-  let storeMock: any;
-  let electricalServiceState: SysQueStateService;
+  let storeMock: any;  
+  let electricalServiceState = <SysQueStateService>(<unknown>{
+    getElectricalState : jest.fn(),
+    getManageSrcState : jest.fn(),
+    setManageSrcState : jest.fn(),
+    setManageDestState : jest.fn(),
+    setElectricalState : jest.fn(),
+    getManageDestState : jest.fn(),
+    updateSrcProperty : jest.fn(),
+    updateDestProperty : jest.fn(),
+  });
+
+  let stateMangerSvcMock = <SystemStateManager>(<unknown>{
+    getSystemStateManager : jest.fn(),
+    getDockedModeState : jest.fn(),   
+  });
+ 
+
+  const fittingList: Item = {
+    name: 'test',
+    itemType: 'type',
+    descriptionInstance: '',
+    descriptionType: '',
+    id: '',
+    isDefault: false,
+    defaultFor: '',
+    displayPosition: '',
+    position: '',
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    specId: '',
+    fittingType: '',
+    connectors: '',
+    shape: '',
+    lengthTooltip: '',
+    manufacturer: '',
+    sizeRange: '',
+    serviceType: '',
+    serviceTypeColor: '',
+    bendRadius: '',
+    leadLength: '',
+    angle: '',
+    category: '',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCoupling: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorHangerRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offsetType: '',
+    bendType: '',
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: '',
+    centerRadius: '',
+    height: '',
+  };
+  const dockedState: SysqueElectricalState = {
+    fittingList: [fittingList],
+    systemList: [],
+    categoryList: [],
+    selectedCategory: '',
+    selectedSystem: 'system2',
+    checkBoxConfigs: [],
+    isHangerNeeded: false,
+    isCableTrayClearanceNeeded: false,
+    showCategoryList: false,
+    showAddFittingBtn: false,
+    isCableTrayClearance: false,
+    onlyFittingProcess: false,
+    processingEnabled: undefined,
+    showNonStandard: undefined,
+    cableTrayNumberText: [],
+    projectName: '',
+    projectAndPanelName: [],
+    wirefillSpec: '',
+  };
 
   beforeEach(() => {
     receiveMessageHandlerMock = {
@@ -53,7 +139,8 @@ describe('CategoryScopeFacade', () => {
       localStorageServiceMock,
       backendServiceMock,
       storeMock,
-      electricalServiceState
+      electricalServiceState,
+      stateMangerSvcMock
     );
   });
 
@@ -548,17 +635,7 @@ describe('CategoryScopeFacade', () => {
     facade.sendDrawingOptions(GlobalConstants.DrawingCommand, drawingObject);
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.DrawingCommand, [drawingObject]);
-  });
-
-  it('should trigger localStorageUpdate$ with MANAGE_MODE_DESTINATION_SYSTEM_STATE', () => {
-    jest.spyOn(localStorageServiceMock.localStorageUpdate$, 'next');
-
-    facade.getLocalStorageUpdateForManageDest();
-
-    expect(localStorageServiceMock.localStorageUpdate$.next).toHaveBeenCalledWith(
-      GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE
-    );
-  });
+  }); 
 
   it('should call backendService.setRemoveDefaultFitting when setRemoveDefaultFitting is called', () => {
     const menuItemProperties: MenuItemProperties = {
@@ -710,7 +787,6 @@ describe('CategoryScopeFacade', () => {
     // Assert
     expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
   });
-
   
   it('should create add family information based on item type', () => {
     // Arrange
@@ -867,4 +943,268 @@ describe('CategoryScopeFacade', () => {
     // Assert
     expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
   });
+
+  it('should return the value of isSysqueConnectOn from localStorage', () => {
+    const isSysqueConnectOn = true;
+    jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue(isSysqueConnectOn);
+  
+    const result = facade.getSysqueConnectState();
+  
+    expect(localStorageServiceMock.getStorage).toHaveBeenCalledWith(GlobalConstants.IS_SYSQUE_CONNECT_ON);
+    expect(result).toBe(isSysqueConnectOn);
+  });
+  
+  it('should return the value from local storage for the given key', () => {
+    const key = 'testKey';
+    const value = 'testValue';
+    jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue(value);
+  
+    const result = facade.getLocalStorage(key);
+  
+    expect(localStorageServiceMock.getStorage).toHaveBeenCalledWith(key);
+    expect(result).toBe(value);
+  });
+  
+  it('should return the system state from local storage', () => {
+    const systemState = { selectedSystem: 'System1', selectedCategory: 'Category1' };
+    jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue(systemState);
+  
+    const result = facade.getSystemState();
+  
+    expect(result).toEqual(systemState);
+    expect(localStorageServiceMock.getStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+  });
+    
+  it('should return the manage source state', () => {
+  
+    jest.spyOn(electricalServiceState, 'getManageSrcState').mockReturnValue(dockedState);
+  
+    const result = facade.getManageSrcState();
+  
+    expect(result).toEqual(dockedState);
+  });
+  
+  it('should set the src state in the sysqueStateService', () => {
+      // Act
+      facade.updateManageSrcStateFittingListProperty(dockedState);
+  
+      // Assert
+      expect(electricalServiceState.updateSrcProperty).toHaveBeenCalled();
+  });
+  
+  it('should return the docked state from the sysqueStateService if it exists', () => {
+    
+    jest.spyOn(electricalServiceState, 'getElectricalState').mockReturnValue(dockedState);
+    jest.spyOn(stateMangerSvcMock, 'getDockedModeState').mockReturnValue(dockedState);
+  
+    const result = facade.getDockedState();
+  
+    expect(result).toEqual(dockedState);
+  });
+   
+
+  it('should update the fitting list for copy state when selectedSystem matches', () => {
+      const state: SysqueElectricalState = {
+        selectedSystem: 'system1',
+        fittingList: [fittingList],
+        systemList: [],
+        categoryList: [],
+        selectedCategory: '',
+        checkBoxConfigs: [],
+        isHangerNeeded: false,
+        isCableTrayClearanceNeeded: false,
+        showCategoryList: false,
+        showAddFittingBtn: false,
+        onlyFittingProcess: false,
+        processingEnabled: undefined,
+        showNonStandard: undefined,
+        cableTrayNumberText: [],
+        projectName: '',
+        projectAndPanelName: [],
+        wirefillSpec: '',
+      };
+      const item: Item = { id: '1' } as Item;
+      fittingList.id = '1';
+      const destState: SysqueElectricalState = {
+        selectedSystem: 'system1',
+        fittingList: [fittingList],
+        systemList: [],
+        categoryList: [],
+        selectedCategory: '',
+        checkBoxConfigs: [],
+        isHangerNeeded: false,
+        isCableTrayClearanceNeeded: false,
+        showCategoryList: false,
+        showAddFittingBtn: false,
+        onlyFittingProcess: false,
+        processingEnabled: undefined,
+        showNonStandard: undefined,
+        cableTrayNumberText: [],
+        projectName: '',
+        projectAndPanelName: [],
+        wirefillSpec: '',
+      };
+
+      jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(destState);
+      const updateDestPropertySpy = jest.spyOn(electricalServiceState, 'updateDestProperty');
+
+      facade.updateManageDestStateFittingListPropertyForCopiedItem(state, item);
+
+      expect(destState.fittingList[0].isCopyState).toBe(false);
+  });
+
+  it('should update the fitting list when selectedSystem matches', () => {
+      const state: SysqueElectricalState = {
+        selectedSystem: 'system1',
+        fittingList: [fittingList],
+        systemList: [],
+        categoryList: [],
+        selectedCategory: '',
+        checkBoxConfigs: [],
+        isHangerNeeded: false,
+        isCableTrayClearanceNeeded: false,
+        showCategoryList: false,
+        showAddFittingBtn: false,
+        onlyFittingProcess: false,
+        processingEnabled: undefined,
+        showNonStandard: undefined,
+        cableTrayNumberText: [],
+        projectName: '',
+        projectAndPanelName: [],
+        wirefillSpec: '',
+      };
+
+      const currentState = {
+        selectedSystem: 'system1',
+        fittingList: [{ id: '1', isCopyState: true }],
+      };
+
+      jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(state);
+      const updateDestPropertySpy = jest.spyOn(electricalServiceState, 'updateDestProperty');
+
+      facade.updateManageDestStateFittingListProperty(state);
+
+      expect(updateDestPropertySpy).toHaveBeenCalledWith('fittingList', state.fittingList);
+  });
+
+  it('should set the src state in the sysqueStateService', () => {
+      // Arrange
+      const srcState: SysqueElectricalState = {
+        selectedSystem: 'system1',
+        fittingList: [fittingList],
+        systemList: [],
+        categoryList: [],
+        selectedCategory: '',
+        checkBoxConfigs: [],
+        isHangerNeeded: false,
+        isCableTrayClearanceNeeded: false,
+        showCategoryList: false,
+        showAddFittingBtn: false,
+        onlyFittingProcess: false,
+        processingEnabled: undefined,
+        showNonStandard: undefined,
+        cableTrayNumberText: [],
+        projectName: '',
+        projectAndPanelName: [],
+        wirefillSpec: '',
+      };
+
+      const updateSrcPropertySpy = jest.spyOn(electricalServiceState, 'updateSrcProperty');
+
+      // Act
+      facade.updateManageSrcStateFittingListProperty(srcState);
+
+      // Assert
+      expect(updateSrcPropertySpy).toHaveBeenCalledWith('fittingList', srcState.fittingList);
+  });
+
+  it('should set the src state in the sysqueStateService', () => {
+      // Arrange
+      const srcState: SysqueElectricalState = {
+        selectedSystem: 'system1',
+        fittingList: [fittingList],
+        systemList: [],
+        categoryList: [],
+        selectedCategory: '',
+        checkBoxConfigs: [],
+        isHangerNeeded: false,
+        isCableTrayClearanceNeeded: false,
+        showCategoryList: false,
+        showAddFittingBtn: false,
+        onlyFittingProcess: false,
+        processingEnabled: undefined,
+        showNonStandard: undefined,
+        cableTrayNumberText: [],
+        projectName: '',
+        projectAndPanelName: [],
+        wirefillSpec: '',
+      };
+
+      const updateSrcPropertySpy = jest.spyOn(electricalServiceState, 'updateSrcProperty');
+
+      // Act
+      facade.updateManageSrcStateFittingListProperty(srcState);
+
+      // Assert
+      expect(updateSrcPropertySpy).toHaveBeenCalledWith('fittingList', srcState.fittingList);
+  });
+
+  it('should return the manage source state', () => {
+      const mockSrcState: SysqueElectricalState = {
+        selectedSystem: 'system1',
+        fittingList: [],
+        systemList: [],
+        categoryList: [],
+        selectedCategory: '',
+        checkBoxConfigs: [],
+        isHangerNeeded: false,
+        isCableTrayClearanceNeeded: false,
+        showCategoryList: false,
+        showAddFittingBtn: false,
+        onlyFittingProcess: false,
+        processingEnabled: undefined,
+        showNonStandard: undefined,
+        cableTrayNumberText: [],
+        projectName: '',
+        projectAndPanelName: [],
+        wirefillSpec: '',
+      };
+
+      jest.spyOn(electricalServiceState, 'getManageSrcState').mockReturnValue(mockSrcState);
+
+      const result = facade.getManageSrcState();
+
+      expect(result).toEqual(mockSrcState);
+      expect(electricalServiceState.getManageSrcState).toHaveBeenCalled();
+  });
+
+  it('should return the docked state from stateMangerSvc', () => {
+      const mockDockedState: SysqueElectricalState = {
+        selectedSystem: 'system1',
+        fittingList: [],
+        systemList: [],
+        categoryList: [],
+        selectedCategory: '',
+        checkBoxConfigs: [],
+        isHangerNeeded: false,
+        isCableTrayClearanceNeeded: false,
+        showCategoryList: false,
+        showAddFittingBtn: false,
+        onlyFittingProcess: false,
+        processingEnabled: undefined,
+        showNonStandard: undefined,
+        cableTrayNumberText: [],
+        projectName: '',
+        projectAndPanelName: [],
+        wirefillSpec: '',
+      };
+
+      jest.spyOn(stateMangerSvcMock, 'getDockedModeState').mockReturnValue(mockDockedState);
+
+      const result = facade.getDockedState();
+
+      expect(result).toEqual(mockDockedState);
+      expect(stateMangerSvcMock.getDockedModeState).toHaveBeenCalled();
+  });
+
 });

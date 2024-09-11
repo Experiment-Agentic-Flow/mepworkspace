@@ -47,7 +47,7 @@
       </div>
     </div>
 
-    <div *ngIf="areMissing || isError" class="loading-overlay">
+    <div *ngIf="areMissing || isError || isEditDuplicateElectricalItemAlert" class="loading-overlay">
       <dx-dialog id="errorDownload">
         <div class="dialog-content">
           <p class="dialog-title">{{ dialogTitle }}</p>

@@ -161,6 +161,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.isPanelSystem = false;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.selectedSystem = '';
+    this.facade.updateLocalStorage(GlobalConstants.DockableKey, true);
 
     this.proccessingService.systemsInfo$
       .pipe(
@@ -208,7 +209,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public onValueChanged(e: any): void {
-    if (e.value === undefined || e.value === '') {
+    if (e.value === undefined || e.value === '' || !this.facade.checkIfCurrentWindowIsDockable()) {
       return;
     }
     this.system = e.value;
@@ -226,7 +227,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         fittings.push(item);
       });
       this.dockedState.fittingList = fittings;
-
       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     });
     
@@ -389,6 +389,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.copyPasteService.setCopiedItemsName([]);
     this.copyPasteService.setCopiedItemsList([]);
     this.copyPasteService.setDuplicateItemsList([]);
+    this.copyPasteService.setUniqueCopiedItemsList([]);
   }
 
   private initializeSystem(selectedSystem: any): void {
@@ -567,6 +568,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     switch (event.key) {
       case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
         this.dockedState = event.newValue && JSON.parse(event.newValue);
+        if (!this.facade.checkIfCurrentWindowIsDockable()) {
+          this.cd.detectChanges();
+        }
         break;
       case GlobalConstants.CONFIGURATION_LOCATION:
         this.showApplyBtn = false;
@@ -902,8 +906,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public validatePasteScenario(): boolean {
-    const ifDestCategoryIsCustomContent = this.checkIfCustomContent(this.destSelectedSystem);
-    const ifSrcCategoryIsCustomContent = this.checkIfCustomContent(this.srcSelectedSystem);
+    const ifDestCategoryIsCustomContent = this.checkIfCustomContent(this.destSelectedCategory);
+    const ifSrcCategoryIsCustomContent = this.checkIfCustomContent(this.srcSelectedCategory);
     if (this.destSelectedSystem === this.srcSelectedSystem) {
       this.warningMsg = GlobalConstants.BothSelectedSystemSame;
       return false;

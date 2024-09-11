@@ -36,7 +36,7 @@
 
     <dx-context-menu
       class="context-menu"
-      *ngIf="this.key === 'dest'"
+      *ngIf="this.key === 'dest' && copiedItems.length > 0"
       [dataSource]="destinationMenuItems"
       target="#right-click-target-id-{{ key }}"
       (onShowing)="onContextMenuShowing($event)"
