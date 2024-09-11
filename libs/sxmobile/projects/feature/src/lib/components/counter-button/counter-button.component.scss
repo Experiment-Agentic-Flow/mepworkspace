@@ -5,16 +5,16 @@
   width: 147px;
   padding: 0 8px !important;
 
+  .disabled-decrement {
+    opacity: 0.5;
+  }
+
   .toggle-click-wrapper {
     height: 48px;
     width: 50%;
     justify-content: center;
     display: flex;
     align-items: center;
-
-    .disabled-decrement {
-      opacity: 0.5;
-    }
 
     .item-counter, .item-counter-input {
       font-size: 14px;
@@ -37,6 +37,12 @@
     }
   }
 
+}
+
+.prevent-select {
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
 }
 
 :host ::ng-deep .dx-button .dx-button-content {

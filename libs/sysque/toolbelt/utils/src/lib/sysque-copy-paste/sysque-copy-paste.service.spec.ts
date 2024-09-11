@@ -7,7 +7,6 @@ import { SysQueCopyPasteService } from './sysque-copy-paste.service';
 import { PastedItemsInfo } from '../../../../feature/src/lib/models/pasted-items-info';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ImageDescriptionType } from '../../../../../shared/ui/src/lib/enums/image-description-type';
-import { of } from 'rxjs';
 
 describe('SysQueCopyPasteService', () => {
   let service: SysQueCopyPasteService;
@@ -103,5 +102,42 @@ describe('SysQueCopyPasteService', () => {
     service.setCopiedItemsList([item]);
 
     expect(service.getCopiedItemsList()).toEqual([item]);
+  });
+
+  it('should set and get copied items name', () => {
+    const copiedItemsName: PastedItemsInfo[] = [{
+      srcSystemName: '',
+      destSystemName: '',
+      category: '',
+      copiedItem: item,
+      isDuplicate: false,
+      isReplace: false,
+      isReplaceAll: false,
+      isCancel: false,
+      destCategory: '',
+      isDestCustomContent: ''
+    }];
+
+    service.setUniqueCopiedItemsList(copiedItemsName);
+
+    expect(service.getUniqueCopiedItemsList()).toEqual(copiedItemsName);
+  });
+
+  it('should set and get copied items list', () => {
+    const copiedItemsName: PastedItemsInfo[] = [{
+      srcSystemName: '',
+      destSystemName: '',
+      category: '',
+      copiedItem: item,
+      isDuplicate: false,
+      isReplace: false,
+      isReplaceAll: false,
+      isCancel: false,
+      destCategory: '',
+      isDestCustomContent: ''
+    }];
+    service.setUniqueCopiedItemsList(copiedItemsName);
+
+    expect(service.getUniqueCopiedItemsList()).toEqual(copiedItemsName);
   });
 });

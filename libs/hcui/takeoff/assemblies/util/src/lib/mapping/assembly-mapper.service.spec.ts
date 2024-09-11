@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { AssemblyMapperService } from './assembly-mapper.service';
 import {
   AssemblyType,
   CalculationBaseType,
@@ -8,7 +9,6 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
-import { AssemblyMapperService } from './assembly-mapper.service';
 
 describe('AssemblyMapperService', () => {
   beforeEach(() => {
@@ -53,6 +53,7 @@ describe('AssemblyMapperService', () => {
       discountMultiplier: 1,
       netPrice: 0,
       priceOrigin: undefined,
+      discountOrigin: undefined,
       laborOrigin: undefined,
       laborType: undefined,
     } as ContentItem;
@@ -193,6 +194,7 @@ describe('AssemblyMapperService', () => {
       discountMultiplier: assemblyItemContent.discountMultiplier,
       netPrice: assemblyItemContent.netPrice,
       priceOrigin: assemblyItemContent.priceOrigin,
+      discountOrigin: assemblyItemContent.discountOrigin,
       laborOrigin: assemblyItemContent.laborOrigin,
       laborType: assemblyItemContent.laborType,
     });
