@@ -257,7 +257,6 @@ export const projectsReducer = createReducer(
     };
   }),
 
-
   on(projectsActions.updateQuickListComment, (state, { projectId, comment }) => {
     const updatedQuickLists = state.quickLists;
     let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
