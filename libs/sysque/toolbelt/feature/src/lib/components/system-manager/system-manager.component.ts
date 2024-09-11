@@ -17,7 +17,7 @@ import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/
 import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
-import { Observable, Subject, Subscription, skip, take, takeUntil } from 'rxjs';
+import { Subject, skip, take, takeUntil } from 'rxjs';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
 import { DxoItemDraggingProperties } from './system-manager-types';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
@@ -187,25 +187,25 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @param label - The label of the system
    */
   public onSwitchChange(label: string): void {
-    // Add or remove the system from the systemsSwitched array
-    // When switch on, the system will be added to the systemsSwitched array
-    // When switch off, the system will be removed from the systemsSwitched array
+    // Update switch value for the system in the systemsSwitched array
+    // When switch on, switch value for the system will be updated to 'true' in the systemsSwitched array
+    // When switch on, switch value for the system will be updated to 'false' in the systemsSwitched array
     if (this.allSystemsSelected) {
       const index = this.visibleInvisibleSystems.findIndex((system) => system.label === label);
 
-      // If the system is switched, the switch value will be updated in the systemsSwitched array
+      // The switch value will be updated in the systemsSwitched array
       this.changeSwitchValue(label)
 
-      //Switch value will be updated and the selected flag will be updated to true
+      // The switch value will be updated and the selected flag will be updated to true in the visibleInvisibleSystems array
       this.visibleInvisibleSystems[index].selected = true;
       this.visibleInvisibleSystems[index].switchValue = !this.visibleInvisibleSystems[index].switchValue;
     } else {
       const index = this.specificMenuSystems.findIndex((system) => system.label === label);
 
-      // If the system is switched, the switch value will be updated in the systemsSwitched array
+      // The switch value will be updated in the systemsSwitched array
       this.changeSwitchValue(label)
 
-      //Switch value will be updated and the selected flag will be updated to true
+      // The switch value will be updated and the selected flag will be updated to true in the specificMenuSystems array
       this.specificMenuSystems[index].selected = true;
       this.specificMenuSystems[index].switchValue = !this.specificMenuSystems[index].switchValue;
     }
@@ -821,7 +821,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       .subscribe((systems) => {
         let dataSource: SystemManagerRowVm[] = [];
         let countRow = 0;
-        systems.forEach((system) => {
+        systems.forEach(system => {
           dataSource.push({
             index: countRow.toString(),
             label: system.name,
@@ -1031,9 +1031,9 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @param label - The label of the system whose switch value will be changed
    */
   private changeSwitchValue(label: string): void {
-    const switchedIndex = this.isLabelInSystemsSwitched(label);
-    const isSwitched = this.systemsSwitched[switchedIndex].isSwitched;
-    this.systemsSwitched[switchedIndex].isSwitched = !isSwitched;
+    const index = this.isLabelInSystemsSwitched(label);
+    const isSwitched = this.systemsSwitched[index].isSwitched;
+    this.systemsSwitched[index].isSwitched = !isSwitched;
   }
 
   //#endregion
