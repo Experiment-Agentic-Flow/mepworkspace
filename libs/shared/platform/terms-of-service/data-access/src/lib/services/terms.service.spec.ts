@@ -9,7 +9,7 @@ describe('TermsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [TermsService, 
+      providers: [TermsService,
         { provide: TERMS_OF_SERVICE_BASE_URI, useFactory: () => 'http://terms.of.service/terms-of-service' },
         { provide: TERMS_CONFIG_COMMON_TAG, useFactory: () =>  'COMMON_TAG'}
        ],
@@ -21,7 +21,7 @@ describe('TermsService', () => {
 
     const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
     const service: TermsService = TestBed.inject(TermsService);
-    const languageSpy = spyOn(service, '_getBrowserCultureLang').and.returnValue('en-US');
+    const languageSpy = jest.spyOn(service, '_getBrowserCultureLang').mockReturnValue('en-US');
     const PRODUCT_SKU = 'sku';
     const emissions = [];
     service.getTermsOfService(PRODUCT_SKU, false).subscribe((e) => emissions.push(e));
@@ -51,7 +51,7 @@ describe('TermsService', () => {
 
     const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
     const service: TermsService = TestBed.inject(TermsService);
-    const languageSpy = spyOn(service, '_getBrowserCultureLang').and.returnValue('en-US');
+    const languageSpy = jest.spyOn(service, '_getBrowserCultureLang').mockReturnValue('en-US');
     const PRODUCT_SKU = 'sku';
     const emissions = [];
     service.getTermsOfService(PRODUCT_SKU, true).subscribe((e) => emissions.push(e));
