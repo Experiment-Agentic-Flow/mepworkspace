@@ -77,6 +77,7 @@ export class GlobalConstants {
   public static REORDERED_FITTINGS_SUCCESS = 'reorderedFittingsSuccess';
   public static LINE_GRAPHICS_SUCCESS = 'lineGraphicsSuccess';
   public static SHOW_LINKED_PROJECT_MESSAGE = 'TetheredConfigurationApplied';
+  public static ACRYLIC_OVERLAY = 'acrylicOverlay';
 
   public static ACRYLIC_SURFACE = 'ShowAcrylicSurface';
   public static MANAGE_MODE_WINDOW = 'ManageModeOperations';
@@ -114,6 +115,10 @@ export class GlobalConstants {
   public static SYSQUE_CONNECT_RESULT = 'sysQueConnectResult';
   public static SHOW_ACRYLIC_SURFACE = 'showAcrylicSurface';
   public static EXISTING_DOCK_STATE = 'existingDockState';
+  public static DOWNLOAD_MISSING_FAMILIES = 'downloadMissingFamilies';
+  public static UPDATE_FAMILIES = 'updateFamilies';
+  public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
+  public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
   public static PANEL_DATA_VALIDATION_RESPONSE = 'applyPanelDataValidationResponse';
 
   //#region Annotation Settings data
@@ -445,6 +450,7 @@ export class GlobalConstants {
   public static DownloadMissingFamilies = 'DownloadMissingFamilies';
   public static CheckUnreferencedFamilies = 'CheckIfUnreferencedFamilies';
   public static DownloadUnreferencedFamilies = 'DownloadUnreferencedFamilies';
+  public static UpdateGenericFittings = 'UpdateGenericFittings';
   public static CloseBtnClick = 'CloseBtnClick';
   public static ApplyBtnClick = 'ApplyBtnClick';
   public static UpdateRetainValue = 'UpdateRetainValue';
@@ -550,6 +556,7 @@ export class GlobalConstants {
   public static AddDataParameters = 'Add Data Parameters';
   public static ConvertSystem = 'Convert System';
   public static PlaceCouplings = 'Place Couplings';
+  public static PlaceCoupling = 'Place Coupling';
   public static Convert = 'Convert';
   public static Place = 'Place';
   public static Conduit = 'Conduit';
@@ -560,6 +567,15 @@ export class GlobalConstants {
   public static Reporting = 'Reporting';
   public static Left = 'Left';
   public static Right = 'Right';
+  public static DownloadMissingFamiliesToolbelt = 'Download Missing Families';
+  public static UpdateFamilies = "Update Families";
+  public static DirectTakeOff = "Direct Take Off";
+  public static CheckForExceedingFill = 'Check for Exceeding Fill %';
+  public static CheckForExceedingMaxAngle = 'Check for Exceeding Max Angle';
+  public static CodeChecking = 'Code Checking';
+  public static ApplyEquipmentDetails = 'Apply Equipment Details';
+  public static ApplySystemData = 'Apply System Data';
+  public static ApplyNominalSize = 'Apply Nominal Size';
 
   //Confirmation keys
   public static Dismiss = 'Dismiss';
@@ -673,13 +689,14 @@ export class GlobalConstants {
   public static TetherConfigurationTitle = 'Tethered configuration';
   public static TetherConfigurationText = 'Please sync/save your project to complete the Project Linking.'
 
-  //#region Keys for download missing/unreferenced families messages
+  //#region Keys for download missing/unreferenced/generic families messages
 
+  public static Downloading = 'Downloading';
   public static TitleForUnableToDownloadMissingFamilies = 'Unable to download missing families';
   public static BodyForUnableToDownloadMissingFamilies =
     this.TitleForUnableToDownloadMissingFamilies + '. Please contact administrator';
-  public static MissingFamilies = 'missing families';
-  public static UnreferencedFamilies = 'unreferenced families for ';
+  public static MissingFamilies = 'All missing families';
+  public static UnreferencedFamilies = 'Unreferenced families for ';
   public static DownloadMissingFamiliesTitle = 'Download missing families';
   public static DownloadMissingFamiliesBody =
     'SysQue has found there are families missing. Would you like to download these now?';
@@ -691,6 +708,16 @@ export class GlobalConstants {
     this.TitleForUnableToDownloadUnreferencedamilies + '. Please contact administrator';
   public static NoRootPath = 'No Root Path selected';
   public static SelectRootPath = 'Please select Root Path for the families.';
+  public static TitleForUpdateGenericFittings = 'Update generic fittings';
+  public static BodyForUpdateGenericFittings = 'Do you want to update generic fittings? It takes a bit of time depending on the number of generic families and internet speed.';
+  public static BodyForUpdateGenericFittingsError = 'Unable to download generic families';
+  public static GenericFamilies = 'Generic families';
+  public static UnreferencedFamiliesType = 'Unreferenced families';
+  public static MissingFamiliesType = 'Missing families';
+  public static NoUnreferencedFamiliesTitle = 'Download unreference families';
+  public static NoUnreferencedFamiliesBody = 'Unreferenced families not found';
+  public static UnableToDownloadGenericFamiliesTitle = 'Unable to download generic families';
+  public static UnableToDownloadGenericFamiliesBody = 'Please contact administrator';
 
   //#endregion
 
@@ -950,6 +977,13 @@ export class GlobalConstants {
 
   //#region Dockable Error Messages
 
+  public static DUPLICATE = 'Duplicate';
+  public static WORKSHARING_SYNC = 'WorksharingSync';
+  public static PROCESSING_NO_ACCESS = 'ProcessingNoAccess';
+  public static PROCESSING_NO_ACTIVE_DOCUMENT = 'ProcessingNoActiveDocument';
+  public static PROCESSING_EXTEND_TRIM_ERROR = 'ProcessingExtendTrimError';
+  public static PROCESSING_CONDUIT_RUNS_BEND_ANGLE_ERROR = 'ProcessingConduitRunsBendAngleError';
+  public static PROCESSING_CONDUIT_RUNS_ANGLE_ERROR = 'ProcessingConduitRunsAngleError';
   public static SELECTION_MISMATCH_CABLETRAY = 'SelectionMismatchCableTray';
   public static INVALID_SELECTION = 'InvalidSelection';
   public static SELECTION_MISMATCH_CONDUITS = 'SelectionMismatchConduits';
@@ -960,6 +994,7 @@ export class GlobalConstants {
   public static WIRE_FILL_SPEC_INFORMATION_NOT_AVAILABLE = 'WireFillSpecInformationNotAvailable';
   public static COMMENTS_OR_CONDUIT_ID_MISSING = 'CommentsOrConduitIdMissing';
   public static CONDUITFILL_EXCEEDING_40PERCENT_CHECKING = 'ConduitFillExceeds40PercentCheckingOrNotError';
+  public static UNABLE_TO_PROCESS_FITTINGS_ERROR = 'UnableToProcessFittingsError';
 
   public static SelectionMismatchCableTrayTitle = 'Selection mismatch';
   public static SelectionMismatchCableTrayBody = 'Selection has Cable Trays. Please select Conduits only and try again.';
@@ -989,7 +1024,10 @@ export class GlobalConstants {
 
   public static CommentsOrConduitIdMissingTitle = 'Comments/ConduitID missing';
   public static CommentsOrConduitIdMissingBody = 'Please apply Comments/ConduitID with \'Apply Conduit ID\' menu option.';
- 
+
+  public static UnableToProcessFittingsErrorTitle = '"Extend/Trim"';
+  public static UnableToProcessFittingsErrorBody = "We're unable to process the fitting(s) because it is trying to connect to two different service types.";
+
   public static ConduitFillExceeds40PercentCheckingOrNotErrorTitle = 'Conduit fill';
   public static ConduitFillExceeds40PercentCheckingErrorBody = 'Conduit fill exceeds 40% checking.';
   public static ConduitFillNotExceeds40PercentCheckingErrorBody = 'Conduit fill does not exceed 40% checking.';

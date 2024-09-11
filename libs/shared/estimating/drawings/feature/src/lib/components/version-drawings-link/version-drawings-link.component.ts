@@ -1,9 +1,11 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, DrawingVersioningFailure, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
-import { Subject, takeUntil } from 'rxjs';
+import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
+import { filter, Subject, take, takeUntil } from 'rxjs';
+import { DrawingVersioningFailure } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExtendedDrawing } from '../../models/extended-drawing';
 import { Guid } from 'guid-typescript';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-version-drawings-link',
@@ -25,9 +27,17 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   inProgressDialogVisible = false;
   failuresDialogVisible = false;
   failures: DrawingVersioningFailure[] = [];
+  estimateId = null;
 
   constructor(
-    private drawingsFacade: DrawingsFacade,) {
+    private drawingsFacade: DrawingsFacade, 
+    private versionDrawingsFacade: VersionDrawingsFacade,
+    private estimatesApi: EstimatesApi,
+  ) {
+      this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => { 
+        this.estimateId = selectedEstimateId;       
+        this.versionDrawingsFacade.createVersionDrawingHubConnection(this.estimateId);
+      });
   }
 
   ngOnInit(): void {
@@ -46,6 +56,15 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
       this.availableNewDrawings = [...updatedDrawingsList];
     });
+
+
+    this.versionDrawingsFacade.completedVersionDrawingRequest$.pipe(
+      takeUntil(this.unsubscribe$),
+      filter((request) => request?.completedSuccesfully))
+      .subscribe(() => {
+        this.inProgressDialogVisible = false;
+        this.showDrawingVersioningResults();
+      });
   }
 
   cancelClicked() {
@@ -116,13 +135,13 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
   copyAnnotationsToNewVersions() {
     this.inProgressDialogVisible = true;
-   
-    //This is test code to simulate the batch drawing starting and then finishing
-    setTimeout(() => {      
-      this.inProgressDialogVisible = false;
-      this.showDrawingVersioningResults();
-    }, 3000);
+    this.versionDrawingsFacade.orchestrateCopyAnnotations(
+      this.selectedLinkedDrawings[0].currentDrawing.id,
+      this.selectedLinkedDrawings[0].newDrawing.id,
+      null
+    );
   }
+  
 
   showDrawingVersioningResults(){
     //mock results based on selected linked drawings
@@ -158,5 +177,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+    this.versionDrawingsFacade.disconnectVersionDrawingHub(this.estimateId);
   }
 }

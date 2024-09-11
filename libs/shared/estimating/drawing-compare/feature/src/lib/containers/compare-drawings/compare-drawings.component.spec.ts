@@ -18,7 +18,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { CompareDrawingsComponent } from './compare-drawings.component';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { CanvasComponent, CanvasLayoutComponent, CanvasNavigationToolbarComponent, 
   CanvasToolbarComponent, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -50,6 +50,7 @@ describe('CompareDrawingsComponent', () => {
   let drawingCompareSnackbarService;
   let dialogService: MepDialogService;
   let drawingsApi: DrawingsApi;
+  let versionDrawingsApi: VersionDrawingsApi;
   let featureFlagsApi: FeatureFlagsApi
   let estimatesApi: EstimatesApiService;
 
@@ -96,8 +97,6 @@ describe('CompareDrawingsComponent', () => {
     resetMatrixSpy = jest.spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
 
     drawingsApi = MockService(DrawingsApiService,{
-      createVersionDrawingHubConnection(estimateId: string) {},
-      disconnectVersionDrawingHub(estimateId: string) {},
       drawingsRealigned$: of(false),
       realignDrawingOverlay() {},
       updateDrawingMatrix() {},
@@ -108,7 +107,12 @@ describe('CompareDrawingsComponent', () => {
 
     dialogService = MockService(MepDialogService);
 
-    drawingsApi = MockService(DrawingsApiService);
+    versionDrawingsApi = {
+      createVersionDrawingHubConnection(estimateId: string) {},
+      disconnectVersionDrawingHub(estimateId: string) {},
+      orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: any) {},
+
+    } as VersionDrawingsApi
 
     featureFlagsApi = MockService(FeatureFlagsApiService, {
       getFeatureFlagStatus() { return of(false);},
@@ -144,6 +148,7 @@ describe('CompareDrawingsComponent', () => {
         { provide: DrawingsApi, useFactory: () => drawingsApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: VersionDrawingsApi, useFactory: () => versionDrawingsApi },
       ],
     }).compileComponents();
   });
@@ -190,7 +195,7 @@ describe('CompareDrawingsComponent', () => {
     });
 
     it('should connect to the signalR hub', () => {
-      createVersionDrawingHubConnectionSpy = jest.spyOn(drawingsApi, 'createVersionDrawingHubConnection');
+      createVersionDrawingHubConnectionSpy = jest.spyOn(versionDrawingsApi, 'createVersionDrawingHubConnection');
       TestBed.createComponent(CompareDrawingsComponent);
 
       expect(createVersionDrawingHubConnectionSpy).toHaveBeenCalledWith('selectedEstimate');
@@ -1350,7 +1355,7 @@ describe('CompareDrawingsComponent', () => {
 
     it(`should call orchestrateCopyAnnotations with original drawing id and revised drawing id
     and created matrix when the featureDrawingVersioningSagaEnabled = true and the values are not null`, () => {
-      const drawingsApi = TestBed.inject(DrawingsApi);
+      const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
       jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
       
       const fixture = TestBed.createComponent(CompareDrawingsComponent);
@@ -1372,12 +1377,12 @@ describe('CompareDrawingsComponent', () => {
           pngPath: 'http://test_revised_pngPath',
         },
       };
-      jest.spyOn(drawingsApi, 'orchestrateCopyAnnotations');
+      jest.spyOn(versionDrawingsApi, 'orchestrateCopyAnnotations');
       fixture.detectChanges();
 
       component.onCopyAllAnnotations();
 
-      expect(drawingsApi.orchestrateCopyAnnotations).toHaveBeenCalledWith('orig_1234', 'rev_5678', {
+      expect(versionDrawingsApi.orchestrateCopyAnnotations).toHaveBeenCalledWith('orig_1234', 'rev_5678', {
         a: 7,
         b: 8,
         c: 9,
@@ -1886,13 +1891,13 @@ describe('CompareDrawingsComponent', () => {
     });
 
     it('should disconnect from the signalR hub', () => {
-      const drawingsApi = TestBed.inject(DrawingsApi);
-      jest.spyOn(drawingsApi, 'disconnectVersionDrawingHub');
+      const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
+      jest.spyOn(versionDrawingsApi, 'disconnectVersionDrawingHub');
 
       component.estimateId = 'estimate-id';
 
       component.ngOnDestroy();
-      expect(drawingsApi.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');
+      expect(versionDrawingsApi.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');
     });
   });
 });

@@ -21,6 +21,7 @@
       font-style: normal;
       font-weight: 400;
       letter-spacing: 0.021px;
+      color: $col_gray_13;
 
       &-uom {
         margin-left: 3px;
@@ -31,7 +32,6 @@
       border: none;
       outline: none;
       text-align: center;
-      color: $col_black;
       width: 100%;
       padding: 0;
     }

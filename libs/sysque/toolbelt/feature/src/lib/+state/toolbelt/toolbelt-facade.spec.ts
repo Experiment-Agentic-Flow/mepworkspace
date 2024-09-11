@@ -26,7 +26,9 @@ describe('ToolbeltFacade', () => {
   let dataService: DataInitializerService;
   let backendService: BackendService;
   let actions$: Observable<any>;
-  let localStorageService: LocalStorageService;
+  let localStorageService = <LocalStorageService>(<unknown>{
+    updateDispatchLocalStorage: jest.fn(),
+  });
   let state: ToolBeltState;
   const initialState = {
     accordionGroups: [],
@@ -112,6 +114,19 @@ describe('ToolbeltFacade', () => {
       projects: [],
     };
     store.setState(state);
+  });
+
+  it('should update dispatch local storage', () => {
+    // Arrange
+    const key = 'key';
+    const value = 'value';
+    jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    facade.updateDispatchLocalStorage(key, value);
+
+    // Assert
+    expect(localStorageService.updateDispatchLocalStorage).toHaveBeenCalledWith(key, value);
   });
 
   it('should rotate element', () => {
