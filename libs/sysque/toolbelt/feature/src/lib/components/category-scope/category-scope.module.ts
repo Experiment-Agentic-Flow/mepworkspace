@@ -16,6 +16,7 @@ import { CategoryScopeComponent } from './category-scope.component';
 import { SysqueTooltipModule } from '../../../../../../shared/ui/src/lib/components/sysque-tooltip';
 import { AddFittingBtnModule } from '../add-fitting-btn';
 import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar';
 
 @NgModule({
   declarations: [CategoryScopeComponent],
@@ -30,6 +31,7 @@ import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/component
     SysqueTooltipModule,
     AddFittingBtnModule,
     SysqueAlertModule,
+    SysqueProgressBarModule
   ],
   exports: [CategoryScopeComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
