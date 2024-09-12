@@ -124,9 +124,14 @@ describe('SystemManagerComponent', () => {
   it('should set title to "All Systems" and specificItems to false when item name is "All Systems"', () => {
     // Arrange
     component.visibleInvisibleSystems = [
-      new SystemManagerRowVm('System1', 'Shape1'),
-      new SystemManagerRowVm('System2', 'Shape2'),
-      new SystemManagerRowVm('System3', ContainmentTypes.LadderCableTray),
+      { label: 'System1', order: '1', switchValue: true, index: '0', shape: 'Shape1' },
+      { label: 'System2', order: '2', switchValue: false, index: '1', shape: 'Shape2' },
+      { label: 'System3', order: '3', switchValue: false, index: '2', shape: ContainmentTypes.LadderCableTray }
+    ];
+    component.systemsSwitched = [
+      { label: 'System1', isSwitched: true },
+      { label: 'System2', isSwitched: false },
+      { label: 'System3', isSwitched: false },
     ];
 
     // Act
@@ -154,7 +159,7 @@ describe('SystemManagerComponent', () => {
       new SystemManagerRowVm('System3', ContainmentTypes.LadderCableTray),
     ];
     component.visibleInvisibleSystems[0].switchValue = false;
-    component.systemsSwitched = ['System1'];
+    component.systemsSwitched = [{ label: 'System1', isSwitched: true }];
 
     // Act
     component.handleItemClick({ itemData: { name: 'Shape1' } });
@@ -181,6 +186,11 @@ describe('SystemManagerComponent', () => {
       new SystemManagerRowVm('System2', 'Shape2'),
       new SystemManagerRowVm('System3', ContainmentTypes.LadderCableTray, false, 'System3', '1'),
     ];
+    component.systemsSwitched = [
+      { label: 'System1', isSwitched: true },
+      { label: 'System2', isSwitched: false },
+      { label: 'System3', isSwitched: false },
+    ];
 
     // Act
     component.handleItemClick({ itemData: { name: 'Containment' } });
@@ -194,9 +204,14 @@ describe('SystemManagerComponent', () => {
   it('should set specificMenuSystems to empty array when no systems have matching shape', () => {
     // Arrange
     component.visibleInvisibleSystems = [
-      new SystemManagerRowVm('System1', 'Shape1'),
-      new SystemManagerRowVm('System2', 'Shape2'),
-      new SystemManagerRowVm('System3', ContainmentTypes.LadderCableTray),
+      { label: 'System1', order: '1', switchValue: false, index: '0', shape: 'Shape1' },
+      { label: 'System2', order: '2', switchValue: false, index: '1', shape: 'Shape2' },
+      { label: 'System3', order: '3', switchValue: false, index: '2', shape: ContainmentTypes.LadderCableTray }
+    ];
+    component.systemsSwitched = [
+      { label: 'System1', isSwitched: true },
+      { label: 'System2', isSwitched: false },
+      { label: 'System3', isSwitched: false },
     ];
 
     // Act
@@ -1029,7 +1044,7 @@ describe('SystemManagerComponent', () => {
         name: 'system 1',
         unitType: '',
         id: '10',
-        inVisibility: 'true',
+        inVisibility: 'True',
         systemShape: 'Conduit',
         isHangerEnabled: false,
         isClearance: false,
@@ -1038,7 +1053,7 @@ describe('SystemManagerComponent', () => {
         name: 'system 2',
         unitType: '',
         id: '20',
-        inVisibility: 'true',
+        inVisibility: 'True',
         systemShape: 'Conduit',
         isHangerEnabled: false,
         isClearance: false,
@@ -1071,6 +1086,9 @@ describe('SystemManagerComponent', () => {
     expect(component.visibleInvisibleSystems[0].order).toEqual('10');
     expect(component.visibleInvisibleSystems[1].order).toEqual('20');
     expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
+    expect(component.visibleInvisibleSystems[1].selected).toBeFalsy();
+    expect(component.visibleInvisibleSystems[0].switchValue).toBeTruthy();
+    expect(component.visibleInvisibleSystems[1].switchValue).toBeTruthy();
   });
 
   it('should return saveSystemsChanges Success ', () => {
@@ -1438,6 +1456,7 @@ describe('SystemManagerComponent', () => {
         shape: 'Conduit',
       },
     ];
+    component.systemsSwitched = [ { label: 'test', isSwitched: false } ];
     component.allSystemsSelected = true;
     component.visibleInvisibleSystems = systems;
 
@@ -1447,7 +1466,9 @@ describe('SystemManagerComponent', () => {
     // Assert
     expect(component.visibleInvisibleSystems[0].selected).toBeTruthy();
     expect(component.visibleInvisibleSystems[0].switchValue).toBeTruthy();
-    expect(component.systemsSwitched).toContain('test');
+    expect(component.systemsSwitched.length).toBe(1);
+    expect(component.systemsSwitched[0].isSwitched).toBeTruthy();
+    expect(component.systemsSwitched[0].label).toBe('test');
   });
 
   it('should remove system from systemsSwitched list', () => {
@@ -1461,7 +1482,7 @@ describe('SystemManagerComponent', () => {
         shape: 'Conduit',
       },
     ];
-    component.systemsSwitched = ['test'];
+    component.systemsSwitched = [ { label: 'test', isSwitched: true } ];
     component.allSystemsSelected = true;
     component.visibleInvisibleSystems = systems;
 
@@ -1485,6 +1506,7 @@ describe('SystemManagerComponent', () => {
         shape: 'Conduit',
       },
     ];
+    component.systemsSwitched = [ { label: 'test', isSwitched: true } ];
     component.allSystemsSelected = false;
     component.specificMenuSystems = systems;
 
