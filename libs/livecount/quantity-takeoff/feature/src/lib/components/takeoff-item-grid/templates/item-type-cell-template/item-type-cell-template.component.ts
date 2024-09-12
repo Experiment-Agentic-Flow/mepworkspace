@@ -32,4 +32,8 @@ export class ItemTypeCellTemplateComponent extends BaseCellTemplateComponent {
     );
     return quantitiesHasAnnotations.length >= 1;
   };
+
+  isElement(data) {
+    return data.parentId !== null;
+  }
 }
