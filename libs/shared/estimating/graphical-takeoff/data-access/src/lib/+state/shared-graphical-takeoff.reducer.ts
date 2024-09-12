@@ -6,10 +6,20 @@ import { SharedGraphicalTakeoffEntity } from './shared-graphical-takeoff.models'
 
 export const SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY = 'sharedGraphicalTakeoff';
 
+export type PendingCalibration = undefined | {
+  drawingId: string;
+} | PendingWorkspaceCalibration;
+
+export type PendingWorkspaceCalibration = {
+  saveCallback: (detailScale?: any) => void;
+  cancelCallback: () => void;
+}
+
 export interface SharedGraphicalTakeoffState extends EntityState<SharedGraphicalTakeoffEntity> {
   isMigratingCompanyStylesInProgress: boolean;
   showAddImageNoProjectPopup: boolean;
   canvasMode: MODES;
+  setPendingCalibration: PendingCalibration;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -26,6 +36,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState =
     isMigratingCompanyStylesInProgress: false,
     showAddImageNoProjectPopup: false,
     canvasMode: MODES.select,
+    setPendingCalibration: undefined,
   });
 
 const reducer = createReducer(
@@ -44,7 +55,10 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.changeCanvasMode, (state, action) => {
     return { ...state, canvasMode: action.mode };
-  })
+  }),
+  on(SharedGraphicalTakeoffActions.setPendingCalibration, (state, action) => {
+    return { ...state, setPendingCalibration: action.calibration};
+  }),
 );
 
 export function sharedGraphicalTakeoffReducer(state: SharedGraphicalTakeoffState | undefined, action: Action) {
