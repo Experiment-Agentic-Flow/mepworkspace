@@ -210,7 +210,6 @@ export const projectsReducer = createReducer(
     };
   }),
 
-
   on(projectsActions.changeProductQuantity, (state, { projectId, productId, quantity }) => {
     const updatedQuickLists = state.quickLists;
     const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId].items] : [];
