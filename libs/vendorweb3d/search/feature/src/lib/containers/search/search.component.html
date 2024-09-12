@@ -17,17 +17,18 @@
     <div>
       <h1>All Products</h1>
       <mep-filters></mep-filters>
+      <div class="container">
+        <mep-products-grid
+          [perPage]=productListConfig.perPage
+          [itemHeight]=productListConfig.itemHeight
+          [itemWidth]=productListConfig.itemWidth
+          [columns]=productListConfig.columns
+          [rows]=productListConfig.rows
+          [margin]=productListConfig.margin
+        ></mep-products-grid>
+      </div>
     </div>
   </div>
 </div>
-<div class="container">
-  <mep-products-grid
-    [perPage]=productListConfig.perPage
-    [itemHeight]=productListConfig.itemHeight
-    [itemWidth]=productListConfig.itemWidth
-    [columns]=productListConfig.columns
-    [rows]=productListConfig.rows
-    [margin]=productListConfig.margin
-  ></mep-products-grid>
-</div>
+
 
