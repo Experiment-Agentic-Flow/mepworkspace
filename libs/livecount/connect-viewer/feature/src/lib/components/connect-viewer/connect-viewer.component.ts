@@ -34,12 +34,12 @@ export class ConnectViewerComponent implements OnInit {
       .pipe(
         withLatestFrom(
           this.stateService.accessToken$,
-          this.stateService.selectedProjectId$,          
-          this.stateService.selectedEstimateId$,
+          this.stateService.selectedProjectId$,
+          this.stateService.selectedEstimateId$
         ),
         takeUntil(this.unsubscribe)
       )
-      .subscribe(([[modelConnectFileId, allModels], token, projectId,  selectedEstimateId]) => {
+      .subscribe(([[modelConnectFileId, allModels], token, projectId, selectedEstimateId]) => {
         this.projectId = projectId;
         this.connectToken = token;
         //to prevent loading incorrect model when opening quantity takeoff page without loading models list;
@@ -49,13 +49,15 @@ export class ConnectViewerComponent implements OnInit {
         this.modelId = selectedModelIndex === -1 ? undefined : modelConnectFileId;
         if (!this.wsApi) {
           this.connectViewer();
-        } 
+        }
       });
 
+    if (!this.quantityTakeoffApi.objects3DToHighlight$) {
+      return;
+    }
+
     this.quantityTakeoffApi.objects3DToHighlight$
-      .pipe(
-        takeUntil(this.unsubscribe)
-      )
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe((objects3DToBeHighlighted) => {
         this.objects3DToHighlight = objects3DToBeHighlighted;
         if (this.wsApi) {
@@ -64,10 +66,10 @@ export class ConnectViewerComponent implements OnInit {
       });
   }
 
-  async connectViewer() {    
+  async connectViewer() {
     const connectEnvironment = this.connectViewerConfig.trimbleConnectEnvironment as ConnectEnvironment;
     const currentIframe = document.getElementById('connect-viewer') as HTMLIFrameElement;
-    if (currentIframe) {      
+    if (currentIframe) {
       currentIframe.src = workspaceAPI.getConnectEmbedUrl(connectEnvironment);
       currentIframe.hidden = false;
       await workspaceAPI
@@ -83,7 +85,6 @@ export class ConnectViewerComponent implements OnInit {
     }
   }
   async highlight3DElement() {
-    if(this.objects3DToHighlight?.referenceId === null) return;
     await this.wsApi.viewer.setSelection(
       {
         modelObjectIds: [

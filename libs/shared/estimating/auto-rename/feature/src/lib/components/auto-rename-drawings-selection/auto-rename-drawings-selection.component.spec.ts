@@ -15,7 +15,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 describe('AutoRenameDrawingsSelectionComponent', () => {
   beforeEach(async () => {
     const autoRenameDrawingsSelectionFacadeStub = MockService(AutoRenameDrawingsSelectionFacade, {
-      activeDrawingImage$: of({ id: ''} as any),
+      activeDrawingImage$: of({ id: '' } as any),
       selectedDrawingImages$: of([]),
     });
 
@@ -114,6 +114,54 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
       ]);
     });
 
+    it('should show drawings on grid for auto rename if drawings pngpath is not null', () => {
+      const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
+      autoRenameDrawingsSelectionFacade.activeDrawingImage$ = new BehaviorSubject({
+        id: 'id-1',
+        name: 'name-1',
+        imageUrl: 'image-url-1',
+      }).asObservable();
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      drawingsApi.allActiveDrawings$ = new BehaviorSubject([
+        {
+          id: 'id-1',
+          name: 'name-1',
+          pngPath: 'image-url-1',
+        },
+        {
+          id: 'id-2',
+          name: 'name-2',
+          pngPath: 'image-url-2',
+        },
+        ,
+        {
+          id: 'id-3',
+          name: 'name-3',
+        },
+      ] as any).asObservable();
+
+      const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
+      fixture.detectChanges();
+
+      const drawingsSelectionGridComponent = fixture.debugElement
+        .query(By.directive(DrawingsSelectionGridComponent))
+        .injector.get(DrawingsSelectionGridComponent);
+      expect(drawingsSelectionGridComponent.drawingImages).toEqual([
+        {
+          id: 'id-1',
+          name: 'name-1',
+          imageUrl: 'image-url-1',
+          isActive: true,
+        },
+        {
+          id: 'id-2',
+          name: 'name-2',
+          imageUrl: 'image-url-2',
+          isActive: false,
+        },
+      ]);
+    });
+
     it('should show selected drawings on grid for auto rename', () => {
       const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
       autoRenameDrawingsSelectionFacade.selectedDrawingImages$ = of([
@@ -140,7 +188,7 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
 
     it('should emit an event when drawings are selected for auto rename', () => {
       const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
-      autoRenameDrawingsSelectionFacade.activeDrawingImage$ = of({ id: 'id-1'} as any)
+      autoRenameDrawingsSelectionFacade.activeDrawingImage$ = of({ id: 'id-1' } as any);
       spyOn(autoRenameDrawingsSelectionFacade, 'drawingImagesSelected');
       const drawingsApi = TestBed.inject(DrawingsApi);
       drawingsApi.allActiveDrawings$ = of([
@@ -163,7 +211,7 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
 
       const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
       fixture.detectChanges();
-      
+
       const drawingsSelectionGridComponent = fixture.debugElement
         .query(By.directive(DrawingsSelectionGridComponent))
         .injector.get(DrawingsSelectionGridComponent);
@@ -180,7 +228,7 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
           id: 'id-2',
           name: 'name-2',
           imageUrl: 'image-url-2',
-          isActive: false
+          isActive: false,
         },
       ]);
     });

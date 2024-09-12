@@ -34,7 +34,6 @@ import {
   getDrawingsWithAnnotations,
   loadDrawings,
   nextDrawing,
-  orchestrateCopyAnnotationsToNewDrawing,
   previousDrawing,
   realignDrawingOverlay,
   refreshDrawings,
@@ -58,6 +57,7 @@ import {
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { VersionDrawingsFacade } from './version-drawings/version-drawings.facade';
 
 describe('DrawingsFacade', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -630,23 +630,7 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('orchestrateCopyAnnotations', () => {
-    it('should dispatch a orchestrateCopyAnnotationsToNewDrawing action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.orchestrateCopyAnnotations('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        orchestrateCopyAnnotationsToNewDrawing({
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        })
-      );
-    });
-  });
+ 
 
   describe('editDrawingStatus', () => {
     it('should dispatch a editDrawingStatus action', () => {

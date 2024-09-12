@@ -1,5 +1,6 @@
-import { ItemMeasureType, CalculationBaseType } from "@hcworkspace/data-models/estimate-models";
-import { DiscountOrigin, PriceOrigin } from "@hcworkspace/takeoff/estimate/model";
+import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { DiscountOrigin, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 export interface AssemblyItem {
     estimateLineItemId: string;
@@ -24,9 +25,11 @@ export interface AssemblyItem {
     size?: string;
     totalQuantity: number;
     unitPrice: number;
-    discountMultiplier?:number;
-    netPrice?:number;
+    discountMultiplier?: number;
+    netPrice?: number;
     priceOrigin?: PriceOrigin;
     discountOrigin?: DiscountOrigin;
+    laborOrigin?: LaborOrigin;
+    laborType?: LaborUnits;
   }
   

@@ -54,7 +54,7 @@ export class AutocountMissedSymbolsTool extends AnnotationTool {
     const activeAutoCountContext = this.autocountApi.activeContext();
     let radius = 50;
     if (activeAutoCountContext.type === AutocountContextType.AddingMissedSymbols) {
-      radius = activeAutoCountContext.radius;
+      radius = activeAutoCountContext.radius || radius;
     }
 
     const missedSymbol = this.objectFactory.buildCircleForReview(this.options, pointer.x, pointer.y, radius);
