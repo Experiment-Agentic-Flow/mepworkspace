@@ -72,7 +72,7 @@ export class GlobalConstants {
   public static PROJECT_CREATION_SUCCESS = 'addNewProjectSuccess';
   public static IMPORT_SYSTEMS_FILE = 'ImportSystemsFile';
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
-  public static REORDERED_SYSTEMS_SUCCESS = 'reorderedSystemsSuccess';
+  public static SYSTEM_MANAGER_OPERATIONS_SUCCESS = 'systemManagerOperationsSuccess';
   public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
   public static REORDERED_FITTINGS_SUCCESS = 'reorderedFittingsSuccess';
   public static LINE_GRAPHICS_SUCCESS = 'lineGraphicsSuccess';
@@ -325,6 +325,8 @@ export class GlobalConstants {
   public static METRIC = 'Metric';
   public static IMPORT_EXPORT_EXCEL_RESPONSE = 'ImportExportExcelResult';
   public static PARAMETER_TEXT_MULTIPLE_VALUES = 'Multiple values';
+  public static SHOW_EDIT_DUPLICATE_ITEM_ALERT = 'showEditDuplicateElectricalItemAlert';
+  public static SHOW_EDIT_DUPLICATE_ITEM_WINDOW = 'showEditDuplicateElectricalItemUI';
 
   //family information messages
   public static PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN = 'Please use updated families and try again.';
@@ -718,6 +720,8 @@ export class GlobalConstants {
   public static NoUnreferencedFamiliesBody = 'Unreferenced families not found';
   public static UnableToDownloadGenericFamiliesTitle = 'Unable to download generic families';
   public static UnableToDownloadGenericFamiliesBody = 'Please contact administrator';
+  public static TitleForEditDuplicateElectricalItem = 'New Electrical Type creation';
+  public static BodyForEditDuplicateElectricalItem = 'Do you want to create a new Electrical Type by duplicating?';
 
   //#endregion
 
@@ -922,6 +926,7 @@ export class GlobalConstants {
   public static DockableKey = 'sp';
   public static AddFittingsKey = 'adf';
   public static ManageSrcKey = 'src';
+  public static ManageDestKey = 'dest';
 
   //#endregion
 

@@ -1,3 +1,4 @@
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedGraphicalTakeoffEntity } from './shared-graphical-takeoff.models';
 import {
   initialSharedGraphicalTakeoffState,
@@ -31,6 +32,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
           loaded: true,
           isMigratingCompanyStylesInProgress: true,
           showAddImageNoProjectPopup: true,
+          canvasMode: MODES.select,
         }
       ),
     };
@@ -45,5 +47,10 @@ describe('SharedGraphicalTakeoff Selectors', () => {
   it('getShowAddImageNoProjectPopup() should return showAddImageNoProjectPopup value', () => {
     const result = SharedGraphicalTakeoffSelectors.getShowAddImageNoProjectPopup(state);
     expect(result).toBe(true);
+  });
+
+  it('getCanvasMode() should return canvasMode value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getCanvasMode(state);
+    expect(result).toBe(MODES.select);
   });
 });

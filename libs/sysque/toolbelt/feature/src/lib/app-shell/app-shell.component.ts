@@ -81,6 +81,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public itemName = '';
   public currentItem: Item;
   public destSelectedSystem: string;
+  public isEditDuplicateElectricalItemAlert = false;
   @ViewChild(SystemPanelFrameComponent) systemPanelFrameComponent: SystemPanelFrameComponent;
 
   //#endregion
@@ -316,16 +317,21 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public onConfirmationClick(): void {
     this.areMissing = false;
     if (this.confirmationButton === GlobalConstants.Yes) {
-      switch (this.downloadType) {
-        case GlobalConstants.MissingFamiliesType:
-          this.missingFamiliesLogic();
-          break;
-        case GlobalConstants.UnreferencedFamiliesType:
-          this.unreferencedFamiliesLogic();
-          break;
-        case GlobalConstants.GenericFamilies:
-          this.updateGenericFittingsLogic();
-          break;
+      if (!this.isEditDuplicateElectricalItemAlert) {
+        switch (this.downloadType) {
+          case GlobalConstants.MissingFamiliesType:
+            this.missingFamiliesLogic();
+            break;
+          case GlobalConstants.UnreferencedFamiliesType:
+            this.unreferencedFamiliesLogic();
+            break;
+          case GlobalConstants.GenericFamilies:
+            this.updateGenericFittingsLogic();
+            break;
+        }
+      } else {
+        this.isEditDuplicateElectricalItemAlert = false;
+        this.facade.updateLocalStorage(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, true);
       }
     } else if (this.confirmationButton === GlobalConstants.Dismiss) {
       this.isError = false;
@@ -334,9 +340,14 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public onDisapprovalClick(): void {
-    this.areMissing = false;
-    this.isLoading = false;
-    this.checkInvalidShortcuts();
+    if (!this.isEditDuplicateElectricalItemAlert) {
+      this.areMissing = false;
+      this.isLoading = false;
+      this.checkInvalidShortcuts();
+    } else {
+      this.isEditDuplicateElectricalItemAlert = false;
+      this.facade.updateLocalStorage(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, false);
+    }
   }
 
   public resolvePopupVisibility(config: SysquePopupConfig): void {
@@ -539,6 +550,26 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.getApplyPanelAlertInfo(event.newValue);
       this.cd.detectChanges();
     }
+
+    if (event.key === GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_ALERT) {
+      if (event.newValue === '') {
+        return;
+      }
+      this.isEditDuplicateElectricalItemAlert = true;
+      this.dialogTitle = GlobalConstants.TitleForEditDuplicateElectricalItem;
+      this.dialogBody = GlobalConstants.BodyForEditDuplicateElectricalItem;
+      this.cd.detectChanges();
+    }
+
+    if (event.key === GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_ALERT) {
+      if (event.newValue === '') {
+        return;
+      }
+      this.isEditDuplicateElectricalItemAlert = true;
+      this.dialogTitle = GlobalConstants.TitleForEditDuplicateElectricalItem;
+      this.dialogBody = GlobalConstants.BodyForEditDuplicateElectricalItem;
+      this.cd.detectChanges();
+    }
   }
 
   //#region Copy Paste logic
@@ -576,6 +607,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.duplicateItemList = null;
     this.duplicateListIndex = 0;
     this.replaceAll = false;
+    this.cd.detectChanges();
   }
 
   public getAlertInfo(): void {

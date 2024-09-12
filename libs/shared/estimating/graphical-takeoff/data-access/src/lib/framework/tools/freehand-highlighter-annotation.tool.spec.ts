@@ -1,13 +1,16 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import CallbackInvoker from '../core/callback-invoker';
@@ -20,6 +23,7 @@ import { FreehandHighlighterAnnotationTool } from './freehand-highlighter-annota
 describe('HighlighterTool', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
   let dataSerializer: DataSerializer;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let tool: FreehandHighlighterAnnotationTool;
 
@@ -31,6 +35,12 @@ describe('HighlighterTool', () => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -41,13 +51,13 @@ describe('HighlighterTool', () => {
       providers: [
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: DataSerializer, useValue: dataSerializer },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
     }).inject(FreehandHighlighterAnnotationTool);
     tool.initialize(ActiveCanvas.foregroundCanvas);
 
     ActiveTool.setDefaultTool();
-    ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationGroupType.freehandHighlighter;
     ActiveMode.isPanning = false;
 
