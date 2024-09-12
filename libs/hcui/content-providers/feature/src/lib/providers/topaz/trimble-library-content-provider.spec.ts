@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
@@ -11,7 +10,6 @@ import {
   ExtendedDiscoveryItem,
   TrimbleContentListItem,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
-import { DiscountOrigin, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { TopazComponentContentProvider } from './topaz-component-content-provider';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
