@@ -2486,7 +2486,8 @@ describe('AppShellComponent', () => {
       cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
-      wirefillSpec: ''
+      wirefillSpec: '',
+      panelName: ''
     };
     jest.spyOn(appShellFacade, 'getLocalStorage').mockReturnValue(dockedState);
     jest.spyOn(appShellFacade, 'checkIfUnreferencedFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
@@ -2526,7 +2527,8 @@ describe('AppShellComponent', () => {
       cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
-      wirefillSpec: ''
+      wirefillSpec: '',
+      panelName: ''
     };
     jest.spyOn(appShellFacade, 'getLocalStorage').mockReturnValue(dockedState);
     jest.spyOn(appShellFacade, 'checkIfUnreferencedFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.NotDownload));

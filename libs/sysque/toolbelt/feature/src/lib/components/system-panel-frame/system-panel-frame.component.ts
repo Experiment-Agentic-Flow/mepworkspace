@@ -268,6 +268,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.ClearValueOnProjectChange();
     this.dockedState.projectName = event;
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.wireSpecList = await this.facade.getWireFillList(event, this.dockedState.selectedCategory);
   }
 
@@ -498,12 +499,14 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.disableApplyBtn = true;
     this.circuitList = await this.facade.getCircuitList(event.PanelName, event.ProjectName);
 
-    this.circuitList.forEach((element) => {
-      this.checkBoxConfigs.push(CheckBoxConfig.create(element, false));
+    this.circuitList.forEach((element, index) => {
+      this.checkBoxConfigs.push(CheckBoxConfig.create(element, false, index));
     });
 
     this.dockedState.projectAndPanelName = [event.ProjectName, event.PanelName];
     this.dockedState.checkBoxConfigs = [];
+    this.dockedState.panelName = event.PanelName;
+    this.dockedState.projectName = event.ProjectName;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 

@@ -120,6 +120,9 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       return;
     }
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    const circuitsLabels = (this.dockedState.checkBoxConfigs || []).filter(config => config && 
+      config.order !== undefined && config.label !== undefined).sort((a, b) => a.order - b.order).map(config => config.label).join('_');
+
     const dockableDrawingObjectProperties: DockableDrawingObject = {
       systemSelected: this.dockedState.selectedSystem,
       categorySelected: this.dockedState.selectedCategory,
@@ -128,7 +131,11 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       isProcessOnlyFitting: this.dockedState.onlyFittingProcess,
       isSysQueConnectOn: this.categoryFacade.getSysqueConnectState(),
       isHangerNeeded: this.dockedState.isHangerNeeded,
-      cableTrayNumberText: this.dockedState.cableTrayNumberText
+      cableTrayNumberText: this.dockedState.cableTrayNumberText,
+      projectName: this.dockedState.projectName,
+      panelName: this.dockedState.panelName,
+      wireFillSpec: this.dockedState.wirefillSpec,
+      circuits: circuitsLabels,
     };
 
     this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);

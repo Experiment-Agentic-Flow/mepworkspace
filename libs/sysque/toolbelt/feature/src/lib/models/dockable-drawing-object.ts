@@ -16,4 +16,8 @@ export class DockableDrawingObject {
   isHangerNeeded?: boolean;
   isCutIn?: boolean;
   cableTrayNumberText?: SysqueNumberBoxVM[] = [];
+  projectName?: string;
+  panelName?: string;
+  circuits?: string;
+  wireFillSpec?: string;
 }
