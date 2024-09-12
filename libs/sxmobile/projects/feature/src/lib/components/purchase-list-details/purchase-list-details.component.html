@@ -35,16 +35,16 @@
     </div>
   </div>
   <div class="filter-buttons d-flex">
-    <div class="filter-button" *ngFor="let btn of filterButtons">
+    <div class="filter-button" *ngFor="let code of (commodityCodes$ | async); let i = index">
       <div
-        [id]="btn.id"
+        [id]="code.id"
         class="mobile-btn-outlined quick-list-btn"
-        (click)="handleFilterButtonClick(btn)"
-        [ngClass]="{'filter-button-active':btn.active}"
+        (click)="handleFilterButtonClick(code)"
+        [ngClass]="{'filter-button-active':code.active}"
       >
         <div class="button-content">
-          <span [ngClass]="{'filter-button-active-text':btn.active}">
-            {{ btn.text }}
+          <span [ngClass]="{'filter-button-active-text':code.active}">
+            {{ code.text }}
           </span>
         </div>
       </div>
