@@ -93,6 +93,7 @@ export class TakeoffContentService {
       priceOrigin: contentItem.priceOrigin,
       discountOrigin: contentItem.discountOrigin,
       laborOrigin: contentItem.laborOrigin,
+      laborType: contentItem.laborType,
 
       // Calculated server side
       laborTotal: 0,      

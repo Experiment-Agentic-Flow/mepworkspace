@@ -1,13 +1,19 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import {
-  MeasureTypeCellTemplateComponent,
-} from '@hcworkspace/takeoff/estimate/ui';
+import { MeasureTypeCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService } from '@ngneat/transloco';
+import { take } from 'rxjs';
 
 @Injectable()
 export class TakeoffItemToReplaceGridColumnDefinition {
-  constructor(public translocoService: TranslocoService) {}
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+
+  constructor(public translocoService: TranslocoService) {
+    this.featureFlagsApi.featureTopazUserPricing$.pipe(take(1)).subscribe((hasFeatureTopazUserPricing) => {
+      this.price.dataField = hasFeatureTopazUserPricing ? 'netPrice' : 'unitPrice';
+    });
+  }
 
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
@@ -46,7 +52,7 @@ export class TakeoffItemToReplaceGridColumnDefinition {
 
   price = createColumnOptions({
     alignment: 'right',
-    dataField: 'netPrice',
+    dataField: 'unitPrice',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.price'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
@@ -55,9 +61,9 @@ export class TakeoffItemToReplaceGridColumnDefinition {
   labor = createColumnOptions({
     alignment: 'right',
     dataField: 'labor',
-    caption: `${this.translocoService.translate('estimateTakeoffFeature.grid.labor')} (${this.translocoService.translate(
-      'estimateTakeoffFeature.grid.hrs'
-    )})`,
+    caption: `${this.translocoService.translate(
+      'estimateTakeoffFeature.grid.labor'
+    )} (${this.translocoService.translate('estimateTakeoffFeature.grid.hrs')})`,
     cellTemplate: 'precisionThreeCell',
   });
 

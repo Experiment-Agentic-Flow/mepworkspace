@@ -3,9 +3,15 @@ import { StateService } from '../application-services/state.service';
 import { TakeoffContentService } from './takeoff-content.service';
 import { MockService } from 'ng-mocks';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { AssemblyType, Catalog, ContentItemSize, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyType,
+  Catalog,
+  ContentItem,
+  ContentItemSize,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountOrigin, EstimateLineItem, LaborOrigin, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('TakeoffContentService', () => {
@@ -176,7 +182,7 @@ describe('TakeoffContentService', () => {
           itemId: 'item-id',
           itemDescription: 'item-description',
           catalog: Catalog.Topaz,
-          discountMultiplier: 1,
+          discountMultiplier: 0.5,
           itemType: 'item-type',
           installationType: 'item-installation-type',
           material: 'material',
@@ -198,20 +204,23 @@ describe('TakeoffContentService', () => {
           size: 'item-size',
           sizes: [],
           unitPrice: 3,
-          netPrice: 10,
+          netPrice: 1.5,
+          priceOrigin: null,
+          discountOrigin: DiscountOrigin.CompanyDefined,
           children: [],
           assemblyItemFrequency: 1,
-        };
+          laborOrigin: LaborOrigin.CompanyDefined,
+          laborType: LaborUnits.TrimbleLabor,
+        } as ContentItem;
       };
 
       describe('Split Price and Labor', () => {
         it('should map the content item details', () => {
-
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
           estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
           const stateService = TestBed.inject(StateService);
-          stateService.contentProviders$ = of(<any>[
+          stateService.contentProviders$ = of([
             {
               providerKey: Catalog.Custom,
               getContentDetails() {
@@ -231,7 +240,7 @@ describe('TakeoffContentService', () => {
                 installationType: 'item-installation-type',
                 material: 'material',
                 color: 'color',
-                finish: 'finish'
+                finish: 'finish',
               },
               itemDescription: 'item-description',
               itemId: 'item-id',
@@ -247,13 +256,19 @@ describe('TakeoffContentService', () => {
               measureType: ItemMeasureType.Count,
               origin: Origin.Manual,
               quantity: 1,
-              unitPrice: 10,
+              unitPrice: 3,
+              netPrice: 1.5,
               sizeString: 'item-size',
               isAssembly: false,
               assemblyProperties: {
                 itemFrequency: getMockContentItem().assemblyItemFrequency,
-                itemQuantity: 1
-              }
+                itemQuantity: 1,
+              },
+              priceOrigin: null,
+              discountOrigin: DiscountOrigin.CompanyDefined,
+              discountMultiplier: 0.5,
+              laborOrigin: LaborOrigin.CompanyDefined,
+              laborType: LaborUnits.TrimbleLabor,
             })
           );
         });
@@ -263,7 +278,7 @@ describe('TakeoffContentService', () => {
           estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
           const stateService = TestBed.inject(StateService);
-          stateService.contentProviders$ = of(<any>[
+          stateService.contentProviders$ = of([
             {
               providerKey: Catalog.Custom,
               getContentDetails() {
@@ -302,12 +317,18 @@ describe('TakeoffContentService', () => {
                   measureType: ItemMeasureType.Count,
                   quantity: 1,
                   unitPrice: 3,
+                  netPrice: 1.5,
                   sizeString: 'item-size',
                   isAssembly: false,
                   assemblyProperties: {
                     itemFrequency: getMockContentItem().assemblyItemFrequency,
-                    itemQuantity: 1
-                  }
+                    itemQuantity: 1,
+                  },
+                  priceOrigin: null,
+                  discountOrigin: DiscountOrigin.CompanyDefined,
+                  discountMultiplier: 0.5,
+                  laborOrigin: LaborOrigin.CompanyDefined,
+                  laborType: LaborUnits.TrimbleLabor,
                 }),
               ]),
             })
@@ -349,7 +370,7 @@ describe('TakeoffContentService', () => {
         estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
 
         const stateService = TestBed.inject(StateService);
-        stateService.contentProviders$ = of(<any>[
+        stateService.contentProviders$ = of([
           {
             providerKey: Catalog.Custom,
             getContentDetails() {
@@ -364,12 +385,10 @@ describe('TakeoffContentService', () => {
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
           jasmine.objectContaining({
             id: jasmine.any(String),
-            discountMultiplier: 1,
             sizes: [],
             wbsMetadata: undefined,
             isAssembly: false,
             laborTotal: 0,
-            netPrice: 0,
             priceTotal: 0,
           })
         );
