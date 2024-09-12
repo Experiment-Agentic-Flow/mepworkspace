@@ -1139,6 +1139,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
             this.disapprovalButton = GlobalConstants.No;
             this.dialogTitle = GlobalConstants.DownloadMissingFamiliesTitle;
             this.dialogBody = GlobalConstants.DownloadMissingFamiliesBody;
+            this.downloadType = GlobalConstants.MissingFamiliesType;
             break;
           case DownloadFamiliesReturnCodes.NotDownload:
             this.areMissing = false;

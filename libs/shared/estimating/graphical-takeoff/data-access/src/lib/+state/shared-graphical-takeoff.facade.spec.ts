@@ -23,8 +23,10 @@ import {
   selectAnnotationsByGroupIds,
   selectAnnotationsByTakeoffIds,
   toggleAddImageNoProjectPopup,
+  setPendingCalibration,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
+import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 
 describe('SharedGraphicalTakeoffFacade', () => {
   let facade: SharedGraphicalTakeoffFacade;
@@ -301,7 +303,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('activateAutoCountMissedSymbolsTool', () => {
-    it('should dispatch action to activate the autocount missed sumbol tool', () => {
+    it('should dispatch action to activate the autocount missed symbol tool', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -354,4 +356,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledOnceWith(changeCanvasMode({ mode: MODES.select }));
     });
   });
+
+  describe('setPendingCalibration', () => {
+      it('should dispatch action to cancel run', () => {
+        const store = TestBed.inject(Store);
+        const dispatchSpy = spyOn(store, 'dispatch');
+        const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+        const calibration = { drawingId: 'drawingId' } as PendingCalibration;
+
+        subject.setPendingCalibration({ drawingId: 'drawingId' });
+        expect(dispatchSpy).toHaveBeenCalledOnceWith(setPendingCalibration({ calibration }));
+      });
+  });
+
 });
