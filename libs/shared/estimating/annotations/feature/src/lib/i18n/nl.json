@@ -108,16 +108,7 @@
     "cannotDeleteMessage": "U kunt deze tekening niet uit deze calculatie verwijderen, omdat er al hoeveelheden of annotaties zijn die zijn geassocieerd met deze tekening.",
     "cannotDeleteHeader": "Niet in staat om tekening te verwijderen",
     "sureToDelete": "Weet u zeker dat u de tekening wilt verwijderen \"{{drawingName}}\"?",
-    "delete": "Verwijderen",
-    "calibrate": {
-      "title": "Tekening kalibreren ",
-      "titleWorkspace": "Werkruimte kalibreren",
-      "message": "Klik op de tekening om de afstand tussen twee bekende punten te tekenen.",
-      "labelUS": "Afstand in voet",
-      "labelMetric": "Afstand in meters",
-      "placeholder": "Afstand invoeren",
-      "setScale": "Schaal instellen "
-    }
+    "delete": "Verwijderen"
   },
   "workspaceProperties": {
     "createWorkspace": "Werkruimte aanmaken",
