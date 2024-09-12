@@ -29,7 +29,7 @@ export interface IAddFittingPanelFrameFacade {
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
   getFittings(systemName: string, categoryName: string): Observable<Item[]>;
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
-  checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]>;
+  checkForDuplicateItems(items: PastedItemsInfo[]): Promise<PastedItemsInfo[]>;
 }
 
 export const ADD_FITTING_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IAddFittingPanelFrameFacade>(

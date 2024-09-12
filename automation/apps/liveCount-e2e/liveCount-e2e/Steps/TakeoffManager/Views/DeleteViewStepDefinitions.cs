@@ -35,10 +35,10 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
       _spinner = spinner;
     }
 
-    [Given(@"removed the ItemType grouping from the default view, and saved it as a new view")]
-    public void GivenRemovedTheItemTypeGroupingFromTheDefaultViewAndSavedItAsANewView()
+    [Given(@"sort the ItemType from the default view, and saved it as a new view")]
+    public void GivenSortTheItemTypeFromTheDefaultViewAndSavedItAsANewView()
     {
-      _takeoffManagerTableHelper.RemoveItemTypeGrouping();
+      _takeoffManagerTablePage.ClickColumnHeaderToSort(5);
       _takeoffManagerTableHelper.SaveTheCurrentViewAsANewView(ViewName);
     }
 
@@ -70,7 +70,6 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     public void WhenClicksTheDeleteViewButtonInTheConfirmationDialog()
     {
       _takeoffManagerTablePage.ClickDeleteViewButtonInConfirmationDialog();
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
     }
 
     [When(@"the estimator clicks the View Options button")]
