@@ -3,6 +3,7 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { FabricFreehandHighlighterAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
@@ -25,9 +26,10 @@ export class FreehandHighlighterAnnotationTool extends AnnotationTool {
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
     private dataSerializer: DataSerializer,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities);
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   isActive() {

@@ -22,6 +22,7 @@ describe('KeyboardEventsProcessor', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
   let pasteManager: PasteManager;
+  let utilities: Utilities;
   let enableTrimbleConnectProjectsBehaviorSubject: BehaviorSubject<boolean>;
   let isEstimateLinkedToProjectBehaviorSubject: BehaviorSubject<boolean>;
 
@@ -57,14 +58,17 @@ describe('KeyboardEventsProcessor', () => {
     pasteManager = MockService(PasteManager);
     spyOnAllFunctions(pasteManager);
 
+    utilities = MockService(Utilities);
+
     TestBed.configureTestingModule({
       providers: [
         KeyboardEventsProcessor,
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: ImageAnnotationProcessor, useValue: imageAnnotationProcessor },
+        { provide: PasteManager, useValue: pasteManager },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
-        { provide: PasteManager, useValue: pasteManager },
+        { provide: Utilities, useValue: utilities },
       ],
     });
     subject = TestBed.inject(KeyboardEventsProcessor);
