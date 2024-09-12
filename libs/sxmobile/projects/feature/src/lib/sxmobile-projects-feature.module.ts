@@ -37,8 +37,9 @@ import { ProductDetailsComponent } from './components/product-details/product-de
 import { NgSelectModule } from '@ng-select/ng-select';
 import { QuickListComponent } from './containers/quick-list/quick-list.component';
 import { QuickListItemComponent } from './components/quick-list-item/quick-list-item.component';
-import { ListResolverService } from "./services/list-resolver.service";
 import { SearchMode } from "@hcworkspace/sxmobile/projects/model";
+import { ProductsGridComponent } from "./components/product-grid/products-grid.component";
+import { ProductTileComponent } from "./components/product-tile/product-tile.component";
 
 export const projectRoutes: Route[] = [
   {
@@ -62,7 +63,6 @@ export const projectRoutes: Route[] = [
     path: ':projectId/purchaselist/:listId',
     pathMatch: 'full',
     component: PurchaseListDetailsComponent,
-    resolve: { data: ListResolverService },
     data: {
       searchMode: SearchMode.ListProducts
     }
@@ -115,6 +115,8 @@ export const projectRoutes: Route[] = [
     ProductDetailsComponent,
     QuickListComponent,
     QuickListItemComponent,
+    ProductsGridComponent,
+    ProductTileComponent,
   ],
   exports: [
     ProjectsComponent,
