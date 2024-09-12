@@ -24,7 +24,7 @@ export class TypicalsService {
     });
   }
 
-  createTypical(typicalData: { estimateId: string; name: string }): Observable<any> {
+  createTypical(typicalData: { estimateId: string; name: string }): Observable<boolean> {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals', typicalData);
   }
 
@@ -35,6 +35,11 @@ export class TypicalsService {
         `&estimateId=${typicalData.estimateId}`
     );
   }
+
+  editTypical(typicalData: { estimateId: string; name: string }): Observable<any> {
+    return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/edit', typicalData);
+  }
+
   getDataSourceConfiguration(dataSource: any) {
     let loadUrl: string;
     loadUrl = `${this.estimateLineItemURI}/v2/estimatelineitem/records`;

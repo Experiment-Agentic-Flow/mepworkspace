@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { catchError, concatMap, map, raceWith } from 'rxjs/operators';
+import { catchError, concatMap, map, raceWith, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { TranslocoService } from '@ngneat/transloco';
@@ -37,20 +37,21 @@ export class QuantityTakeoffManagerEffects {
   highlight3DObjects$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.rowSelected),
-      concatMap((action) => {
-        let row = action.value;
+      switchMap((action) => {
+        const row = action.value;
+  
+        if (!row || row.origin === OriginType.manual) {
+          return of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight());
+        }
+  
         if (row.parentId === null && (row.origin === OriginType.model3D || row.origin === OriginType.varies)) {
           return this.quantityTakeoffService.getModel3DIndicesAssociatedWithTakeoffItem(row.estimateId, row.id).pipe(
-            map((value) => {
-              return QuantityTakeoffManagerAction.set3DObjectsToHighlight({value});
-            }),
-            catchError(() => {
-              return of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight());
-            })
+            map((value) => QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value })),
+            catchError(() => of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight()))
           );
-        } else {
-          return of(QuantityTakeoffManagerAction.set3DObjectsToHighlight({value: [row.model3DItemIdIndex.idx]}));
         }
+  
+        return of(QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value: [row.model3DItemIdIndex.idx] }));
       })
     )
   );

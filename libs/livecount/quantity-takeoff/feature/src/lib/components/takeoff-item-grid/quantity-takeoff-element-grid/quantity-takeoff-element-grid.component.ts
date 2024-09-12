@@ -36,6 +36,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() elementUpdated: EventEmitter<string> = new EventEmitter();
   isRowSelected: boolean;
+  isItemRowSelected: boolean;
+  doNotTriggerOnSelectionChanged = false;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -46,16 +48,20 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.setUpGridOptions();
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
+      this.isItemRowSelected = false;
       if (row) {
         if (!row.parentId) {
+          this.isItemRowSelected = true;
           this.elementGrid.dxGrid?.instance?.deselectAll();
         } else if (
           row.parentId !== null &&
           this.selectedRow &&
           this.selectedRow?.parentId !== null &&
-          this.selectedRow?.parentId !== row.parentId //different takeoff element selected
+          this.selectedRow?.parentId !== row.parentId // takeoff element from a different parent is selected
         ) {
+          this.doNotTriggerOnSelectionChanged = true;
           this.elementGrid.dxGrid?.instance?.deselectRows([this.selectedRow.id]);
+          this.doNotTriggerOnSelectionChanged = false;
         }
         this.selectedRow = row;
       }
@@ -63,7 +69,11 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   ngOnChanges(changes: any) {
-    if (changes.gridState && changes.gridState.currentValue && !this.isEqual(changes['gridState'].currentValue, changes['gridState'].previousValue)) {
+    if (
+      changes.gridState &&
+      changes.gridState.currentValue &&
+      !this.isEqual(changes['gridState'].currentValue, changes['gridState'].previousValue)
+    ) {
       this._gridState = changes.gridState.currentValue;
       this.setGridState();
     }
@@ -93,9 +103,9 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   private setUpGridOptions() {
     let gridColumns = this.gridConfig.getGridColumns();
-    gridColumns = gridColumns.map(col => ({
+    gridColumns = gridColumns.map((col) => ({
       ...col,
-      allowFiltering: false
+      allowFiltering: false,
     }));
     this.gridOptions = createGridOptions({
       columns: gridColumns,
@@ -138,13 +148,20 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private onSelectionChanged(e) {
-    if (this.isRowSelected) {
-      // item grid selection changed and element grid selection cleared.
-      this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData[0]);
+    if (this.doNotTriggerOnSelectionChanged) {
+      return;
+    }
+    if (this.isRowSelected || this.rowDeselected(e)) {
+      const selectedData = e.selectedRowsData[0];
+      this.quantityTakeoffManagerFacade.rowSelected(selectedData);
       this.selectedRows.next(e.selectedRowsData || []);
-      this.selectedRow = e.selectedRowsData[0];
+      this.selectedRow = selectedData;
       this.isRowSelected = false;
     }
+  }
+
+  private rowDeselected(e): boolean {
+    return !this.isItemRowSelected && e.currentDeselectedRowKeys.length > 0;
   }
 
   private onContentReady(e) {
