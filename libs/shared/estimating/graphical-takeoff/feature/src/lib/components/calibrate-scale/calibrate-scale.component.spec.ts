@@ -522,7 +522,7 @@ describe('CalibrateDrawingPaneComponent', () => {
               },
               drawingLength: 12.34,
             };
-            const updateSpy = spyOn(component, 'updateAnnotationsForScaleChange').and.returnValue(null);
+            const updateSpy = spyOn(annotationsFacade, 'updateAnnotationsScale');;
             component.onCalibrateComplete();
 
             expect(drawingsApi.saveCalibratedDrawingScale).toHaveBeenCalledWith(
@@ -533,6 +533,36 @@ describe('CalibrateDrawingPaneComponent', () => {
 
             expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
             expect(updateSpy).toHaveBeenCalled();
+          });
+
+          it('should not updateAnnotationsScale with a scale multiplier of 1', () => {
+            drawingsApi.activeDrawingScale$ = of(<any>{ id: 'test-scale-1', scale: 1 });
+            spyOn(sharedGraphicalTakeoffFacade, 'pendingCalibration').and.returnValue({
+              drawingId: 'activeDrawingId',
+            } as PendingCalibration);
+            createComponent();
+            const scale = {
+              id: 'newScaleId',
+              drawingId: 'drawingId',
+              drawingUoM: {
+                isMetric: false,
+              },
+              drawingLength: 12.34,
+              screenLength: 12.34,
+            };
+            component.calculatedScale = scale
+            component.currentScale = scale
+            const updateSpy = spyOn(annotationsFacade, 'updateAnnotationsScale');
+            component.onCalibrateComplete();
+
+            expect(drawingsApi.saveCalibratedDrawingScale).toHaveBeenCalledWith(
+              jasmine.objectContaining({
+                name: '1" = 12.34\'',
+              })
+            );
+
+            expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
+            expect(updateSpy).not.toHaveBeenCalled();
           });
         });
 
