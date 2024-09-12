@@ -15,12 +15,11 @@ import { DockableMessagesService } from '../../../../utils/src/lib/sysque-dockab
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
+import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
-  let localStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
-    updateDispatchLocalStorage: jest.fn(),
-  });
+  let localStorageService: jest.Mocked<LocalStorageService>;
 
   let worksharingService: WorksharingService = <WorksharingService>(<unknown>{
     setWorksharingInProgress: jest.fn(),
@@ -57,7 +56,8 @@ describe('DockableReceiveController', () => {
     setWireFillSpecInformationNotAvailable: jest.fn(),
     setCommentsOrConduitIdMissing: jest.fn(),
     setConduitFillExceeds40PercentCheckingOrNotError: jest.fn(),
-    setUpdatingExtendedData: jest.fn()
+    setUpdatingExtendedData: jest.fn(),
+    setUnableToProcessFittingsError: jest.fn()
   });
 
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
@@ -66,6 +66,9 @@ describe('DockableReceiveController', () => {
     acrylicSurfaceService = {
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
+    localStorageService = {
+      updateDispatchLocalStorage: jest.fn(),
+    } as unknown as jest.Mocked<LocalStorageService>;
     controller = new DockableReceiveController(localStorageService, worksharingService, processingService, dockableMessagesService, acrylicSurfaceService);
   });
 
@@ -388,6 +391,12 @@ describe('DockableReceiveController', () => {
     expect(spy).toHaveBeenCalledWith(true, false);
   });
 
+  it('should call setUnableToProcessFittingsError when UnableToProcessFittingsError is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setUnableToProcessFittingsError');
+    controller.UnableToProcessFittingsError();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
   it('should call hide on acrylicSurfaceService when CloseAction is called', () => {
     controller.CloseAction();
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
@@ -401,5 +410,27 @@ describe('DockableReceiveController', () => {
     controller.SysQueConnectResult(response);
   
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
+  });
+
+  it('should update the download generic families status in local storage', () => {
+    // Arrange
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.DownloadGenericFittingsStart();
+
+    // Assert
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'true');
+  });
+
+  it('should trigger when ended downloading generic families status in local storage', () => {
+    // Arrange
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.DownloadGenericFittingsEnd();
+
+    // Assert
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'false');
   });
 });

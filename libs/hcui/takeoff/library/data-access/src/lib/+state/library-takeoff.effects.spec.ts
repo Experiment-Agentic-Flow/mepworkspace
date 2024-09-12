@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { DiscountOrigin, EstimateLineItem, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
@@ -13,9 +16,6 @@ import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { LibraryTakeoffEffects } from './library-takeoff.effects';
 import { LibraryTakeoffState, initialState } from './library-takeoff.reducer';
 import * as LibraryTakeoffQuery from './library-takeoff.selectors';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('LibraryTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -290,7 +290,7 @@ describe('LibraryTakeoffEffects', () => {
 
   describe('pricingDetails$', () => {
     [undefined, null].forEach((discountMultiplier) => {
-      it(`should map content details loaded action into takeoff price loaded action using unitPrice 
+      it(`should map content details loaded action into takeoff price loaded action using unitPrice
         when discountMultiplier is ${JSON.stringify(discountMultiplier)}`, () => {
         const contentDetails = {
           unitPrice: 1.12,
@@ -312,7 +312,7 @@ describe('LibraryTakeoffEffects', () => {
       });
 
       [0, 1, 0.5].forEach((discountMultiplier) => {
-        it(`should map content details loaded action into takeoff price loaded action using netPrice 
+        it(`should map content details loaded action into takeoff price loaded action using netPrice
             when discountMultiplier is set to ${discountMultiplier}`, () => {
           const netPrice = 1.12 * discountMultiplier;
           const contentDetails = {
@@ -381,8 +381,11 @@ describe('LibraryTakeoffEffects', () => {
         color: 'color',
         finish: 'finish',
         priceOrigin: PriceOrigin.CompanyDefined,
+        discountOrigin: DiscountOrigin.CompanyDefined,
         discountMultiplier: 0.5,
         unitPrice: 1.23,
+        laborOrigin: LaborOrigin.Trimble,
+        laborType: LaborUnits.TrimbleLabor,
       } as LibraryTakeoffState;
 
       const storeMock = TestBed.inject(MockStore);
@@ -405,8 +408,11 @@ describe('LibraryTakeoffEffects', () => {
           finish: 'finish',
         },
         priceOrigin: PriceOrigin.CompanyDefined,
+        discountOrigin: DiscountOrigin.CompanyDefined,
         discountMultiplier: 0.5,
         unitPrice: 1.23,
+        laborOrigin: LaborOrigin.Trimble,
+        laborType: LaborUnits.TrimbleLabor,
       };
 
       expect(emits[0]).toEqual(

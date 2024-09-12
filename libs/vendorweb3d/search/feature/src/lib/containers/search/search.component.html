@@ -1,1 +1,6 @@
-<h1>works</h1>
+<mep-general-page-header></mep-general-page-header>
+
+<div class="breadcrumbs-container">
+    <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onBreadcrumbChange($event)"
+                    maxItemsShown="4"></mep-breadcrumb>
+</div>

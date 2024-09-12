@@ -156,7 +156,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     id: 'drawingNewVersion',
     type: 'snack-feature',
     okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.drawingNewVersion.compareButton'),
-    icon: 'stars',
   } as FeatureSnackbarConfig;
 
   isDrawingCompareListDialogVisible = false;

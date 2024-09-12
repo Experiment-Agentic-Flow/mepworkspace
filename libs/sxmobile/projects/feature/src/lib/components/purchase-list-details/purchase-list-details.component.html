@@ -101,18 +101,18 @@
             class="mobile-btn-outlined quick-list-btn"
             type="default"
             *ngIf="!isInQuickList(item)"
-            (click)="addToQuickList(item, i)"
+            (touchend)="addToQuickList(item)"
           >
             <img src="/assets/images/quick-list-white.svg" class="chevron-icon"/>
           </dx-button>
           <ng-container *ngIf="isInQuickList(item)">
-            <mep-counter-button [counter]="getAmount(item)" (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
+            <mep-counter-button [config]="getCounterConfig(item)" (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
             <dx-button
               [id]="'listViewBinBtn-'+i"
               stylingMode="outlined"
               class="mobile-btn-outlined quick-list-btn"
               type="default"
-              (click)="removeFromQuickList(item, i)"
+              (touchend)="removeFromQuickList(item)"
             >
               <img src="/assets/images/bin-white.svg" class="chevron-icon"/>
             </dx-button>
@@ -129,18 +129,20 @@
             class="mobile-btn-outlined quick-list-btn"
             type="default"
             *ngIf="!isInQuickList(item)"
-            (click)="addToQuickList(item, i)"
+            (pointerdown)="addToQuickList(item)"
+            (touchend)="addToQuickList(item)"
           >
             <img src="/assets/images/quick-list-white.svg" class="chevron-icon"/>
           </dx-button>
           <ng-container *ngIf="isInQuickList(item)">
-            <mep-counter-button [counter]="getAmount(item)" (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
+            <mep-counter-button [config]="getCounterConfig(item)" (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
             <dx-button
               [id]="'cardViewBinBtn-'+i"
               stylingMode="outlined"
               class="mobile-btn-outlined quick-list-btn"
               type="default"
-              (click)="removeFromQuickList(item, i)"
+              (pointerdown)="removeFromQuickList(item)"
+              (touchend)="removeFromQuickList(item)"
             >
               <img src="/assets/images/bin-white.svg" class="chevron-icon"/>
             </dx-button>

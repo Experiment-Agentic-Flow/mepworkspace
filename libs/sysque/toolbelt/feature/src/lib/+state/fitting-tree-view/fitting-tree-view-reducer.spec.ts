@@ -1,5 +1,4 @@
-import { FittingTreeView } from '../../models/fitting-tree-view-vm';
-import { GetResultInformationFromTreeViewFolderSuccess, GetTreeViewRootDirectorySucces, UpdateTreeViewNodeOnExpansionChangedSuccess } from './fitting-tree-view-actions';
+import { GetResultInformationFromTreeViewFolderSuccess, GetTreeViewRootDirectorySucces } from './fitting-tree-view-actions';
 import { FittingTreeViewReducer, initialFittingTreeViewState } from './fitting-tree-view-reducer';
 
 describe('FittingTreeViewReducer', () => {
@@ -9,17 +8,6 @@ describe('FittingTreeViewReducer', () => {
       updatedTreeViewItem: {},
       treeViewResultInformation:  [],
     
-    });
-  });
-
-  it('should update updatedTreeViewItem on UpdateTreeViewNodeOnExpansionChangedSuccess action', () => {
-    const updatedTreeViewItem =new FittingTreeView;
-    const action = UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem });
-    const state = FittingTreeViewReducer(initialFittingTreeViewState, action);
-
-    expect(state).toEqual({
-      ...initialFittingTreeViewState,
-      updatedTreeViewItem,
     });
   });
 
