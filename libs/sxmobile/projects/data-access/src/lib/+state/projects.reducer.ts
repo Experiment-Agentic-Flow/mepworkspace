@@ -175,6 +175,7 @@ export const projectsReducer = createReducer(
       quickLists: {
         ...updatedQuickLists,
         [projectId]: {
+          ...updatedQuickLists[projectId],
           items: existingList,
         },
       },
@@ -193,9 +194,7 @@ export const projectsReducer = createReducer(
       const { [projectId]: omittedProperty, ...remainingQuickLists }: { [key: string]: {} } = updatedQuickLists;
       return {
         ...state,
-        quickLists: {
-          ...remainingQuickLists,
-        },
+        quickLists: remainingQuickLists,
       };
     }
 
@@ -204,6 +203,7 @@ export const projectsReducer = createReducer(
       quickLists: {
         ...updatedQuickLists,
         [projectId]: {
+          ...updatedQuickLists[projectId],
           items: existingList,
         },
       },
@@ -227,6 +227,7 @@ export const projectsReducer = createReducer(
       quickLists: {
         ...updatedQuickLists,
         [projectId]: {
+          ...updatedQuickLists[projectId],
           items: existingList,
         },
       },
