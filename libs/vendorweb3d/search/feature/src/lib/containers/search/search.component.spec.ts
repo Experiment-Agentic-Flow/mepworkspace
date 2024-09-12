@@ -9,6 +9,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { ProductsGridComponent } from '../../components/product-grid/products-grid.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -36,6 +37,10 @@ describe('SearchComponent', () => {
         {
           provide: Vendorweb3dSearchFacade,
           useFactory: () => searchFacadeStub,
+        },
+        {
+          provide: ENVIRONMENT_TYPE,
+          useValue: 'dev',
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

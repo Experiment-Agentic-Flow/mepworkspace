@@ -1,18 +1,14 @@
-import { initialState, searchReducer } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Action } from '@ngrx/store';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { initialState, searchReducer } from '@hcworkspace/vendorweb3d/search/data-access';
 import * as SearchActions from './search.actions';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { MaterialSchedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 
 describe('Search Reducer', () => {
-  const mockBreadcrumbs = [
-    {
-      id: 'homePage',
-      name: 'Home Page',
-      path: '/homePage',
-    },
-  ] as Breadcrumb[];
+  const mockBreadcrumbs: Breadcrumb[] = [
+    { id: 'homePage', name: 'Home Page', path: '/homePage' }
+  ];
 
   const mockTreeDataResponse: TreeNode[] = [
     {
@@ -84,6 +80,12 @@ describe('Search Reducer', () => {
 
       expect(result.searchBreadcrumbs).toEqual([{ name: 'Home Page', path: '/homePage' }]);
     });
+
+    it('should set empty search breadcrumbs', () => {
+      const action = SearchActions.setSearchBreadcrumbs({ searchBreadcrumbs: [] });
+      const result = searchReducer(initialState, action);
+      expect(result.searchBreadcrumbs).toEqual([]);
+    });
   });
 
   describe('Add New Breadcrumb', () => {
@@ -118,6 +120,16 @@ describe('Search Reducer', () => {
       expect(result.searchBreadcrumbs.length).toEqual(1);
       expect(result.searchBreadcrumbs[0].id).toEqual('homePage');
     });
+
+    it('should add breadcrumb to an empty list', () => {
+      const action = SearchActions.addNewBreadcrumb({
+        searchBreadcrumb: { id: 'first', name: 'First', path: '/first' },
+      });
+
+      const originalState = { ...initialState, searchBreadcrumbs: [] };
+      const result = searchReducer(originalState, action);
+      expect(result.searchBreadcrumbs).toEqual([{ id: 'first', name: 'First', path: '/first' }]);
+    });
   });
 
   describe('Search Breadcrumbs Changed', () => {
@@ -138,9 +150,18 @@ describe('Search Reducer', () => {
 
       expect(result.searchBreadcrumbs.length).toEqual(1);
     });
+
+    it('should handle empty breadcrumbs list for searchBreadcrumbsChanged', () => {
+      const action = SearchActions.searchBreadcrumbsChanged({ index: 0 });
+
+      const originalState = { ...initialState, searchBreadcrumbs: [] };
+      const result = searchReducer(originalState, action);
+
+      expect(result.searchBreadcrumbs).toEqual([]);
+    });
   });
 
-  describe('loadTreeDataSuccess', () => {
+  describe('Load Tree Data Success', () => {
     it('should set tree data with nodes result', () => {
       const action = SearchActions.loadTreeDataSuccess({
         nodes: mockTreeDataResponse,
@@ -158,23 +179,46 @@ describe('Search Reducer', () => {
       const newState = searchReducer(initialState, action);
       expect(newState.treeData).toEqual([]);
     });
+
+    it('should handle unexpected node format', () => {
+      const action = SearchActions.loadTreeDataSuccess({
+        nodes: [{ unexpected: 'data' }] as unknown as TreeNode[],
+      });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.treeData).toEqual([{ unexpected: 'data' }] as unknown as TreeNode[]);
+    });
   });
 
-  describe('loadMaterialScheduleSuccess', () => {
+  describe('Load Material Schedule Success', () => {
     it('should update the state with the loaded material schedule', () => {
       const action = SearchActions.loadMaterialScheduleSuccess({ schedule: mockSchedule });
 
       const newState = searchReducer(initialState, action);
       expect(newState.schedule).toEqual(mockSchedule);
     });
+
+    it('should handle null schedule', () => {
+      const action = SearchActions.loadMaterialScheduleSuccess({ schedule: null });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.schedule).toBeNull();
+    });
   });
 
-  describe('toggleTreeView', () => {
+  describe('Toggle Tree View', () => {
     it('should update the state with the new toggleTreeView value', () => {
       const action = SearchActions.toggleTreeView({ toggleTreeView: false });
 
       const newState = searchReducer(initialState, action);
       expect(newState.toggleTreeView).toEqual(false);
+    });
+
+    it('should handle toggleTreeView being set to its initial value', () => {
+      const action = SearchActions.toggleTreeView({ toggleTreeView: true });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.toggleTreeView).toEqual(true);
     });
   });
 });

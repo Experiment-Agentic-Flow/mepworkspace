@@ -192,7 +192,7 @@ export const TRIMBLE_MODEL_API_URI = new InjectionToken<string>('TRIMBLE_MODEL_A
 /**
   URI factory for the Trimble Building Data
 **/
-export const TRIMBLE_BUIDING_DATA_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_BUIDING_DATA_URI_FACTORY', {
+export const TRIMBLE_BUILDING_DATA_URI_FACTORY = new InjectionToken<EnvironmentRegionUriFactory>('TRIMBLE_BUILDING_DATA_URI_FACTORY', {
   providedIn: 'root',
   factory: () => (env: string, region: 'EU' | 'NA'  = 'NA') => {
     switch (env) {

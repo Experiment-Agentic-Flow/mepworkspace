@@ -1,4 +1,7 @@
+import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import * as SearchActions from './search.actions';
+import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 describe('Search Actions', () => {
   it('should create loadTreeData action', () => {
@@ -83,5 +86,40 @@ describe('Search Actions', () => {
 
   it('should return searchBreadcrumbsChanged action', () => {
     expect(SearchActions.searchBreadcrumbsChanged({ index: 1 }).type).toBe('[Search] Search Breadcrumbs Changed');
+  });
+
+  it('should create loadTreeDataSuccess action with empty payload', () => {
+    const nodes: TreeNode[] = [];
+    const action = SearchActions.loadTreeDataSuccess({ nodes });
+    expect(action.type).toBe('[TreeView] Load Tree Data Success');
+    expect(action.nodes).toEqual(nodes);
+  });
+
+  it('should create loadTreeDataFailure action with null payload', () => {
+    const errorMessage = null;
+    const action = SearchActions.loadTreeDataFailure({ errorMessage });
+    expect(action.type).toBe('[TreeView] Load Tree Data Failure');
+    expect(action.errorMessage).toBe(errorMessage);
+  });
+
+  it('should create loadMaterialScheduleSuccess action with empty schedule', () => {
+    const schedule: MaterialSchedule = {} as any; // Provide a minimal or empty schedule object
+    const action = SearchActions.loadMaterialScheduleSuccess({ schedule });
+    expect(action.type).toBe('[TreeView] Load Material Schedule Success');
+    expect(action.schedule).toEqual(schedule);
+  });
+
+  it('should create selectSchedule action with empty schedule', () => {
+    const selectedSchedule: Schedule = {} as any; // Provide a minimal or empty schedule object
+    const action = SearchActions.selectSchedule({ selectedSchedule });
+    expect(action.type).toBe('[TreeView] Select Schedule');
+    expect(action.selectedSchedule).toEqual(selectedSchedule);
+  });
+
+  it('should create addNewBreadcrumb action with empty breadcrumb', () => {
+    const breadcrumb: Breadcrumb = {} as any; // Provide a minimal or empty breadcrumb object
+    const action = SearchActions.addNewBreadcrumb({ searchBreadcrumb: breadcrumb });
+    expect(action.type).toBe('[Search] Add New Breadcrumb');
+    expect(action.searchBreadcrumb).toEqual(breadcrumb);
   });
 });

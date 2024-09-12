@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, Subject } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
 
@@ -10,7 +10,6 @@ import { ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
   styleUrls: ['./search.component.scss'],
 })
 export class SearchComponent implements OnInit {
-  private readonly unsubscribe = new Subject<void>();
   toggleTreeView$: Observable<boolean>;
 
   breadCrumbs$: Observable<Breadcrumb[]>;

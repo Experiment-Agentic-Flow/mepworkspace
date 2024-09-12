@@ -124,6 +124,17 @@ describe('SearchEffects', () => {
       expect(service.getTree).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SearchActions.loadTreeDataFailure({ errorMessage: 'error' }));
     });
+
+    it('should handle empty tree data and dispatch loadTreeDataSuccess', () => {
+      jest.spyOn(service, 'getTree').mockReturnValue(of([]));
+      let result;
+      effects.loadTreeData$.subscribe((action) => (result = action));
+
+      actions$.next(SearchActions.loadTreeData());
+
+      expect(service.getTree).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SearchActions.loadTreeDataSuccess({ nodes: [] }));
+    });
   });
 
   describe('loadSelectedSchedule$', () => {
@@ -159,6 +170,17 @@ describe('SearchEffects', () => {
 
       expect(service.getScheduleDataById).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SearchActions.loadMaterialScheduleFailure({ errorMessage: 'error' }));
+    });
+
+    it('should handle empty schedule and dispatch loadMaterialScheduleSuccess', () => {
+      jest.spyOn(service, 'getScheduleDataById').mockReturnValue(of({} as MaterialSchedule));
+      let result;
+      effects.loadSelectedSchedule$.subscribe((action) => (result = action));
+
+      actions$.next(SearchActions.loadMaterialSchedule({ id: '43223' }));
+
+      expect(service.getScheduleDataById).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SearchActions.loadMaterialScheduleSuccess({ schedule: {} as MaterialSchedule }));
     });
   });
 });
