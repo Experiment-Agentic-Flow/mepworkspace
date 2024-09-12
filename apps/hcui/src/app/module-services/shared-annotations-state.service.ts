@@ -4,8 +4,6 @@ import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/d
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
@@ -14,12 +12,12 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable, combineLatest, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -47,22 +45,8 @@ export class SharedAnnotationStateService extends StateService {
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
 
-  setSelectedSearchId(searchId: string) {
-    this.autocountFacade.setSelectedSearchId(searchId);
-  }
-  selectedSearchId$: Observable<string>;
-  updateSelectedMatches(matchSelections: MatchSelection[]) {
-    this.autocountFacade.updateSelectedMatches(matchSelections);
-  }
-  updateCounts(drawingUrl: string, counts: Count[]) {
-    this.autocountFacade.updateCounts(drawingUrl, counts);
-  }
-  activeDrawingSearches$: Observable<SearchResult[]>;
-  isCountedUpdated$: Observable<boolean>;
-
   constructor(
     private annotationsFacade: AnnotationsFacade,
-    private autocountFacade: AutocountFacade,
     private drawingService: DrawingsService,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
@@ -99,13 +83,12 @@ export class SharedAnnotationStateService extends StateService {
     this.enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
-    this.featureShowSourceName$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.TruEst_DEV_ShowSourceName));
+    this.featureShowSourceName$ = this.featureFlagsApi.featureFlagData$.pipe(
+      map((data) => data.TruEst_DEV_ShowSourceName)
+    );
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings ?? (defaultData.canvasSettings as CanvasSettings))
     );
-    this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
-    this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
-    this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)

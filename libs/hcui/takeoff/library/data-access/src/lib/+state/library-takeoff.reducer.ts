@@ -1,8 +1,9 @@
-import { createReducer, on } from '@ngrx/store';
-import * as LibraryTakeoffAction from './library-takeoff.actions';
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { DiscountOrigin, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import * as LibraryTakeoffAction from './library-takeoff.actions';
 
 export const LIBRARY_TAKEOFF_FEATURE_KEY = 'libraryTakeoff';
 
@@ -15,8 +16,11 @@ export interface LibraryTakeoffState {
   finish: string | undefined;
   availableSizes: ContentItemSize[];
   priceOrigin: PriceOrigin;
+  discountOrigin: DiscountOrigin;
   discountMultiplier: number;
   unitPrice: number;
+  laborOrigin: LaborOrigin;
+  laborType: LaborUnits;
 }
 
 export const initialState: LibraryTakeoffState = {
@@ -28,8 +32,11 @@ export const initialState: LibraryTakeoffState = {
   finish: undefined,
   availableSizes: [],
   priceOrigin: null,
+  discountOrigin: null,
   discountMultiplier: 1,
   unitPrice: 0,
+  laborOrigin: null,
+  laborType: null,
 };
 
 export interface LibraryTakeoffPartialState {
@@ -68,7 +75,10 @@ export const libraryTakeoffReducer = createReducer(
       finish: action.content.finish,
       discountMultiplier: action.content.discountMultiplier == null ? 1 : action.content.discountMultiplier,
       priceOrigin: action.content.priceOrigin,
+      discountOrigin: action.content.discountOrigin,
       unitPrice: action.content.unitPrice,
+      laborOrigin: action.content.laborOrigin,
+      laborType: action.content.laborType,
     };
   }),
   on(LibraryTakeoffAction.sizeSelected, (state, action) => ({
