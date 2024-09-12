@@ -64,7 +64,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   estimateLineItemIds: string[];
   selectedEstimateLineItems$: Observable<EstimateLineItem[]> ;
   selectedWbsCategory: { id: string; name: string };
-  wbsTags: WbsTagForTypical[];
+  wbsTags: WbsTagForTypical[] = [];
   customerForestId: string;
 
   get typicalName() {
@@ -115,8 +115,8 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           const createTypicalRequest: CreateTypicalRequest = {
             estimateId: this.estimateId,
             name: this.typicalName?.value,
-            categoryId: this.selectedWbsCategory.id,
-            categoryName: this.selectedWbsCategory.name,
+            categoryId: this.selectedWbsCategory?.id,
+            categoryName: this.selectedWbsCategory?.name,
             forestId: this.customerForestId,
             wbsTagList: this.wbsTags,
             typicalDefinitionIds: this.estimateLineItemIds
