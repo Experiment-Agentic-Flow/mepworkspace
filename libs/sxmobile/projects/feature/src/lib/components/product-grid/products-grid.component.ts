@@ -24,6 +24,8 @@ export class ProductsGridComponent implements OnInit {
   @Input() rows: number;
   @Input() margin: number;
   @Input() cardView: boolean;
+  @Input() cardImageWrapperHeight: number;
+  @Input() mobileView: boolean;
 
   items: ProductItem[] = [];
   virtualItems: VirtualProduct[] = [];
