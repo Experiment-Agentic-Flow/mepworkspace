@@ -55,6 +55,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   innerWidth: number;
   toggleVisible = false;
   cardView = true;
+  mobileView = window.innerWidth < 534;
   selectedProject: ProcurementProject;
   showSpinner: boolean = true;
   selectedList: PurchaseList | PresetList;
@@ -67,17 +68,26 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     perPage: 100,
     itemHeight: 360,
     itemWidth: 235,
-    columns: 3,
+    columns: window.innerWidth < 1000 ? (window.innerWidth < 767 ? 2 : 3) : 4,
     rows: 20,
     margin: 8,
   };
   listViewConfig: ProductListConfig = {
     perPage: 100,
     itemHeight: 116,
-    itemWidth: 730,
+    itemWidth: window.innerWidth < 1024 ? (window.innerWidth-38) : (1024-38),
     columns: 1,
     rows: 20,
     margin: 4,
+  };
+  mobileViewConfig: ProductListConfig = {
+    perPage: 100,
+    itemHeight: window.innerWidth + 85,
+    itemWidth: window.innerWidth-48,
+    cardImageWrapperHeight: (window.innerWidth-48)/20*19,
+    columns: 1,
+    rows: 20,
+    margin: 8,
   };
   productListLength = 0; // todo remove this
   totalItems$: Observable<number>;

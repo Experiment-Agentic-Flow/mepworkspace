@@ -58,10 +58,8 @@
 </div>
 <div class="purchase-list-details-body-container" [class.d-none]="!productListLength" [mepSpinner]="showSpinner" mepSpinnerSize="large">
   <div class="results-text">{{ totalItems$ | async }} results matched criteria</div>
-  <pre>{{ productListLength | json }}</pre> <!-- todo -->
   <mep-products-grid
-    *ngIf="cardView"
-    #productsGrid
+    *ngIf="cardView && !mobileView"
     [perPage]=cardViewConfig.perPage
     [itemHeight]=cardViewConfig.itemHeight
     [itemWidth]=cardViewConfig.itemWidth
@@ -69,6 +67,18 @@
     [rows]=cardViewConfig.rows
     [margin]=cardViewConfig.margin
     [cardView]=cardView
+  ></mep-products-grid>
+  <mep-products-grid
+    *ngIf="cardView && mobileView"
+    [perPage]=mobileViewConfig.perPage
+    [itemHeight]=mobileViewConfig.itemHeight
+    [itemWidth]=mobileViewConfig.itemWidth
+    [columns]=mobileViewConfig.columns
+    [rows]=mobileViewConfig.rows
+    [margin]=mobileViewConfig.margin
+    [cardView]=cardView
+    [cardImageWrapperHeight]=mobileViewConfig.cardImageWrapperHeight
+    [mobileView]=true
   ></mep-products-grid>
   <mep-products-grid
     *ngIf="!cardView"

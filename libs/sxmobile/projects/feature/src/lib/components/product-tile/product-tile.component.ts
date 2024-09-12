@@ -25,6 +25,8 @@ export class ProductTileComponent implements OnInit, OnDestroy {
   @Input() position: string;
   @Input() margin: number;
   @Input() cardView: boolean;
+  @Input() mobileView: boolean;
+  @Input() cardImageWrapperHeight: number;
   private readonly unsubscribe$ = new Subject<void>();
   protected readonly ProductTileType = ProductTileType;
   selectedProject: ProcurementProject;

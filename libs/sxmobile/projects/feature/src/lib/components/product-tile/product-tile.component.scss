@@ -16,7 +16,6 @@
       &-card-view {
         width: 235px;
         margin: 4px;
-        height: 360px !important;
 
         @media screen and (max-width: 534px) {
           width: 100%;
@@ -64,7 +63,7 @@
         }
 
         .custom-card-footer {
-          padding: 10px 16px;
+          padding: 10px 0;
           height: 70px;
 
           .quick-list-btn-wrapper {

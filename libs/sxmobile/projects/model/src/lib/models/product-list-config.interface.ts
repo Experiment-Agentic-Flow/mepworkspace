@@ -5,4 +5,5 @@ export interface ProductListConfig {
   columns: number;
   rows: number;
   margin: number;
+  cardImageWrapperHeight?: number;
 }
