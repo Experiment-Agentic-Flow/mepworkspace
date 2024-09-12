@@ -91,6 +91,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   };
   productListLength = 0; // todo remove this
   totalItems$: Observable<number>;
+  commodityCodes$: Observable<{id: number; active: boolean; text: string}[]>;
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
@@ -118,6 +119,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
         this.productListLength = [...listProducts].length;
       });
 
+    this.commodityCodes$ = this.projectsFacade.commodityCodes$;
     this.totalItems$ = this.projectsFacade.allListProductsTotalItems$;
   }
 
