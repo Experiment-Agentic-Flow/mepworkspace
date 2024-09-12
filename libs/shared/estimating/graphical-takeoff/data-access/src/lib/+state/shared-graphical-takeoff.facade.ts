@@ -1,14 +1,15 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { firstValueFrom, map, withLatestFrom } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 @Injectable()
 export class SharedGraphicalTakeoffFacade {
@@ -53,6 +54,8 @@ export class SharedGraphicalTakeoffFacade {
   );
 
   showAddImageNoProjectPopup$ = this.store.select(SharedGraphicalTakeoffSelectors.getShowAddImageNoProjectPopup);
+
+  canvasMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getCanvasMode));
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -102,6 +105,10 @@ export class SharedGraphicalTakeoffFacade {
 
   clearNextTakeoff(): void {
     this.activeCanvasService.clearNextTakeoff();
+  }
+
+  changeCanvasMode(mode: MODES) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.changeCanvasMode({ mode }));
   }
 
   setPendingCalibration(calibration: PendingCalibration) {

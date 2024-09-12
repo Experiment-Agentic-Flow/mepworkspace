@@ -7,3 +7,4 @@ export * from './lib/services/drawings.service';
 export * from './lib/services/isometric-scales.service';
 export * from './lib/shared-drawings-data-access.module';
 export * from './lib/api-services/drawings-api.service';
+export * from './lib/+state/version-drawings/version-drawings.facade';

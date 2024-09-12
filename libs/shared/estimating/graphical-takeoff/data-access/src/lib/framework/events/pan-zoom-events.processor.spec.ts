@@ -1,13 +1,19 @@
+import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import { MODES, MOUSE_EVENT_BUTTON, MOUSE_EVENT_BUTTONS } from '../config/constants';
+import { MOUSE_EVENT_BUTTON, MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Utilities from '../core/utilities';
 import PanZoomEventsProcessor from './pan-zoom-events.processor';
 
 describe('PanZoomEventsProcessor', () => {
   let panZoomEventsProcessor: PanZoomEventsProcessor;
+  let utilities: Utilities;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
@@ -18,10 +24,22 @@ describe('PanZoomEventsProcessor', () => {
     spyOn(ActiveCanvas, 'requestRenderAll');
     spyOn(ActiveCanvas, 'fitToViewport');
 
-    spyOn(Utilities, 'resetCursorForActiveMode');
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal<MODES>(MODES.select);
+      },
+    });
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
     spyOn(Utilities, 'setCursors');
 
-    panZoomEventsProcessor = TestBed.inject(PanZoomEventsProcessor);
+    panZoomEventsProcessor = TestBed.configureTestingModule({
+      providers: [
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(PanZoomEventsProcessor);
   });
 
   describe('onKeyDown', () => {
@@ -75,7 +93,6 @@ describe('PanZoomEventsProcessor', () => {
       const e = new MouseEvent('click', {
         buttons: MOUSE_EVENT_BUTTONS.leftAndRight,
       });
-      ActiveMode.mode.name = MODES.select;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseDown(e);
@@ -87,7 +104,6 @@ describe('PanZoomEventsProcessor', () => {
       const e = new MouseEvent('click', {
         button: MOUSE_EVENT_BUTTON.middle,
       });
-      ActiveMode.mode.name = MODES.select;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseDown(e);
@@ -97,7 +113,7 @@ describe('PanZoomEventsProcessor', () => {
 
     it('should disable group selector when use pan mode', () => {
       let e: MouseEvent;
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseDown(e);
@@ -109,7 +125,6 @@ describe('PanZoomEventsProcessor', () => {
       const e = new MouseEvent('click', {
         button: MOUSE_EVENT_BUTTON.left,
       });
-      ActiveMode.mode.name = MODES.select;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseDown(e);
@@ -123,7 +138,6 @@ describe('PanZoomEventsProcessor', () => {
       const e = new MouseEvent('click', {
         button: MOUSE_EVENT_BUTTON.middle,
       });
-      ActiveMode.mode.name = MODES.select;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
 
@@ -133,7 +147,7 @@ describe('PanZoomEventsProcessor', () => {
 
     it('should request render all when use pan mode', () => {
       let e: MouseEvent;
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
 
       panZoomEventsProcessor.onMouseDownBefore(e);
 
@@ -145,7 +159,6 @@ describe('PanZoomEventsProcessor', () => {
       const e = new MouseEvent('click', {
         buttons: MOUSE_EVENT_BUTTONS.leftAndRight,
       });
-      ActiveMode.mode.name = MODES.select;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
 
@@ -155,7 +168,6 @@ describe('PanZoomEventsProcessor', () => {
 
     it(`should not request render all when don't use mouse wheel, pan mode or left click and right click simultaneously`, () => {
       let e: MouseEvent;
-      ActiveMode.mode.name = MODES.select;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
 
@@ -221,47 +233,44 @@ describe('PanZoomEventsProcessor', () => {
       const e = new MouseEvent('click', {
         button: MOUSE_EVENT_BUTTON.left,
       });
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseUp(e);
 
-      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
+      expect(utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
 
     it(`should reset cursors to default when don't right clicking if middle mouse button held down`, () => {
       const e = new MouseEvent('click', {
         button: MOUSE_EVENT_BUTTON.middle,
       });
-      ActiveMode.mode.name = MODES.select;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseUp(e);
 
-      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
+      expect(utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
 
     it('should reset cursors to default when left click and right click mouse buttons are held', () => {
       const e = new MouseEvent('click', {
         buttons: MOUSE_EVENT_BUTTONS.leftAndRight,
       });
-      ActiveMode.mode.name = MODES.select;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseUp(e);
 
-      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalledTimes(1);
+      expect(utilities.resetCursorForActiveMode).toHaveBeenCalledTimes(1);
     });
 
     it(`should not reset or set cursors when is not held down`, () => {
       let e: MouseEvent;
-      ActiveMode.mode.name = MODES.select;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseUp(e);
 
       expect(Utilities.setCursors).not.toHaveBeenCalled();
-      expect(Utilities.resetCursorForActiveMode).not.toHaveBeenCalled();
+      expect(utilities.resetCursorForActiveMode).not.toHaveBeenCalled();
     });
 
     it(`should not reset or set cursors when onMouseDownBefore was not called`, () => {
@@ -270,7 +279,7 @@ describe('PanZoomEventsProcessor', () => {
       panZoomEventsProcessor.onMouseUp(e);
 
       expect(Utilities.setCursors).not.toHaveBeenCalled();
-      expect(Utilities.resetCursorForActiveMode).not.toHaveBeenCalled();
+      expect(utilities.resetCursorForActiveMode).not.toHaveBeenCalled();
     });
   });
 
@@ -289,7 +298,6 @@ describe('PanZoomEventsProcessor', () => {
         movementX: 2,
         movementY: 3,
       });
-      ActiveMode.mode.name = MODES.select;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseMove(e);
@@ -303,7 +311,6 @@ describe('PanZoomEventsProcessor', () => {
         movementX: 2,
         movementY: 3,
       });
-      ActiveMode.mode.name = MODES.select;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseMove(e);
@@ -316,7 +323,7 @@ describe('PanZoomEventsProcessor', () => {
         movementX: 2,
         movementY: 3,
       });
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseMove(e);
@@ -330,7 +337,7 @@ describe('PanZoomEventsProcessor', () => {
         movementX: 2,
         movementY: 3,
       });
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseUp(e);
@@ -345,7 +352,6 @@ describe('PanZoomEventsProcessor', () => {
         movementX: 2,
         movementY: 3,
       });
-      ActiveMode.mode.name = MODES.select;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseUp(e);
@@ -360,7 +366,6 @@ describe('PanZoomEventsProcessor', () => {
         movementX: 2,
         movementY: 3,
       });
-      ActiveMode.mode.name = MODES.select;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseUp(e);
@@ -374,7 +379,6 @@ describe('PanZoomEventsProcessor', () => {
         movementX: 2,
         movementY: 3,
       });
-      ActiveMode.mode.name = MODES.select;
 
       panZoomEventsProcessor.onMouseDownBefore(e);
       panZoomEventsProcessor.onMouseMove(e);
@@ -387,7 +391,6 @@ describe('PanZoomEventsProcessor', () => {
         movementX: 2,
         movementY: 3,
       });
-      ActiveMode.mode.name = MODES.select;
 
       panZoomEventsProcessor.onMouseMove(e);
 

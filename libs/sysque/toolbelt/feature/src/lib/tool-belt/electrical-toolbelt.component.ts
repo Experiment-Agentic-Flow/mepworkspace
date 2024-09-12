@@ -19,6 +19,7 @@ import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-segment-directions';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
+
 @Component({
   selector: 'sysque-electrical-toolbelt',
   templateUrl: './electrical-toolbelt.component.html',
@@ -52,13 +53,13 @@ export class ElectricalToolbeltComponent implements OnInit {
 
   ngOnInit(): void {
     this.initializeProcessOnlyStatus();
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     document.addEventListener('focusout', this.onFocusOut.bind(this), true);
     document.addEventListener('mousedown', this.onFocusOut.bind(this), true);
   }
 
   ngOnDestroy(): void {
-    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
+    window.removeEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     document.removeEventListener('focusout', this.onFocusOut.bind(this), true);
     document.removeEventListener('mousedown', this.onFocusOut.bind(this), true);
   }
@@ -202,7 +203,7 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.toggleNestedMenu(item);
     }
 
-    if (item.itemName === 'Direct Take Off') {
+    if (item.itemName === GlobalConstants.DirectTakeOff) {
       this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, true);
     }
 
@@ -214,13 +215,13 @@ export class ElectricalToolbeltComponent implements OnInit {
     }
 
     if (
-      item.itemName === 'Check for Exceeding Fill %' ||
-      item.itemName === 'Check for Exceeding Max Angle' ||
-      item.itemName === 'Direct Take Off'|| 
+      item.itemName === GlobalConstants.CheckForExceedingFill ||
+      item.itemName === GlobalConstants.CheckForExceedingMaxAngle ||
+      item.itemName === GlobalConstants.DirectTakeOff|| 
       item.itemName === 'Apply Panel/Circuit Data'
     ) {
       this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem, dockedState.selectedCategory);
-      if(item.itemName === 'Direct Take Off') {
+      if(item.itemName === GlobalConstants.DirectTakeOff) {
         this.acrylicSurfaceService.show();
       }
       return;
@@ -233,7 +234,7 @@ export class ElectricalToolbeltComponent implements OnInit {
     if (
       item.itemName !== GlobalConstants.AddDataParameters &&
       !this.isReportingDialog &&
-      item.itemName !== 'Code Checking'
+      item.itemName !== GlobalConstants.CodeChecking
     ) {
       this.acrylicSurfaceService.show();
     }
@@ -241,21 +242,29 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.facade.sendPopupRoutingAction(item.itemName, sysquePopupConfig.width, sysquePopupConfig.height);
       this.resetSelection();
     }
+
+    if(item.itemName === GlobalConstants.DownloadMissingFamiliesToolbelt){
+      this.facade.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_MISSING_FAMILIES, 'true');
+    }
+
+    if(item.itemName === GlobalConstants.UpdateFamilies){
+      this.facade.updateDispatchLocalStorage(GlobalConstants.UPDATE_FAMILIES, 'true');
+    }
   }
 
   public isItemDisabled(item: MenuItem): boolean {
     let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
-    if (['Convert System', 'Place Coupling', 'Apply Equipment Details', 'Apply System Data', 'Apply Nominal Size',
-      'Reporting', 'Direct Take Off', 'Add Data Parameters', 'Code Checking'].includes(item.itemName))
+    if ([GlobalConstants.ConvertSystem, GlobalConstants.PlaceCoupling, GlobalConstants.ApplyEquipmentDetails, GlobalConstants.ApplySystemData, GlobalConstants.ApplyNominalSize,
+        GlobalConstants.Reporting, GlobalConstants.DirectTakeOff, GlobalConstants.AddDataParameters, GlobalConstants.CodeChecking].includes(item.itemName))
     {
       let shouldBeDisabled = true;
 
-      if (this.selectionExists && (['Apply Equipment Details', 'Add Data Parameters', 'Code Checking', 'Reporting'].includes(item.itemName) 
-        || dockedState.selectedSystem)) {
+      if (this.selectionExists && ([GlobalConstants.ApplyEquipmentDetails, GlobalConstants.AddDataParameters, GlobalConstants.CodeChecking, 
+        GlobalConstants.Reporting].includes(item.itemName) || dockedState.selectedSystem)) {
         shouldBeDisabled = false;
       }
-      if (item.itemName === 'Direct Take Off' && dockedState.selectedSystem) {
+      if (item.itemName === GlobalConstants.DirectTakeOff && dockedState.selectedSystem) {
         shouldBeDisabled = !this.facade.getLocalStorage(GlobalConstants.IS_DIRECT_TAKEOFF_ENABLED);
       }
       item.disabled = shouldBeDisabled;

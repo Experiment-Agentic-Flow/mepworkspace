@@ -8,11 +8,10 @@ import {
 import { using } from 'jasmine-test-cases';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import { MODES, MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
+import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ContextInfo, ContextProcessor } from './context.processor';
 import { CursorEventsProcessor } from './cursor-events.processor';
@@ -47,19 +46,13 @@ describe('CursorEventsProcessor', () => {
     } as MouseEvent;
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
-    ActiveMode.mode.name = MODES.select;
 
     CallbackInvoker.invoke = () => {};
 
     spyOn(CallbackInvoker, 'invoke');
 
     subject = TestBed.configureTestingModule({
-      providers: [
-        {
-          provide: ContextProcessor,
-          useValue: contextProcessor,
-        },
-      ],
+      providers: [{ provide: ContextProcessor, useValue: contextProcessor }],
     }).inject(CursorEventsProcessor);
   });
 
@@ -80,7 +73,7 @@ describe('CursorEventsProcessor', () => {
       expect(result).toBe(contextInfo);
     });
 
-    it('should set the canvasClickPoint to be the ActiveCanas pointer', () => {
+    it('should set the canvasClickPoint to be the ActiveCanvas pointer', () => {
       (contextProcessor.buildContextInfo as jasmine.Spy).and.returnValue({});
 
       const result = subject.onContextMenu(mouseEvent);

@@ -1,6 +1,7 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction, props } from '@ngrx/store';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 
@@ -67,6 +68,11 @@ export const activateAutoCountMissedSymbolsTool = createAction(
 export const cancelRun = createAction('[SharedGraphicalTakeoff Page] Cancel Run', props<{ isExternal: boolean }>());
 
 export const resetActiveTool = createAction('[SharedGraphicalTakeoff Page] Reset Active Tool');
+
+export const changeCanvasMode = createAction(
+  '[SharedGraphicalTakeoff Page] Change Canvas Mode',
+  props<{ mode: MODES }>()
+);
 
 export const setPendingCalibration = createAction
 ('[SharedGraphicalTakeoff] Set Pending Calibration',

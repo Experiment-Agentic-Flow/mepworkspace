@@ -48,7 +48,7 @@ export class QuickListComponent implements OnInit, OnDestroy {
 
     this.quickListsDataHandler();
 
-    this.breakpointObserver.observe([Breakpoints.Handset, Breakpoints.Tablet]).subscribe((result) => {
+    this.breakpointObserver.observe([Breakpoints.Handset, Breakpoints.Tablet]).pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
       this.isMobile = result.breakpoints[Breakpoints.Handset];
       this.isTablet = result.breakpoints[Breakpoints.Tablet];
     });

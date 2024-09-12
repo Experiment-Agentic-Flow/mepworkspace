@@ -36,7 +36,6 @@ import {
   getDrawingsWithAnnotations,
   loadDrawings,
   nextDrawing,
-  orchestrateCopyAnnotationsToNewDrawing,
   previousDrawing,
   realignDrawingOverlay,
   refreshDrawings,
@@ -329,9 +328,5 @@ export class DrawingsFacade {
 
   setCurrentDrawingsSelection(currentDrawingsSelection: DrawingsSelection) {
     this.store.dispatch(setCurrentDrawingsSelection({ currentDrawingsSelection }));
-  }
-
-  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
-    this.store.dispatch(orchestrateCopyAnnotationsToNewDrawing({ originalDrawingId, revisedDrawingId, matrix }));
   }
 }
