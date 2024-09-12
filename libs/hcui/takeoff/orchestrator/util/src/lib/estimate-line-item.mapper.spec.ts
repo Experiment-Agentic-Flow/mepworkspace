@@ -1,8 +1,8 @@
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff, TakeoffLabor, TakeoffPricing } from '@hcworkspace/hcui/takeoff/core/model';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimateLineItem, LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { DiscountOrigin, EstimateLineItem, LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { mapToEstimateLineItem } from './estimate-line-item.mapper';
 
 describe('Estimate Line Item Mapper', () => {
@@ -154,6 +154,8 @@ describe('Estimate Line Item Mapper', () => {
             priceTotal: 10.94,
             quantity: 11,
             unitPrice: 995.32,
+            laborType: LaborUnits.TrimbleLabor,
+            laborOrigin: LaborOrigin.CompanyDefined
           },
         ],
       };
@@ -186,6 +188,8 @@ describe('Estimate Line Item Mapper', () => {
               priceTotal: 10.94,
               quantity: 11,
               unitPrice: 995.32,
+              laborType: LaborUnits.TrimbleLabor,
+              laborOrigin: LaborOrigin.CompanyDefined
             }),
           ],
         })
@@ -308,12 +312,12 @@ describe('Estimate Line Item Mapper', () => {
         labor: <TakeoffLabor>{},
       };
 
-      const drawing = <any>{
+      const drawing = {
         id: 'draw_123',
         name: 'Test Drawing',
-      };
+      } as Drawing;
 
-      const partialLineItem = <any>{
+      const partialLineItem = {
         children: [
           {
             id: 'Child_1234',
@@ -321,7 +325,7 @@ describe('Estimate Line Item Mapper', () => {
             priceOrigin: PriceOrigin.CompanyDefined,
           },
         ],
-      };
+      } as Partial<EstimateLineItem>;
 
       expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
         expect.objectContaining({
@@ -336,6 +340,43 @@ describe('Estimate Line Item Mapper', () => {
         })
       );
     });
+
+    it('should set the child discountOrigin to the discountOrigin if it has been set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing = {
+        id: 'draw_123',
+        name: 'Test Drawing',
+      } as Drawing;
+
+      const partialLineItem = {
+        children: [
+          {
+            id: 'Child_1234',
+            unitPrice: 100,
+            discountOrigin: DiscountOrigin.CompanyDefined,
+          },
+        ],
+      } as Partial<EstimateLineItem>;
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              unitPrice: 100,
+              discountOrigin: PriceOrigin.CompanyDefined,
+            }),
+          ],
+        })
+      );
+    });
+
 
     it('should set the child discountMultiplier to 1 when no custom discountMultiplier is set', () => {
       const activeTakeoff = <ActiveTakeoff>{
@@ -483,6 +524,78 @@ describe('Estimate Line Item Mapper', () => {
         })
       );
     });
+
+    it('should set the child laborOrigin to the laborOrigin if it has been set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing: Drawing = {
+        id: 'draw_123',
+        name: 'Test Drawing',
+      } as Drawing;
+
+      const partialLineItem:Partial<EstimateLineItem> = {
+        children: [
+          {
+            id: 'Child_1234',
+            labor: 20.2,
+            laborOrigin: LaborOrigin.CompanyDefined,
+          },
+        ],
+      } as Partial<EstimateLineItem>;
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              labor: 20.2,
+              laborOrigin: LaborOrigin.CompanyDefined,
+            }),
+          ],
+        })
+      );
+    });
+
+    it('should set the child laborType to the laborType if it has been set', () => {
+      const activeTakeoff = <ActiveTakeoff>{
+        id: '123456',
+        pricing: <TakeoffPricing>{},
+        labor: <TakeoffLabor>{},
+      };
+
+      const drawing: Drawing = {
+        id: 'draw_123',
+        name: 'Test Drawing',
+      } as Drawing;
+
+      const partialLineItem: Partial<EstimateLineItem> ={
+        children: [
+          {
+            id: 'Child_1234',
+            labor: 20.2,
+            laborType: LaborUnits.TrimbleLabor,
+          },
+        ],
+      } as Partial<EstimateLineItem>;
+
+      expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
+        expect.objectContaining({
+          id: '123456',
+          children: [
+            expect.objectContaining({
+              id: 'Child_1234',
+              labor: 20.2,
+              laborType: LaborUnits.TrimbleLabor,
+            }),
+          ],
+        })
+      );
+    });
   });
 
   it('should set the id to estimateLineItem id if takeoff id is null', () => {
@@ -592,7 +705,7 @@ describe('Estimate Line Item Mapper', () => {
     );
   });
 
-  it('should set the unitPrice to takeoff price if the price is not a company defined value ', () => {
+  it('should set the unitPrice to takeoff price if the price or discount is not a company defined value ', () => {
     const activeTakeoff = <ActiveTakeoff>{
       catalogNumber: 'catalog-number-1',
       description: 'description',
@@ -629,7 +742,10 @@ describe('Estimate Line Item Mapper', () => {
     );
   });
 
-  [0, 5.0].forEach((unitPrice) => {
+  [
+    { unitPrice: 0, priceOrigin: PriceOrigin.CompanyDefined, discountOrigin: undefined },
+    { unitPrice: 5.0, priceOrigin: undefined, discountOrigin: DiscountOrigin.CompanyDefined },
+  ].forEach((args) => {
     it('should set the unitPrice to estimateLineItem unitPrice value if is a Company defined value', () => {
       const activeTakeoff = <ActiveTakeoff>{
         catalogNumber: 'catalog-number-1',
@@ -654,14 +770,15 @@ describe('Estimate Line Item Mapper', () => {
         catalog: Catalog.Custom,
         id: 'Line_1234',
         componentProperties: { installationType: 'installation-type' },
-        unitPrice,
-        priceOrigin: PriceOrigin.CompanyDefined,
+        unitPrice: args.unitPrice,
+        priceOrigin: args.priceOrigin,
+        discountOrigin: args.discountOrigin,
       } as Partial<EstimateLineItem>;
 
       expect(mapToEstimateLineItem(activeTakeoff, null, 'EST_1234', partialLineItem)).toEqual(
         expect.objectContaining({
           id: 'Line_1234',
-          unitPrice,
+          unitPrice: args.unitPrice,
           drawingId: 'EST_1234',
           estimateId: 'EST_1234',
         })
@@ -699,6 +816,42 @@ describe('Estimate Line Item Mapper', () => {
     expect(mapToEstimateLineItem(activeTakeoff, null, 'EST_1234', partialLineItem)).toEqual(
       expect.objectContaining({
         priceOrigin: PriceOrigin.CompanyDefined,
+        drawingId: 'EST_1234',
+        estimateId: 'EST_1234',
+      })
+    );
+  });
+
+  it('should set the discountOrigin to estimateLineItem discountOrigin value', () => {
+    const activeTakeoff = <ActiveTakeoff>{
+      catalogNumber: 'catalog-number-1',
+      description: 'description',
+      itemId: 'item-id',
+      itemType: 'item-type',
+      manufacturer: 'manufacturer',
+      pricing: <TakeoffPricing>{
+        price: 3.89,
+        priceQuantity: 2.5,
+        priceTotal: 7.54,
+      },
+      labor: <TakeoffLabor>{
+        labor: 3,
+        laborQuantity: 5.4,
+        laborTotal: 22.5,
+      },
+      measureType: 'count',
+    };
+
+    const partialLineItem = {
+      catalog: Catalog.Custom,
+      id: 'Line_1234',
+      componentProperties: { installationType: 'installation-type' },
+      discountOrigin: DiscountOrigin.CompanyDefined,
+    } as Partial<EstimateLineItem>;
+
+    expect(mapToEstimateLineItem(activeTakeoff, null, 'EST_1234', partialLineItem)).toEqual(
+      expect.objectContaining({
+        discountOrigin: DiscountOrigin.CompanyDefined,
         drawingId: 'EST_1234',
         estimateId: 'EST_1234',
       })

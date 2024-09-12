@@ -6,7 +6,15 @@ import { of } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { GeneralPageHeaderComponent } from '../../components/general-page-header.component';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { ProductsGridComponent } from '../../components/product-grid/products-grid.component';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -22,12 +30,8 @@ describe('SearchComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [],
-      declarations: [
-        SearchComponent,
-        MockComponent(MepBreadcrumbComponent),
-        GeneralPageHeaderComponent,
-      ],
+      imports: [HttpClientTestingModule, MepSpinnerDirectiveStub],
+      declarations: [SearchComponent, MockComponent(MepBreadcrumbComponent), GeneralPageHeaderComponent, ProductsGridComponent],
       providers: [
         {
           provide: Vendorweb3dSearchFacade,

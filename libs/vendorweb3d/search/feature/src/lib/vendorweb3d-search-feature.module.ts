@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -15,6 +15,10 @@ import { TreeViewComponent } from './components/tree-view/tree-view.component';
 import { FiltersComponent } from './components/filters/filters.component';
 import { TreeSwitcherComponent } from './components/tree-switcher/tree-switcher.component';
 import { GeneralPageHeaderComponent } from './components/general-page-header.component';
+import { ProductsGridComponent } from './components/product-grid/products-grid.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
+import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
 
 export const searchRoutes: Route[] = [
   {
@@ -39,8 +43,11 @@ export const searchRoutes: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule,
     TranslocoDirective,
+    SharedUserInterfaceMepSpinnerModule,
+    Vendorweb3dHomePageFeatureModule,
+    Vendorweb3dSharedFeatureModule,
   ],
-  declarations: [SearchComponent, TreeViewComponent, FiltersComponent, TreeSwitcherComponent, GeneralPageHeaderComponent],
+  declarations: [SearchComponent, TreeViewComponent, FiltersComponent, TreeSwitcherComponent, GeneralPageHeaderComponent, ProductsGridComponent],
   exports: [],
   providers: [
     {
@@ -48,6 +55,7 @@ export const searchRoutes: Route[] = [
       useFactory: featureScopeFactory,
       multi: true,
     },
-  ]
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class Vendorweb3dSearchFeatureModule {}

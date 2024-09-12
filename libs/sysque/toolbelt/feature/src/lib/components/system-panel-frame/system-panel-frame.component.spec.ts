@@ -11,8 +11,8 @@ import { SystemPanelFrameComponent } from './system-panel-frame.component';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../../constants/global-constants';
 import { By } from '@angular/platform-browser';
-import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
-import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, NgZone } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef } from '@angular/core';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { RootPathSelectorComponent } from '../root-path-selector/root-path-selector.component';
 import { PanelDetails } from '../../models/panel-detail';
@@ -35,8 +35,8 @@ describe('SystemPanelFrameComponent', () => {
   let copyPasteService = new SysQueCopyPasteService();
   let processingService: ProcessingService;
   copyPasteService.setCopiedItemsList = jest.fn();
+  copyPasteService.setUniqueCopiedItemsList = jest.fn();
   copyPasteService.copiedItemsList$ = of([]);
-  let ngZone: NgZone;
   let cd: ChangeDetectorRef;
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
   facade = {} as ISystemPanelFrameFacade;
@@ -63,7 +63,6 @@ describe('SystemPanelFrameComponent', () => {
   facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
   facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.NotDownload));
   facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Error));
-  facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.NoRootPath));
   facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(true);
   facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(false);
   facade.getFittings = jest.fn().mockReturnValue(of([]));
@@ -71,6 +70,7 @@ describe('SystemPanelFrameComponent', () => {
   facade.applyPanelDataLogic = jest.fn();
   facade.executePasteItemsAction = jest.fn();
   facade.checkForDuplicateItems = jest.fn().mockReturnValue(of([]));
+  facade.checkIfCurrentWindowIsDockable = jest.fn().mockReturnValue(false);
 
   const item1: Item = {
     descriptionInstance: 'Test Description',
@@ -511,19 +511,6 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.isError).toBe(false);
   });
 
-  it('should handle DownloadFamiliesReturnCodes.NoRootPath', async () => {
-    jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.NoRootPath));
-    component.system = 'testSystem';
-
-    await component.checkIfMissingFamilies();
-    expect(component.areMissing).toBe(false);
-    expect(component.isError).toBe(true);
-    expect(component.dialogTitle).toBe(GlobalConstants.NoRootPath);
-    expect(component.dialogBody).toBe(GlobalConstants.SelectRootPath);
-    expect(component.buttonOkOrYes).toBe(GlobalConstants.Dismiss);
-    expect(component.isButtonNoDisabled).toBe(true);
-  });
-
   it('should handle DownloadFamiliesReturnCodes.Error', async () => {
     jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Error));
     component.system = 'testSystem';
@@ -559,6 +546,7 @@ describe('SystemPanelFrameComponent', () => {
     jest.spyOn(facade, 'selectFitting').mockReturnValue(of([{ tooltipItems: [] }] as unknown as Item[]));
     jest.spyOn(component, 'clearFittingsAndCategories').mockImplementation(() => {});
     jest.spyOn(component, 'checkIfMissingFamilies');
+    jest.spyOn(facade, 'checkIfCurrentWindowIsDockable').mockReturnValue(true);
     component.dockedState = mockDockedState;
 
     component.onValueChanged(event);
@@ -648,6 +636,7 @@ describe('SystemPanelFrameComponent', () => {
         sendPopupRoutingAction: jest.fn(),
         getFittings: jest.fn().mockReturnValue(of([])),
         getSystems: jest.fn(),
+        checkIfCurrentWindowIsDockable : jest.fn().mockReturnValue(false),
       } as unknown as ISystemPanelFrameFacade;
 
       processingService = {
@@ -658,7 +647,6 @@ describe('SystemPanelFrameComponent', () => {
         facade,
         copyPasteService,
         processingService,
-        ngZone,
         cd,
         acrylicSurfaceService
       );
@@ -745,13 +733,16 @@ describe('SystemPanelFrameComponent', () => {
         key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
         newValue: JSON.stringify({ test: 'test' }),
       });
-      jest.spyOn(facade, 'getFittings').mockReturnValue(of([]));
+      fixture.detectChanges();
+
+      jest.spyOn(facade, 'checkIfCurrentWindowIsDockable').mockReturnValue(true);
+      jest.spyOn(facade, 'getFittings').mockReturnValue(of([]));     
 
       component.storageEventListener(event);
 
       expect(component.dockedState).toEqual({ test: 'test' });
     });
-  });
+  }); 
 
   it('should call syncState when event key is acrylicOverlay', () => {
     event = new StorageEvent(GlobalConstants.STORAGE, {
@@ -1352,6 +1343,7 @@ describe('SystemPanelFrameComponent', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.ADD_FITTING_MODE_CLICKED,
     });
+    component.dockedState.fittingList = [item1];
     const updateSystemListSpy = jest.spyOn(facade, 'updateLocalStorage');
     component.storageEventListener(event);
     expect(updateSystemListSpy).toHaveBeenCalled();
@@ -1544,11 +1536,7 @@ describe('SystemPanelFrameComponent', () => {
 
     expect(result).toBeFalsy();
     expect(component.warningMsg).toBe(
-      GlobalConstants.FittingsBelogsTo +
-        component.srcSelectedCategory +
-        GlobalConstants.PleasePasteIn +
-        component.srcSelectedCategory +
-        "' tab."
+     GlobalConstants.CustomContentFitting
     );
   });
 
@@ -1813,6 +1801,23 @@ describe('SystemPanelFrameComponent', () => {
     // Arrange
     const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.LINE_GRAPHICS_SUCCESS,
+      newValue: 'true',
+    });
+    component.selectedCategory = 'Category1';
+
+    jest.spyOn(component, 'onCategoryChanged');
+
+    // Act
+    component.storageEventListener(testEvent);
+
+    // Assert
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'Category1' });
+  });
+
+  it('should handle DOWNLOAD_MISSING_FAMILIES_SUCCESS event', () => {
+    // Arrange
+    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.DOWNLOAD_MISSING_FAMILIES_SUCCESS,
       newValue: 'true',
     });
     component.selectedCategory = 'Category1';

@@ -4,39 +4,9 @@ import { SearchService } from '../services/search.service';
 import { MockModule } from 'ng-mocks';
 import { Vendorweb3dSearchDataAccessModule } from '@hcworkspace/vendorweb3d/search/data-access';
 import { BUILDING_DATA_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
-import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { API_KEY, IMAGES_FOLDER, USER_KEY } from './constants';
 
 describe('SearchService', () => {
-  const mockTreeDataResponse: TreeNode = {
-    folders: [
-      {
-        folders: [
-          {
-            folders: [
-              {
-                folders: [],
-                name: 'Stainless Steel',
-                schedules: [
-                  {
-                    id: '65299b4d043e3eaadcf1a6a6',
-                    name: 'Pressure',
-                    path: '.\\Imperial\\Accessories\\ABB\\SS Pressure Transmitter Thrd\\Stainless Steel\\Pressure',
-                  },
-                ],
-              },
-            ],
-            name: 'SS Pressure Transmitter Thrd',
-            schedules: null,
-          },
-        ],
-        name: 'ABB',
-        schedules: null,
-      },
-    ],
-    name: 'ABB',
-    schedules: null,
-  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({

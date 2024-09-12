@@ -7,6 +7,7 @@ import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/projects/
 import { filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 
 @Component({
   selector: 'mep-quick-list',
@@ -21,6 +22,8 @@ export class QuickListComponent implements OnInit, OnDestroy {
   selectedProject: ProcurementProject;
   showSpinner: boolean = true;
   today = new Date().setHours(0, 0, 0, 0);
+  isMobile: boolean = false;
+  isTablet: boolean = false;
 
   constructor(
     private location: Location,
@@ -28,6 +31,7 @@ export class QuickListComponent implements OnInit, OnDestroy {
     private router: Router,
     private projectFacade: SxmobileProjectsFacade,
     private toastService: MepToastService,
+    private breakpointObserver: BreakpointObserver
   ) {}
 
   navigateBack(): void {
@@ -43,6 +47,11 @@ export class QuickListComponent implements OnInit, OnDestroy {
     this.selectedProjectChangeHandler();
 
     this.quickListsDataHandler();
+
+    this.breakpointObserver.observe([Breakpoints.Handset, Breakpoints.Tablet]).pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      this.isMobile = result.breakpoints[Breakpoints.Handset];
+      this.isTablet = result.breakpoints[Breakpoints.Tablet];
+    });
   }
 
   initForm(): void {

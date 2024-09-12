@@ -6,7 +6,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
-import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountOrigin, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
 import { filter, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { TopazComponentContentProvider } from './topaz-component-content-provider';
@@ -48,7 +48,11 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
             extendedData[0]
           );
 
-          const item: ContentItem = this.trimbleContentExplorerHelperService.configureContentItem(contentItem, extendedDiscoveryItem, laborUnit)
+          const item: ContentItem = this.trimbleContentExplorerHelperService.configureContentItem(
+            contentItem,
+            extendedDiscoveryItem,
+            laborUnit
+          );
 
           resolve(item);
         });

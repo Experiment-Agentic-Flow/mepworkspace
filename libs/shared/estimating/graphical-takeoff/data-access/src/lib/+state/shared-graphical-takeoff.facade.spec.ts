@@ -2,18 +2,20 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, Subject, of } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
+
 import {
   activateAutoCountMissedSymbolsTool,
   activateAutoCountTool,
   activateAutoRenameDrawingTool,
   cancelRun,
+  changeCanvasMode,
   drawSearchResults,
   getExistingCounts,
   getExistingCountsResults,
@@ -339,6 +341,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.clearNextTakeoff();
       expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+    });
+  });
+
+  describe('changeCanvasMode', () => {
+    it('should dispatch action to change canvas mode', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.changeCanvasMode(MODES.select);
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(changeCanvasMode({ mode: MODES.select }));
     });
   });
 });
