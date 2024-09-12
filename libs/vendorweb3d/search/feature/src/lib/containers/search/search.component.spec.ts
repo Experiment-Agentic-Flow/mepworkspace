@@ -2,33 +2,44 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { GeneralPageHeaderComponent } from '../../components/general-page-header.component';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
   let fixture: ComponentFixture<SearchComponent>;
+  let searchFacade: Vendorweb3dSearchFacade;
 
   beforeEach(async () => {
     const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
-      searchBreadcrumbs$: EMPTY,
+      searchBreadcrumbs$: of([]),
+      toggleTreeView$: of(true),
+      setSearchBreadcrumbs: jest.fn(),
+      searchBreadcrumbsChanged: jest.fn(),
     });
+
     await TestBed.configureTestingModule({
       imports: [],
-      declarations: [SearchComponent, MockComponent(MepBreadcrumbComponent), GeneralPageHeaderComponent],
+      declarations: [
+        SearchComponent,
+        MockComponent(MepBreadcrumbComponent),
+        GeneralPageHeaderComponent,
+      ],
       providers: [
         {
           provide: Vendorweb3dSearchFacade,
           useFactory: () => searchFacadeStub,
         },
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(SearchComponent);
     component = fixture.componentInstance;
+    searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
     fixture.detectChanges();
   });
 
@@ -36,18 +47,31 @@ describe('SearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set breadcrumbs on init', () => {
+  it('should initialize with correct observables and set breadcrumbs', () => {
+    expect(component.breadCrumbs$).toBe(searchFacade.searchBreadcrumbs$);
+    expect(component.toggleTreeView$).toBe(searchFacade.toggleTreeView$);
+
     const setBreadcrumbsSpy = jest.spyOn(component, 'setBreadcrumbs');
     component.ngOnInit();
     expect(setBreadcrumbsSpy).toHaveBeenCalled();
   });
 
-  it('should change breadcrumbs', () => {
-    const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
-    jest.spyOn(searchFacade, 'searchBreadcrumbsChanged');
+  it('should call setSearchBreadcrumbs with correct value', () => {
+    const expectedBreadcrumbs: Breadcrumb[] = [
+      { id: 'homePage', name: 'Home Page', path: '/homePage' },
+      { id: 'categories', name: 'Categories', path: '/search' },
+    ];
 
-    fixture.componentInstance.onBreadcrumbChange(2);
+    component.setBreadcrumbs();
 
-    expect(searchFacade.searchBreadcrumbsChanged).toHaveBeenCalled();
+    expect(searchFacade.setSearchBreadcrumbs).toHaveBeenCalledWith(expectedBreadcrumbs);
+  });
+
+  it('should call searchBreadcrumbsChanged on breadcrumb change', () => {
+    const breadcrumbId = 2;
+
+    component.onBreadcrumbChange(breadcrumbId);
+
+    expect(searchFacade.searchBreadcrumbsChanged).toHaveBeenCalledWith(breadcrumbId);
   });
 });

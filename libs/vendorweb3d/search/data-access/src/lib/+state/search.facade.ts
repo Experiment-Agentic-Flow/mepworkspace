@@ -10,10 +10,7 @@ import { searchQuery } from './search.selectors';
 export class Vendorweb3dSearchFacade {
   treeData$ = this.store.select(searchQuery.getTreeData);
   toggleTreeView$ = this.store.select(searchQuery.getToggleTreeView);
-
-  isLoadTreeDataCalled$ = this.actions$.pipe(ofType(SearchActions.loadTreeData));
-  isLoadTreeDataSuccess$ = this.actions$.pipe(ofType(SearchActions.loadTreeDataSuccess));
-  isLoadTreeDataFailure$ = this.actions$.pipe(ofType(SearchActions.loadTreeDataFailure));
+  selectSchedule$ = this.store.select(searchQuery.getSelectSchedule);
   searchBreadcrumbs$ = this.store.select(searchQuery.getSearchBreadcrumbs);
 
   constructor(
@@ -25,14 +22,18 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.loadTreeData());
   }
 
-  // loadChildren(parentName: string) {
-  //   this.store.dispatch(SearchActions.loadTreeData({ parentName }));
-  // }
+  loadMaterialSchedule(id: string): void {
+    this.store.dispatch(SearchActions.loadMaterialSchedule({ id }));
+  }
 
   toggleTreeView(toggleTreeView: boolean): void {
     this.store.dispatch(SearchActions.toggleTreeView({ toggleTreeView }));
   }
-  
+
+  selectSchedule(path: string, id: string): void {
+    this.store.dispatch(SearchActions.selectSchedule({ selectedSchedule: { path, id } }));
+  }
+
   setSearchBreadcrumbs(searchBreadcrumbs: Breadcrumb[]) {
     this.store.dispatch(SearchActions.setSearchBreadcrumbs({ searchBreadcrumbs }));
   }

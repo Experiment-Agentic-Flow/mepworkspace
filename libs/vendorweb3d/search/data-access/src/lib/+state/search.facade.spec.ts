@@ -33,18 +33,34 @@ describe('SearchFacade', () => {
     expect(searchFacade).toBeTruthy();
   });
 
-  it('loadNodes should dispatch a loadNodes action', () => {
-    const projectsFacade = TestBed.inject(Vendorweb3dSearchFacade);
-    projectsFacade.loadNodes();
+  it('loadTreeData should dispatch a loadTreeData action', () => {
+    const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    searchFacade.loadTreeData();
 
-    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadNodes({}));
+    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData());
   });
 
-  it('should dispatch loadChildrenNodes action with payload', () => {
-    const parentName = 'ABB';
-    const projectsFacade = TestBed.inject(Vendorweb3dSearchFacade);
-    projectsFacade.loadChildrenNodes(parentName);
-    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadNodes({ parentName }));
+  it('loadMaterialSchedule should dispatch a loadMaterialSchedule action', () => {
+    const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    searchFacade.loadMaterialSchedule('id');
+
+    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadMaterialSchedule({ id: 'id' }));
+  });
+
+  it('toggleTreeView should dispatch a toggleTreeView action', () => {
+    const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    searchFacade.toggleTreeView(true);
+
+    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.toggleTreeView({ toggleTreeView: true }));
+  });
+
+  it('selectSchedule should dispatch a selectSchedule action', () => {
+    const path = 'ABB\\Steel';
+    const id = '34242';
+    const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    searchFacade.selectSchedule(path, id);
+
+    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.selectSchedule({ selectedSchedule: { path, id } }));
   });
 
   describe('setSearchBreadcrumbs', () => {

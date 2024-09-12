@@ -2,14 +2,16 @@ import { createReducer, on } from '@ngrx/store';
 import * as searchActions from './search.actions';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 
 export const SEARCH_FEATURE_KEY = 'search';
 
 export interface Vendorweb3dSearchState {
   treeData: TreeNode[];
-  selectedSchedulePath: string | null;
+  schedule: MaterialSchedule;
+  selectedSchedule: Schedule;
   toggleTreeView: boolean;
-  searchBreadcrumbs: Breadcrumb[],
+  searchBreadcrumbs: Breadcrumb[];
 }
 
 export interface SearchPartialState {
@@ -18,7 +20,8 @@ export interface SearchPartialState {
 
 export const initialState: Vendorweb3dSearchState = {
   treeData: [],
-  selectedSchedulePath: null,
+  schedule: null,
+  selectedSchedule: { path: '', id: '' },
   toggleTreeView: true,
   searchBreadcrumbs: [],
 };
@@ -29,24 +32,15 @@ export const searchReducer = createReducer(
     ...state,
     treeData: nodes,
   })),
-
-  // on(searchActions.loadTreeChildrenDataSuccess, (state, { parentId, children }) => {
-  //   const updatedNodes = state.treeData.map(node =>
-  //     node.id === parentId ? { ...node, folders: [...(node.folders || []), ...children] } : node
-  //   );
-  //   return {
-  //     ...state,
-  //     nodes: updatedNodes,
-  //     loading: false
-  //   };
-  // }),
-
-
+  on(searchActions.loadMaterialScheduleSuccess, (state, { schedule }) => ({
+    ...state,
+    schedule,
+  })),
   on(searchActions.toggleTreeView, (state, { toggleTreeView }) => ({
     ...state,
     toggleTreeView,
   })),
-  on(searchActions.selectSchedule, (state, { path }) => ({ ...state, selectedSchedulePath: path })),
+  on(searchActions.selectSchedule, (state, { selectedSchedule }) => ({ ...state, selectedSchedule })),
   on(searchActions.setSearchBreadcrumbs, (state, { searchBreadcrumbs }) => ({
     ...state,
     searchBreadcrumbs,

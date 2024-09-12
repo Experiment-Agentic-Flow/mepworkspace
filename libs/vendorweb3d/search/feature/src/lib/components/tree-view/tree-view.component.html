@@ -1,13 +1,12 @@
 <h1>Categories</h1>
 <dx-tree-view
-  [items]="nodes$ | async"
   [createChildren]="createChildren"
-  [dataStructure]="'plain'"
-  [hasItemsExpr]="'hasItems'"
+  dataStructure="plain"
+  rootValue=""
   [expandNodesRecursive]="false"
-  keyExpr="name"
-  displayExpr="name"
-  (onItemExpanded)="onItemExpanded($event)"
+  [height]="700"
   (onItemClick)="onItemClick($event)"
+  (onItemExpanded)="onItemExpanded($event)"
+  (onItemCollapsed)="onItemCollapsed($event)"
 >
 </dx-tree-view>

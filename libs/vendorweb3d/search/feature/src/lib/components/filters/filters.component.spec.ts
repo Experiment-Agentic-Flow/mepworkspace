@@ -8,7 +8,8 @@ describe('FiltersComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FiltersComponent]
+      imports: [],
+      declarations: [FiltersComponent]
     })
     .compileComponents();
     
