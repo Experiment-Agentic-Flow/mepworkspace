@@ -75,6 +75,13 @@ describe('SearchFacade', () => {
         SearchActions.setSearchBreadcrumbs({ searchBreadcrumbs: [{ name: 'search', path: '/search' }] })
       );
     });
+
+    it('should dispatch an action to set empty search breadcrumbs', () => {
+      searchFacade.setSearchBreadcrumbs([]);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        SearchActions.setSearchBreadcrumbs({ searchBreadcrumbs: [] })
+      );
+    });
   });
 
   describe('addNewBreadcrumb', () => {
@@ -88,6 +95,13 @@ describe('SearchFacade', () => {
         SearchActions.addNewBreadcrumb({ searchBreadcrumb: { name: 'search', path: '/search' } })
       );
     });
+
+    it('should dispatch an action to add a null breadcrumb', () => {
+      searchFacade.addNewBreadcrumb(null as any);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        SearchActions.addNewBreadcrumb({ searchBreadcrumb: null as any })
+      );
+    });
   });
 
   describe('searchBreadcrumbsChanged', () => {
@@ -99,6 +113,11 @@ describe('SearchFacade', () => {
       subject.searchBreadcrumbsChanged(2);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(SearchActions.searchBreadcrumbsChanged({ index: 2 }));
+    });
+
+    it('should dispatch an action to change breadcrumbs with a negative index', () => {
+      searchFacade.searchBreadcrumbsChanged(-1);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.searchBreadcrumbsChanged({ index: -1 }));
     });
   });
 });

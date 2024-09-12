@@ -94,20 +94,92 @@ describe('Search Selectors', () => {
 
       expect(result).toEqual([{ name: 'search', path: '/search' }]);
     });
+
+    it('should handle empty breadcrumbs', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          searchBreadcrumbs: [],
+        },
+      };
+      const result = searchQuery.getSearchBreadcrumbs(storeState);
+      expect(result).toEqual([]);
+    });
+
+    it('should handle undefined searchBreadcrumbs', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          searchBreadcrumbs: undefined,
+        },
+      };
+      const result = searchQuery.getSearchBreadcrumbs(storeState);
+      expect(result).toEqual(undefined);
+    });
   });
 
-  it('getTreeData should return the current tree data', () => {
-    const result = searchQuery.getTreeData(storeState);
-    expect(result).toEqual(mockTreeData);
+  describe('getTreeData', () => {
+    it('should return the current tree data', () => {
+      const result = searchQuery.getTreeData(storeState);
+      expect(result).toEqual(mockTreeData);
+    });
+
+    it('should handle empty tree data', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          treeData: [],
+        },
+      };
+      const result = searchQuery.getTreeData(storeState);
+      expect(result).toEqual([]);
+    });
+
+    it('should handle undefined treeData', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          treeData: undefined,
+        },
+      };
+      const result = searchQuery.getTreeData(storeState);
+      expect(result).toEqual(undefined);
+    });
   });
 
-  it('getToggleTreeView should return the current toggle view', () => {
-    const result = searchQuery.getToggleTreeView(storeState);
-    expect(result).toEqual(true);
+  describe('getToggleTreeView', () => {
+    it('should return the current toggle view', () => {
+      const result = searchQuery.getToggleTreeView(storeState);
+      expect(result).toEqual(true);
+    });
+
+    it('should handle undefined toggleTreeView', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          toggleTreeView: undefined,
+        },
+      };
+      const result = searchQuery.getToggleTreeView(storeState);
+      expect(result).toEqual(undefined);
+    });
   });
 
-  it('getSelectSchedule should return the current schedule', () => {
-    const result = searchQuery.getSelectSchedule(storeState);
-    expect(result).toEqual(mockSelectedSchedule);
+  describe('getSelectSchedule', () => {
+    it('should return the current schedule', () => {
+      const result = searchQuery.getSelectSchedule(storeState);
+      expect(result).toEqual(mockSelectedSchedule);
+    });
+
+    it('should handle undefined selectedSchedule', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          selectedSchedule: undefined,
+        },
+      };
+      const result = searchQuery.getSelectSchedule(storeState);
+      expect(result).toEqual(undefined);
+    });
   });
 });

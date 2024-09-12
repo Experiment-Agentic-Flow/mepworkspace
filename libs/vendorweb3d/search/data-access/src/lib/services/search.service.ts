@@ -1,4 +1,4 @@
-import { inject, Inject, Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { MaterialSchedule } from '../../../../model/src/lib/models/schedule.model';
@@ -12,7 +12,7 @@ import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.mode
 })
 export class SearchService {
   constructor(
-    protected httpClient: HttpClient = inject(HttpClient),
+    private httpClient: HttpClient,
     @Inject(BUILDING_DATA_BASE_URI) private baseUri: string
   ) {}
 
