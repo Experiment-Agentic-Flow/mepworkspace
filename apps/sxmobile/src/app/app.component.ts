@@ -22,7 +22,8 @@ export class AppComponent implements OnInit, OnDestroy {
   selectedProjectId: string;
   allUserProjectsItems: ProcurementProject[];
   showSpinner: boolean;
-  searchSubject$ = new BehaviorSubject<string>('');
+  searchSubject$ = new Subject<string>();
+  private searchText: string = '';
 
   constructor(
     private router: Router,
@@ -93,6 +94,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private subscribeOnSearch() {
     this.searchSubject$.pipe(debounceTime(300)).subscribe((searchText) => {
+      this.searchText = searchText;
       switch (this.navigationStateService.searchMode) {
         case SearchMode.Projects:
           // todo: handle search for current search mode
@@ -102,6 +104,8 @@ export class AppComponent implements OnInit, OnDestroy {
           break;
         case SearchMode.ListProducts:
           // todo: handle search for current search mode
+          this.projectsFacade.refreshListProducts();
+          this.navigationStateService.startProductsLoad$.next(searchText);
           break;
         default:
           break;
@@ -128,7 +132,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   onSearchCloseIconClick() {
-    if (this.searchSubject$.value !== '') {
+    if (this.searchText !== '') {
       this.searchSubject$.next('');
     }
     this.onSearchIconClick( false);

@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -19,13 +19,16 @@ import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants'
 import { PURCHASE_LIST_DROPDOWN_BUTTONS } from '../../assets/constants/purchase-list-dropdown-buttons.contants';
 import { filter } from "rxjs/operators";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
+import {
+  NavigationStateService
+} from "../../../../../../../../apps/sxmobile/src/app/module-services/navigation-state.service";
 
 @Component({
   selector: 'mep-purchase-list-details',
   templateUrl: './purchase-list-details.component.html',
   styleUrl: './purchase-list-details.component.scss',
 })
-export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
+export class PurchaseListDetailsComponent implements OnInit, AfterViewInit , OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
   toggleConfigs: ToggleConfigItem[] = [
@@ -81,11 +84,13 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   };
   productListLength = 0; // todo remove this
   totalItems$: Observable<number>;
+  searchStarted = false;
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
     private router: Router,
     private toastService: MepToastService,
+    private navigationStateService: NavigationStateService,
   ) {}
 
   ngOnInit() {
@@ -109,6 +114,13 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       });
 
     this.totalItems$ = this.projectsFacade.allListProductsTotalItems$;
+  }
+
+  ngAfterViewInit() {
+    if (!this.searchStarted) {
+      this.searchStarted = true;
+      this.navigationStateService.startProductsLoad$.next('');
+    }
   }
 
   handleProductsAddedToQuickList() {
@@ -177,6 +189,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   handleToggleChange($event: string) {
     this.projectsFacade.refreshListProducts();
     this.cardView = $event === this.toggleConfigs[0].btnId;
+    this.navigationStateService.startProductsLoad$.next('');
   }
 
   @HostListener('window:resize', ['$event'])
