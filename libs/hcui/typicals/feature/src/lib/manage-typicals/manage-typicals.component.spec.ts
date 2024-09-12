@@ -106,9 +106,9 @@ describe('ManageTypicalsComponent', () => {
       component.ngOnInit();
 
       expect(component.manageTypicalsForm.controls['typicalsName'].value).toEqual('typicalName');
-      component.selectedEstimateLineItems$.subscribe(data => {
+      component.selectedEstimateLineItems$.subscribe((data) => {
         expect(data).toEqual([]);
-      })
+      });
     });
 
     it('should set items list when isEditTypicals is false', () => {
@@ -120,9 +120,9 @@ describe('ManageTypicalsComponent', () => {
 
       component.ngOnInit();
 
-      component.selectedEstimateLineItems$.subscribe(data => {
+      component.selectedEstimateLineItems$.subscribe((data) => {
         expect(data).toEqual(items);
-      })
+      });
     });
   });
 
@@ -216,34 +216,62 @@ describe('ManageTypicalsComponent', () => {
   });
 
   describe('onSubmit', () => {
-    it('should call createTypical from typicals facade when typical name not exists and is not in edit mode', () => {
+    it('should call createTypical from typicals facade when typical name is unique and is not in edit mode', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
       const createTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
-      component.selectedWbsCategory = {
-        id: '123',
-        name: 'categoryName',
-      };
-
-      component.isEditTypicals = false;
 
       const wbsApi: HcuiWbsApi = TestBed.inject(HcuiWbsApi);
       wbsApi.customerForestId$ = of('123456');
 
       const wbsTag: WbsTagForTypical = { id: '123', name: 'tag', quantity: 3 };
-      component.wbsTags = [wbsTag];
       component.onWbsTagListUpdated(wbsTag);
-
       component.isEditTypicals = false;
+      component.estimateId = 'est1';
+      component.selectedWbsCategory = {
+        id: '123',
+        name: 'categoryName',
+      };
+
       component.ngOnInit();
 
       expect(createTypicalSpy).toHaveBeenCalledTimes(1);
       expect(createTypicalSpy).toHaveBeenCalledWith({
-        categoryId: component.selectedWbsCategory.id,
-        categoryName: component.selectedWbsCategory.name,
-        estimateId: component.estimateId,
+        categoryId: '123',
+        categoryName: 'categoryName',
+        estimateId: 'est1',
         forestId: '123456',
         name: component.manageTypicalsForm.get('typicalsName').value,
         wbsTagList: [wbsTag],
+        typicalDefinitionIds: [],
+      });
+    });
+
+    it('should call createTypical from typicals facade when there is no wbs category set', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const createTypicalSpy = jest.spyOn(typicalsFacade, 'createTypical');
+      typicalsFacade.isExistingTypical$ = of(null);
+
+      const wbsApi: HcuiWbsApi = TestBed.inject(HcuiWbsApi);
+      wbsApi.customerForestId$ = of('123456');
+
+      const fixture: ComponentFixture<ManageTypicalsComponent> = TestBed.createComponent(ManageTypicalsComponent);
+      const component: ManageTypicalsComponent = fixture.componentInstance;
+      component.isEditTypicals = false;
+      component.estimateId = 'est1';
+      fixture.detectChanges();
+
+      typicalsFacade.isExistingTypical$ = of(false);
+
+      component.ngOnInit();
+
+      expect(createTypicalSpy).toHaveBeenCalledTimes(1);
+      expect(createTypicalSpy).toHaveBeenCalledWith({
+        categoryId: undefined,
+        categoryName: undefined,
+        estimateId: 'est1',
+        forestId: '123456',
+        name: component.manageTypicalsForm.get('typicalsName').value,
+        wbsTagList: [],
         typicalDefinitionIds: [],
       });
     });
@@ -299,13 +327,14 @@ describe('ManageTypicalsComponent', () => {
     {
       case: 'created',
       isSuccessfullyCreated: of(true),
-      isSuccessfullyUpdated: of(false) },
+      isSuccessfullyUpdated: of(false),
+    },
     {
       case: 'updated',
       isSuccessfullyCreated: of(false),
-      isSuccessfullyUpdated: of(true)
-    }
-  ].forEach((testcase) =>{
+      isSuccessfullyUpdated: of(true),
+    },
+  ].forEach((testcase) => {
     it(`should close PopUp and stop spinner when typical is ${testcase.case} successfully`, () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
       typicalsFacade.isTypicalSuccessfullyCreated$ = testcase.isSuccessfullyCreated;
@@ -315,17 +344,17 @@ describe('ManageTypicalsComponent', () => {
       component.ngOnInit();
 
       const result = [];
-        component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
-          result.push(isSpinnerVisible);
-        });
-        expect(result[0]).toEqual(false);
+      component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
+        result.push(isSpinnerVisible);
+      });
+      expect(result[0]).toEqual(false);
 
       expect(spy).toHaveBeenCalled();
     });
   });
 
   it('should set selectedWbsCategory when the category is changed', () => {
-    const newCategory = {id: '1234', name: 'categoryName'}
+    const newCategory = { id: '1234', name: 'categoryName' };
     component.onCategoryChanged(newCategory);
 
     expect(component.selectedWbsCategory).toEqual(newCategory);
@@ -335,35 +364,62 @@ describe('ManageTypicalsComponent', () => {
   describe('onWbsTagListUpdated', () => {
     it('should remove the wbs with quantity 0', () => {
       const wbsTag: WbsTagForTypical = { id: '123', name: 'tag2', quantity: 0 };
-      const wbsTags: WbsTagForTypical[] = [ { id: '245', name: 'tag1', quantity: 8 }, { id: '123', name: 'tag2', quantity: 0 }];
+      const wbsTags: WbsTagForTypical[] = [
+        { id: '245', name: 'tag1', quantity: 8 },
+        { id: '123', name: 'tag2', quantity: 0 },
+      ];
       component.wbsTags = wbsTags;
       component.onWbsTagListUpdated(wbsTag);
 
       component.ngOnInit();
 
-      expect(component.wbsTags).toEqual([{ id: '245', name: 'tag1', quantity: 8 }])
+      expect(component.wbsTags).toEqual([{ id: '245', name: 'tag1', quantity: 8 }]);
     });
 
     it('should add the wbs tag in the list if it does not exist', () => {
       const wbsTag: WbsTagForTypical = { id: '123', name: 'tag2', quantity: 3 };
-      const wbsTags: WbsTagForTypical[] = [ { id: '245', name: 'tag1', quantity: 8 }];
+      const wbsTags: WbsTagForTypical[] = [{ id: '245', name: 'tag1', quantity: 8 }];
       component.wbsTags = wbsTags;
       component.onWbsTagListUpdated(wbsTag);
 
       component.ngOnInit();
 
-      expect(component.wbsTags).toEqual([{ id: '245', name: 'tag1', quantity: 8 }, { id: '123', name: 'tag2', quantity: 3 }])
+      expect(component.wbsTags).toEqual([
+        { id: '245', name: 'tag1', quantity: 8 },
+        { id: '123', name: 'tag2', quantity: 3 },
+      ]);
+    });
+
+    it('should replace the wbs when exists in list', () => {
+      const wbsTag: WbsTagForTypical = { id: '123', name: 'tag2', quantity: 5 };
+      const wbsTags: WbsTagForTypical[] = [
+        { id: '245', name: 'tag1', quantity: 8 },
+        { id: '123', name: 'tag2', quantity: 2 },
+      ];
+      component.wbsTags = wbsTags;
+      component.onWbsTagListUpdated(wbsTag);
+
+      component.ngOnInit();
+
+      expect(component.wbsTags).toEqual([
+        { id: '245', name: 'tag1', quantity: 8 },
+        { id: '123', name: 'tag2', quantity: 5 },
+      ]);
     });
   });
 
   it('should remove the estimateLineItemId from the list when the item is removed', () => {
-    const items: any[] = [{ id: '1', itemDescription: 'item1' }, { id: '2', itemDescription: 'item2' }, { id: '3', itemDescription: 'item3' }];
+    const items: any[] = [
+      { id: '1', itemDescription: 'item1' },
+      { id: '2', itemDescription: 'item2' },
+      { id: '3', itemDescription: 'item3' },
+    ];
     const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
     estimateTakeoffApi.selectedItems$ = of(items);
     component.ngOnInit();
 
     component.onItemRemoved('2');
 
-    expect(component.estimateLineItemIds).toEqual(['1', '3'])
+    expect(component.estimateLineItemIds).toEqual(['1', '3']);
   });
 });
