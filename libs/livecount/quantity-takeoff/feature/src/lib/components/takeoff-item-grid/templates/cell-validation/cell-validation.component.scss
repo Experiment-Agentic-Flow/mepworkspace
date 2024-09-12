@@ -31,10 +31,10 @@
   .col.text-truncate {
     padding-left: 0.3rem;
   }
-  .editedCellContainer {
+  .modelBasedEditedQuantity {
     justify-content: flex-end;
   }
-  .grid-cell {
+  .model-based-edited-quantity-cell {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -75,7 +75,7 @@
     }
   }
 
-  .quantity-value-container {
+  .model-based-edited-quantity-value-container {
     display: flex;
     align-items: center;
     margin-left: auto;

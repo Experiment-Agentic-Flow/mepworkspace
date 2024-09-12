@@ -192,11 +192,11 @@ describe('CellValidationComponent', () => {
     tick(100);
     fixture.detectChanges();
 
-    const manuallyEditedIcon = fixture.debugElement.nativeElement.querySelector(
-      '#manuallyEditedIcon'
+    const restoreIconContainer = fixture.debugElement.nativeElement.querySelector(
+      '#restoreIconContainer'
     ) as HTMLDivElement;
 
-    expect(manuallyEditedIcon).toBeDefined();
+    expect(restoreIconContainer).toBeDefined();
   }));
 
   it('should not display the restore icon when isManuallyEdited is false', fakeAsync(() => {
@@ -271,9 +271,7 @@ describe('CellValidationComponent', () => {
     fixture.detectChanges();
     tick(100);
 
-    const restoreIconTooltip = fixture.debugElement.nativeElement.querySelector(
-      '#restoreButtonTooltip'
-    ) as HTMLElement;
+    const restoreIconTooltip = fixture.debugElement.nativeElement.querySelector('#restoreButtonTooltip') as HTMLElement;
 
     expect(restoreIconTooltip).toBeDefined();
   }));

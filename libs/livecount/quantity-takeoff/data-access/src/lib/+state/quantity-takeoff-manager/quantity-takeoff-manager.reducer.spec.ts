@@ -5,7 +5,11 @@ import {
 } from './quantity-takeoff-manager.reducer';
 import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { QuantityTakeoffItem, QuantityTakeoffItemType, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  QuantityTakeoffItem,
+  QuantityTakeoffItemType,
+  RestoreTakeoffQuantity,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('QunatityTakeoffItemDetailReducer', () => {
   let state: QuantityTakeoffManagerState;
@@ -139,8 +143,11 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
   describe('restoreQuantity', () => {
     it('should restore quantity', () => {
-      const restoreRequest:RestoreTakeoffQuantity = { id: '1', fieldName: "count", updatedQtyValue:"10" };
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.restoreQuantity({restoreRequest}));
+      const restoreRequest: RestoreTakeoffQuantity = { id: '1', fieldName: 'count', updatedQtyValue: '10' };
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.restoreQuantity({ restoreRequest })
+      );
 
       expect(result.isQuantityRestored).toBeUndefined();
     });
