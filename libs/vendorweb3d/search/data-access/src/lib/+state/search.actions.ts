@@ -1,14 +1,17 @@
 import { createAction, props } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
+import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 
 export const loadTreeData = createAction('[TreeView] Load Tree Data');
 export const loadTreeDataSuccess = createAction('[TreeView] Load Tree Data Success', props<{ nodes: TreeNode[] }>());
 export const loadTreeDataFailure = createAction('[TreeView] Load Tree Data Failure', props<{ errorMessage: any }>());
 
-export const loadTreeChildrenData = createAction('[TreeView] Load Tree Children Data', props<{ parentId: number }>());
+export const loadMaterialSchedule = createAction('[TreeView] Load Material Schedule', props<{ id: string }>());
+export const loadMaterialScheduleSuccess = createAction('[TreeView] Load Material Schedule Success', props<{ schedule: MaterialSchedule }>());
+export const loadMaterialScheduleFailure = createAction('[TreeView] Load Material Schedule Failure', props<{ errorMessage: any }>());
 
-export const selectSchedule = createAction('[Tree] Select Schedule', props<{ path: string }>());
+export const selectSchedule = createAction('[TreeView] Select Schedule', props<{ selectedSchedule: Schedule }>());
 
 export const toggleTreeView = createAction('[TreeView] Toggle Tree View', props<{ toggleTreeView: boolean }>());
 

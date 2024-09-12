@@ -1,22 +1,55 @@
 import * as SearchActions from './search.actions';
 
 describe('Search Actions', () => {
-  it('should create loadNodes action', () => {
-    const action = SearchActions.loadNodes({});
-    expect(action.type).toBe('[TreeView] Load Nodes');
+  it('should create loadTreeData action', () => {
+    const action = SearchActions.loadTreeData();
+    expect(action.type).toBe('[TreeView] Load Tree Data');
   });
 
-  it('should create loadNodesSuccess action with payload', () => {
+  it('should create loadTreeDataSuccess action with payload', () => {
     const nodes = [{ name: 'ABB', folders: [], schedules: null }];
-    const action = SearchActions.loadNodesSuccess({ nodes });
-    expect(action.type).toBe('[TreeView] Load Nodes Success');
+    const action = SearchActions.loadTreeDataSuccess({ nodes });
+    expect(action.type).toBe('[TreeView] Load Tree Data Success');
     expect(action.nodes).toEqual(nodes);
   });
 
-  it('should create loadNodesFailure action with payload', () => {
+  it('should create loadTreeDataFailure action with payload', () => {
     const errorMessage = 'Error loading data';
-    const action = SearchActions.loadNodesFailure({ errorMessage });
-    expect(action.type).toBe('[TreeView] Load Nodes Failure');
+    const action = SearchActions.loadTreeDataFailure({ errorMessage });
+    expect(action.type).toBe('[TreeView] Load Tree Data Failure');
+    expect(action.errorMessage).toBe(errorMessage);
+  });
+
+  it('should create loadManufactureSchedule action', () => {
+    const action = SearchActions.loadMaterialSchedule({ id: 'revreui2323' });
+    expect(action.type).toBe('[TreeView] Load Material Schedule');
+  });
+
+  it('should create loadManufactureScheduleSuccess action with payload', () => {
+    const schedule = {
+      data: {
+        id: '1',
+        name: 'Steel',
+        path: 'ABB\\Steel',
+        fittings: [
+          {
+            fittingEntryId: '',
+            fittingIDNumber: '',
+            imageBase64: '',
+            longDescription: '',
+          },
+        ],
+      },
+    };
+    const action = SearchActions.loadMaterialScheduleSuccess({ schedule });
+    expect(action.type).toBe('[TreeView] Load Material Schedule Success');
+    expect(action.schedule).toEqual(schedule);
+  });
+
+  it('should create loadManufactureScheduleFailure action with payload', () => {
+    const errorMessage = 'Error loading data';
+    const action = SearchActions.loadMaterialScheduleFailure({ errorMessage });
+    expect(action.type).toBe('[TreeView] Load Material Schedule Failure');
     expect(action.errorMessage).toBe(errorMessage);
   });
 
@@ -26,7 +59,18 @@ describe('Search Actions', () => {
     expect(action.type).toBe('[TreeView] Toggle Tree View');
     expect(action.toggleTreeView).toBe(toggleTreeView);
   });
-  
+
+  it('should create selectSchedule action with payload', () => {
+    const selectedSchedule = {
+      path: 'ABB\\Steel',
+      id: '131313',
+    };
+
+    const action = SearchActions.selectSchedule({ selectedSchedule });
+    expect(action.type).toBe('[TreeView] Select Schedule');
+    expect(action.selectedSchedule).toEqual(selectedSchedule);
+  });
+
   it('should return setSearchBreadcrumbs action', () => {
     expect(SearchActions.setSearchBreadcrumbs({ searchBreadcrumbs: [] }).type).toBe('[Search] Set Search BreadCrumbs');
   });

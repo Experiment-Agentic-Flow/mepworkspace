@@ -2,6 +2,8 @@ import { initialState, searchReducer } from '@hcworkspace/vendorweb3d/search/dat
 import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as SearchActions from './search.actions';
+import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
+import { MaterialSchedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 
 describe('Search Reducer', () => {
   const mockBreadcrumbs = [
@@ -11,9 +13,63 @@ describe('Search Reducer', () => {
       path: '/homePage',
     },
   ] as Breadcrumb[];
+
+  const mockTreeDataResponse: TreeNode[] = [
+    {
+      folders: [
+        {
+          folders: [
+            {
+              folders: [],
+              name: 'Stainless Steel',
+              schedules: [
+                {
+                  id: '65299b4d043e3eaadcf1a6a6',
+                  name: 'Pressure',
+                  path: '.\\Imperial\\Accessories\\ABB\\SS Pressure Transmitter Thrd\\Stainless Steel\\Pressure',
+                },
+              ],
+            },
+          ],
+          name: 'SS Pressure Transmitter Thrd',
+          schedules: null,
+        },
+      ],
+      name: 'ABB',
+      schedules: null,
+    },
+  ];
+
+  const mockEmptyTreeDataResponse: TreeNode[] = [];
+
+  const mockSchedule: MaterialSchedule = {
+    data: {
+      id: '1',
+      name: 'Steel',
+      path: 'ABB\\Steel',
+      fittings: [
+        {
+          fittingEntryId: '',
+          fittingIDNumber: '',
+          imageBase64: '',
+          longDescription: '',
+        },
+      ],
+    },
+  };
+
   it('should return the initial state', () => {
     const action = {} as Action;
-    const result = searchReducer({ searchBreadcrumbs: [] }, action);
+    const result = searchReducer(
+      {
+        treeData: [],
+        schedule: null,
+        selectedSchedule: { path: '', id: '' },
+        toggleTreeView: true,
+        searchBreadcrumbs: [],
+      },
+      action
+    );
 
     expect(result).toStrictEqual(initialState);
   });
@@ -80,8 +136,45 @@ describe('Search Reducer', () => {
       const originalState = { ...initialState, searchBreadcrumbs: mockBreadcrumbs };
       const result = searchReducer(originalState, action);
 
-      // If the index is out-of-bounds, no change should be made
       expect(result.searchBreadcrumbs.length).toEqual(1);
+    });
+  });
+
+  describe('loadTreeDataSuccess', () => {
+    it('should set tree data with nodes result', () => {
+      const action = SearchActions.loadTreeDataSuccess({
+        nodes: mockTreeDataResponse,
+      });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.treeData).toEqual(mockTreeDataResponse);
+    });
+
+    it('should set tree data to an empty array if no nodes are returned', () => {
+      const action = SearchActions.loadTreeDataSuccess({
+        nodes: mockEmptyTreeDataResponse,
+      });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.treeData).toEqual([]);
+    });
+  });
+
+  describe('loadMaterialScheduleSuccess', () => {
+    it('should update the state with the loaded material schedule', () => {
+      const action = SearchActions.loadMaterialScheduleSuccess({ schedule: mockSchedule });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.schedule).toEqual(mockSchedule);
+    });
+  });
+
+  describe('toggleTreeView', () => {
+    it('should update the state with the new toggleTreeView value', () => {
+      const action = SearchActions.toggleTreeView({ toggleTreeView: false });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.toggleTreeView).toEqual(false);
     });
   });
 });

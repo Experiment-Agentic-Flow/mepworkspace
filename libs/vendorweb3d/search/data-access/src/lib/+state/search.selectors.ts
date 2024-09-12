@@ -6,7 +6,7 @@ export const getSearchState = createFeatureSelector<Vendorweb3dSearchState>(SEAR
 
 const getTreeData = createSelector(getSearchState, (state) => state.treeData);
 const getToggleTreeView = createSelector(getSearchState, (state) => state.toggleTreeView);
-const getSelectSchedule = createSelector(getSearchState, (state) => state.selectedSchedulePath);
+const getSelectSchedule = createSelector(getSearchState, (state) => state.selectedSchedule);
 
 const getSearchBreadcrumbs = createSelector(getSearchState, (state: Vendorweb3dSearchState) => state.searchBreadcrumbs);
 

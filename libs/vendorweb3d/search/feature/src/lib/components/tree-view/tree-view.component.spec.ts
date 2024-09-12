@@ -1,69 +1,80 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { TreeViewComponent } from './tree-view.component';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { SearchService } from '../../services/search.service';
+import { of } from 'rxjs';
+import { ItemExpandedEvent, ItemCollapsedEvent, ItemClickEvent } from 'devextreme/ui/tree_view';
 
-// Mock DxTreeViewComponent
-class MockDxTreeViewComponent {
-  instance = {
-    collapseAll: jest.fn(),
-    unselectAll: jest.fn(),
-    expandItem: jest.fn(),
-    isItemExpanded: jest.fn()
-  };
+class Vendorweb3dSearchFacadeStub {
+  treeData$ = of([]);
+  selectSchedule = jest.fn();
+}
+
+class SearchServiceStub {
+  getChildren = jest.fn().mockReturnValue([]);
 }
 
 describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
-  let mockTreeViewComponent: MockDxTreeViewComponent;
+  let searchFacade: Vendorweb3dSearchFacadeStub;
+  let searchService: SearchServiceStub;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ TreeViewComponent ],
+      declarations: [TreeViewComponent, DxTreeViewComponent],
       providers: [
-        { provide: DxTreeViewComponent, useClass: MockDxTreeViewComponent }
-      ]
-    })
-    .compileComponents();
-  });
+        { provide: Vendorweb3dSearchFacade, useClass: Vendorweb3dSearchFacadeStub },
+        { provide: SearchService, useClass: SearchServiceStub },
+      ],
+    }).compileComponents();
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(TreeViewComponent);
     component = fixture.componentInstance;
-    mockTreeViewComponent = TestBed.inject(DxTreeViewComponent) as unknown as MockDxTreeViewComponent;
-    fixture.detectChanges();
+    searchFacade = TestBed.inject(Vendorweb3dSearchFacade) as unknown as Vendorweb3dSearchFacadeStub;
+    searchService = TestBed.inject(SearchService) as unknown as SearchServiceStub;
+
   });
 
-  it('should collapse all nodes after view initialization', () => {
-    component.ngAfterViewInit();
-    expect(mockTreeViewComponent.instance.collapseAll).toHaveBeenCalled();
+  it('should call searchService.getChildren in createChildren', async () => {
+    const mockParentNode = { itemData: { id: '0' } };
+    searchFacade.treeData$ = of([{ folders: [] }]);
+    const result = await component.createChildren(mockParentNode);
+    expect(searchService.getChildren).toHaveBeenCalledWith([{ folders: [] }], mockParentNode);
+    expect(result).toEqual([]);
   });
 
-  it('should unselect all nodes when `unselectAll` is called', () => {
-    component['unselectAll'];
-    expect(mockTreeViewComponent.instance.unselectAll).toHaveBeenCalled();
-  });
-
-  it('should expand node if it is not expanded when `onItemClick` is called', () => {
-    const mockEvent = {
-      node: { expanded: false },
-      itemData: { id: 1 },
-      component: mockTreeViewComponent.instance
+  it('should add bold class on item expanded', () => {
+    const event: Partial<ItemExpandedEvent> = {
+      itemElement: document.createElement('div'),
     };
-
-    component.onItemClick(mockEvent);
-
-    expect(mockTreeViewComponent.instance.expandItem).toHaveBeenCalledWith(mockEvent.itemData);
+    component.onItemExpanded(event as ItemExpandedEvent);
+    expect(event.itemElement.classList.contains('bold')).toBe(true);
   });
 
-  it('should not expand node if it is already expanded when `onItemClick` is called', () => {
-    const mockEvent = {
-      node: { expanded: true },
-      component: mockTreeViewComponent.instance
+  it('should remove bold class on item collapsed', () => {
+    const event: Partial<ItemCollapsedEvent> = {
+      itemElement: document.createElement('div'),
     };
+    event.itemElement.classList.add('bold');
+    component.onItemCollapsed(event as ItemCollapsedEvent);
+    expect(event.itemElement.classList.contains('bold')).toBe(false);
+  });
 
-    component.onItemClick(mockEvent);
+  it('should call selectSchedule on item click if schedules exist', () => {
+    const event: Partial<ItemClickEvent> = {
+      itemData: { schedules: [{ id: 'schedule1' }], parentId: 'parent1' },
+    };
+    component.onItemClick(event as ItemClickEvent);
+    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('parent1', 'schedule1');
+  });
 
-    expect(mockTreeViewComponent.instance.expandItem).not.toHaveBeenCalled();
+  it('should not call selectSchedule on item click if no schedules exist', () => {
+    const event: Partial<ItemClickEvent> = {
+      itemData: { schedules: null, parentId: 'parent1' },
+    };
+    component.onItemClick(event as ItemClickEvent);
+    expect(searchFacade.selectSchedule).not.toHaveBeenCalled();
   });
 });

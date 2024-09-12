@@ -1,29 +1,26 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ViewChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { map, Observable } from 'rxjs';
-import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
-import localforage from 'localforage';
+import { filter, firstValueFrom, of, switchMap } from 'rxjs';
+import { TreeViewNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { SearchService } from '../../services/search.service';
 import DataSource from 'devextreme/data/data_source';
+import { ItemClickEvent, ItemCollapsedEvent, ItemExpandedEvent } from 'devextreme/ui/tree_view';
 
 @Component({
   selector: 'mep-tree-view',
   templateUrl: './tree-view.component.html',
   styleUrl: './tree-view.component.scss',
 })
-export class TreeViewComponent implements OnInit, AfterViewInit {
+export class TreeViewComponent implements AfterViewInit {
   dataSource: DataSource;
   @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
-  nodes$: Observable<any>;
 
-  constructor(private searchFacade: Vendorweb3dSearchFacade, private searchService:SearchService ) {}
-
-  ngOnInit(): void {
-    this.searchFacade.loadTreeData();  // Load all root nodes from the API on init
-    this.nodes$ = this.searchFacade.treeData$.pipe(
-      map(nodeMap => this.searchService.transformNodes(nodeMap))
-    );
+  constructor(
+    private searchFacade: Vendorweb3dSearchFacade,
+    private searchService: SearchService
+  ) {
+    this.createChildren = this.createChildren.bind(this);
   }
 
   ngAfterViewInit(): void {
@@ -39,28 +36,29 @@ export class TreeViewComponent implements OnInit, AfterViewInit {
     this.treeView.instance.collapseAll();
   }
 
-  createChildren() {
-    console.log('hey')
-  //   this.searchFacade.loadTreeData(); // Load all root nodes from the API on init
-
-  //   this.searchFacade.treeData$.subscribe((node) => {
-  //     this.data = this.searchService.transformNodes(node)
-  // });
-  //   return this.data
-
-}
-
-  //TODO load schedule by click on node
-  onItemExpanded(e): void {
-    if (!e.node.expanded) {
-      console.log(e);
-      e.component.expandItem(e.itemData);
-      // this.searchFacade.loadChildrenNodes(e.node.name);
-      localforage.setItem('selectedSchedulePath', 'hetr/heteb');
-    }
+  createChildren(parentNode): Promise<TreeViewNode[]> {
+    return firstValueFrom(
+      this.searchFacade.treeData$.pipe(
+        filter((nodeMap) => nodeMap && Object.keys(nodeMap).length > 0),
+        switchMap((nodeMap) => {
+          const children = this.searchService.getChildren(nodeMap, parentNode);
+          return of(children);
+        })
+      )
+    );
   }
 
-  onItemClick(e) {
-    console.log(e)
+  onItemExpanded(event: ItemExpandedEvent): void {
+    event.itemElement.classList.add('bold');
+  }
+
+  onItemCollapsed(event: ItemCollapsedEvent): void {
+    event.itemElement.classList.remove('bold');
+  }
+
+  onItemClick(event: ItemClickEvent): void {
+    if (event.itemData.schedules) {
+      this.searchFacade.selectSchedule(event.itemData.parentId as string, event.itemData.schedules[0].id as string);
+    }
   }
 }
