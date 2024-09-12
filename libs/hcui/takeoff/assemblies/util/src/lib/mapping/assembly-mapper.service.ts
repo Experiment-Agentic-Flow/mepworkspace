@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { DiscountOrigin, EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
 
 @Injectable({
@@ -161,7 +161,13 @@ export class AssemblyMapperService {
       quantityManuallyChanged: false,
       size: item.sizeString,
       totalQuantity: item.quantity,
-      unitPrice: (item.priceOrigin === PriceOrigin.CompanyDefined || item.discountOrigin === DiscountOrigin.CompanyDefined) ? item.netPrice : item.unitPrice, //unit price per price quantity.
+      unitPrice: item.unitPrice, //unit price per price quantity.
+      discountMultiplier: item.discountMultiplier,
+      netPrice: item.netPrice,
+      priceOrigin: item.priceOrigin,
+      discountOrigin: item.discountOrigin,
+      laborOrigin: item.laborOrigin,
+      laborType: item.laborType
     } as AssemblyItem;
   }
 

@@ -6,7 +6,7 @@ import {
   CalculateAssemblyPriceLaborRequest,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Observable, of } from 'rxjs';
-import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountOrigin, EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 @Injectable({
   providedIn: 'root',
@@ -64,7 +64,7 @@ export class AssemblyTakeoffService {
       assemblyCount: assemblyCount,
       assemblyLength: assemblyLength,
       assemblyContents: assemblyItems.map((child) => ({
-        discountMultiplier: 1,
+        discountMultiplier: child.discountOrigin === DiscountOrigin.CompanyDefined ? child.discountMultiplier : 1,
         quantity: child.totalQuantity ?? 0,
         unitPrice: child.priceOrigin === PriceOrigin.CompanyDefined ? child.netPrice : child.unitPrice ?? 0,
         labor: child.laborHours ?? 0,
