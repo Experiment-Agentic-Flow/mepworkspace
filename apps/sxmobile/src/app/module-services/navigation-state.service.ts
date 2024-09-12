@@ -32,7 +32,6 @@ export class NavigationStateService implements StateService {
   searchVisible: boolean = false;
   isEulaPage = false;
   projectId$ = new BehaviorSubject<string>('');
-  startProductsLoad$ = new Subject();
   navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
   clickedIcon$ = new BehaviorSubject<string>('');
   imgPath = '../assets/images/';

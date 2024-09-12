@@ -5,7 +5,7 @@ import { ProcurementProject, SearchMode } from '@hcworkspace/sxmobile/projects/m
 import DevExpress from 'devextreme';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
+import { ProductsGridService, ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 
@@ -31,7 +31,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private projectsFacade: SxmobileProjectsFacade,
     private projectsService: ProjectsService,
     private renderer: Renderer2,
-    private el: ElementRef
+    private el: ElementRef,
+    private productsGridService: ProductsGridService,
   ) {}
 
   get isQuickListRoute(): boolean {
@@ -105,7 +106,7 @@ export class AppComponent implements OnInit, OnDestroy {
         case SearchMode.ListProducts:
           // todo: handle search for current search mode
           this.projectsFacade.refreshListProducts();
-          this.navigationStateService.startProductsLoad$.next(searchText);
+          this.productsGridService.startProductsLoad$.next(searchText);
           break;
         default:
           break;

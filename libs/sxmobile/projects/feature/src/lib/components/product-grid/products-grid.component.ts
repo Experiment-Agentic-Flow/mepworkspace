@@ -9,9 +9,7 @@ import { ProductListScrollService } from "./product-list-scroll.service";
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { filter } from "rxjs/operators";
 import { Subject, takeUntil } from "rxjs";
-import {
-  NavigationStateService
-} from "../../../../../../../../apps/sxmobile/src/app/module-services/navigation-state.service";
+import { ProductsGridService } from "@hcworkspace/sxmobile/projects/feature";
 
 @Component({
   selector: 'mep-products-grid',
@@ -48,18 +46,18 @@ export class ProductsGridComponent implements OnInit {
   constructor(
     private productListScrollService: ProductListScrollService,
     private projectsFacade: SxmobileProjectsFacade,
-    private navigationStateService: NavigationStateService,
-  ) {
+    private productsGridService: ProductsGridService,
+  ) {}
+
+  ngOnInit() {
     this.endIndex = this.rows * this.columns;
-    this.navigationStateService.startProductsLoad$.pipe(takeUntil(this.unsubscribe$))
+    this.loadItems('', this.currentPage, this.perPage);
+    this.subscribeOnProducts();
+    this.productsGridService.startProductsLoad$.pipe(takeUntil(this.unsubscribe$))
       .subscribe((searchQuery: string) => {
         this.searchQuery = searchQuery;
         this.loadItems(this.searchQuery, this.currentPage, this.perPage);
       });
-  }
-
-  ngOnInit() {
-    this.subscribeOnProducts();
   }
 
   onScroll(event: Event) {
