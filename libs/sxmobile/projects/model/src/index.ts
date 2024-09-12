@@ -8,3 +8,7 @@ export * from './lib/models/list-search-request.model';
 export * from './lib/models/industry-type.enum';
 export * from './lib/models/property.enum';
 export * from './lib/models/search-mode.enum';
+export * from './lib/models/product-virtual.interface';
+export * from './lib/models/product-list-config.interface';
+export * from './lib/models/product-tile-types.enum';
+export * from './lib/models/product-tile-position.enum';

@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -8,6 +8,7 @@ import {
   PresetList,
   ProcurementProject,
   ProductItem,
+  ProductListConfig,
   PurchaseList
 } from '@hcworkspace/sxmobile/projects/model';
 import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
@@ -53,7 +54,6 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   ];
   innerWidth: number;
   toggleVisible = false;
-  purchaseListItems: ProductItem[] = [];
   cardView = true;
   selectedProject: ProcurementProject;
   showSpinner: boolean = true;
@@ -63,6 +63,24 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   filterButtons = FILTER_BUTTONS;
   dropdownButtons = PURCHASE_LIST_DROPDOWN_BUTTONS;
   quickList = [];
+  cardViewConfig: ProductListConfig = {
+    perPage: 100,
+    itemHeight: 360,
+    itemWidth: 235,
+    columns: 3,
+    rows: 20,
+    margin: 8,
+  };
+  listViewConfig: ProductListConfig = {
+    perPage: 100,
+    itemHeight: 116,
+    itemWidth: 730,
+    columns: 1,
+    rows: 20,
+    margin: 4,
+  };
+  productListLength = 0; // todo remove this
+  totalItems$: Observable<number>;
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
@@ -71,6 +89,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
+    this.projectsFacade.refreshListProducts();
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
     this.toggleVisible = this.isToggleVisible();
     this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
@@ -80,15 +99,16 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.setIndustry();
     this.handleProductsAddedToQuickList();
 
-    this.projectsFacade.allListProductsItems$
+    this.projectsFacade.allListProductsItems$ // todo remove this
       .pipe(
-        filter(listProducts => listProducts !== undefined),
+        filter((listProducts) => listProducts !== undefined),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((listProducts: ProductItem[]) => {
-        this.purchaseListItems = [...listProducts];
-        this.showSpinner = false;
+        this.productListLength = [...listProducts].length;
       });
+
+    this.totalItems$ = this.projectsFacade.allListProductsTotalItems$;
   }
 
   handleProductsAddedToQuickList() {
@@ -155,6 +175,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   sortDirectionChanged($event: string) {}
 
   handleToggleChange($event: string) {
+    this.projectsFacade.refreshListProducts();
     this.cardView = $event === this.toggleConfigs[0].btnId;
   }
 

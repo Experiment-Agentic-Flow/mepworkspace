@@ -68,24 +68,4 @@ export class ProjectsService {
       });
     });
   }
-
-  async loadListProducts(searchQuery = '', pageNumber = 1, pageSize = 100) {
-    this.projectsFacade.refreshListProducts();
-
-    const response = await this.loadListProductsPerPage(searchQuery, pageNumber, pageSize);
-    for (let index = 2; index <= response.totalPages; index++) {
-      await this.loadListProductsPerPage(searchQuery, index, pageSize);
-    }
-  }
-
-  async loadListProductsPerPage(searchQuery: string, pageNumber: number, pageSize: number): Promise<{ totalPages: number }> {
-    return new Promise((resolve) => {
-      this.projectsFacade.loadListProducts(searchQuery, pageNumber, pageSize);
-      this.projectsFacade.allListProducts$.subscribe((response) => {
-        if (response?.totalPages) {
-          resolve({ totalPages: response.totalPages });
-        }
-      });
-    });
-  }
 }

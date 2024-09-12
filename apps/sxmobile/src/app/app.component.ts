@@ -101,7 +101,7 @@ export class AppComponent implements OnInit, OnDestroy {
           // todo: handle search for current search mode
           break;
         case SearchMode.ListProducts:
-          this.projectsService.loadListProducts(searchText);
+          // todo: handle search for current search mode
           break;
         default:
           break;
