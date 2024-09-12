@@ -784,6 +784,7 @@ describe('SystemManagerComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     const dialogRoute = 'dialog/delete-system-dialog';
     const sysquePopupConfig = { width: 505, height: 210 };
@@ -832,6 +833,7 @@ describe('SystemManagerComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     const dialogRoute = 'dialog/rename-system-dialog';
     const sysquePopupConfig = { width: 505, height: 240 };
@@ -912,6 +914,7 @@ describe('SystemManagerComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     const dialogRoute = 'dialog/duplicate-system-dialog';
     const sysquePopupConfig = { width: 505, height: 240 };
@@ -957,6 +960,7 @@ describe('SystemManagerComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     const dialogRoute = 'dialog/fitting-prioritization-dialog';
     const sysquePopupConfig = { width: 450, height: 712 };
