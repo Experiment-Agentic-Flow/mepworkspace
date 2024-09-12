@@ -1,6 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
 import {
-  Paginated,
   ProductItem,
   ProductTilePosition,
   ProductTileType,
@@ -10,6 +9,9 @@ import { ProductListScrollService } from "./product-list-scroll.service";
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { filter } from "rxjs/operators";
 import { Subject, takeUntil } from "rxjs";
+import {
+  NavigationStateService
+} from "../../../../../../../../apps/sxmobile/src/app/module-services/navigation-state.service";
 
 @Component({
   selector: 'mep-products-grid',
@@ -38,20 +40,28 @@ export class ProductsGridComponent implements OnInit {
 
   currentPage = 1;
   totalPages = 0;
+  private searchQuery: string = '';
   private readonly unsubscribe$ = new Subject<void>();
-
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductTilePosition = ProductTilePosition;
   constructor(
     private productListScrollService: ProductListScrollService,
-    private projectsFacade: SxmobileProjectsFacade
-  ) {}
-  ngOnInit() {
+    private projectsFacade: SxmobileProjectsFacade,
+    private navigationStateService: NavigationStateService,
+  ) {
     this.endIndex = this.rows * this.columns;
-    this.loadItems(this.currentPage, this.perPage);
+    this.navigationStateService.startProductsLoad$.pipe(takeUntil(this.unsubscribe$))
+      .subscribe((searchQuery: string) => {
+        this.searchQuery = searchQuery;
+        this.loadItems(this.searchQuery, this.currentPage, this.perPage);
+      });
+  }
+
+  ngOnInit() {
     this.subscribeOnProducts();
   }
+
   onScroll(event: Event) {
     if (!this.isLoading) {
       const viewport = event.target as HTMLElement;
@@ -67,6 +77,7 @@ export class ProductsGridComponent implements OnInit {
       }
     }
   }
+
   setVirtualItems(startIndex: number, endIndex: number) {
     this.virtualItems = [];
     for (let index = startIndex; index < endIndex; index++) {
@@ -87,19 +98,20 @@ export class ProductsGridComponent implements OnInit {
       this.loadNext(index);
     }
   }
+
   loadNext(index: number) {
     if (index + 1 === this.startFrom + this.perPage) {
       this.isLoading = true;
       this.currentPage++;
-      this.loadItems(this.currentPage, this.perPage);
+      this.loadItems(this.searchQuery, this.currentPage, this.perPage);
       this.startFrom += this.perPage;
     } else {
       this.isLoading = false;
     }
   }
-  loadItems(startIndex: number, perPage: number) {
-    this.projectsFacade.loadListProducts('', startIndex, perPage);
-    // debugger
+
+  loadItems(searchQuery: string, startIndex: number, perPage: number) {
+    this.projectsFacade.loadListProducts(searchQuery, startIndex, perPage);
   }
 
   subscribeOnProducts() {
@@ -115,7 +127,6 @@ export class ProductsGridComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((listProducts: ProductItem[]) => {
-        console.log(listProducts);
         this.items.push(...listProducts);
         this.isLoading = false;
         this.productListScrollService.init(
