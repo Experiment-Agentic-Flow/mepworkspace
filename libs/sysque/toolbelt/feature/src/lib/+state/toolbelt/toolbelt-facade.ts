@@ -25,6 +25,10 @@ export class ToolbeltFacade implements IToolbeltFacade {
     private service: DataInitializerService
   ) {}
 
+  public updateDispatchLocalStorage(key: string, value: any): void {
+    this.localStorageService.updateDispatchLocalStorage(key, value);
+  }
+
   updateLocalStorage(key: string, value: any) {
     this.localStorageService.updateStorage(key, value);
   }

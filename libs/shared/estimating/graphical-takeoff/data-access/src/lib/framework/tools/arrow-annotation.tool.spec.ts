@@ -1,12 +1,14 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MODES, ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
@@ -20,6 +22,7 @@ describe('ArrowLineTool', () => {
   let dataSerializer: DataSerializer;
   let connection: Connection;
   let objectFactory: ObjectFactory;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let canvas: fabric.Canvas;
 
@@ -32,6 +35,12 @@ describe('ArrowLineTool', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -94,12 +103,12 @@ describe('ArrowLineTool', () => {
         { provide: Connection, useValue: connection },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: ObjectFactory, useValue: objectFactory },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
     }).inject(ArrowAnnotationTool);
     tool.initialize(canvas);
 
-    ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationGroupType.arrow;
     ActiveMode.isPanning = false;
   });
@@ -113,7 +122,7 @@ describe('ArrowLineTool', () => {
     });
 
     it('should return false if ActiveMode.mode.name has value MODES.pan', () => {
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       const result = tool.isActive();
 
       expect(result).toEqual(false);
@@ -121,7 +130,6 @@ describe('ArrowLineTool', () => {
 
     it('should return true if tool name is arrowLine and mode is select', () => {
       ActiveTool.tool.name = AnnotationGroupType.arrow;
-      ActiveMode.mode.name = MODES.select;
       const result = tool.isActive();
 
       expect(result).toEqual(true);

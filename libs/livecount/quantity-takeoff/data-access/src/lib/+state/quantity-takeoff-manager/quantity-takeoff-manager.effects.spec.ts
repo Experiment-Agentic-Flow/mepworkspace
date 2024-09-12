@@ -179,7 +179,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits = [];
       const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
-      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, origin: 'Manual', parentId: 'id', model3DItemIdIndex: {idx: 1} } as QuantityTakeoffItem;
+      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, origin: '3D Model', parentId: 'id', model3DItemIdIndex: {idx: 1} } as QuantityTakeoffItem;
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === quantityTakeoffQuery.getSelectedRowItem) {
           return of({ id: '1', itemDescription: 'item', itemType: 'other' });
@@ -190,6 +190,39 @@ describe('QuantityTakeoffManagerEffects', () => {
       actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
 
       expect(emits[0]).toEqual(QuantityTakeoffAction.set3DObjectsToHighlight({ value: [1] }));
+    });
+
+    it('should clear the 3D objects to highlight if the row is undefined', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === quantityTakeoffQuery.getSelectedRowItem) {
+          return of(undefined);
+        }
+      });
+
+      effect.highlight3DObjects$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.rowSelected({ value: undefined }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.clear3DObjectsToHighlight());
+    });
+
+    it('should clear the 3D objects to highlight if the row origin is manual', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
+      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, origin: 'Manual', parentId: 'id' } as QuantityTakeoffItem;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === quantityTakeoffQuery.getSelectedRowItem) {
+          return of({ id: '1', itemDescription: 'item', itemType: 'other' });
+        }
+      });
+
+      effect.highlight3DObjects$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.clear3DObjectsToHighlight());
     });
   })
 

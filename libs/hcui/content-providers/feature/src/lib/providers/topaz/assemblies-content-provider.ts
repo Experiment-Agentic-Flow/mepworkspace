@@ -20,7 +20,6 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
 import { filter, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -68,10 +67,10 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
           (item.assemblyType as string) === 'Count'
             ? AssemblyType.Count
             : (item.assemblyType as string) === 'Length'
-              ? AssemblyType.Length
-              : (item.assemblyType as string) === 'Length & Count'
-                ? AssemblyType.LengthAndCount
-                : item.assemblyType;
+            ? AssemblyType.Length
+            : (item.assemblyType as string) === 'Length & Count'
+            ? AssemblyType.LengthAndCount
+            : item.assemblyType;
         item.assemblyType = assemblyType;
 
         switch (item.assemblyType) {
@@ -122,11 +121,13 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
               contentItemWithExtendedData
             );
 
-            item.netPrice = extendedDiscoveryItem.netPrice;
-            item.discountMultiplier = extendedDiscoveryItem.discountMultiplier;
-            item.priceOrigin = extendedDiscoveryItem.isCompanyDefined ? PriceOrigin.CompanyDefined : null;
+            const configuredChildData = this.trimbleContentExplorerHelperService.configureContentItem(
+              item,
+              extendedDiscoveryItem,
+              this.laborUnits
+            );
 
-            return item;
+            return configuredChildData;
           });
           return resolve(data);
         });

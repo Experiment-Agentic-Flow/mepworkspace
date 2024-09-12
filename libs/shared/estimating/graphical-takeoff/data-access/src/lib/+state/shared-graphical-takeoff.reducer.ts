@@ -1,3 +1,4 @@
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createEntityAdapter, EntityAdapter, EntityState } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
@@ -8,6 +9,7 @@ export const SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY = 'sharedGraphicalTakeoff';
 export interface SharedGraphicalTakeoffState extends EntityState<SharedGraphicalTakeoffEntity> {
   isMigratingCompanyStylesInProgress: boolean;
   showAddImageNoProjectPopup: boolean;
+  canvasMode: MODES;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -23,6 +25,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState =
     loaded: false,
     isMigratingCompanyStylesInProgress: false,
     showAddImageNoProjectPopup: false,
+    canvasMode: MODES.select,
   });
 
 const reducer = createReducer(
@@ -38,6 +41,9 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup, (state, action) => {
     return { ...state, showAddImageNoProjectPopup: action.showAddImageNoProjectPopup };
+  }),
+  on(SharedGraphicalTakeoffActions.changeCanvasMode, (state, action) => {
+    return { ...state, canvasMode: action.mode };
   })
 );
 

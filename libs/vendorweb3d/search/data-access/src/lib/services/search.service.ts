@@ -36,4 +36,11 @@ export class SearchService {
       .append('api-key', API_KEY)
       .append('imagesFolder', imagesFolder);
   }
+
+  getItems(startIndex: number, recordCount: number) {
+    const url = `${this.baseUri}/v1/fittingdata/query`;
+    const payload = { searchWords: 'valve', startIndex: startIndex, recordCount: recordCount };
+
+    return this.httpClient.post<any>(url, payload, { headers: this.createHeaders(IMAGES_FOLDER.SYSQUE) });
+  }
 }

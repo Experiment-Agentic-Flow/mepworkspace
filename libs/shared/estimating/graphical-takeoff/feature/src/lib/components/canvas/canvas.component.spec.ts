@@ -19,6 +19,7 @@ import {
   COMMAND,
   CanvasCallback,
   CanvasCommand,
+  MODES,
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -731,8 +732,8 @@ describe('CanvasComponent', () => {
       commandArgs: 'args',
       category: TOOL_CATEGORY.commands,
       state: false,
-      name: 'mockymock',
-      tool: null,
+      name: MODES.pan,
+      tool: { name: MODES.pan },
     };
 
     component.processCommand(mockModeCommand);

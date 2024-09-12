@@ -142,14 +142,14 @@ export class FittingPrioritizationComponent implements OnInit {
     this.warningMessage = '';
     this.showWarning = false;
   }
-  
+
   /**
    * When the user starts dragging an item, the index of the dragged item will be stored
    * @param e - The event emitted by the sortable component
    */
   public onDragStart: DxoItemDraggingProperties['onDragStart'] = (e) => {
     this.draggedItemIndex = e.fromIndex;
-  }
+  };
 
   /**
    * Reorder the fittings after drag and drop
@@ -456,5 +456,4 @@ export class FittingPrioritizationComponent implements OnInit {
   }
 
   //#endregion
-
 }

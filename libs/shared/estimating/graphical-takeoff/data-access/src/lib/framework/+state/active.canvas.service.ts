@@ -4,15 +4,12 @@ import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/ap
 import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { BehaviorSubject, Subject, race } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
-import { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ActiveCanvasService {
-  annotationMode = new BehaviorSubject(MODES.select);
-
   activeTool$ = new BehaviorSubject<CanvasTool | undefined>(undefined);
   get activeTool() {
     return this.activeTool$.getValue();
@@ -115,10 +112,6 @@ export class ActiveCanvasService {
 
   clearMultiPageRunInfo() {
     this.currentMultiPageRunInfoSubject.next(null);
-  }
-
-  setAnnotationMode(mode: MODES) {
-    this.annotationMode.next(mode);
   }
 
   setActiveTool(tool: CanvasTool) {
