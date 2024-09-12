@@ -17,7 +17,7 @@ export class SearchComponent implements OnInit {
     perPage: 60,
     itemHeight: 354,
     itemWidth: 275,
-    columns: 4,
+    columns: 3,
     rows: 2,
     margin: 16,
   };
