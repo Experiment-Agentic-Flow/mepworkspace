@@ -69,4 +69,20 @@ describe('ItemTypeCellTemplateComponent', () => {
     const result = component.hasAnnotation(data);
     expect(result).toBeTruthy();
   });
+
+  it('isElement() should return true if the item has parentId', () => {
+    createComponent();
+
+    const data = { parentId: '1' };
+    const result = component.isElement(data);
+    expect(result).toBeTruthy();
+  });
+
+  it('isElement() should return false if the item has no parentId', () => {
+    createComponent();
+
+    const data = { parentId: null };
+    const result = component.isElement(data);
+    expect(result).toBeFalsy();
+  });
 });
