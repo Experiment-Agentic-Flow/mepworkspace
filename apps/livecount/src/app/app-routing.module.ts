@@ -98,14 +98,14 @@ const routes: Routes = [
     },
   },
   {
-    path: ROUTE_PATHS.ALL_JOBS,    
+    path: ROUTE_PATHS.ALL_JOBS,
     children: [...jobsRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard, FeatureFlagGuard], 
+    canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard, FeatureFlagGuard],
     data: {
       projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
       featureFlagGuard: { name: 'LC_AllJobsPage', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
-      menuItemIds: ['menuAllJobs'],      
+      menuItemIds: ['menuAllJobs'],
       showAllJobs: true,
     },
   },
@@ -118,12 +118,17 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.DRAWINGS,
     children: [...drawingRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, RedirectFeatureFlagGuard],
     resolve: [DrawingsResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuDrawings'],
+      redirectFeatureFlagGuard: {
+        name: 'LC_3dQuantityTakeoff',
+        redirectTo: ROUTE_PATHS.MODELS,
+        useDefaultRedirect: false,
+      },
     },
   },
   {
@@ -147,7 +152,11 @@ const routes: Routes = [
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuGraphicalTakeoff'],
-      redirectFeatureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.QUANTITY_TAKEOFF, useDefaultRedirect: false },
+      redirectFeatureFlagGuard: {
+        name: 'LC_3dQuantityTakeoff',
+        redirectTo: ROUTE_PATHS.QUANTITY_TAKEOFF,
+        useDefaultRedirect: false,
+      },
     },
   },
   {
