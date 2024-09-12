@@ -22,6 +22,7 @@ export class DockableMessagesService {
   private wireFillSpecInformationNotAvailableSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private commentsOrConduitIdMissingSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private conduitFillExceeds40PercentCheckingOrNotErrorSubject: BehaviorSubject<[boolean, boolean]> = new BehaviorSubject<[boolean, boolean]>([false, false]);
+  private unableToProcessFittingsErrorSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
 
   public selectionMismatchCodeChecking$: Observable<boolean> = this.selectionMismatchCodeCheckingSubject.asObservable();
   public invalidSelection$: Observable<boolean> = this.invalidSelectionSubject.asObservable();
@@ -36,6 +37,7 @@ export class DockableMessagesService {
   public processingApplySystemData$: Observable<number> = this.processingApplySystemDataSubject.asObservable();
   public updatingNominalSizeStatus$: Observable<number> = this.updatingNominalSizeStatusSubject.asObservable();
   public updatingExtendedDataStatus$: Observable<number> = this.updatingExtendedDataStatusSubject.asObservable();
+  public unableToProcessFittingsError$: Observable<boolean> = this.unableToProcessFittingsErrorSubject.asObservable();
 
   public setSelectionMismatchCodeChecking(value: boolean): void {
     this.selectionMismatchCodeCheckingSubject.next(value);
@@ -140,5 +142,12 @@ export class DockableMessagesService {
   public getConduitFillExceeds40PercentCheckingOrNotError(): [boolean,boolean] {
     return this.conduitFillExceeds40PercentCheckingOrNotErrorSubject.getValue();
   }
-  
+ 
+  public setUnableToProcessFittingsError(value: boolean): void {
+    this.unableToProcessFittingsErrorSubject.next(value);
+  }
+
+  public getUnableToProcessFittingsError(): boolean {
+    return this.unableToProcessFittingsErrorSubject.getValue();
+  }
 }

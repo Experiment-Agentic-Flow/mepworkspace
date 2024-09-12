@@ -349,7 +349,7 @@ describe('AutocountService', () => {
   });
 
   describe('addMatchesToSearch', () => {
-    it('should add matches to search', (done) => {
+    it('should add matches to primary search', (done) => {
       const searchId = 'searchId';
       const addMatchesRequest = {
         matchesToAdd: [
@@ -368,6 +368,30 @@ describe('AutocountService', () => {
 
       expect(req.request.method).toBe('POST');
       expect(req.request.url).toEqual(`${patternBaseUri}/pattern/${searchId}/matches`);
+      expect(req.request.body).toEqual(addMatchesRequest);
+      req.flush({ data: true });
+    });
+
+    it('should add matches to sub-search', (done) => {
+      const searchId = 'searchId';
+      const subSearchId = 'subSearchId';
+      const addMatchesRequest = {
+        matchesToAdd: [
+          { confidence: 0.99, counted: true },
+          { confidence: 0.98, counted: true },
+        ] as Match[],
+      } as AddMatchesRequest;
+
+      autocountService.addMatchesToSearch(searchId, addMatchesRequest, subSearchId).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toBe(true);
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/${searchId}/sub/${subSearchId}/matches`);
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.url).toEqual(`${patternBaseUri}/pattern/${searchId}/sub/${subSearchId}/matches`);
       expect(req.request.body).toEqual(addMatchesRequest);
       req.flush({ data: true });
     });

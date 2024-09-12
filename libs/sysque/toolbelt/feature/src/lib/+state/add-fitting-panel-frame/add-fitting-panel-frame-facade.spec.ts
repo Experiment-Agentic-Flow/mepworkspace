@@ -433,7 +433,7 @@ describe('AddFittingPanelFrameFacade', () => {
     ];
     const fittingStatus: PastedItemsInfo[] = [];
     backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(fittingStatus);
-    facade.checkForDuplicateItems(pastedItemInfo).subscribe((result) => {
+    facade.checkForDuplicateItems(pastedItemInfo).then((result) => {
       expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
         GlobalConstants.CheckForDuplicateItems,
         [pastedItemInfo]
