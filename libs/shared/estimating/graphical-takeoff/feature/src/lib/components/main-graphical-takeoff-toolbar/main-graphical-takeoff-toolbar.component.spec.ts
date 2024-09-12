@@ -8,7 +8,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
-import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -62,7 +62,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     } as Partial<Drawing> as Drawing;
 
     activeCanvasService = MockService(ActiveCanvasService, {
-      annotationMode: new BehaviorSubject(MODES.select),
       activeTool$: new BehaviorSubject(undefined),
       polarMode$: EMPTY,
       isCrossHairEnabled$: EMPTY,

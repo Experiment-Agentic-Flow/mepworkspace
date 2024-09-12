@@ -2,13 +2,14 @@ import { Injector, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
-import { FabricReviewCircle, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricReviewCircle, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import Constants, { MODES, REVIEW_COLOR } from '../config/constants';
+import Constants, { REVIEW_COLOR } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -21,11 +22,18 @@ describe('AutoCountMissedSymbolTool', () => {
   let objectFactory: ObjectFactory;
   let injector: Injector;
   let canvas: fabric.Canvas;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     canvas = FabricCanvasMock.getCanvas();
     (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({ x: e.clientX + 100, y: e.clientY + 100 }));
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -48,6 +56,7 @@ describe('AutoCountMissedSymbolTool', () => {
       providers: [
         { provide: AutocountApi, useValue: autocountApi },
         { provide: ObjectFactory, useValue: objectFactory },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
     });
@@ -58,7 +67,7 @@ describe('AutoCountMissedSymbolTool', () => {
     tool.initialize(canvas);
 
     ActiveTool.tool.name = MiscFabricGroupType.autocountMissedSymbol;
-    ActiveMode.mode.name = MODES.select;
+
     ActiveMode.isPanning = false;
   });
 
@@ -71,7 +80,7 @@ describe('AutoCountMissedSymbolTool', () => {
     });
 
     it('should return false if active mode is pan', () => {
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       const result = tool.isActive();
 
       expect(result).toBe(false);
@@ -79,7 +88,7 @@ describe('AutoCountMissedSymbolTool', () => {
 
     it('should return true if tool name is missedSymbol and mode is not pan', () => {
       ActiveTool.tool.name = MiscFabricGroupType.autocountMissedSymbol;
-      ActiveMode.mode.name = MODES.select;
+
       const result = tool.isActive();
 
       expect(result).toBe(true);

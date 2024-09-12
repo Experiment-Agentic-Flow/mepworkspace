@@ -3,7 +3,6 @@ import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/
 import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { combineLatest, of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ActiveCanvasService } from './active.canvas.service';
 
@@ -55,18 +54,6 @@ describe('ActiveCanvasService', () => {
         activeCanvasService.pointText$.subscribe((item) => {
           expect(item).toBe(value);
         });
-      });
-    });
-  });
-
-  describe('setAnnotationMode()', () => {
-    [MODES.crosshair, MODES.pan, MODES.select].forEach((value) => {
-      it(`should set the annotation mode to ${value}`, () => {
-        spyOn(activeCanvasService.annotationMode, 'next');
-
-        activeCanvasService.setAnnotationMode(value);
-
-        expect(activeCanvasService.annotationMode.next).toHaveBeenCalledWith(value);
       });
     });
   });

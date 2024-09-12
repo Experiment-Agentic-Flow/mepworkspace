@@ -1735,6 +1735,16 @@ describe('AppShellComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should set isEditDuplicateElectricalItemAlert to false on onDisapprovalClick', () => {
+    component.isEditDuplicateElectricalItemAlert = true;    
+
+    const spy = jest.spyOn(appShellFacade, 'updateLocalStorage');
+    component.onDisapprovalClick();
+
+    expect(component.isEditDuplicateElectricalItemAlert).toBe(false);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, false);
+  });
+
   it('should set isInvalidShortcut to true and set dialogTitle and dialogBody when checkInvalidShortcuts returns InvalidShortcutsOpening', (done) => {
     appShellFacade.checkInvalidShortcuts.mockReturnValue(of(ElectricalSettingsReturnCodes.InvalidShortcutsOpening));
     component.checkInvalidShortcuts();

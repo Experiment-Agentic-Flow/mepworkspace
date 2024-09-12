@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { firstValueFrom, map, withLatestFrom } from 'rxjs';
@@ -47,6 +49,8 @@ export class SharedGraphicalTakeoffFacade {
   );
 
   showAddImageNoProjectPopup$ = this.store.select(SharedGraphicalTakeoffSelectors.getShowAddImageNoProjectPopup);
+
+  canvasMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getCanvasMode));
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -96,5 +100,9 @@ export class SharedGraphicalTakeoffFacade {
 
   clearNextTakeoff(): void {
     this.activeCanvasService.clearNextTakeoff();
+  }
+
+  changeCanvasMode(mode: MODES) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.changeCanvasMode({ mode }));
   }
 }

@@ -44,7 +44,7 @@ describe('AssembliesContentProvider', () => {
 
     trimbleContentExplorerHelperService = MockService(TrimbleContentExplorerHelperService, {
       calculateCustomProperties(topazData, foundExtendedAttributesItem) {
-        return { netPrice: 1000, discountMultiplier: 1, isCompanyDefined: false } as ExtendedDiscoveryItem;
+        return { netPrice: 1000, discountMultiplier: 1 } as ExtendedDiscoveryItem;
       },
     });
 
@@ -355,7 +355,6 @@ describe('AssembliesContentProvider', () => {
           netPrice: 1000,
           discountMultiplier: 1,
           customLabor: 60,
-          isCompanyDefined: false,
           customLaborManuallyChanged: true,
         } as ExtendedDiscoveryItem;
 
@@ -372,6 +371,7 @@ describe('AssembliesContentProvider', () => {
           done();
         });
       });
+      
     });
 
     describe('Assembly components size mapping', () => {
