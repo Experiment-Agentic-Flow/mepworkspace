@@ -79,6 +79,6 @@ import { Vendorweb3dSearchFeatureModule } from '@hcworkspace/vendorweb3d/search/
     }),
     provideTranslocoLocale(),
   ],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
 })
 export class AppModule {}

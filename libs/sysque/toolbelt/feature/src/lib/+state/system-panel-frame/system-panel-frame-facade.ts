@@ -49,8 +49,8 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private localStorageService: LocalStorageService,
     private stateManager: SystemStateManager,
     private backendService: BackendService,
-    private dataInitializerService: DataInitializerService,
-  ) {}
+    private dataInitializerService: DataInitializerService
+  ) {}  
 
   public getWireFillList(projectName: string, categoryName: string): Promise<string[]> {
     return this.dataInitializerService.initializeWireList(projectName, categoryName);
@@ -81,7 +81,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   public notifyGetDockablePanelListAction(): Promise<PanelDetails[]> {
-    return this.dataInitializerService.getDockPanelList()
+    return this.dataInitializerService.getDockPanelList();
   }
 
   public getPanelType(systemName: string): Promise<boolean> {
@@ -189,5 +189,9 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return from<Promise<PastedItemsInfo[]>>(
       this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItems, [items])
     );
+  }
+
+  public checkIfCurrentWindowIsDockable(): boolean {
+    return this.localStorageService.getStorage(GlobalConstants.DockableKey);
   }
 }

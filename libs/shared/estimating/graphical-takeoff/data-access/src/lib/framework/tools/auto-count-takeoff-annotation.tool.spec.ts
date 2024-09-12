@@ -1,14 +1,16 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_CALLBACK_NAME, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -25,6 +27,7 @@ describe('AutoCountTakeoffAnnotationTool', () => {
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
   let objectFactory: ObjectFactory;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
 
   let event: any;
@@ -49,6 +52,12 @@ describe('AutoCountTakeoffAnnotationTool', () => {
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -57,6 +66,7 @@ describe('AutoCountTakeoffAnnotationTool', () => {
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: Decoration, useValue: decoration },
         { provide: ObjectFactory, useValue: objectFactory },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
     }).inject(AutoCountTakeoffAnnotationTool);
@@ -96,7 +106,7 @@ describe('AutoCountTakeoffAnnotationTool', () => {
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.canvas.getPointer);
 
     ActiveTool.setDefaultTool();
-    ActiveMode.mode.name = MODES.select;
+
     ActiveMode.isPanning = false;
     ActiveTool.tool.name = AnnotationGroupType.autoCountTakeoff;
     ActiveRun.run = [];
@@ -137,7 +147,7 @@ describe('AutoCountTakeoffAnnotationTool', () => {
     });
 
     it('should return false if mode name has value MODES.pan', () => {
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
 
       const result = tool.isActive();
       expect(result).toBe(false);
@@ -145,7 +155,6 @@ describe('AutoCountTakeoffAnnotationTool', () => {
 
     it('should return true if tool name is search-result and mode name is not MODES.pan', () => {
       ActiveTool.tool.name = AnnotationGroupType.autoCountTakeoff;
-      ActiveMode.mode.name = MODES.select;
 
       const result = tool.isActive();
       expect(result).toBe(true);
@@ -155,7 +164,7 @@ describe('AutoCountTakeoffAnnotationTool', () => {
   describe('onMouseUp', () => {
     it('should do nothing if pan mode is active', () => {
       event = new MouseEvent('test', { button: 2 });
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       tool.onMouseUp({ e: event });
 
       expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();

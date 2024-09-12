@@ -1,13 +1,14 @@
 import { SCALE_TO_BE_CALIBRATED_ID, WorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { FabricWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
 
 export abstract class WorkspaceAnnotationTool extends AnnotationTool {
-  constructor(utilities: Utilities) {
-    super(utilities);
+  constructor(sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, utilities: Utilities) {
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   protected endWorkspaceRun(workspace: FabricWorkspaceAnnotation) {

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountOrigin, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import {
   ExtendedDiscoveryItem,
   TrimbleContentListItem,
@@ -25,7 +25,6 @@ export class TrimbleContentExplorerHelperService {
       customLaborManuallyChanged: false,
       netPriceManuallyChanged: false,
       discountMultiplierManuallyChanged: false,
-      isCompanyDefined: false,
     };
 
     if (foundExtendedAttributesItem?.itemProps.customLabor != null) {
@@ -39,33 +38,40 @@ export class TrimbleContentExplorerHelperService {
       resultItem.netPrice = resultItem.unitPrice
         ? resultItem.unitPrice * resultItem.discountMultiplier
         : resultItem.unitPrice;
-      resultItem.isCompanyDefined = true;
     }
 
     if (foundExtendedAttributesItem?.itemProps.netPrice != null) {
       resultItem.netPrice = foundExtendedAttributesItem.itemProps.netPrice;
       resultItem.netPriceManuallyChanged = true;
       resultItem.discountMultiplier = resultItem.unitPrice ? resultItem.netPrice / resultItem.unitPrice : 1;
-      resultItem.isCompanyDefined = true;
     }
 
     return resultItem;
   }
 
-  configureContentItem(baseContentItem: ContentItem,extendedDiscoveryItem: ExtendedDiscoveryItem, laborUnit: LaborUnits): ContentItem {
+  configureContentItem(
+    baseContentItem: ContentItem,
+    extendedDiscoveryItem: ExtendedDiscoveryItem,
+    laborUnit: LaborUnits
+  ): ContentItem {
     const netPrice = extendedDiscoveryItem.netPrice;
     const discountMultiplier = extendedDiscoveryItem.discountMultiplier;
-    const priceOrigin = extendedDiscoveryItem.isCompanyDefined ? PriceOrigin.CompanyDefined : null;
+    const priceOrigin = extendedDiscoveryItem.netPriceManuallyChanged ? PriceOrigin.CompanyDefined : null;
+    const discountOrigin = extendedDiscoveryItem.discountMultiplierManuallyChanged
+      ? DiscountOrigin.CompanyDefined
+      : null;
     const laborType = laborUnit;
     const isCompanyDefinedLabor =
       extendedDiscoveryItem.customLaborManuallyChanged && laborUnit === LaborUnits.TrimbleLabor;
     const laborOrigin = isCompanyDefinedLabor ? LaborOrigin.CompanyDefined : null;
-    const laborHours = isCompanyDefinedLabor ? extendedDiscoveryItem.customLabor : baseContentItem.laborHours
+    const laborHours = isCompanyDefinedLabor ? extendedDiscoveryItem.customLabor : baseContentItem.laborHours;
 
     const item: ContentItem = {
       ...baseContentItem,
       netPrice,
       priceOrigin,
+      
+      discountOrigin,
       discountMultiplier,
       laborHours,
       laborType,
