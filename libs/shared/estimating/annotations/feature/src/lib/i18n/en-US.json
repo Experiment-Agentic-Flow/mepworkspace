@@ -108,16 +108,7 @@
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
     "cannotDeleteHeader": "Unable to delete drawing",
     "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
-    "delete": "Delete",
-    "calibrate": {
-      "title": "Calibrate Drawing",
-      "titleWorkspace": "Calibrate Workspace",
-      "message": "Click on the drawing to draw the distance between two known points.",
-      "labelUS": "Distance In Feet",
-      "labelMetric": "Distance In Meters",
-      "placeholder": "Enter Distance",
-      "setScale": "Set Scale"
-    }
+    "delete": "Delete"
   },
   "workspaceProperties": {
     "createWorkspace": "Create Workspace",
@@ -145,7 +136,6 @@
     "scale": "Scale",
     "uploaded": "Uploaded",
     "noDrawings": "No Drawings",
-    "noScaleSet": "No Scale Set",
     "autoAlignSuccessToastMsg": "Results of auto-alignment shown above, annotations may now be copied to the new drawing.\nManual-align may be used to customize drawing alignment.",
     "manualAlignSuccessToastMsg": "Drawings aligned using the chosen alignment points. Copy your annotations to the new drawing or click Manual Align Again to refine the drawing alignment.",
     "realignSuccessToastMsg": "Drawings aligned using the chosen alignment points. Realign the drawings and return to the Takeoff page, or click Manual Align to refine the drawing alignment.",
@@ -154,7 +144,7 @@
     "completeMsg": "Drawing compare successful, annotations have been placed on the revised drawing",
     "failedMsg": "Drawing compare was not completely successful, annotations have been copied to the revised drawing but these have been removed from the original drawing.",
     "scaleChangeNotificationMsg": {
-      "scaleDetectedMsg" : "Different scale detected",
+      "scaleDetectedMsg": "Different scale detected",
       "popUpContent": "The new drawing's scale is different than the original drawing's scale and it has been updated to match the scale of the original drawing. Review and update the scale on the new drawing after the annotations have been copied to it.",
       "okButton": "OK",
       "cancelButton": "Cancel"

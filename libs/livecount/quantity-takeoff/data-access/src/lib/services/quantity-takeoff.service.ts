@@ -80,10 +80,14 @@ export class QuantityTakeoffService {
     }));
   }
 
-  deleteTakeoffItem(takeoffItem: QuantityTakeoffItem) {
-    return this.httpClient.delete<string[]>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`, {
-      body: takeoffItem,
-    });
+  deleteTakeoffItem(id: string) {
+    return this.httpClient.delete<string[]>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/${id}`);
+  }
+
+  getModel3DIndicesAssociatedWithTakeoffItem(estimateId: string, itemId: string): Observable<number[]> {
+    return this.httpClient.get<number[]>(
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/3DModelElements?estimateId=${estimateId}&itemId=${itemId}`
+    );
   }
 
   private onBeforeSend(method: any, options: any, requestOptions: RequestOptions) {

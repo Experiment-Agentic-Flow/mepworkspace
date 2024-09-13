@@ -1,5 +1,5 @@
 [
-  // Custom LnC assembly
+  // 0 Custom LnC assembly
   {
     "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1 Custom",
     "CatalogNumber": "",
@@ -23,7 +23,7 @@
     "TotalPrice": "8,049.12",
     "Area": "Area 1"
   },
-  //Custom Length and count only assembly
+  // 1 Custom Length and count only assembly
   {
     "ItemDescription": "2 x 3\" EB Duct Bank Custom",
     "CatalogNumber": "",
@@ -47,7 +47,7 @@
     "TotalPrice": "1,564.69",
     "Area": "Area 1"
   },
-  //Custom LnC Assembly
+  // 2 Custom LnC Assembly
   {
     "ItemDescription": "3\/4\" PVC in Trench 6 #12 THHN Copper Custom",
     "CatalogNumber": "",
@@ -71,7 +71,7 @@
     "TotalPrice": "450.75",
     "Area": "Area 1"
   },
-  //Count Assembly
+  // 3 Count Assembly
   {
     "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1 Custom",
     "CatalogNumber": "",
@@ -94,7 +94,7 @@
     "TotalPrice": "8,023.34",
     "Area": "Area 1"
   },
-  //Custom LnC assembly
+  // 4 Custom LnC assembly
   {
     "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1 Custom",
     "CatalogNumber": "",
@@ -118,7 +118,7 @@
     "TotalPrice": "7,788.03",
     "Area": "Area 1"
   },
-  //Custom Length Only assembly
+  // 5 Custom Length Only assembly
   {
     "ItemDescription": "2 x 3\" EB Duct Bank Custom",
     "CatalogNumber": "",
@@ -141,7 +141,7 @@
     "TotalPrice": "1,303.60",
     "Area": "Area 1"
   },
-  //Custom Length Only assembly
+  // 6 Custom Length Only assembly
   {
     "ItemDescription": "2 x 3\" EB Duct Bank Custom",
     "CatalogNumber": "",
@@ -165,7 +165,7 @@
     "TotalPrice": "1,538.91",
     "Area": "Area 1"
   },
-  //Custom LnC Assembly
+  // 7 Custom LnC Assembly
   {
     "ItemDescription": "3\/4\" PVC in Trench 6 #12 THHN Copper Custom",
     "CatalogNumber": "",
@@ -189,7 +189,7 @@
     "TotalPrice": "215.44",
     "Area": "Area 1"
   },
-  //Custom LnC assembly
+  // 8 Custom LnC assembly
   {
     "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1 Custom",
     "CatalogNumber": "",
@@ -213,7 +213,7 @@
     "TotalPrice": "7,781.17",
     "Area": "Area 1"
   },
-  //Custom Length Only assembly
+  // 9 Custom Length Only assembly
   {
     "ItemDescription": "2 x 3\" EB Duct Bank Custom",
     "CatalogNumber": "",
@@ -236,7 +236,7 @@
     "TotalPrice": "1,296.74",
     "Area": "Area 1"
   },
-  //Custom LnC Assembly
+  // 10 Custom LnC Assembly
   {
     "ItemDescription": "3\/4\" PVC in Trench 6 #12 THHN Copper Custom",
     "CatalogNumber": "",
@@ -260,7 +260,7 @@
     "TotalPrice": "208.58",
     "Area": "Area 1"
   },
-  // Length Only assembly
+  // 11 Length Only assembly
   {
     "ItemDescription": "2 x 3\" EB Duct Bank Custom",
     "CatalogNumber": "",
@@ -283,7 +283,7 @@
     "TotalPrice": "1,564.69",
     "Area": "Area 1"
   },
-  // LnC assembly
+  // 12 LnC assembly
   {
     "ItemDescription": "2 x 3\" EB Duct Bank Custom",
     "CatalogNumber": "",
@@ -307,7 +307,7 @@
     "TotalPrice": "1,564.69",
     "Area": "Area 1"
   },
-  //Custom LnC Assembly
+  // 13 Custom LnC Assembly
   {
     "ItemDescription": "3\/4\" PVC in Trench 6 #12 THHN Copper Custom",
     "CatalogNumber": "",
@@ -331,7 +331,7 @@
     "TotalPrice": "476.53",
     "Area": "Area 1"
   },
-  // Custom Count only assembly
+  // 14 Custom Count only assembly
   {
     "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1 Custom",
     "CatalogNumber": "",

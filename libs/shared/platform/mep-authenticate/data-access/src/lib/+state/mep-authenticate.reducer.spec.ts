@@ -2,7 +2,9 @@ import { SessionToken } from '../models/session-token.model';
 import {
   ClearSession,
   ClearToken,
+  DeleteSessionError,
   SessionAcquired,
+  SessionDeleted,
   SetToken,
   TokenRefreshFailed,
   TokenRefreshSuccess,
@@ -60,6 +62,26 @@ describe('MepAuthenticateReducer', () => {
       const refreshTokenAction = new TokenRefreshFailed(sessionToken);
 
       const result = mepAuthenticateReducer(initial, refreshTokenAction);
+      expect(result.authenticated).toBeFalsy();
+    });
+
+    it('should clear the authenticated flag on DeleteSessionError', () => {
+      const initial = mepAuthenticateInitialState;
+      initial.authenticated = true;
+      const refreshTokenAction = new DeleteSessionError();
+
+      const result = mepAuthenticateReducer(initial, refreshTokenAction);
+
+      expect(result.authenticated).toBeFalsy();
+    });
+
+    it('should clear the authenticated flag on SessionDeleted', () => {
+      const initial = mepAuthenticateInitialState;
+      initial.authenticated = true;
+      const refreshTokenAction = new SessionDeleted();
+
+      const result = mepAuthenticateReducer(initial, refreshTokenAction);
+
       expect(result.authenticated).toBeFalsy();
     });
 

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DialogService } from '@ngneat/dialog';
 import { TranslocoService } from '@ngneat/transloco';
-import * as cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
 import { CustomDialogComponent } from '../components/custom-dialog/custom-dialog.component';
 import {
@@ -18,7 +18,10 @@ import { featureScopeName } from '../transloco.scope';
   providedIn: 'root',
 })
 export class MepDialogService {
-  constructor(private translocoService: TranslocoService, private dialog: DialogService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private dialog: DialogService
+  ) {}
 
   customDialog(options: MEPDialogOptions) {
     return this.showDialog(options);
@@ -66,6 +69,7 @@ export class MepDialogService {
         secondaryButtonText: dialogOptions.secondaryButtonText,
         isCloseButtonDisabled: dialogOptions.isCloseDisabled,
         useInnerHTML: dialogOptions.useInnerHTML,
+        wrapperClass: dialogOptions.wrapperClass,
       },
     });
 

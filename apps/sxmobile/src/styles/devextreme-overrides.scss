@@ -8,6 +8,8 @@
 
 @import '../styles/variables.scss';
 
+@import "dx-date-box-overrides";
+
 
 .dx-datagrid-search-panel.dx-texteditor.dx-editor-outlined {
   border-radius: 0;

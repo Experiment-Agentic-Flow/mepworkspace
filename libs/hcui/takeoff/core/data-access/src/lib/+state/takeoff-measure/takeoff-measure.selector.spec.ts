@@ -1,5 +1,5 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { CORE_TAKEOFF_FEATURE_KEY, CoreTakeoffPartialState, CoreTakeoffState } from '../core-takeoff.reducer';
 import { TakeoffMeasureState, initialMeasureState } from './takeoff-measure.reducer';
 import * as TakeoffMeasureQuery from './takeoff-measure.selectors';
@@ -43,7 +43,7 @@ describe('Takeoff Measure Selectors', () => {
         length: 0,
         measureType: ItemMeasureType.Count,
         isLinked: true,
-        isLengthAndCount: true
+        isLengthAndCount: true,
       } as TakeoffMeasureState);
     });
   });

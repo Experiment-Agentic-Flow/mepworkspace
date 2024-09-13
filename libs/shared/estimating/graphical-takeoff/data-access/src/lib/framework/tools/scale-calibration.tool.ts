@@ -1,6 +1,6 @@
+import { Injectable } from '@angular/core';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
-  CANVAS_CALLBACK_NAME,
   FabricScaleCalibrationCircle,
   FabricScaleCalibrationLine,
   MiscFabricGroupType,
@@ -8,6 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
@@ -21,17 +22,24 @@ import { AnnotationTool } from './tool.annotation';
 /**
  * Captures the distance in pixels between 2 points and calculates the ratio for use by the scale setting feature.
  *
- * @fires CALLBACK.calibrationCompleteCallBack
  * @fires CALLBACK.presentCalibratedScaleCallBack
  */
+@Injectable({
+  providedIn: 'root',
+})
 export class ScaleCalibrationTool extends AnnotationTool {
   private line: FabricScaleCalibrationLine;
   private circle: FabricScaleCalibrationCircle;
   private circle2: FabricScaleCalibrationCircle;
   private runStarted = false;
 
-  constructor(private connection: Connection, private objectFactory: ObjectFactory, utilities: Utilities) {
-    super(utilities);
+  constructor(
+    private connection: Connection,
+    private objectFactory: ObjectFactory,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    utilities: Utilities
+  ) {
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   isActive() {
@@ -124,7 +132,6 @@ export class ScaleCalibrationTool extends AnnotationTool {
   cleanupCalibration(): void {
     this.resetToolState();
     this.canvas.requestRenderAll();
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.calibrationCompleteCallBack);
   }
 
   onObjectModified(): void {

@@ -1,5 +1,5 @@
 [
-  //Add Average Crew Rate
+  // 0 Add Average Crew Rate
   {
     "Cost": "6",
     "Burden": "2",
@@ -10,7 +10,7 @@
     "TotalLaborHours": "999.900",
     "ProjectTotal": "$8,863.16"
   },
-  //Edit Average Crew Rate
+  // 1 Edit Average Crew Rate
   {
     "Cost": "3",
     "Burden": "3",
@@ -21,7 +21,7 @@
     "TotalLaborHours": "999.900",
     "ProjectTotal": "$4,533.59"
   },
-  //Delete Average Crew Rate
+  // 2 Delete Average Crew Rate
   {
     "Cost": "0",
     "Burden": "0",
@@ -32,7 +32,7 @@
     "TotalLaborHours": "999.900",
     "ProjectTotal": "$444.00"
   },
-  //Average Crew Rate Data
+  // 3 Average Crew Rate Data
   {
     "Cost": "6.00",
     "Burden": "2.000%",
@@ -40,7 +40,7 @@
     "Total": "$8.42",
     "AvgRatePerManHour": "$8.42"
   },
-  //Add Calculated Crew Rate
+  // 4 Add Calculated Crew Rate
   {
     "Cost": "6.00",
     "Burden": "2.000",
@@ -53,7 +53,7 @@
     "TotalLaborHours": "999.900",
     "ProjectTotal": "$8,863.16"
   },
-  //Edit Calculated Crew Rate
+  // 5 Edit Calculated Crew Rate
   {
     "Cost": "3.00",
     "Burden": "3.000",
@@ -66,7 +66,7 @@
     "TotalLaborHours": "999.900",
     "ProjectTotal": "$4,533.59"
   },
-  //Delete Calculated Crew Rate
+  // 6 Delete Calculated Crew Rate
   {
     "Cost": "0.00",
     "Burden": "0.000",
@@ -79,7 +79,7 @@
     "TotalLaborHours": "999.900",
     "ProjectTotal": "$444.00"
   },
-  //Calculated Crew Rate Data
+  // 7 Calculated Crew Rate Data
   {
     "Cost": "6.00",
     "Burden": "2.000",

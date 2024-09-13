@@ -1,16 +1,20 @@
-import { Injector } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { FabricReviewCircle, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants, { REVIEW_COLOR } from '../config/constants';
 import Calculate from '../core/calculate';
 import { CancelRunCallBackData } from '../core/callback.data';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
-import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class AutocountMissedSymbolsTool extends AnnotationTool {
   protected readonly addedMissedSymbols: FabricReviewCircle[] = [];
 
@@ -18,7 +22,7 @@ export class AutocountMissedSymbolsTool extends AnnotationTool {
   private readonly objectFactory = this.injector.get(ObjectFactory);
 
   constructor(private injector: Injector) {
-    super(injector.get(Utilities));
+    super(injector.get(SharedGraphicalTakeoffFacade), injector.get(Utilities));
   }
 
   isActive(): boolean {
@@ -51,15 +55,10 @@ export class AutocountMissedSymbolsTool extends AnnotationTool {
     const activeAutoCountContext = this.autocountApi.activeContext();
     let radius = 50;
     if (activeAutoCountContext.type === AutocountContextType.AddingMissedSymbols) {
-      radius = activeAutoCountContext.radius;
+      radius = activeAutoCountContext.radius || radius;
     }
 
-    const missedSymbol = this.objectFactory.buildCircleForReview(
-      this.options,
-      pointer.x,
-      pointer.y,
-      radius
-    );
+    const missedSymbol = this.objectFactory.buildCircleForReview(this.options, pointer.x, pointer.y, radius);
 
     this.addedMissedSymbols.push(missedSymbol);
     this.missedSymbolsChanged();

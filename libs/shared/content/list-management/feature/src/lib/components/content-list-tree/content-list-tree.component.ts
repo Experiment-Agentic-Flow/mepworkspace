@@ -40,8 +40,14 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];
   @Input() isListManagementDisabled: boolean = false;
   @Input() isSelectionChangeDisabled: boolean = false;
+
+  // This input was added to avoid duplicated data field attributes for multiple components in E2E tests.
+  // For example, the content list tree and the mep grid have the same data field 'description', which causes issues in E2E tests.
+  @Input() customDataTestField: string = undefined;
   isImportEnabled = input(false);
+
   @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
+  @Output() dropElementToList: EventEmitter<any> = new EventEmitter();
 
   isListManagementDisabledSignal = signal(false); // Can be removed once input signals are available
   isListSelected = signal(false);
@@ -136,11 +142,17 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         translationKey: 'contentListsTree.listMovedDuplicateNameFailure',
       },
     });
+
+    this.contentListFacade.selectedList$.pipe(takeUntilDestroyed()).subscribe((selectedList) => {
+      this.selectedList = selectedList;
+      this.isListSelected.set(!!selectedList);
+      this.isListReadOnly.set(selectedList?.isSeeded);
+      this.selectedRowKeys = [selectedList?.id];
+    });
   }
 
   ngOnInit(): void {
     this.setupToolbarItems();
-    this.contentListFacade.loadLists(this.categories);
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -194,36 +206,37 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
   onAdd(e) {
     const visibleRows = e.component.getVisibleRows();
-    const sourceList = e.component.getNodeByKey(e.itemData.id).data as ContentList;
     const destinationList = visibleRows[e.toIndex]?.data as ContentList;
+    if (e.component.getNodeByKey(e.itemData.id)) {
+      const sourceList = e.component.getNodeByKey(e.itemData.id).data as ContentList;
+      let destinationListId: string;
+      if (e.dropInsideItem) {
+        destinationListId = destinationList?.id;
+      } else {
+        destinationListId = e.toIndex >= visibleRows.length ? null : destinationList?.parentId;
+      }
 
-    let destinationListId: string;
+      //cancel drop when destination folder is itself or its parent
+      if (destinationListId === sourceList.id || destinationListId === sourceList.parentId) {
+        e.cancel = true;
+        return;
+      }
 
-    if (e.dropInsideItem) {
-      destinationListId = destinationList?.id;
+      if (sourceList.isSeeded || destinationList?.isSeeded) {
+        this.toastService.error(
+          this.translocoService.translate(
+            `${featureScopeName}.contentListsTree.${sourceList.isSeeded ? 'seededListMoveError' : 'listToSeededListMoveError'
+            }`
+          )
+        );
+        e.cancel = true;
+        return;
+      }
+
+      this.moveList(sourceList.id, destinationListId);
     } else {
-      destinationListId = e.toIndex >= visibleRows.length ? null : destinationList?.parentId;
+      this.dropElementToList.emit({ event: e, destinationList: destinationList });
     }
-
-    //cancel drop when destination folder is itself or its parent
-    if (destinationListId === sourceList.id || destinationListId === sourceList.parentId) {
-      e.cancel = true;
-      return;
-    }
-
-    if (sourceList.isSeeded || destinationList?.isSeeded) {
-      this.toastService.error(
-        this.translocoService.translate(
-          `${featureScopeName}.contentListsTree.${
-            sourceList.isSeeded ? 'seededListMoveError' : 'listToSeededListMoveError'
-          }`
-        )
-      );
-      e.cancel = true;
-      return;
-    }
-
-    this.moveList(sourceList.id, destinationListId);
   }
 
   setCellDescription(cell: { data: ContentList; text: string }) {

@@ -15,6 +15,8 @@ describe('CustomStoreProviderService', () => {
       itemUpdatedFailure$: new Subject<any>(),
       itemsLoadedSuccess$: new Subject<any>(),
       itemsLoadedFailure$: new Subject<any>(),
+      itemDeletedSuccess$: new Subject<any>(),
+      itemDeletedFailure$: new Subject<any>(),
     });
 
     TestBed.configureTestingModule({
@@ -281,6 +283,83 @@ describe('CustomStoreProviderService', () => {
 
         expect(itemUpdatedSuccessSubject.observed).toBe(false);
         expect(itemUpdatedFailureSubject.observed).toBe(false);
+      });
+    });
+
+    describe('Remove', () => {
+      it('should request the specified item to be deleted', () => {
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+        listItemFacade.itemDeleted = jest.fn();
+
+        const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
+        const store = customStoreProviderService.createCustomStore(() => 'list-id');
+        store.remove('item-id');
+
+        expect(listItemFacade.itemDeleted).toHaveBeenCalledWith('list-id', 'item-id');
+      });
+
+      it('should provide a success response when the specified item has been deleted', fakeAsync(() => {
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+        const itemDeletedSubject = new BehaviorSubject(null);
+
+        listItemFacade.itemDeletedSuccess$ = itemDeletedSubject.asObservable();
+        listItemFacade.itemDeletedFailure$ = new Subject();
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const customStore = subject.createCustomStore(() => 'list-id');
+
+        // Act
+        const result = customStore.remove('item-id');
+        tick(100);
+
+        // Nothing created, promise still pending
+        expect((result as any).state()).toEqual('pending');
+
+        itemDeletedSubject.next('deleted');
+        tick();
+
+        // Item deleted, promise should resolve
+        expect(result).resolves.toBe('deleted');
+      }));
+
+      it('should provide a failure response when the specified item failed to be deleted', fakeAsync(() => {
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+        const itemDeletedFailureSubject = new BehaviorSubject(null);
+        listItemFacade.itemDeletedFailure$ = itemDeletedFailureSubject.asObservable();
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const store = subject.createCustomStore(() => 'list-id');
+
+        // Act
+        const result = store.remove('item-id');
+        tick(100);
+
+        // No failure for item, promise still pending
+        expect((result as any).state()).toEqual('pending');
+
+        itemDeletedFailureSubject.next('deleted failure');
+        tick();
+
+        // Failure for item, promise should resolve
+        expect(result).rejects.toThrow();
+      }));
+
+      it('should unsubscribe all streams', async () => {
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+
+        const itemDeletedSuccessSubject = new BehaviorSubject('');
+        listItemFacade.itemDeletedSuccess$ = itemDeletedSuccessSubject.asObservable();
+
+        const itemDeletedFailureSubject = new BehaviorSubject(null);
+        listItemFacade.itemDeletedFailure$ = itemDeletedFailureSubject.asObservable();
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const store = subject.createCustomStore(() => '');
+
+        await store.remove('');
+
+        expect(itemDeletedSuccessSubject.observed).toBe(false);
+        expect(itemDeletedFailureSubject.observed).toBe(false);
       });
     });
   });

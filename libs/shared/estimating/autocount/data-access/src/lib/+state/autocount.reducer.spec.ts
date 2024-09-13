@@ -15,7 +15,8 @@ import {
   SecondarySearchArea,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
+import { AddMatchesRequest } from '../services/autocount.service';
 import {
   closeContext,
   commitPendingMissedSymbols,
@@ -50,7 +51,6 @@ import {
   updateSubSearchSuccess,
 } from './autocount.actions';
 import { AutocountState, autocountReducer, initialState } from './autocount.reducer';
-import { AddMatchesRequest } from '../services/autocount.service';
 
 describe('Autocount Reducer', () => {
   let state: AutocountState;
@@ -1489,10 +1489,44 @@ describe('Autocount Reducer', () => {
 
       const pendingMissedSymbolsDataToCheck = {
         searchId: search.searchId,
+        subSearchId: undefined,
         searchName: search.name,
         missedSymbols: missedSymbols,
         symbolWidth: search.matches[0].width,
         symbolHeight: search.matches[0].height,
+      } as PendingMissedSymbolsData;
+
+      expect(result.pendingMissedSymbolsData).toEqual(pendingMissedSymbolsDataToCheck);
+    });
+
+    it('should set pendingMissedSymbolsData when a active sub search is found', () => {
+      const search = {
+        searchId: 'search-id-1',
+        name: 'search',
+        subSearches: [
+          { searchId: 'sub-search-id-1', name: 'sub search 1', matches: [{ className: 'c1', confidence: 0.99 }] },
+        ],
+      } as SearchResult;
+
+      const state = {
+        activeDrawingSearches: [search],
+        selectedSearchId: 'sub-search-id-1',
+      } as AutocountState;
+
+      const missedSymbols = [
+        { x: 1, y: 2 },
+        { x: 3, y: 4 },
+      ] as PendingMissedSymbolsData['missedSymbols'];
+
+      const result = autocountReducer(state, pendingMissedSymbolsChanged(missedSymbols));
+
+      const pendingMissedSymbolsDataToCheck = {
+        searchId: search.searchId,
+        subSearchId: 'sub-search-id-1',
+        searchName: 'sub search 1',
+        missedSymbols: missedSymbols,
+        symbolWidth: search.subSearches[0].matches[0].width,
+        symbolHeight: search.subSearches[0].matches[0].height,
       } as PendingMissedSymbolsData;
 
       expect(result.pendingMissedSymbolsData).toEqual(pendingMissedSymbolsDataToCheck);
@@ -1559,6 +1593,63 @@ describe('Autocount Reducer', () => {
       ]);
       expect(result.activeDrawingSearches[0].matches).toEqual([
         { className: 'c1', confidence: 0.99, width: 10, height: 20 },
+        { className: 'c2missed', confidence: 1, width: 10, height: 20 },
+        { className: 'c3missed', confidence: 1, width: 10, height: 20 },
+        { className: 'c4missed', confidence: 1, width: 10, height: 20 },
+      ] as Match[]);
+      expect(result.pendingMissedSymbolsData).toBeUndefined();
+    });
+
+    it('should update active sub search selectedMatches with missed symbols', () => {
+      const search = {
+        searchId: 'search-id-1',
+        name: 'search',
+        subSearches: [
+          {
+            searchId: 'sub-search-id-1',
+            name: 'sub search 1',
+            matches: [{ className: 'c1', confidence: 0.99, height: 1, width: 2 }],
+          },
+        ],
+      } as SearchResult;
+
+      const missedSymbolsData = {
+        searchId: search.searchId,
+        subSearchId: 'sub-search-id-1',
+        searchName: 'sub search 1',
+        missedSymbols: [
+          { x: 1, y: 2 },
+          { x: 3, y: 4 },
+        ],
+        symbolWidth: search.subSearches[0].matches[0].width,
+        symbolHeight: search.subSearches[0].matches[0].height,
+      } as PendingMissedSymbolsData;
+
+      const addMatchesRequest = {
+        matchesToAdd: [
+          { className: 'c2missed', confidence: 1, width: 10, height: 20 },
+          { className: 'c3missed', confidence: 1, width: 10, height: 20 },
+          { className: 'c4missed', confidence: 1, width: 10, height: 20 },
+        ],
+      } as AddMatchesRequest;
+
+      const state = {
+        activeDrawingSearches: [search],
+        selectedSearchId: 'sub-search-id-1',
+        selectedMatches: [{ className: 'c1', searchId: search.searchId, selected: true }],
+        pendingMissedSymbolsData: missedSymbolsData,
+      } as AutocountState;
+
+      const result = autocountReducer(state, commitPendingMissedSymbols(missedSymbolsData, addMatchesRequest));
+
+      expect(result.selectedMatches).toEqual([
+        { searchId: search.searchId, className: 'c1', selected: true },
+        { searchId: 'sub-search-id-1', className: 'c2missed', selected: true },
+        { searchId: 'sub-search-id-1', className: 'c3missed', selected: true },
+        { searchId: 'sub-search-id-1', className: 'c4missed', selected: true },
+      ]);
+      expect(result.activeDrawingSearches[0].subSearches[0].matches).toEqual([
+        { className: 'c1', confidence: 0.99, width: 2, height: 1 },
         { className: 'c2missed', confidence: 1, width: 10, height: 20 },
         { className: 'c3missed', confidence: 1, width: 10, height: 20 },
         { className: 'c4missed', confidence: 1, width: 10, height: 20 },

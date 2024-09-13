@@ -1,5 +1,8 @@
 import { Component } from '@angular/core';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { SearchService } from '@hcworkspace/vendorweb3d/search/feature';
+import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-root',
@@ -7,11 +10,21 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
   styleUrl: './app.component.scss',
 })
 export class AppComponent {
-  title = 'vendorweb3d';
+  private unsubscribe = new Subject<void>();
+  constructor(
+    private searchService: SearchService,
+    private searchFacade: Vendorweb3dSearchFacade
+  ) {}
 
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}
+  ngOnInit() {
+    this.searchService.loadTreeData();
 
-  logout() {
-    this.mepAuthenticateFacade.logout();
+    this.searchFacade.selectSchedule$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedSchedule: Schedule) => {
+      this.searchService.loadSchedule(selectedSchedule.id);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }

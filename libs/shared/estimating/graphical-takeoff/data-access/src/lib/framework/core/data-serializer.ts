@@ -14,7 +14,7 @@ import {
   FabricObjectWith,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import groupBy from 'lodash/groupBy';
+import { groupBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import { AnnotationObjectStyler } from './annotation.object.styler';

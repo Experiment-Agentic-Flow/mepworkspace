@@ -17,16 +17,18 @@ namespace hcui_e2e.Pages.Estimates
     private By _byCreateButton = By.Id("btnCreateNewEstimate");
     private By _byEstimateId = By.Id("estimateId");
     private By _byEstimateName = By.Id("estimateName");
+    private By _byIndustryCombobox = By.CssSelector("div[class^='ng-option']");
+    private By _byIndustryDropdown = By.Id("industry");    
     private By _byLaborUnitsCombobox = By.CssSelector("div[class^='ng-option']");
     private By _byLaborUnitsDropdown = By.Id("laborUnits");
     private By _byProjectsOptions = By.CssSelector("div[class^='ng-option']");
     private By _byRadioButtons = By.CssSelector(".theme-radio-label");
-    private By _bySelectProjectDropdown = By.Id("estimateProjects");
     private By _bySelectCreateNewProjectOption = By.Id("btnCreateNewProjectOption");
+    private By _bySelectProjectDropdown = By.Id("estimateProjects");    
     private By _byStatusCombobox = By.CssSelector("div[class^='ng-option']");
     private By _byStatusDropdown = By.Id("estimateStatus");
-    private By _byCreateFromEstimateDropdown = By.Id("copyEstimate");
     private By _byCreateFromEstimateCombobox = By.CssSelector("div[class^='ng-option']");
+    private By _byCreateFromEstimateDropdown = By.Id("copyEstimate");    
     private By _byCreateFromEstimateInput = By.CssSelector("#copyEstimate .ng-input > input");
 
     #endregion By Elements
@@ -37,6 +39,10 @@ namespace hcui_e2e.Pages.Estimates
 
     public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
 
+    public void ClickCreateFromEstimateDropdown() => ActionsHelper.Click(_byCreateFromEstimateDropdown);
+
+    public void ClickIndustryDropdown() => ActionsHelper.Click(_byIndustryDropdown);
+
     public void ClickLaborUnitsDropdown() => ActionsHelper.Click(_byLaborUnitsDropdown);
 
     public void ClickSaveButton() => ActionsHelper.Click(_byCreateButton);
@@ -46,8 +52,6 @@ namespace hcui_e2e.Pages.Estimates
     public void ClickStatusDropdown() => ActionsHelper.Click(_byStatusDropdown);
 
     public void EnterDataInSubmitByDateTimeTextbox(string estimateDueDate) => ActionsHelper.SendKeys(_byBidDateCombobox, estimateDueDate);
-
-    public void ClickCreateFromEstimateDropdown() => ActionsHelper.Click(_byCreateFromEstimateDropdown);
 
     public void EnterEstimateId(string estimateId)
     {
@@ -61,11 +65,25 @@ namespace hcui_e2e.Pages.Estimates
       ActionsHelper.SendKeys(_byEstimateName, estimateName + Keys.Tab);
     }
 
+    public void SelectCreateFromEstimate(string createFromEstimate)
+    {
+      ClickCreateFromEstimateDropdown();
+      ActionsHelper.SendKeys(_byCreateFromEstimateInput, createFromEstimate);
+      ActionsHelper.ClickOnEqualText(_byCreateFromEstimateCombobox, createFromEstimate);
+    }
+
     public void SelectCreatNewProject()
     {
       ClickSelectProjectDropdown();
       ActionsHelper.Click(_bySelectCreateNewProjectOption);
     }
+
+    public void SelectIndustry(string industry)
+    {
+      ClickIndustryDropdown();
+      ActionsHelper.ClickOnEqualText(_byIndustryCombobox, industry);
+    }
+
 
     public void SelectLaborUnits(string laborUnits)
     {
@@ -85,13 +103,6 @@ namespace hcui_e2e.Pages.Estimates
     {
       ClickStatusDropdown();
       ActionsHelper.ClickOnEqualText(_byStatusCombobox, status);
-    }
-
-    public void SelectCreateFromEstimate(string createFromEstimate)
-    {
-      ClickCreateFromEstimateDropdown();
-      ActionsHelper.SendKeys(_byCreateFromEstimateInput, createFromEstimate);
-      ActionsHelper.ClickOnEqualText(_byCreateFromEstimateCombobox, createFromEstimate);
     }
 
     #endregion Methods

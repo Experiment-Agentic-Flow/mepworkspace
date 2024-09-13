@@ -1,6 +1,8 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MepCanvas } from 'fabric/fabric-impl';
@@ -8,9 +10,10 @@ import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import { FABRIC_MOUSE_EVENT_BUTTONS, MODES } from '../config/constants';
+import { FABRIC_MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
 import { CanvasBackgroundManager } from '../core/canvas-background.manager';
@@ -19,13 +22,11 @@ import Utilities from '../core/utilities';
 import { PatternUtils } from '../core/utilities.pattern';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { PatternSearchTool } from './pattern-search.tool';
-import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('PatternSearchTool', () => {
   let patternSearchTool: PatternSearchTool;
-
-  let toastService: ToastService;
   let translocoService: TranslocoService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let patternUtils: PatternUtils;
@@ -49,6 +50,12 @@ describe('PatternSearchTool', () => {
 
     spyOn(CanvasBackgroundManager, 'getDpi').and.returnValue(96);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -57,9 +64,6 @@ describe('PatternSearchTool', () => {
 
     patternUtils = MockService(PatternUtils);
     spyOnAllFunctions(patternUtils);
-
-    toastService = MockService(ToastService);
-    spyOnAllFunctions(toastService);
 
     translocoService = MockService(TranslocoService);
     spyOn(translocoService, 'translate').and.callFake((key) => key as any);
@@ -81,10 +85,17 @@ describe('PatternSearchTool', () => {
 
     spyOn(ObjectFactory, 'buildRectangle').and.returnValue(rectangle);
 
-    ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
 
-    patternSearchTool = new PatternSearchTool(patternUtils, workspaceUtil, utilities);
+    patternSearchTool = TestBed.configureTestingModule({
+      providers: [
+        { provide: PatternUtils, useValue: patternUtils },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: TranslocoService, useValue: translocoService },
+        { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
+      ],
+    }).inject(PatternSearchTool);
     patternSearchTool.initialize(canvas);
   });
 

@@ -17,7 +17,7 @@ import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/
 import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
-import { Observable, Subject, Subscription, skip, take, takeUntil } from 'rxjs';
+import { Subject, skip, take, takeUntil } from 'rxjs';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
 import { DxoItemDraggingProperties } from './system-manager-types';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
@@ -31,7 +31,6 @@ import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/s
 export class SystemManagerComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
   @ViewChildren(SystemManagerRowTemplateComponent) rowTemplates: QueryList<SystemManagerRowTemplateComponent>;
-  private isShapeInfoNeeded = true;
 
   //#region Public members
   public data: SystemManagerInfo = {
@@ -43,7 +42,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   };
   public componentTitle = '';
   public systemsChecked: string[] = [];
-  public systemsSwitched: string[] = [];
+  public systemsSwitched: {label: string, isSwitched: boolean}[] = [];
   public isChecked = false;
   public exportButtonClicked = false;
   public title = GlobalConstants.AllSystemKey;
@@ -65,10 +64,10 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
 
   //#region Private members
 
+  private isShapeInfoNeeded = true;
+
   //Members used for the import button
   private selectedFileName: string;
-  private selectedFilePath$: Observable<string>;
-  private selectedFileNameSub: Subscription;
   private validFileName: string;
   private filePath: string;
   private readonly closed$ = new Subject<void>();
@@ -79,7 +78,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
 
   //#region Public methods
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     this.data.addButton = GlobalConstants.AddSystemButton;
     this.data.importButton = GlobalConstants.ImportSystemsButton;
     this.data.columnsName = GlobalConstants.ColumnsName;
@@ -188,35 +187,27 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @param label - The label of the system
    */
   public onSwitchChange(label: string): void {
-    // Add or remove the system from the systemsSwitched array
-    // When switch on, the system will be added to the systemsSwitched array
-    // When switch off, the system will be removed from the systemsSwitched array
-    if (this.systemsSwitched?.includes(label)) {
-      this.systemsSwitched = this.systemsSwitched.filter((system) => system !== label);
-    } else {
-      this.systemsSwitched.push(label);
-    }
-
+    // Update switch value for the system in the systemsSwitched array
+    // When switch on, switch value for the system will be updated to 'true' in the systemsSwitched array
+    // When switch on, switch value for the system will be updated to 'false' in the systemsSwitched array
     if (this.allSystemsSelected) {
       const index = this.visibleInvisibleSystems.findIndex((system) => system.label === label);
-      // All the systems will be unselected
-      this.resetSelectedSystems();
-      //Switch value will be updated and the selected flag will be updated to true
-      this.visibleInvisibleSystems[index] = {
-        ...this.visibleInvisibleSystems[index],
-        selected: true,
-        switchValue: !this.visibleInvisibleSystems[index].switchValue,
-      };
+
+      // The switch value will be updated in the systemsSwitched array
+      this.changeSwitchValue(label)
+
+      // The switch value will be updated and the selected flag will be updated to true in the visibleInvisibleSystems array
+      this.visibleInvisibleSystems[index].selected = true;
+      this.visibleInvisibleSystems[index].switchValue = !this.visibleInvisibleSystems[index].switchValue;
     } else {
       const index = this.specificMenuSystems.findIndex((system) => system.label === label);
-      // All the systems will be unselected
-      this.resetSelectedSystems();
-      //Switch value will be updated and the selected flag will be updated to true
-      this.specificMenuSystems[index] = {
-        ...this.specificMenuSystems[index],
-        selected: true,
-        switchValue: !this.specificMenuSystems[index].switchValue,
-      };
+
+      // The switch value will be updated in the systemsSwitched array
+      this.changeSwitchValue(label)
+
+      // The switch value will be updated and the selected flag will be updated to true in the specificMenuSystems array
+      this.specificMenuSystems[index].selected = true;
+      this.specificMenuSystems[index].switchValue = !this.specificMenuSystems[index].switchValue;
     }
   }
 
@@ -471,43 +462,45 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * If the file is valid, update the local storage with the file path and open the import systems dialog
    */
   public onImportClick(): void {
-
     // Browse the file and get the file path
-    this.systemManagerFacade.browseFile().pipe(skip(1)).subscribe((response) => {
-      // Check if the file path is invalid
-      if (response === SystemManagerExportReturnCodes[SystemManagerExportReturnCodes.InvalidFileSelection]) {
-        return;
-      }
+    this.systemManagerFacade
+      .browseFile()
+      .pipe(skip(1))
+      .subscribe((response) => {
+        // Check if the file path is invalid
+        if (response === SystemManagerExportReturnCodes[SystemManagerExportReturnCodes.InvalidFileSelection]) {
+          return;
+        }
 
-      this.filePath = response;
-      this.selectedFileName = response.split('\\').pop();
-      const fileExtension = this.selectedFileName.split('.').pop();
-      const allowedExtension = '.SYSELECTRICAL';
+        this.filePath = response;
+        this.selectedFileName = response.split('\\').pop();
+        const fileExtension = this.selectedFileName.split('.').pop();
+        const allowedExtension = '.SYSELECTRICAL';
 
-      // Check if the selected file is a SYSELECTRICAL file
-      if (allowedExtension !== `.${fileExtension}`) {
-        // Clear the selected file name
-        this.validFileName = '';
+        // Check if the selected file is a SYSELECTRICAL file
+        if (allowedExtension !== `.${fileExtension}`) {
+          // Clear the selected file name
+          this.validFileName = '';
 
-        // Show a toast notification with an error message
-        this.showAlert('Please select a valid SYSELECTRICAL file', AlertType.Warning);
-      } else {
-        this.validFileName = this.selectedFileName;
-      }
-      if (this.validFileName) {
-        // Update the local storage with the file path
-        this.systemManagerFacade.updateLocalStorage(GlobalConstants.IMPORT_SYSTEMS_FILE, this.filePath);
-  
-        // Create a new popup dialog configuration
-        let sysquePopupConfig = new SysquePopupConfig();
-        createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
-        this.systemManagerFacade.onSystemManagerItemClick(
-          this.getDialogRoute(GlobalConstants.IMPORT_SYSTEMS_DIALOG),
-          sysquePopupConfig.width,
-          sysquePopupConfig.height
-        );
-      }
-    });
+          // Show a toast notification with an error message
+          this.showAlert('Please select a valid SYSELECTRICAL file', AlertType.Warning);
+        } else {
+          this.validFileName = this.selectedFileName;
+        }
+        if (this.validFileName) {
+          // Update the local storage with the file path
+          this.systemManagerFacade.updateLocalStorage(GlobalConstants.IMPORT_SYSTEMS_FILE, this.filePath);
+
+          // Create a new popup dialog configuration
+          let sysquePopupConfig = new SysquePopupConfig();
+          createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
+          this.systemManagerFacade.onSystemManagerItemClick(
+            this.getDialogRoute(GlobalConstants.IMPORT_SYSTEMS_DIALOG),
+            sysquePopupConfig.width,
+            sysquePopupConfig.height
+          );
+        }
+      });
   }
 
   /**
@@ -652,6 +645,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     this.isShapeInfoNeeded = false;
     this.getVisibleInvisibleSystems();
     this.resetSelectedSystems();
+    this.setSwitchValue();
   }
 
   /**
@@ -662,16 +656,16 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     // The visible and invisible systems will be updated to the new state
     const systems: SystemInfo[] = this.getListOfSystemInfo();
 
-    // Call the facade to save the reordered systems
+    // Call the facade to save the reordered systems and systems visibility 
     this.systemManagerFacade
       .saveSystemsChanges(systems)
       .pipe(take(1))
       .subscribe((result) => {
         if (result === SystemOptionsReturnCodes.Success) {
-            this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
-            // If the reorder was successful, the local storage will be updated
-            localStorage.removeItem(GlobalConstants.REORDERED_SYSTEMS_SUCCESS);
-            localStorage.setItem(GlobalConstants.REORDERED_SYSTEMS_SUCCESS, 'true');
+          this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+          // If the systems operations was successful, the local storage will be updated
+          localStorage.removeItem(GlobalConstants.SYSTEM_MANAGER_OPERATIONS_SUCCESS);
+          localStorage.setItem(GlobalConstants.SYSTEM_MANAGER_OPERATIONS_SUCCESS, 'true');
           // All the systems will be unselected
           this.resetSelectedSystems();
         } else {
@@ -815,27 +809,36 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   /**
    * Get the visible and invisible systems from the backend
    */
-  private getVisibleInvisibleSystems() {
+  private getVisibleInvisibleSystems(): void {
+    // Reset the visibleInvisibleSystems array and the systemsSwitched array
+    this.systemsSwitched = [];
+    this.visibleInvisibleSystems = [];
+
     // Call the facade to make a request to backend to take the information needed for visible&invisible systems from XML file
-    this.systemManagerFacade.getVisibleInvisibleSystems().pipe(takeUntil(this.closed$)).subscribe(systems => {
-      let dataSource: SystemManagerRowVm[] = [];
-      let countRow = 0;
-      systems.forEach((system) => {
-        dataSource.push({
-          index: countRow.toString(),
-          label: system.name,
-          order: system.id,
-          switchValue: system.inVisibility === 'True',
-          shape: system.systemShape,
+    this.systemManagerFacade
+      .getVisibleInvisibleSystems()
+      .pipe(takeUntil(this.closed$))
+      .subscribe((systems) => {
+        let dataSource: SystemManagerRowVm[] = [];
+        let countRow = 0;
+        systems.forEach(system => {
+          dataSource.push({
+            index: countRow.toString(),
+            label: system.name,
+            order: system.id,
+            switchValue: system.inVisibility === 'True',
+            shape: system.systemShape,
+          });
+
+          // Set the switch value for the systems in the systemsSwitched array
+          this.systemsSwitched.push({label: system.name, isSwitched: system.inVisibility === 'True'});
+          countRow += 1;
         });
-        countRow += 1;
+        this.visibleInvisibleSystems = dataSource;
+        if (this.visibleInvisibleSystems.length !== 0 && this.isShapeInfoNeeded) {
+          this.getShapes();
+        }
       });
-      this.visibleInvisibleSystems = dataSource;
-      if(this.visibleInvisibleSystems.length !== 0 && this.isShapeInfoNeeded){
-        this.getShapes();
-      }
-      
-    });
   }
 
   /**
@@ -988,14 +991,14 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       this.visibleInvisibleSystems = this.visibleInvisibleSystems.map((system) => {
         return {
           ...system,
-          switchValue: this.systemsSwitched.includes(system.label),
+          switchValue: this.systemsSwitched[this.isLabelInSystemsSwitched(system.label)].isSwitched
         };
       });
     } else {
       this.specificMenuSystems = this.specificMenuSystems.map((system) => {
         return {
           ...system,
-          switchValue: this.systemsSwitched.includes(system.label),
+          switchValue: this.systemsSwitched[this.isLabelInSystemsSwitched(system.label)].isSwitched
         };
       });
     }
@@ -1012,6 +1015,25 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     return this.allSystemsSelected
       ? this.visibleInvisibleSystems.findIndex((system) => system.index === index)
       : this.specificMenuSystems.findIndex((system) => system.index === index);
+  }
+
+  /**
+   * Check if the label is in the systemsSwitched array
+   * @param label - The label of the system
+   * @returns - The index of the system in the systemsSwitched array
+   */
+  private isLabelInSystemsSwitched(label: string): number {
+    return this.systemsSwitched?.findIndex(system => system.label === label);
+  }
+
+  /**
+   * Change the switch value of the system
+   * @param label - The label of the system whose switch value will be changed
+   */
+  private changeSwitchValue(label: string): void {
+    const index = this.isLabelInSystemsSwitched(label);
+    const isSwitched = this.systemsSwitched[index].isSwitched;
+    this.systemsSwitched[index].isSwitched = !isSwitched;
   }
 
   //#endregion

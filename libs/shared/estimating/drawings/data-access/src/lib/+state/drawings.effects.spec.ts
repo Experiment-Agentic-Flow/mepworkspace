@@ -76,9 +76,6 @@ import {
   lowPriorityRefreshDrawings,
   nextDrawing,
   nextDrawingSuccess,
-  orchestrateCopyAnnotationsToNewDrawing,
-  orchestrateCopyAnnotationsToNewDrawingError,
-  orchestrateCopyAnnotationsToNewDrawingSuccess,
   previousDrawing,
   previousDrawingSuccess,
   realignDrawingOverlay,
@@ -149,22 +146,12 @@ describe('DrawingsEffects', () => {
 
     trimbleConversionService = MockService(TrimbleConversionService);
 
-    trimbleNotificationsService = MockService(TrimbleNotificationsService);
-    trimbleNotificationsService.drawingCreated$ = NEVER;
-    trimbleNotificationsService.conversionError$ = NEVER;
+    trimbleNotificationsService = MockService(TrimbleNotificationsService, {
+      drawingCreated$: NEVER,
+      conversionError$: NEVER,
+      drawingDetectedScaleSet$: NEVER,
+    });
     spyOnAllFunctions(trimbleNotificationsService);
-
-    const translocoServiceStub: TranslocoService = <any>{
-      translate(key) {
-        return key;
-      },
-      config: {
-        availableLangs: ['en-GB', 'en-US'],
-        defaultLang: 'en-US',
-        reRenderOnLangChange: false,
-      },
-      langChanges$: of(),
-    };
 
     isometricScaleServiceStub = <any>{
       getIsoScale() {},
@@ -268,6 +255,38 @@ describe('DrawingsEffects', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         convertDrawingError({ error: '', convertId: 'did2', filename: '' })
       );
+    });
+
+    it('should dispatch lowPriorityRefreshDrawings on drawingDetectedScaleSet$ notifications if selectedEstimateId is in args of event', () => {
+      const drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
+      trimbleNotificationsService.drawingDetectedScaleSet$ = drawingDetectedScaleSetSubject.asObservable();
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+
+      stateService.selectedEstimateId$ = of('eid1');
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      drawingsEffects.ngrxOnInitEffects();
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+      drawingDetectedScaleSetSubject.next({ drawingId: 'did1', estimateId: 'eid1' });
+      expect(mockStore.dispatch).toHaveBeenCalledWith(lowPriorityRefreshDrawings({ estimateId: 'eid1' }));
+    });
+
+    it('should do nothing if selectedEstimateId is not in args of event', () => {
+      const drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
+      trimbleNotificationsService.drawingDetectedScaleSet$ = drawingDetectedScaleSetSubject.asObservable();
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+
+      stateService.selectedEstimateId$ = of('currentEstimateId');
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      drawingsEffects.ngrxOnInitEffects();
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+      drawingDetectedScaleSetSubject.next({ drawingId: 'did1', estimateId: 'another-estimateId' });
+      expect(mockStore.dispatch).not.toHaveBeenCalled();
     });
   });
 
@@ -1307,46 +1326,7 @@ describe('DrawingsEffects', () => {
     });
   });
 
-  describe('orchestrateCopyAnnotationsToNewDrawing$', () => {
-    it('should call orchestrateCopyAnnotationsToNewDrawing and dispatch orchestrateCopyAnnotationsToNewDrawingSuccess() action when service result is valid', () => {
-      actions$ = hot('a', {
-        a: orchestrateCopyAnnotationsToNewDrawing({
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        }),
-      });
-      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
-      const serviceSpy = spyOn(drawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(of('Result'));
-
-      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
-
-      expect(effects.orchestrateCopyAnnotationsToNewDrawing$).toBeObservable(
-        hot('a', { a: orchestrateCopyAnnotationsToNewDrawingSuccess() })
-      );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call orchestrateCopyAnnotationsToNewDrawing() method and dispatch orchestrateCopyAnnotationsToNewDrawingError when the service errors', () => {
-      actions$ = hot('a', {
-        a: orchestrateCopyAnnotationsToNewDrawing({
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        }),
-      });
-      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
-      const serviceSpy = spyOn(drawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(
-        throwError('Error')
-      );
-      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
-
-      expect(effects.orchestrateCopyAnnotationsToNewDrawing$).toBeObservable(
-        hot('a', { a: orchestrateCopyAnnotationsToNewDrawingError() })
-      );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
+  
 
   describe('createDrawingVersion$', () => {
     it('should call createDrawingVersion and dispatch createDrawingVersionSuccess() and loadDrawings() actions when service result is valid', () => {

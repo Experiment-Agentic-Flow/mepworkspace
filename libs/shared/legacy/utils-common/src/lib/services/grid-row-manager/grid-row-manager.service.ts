@@ -1,13 +1,12 @@
-import { DxDataGridComponent } from 'devextreme-angular';
-import { timer, of, ReplaySubject } from 'rxjs';
-import cloneDeep from 'lodash/cloneDeep';
-import omit from 'lodash/omit';
-import { filter, map, switchMap, mapTo, takeWhile, take, delay, tap, audit, debounceTime } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { NewRowModel } from './new-row.model';
-import { NewRowConfig } from './new-row.config';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { cloneDeep, omit } from 'lodash';
+import { ReplaySubject, of, timer } from 'rxjs';
+import { audit, debounceTime, delay, filter, map, mapTo, switchMap, take, takeWhile, tap } from 'rxjs/operators';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
+import { NewRowConfig } from './new-row.config';
+import { NewRowModel } from './new-row.model';
 
 @Injectable() // Purposely not providing at root level, this service is not intended to be used as a singleton.
 export class GridRowManagerService<T extends { id: string }> {
@@ -105,7 +104,7 @@ export class GridRowManagerService<T extends { id: string }> {
       visible: false,
     });
 
-    this.newRowModel = new NewRowModel(cloneDeep(config.newRowData), this.dataGrid);
+    this.newRowModel = new NewRowModel(cloneDeep(config.newRowData) as any, this.dataGrid);
 
     // eslint-disable-next-line guard-for-in
     for (const property in config.newRowData) {
@@ -459,7 +458,7 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataSourceUpdate$
       .pipe(
         audit((_) => this.initalized$.pipe(take(1))),
-        map((items) => cloneDeep(items))
+        map((items) => cloneDeep(items) as any)
       )
       .subscribe((items) => {
         if (!this.dataGrid.dataSource) {

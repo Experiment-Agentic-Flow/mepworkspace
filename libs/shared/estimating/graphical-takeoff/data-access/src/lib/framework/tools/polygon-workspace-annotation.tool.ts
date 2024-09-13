@@ -1,23 +1,27 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType, WorkspaceDetailScale } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { FabricPolygonWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { CancelRunCallBackData } from '../core/callback.data';
+import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { WorkspaceAnnotationTool } from './workspace-annotation.tool';
-import { LocalizationUtilities } from '../core/localization-utilities';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class PolygonWorkspaceAnnotationTool extends WorkspaceAnnotationTool {
   private checkedDetailScale = false;
   private line: fabric.Line;
@@ -25,8 +29,13 @@ export class PolygonWorkspaceAnnotationTool extends WorkspaceAnnotationTool {
   private polygon: FabricPolygonWorkspaceAnnotation = null;
   private runStarted = false;
 
-  constructor(private workspaceUtil: WorkspaceUtil, utilities: Utilities, private localizationUtilities: LocalizationUtilities) {
-    super(utilities);
+  constructor(
+    private localizationUtilities: LocalizationUtilities,
+    private workspaceUtil: WorkspaceUtil,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    utilities: Utilities
+  ) {
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   isActive(): boolean {
@@ -34,7 +43,7 @@ export class PolygonWorkspaceAnnotationTool extends WorkspaceAnnotationTool {
   }
 
   onMouseUp(event) {
-    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
+    if (event.e.button !== 0) {
       return;
     }
 

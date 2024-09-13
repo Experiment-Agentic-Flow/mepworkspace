@@ -1,0 +1,33 @@
+.search-view-container {
+  display: flex;
+}
+
+.tree-container {
+  width: 400px;
+  padding: 10px;
+  margin-left: 60px;
+}
+
+.categories-container {
+  flex: 1;
+  padding: 10px;
+}
+
+.browse-categories-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+mep-tree-switcher {
+  flex-shrink: 0; 
+}
+
+:host {
+  .breadcrumbs-container {
+    flex-grow: 1;
+    padding: 16px 24px 16px 18px;
+    overflow-x: auto;
+    background-color: transparent;
+  }
+}

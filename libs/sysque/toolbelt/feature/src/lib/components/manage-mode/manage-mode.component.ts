@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
@@ -36,7 +36,7 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   public showAlert = false;
   public replaceAll = false;
   public showDialog = false;
-  public alertType = AlertType.Warning;
+  public alertType = AlertType.Warning; 
   public pasteItemInfoList: PastedItemsInfo[] = [];
   public duplicateItemList: PastedItemsInfo[];
   public duplicateListIndex = 0;
@@ -52,7 +52,7 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   @ViewChild(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
 
   constructor(
-    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade,
+    @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) private facade: IManageModePanelFrameFacade, private cdr: ChangeDetectorRef,
     public copyPasteService: SysQueCopyPasteService
   ) {}
 
@@ -159,12 +159,26 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   public executePasteLogic(): void {
     this.pasteItemInfoList = this.pasteItemInfoList.filter((item) => !item.isCancel);
     if (this.pasteItemInfoList.length > 0) {
-      this.copyPasteService.setDuplicateItemsList(this.pasteItemInfoList);
+      const item = this.copyPasteService.getUniqueCopiedItemsList();
+      if (item.length > 0) {
+        item.forEach((item) => {
+          this.duplicateItemList.push(item);
+        });
+      }
+
+      this.facade.executePasteItemsAction(this.duplicateItemList);
+      this.cdr.detectChanges();
+    }
+    if (this.duplicateItemList.length > 0) {
+      this.copyPasteService.setDuplicateItemsList(this.duplicateItemList);
       this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, true);
     }
     this.duplicateItemList = null;
     this.duplicateListIndex = 0;
     this.replaceAll = false;
+    if (localStorage.getItem('ManageModeOperations')) {
+      this.child.updateStatus();
+    }
   }
 
   public getAlertInfo(): void {

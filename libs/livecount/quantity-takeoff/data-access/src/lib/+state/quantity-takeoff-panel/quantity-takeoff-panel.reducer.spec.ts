@@ -1,4 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import * as TakeoffAction from '../quantity-takeoff.actions';
 import * as TakeoffPanelAction from './quantity-takeoff-panel.actions';
 import {

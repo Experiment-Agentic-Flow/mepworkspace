@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Annotation, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
@@ -6,15 +7,16 @@ import {
   FabricAnnotation,
   ManualAlignStep,
   MiscFabricGroupType,
+  MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import { MODES } from '../config/constants';
 import { ContextInfo, ContextProcessor } from './context.processor';
 
 describe('ContextProcessor', () => {
@@ -22,6 +24,7 @@ describe('ContextProcessor', () => {
 
   let activeCanvasService: ActiveCanvasService;
   let annotationObjectInfo: AnnotationObjectInfo;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -32,11 +35,18 @@ describe('ContextProcessor', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     });
     contextProcessor = TestBed.inject(ContextProcessor);
@@ -49,7 +59,7 @@ describe('ContextProcessor', () => {
 
   describe('buildContextInfo', () => {
     it('should return nothing if active mode is pan', () => {
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       const result = contextProcessor.buildContextInfo(pointer);
       expect(result).toBeFalsy();
     });
@@ -63,7 +73,6 @@ describe('ContextProcessor', () => {
     describe('context info', () => {
       beforeEach(() => {
         // ensure context info is populated
-        ActiveMode.mode.name = MODES.select;
         ActiveMode.isPanning = false;
         ActiveRun.inProgress = false;
         ActiveRun.run.length = 0;
