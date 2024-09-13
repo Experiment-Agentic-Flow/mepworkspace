@@ -15,13 +15,13 @@ export class AssemblyTakeoffService {
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private httpClient: HttpClient
-  ) {}
+  ) { }
 
   getAssemblyContents(estimateId: string, assemblyLineItemId: string) {
     return this.httpClient.get<EstimateLineItem[]>(
       `${this.estimateLineItemBaseURI}/assemblylineitem/records/get-assembly-contents` +
-        `?estimateId=${estimateId}` +
-        `&assemblyLineItemId=${assemblyLineItemId}`
+      `?estimateId=${estimateId}` +
+      `&assemblyLineItemId=${assemblyLineItemId}`
     );
   }
 
@@ -78,7 +78,7 @@ export class AssemblyTakeoffService {
         },
       })),
     };
-
+    
     const url = `${this.estimateLineItemBaseURI}/v2/assemblylineitem/calculate-pricelabor`;
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
@@ -87,9 +87,9 @@ export class AssemblyTakeoffService {
     const encodedDescription = encodeURIComponent(itemDescription);
     return this.httpClient.get(
       `${this.estimateLineItemBaseURI}/assemblylineitem/records/exists` +
-        `?estimateId=${estimateId}` +
-        `&itemDescription=${encodedDescription}` +
-        (originalItemId != null ? `&originalItemId=${originalItemId}` : '')
+      `?estimateId=${estimateId}` +
+      `&itemDescription=${encodedDescription}` +
+      (originalItemId != null ? `&originalItemId=${originalItemId}` : '')
     );
   }
 }
