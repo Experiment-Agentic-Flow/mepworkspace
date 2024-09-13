@@ -64,7 +64,7 @@ export class AssemblyTakeoffService {
       assemblyCount: assemblyCount,
       assemblyLength: assemblyLength,
       assemblyContents: assemblyItems.map((child) => ({
-        discountMultiplier: child.discountOrigin === DiscountOrigin.CompanyDefined ? child.discountMultiplier ?? 1 : 1,
+        discountMultiplier: child.discountOrigin === DiscountOrigin.CompanyDefined ? child.discountMultiplier : 1,
         quantity: child.totalQuantity ?? 0,
         unitPrice: child.priceOrigin === PriceOrigin.CompanyDefined ? child.netPrice : child.unitPrice ?? 0,
         labor: child.laborHours ?? 0,
@@ -78,7 +78,7 @@ export class AssemblyTakeoffService {
         },
       })),
     };
-    
+
     const url = `${this.estimateLineItemBaseURI}/v2/assemblylineitem/calculate-pricelabor`;
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }

@@ -7,6 +7,7 @@ import { TypicalsState } from './typicals.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { typicalsQuery } from './typicals.selectors';
+import { CreateTypicalRequest } from '@hcworkspace/hcui/typicals/model';
 
 describe('Typicals Facade', () => {
   let actions$: ReplaySubject<any>;
@@ -14,6 +15,7 @@ describe('Typicals Facade', () => {
 
   const initialState: TypicalsState = {
     isTypicalSuccessfullyCreated: false,
+    isTypicalSuccessfullyUpdated: false,
     isExistingTypical: undefined
   };
 
@@ -30,7 +32,7 @@ describe('Typicals Facade', () => {
     jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(TypicalsFacade);
 
-    const typicalData = { estimateId: '111', name: 'typicalName' };
+    const typicalData: CreateTypicalRequest = { estimateId: '111', name: 'typicalName', categoryId: '222', categoryName: 'categoryName', forestId: '333', typicalDefinitionIds: ['444'], wbsTagList: [] };
     subject.createTypical(typicalData);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.createTypical({ typicalData }));
@@ -87,5 +89,32 @@ describe('Typicals Facade', () => {
     subject.isExistingTypical(typicalData);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.checkIsExistingTypical({ typicalData }));
+  });
+
+  it('editTypical() should dispatch editTypical action', () => {
+    const storeMock = TestBed.inject(Store);
+    jest.spyOn(storeMock, 'dispatch');
+    const subject = TestBed.inject(TypicalsFacade);
+
+    const typicalData = { estimateId: '111', name: 'typicalName' };
+    subject.editTypical(typicalData);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.editTypical({ typicalData }));
+  });
+
+  it('isTypicalSuccessfullyUpdated$ should return if the typical is updated based on selector from store', () => {
+    const expected = true;
+
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
+      if (selector === typicalsQuery.getIsTypicalSuccessfullyUpdated) {
+        return of(expected);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(TypicalsFacade);
+    const emits = [];
+    subject.isTypicalSuccessfullyUpdated$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expected);
   });
 });

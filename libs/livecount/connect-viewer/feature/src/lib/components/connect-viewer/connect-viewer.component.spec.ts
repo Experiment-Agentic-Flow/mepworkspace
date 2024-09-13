@@ -173,14 +173,11 @@ describe('ConnectViewerComponent', () => {
     connectArgs[1]();
     expect(workspaceAPI.connect).toHaveBeenCalled();
   });
-  it('should return early if referenceId is null', fakeAsync(() => {
+  it('should return early if objects3DToHighlight is undefined', fakeAsync(() => {
     // Arrange
     component.wsApi = trimbleWorkspaceAPI;
     component.connectViewer = jasmine.createSpy('connectViewer');
-    quantityTakeoffApiStub.objects3DToHighlight$ = of({
-      referenceId: null,
-      modelIndices: [1, 2, 3],
-    } as Objects3DIdentifier);
+    quantityTakeoffApiStub.objects3DToHighlight$ = undefined;
 
     // Act
     component.ngOnInit();

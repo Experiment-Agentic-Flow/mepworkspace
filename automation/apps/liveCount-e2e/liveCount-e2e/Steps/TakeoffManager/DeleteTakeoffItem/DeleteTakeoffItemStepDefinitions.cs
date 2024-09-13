@@ -1,5 +1,6 @@
 using liveCount_e2e.Pages.Toasts;
 using liveCount_e2e.TestData.TakeoffManager.SelectAnnotation;
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.quantityTakeoff.Pages;
@@ -8,6 +9,11 @@ using Newtonsoft.Json;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
+
+using MEP.automation.core.Helpers;
+
+using Xunit.Sdk;
+using MEP.automation.core.Pages;
 
 namespace liveCount_e2e.Steps.TakeoffManager.DeleteTakeoffItem
 {
@@ -19,18 +25,25 @@ namespace liveCount_e2e.Steps.TakeoffManager.DeleteTakeoffItem
     private TakeoffManagerTablePage _takeoffManagerTablePage;
     private ToastMessage _toastMessages = JsonConvert.DeserializeObject<ToastMessage>(File.ReadAllText(@"TestData/Toast/ToastMessages.json"));
     private ToastsPage _toastsPage;
+    private WaitHelper _waitHelper;
+    private Spinners _spinner;
     private AnnotationSelectionCoordinates annotationSelectionCoordinates = JsonConvert.DeserializeObject<AnnotationSelectionCoordinates>(File.ReadAllText(@"../../../TestData/TakeoffManager/SelectAnnotation/AnnotationSelectionCoordinates.json"));
 
     public DeleteTakeoffItemStepDefinitions(
       TakeoffManagerTablePage takeoffManagerTablePage,
       ToastsPage toastsPage,
       CanvasAnnotationHelper canvasAnnotationHelper,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage)
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      WaitHelper waitHelper,
+      Spinners spinner
+      )
     {
       _takeoffManagerTablePage = takeoffManagerTablePage;
       _toastsPage = toastsPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _waitHelper = waitHelper;
+      _spinner = spinner;
     }
 
     [Then(@"the annotation linked to the Count quantity field should be deleted")]
@@ -48,17 +61,21 @@ namespace liveCount_e2e.Steps.TakeoffManager.DeleteTakeoffItem
       _toastsPage.WaitForInvisibilityOfToastMessage();
     }
 
-    [When(@"clicks the delete button")]
-    public void WhenClicksTheDeleteButton()
+    [When(@"clicks on delete icon and click  Yes Delete button in the prompt")]
+    public void WhenClicksOnDeleteIconAndClickYesDeleteButtonInThePrompt()
     {
       _takeoffManagerTablePage.ClickDeleteButton();
+      _takeoffManagerTablePage.ClickDeleteModalSubmit();
     }
 
     [When(@"the estimator selects an item in the Takeoff Manager Table")]
     public void WhenTheEstimatorSelectsAnItemInTheTakeoffManagerTable()
     {
       _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
-      _takeoffManagerTablePage.SelectFirstItemInTheTakeoffManagerTable();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("xlarge");
+      _takeoffManagerTablePage.SelectFirstItemInTheTakeoffManagerTable(0);
     }
   }
 }

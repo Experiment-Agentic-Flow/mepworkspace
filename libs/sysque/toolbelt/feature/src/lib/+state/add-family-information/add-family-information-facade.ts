@@ -50,6 +50,7 @@ import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/compone
 import { CreateServiceTypeDialogConfig } from "../../components/add-family-information/create-service-type";
 import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData } from "../../models/device-equipment-details-return-codes";
 import { TooltipItemInfo } from "../../../../../utils/src/lib/common-helper/tooltip-item-info/tooltip-item-info";
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
@@ -59,7 +60,8 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     private store: Store<AddFamilyInformationState>,
     private readonly receiveMessageHandler: ReceiveMessageHandler,
     private localStorageService: LocalStorageService,
-    private backendService: BackendService
+    private backendService: BackendService,
+    private sysqueStateService: SysQueStateService
   ) { }
 
   public getEditFamilyInformationItem(): IFamilyInformationItem {
@@ -147,6 +149,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     if (item.isFromEdit) {
       this.state.fittingList[index] = item;
       this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
+      this.sysqueStateService.setElectricalState(this.state);
     } else {     
       this.updateItemsList(item);    
     }
@@ -277,6 +280,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
       this.state.fittingList.push(item);
     });
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
+    this.sysqueStateService.setElectricalState(this.state);
   }
 
   private getFittings(systemName: string, categoryName: string): Promise<Item[]> {
