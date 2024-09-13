@@ -6,16 +6,16 @@ import {
   DrawingsSelectionOptions,
   FOLDER_TYPE,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { projectsQuery } from '@hcworkspace/shared/platform/projects/data-access';
-import { createFeatureSelector, createSelector } from '@ngrx/store';
 import {
   excludeFilesAndEmptyFoldersAndSortByName,
   mapToConnectFileOrFolderItems,
 } from '@hcworkspace/shared/platform/project-files/util';
+import { projectsQuery } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { FSObject } from 'trimble-connect-sdk';
 import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
 import { UNSYNCED_DRAWINGS_FEATURE_KEY, UnSyncedDrawingsState } from './unsynced-drawings.reducer';
-import { FSObject } from 'trimble-connect-sdk';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
 const getUnsyncedDrawingsState = createFeatureSelector<UnSyncedDrawingsState>(UNSYNCED_DRAWINGS_FEATURE_KEY);
@@ -113,7 +113,7 @@ const getActiveDrawingScale = createSelector(getSelectedDrawing, getScales, (dra
 });
 
 const getAllCalibratedDrawingScales = createSelector(getDrawingsState, (state: DrawingsState) => {
-  const calibratedScales = [];
+  const calibratedScales: Scale[] = [];
   state.drawingsList.forEach((drawing) => {
     if (
       drawing.scale?.scaleType === ScaleType.Calibrated &&
