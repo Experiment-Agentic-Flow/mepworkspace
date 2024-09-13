@@ -54,6 +54,16 @@ describe('SearchFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(SearchActions.toggleTreeView({ toggleTreeView: true }));
   });
 
+  it('should dispatch an action to refresh toggleTreeView from state', () => {
+    const storeMock = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+    const subject = TestBed.inject(Vendorweb3dSearchFacade);
+    subject.resetToggleTreeView();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(SearchActions.resetToggleTreeView());
+  });
+
   it('selectSchedule should dispatch a selectSchedule action', () => {
     const path = 'ABB\\Steel';
     const id = '34242';
