@@ -1,10 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ProductsGridComponent } from './products-grid.component';
-import { SearchService } from '@hcworkspace/vendorweb3d/search/data-access';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { MockService } from 'ng-mocks';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { MOCK_PRODUCTS, MOCK_SEARCH_KEY, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -12,31 +15,29 @@ class MepSpinnerDirectiveStub {
   @Input() mepSpinnerSize;
 }
 
-const MOCK_ITEMS = [
-  {
-    _id: '1',
-    materialName: 'Material 1',
-    longDescription: 'Description 1',
-    manufacturerName: 'Manufacturer 1',
-    productLine: 'Line 1',
-    base64Image: 'Image 1',
-  },
-  {
-    _id: '2',
-    materialName: 'Material 2',
-    longDescription: 'Description 2',
-    manufacturerName: 'Manufacturer 2',
-    productLine: 'Line 2',
-    base64Image: 'Image 2',
-  },
-];
+const MOCKED_PRODUCTS = {
+  items: MOCK_PRODUCTS,
+  searchWords: MOCK_SEARCH_KEY,
+  startIndex: 0,
+  recordCount: 60,
+};
 
-const PER_PAGE = 2;
+const PER_PAGE = 60;
 const ITEM_HEIGHT = 100;
 const ITEM_WIDTH = 50;
 const ITEMS_PER_ROW = 2;
 const COLUMN_COUNT = 2;
 const MARGIN = 10;
+const SEARCH_KEY = MOCK_SEARCH_KEY;
+const MOCKED_CONFIG: ProductListConfig = {
+  perPage: PER_PAGE,
+  itemHeight: ITEM_HEIGHT,
+  itemWidth: ITEM_WIDTH,
+  columns: COLUMN_COUNT,
+  rows: ITEMS_PER_ROW,
+  margin: MARGIN,
+};
+
 const START_INDEX = 0;
 const END_INDEX = 2;
 const CONTAINER_WIDTH = 200;
@@ -48,13 +49,14 @@ const OFFSET_TOP = 100;
 describe('ProductsGridComponent', () => {
   let component: ProductsGridComponent;
   let fixture: ComponentFixture<ProductsGridComponent>;
-  let searchService: jest.Mocked<SearchService>;
+  let searchFacade: Vendorweb3dSearchFacade;
   let productListScrollService: jest.Mocked<ProductListScrollService>;
 
   beforeEach(async () => {
-    const searchServiceMock = {
-      getItems: jest.fn().mockReturnValue(of({ data: { documents: MOCK_ITEMS } })),
-    };
+    const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
+      allProducts$: of(MOCKED_PRODUCTS),
+      loadProducts: jest.fn(),
+    });
 
     const productListScrollServiceMock = {
       init: jest.fn(),
@@ -73,23 +75,26 @@ describe('ProductsGridComponent', () => {
       declarations: [ProductsGridComponent, MepSpinnerDirectiveStub],
       imports: [HttpClientTestingModule],
       providers: [
-        { provide: SearchService, useValue: searchServiceMock },
+        {
+          provide: Vendorweb3dSearchFacade,
+          useFactory: () => searchFacadeStub,
+        },
         { provide: ProductListScrollService, useValue: productListScrollServiceMock },
+        {
+          provide: ENVIRONMENT_TYPE,
+          useValue: 'dev',
+        },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductsGridComponent);
     component = fixture.componentInstance;
-    searchService = TestBed.inject(SearchService) as jest.Mocked<SearchService>;
+    searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
     productListScrollService = TestBed.inject(ProductListScrollService) as jest.Mocked<ProductListScrollService>;
 
-    component.perPage = PER_PAGE;
-    component.itemHeight = ITEM_HEIGHT;
-    component.itemWidth = ITEM_WIDTH;
-    component.columns = ITEMS_PER_ROW;
-    component.rows = COLUMN_COUNT;
-    component.margin = MARGIN;
+    component.searchKey = SEARCH_KEY;
+    component.config = MOCKED_CONFIG;
 
     fixture.detectChanges();
   });
@@ -98,17 +103,10 @@ describe('ProductsGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize properties correctly on ngOnInit', () => {
-    expect(component.endIndex).toBe(END_INDEX * ITEMS_PER_ROW);
-    //expect(searchService.getItems).toHaveBeenCalledWith(START_INDEX, PER_PAGE);
-    expect(productListScrollService.init).toHaveBeenCalledWith(
-      ITEM_HEIGHT + MARGIN,
-      ITEM_WIDTH,
-      ITEMS_PER_ROW,
-      COLUMN_COUNT,
-      MARGIN,
-      PER_PAGE
-    );
+  it('should load next set of products when index reaches the threshold', () => {
+    component.loadNext(PER_PAGE);
+    expect(component.startFrom).toBe(0);
+    expect(searchFacade.loadProducts).toHaveBeenCalledWith(SEARCH_KEY, 0, PER_PAGE);
   });
 
   it('should handle scroll event correctly', () => {
@@ -116,7 +114,7 @@ describe('ProductsGridComponent', () => {
     component.onScroll(event);
     expect(component.startIndex).toBe(START_INDEX);
     expect(component.endIndex).toBe(END_INDEX);
-    expect(component.virtualItems.length).toBe(PER_PAGE);
+    expect(component.virtualItems.length).toBe(END_INDEX);
   });
 
   it('should build container correctly', () => {
