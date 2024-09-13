@@ -1,7 +1,7 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { DiscountOrigin, EstimateLineItem, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountOrigin, EstimateLineItem, LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
 
 export const mapToEstimateLineItem = (
@@ -63,6 +63,7 @@ const mapChildEstimateLineItems = (
       priceOrigin: childItem.priceOrigin,
       discountOrigin: childItem.discountOrigin,
       unitPrice: childItem.unitPrice,
+      laborOrigin: childItem.laborOrigin,
     };
     return child;
   });

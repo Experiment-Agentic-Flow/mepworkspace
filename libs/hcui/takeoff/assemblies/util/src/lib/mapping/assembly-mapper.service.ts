@@ -48,6 +48,7 @@ export class AssemblyMapperService {
       netPrice: assemblyItemContent.netPrice,
       priceOrigin: assemblyItemContent.priceOrigin,
       discountOrigin: assemblyItemContent.discountOrigin,
+      laborOrigin: assemblyItemContent.laborOrigin,
     };
 
     return item;
@@ -110,6 +111,7 @@ export class AssemblyMapperService {
       discountMultiplier: assemblyItem.discountMultiplier,
       priceOrigin: assemblyItem.priceOrigin,
       discountOrigin: assemblyItem.discountOrigin,
+      laborOrigin: assemblyItem.laborOrigin,
     };
 
     return lineItem;

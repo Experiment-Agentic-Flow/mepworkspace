@@ -6,7 +6,7 @@ import {
   CalculateAssemblyPriceLaborRequest,
 } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Observable, of } from 'rxjs';
-import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountOrigin, EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 @Injectable({
   providedIn: 'root',
@@ -15,13 +15,13 @@ export class AssemblyTakeoffService {
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private httpClient: HttpClient
-  ) {}
+  ) { }
 
   getAssemblyContents(estimateId: string, assemblyLineItemId: string) {
     return this.httpClient.get<EstimateLineItem[]>(
       `${this.estimateLineItemBaseURI}/assemblylineitem/records/get-assembly-contents` +
-        `?estimateId=${estimateId}` +
-        `&assemblyLineItemId=${assemblyLineItemId}`
+      `?estimateId=${estimateId}` +
+      `&assemblyLineItemId=${assemblyLineItemId}`
     );
   }
 
@@ -64,7 +64,7 @@ export class AssemblyTakeoffService {
       assemblyCount: assemblyCount,
       assemblyLength: assemblyLength,
       assemblyContents: assemblyItems.map((child) => ({
-        discountMultiplier: 1,
+        discountMultiplier: child.discountOrigin === DiscountOrigin.CompanyDefined ? child.discountMultiplier ?? 1 : 1,
         quantity: child.totalQuantity ?? 0,
         unitPrice: child.priceOrigin === PriceOrigin.CompanyDefined ? child.netPrice : child.unitPrice ?? 0,
         labor: child.laborHours ?? 0,
@@ -78,7 +78,7 @@ export class AssemblyTakeoffService {
         },
       })),
     };
-
+    
     const url = `${this.estimateLineItemBaseURI}/v2/assemblylineitem/calculate-pricelabor`;
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
@@ -87,9 +87,9 @@ export class AssemblyTakeoffService {
     const encodedDescription = encodeURIComponent(itemDescription);
     return this.httpClient.get(
       `${this.estimateLineItemBaseURI}/assemblylineitem/records/exists` +
-        `?estimateId=${estimateId}` +
-        `&itemDescription=${encodedDescription}` +
-        (originalItemId != null ? `&originalItemId=${originalItemId}` : '')
+      `?estimateId=${estimateId}` +
+      `&itemDescription=${encodedDescription}` +
+      (originalItemId != null ? `&originalItemId=${originalItemId}` : '')
     );
   }
 }
