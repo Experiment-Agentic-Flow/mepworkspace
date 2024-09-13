@@ -310,7 +310,7 @@ describe('TakeoffItemGridComponent', () => {
           columnMinWidth: 16,
           editing: jasmine.objectContaining({
             mode: 'cell',
-            trimValues: true
+            trimValues: true,
           }),
           stateStoring: jasmine.objectContaining({
             type: 'custom',
@@ -630,7 +630,7 @@ describe('TakeoffItemGridComponent', () => {
       itemType: QuantityTakeoffItemType.window,
       estimateId: 'estId',
       origin: OriginType.manual,
-      properties:[]
+      properties: [],
     };
     let deleteTakeoffItemDialog = {
       isCloseDisabled: false,
@@ -655,7 +655,7 @@ describe('TakeoffItemGridComponent', () => {
         selectedRowsData: [{ id: '123456' }],
       });
       row1['parentId'] = null;
-      deleteTakeoffItemDialog["message"] = 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffMessage';
+      deleteTakeoffItemDialog['message'] = 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffMessage';
       component.selectedRow = row1;
       dataSource = new DataSource({
         store: new ArrayStore({
@@ -679,7 +679,7 @@ describe('TakeoffItemGridComponent', () => {
     });
     it('should delete the takeoff element when it is selected', () => {
       row1['parentId'] = 'parentId';
-      deleteTakeoffItemDialog["message"] = 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffElementMessage';
+      deleteTakeoffItemDialog['message'] = 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffElementMessage';
       createComponent();
       const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
       const deleteTakeoffElementSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
@@ -1712,10 +1712,45 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-  it('should emit the selected element takeoff id when the cell is selected in element grid',() => {
+  it('should emit the selected element takeoff id when the cell is selected in element grid', () => {
     createComponent();
     let selectedTakeoffIdSpy = spyOn(component.selectedTakeoffId, 'emit');
     component.selectedElementTakeoffId('1');
     expect(selectedTakeoffIdSpy).toHaveBeenCalledWith('1');
-  })
+  });
+
+  it('should include estimateId in selector of dataSource and reload the dataSource on columns Change', () => {
+    createComponent();
+
+    let visibleColumnsList = [
+      { id: 'itemDescription', text: 'Item Description' },
+      { id: 'itemType', text: 'Item Type' },
+      { id: 'count', text: 'count' },
+    ];
+    let dataSource = new DataSource({ load: () => Promise.resolve([]) });
+    component.mepGrid.dxGrid = <any>{
+      instance: <any>{
+        getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
+          { id: 'itemDescription', text: 'Item Description' },
+          { id: 'itemType', text: 'Item Type' },
+          { id: 'documentName', text: 'Document Name' },
+        ]),
+      },
+    };
+    component.mepGrid.dxGrid.dataSource = dataSource;
+    const reloadDataSourceSpy = spyOn(dataSource, 'reload');
+    fixture.detectChanges();
+
+    component.onApplyChanges({ visibleList: visibleColumnsList });
+
+    component.mepGrid.dxGrid.dataSource = dataSource;
+    expect(component.mepGrid.dxGrid.dataSource.loadOptions().select).toEqual([
+      'id',
+      'estimateId',
+      'itemDescription',
+      'itemType',
+      'count',
+    ]);
+    expect(reloadDataSourceSpy).toHaveBeenCalledTimes(1);
+  });
 });
