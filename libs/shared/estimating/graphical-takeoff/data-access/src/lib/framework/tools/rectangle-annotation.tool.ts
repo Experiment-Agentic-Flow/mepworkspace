@@ -3,6 +3,7 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { FabricRectangleAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
@@ -27,9 +28,10 @@ export class RectangleAnnotationTool extends AnnotationTool {
 
   constructor(
     private workspaceUtil: WorkspaceUtil,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities);
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   isActive(): boolean {

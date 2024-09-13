@@ -1,13 +1,14 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CalibrationKnownLength } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { CANVAS_CALLBACK_NAME, ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MODES, ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
 import { CanvasBackgroundManager } from '../core/canvas-background.manager';
@@ -21,6 +22,7 @@ describe('CalibrateScaleTool', () => {
   let tool: ScaleCalibrationTool;
   let connection: Connection;
   let objectFactory: ObjectFactory;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let canvas: fabric.Canvas;
 
@@ -30,6 +32,12 @@ describe('CalibrateScaleTool', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -83,12 +91,12 @@ describe('CalibrateScaleTool', () => {
       providers: [
         { provide: Connection, useValue: connection },
         { provide: ObjectFactory, useValue: objectFactory },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
     }).inject(ScaleCalibrationTool);
     tool.initialize(canvas);
 
-    ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
     ActiveCanvas.calibratingScale = true;
     ActiveCanvas.knownLength = { value: 0, uom: { isMetric: false } } as CalibrationKnownLength;
@@ -116,7 +124,7 @@ describe('CalibrateScaleTool', () => {
     });
 
     it('should return false if mode is pan', () => {
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       const result = tool.isActive();
 
       expect(result).toEqual(false);

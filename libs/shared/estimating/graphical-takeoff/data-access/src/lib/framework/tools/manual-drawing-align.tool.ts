@@ -5,10 +5,9 @@ import {
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
-import { MODES } from '../config/constants';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';
 import { ObjectFactory } from '../core/object-factory';
@@ -20,12 +19,12 @@ import { AnnotationTool } from './tool.annotation';
   providedIn: 'root',
 })
 export class ManualDrawingAlignTool extends AnnotationTool {
-  constructor(utilities: Utilities) {
-    super(utilities);
+  constructor(sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, utilities: Utilities) {
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   onMouseUp(event) {
-    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
+    if (event.e.button !== 0) {
       return;
     }
     if (!ActiveCanvas.manualAlignStep) {
