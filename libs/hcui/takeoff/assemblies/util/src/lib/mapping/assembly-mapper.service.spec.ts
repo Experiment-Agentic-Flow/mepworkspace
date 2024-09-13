@@ -54,7 +54,7 @@ describe('AssemblyMapperService', () => {
       netPrice: 0,
       priceOrigin: undefined,
       discountOrigin: undefined,
-      laborOrigin :undefined,
+      laborOrigin: undefined,
       laborType: undefined,
     } as ContentItem;
 
