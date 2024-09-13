@@ -5,11 +5,11 @@ import { takeUntil } from 'rxjs/operators';
 import { ToolsService } from '../../services/tools.service';
 
 export abstract class GraphicalTakeoffToolbar {
-  takeoffTools: CanvasCommand[];
-  nonTakeoffTools: CanvasCommand[];
-  modeTools: CanvasCommand[];
-  shortcutTools: CanvasCommand[];
-  drawingTools: CanvasCommand[];
+  readonly takeoffTools: CanvasCommand[];
+  readonly nonTakeoffTools: CanvasCommand[];
+  readonly modeTools: CanvasCommand[];
+  readonly shortcutTools: CanvasCommand[];
+  readonly drawingTools: CanvasCommand[];
 
   readonly unsubscribe$ = new Subject<void>();
 

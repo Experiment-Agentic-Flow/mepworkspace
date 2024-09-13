@@ -4,11 +4,8 @@ import {
   HvacTakeoffState,
   HVAC_TAKEOFF_FEATURE_KEY,
 } from './hvac-takeoff.reducer';
-import {
-  getHvacTakeoffState,
-  getContentCatalog,
-} from './hvac-takeoff.selectors';
-import cloneDeep from 'lodash/cloneDeep';
+import { getHvacTakeoffState, getContentCatalog } from './hvac-takeoff.selectors';
+import { cloneDeep } from 'lodash';
 
 describe('Hvac Takeoff Selectors', () => {
   let storeState: HvacTakeoffPartialState;
@@ -28,12 +25,11 @@ describe('Hvac Takeoff Selectors', () => {
 
   describe('getContentCatalog', () => {
     it('should return the current content catalog', () => {
-      featureState = {catalog: 'catalog'};
+      featureState = { catalog: 'catalog' };
       storeState = { [HVAC_TAKEOFF_FEATURE_KEY]: featureState };
       const result = getContentCatalog(storeState);
 
       expect(result).toEqual('catalog');
     });
   });
-
 });

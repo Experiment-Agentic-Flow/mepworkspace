@@ -213,4 +213,46 @@ describe('SymbolPointsService', () => {
       expect(results[0]).toEqual(customSymbolPoint);
     });
   });
+
+  describe('deleteSymbolPoints', () => {
+    it('should call deleteSymbolPoints and httpClient DELETE with correct url', () => {
+      const service: SymbolPointsService = TestBed.inject(SymbolPointsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const results = [];
+      const symbolPointIds = ['1', '2'];
+      service.deleteSymbolPoints(symbolPointIds).subscribe((result) => {
+        results.push(result);
+      });
+
+      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/symbolpoint?ids=1&ids=2`);
+
+      testRequest.flush({ symbolPointIds });
+      expect(results).toBeDefined();
+      expect(testRequest.request.method).toEqual('DELETE');
+      expect(results[0]).toEqual({ symbolPointIds });
+    });
+
+    it('should catchError when the httpClient DELETE throws an error', () => {
+      const service: SymbolPointsService = TestBed.inject(SymbolPointsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let errors = [];
+      const symbolPointIds = ['1', '2'];
+      service.deleteSymbolPoints(symbolPointIds).subscribe({
+        error: (result) => {
+          errors.push(result);
+        },
+      });
+
+      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/symbolpoint?ids=1&ids=2`);
+
+      const message = 'Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(errors.length).toEqual(1);
+      expect(testRequest.request.method).toEqual('DELETE');
+    });
+  });
 });

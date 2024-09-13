@@ -1,12 +1,14 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
-import { ObjectUtils } from '../core/utilities.object';
 import { FabricCircleAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
+import { ObjectUtils } from '../core/utilities.object';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { AnnotationTool } from './tool.annotation';
 
@@ -14,6 +16,9 @@ import { AnnotationTool } from './tool.annotation';
  * Draws a simple circle with no connecting lines. Circle area and perimeter are calculated and displayed.
  * @remarks circle is saved handling the "newObjectAdded" event.
  */
+@Injectable({
+  providedIn: 'root',
+})
 export class CircleAnnotationTool extends AnnotationTool {
   private mouseState: 'up' | 'down';
   private circle: FabricCircleAnnotation;
@@ -21,8 +26,13 @@ export class CircleAnnotationTool extends AnnotationTool {
   private checkedDetailScale = false;
   private runStarted = false;
 
-  constructor(private objectFactory: ObjectFactory, private workspaceUtil: WorkspaceUtil, utilities: Utilities) {
-    super(utilities);
+  constructor(
+    private objectFactory: ObjectFactory,
+    private workspaceUtil: WorkspaceUtil,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    utilities: Utilities
+  ) {
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   isActive(): boolean {

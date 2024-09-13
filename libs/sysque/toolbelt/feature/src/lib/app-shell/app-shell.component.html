@@ -1,15 +1,5 @@
 <div class="all-container">
-  <div class="alert-bar">
-    <sysque-alert
-      class="info-bar-dockable"
-      [alertType]="alertType"
-      [message]="alertMessage"
-      [isDissmisible]="true"
-      [showAlertName]="true"
-      *ngIf="isAlertShown"
-      (closeButtonClicked)="onCloseButtonAlertClicked()"
-    ></sysque-alert>
-  </div>
+
 
   <div class="s-container" [ngStyle]="{ 'width.px': '100%', 'height.px': '100%' }">
     <div class="s-pannel-tools">
@@ -33,15 +23,14 @@
     </div>
 
     <div *ngIf="isLoading" class="loading-overlay">
-      <sysque-alert
-        class="info-bar"
-        [alertType]="alertType"
-        [message]="alertMessage"
-        [showAlertName]="false"
-        [isDissmisible]="showClose"
-      >
-      </sysque-alert>
-      <dx-progress-bar [min]="0" [max]="100" [value]="downloadProgress" [showStatus]="false"> </dx-progress-bar>
+      <div style="z-index: 2; width: 70%">
+        <sysque-progress-bar
+          #sysqueProgress
+          [actionName]="progressBarTitle"
+          [actionText]="progressBarBody"
+          [value]="false"
+        ></sysque-progress-bar>
+      </div>
     </div>
 
     <div *ngIf="!processEnabled" class="processing-surface">
@@ -58,7 +47,7 @@
       </div>
     </div>
 
-    <div *ngIf="areMissing || isError" class="loading-overlay">
+    <div *ngIf="areMissing || isError || isEditDuplicateElectricalItemAlert" class="loading-overlay">
       <dx-dialog id="errorDownload">
         <div class="dialog-content">
           <p class="dialog-title">{{ dialogTitle }}</p>
@@ -69,6 +58,18 @@
           <button class="button-yes-no" [hidden]="isDisapprovalButtonDisabled" (click)="onDisapprovalClick()">
             {{ disapprovalButton }}
           </button>
+        </div>
+      </dx-dialog>
+    </div>
+
+    <div *ngIf="isAlertShown" class="loading-overlay">
+      <dx-dialog>
+        <div class="dialog-content">
+          <p class="dialog-title">Alert</p>
+          <p class="dialog-body">{{ alertMessage }}</p>
+        </div>
+        <div class="button-grid">
+          <button class="button-yes-no" (click)="okClick()">OK</button>
         </div>
       </dx-dialog>
     </div>

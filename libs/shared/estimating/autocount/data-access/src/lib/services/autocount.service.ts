@@ -23,7 +23,10 @@ export interface AddMatchesRequest {
   providedIn: 'root',
 })
 export class AutocountService {
-  constructor(@Inject(PATTERN_BASE_URI) private patternBaseUri: string, private httpClient: HttpClient) {}
+  constructor(
+    @Inject(PATTERN_BASE_URI) private patternBaseUri: string,
+    private httpClient: HttpClient
+  ) {}
 
   createPatternSearch(template: SearchTemplate) {
     const data = {
@@ -71,9 +74,13 @@ export class AutocountService {
   }
 
   /**
-   * Adds matches to a primary search.
+   * Adds matches to a search (primary or secondary search if the subSearchId is set).
    */
-  addMatchesToSearch(searchId: string, request: AddMatchesRequest) {
+  addMatchesToSearch(searchId: string, request: AddMatchesRequest, subSearchId?: string) {
+    if (subSearchId) {
+      return this.httpClient.post(`${this.patternBaseUri}/pattern/${searchId}/sub/${subSearchId}/matches`, request);
+    }
+
     return this.httpClient.post<{}>(`${this.patternBaseUri}/pattern/${searchId}/matches`, request);
   }
 

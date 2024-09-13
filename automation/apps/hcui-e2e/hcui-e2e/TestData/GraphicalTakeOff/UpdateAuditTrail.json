@@ -1,5 +1,5 @@
 [
-  //Count based custom item updates in Audit Trail for graphical
+  // 0 Count based custom item updates in Audit Trail for graphical
   {
     "ItemDescription": "CustomItem2",
     "CatalogNumber": "Cat456",
@@ -22,7 +22,7 @@
     "Source": "Estimate Items",
     "Measure": "C"
   },
-  //Length based custom item updates in Audit Trail for graphical
+  // 1 Length based custom item updates in Audit Trail for graphical
   {
     "ItemDescription": "CustomItem1",
     "CatalogNumber": "Cat123",
@@ -45,7 +45,7 @@
     "Source": "Estimate Items",
     "Measure": "L"
   },
-  //Count based trade service item updates in Audit Trail for graphical
+  // 2 Count based trade service item updates in Audit Trail for graphical
   {
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "CatalogNumber": "TP7102",
@@ -68,7 +68,7 @@
     "Source": "Trade Service",
     "Measure": "C"
   },
-  //Length based trade service item updates in Audit Trail for graphical
+  // 3 Length based trade service item updates in Audit Trail for graphical
   {
     "ItemDescription": "Wire THHN - Aluminum Compact",
     "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
@@ -91,7 +91,7 @@
     "Source": "Trade Service",
     "Measure": "L"
   },
-  //Count only assembly item updates in Audit Trail for graphical
+  // 4 Count only assembly item updates in Audit Trail for graphical
   {
     "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1",
     "CatalogNumber": "",
@@ -114,7 +114,7 @@
     "Source": "Trimble Assemblies",
     "Measure": "C"
   },
-  //Length only assembly item updates in Audit Trail for graphical
+  // 5 Length only assembly item updates in Audit Trail for graphical
   {
     "ItemDescription": "2 x 3\" EB Duct Bank",
     "CatalogNumber": "",
@@ -137,7 +137,7 @@
     "Source": "Trimble Assemblies",
     "Measure": "L"
   },
-  //Length and count assembly item updates in Audit Trail for graphical
+  // 6 Length and count assembly item updates in Audit Trail for graphical
   {
     "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
     "CatalogNumber": "",
@@ -161,7 +161,7 @@
     "Source": "Trimble Assemblies",
     "Measure": ""
   },
-  //Count based item library item updates in Audit Trail for graphical
+  // 7 Count based item library item updates in Audit Trail for graphical
   {
     "ItemDescription": "Aluminum Gray",
     "CatalogNumber": "TP7102723",
@@ -188,7 +188,7 @@
     "Source": "Custom Library",
     "Measure": "C"
   },
-  //Length based item library item updates in Audit Trail for graphical
+  // 8 Length based item library item updates in Audit Trail for graphical
   {
     "ItemDescription": "Aluminum Gray",
     "CatalogNumber": "TP7102723",
@@ -215,7 +215,7 @@
     "Source": "Custom Library",
     "Measure": "L"
   },
-  //Count based trade service item from favourites updates in Audit Trail for graphical
+  // 9 Count based trade service item from favourites updates in Audit Trail for graphical
   {
     "CatalogNumber": "TP709",
     "ItemDescription": "Add-A-Depth Ring for Switch Box",
@@ -239,7 +239,7 @@
     "Source": "Trade Service",
     "Measure": "C"
   },
-  //Length based trade service item from favourites updates in Audit Trail for graphical
+  // 10 Length based trade service item from favourites updates in Audit Trail for graphical
   {
     "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
     "ItemDescription": "Wire THHN - Aluminum Compact",

@@ -4,7 +4,8 @@ import { takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ConnectViewerConfig } from '../../config/connect-viewer.config';
 import { Subject, combineLatest } from 'rxjs';
 import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { QuantityTakeoffApi } from 'libs/livecount/quantity-takeoff/api/src/quantity-takeoff-api';
 export const workspaceAPI = {
   connect: connect,
   getConnectEmbedUrl: getConnectEmbedUrl,
@@ -21,24 +22,24 @@ export class ConnectViewerComponent implements OnInit {
   public wsApi: any;
 
   private readonly unsubscribe = new Subject<void>();
-  selectedRowItem: QuantityTakeoffItem;
+  objects3DToHighlight: Objects3DIdentifier;
   constructor(
     private stateService: ConnectViewerStateService,
+    private quantityTakeoffApi: QuantityTakeoffApi,
     @Inject(ConnectViewerConfig) private connectViewerConfig: ConnectViewerConfig
   ) {}
 
   ngOnInit(): void {
-    combineLatest([this.stateService.selectedConnectFileId$, this.stateService.selectedRowItem$])
+    combineLatest([this.stateService.selectedConnectFileId$, this.stateService.allModels$])
       .pipe(
         withLatestFrom(
           this.stateService.accessToken$,
           this.stateService.selectedProjectId$,
-          this.stateService.allModels$,
           this.stateService.selectedEstimateId$
         ),
         takeUntil(this.unsubscribe)
       )
-      .subscribe(([[modelConnectFileId, selectedRowItem], token, projectId, allModels, selectedEstimateId]) => {
+      .subscribe(([[modelConnectFileId, allModels], token, projectId, selectedEstimateId]) => {
         this.projectId = projectId;
         this.connectToken = token;
         //to prevent loading incorrect model when opening quantity takeoff page without loading models list;
@@ -46,10 +47,22 @@ export class ConnectViewerComponent implements OnInit {
           (model) => model.estimateId === selectedEstimateId && model.connectFileId === modelConnectFileId
         );
         this.modelId = selectedModelIndex === -1 ? undefined : modelConnectFileId;
+        if (!this.wsApi) {
+          this.connectViewer();
+        }
+      });
+
+    if (!this.quantityTakeoffApi.objects3DToHighlight$) {
+      return;
+    }
+
+    this.quantityTakeoffApi.objects3DToHighlight$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((objects3DToBeHighlighted) => {
+        this.objects3DToHighlight = objects3DToBeHighlighted;
         if (this.wsApi) {
-          this.selectedRowItem = selectedRowItem ? selectedRowItem[0] : undefined;
           this.highlight3DElement();
-        } else this.connectViewer();
+        }
       });
   }
 
@@ -64,6 +77,7 @@ export class ConnectViewerComponent implements OnInit {
         .then(async (API) => {
           this.wsApi = API;
           await API.embed.setTokens({ accessToken: this.connectToken });
+          //print projectId and modelId to console
           await API.embed.init3DViewer({ projectId: this.projectId, modelId: this.modelId });
           await API.ui.setUI({ name: 'DetailsPanel.ToDos', state: 'hidden' });
           await API.ui.setUI({ name: 'DetailsPanel.Clashes', state: 'hidden' });
@@ -75,8 +89,8 @@ export class ConnectViewerComponent implements OnInit {
       {
         modelObjectIds: [
           {
-            modelId: this.selectedRowItem ? this.selectedRowItem.referenceId : this.modelId,
-            objectRuntimeIds: this.selectedRowItem ? [this.selectedRowItem.model3DItemIdIndex?.idx] : null,
+            modelId: this.objects3DToHighlight?.referenceId || this.modelId,
+            objectRuntimeIds: this.objects3DToHighlight?.modelIndices || [],
           },
         ],
       },

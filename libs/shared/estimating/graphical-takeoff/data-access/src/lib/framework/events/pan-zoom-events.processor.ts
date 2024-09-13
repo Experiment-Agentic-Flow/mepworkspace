@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Point } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
-import { CURSORS, MODES, MOUSE_EVENT_BUTTON, MOUSE_EVENT_BUTTONS } from '../config/constants';
+import { CURSORS, MOUSE_EVENT_BUTTON, MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Utilities from '../core/utilities';
 
 @Injectable({
@@ -11,12 +13,21 @@ import Utilities from '../core/utilities';
 })
 export default class PanZoomEventsProcessor {
   private mouseDown = false;
+  private resetDoubleClickTimeoutId: number = null;
+  private readonly NUMBER_OF_CLICKS_FOR_FIT_TO_WINDOW = 2;
+  private readonly DOUBLE_CLICK_TIMEOUT = 300;
+  private middleButtonClicks = 0;
+
+  constructor(
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private utilities: Utilities
+  ) {}
 
   private canPan(e: MouseEvent) {
     return (
       e?.button === MOUSE_EVENT_BUTTON.middle ||
       e?.buttons === MOUSE_EVENT_BUTTONS.leftAndRight ||
-      ActiveMode.mode.name === MODES.pan
+      this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan
     );
   }
 
@@ -37,11 +48,6 @@ export default class PanZoomEventsProcessor {
     }
     this.onMouseDownBeforeDoubleClick(e);
   }
-
-  private resetDoubleClickTimeoutId: number = null;
-  private readonly NUMBER_OF_CLICKS_FOR_FIT_TO_WINDOW = 2;
-  private readonly DOUBLE_CLICK_TIMEOUT = 300;
-  private middleButtonClicks = 0;
 
   private onMouseDownBeforeDoubleClick(e: MouseEvent) {
     if (e?.button !== MOUSE_EVENT_BUTTON.middle) {
@@ -106,7 +112,7 @@ export default class PanZoomEventsProcessor {
   onMouseUp(e: MouseEvent) {
     if (this.mouseDown) {
       this.mouseDown = false;
-      Utilities.resetCursorForActiveMode();
+      this.utilities.resetCursorForActiveMode();
     }
   }
 

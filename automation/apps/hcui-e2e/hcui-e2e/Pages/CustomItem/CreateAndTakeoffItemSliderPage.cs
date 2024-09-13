@@ -15,6 +15,8 @@ namespace hcui_e2e.Pages.CustomItem
     private By _byCancelButton = By.Id("cancelButton");
     private By _byCatalogueNumberTxtBox = By.Id("itemCatalogNumberInput");
     private By _byCreateAndCommitButton = By.Id("submitButton");
+    private By _byDetailsDescription = By.CssSelector("[data-test-field='itemDescription']");
+    private By _byDeleteButton = By.Id("deleteButton");
     private By _byItemDescriptionTxtBox = By.Id("itemDescriptionTextArea");
     private By _byItemIsComboBox = By.CssSelector("div[class^='ng-option']");
     private By _byItemIsDropdown = By.Id("measureType");
@@ -28,29 +30,34 @@ namespace hcui_e2e.Pages.CustomItem
     private By _bySizeOneTxtBox = By.Id("txtSizeOne");
     private By _bySizeThreeTxtBox = By.Id("txtSizeThree");
     private By _bySizeTwoTxtBox = By.Id("txtSizeTwo");
+    private By _byYesDeleteButton = By.Id("modalSubmit");
 
     #endregion By Locators
 
     #region methods
 
+    public void ClearItemDescription() => ActionsHelper.Clear(_byItemDescriptionTxtBox);
+
     public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
 
     public void ClickCreateAndCommitButton() => ActionsHelper.Click(_byCreateAndCommitButton);
 
-    public void WaitForCommitButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateAndCommitButton);
+    public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
 
-    public void WaitForCancelButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCancelButton);
+    public void ClickDetailsDescription(int index) => ActionsHelper.Click(_byDetailsDescription, index);
 
-    public bool IsCommitButtonEnabled() => ActionsHelper.IsElementEnabled(_byCreateAndCommitButton);
+    public void ClickItemIsDropdown() => ActionsHelper.Click(_byItemIsDropdown);
+
+    public void ClickYesDeleteButton() => ActionsHelper.Click(_byYesDeleteButton);
 
     public bool IsCancelButtonEnabled() => ActionsHelper.IsElementEnabled(_byCancelButton);
 
-    public void ClickItemIsDropdown() => ActionsHelper.Click(_byItemIsDropdown);
+    public bool IsCommitButtonEnabled() => ActionsHelper.IsElementEnabled(_byCreateAndCommitButton);
 
     public void EnterCatalogueNumber(string catalogueNumber) => ActionsHelper.SendKeys(_byCatalogueNumberTxtBox, catalogueNumber + Keys.Tab);
 
     public void EnterItemDescription(string itemDescription) => ActionsHelper.SendKeys(_byItemDescriptionTxtBox, itemDescription + Keys.Tab);
-
+    
     public void EnterItemType(string itemType) => ActionsHelper.SendKeys(_byItemTypeTxtBox, itemType + Keys.Tab);
 
     public void EnterLabor(string labor)
@@ -82,6 +89,10 @@ namespace hcui_e2e.Pages.CustomItem
       ClickItemIsDropdown();
       ActionsHelper.ClickOnEqualText(_byItemIsComboBox, itemIs);
     }
+
+    public void WaitForCancelButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCancelButton);
+
+    public void WaitForCommitButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateAndCommitButton);
 
     public void WaitForItemDescriptionToBeVisible(string itemDescription) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[title='" + itemDescription + "']"));
 

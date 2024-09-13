@@ -1,15 +1,14 @@
-import { isEqual } from 'lodash.isequal';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SelectEstimateComponent } from './select-estimate.component';
-import { MockModule, MockService } from 'ng-mocks';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
-import { EMPTY, of } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockModule, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { SelectEstimateComponent } from './select-estimate.component';
 
 describe('SelectEstimateComponent', () => {
   let component: SelectEstimateComponent;

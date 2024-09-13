@@ -3,7 +3,7 @@ import {
   initialDetailState,
   quantityTakeoffItemDetailReducer,
 } from './quantity-takeoff-item-detail.reducer';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import * as quantityTakeoffItemDetailAction from './quantity-takeoff-item-detail.actions';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 

@@ -12,7 +12,10 @@ import { SharedEstimatingAutoRenameFeatureModule } from '@hcworkspace/shared/est
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
 import { SharedEstimatingAutomateTakeoffFeatureModule } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
-import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
+import {
+  DrawingScaleSelectComponent,
+  SharedDrawingsFeatureModule,
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedEstimatingGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -38,12 +41,14 @@ import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { SharedEstimatingGraphicalTakeoffFeatureApiService } from './api-services/shared-estimating-graphical-takeoff-feature.api-service';
 import { AddImageWithoutConnectComponent } from './components/add-image-without-connect/add-image-without-connect.component';
 import { AddImageComponent } from './components/add-image/add-image.component';
+import { CalibrateScalePaneComponent } from './components/calibrate-scale/calibrate-scale.component';
 import { CanvasContextMenuComponent } from './components/canvas-context-menu/canvas-context-menu.component';
 import { CanvasNavigationToolbarComponent } from './components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
 import { CanvasComponent } from './components/canvas/canvas.component';
 import { CanvasLayoutComponent } from './components/canvas/layout/canvas-layout.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
+import { DrawingsListPanelItemComponent } from './components/drawings-list-panel-item/drawings-list-panel-item.component';
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
@@ -51,7 +56,6 @@ import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphica
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { featureScopeFactory } from './transloco.scope';
-import { DrawingsListPanelItemComponent } from './components/drawings-list-panel-item/drawings-list-panel-item.component';
 
 @NgModule({
   imports: [
@@ -98,10 +102,12 @@ import { DrawingsListPanelItemComponent } from './components/drawings-list-panel
     SharedEstimatingAutoRenameFeatureModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedPlatformProjectFilesFeatureModule,
+    DrawingScaleSelectComponent,
   ],
   declarations: [
     AddImageComponent,
     AddImageWithoutConnectComponent,
+    CalibrateScalePaneComponent,
     CanvasComponent,
     CanvasContextMenuComponent,
     CanvasLayoutComponent,
@@ -113,12 +119,13 @@ import { DrawingsListPanelItemComponent } from './components/drawings-list-panel
     FiltersAndViewsPanelComponent,
     HoverPanelComponent,
     MainGraphicalTakeoffToolbarComponent,
-    DrawingsListPanelItemComponent
+    DrawingsListPanelItemComponent,
   ],
   exports: [
     DetachedGraphicalTakeoffComponent,
     CanvasLayoutComponent,
     DrawingsListPanelComponent,
+    CalibrateScalePaneComponent,
     CanvasComponent,
     CanvasNavigationToolbarComponent,
     HoverPanelComponent,

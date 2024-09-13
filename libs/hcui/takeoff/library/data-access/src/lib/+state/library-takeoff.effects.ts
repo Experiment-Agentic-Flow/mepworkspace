@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -95,7 +96,7 @@ export class LibraryTakeoffEffects {
       map((action) => {
         const hasDiscountMultiplier = action.content.discountMultiplier != null;
         return CoreTakeoffAction.pricingLoaded({
-          price: hasDiscountMultiplier ? action.content.netPrice: action.content.unitPrice,
+          price: hasDiscountMultiplier ? action.content.netPrice : action.content.unitPrice,
           priceQuantity: action.content.priceQuantity,
         });
       })
@@ -131,8 +132,11 @@ export class LibraryTakeoffEffects {
             finish: state.finish,
           },
           priceOrigin: state.priceOrigin,
+          discountOrigin: state.discountOrigin,
           discountMultiplier: state.discountMultiplier,
           unitPrice: state.unitPrice,
+          laborOrigin: state.laborOrigin,
+          laborType: state.laborType,
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })

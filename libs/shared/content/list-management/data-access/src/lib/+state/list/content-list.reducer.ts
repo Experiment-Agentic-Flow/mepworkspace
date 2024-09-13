@@ -1,7 +1,7 @@
 import { ContentList, ContentListTreeState } from '@hcworkspace/shared/content/list-management/model';
 import { createReducer, on } from '@ngrx/store';
 import * as ContentListActions from './content-list.actions';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 export interface ContentListState {
   lists: ContentList[];

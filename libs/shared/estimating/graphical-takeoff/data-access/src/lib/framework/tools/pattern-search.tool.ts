@@ -1,8 +1,10 @@
+import { Injectable } from '@angular/core';
 import { PATTERN_IMAGE_DPI } from '@hcworkspace/shared/estimating/autocount/model';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { FABRIC_MOUSE_EVENT_BUTTONS, TOOLS } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
@@ -15,13 +17,21 @@ import { PatternUtils } from '../core/utilities.pattern';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { AnnotationTool } from './tool.annotation';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class PatternSearchTool extends AnnotationTool {
   private mouseState: 'down' | 'up';
   private rectangle: fabric.Rect;
   private mouseStartCoord: { x: number; y: number };
 
-  constructor(private patternUtilities: PatternUtils, private workspaceUtil: WorkspaceUtil, utilities: Utilities) {
-    super(utilities);
+  constructor(
+    private patternUtilities: PatternUtils,
+    private workspaceUtil: WorkspaceUtil,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    utilities: Utilities
+  ) {
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   isActive(): boolean {

@@ -1,7 +1,8 @@
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
 import { getProjectsState, projectsQuery } from './projects.selectors';
 import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
+import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
+import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
 
 describe('Projects Selectors', () => {
   let storeState: {
@@ -55,6 +56,8 @@ describe('Projects Selectors', () => {
     },
   ];
 
+  const mockProductItem = MOCK_PURCHASE_LIST_ITEMS[0];
+
   beforeEach(() => {
     storeState = {
       projects: {
@@ -66,6 +69,8 @@ describe('Projects Selectors', () => {
         presetLists: { items: mockPresetLists } as Paginated<PresetList>,
         selectedProject: mockProjects[0],
         selectedPurchaseList: mockPurchaseLists[0],
+        selectedProduct: mockProductItem,
+        quickLists: {}
       },
     };
   });
@@ -81,6 +86,8 @@ describe('Projects Selectors', () => {
         presetLists: { items: mockPresetLists } as Paginated<PresetList>,
         selectedProject: undefined,
         selectedPurchaseList: undefined,
+        selectedProduct: mockProductItem,
+        quickLists: {}
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
@@ -143,5 +150,64 @@ describe('Projects Selectors', () => {
   it('getSelectedPurchaseList should return the selected Purchase List', () => {
     const result = projectsQuery.getSelectedPurchaseList(storeState);
     expect(result).toEqual(mockPurchaseLists[0]);
+  });
+
+  it('getSelectedProduct should return the selected product', () => {
+    const result = projectsQuery.getSelectedProduct(storeState);
+    expect(result).toEqual(mockProductItem);
+  });
+
+  it('getPresetListsIndustries should return the Preset Lists Industries', () => {
+    const result = projectsQuery.getPresetListsIndustries(storeState);
+    expect(result).toEqual([DistributorIndustry.E, DistributorIndustry.P]);
+  });
+
+  it('getSelectedPresetListsIndustry should return the Selected Preset Lists Industry', () => {
+    const result = projectsQuery.getSelectedPresetListsIndustry(storeState);
+    expect(result).toEqual(DistributorIndustry.E);
+  });
+
+  it('getQuickLists should return the Quick Lists', () => {
+    const result = projectsQuery.getQuickLists(storeState);
+    expect(result).toEqual({});
+  });
+
+  it('getQuickListItemCount should return the Quick List Item Count', () => {
+    const quickLists = {
+      '1': {
+        items: MOCK_PURCHASE_LIST_ITEMS
+      }
+    };
+    const state = {
+      projects: {
+        ...storeState.projects,
+        quickLists,
+      },
+    };
+    const result = projectsQuery.getQuickListItemCount(state);
+    expect(result).toEqual(5);
+  });
+
+  it('getQuickListItemCount should return the Quick List Item Count equal to 0 when quickLists is empty', () => {
+    const quickLists = {};
+    const state = {
+      projects: {
+        ...storeState.projects,
+        quickLists,
+      },
+    };
+    const result = projectsQuery.getQuickListItemCount(state);
+    expect(result).toEqual(0);
+  });
+
+  it('getQuickListItemCount should return the Quick List Item Count equal to 0 when selectedProject is not defined', () => {
+    const state = {
+      projects: {
+        ...storeState.projects,
+        selectedProject: undefined
+      },
+    };
+    const result = projectsQuery.getQuickListItemCount(state);
+    expect(result).toEqual(0);
   });
 });

@@ -20,8 +20,8 @@ import { ClickOnEnterDirective, FieldUtils, JsonPatch } from '@hcworkspace/ecui/
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EditingCostTypeRow } from '../../editing-cost-type-row';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import * as cloneDeep from 'lodash/cloneDeep';
+import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { cloneDeep } from 'lodash';
 
 class CostTypeQueueElement {
   row: EditingCostTypeRow;
@@ -80,9 +80,9 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
 
   setupTitleBarItem() {
     if (this.showTitleInTitleBar) {
-      const title = this.translation.translate("costTypes.title");
+      const title = this.translation.translate('costTypes.title');
       this.titleBarService.titleBarMode = TitleBarMode.Name;
-      this.titleBarService.setTitleBarItem({name: title, id: ""});
+      this.titleBarService.setTitleBarItem({ name: title, id: '' });
     }
   }
 
@@ -224,25 +224,32 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     const clone = cloneDeep(dto);
     clone.id = undefined;
     clone.order = 0;
-    clone.name = FieldUtils.getCopyOfName(dto.name, this.allCostTypes.filter(ct => !ct.costType.isDeleted).map(ct => ct.costType.name), 
-      CostTypeDto.constraints.name.maxLength, this.translation.translate("copyOf"), this.translation.translate("copyCountOf"));
-
-    this.costTypeService.add(clone).subscribe(
-      result => {
-        const row = this.setUpCostTypeItem(result);
-        this.allCostTypes = [...this.allCostTypes, row];
-        
-        this.showSnackbar(this.translation.translate('costTypes.duplicateSuccess'), SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
-        setTimeout(() => {
-          if (row.nameInput && row.nameInput.input) {
-            const element = row.nameInput.input.nativeElement;
-            if (element) {
-              element.focus();
-            }
-          }
-        }, 0);
-      }
+    clone.name = FieldUtils.getCopyOfName(
+      dto.name,
+      this.allCostTypes.filter((ct) => !ct.costType.isDeleted).map((ct) => ct.costType.name),
+      CostTypeDto.constraints.name.maxLength,
+      this.translation.translate('copyOf'),
+      this.translation.translate('copyCountOf')
     );
+
+    this.costTypeService.add(clone).subscribe((result) => {
+      const row = this.setUpCostTypeItem(result);
+      this.allCostTypes = [...this.allCostTypes, row];
+
+      this.showSnackbar(
+        this.translation.translate('costTypes.duplicateSuccess'),
+        SnackbarEntryMessageType.Success,
+        SnackbarEntryActionType.None
+      );
+      setTimeout(() => {
+        if (row.nameInput && row.nameInput.input) {
+          const element = row.nameInput.input.nativeElement;
+          if (element) {
+            element.focus();
+          }
+        }
+      }, 0);
+    });
   }
 
   languageChanged() {
@@ -385,16 +392,14 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     if (costTypes && costTypes.length > 0) {
       // fix old cost types for crews and equipment
       costTypes.forEach((ct) => {
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameCode) 
-          ct.displayNameCode = "Crew";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqDatabaseName)
-          ct.displayNameLabEqDatabaseName = "Database Name";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableName)
-          ct.displayNameLabEqRateTableName = "Rate Table Name";
-        if (ct.costCategory == CostCategory.Labor && ! ct.displayNameLabEqRateTableColumnName)
-          ct.displayNameLabEqRateTableColumnName = "Rate Table Column Name";
-        if (ct.costCategory == CostCategory.Equipment && ! ct.displayNameCode) 
-          ct.displayNameCode = "Equipment Code";
+        if (ct.costCategory == CostCategory.Labor && !ct.displayNameCode) ct.displayNameCode = 'Crew';
+        if (ct.costCategory == CostCategory.Labor && !ct.displayNameLabEqDatabaseName)
+          ct.displayNameLabEqDatabaseName = 'Database Name';
+        if (ct.costCategory == CostCategory.Labor && !ct.displayNameLabEqRateTableName)
+          ct.displayNameLabEqRateTableName = 'Rate Table Name';
+        if (ct.costCategory == CostCategory.Labor && !ct.displayNameLabEqRateTableColumnName)
+          ct.displayNameLabEqRateTableColumnName = 'Rate Table Column Name';
+        if (ct.costCategory == CostCategory.Equipment && !ct.displayNameCode) ct.displayNameCode = 'Equipment Code';
       });
 
       if (this.allCostTypes != undefined && this.allCostTypes.length > 0) {

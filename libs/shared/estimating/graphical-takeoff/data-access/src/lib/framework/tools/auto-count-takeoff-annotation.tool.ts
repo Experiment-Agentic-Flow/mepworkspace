@@ -1,15 +1,15 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CANVAS_CALLBACK_NAME,
   FabricAutoCountTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import last from 'lodash/last';
-import sortBy from 'lodash/sortBy';
-import ActiveMode from '../+state/active-mode';
+import { last, sortBy } from 'lodash';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';
 import DataSerializer from '../core/data-serializer';
@@ -20,6 +20,9 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { AnnotationTool } from './tool.annotation';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class AutoCountTakeoffAnnotationTool extends AnnotationTool {
   protected readonly objectsToSave: FabricAutoCountTakeoffAnnotation[] = [];
   private additionStarts = 0;
@@ -29,9 +32,10 @@ export class AutoCountTakeoffAnnotationTool extends AnnotationTool {
     private dataSerializer: DataSerializer,
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities);
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   isActive(): boolean {
@@ -39,7 +43,7 @@ export class AutoCountTakeoffAnnotationTool extends AnnotationTool {
   }
 
   onMouseUp(event): void {
-    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
+    if (event.e.button !== 0) {
       return;
     }
 

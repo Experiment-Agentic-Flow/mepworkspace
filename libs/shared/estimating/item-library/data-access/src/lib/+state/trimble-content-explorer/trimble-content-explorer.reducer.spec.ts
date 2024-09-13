@@ -8,11 +8,12 @@ describe('TrimbleContentExplorer Reducer', () => {
     initialState = {
       extendedData: [],
       listId: undefined,
+      extendedDataLoadedSuccessfully: false
     };
   });
 
   describe('getExtendedDataSuccess', () => {
-    it('should set extendedData from the service response', () => {
+    it('should set extendedData from the service response and update the status of loaded', () => {
       const mockStateData = [
         {
           id: '242756',
@@ -31,6 +32,7 @@ describe('TrimbleContentExplorer Reducer', () => {
       expect(newState).toEqual({
         ...state,
         extendedData: mockStateData,
+        extendedDataLoadedSuccessfully: true,
       });
     });
   });
@@ -67,7 +69,7 @@ describe('TrimbleContentExplorer Reducer', () => {
   });
 
   describe('getExtendedDataFailure', () => {
-    it('should set extendedData to empty array on failure', () => {
+    it('should set extendedData to empty array on failure and update the status of loaded', () => {
       const state = Object.freeze({ ...initialState, extendedData: undefined });
 
       const newState = trimbleContentExplorerReducer(
@@ -76,7 +78,8 @@ describe('TrimbleContentExplorer Reducer', () => {
       );
       expect(newState).toEqual({
         ...state,
-        extendedData: [],
+        extendedData: null,
+        extendedDataLoadedSuccessfully: false,
       });
     });
   });
@@ -181,6 +184,25 @@ describe('TrimbleContentExplorer Reducer', () => {
       expect(newState).toEqual({
         ...state,
         extendedData: expectedExtendedData,
+      });
+    });
+  });
+
+  describe('resetLoadedExtendedDataSuccessfully', () => {
+    it('should set extendedDataLoadedSuccessfully to false', () => {
+      const state = Object.freeze({
+        ...initialState,
+        extendedDataLoadedSuccessfully: true
+      });
+
+      const newState = trimbleContentExplorerReducer(
+        state,
+        TrimbleContentExplorerActions.resetLoadedExtendedDataSuccessfully()
+      );
+
+      expect(newState).toEqual({
+        ...state,
+        extendedDataLoadedSuccessfully: false
       });
     });
   });

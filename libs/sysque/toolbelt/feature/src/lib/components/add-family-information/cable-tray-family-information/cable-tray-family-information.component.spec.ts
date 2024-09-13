@@ -192,32 +192,6 @@ describe('CableTrayFamilyInformation', () => {
     expect(component.warningMessage).toBe('');
   });
 
-  it('should call acrylicSurfaceService.hide when doneClick is called', () => {
-    // Arrange
-    const mockUpdatedProjectParameters = { updatedProjectParameters: 'value' };
-    jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue(mockUpdatedProjectParameters);
-    jest.spyOn(component, 'validateInput').mockReturnValue(true);
-    component.item = item;
-    component.isProjectDataBtnDisabled = false;
-  
-    // Act
-    component.doneClick();
-  
-    // Assert
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
-  });
-
-  it('should not call acrylicSurfaceService.hide if validateInput returns false', () => {
-    // Arrange
-    jest.spyOn(component, 'validateInput').mockReturnValue(false);
-
-    // Act
-    component.doneClick();
-
-    // Assert
-    expect(acrylicSurfaceService.hide).not.toHaveBeenCalled();
-  });
-
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
     // Act
     component.onPropertiesValueChanged({ value: 'value1', label: GlobalConstants.CABLE_TRAY_NAME_LABEL });

@@ -106,16 +106,7 @@
     "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
     "cannotDeleteHeader": "Impossible de supprimer le dessin",
     "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?",
-    "delete": "Supprimer",
-    "calibrate": {
-      "title": "Calibrer le dessin",
-      "titleWorkspace": "Calibrer l'espace de travail",
-      "message": "Cliquez sur le dessin pour dessiner la distance entre deux points connus.",
-      "labelUS": "Distance en pieds",
-      "labelMetric": "Distance en mètres",
-      "placeholder": "Entrer la distance",
-      "setScale": "Configurer l'échelle"
-    }
+    "delete": "Supprimer"
   },
   "workspaceProperties": {
     "createWorkspace": "Créer l'espace de travail",
@@ -142,7 +133,6 @@
     "scale": "Échelle",
     "uploaded": "Téléchargé",
     "noDrawings": "Aucun dessin",
-    "noScaleSet": "Aucune échelle définie",
     "autoAlignSuccessToastMsg": "Les résultats de l'alignement automatique sont affichés ci-dessus. Les annotations peuvent maintenant être copiées dans le nouveau dessin.\nL'alignement manuel peut être utilisé pour personnaliser l'alignement du dessin.",
     "manualAlignSuccessToastMsg": "Dessins alignés en utilisant les points d'alignement choisis. Copiez vos annotations sur le nouveau dessin ou cliquez sur «Réaligner manuellement» pour affiner l'alignement du dessin.",
     "realignSuccessToastMsg": "Dessins alignés en utilisant les points d'alignement choisis. Réalignez les dessins et revenez à la page de relevé, ou cliquez sur «Alignement manuel» pour affiner l'alignement du dessin.",
@@ -151,7 +141,7 @@
     "completeMsg": "Comparaison du dessin réussie, des annotations ont été placées sur le dessin révisé",
     "failedMsg": "La comparaison des dessins n'a pas été complètement réussie. Les annotations ont été copiées sur le dessin révisé mais elles ont été supprimées du dessin original.",
     "scaleChangeNotificationMsg": {
-      "scaleDetectedMsg" : "Différente échelle détectée",
+      "scaleDetectedMsg": "Différente échelle détectée",
       "popUpContent": "L'échelle du nouveau dessin est différente de celle du dessin original. Elle a été mise à jour pour correspondre à l'échelle du dessin original. Vérifiez et mettez à jour l'échelle du nouveau dessin une fois les annotations copiées.",
       "okButton": "OK",
       "cancelButton": "Annuler"

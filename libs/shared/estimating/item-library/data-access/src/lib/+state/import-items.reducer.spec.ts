@@ -3,7 +3,7 @@ import { Action } from '@ngrx/store';
 import * as ImportItemsActions from './import-items.actions';
 import { ImportItemsState, initialImportItemsState, importItemsReducer } from './import-items.reducer';
 
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { ImportItemsStatus } from '../models/import-items-status.enum';
 import { UploadFile } from '../models/upload-file.model';
 import { Guid } from 'guid-typescript';
@@ -271,7 +271,7 @@ describe('Import Item Reduced', () => {
         ImportItemsActions.dataStagingFailed()
       );
 
-      expect(result.selectedFile.hasError).toBeTruthy()
+      expect(result.selectedFile.hasError).toBeTruthy();
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataStagingFailed);
     });
   });
@@ -415,7 +415,7 @@ describe('Import Item Reduced', () => {
     });
   });
 
-  describe('awaitingConfirmation', () => {
+  describe('dataStaged', () => {
     it('should increase file progress value to 100 and update the status', () => {
       const result = importItemsReducer(
         {
@@ -427,11 +427,11 @@ describe('Import Item Reduced', () => {
             importStatus: undefined,
           } as any,
         },
-        ImportItemsActions.awaitingConfirmation()
+        ImportItemsActions.dataStaged()
       );
 
       expect(result.selectedFile.progressValue).toEqual(100);
-      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.awaitingConfirmation);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataStaged);
     });
   });
 

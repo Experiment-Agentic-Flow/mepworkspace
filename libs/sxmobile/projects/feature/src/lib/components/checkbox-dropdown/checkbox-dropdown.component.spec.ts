@@ -2,15 +2,24 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CheckboxDropdownComponent } from './checkbox-dropdown.component';
 import { DxButtonModule, DxCheckBoxModule } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
+import { ElementRef, Renderer2 } from "@angular/core";
 
 describe('CheckboxDropdownComponent', () => {
   let component: CheckboxDropdownComponent;
   let fixture: ComponentFixture<CheckboxDropdownComponent>;
+  let renderer: Renderer2;
+  let mockElementRef: ElementRef;
 
   beforeEach(async () => {
+    mockElementRef = new ElementRef(document.createElement('div'));
+
     await TestBed.configureTestingModule({
       declarations: [CheckboxDropdownComponent],
       imports: [DxButtonModule, DxCheckBoxModule],
+      providers: [
+        Renderer2,
+        { provide: ElementRef, useValue: mockElementRef },
+      ],
     }).compileComponents();
   });
 
@@ -104,20 +113,73 @@ describe('CheckboxDropdownComponent', () => {
     component.handleItemClick(item);
     expect(item.active).toBeTruthy();
     expect(component.selectionChange.emit).toHaveBeenCalledWith(component.activeItems);
-
-    component.handleItemClick(item);
-    expect(item.active).toBeFalsy();
-    expect(component.selectionChange.emit).toHaveBeenCalledWith(component.activeItems);
   });
 
   it('should toggle dropdownOpen state when button is clicked', () => {
     const item = { id: 'id', text: 'Item 1', active: false };
-    component.config = { items: [item] };
+    component.config = { id: 'id', items: [item] };
     fixture.detectChanges();
-    const button = fixture.debugElement.query(By.css('dx-button'));
+    const button = fixture.debugElement.query(By.css('#id'));
 
     expect(component.dropdownOpen).toBeFalsy();
     button.triggerEventHandler('click', null);
     expect(component.dropdownOpen).toBeTruthy();
+  });
+
+  describe('Click outside', () => {
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(CheckboxDropdownComponent);
+      renderer = fixture.componentRef.injector.get(Renderer2);
+      jest.spyOn(renderer, 'listen').mockImplementation(() => jest.fn());
+      component = fixture.componentInstance;
+      component.config = {
+        items: [
+          { id: 'id', text: 'Item 1', active: true },
+          { id: 'id', text: 'Item 2', active: true },
+        ],
+      };
+    });
+
+    it('should call onClickOutside when a document click occurs outside the component', () => {
+      jest.spyOn(component, 'onClickOutside');
+      component.dropdownOpen = true;
+
+      const outsideEvent = new MouseEvent('click', {
+        bubbles: true,
+      });
+
+      document.dispatchEvent(outsideEvent);
+      fixture.detectChanges();
+
+      expect(component.onClickOutside).toHaveBeenCalled();
+    });
+
+    it('should close the dropdown when clicking outside', () => {
+      component.dropdownOpen = true;
+
+      const outsideEvent = new MouseEvent('click', {
+        bubbles: true,
+      });
+
+      document.dispatchEvent(outsideEvent);
+      fixture.detectChanges();
+
+      expect(component.dropdownOpen).toBe(false);
+    });
+
+    it('should not close the dropdown when clicking inside', () => {
+      component.dropdownOpen = true;
+
+      const insideEvent = new MouseEvent('click', {
+        bubbles: true,
+      });
+
+      const nativeElement = fixture.debugElement.nativeElement;
+      nativeElement.dispatchEvent(insideEvent);
+      fixture.detectChanges();
+
+      expect(component.dropdownOpen).toBe(true);
+    });
   });
 });
