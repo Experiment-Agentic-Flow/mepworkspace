@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { TransformMatrix, VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
 import { VersionDrawingsFacade } from '../+state/version-drawings/version-drawings.facade';
 
 /**
@@ -19,8 +19,8 @@ export class VersionDrawingsApiService implements VersionDrawingsApi {
     private versionDrawingsFacade: VersionDrawingsFacade
   ) {}
   
-  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
-    this.versionDrawingsFacade.orchestrateCopyAnnotations(originalDrawingId, revisedDrawingId, matrix);
+  orchestrateCopyAnnotations(versionDrawingRequests: VersionDrawingRequest[]) {
+    this.versionDrawingsFacade.orchestrateCopyAnnotations(versionDrawingRequests);
   }
 
   createVersionDrawingHubConnection(estimateId: string) {

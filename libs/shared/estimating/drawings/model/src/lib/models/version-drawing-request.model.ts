@@ -4,7 +4,7 @@ import { TransformMatrix } from "./drawing-model"
     correlationId: string;
     originalDrawingId: string;
     revisedDrawingId: string;
-    matrix: TransformMatrix;
+    matrix?: TransformMatrix;
     estimateId: string;
     completedSuccesfully?: boolean;
 }

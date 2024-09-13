@@ -27,7 +27,7 @@ const reducer = createReducer(
   on(orchestrateCopyAnnotationsToNewDrawingStarted, (state, action) => {
     return {
       ...state,
-      requestsInProgress: [...state.requestsInProgress, action.versionDrawingRequest]
+      requestsInProgress: [...state.requestsInProgress, ...action.versionDrawingRequests]
     };
   })
 );

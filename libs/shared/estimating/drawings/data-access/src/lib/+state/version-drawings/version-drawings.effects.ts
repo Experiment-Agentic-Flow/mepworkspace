@@ -19,6 +19,7 @@ import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/est
 import { EstimatesApi } from "@hcworkspace/shared/estimating/estimates/api";
 import { VersionDrawingsService } from "../../services/version-drawings.service";
 import { Guid } from "guid-typescript";
+import { VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -40,20 +41,12 @@ export class VersionDrawingsEffects {
   orchestrateCopyAnnotationsToNewDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(orchestrateCopyAnnotationsToNewDrawing),
-      withLatestFrom(this.estimatesApi.selectedEstimateId$),
-      filter(([action, estimateId]) => !!action.originalDrawingId),
-      switchMap(([action, estimateId]) => {
-        const versionDrawingRequest = {
-          correlationId: Guid.create().toString(),
-          originalDrawingId: action.originalDrawingId,
-          revisedDrawingId: action.revisedDrawingId,
-          matrix: action.matrix,
-          estimateId: estimateId,
-        };
-        return this.versionDrawingsService.orchestrateCopyAnnotationsToNewDrawing(versionDrawingRequest)
+      switchMap((action) => {
+        var versionDrawingRequests = action.versionDrawingRequests;
+        return this.versionDrawingsService.orchestrateCopyAnnotationsToNewDrawing(action.versionDrawingRequests)
           .pipe(
-            map(() => {
-              return orchestrateCopyAnnotationsToNewDrawingStarted({versionDrawingRequest});
+            map(_ => {
+              return orchestrateCopyAnnotationsToNewDrawingStarted({versionDrawingRequests});
             }),
             catchError(() => {
               return of(orchestrateCopyAnnotationsToNewDrawingError());
