@@ -2,7 +2,6 @@ import { inject, Injectable } from '@angular/core';
 import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { AssemblyItemUi } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { DiscountOrigin, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import {
@@ -10,21 +9,12 @@ import {
   TrimbleContentListItem,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { filter, take } from 'rxjs';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TrimbleContentExplorerHelperService {
   private readonly trimbleContentExplorerFacade = inject(TrimbleContentExplorerFacade);
-  // private readonly estimateApi = inject(EstimatesApi);
-  // private laborUnits: LaborUnits;
-
-  constructor() {
-    // this.estimateApi.laborUnits$.pipe(take(1)).subscribe((laborUnits) => {
-    //   this.laborUnits = laborUnits;
-    // });
-  }
 
   calculateCustomProperties(
     topazData: DiscoveryItem,
@@ -63,7 +53,10 @@ export class TrimbleContentExplorerHelperService {
     return resultItem;
   }
 
-  public setCustomProperties(contentItems: ContentItem[], laborUnit: LaborUnits): Promise<ContentItem[]> {
+  public setCustomPropertiesForContentItems(
+    contentItems: ContentItem[],
+    laborUnit: LaborUnits
+  ): Promise<ContentItem[]> {
     const childrenIds = contentItems.map((item) => item.itemId);
     this.trimbleContentExplorerFacade.getExtendedData(childrenIds);
 
@@ -74,7 +67,7 @@ export class TrimbleContentExplorerHelperService {
           take(1)
         )
         .subscribe((extendedData) => {
-          const contentItemsWithExtendedDataMap = new Map(extendedData.map((item) => [item.sourceIdentifier, item]));
+          const contentItemsWithExtendedDataMap = this.createMapOfCustomItems(extendedData);
 
           const data: ContentItem[] = contentItems.map((item) => {
             const contentItemWithExtendedData = contentItemsWithExtendedDataMap.get(item.itemId);
@@ -83,17 +76,20 @@ export class TrimbleContentExplorerHelperService {
               contentItemWithExtendedData
             );
 
-            const configuredChildData = this.configureContentItem(item, extendedDiscoveryItem, laborUnit);
+            const configuredData = this.configureContentItem(item, extendedDiscoveryItem, laborUnit);
 
-            return configuredChildData;
+            return configuredData;
           });
           return resolve(data);
         });
     });
   }
 
-  public setCustomPropertiesForAssemblies(topazData: AssemblyItemUi[]): Promise<AssemblyItemUi[]> {
-    const topazIds = topazData.map((item) => item.sourceId);
+  public setCustomPropertiesForDiscoveryItems(
+    topazData: DiscoveryItem[],
+    laborUnit: LaborUnits
+  ): Promise<DiscoveryItem[]> {
+    const topazIds = topazData.map((item) => item.id);
 
     this.trimbleContentExplorerFacade.getExtendedData(topazIds);
 
@@ -107,9 +103,17 @@ export class TrimbleContentExplorerHelperService {
           const customItemsListMap = this.createMapOfCustomItems(extendedData);
 
           const data = topazData.map((item) => {
-            const foundExtendedAttributesItem = customItemsListMap.get(item.sourceId);
+            const foundExtendedAttributesItem = customItemsListMap.get(item.id);
+            const extendedDiscoveryItem = this.calculateCustomProperties(item, foundExtendedAttributesItem);
 
-            return this.updateCustomPropertiesForAssemblyItem(item, foundExtendedAttributesItem);
+            return {
+              ...item,
+              unitPrice: extendedDiscoveryItem.netPrice,
+              laborHours:
+                laborUnit === LaborUnits.TrimbleLabor
+                  ? extendedDiscoveryItem.customLabor
+                  : extendedDiscoveryItem.laborHours,
+            };
           });
           return resolve(data);
         });
@@ -124,33 +128,7 @@ export class TrimbleContentExplorerHelperService {
     return map;
   }
 
-
-  updateCustomPropertiesForAssemblyItem(
-    assemblyItem: AssemblyItemUi,
-    extendedAttributesItem: TrimbleContentListItem
-  ): AssemblyItemUi {
-    let resultItem: AssemblyItemUi = {
-      ...assemblyItem,
-    };
-
-    if (extendedAttributesItem?.itemProps.customLabor != null) {
-      resultItem.labor = extendedAttributesItem.itemProps.customLabor;
-    }
-
-    if (extendedAttributesItem?.itemProps.discountMultiplier != null) {
-      resultItem.price = assemblyItem.price
-        ? assemblyItem.price * extendedAttributesItem.itemProps.discountMultiplier
-        : assemblyItem.price;
-    }
-
-    if (extendedAttributesItem?.itemProps.netPrice != null) {
-      resultItem.price = extendedAttributesItem.itemProps.netPrice;
-    }
-
-    return resultItem;
-  }
-
-  configureContentItem(
+  private configureContentItem(
     baseContentItem: ContentItem,
     extendedDiscoveryItem: ExtendedDiscoveryItem,
     laborUnit: LaborUnits
