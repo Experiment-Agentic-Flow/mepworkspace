@@ -1,0 +1,33 @@
+<div class="item"
+     [style.height.px]="itemHeight + margin"
+     [style.transform]="'translateY(' + item.offsetTop + 'px)'"
+     [style.left.px]="item.offsetLeft"
+     [style.position]="position"
+>
+  <div class="inner-container" [style.height.px]="itemHeight">
+    <div class="product-image">
+      <ng-container *ngIf="type === ProductTileType.Search; else regularImage">
+        <img [src]="'data:image/png;base64,' + item.data.base64Image" alt="Product Image" />
+      </ng-container>
+
+      <ng-template #regularImage>
+        <img [src]="item.data.base64Image" alt="Product Image" />
+      </ng-template>
+    </div>
+    <div class="description">
+      <div class="title">
+        <p>{{item.data.materialName}}</p>
+      </div>
+      <div class="second-title">
+        <p>Manufacturer: {{item.data.manufacturerName}}</p>
+        <p>Product Line: {{item.data.productLine}}</p>
+      </div>
+    </div>
+    <div class="review">
+      <a href="">Review
+        <span>
+          <img [src]="'/assets/images/icons/icon_right.svg'" alt="Product Image" />
+        </span></a>
+    </div>
+  </div>
+</div>

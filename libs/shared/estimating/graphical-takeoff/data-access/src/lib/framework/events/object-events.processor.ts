@@ -12,13 +12,12 @@ import {
   FabricTakeoffAnnotation,
   MiscFabricGroupType,
   MiscFabricType,
+  MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import ActiveUser from '../+state/active-user';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import Calculate from '../core/calculate';
@@ -59,7 +58,7 @@ export class ObjectEventsProcessor {
   }
 
   onObjectsModified(args) {
-    if (ActiveMode.mode.name === MODES.pan) {
+    if (this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
       return;
     }
 
@@ -211,7 +210,7 @@ export class ObjectEventsProcessor {
       return;
     }
 
-    if (!ActiveCanvas.processEvent.select || ActiveMode.mode.name === MODES.pan) {
+    if (!ActiveCanvas.processEvent.select || this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
       return;
     }
 
@@ -307,7 +306,11 @@ export class ObjectEventsProcessor {
   }
 
   onObjectsMoving(e: any) {
-    if (!ActiveCanvas.processEvent.moving || ActiveMode.mode.name === MODES.pan || ActiveTool.tool.name !== '') {
+    if (
+      !ActiveCanvas.processEvent.moving ||
+      this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan ||
+      ActiveTool.tool.name !== ''
+    ) {
       return;
     }
 

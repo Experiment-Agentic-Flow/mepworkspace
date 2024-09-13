@@ -199,7 +199,8 @@ describe('ResultContainerFacade', () => {
       cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
-      wirefillSpec: ''
+      wirefillSpec: '',
+      panelName: ''
     };
     jest.spyOn(stateManager, 'getAddFittingModeState').mockReturnValue(expectedState);
 

@@ -45,6 +45,6 @@ export interface SaveAnnotationGroupsCallbackDataCommand {
 
 export interface SaveWorkspaceCallbackData {
   workspace: any;
-  saveCallback: () => void;
+  saveCallback: (detailScale?: any) => void;
   cancelCallback: () => void;
 }

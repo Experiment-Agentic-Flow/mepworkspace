@@ -1,9 +1,9 @@
 [
   { //assembliesData
     "noData": "No data",
-    "noAssemblyMessage": "Selected Folder has no Assemblies",
+    "noAssemblyMessage": "Selected list has no Assemblies",
     "noOfAssemblies": "2",
-    "warningUniqueFolderName": "Unique folder name is required",
+    "warningUniqueFolderName": "Name must be unique at the same level",
     "folderNameNotUnique": "folderName"
   },
   { //assemblyBuilderData
