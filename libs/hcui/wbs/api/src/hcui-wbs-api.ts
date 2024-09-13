@@ -6,4 +6,5 @@ import { Observable } from "rxjs";
  */
 export abstract class HcuiWbsApi {
   wbsNodesList$: Observable<WbsNode[]>;
+  customerForestId$: Observable<string>;
 }
