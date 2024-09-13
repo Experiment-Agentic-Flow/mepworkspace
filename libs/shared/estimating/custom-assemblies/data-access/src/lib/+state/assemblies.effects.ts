@@ -13,8 +13,8 @@ import {
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Observable, forkJoin, of } from 'rxjs';
-import { catchError, concatMap, filter, map, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { Observable, forkJoin, from, of } from 'rxjs';
+import { catchError, concatMap, filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
@@ -26,6 +26,9 @@ import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesHelper } from './assemblies.helper';
+import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 
 @Injectable()
 export class AssembliesEffects {
@@ -111,13 +114,21 @@ export class AssembliesEffects {
             ? contentListManagerItems.map((item) => item.sourceId)
             : [];
 
-        const topazComponentsRequests: Observable<any>[] = [];
+        const topazComponentsRequests: Observable<DiscoveryItem>[] = [];
         let index = 0;
 
         while (index < topazItemIds.length) {
-          topazComponentsRequests.push(
-            this.customAssembliesService.getTopazItemsDetails(topazItemIds.slice(index, index + this.Topaz_Query_Limit))
-          );
+          const observableArray = this.customAssembliesService
+            .getTopazItemsDetails(topazItemIds.slice(index, index + this.Topaz_Query_Limit))
+            .pipe(
+              mergeMap((items) => from(items)), // Flatten the array of observables
+              map((item) => discoveryItemMapper.mapToDiscoveryItem(item, LaborUnits.TrimbleLabor))
+            );
+
+          topazComponentsRequests.push(observableArray);
+          // topazComponentsRequests.push(
+          //   this.customAssembliesService.getTopazItemsDetails(topazItemIds.slice(index, index + this.Topaz_Query_Limit))
+          // );
           index += this.Topaz_Query_Limit;
         }
 
@@ -154,9 +165,11 @@ export class AssembliesEffects {
                   return modifiedItems;
                 }),
                 switchMap((topazResponseItems) => {
-                  return this.setCustomProperties(topazResponseItems).then((updatedItems) => {
-                    return updatedItems;
-                  });
+                  return this.trimbleContentExplorerHelperService
+                    .setCustomPropertiesForAssemblies(topazResponseItems)
+                    .then((updatedItems) => {
+                      return updatedItems;
+                    });
                 })
               );
 
