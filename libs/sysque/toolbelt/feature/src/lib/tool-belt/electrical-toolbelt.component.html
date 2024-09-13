@@ -63,17 +63,18 @@
               <div class="item-label">{{ item.itemName }}</div>
               <!-- Nested item list -->
               <div class="position-fixed pop-up-menu" [ngClass]="{'reporting-popup-menu' : isReportingDialog}" *ngIf="selectedItem && selectedItem === item">
-                <ul class="list-group">
-                  <li
+                <ul class="list-group" tabindex="0">
+                  <li (mouseout)="onFocusOut($event)"
                     class="list-group-item list-item-left-control pl-0"
                     *ngFor="let nestedItem of selectedItem.items"
                     [ngClass]="{ disable: nestedItem.disabled, 'toolbelt-menu-item': !nestedItem.disabled }"
                     (click)="showSysquePopup(nestedItem)"
+                    tabindex="0"
                   >
-                    <div style="margin: 0 5px 0 5px">
-                      <img src="assets/img/{{ nestedItem.itemIcon }}" style="object-fit: fill; width: 25px" />
+                    <div style="margin: 0 5px 0 5px" tabindex="0">
+                      <img src="assets/img/{{ nestedItem.itemIcon }}" style="object-fit: fill; width: 25px" tabindex="0" alt="toolbelt menu icon"/>
                     </div>
-                    <div class="item-label">{{ nestedItem.itemName }}</div>
+                    <div class="item-label" tabindex="0">{{ nestedItem.itemName }}</div>
                   </li>
                 </ul>
               </div>

@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { MODES, TOOLS } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { TOOLS } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   COMMAND,
   CanvasCommand,
+  MODES,
   MiscFabricGroupType,
   TOOL_CATEGORY,
   TOOL_ID,
@@ -543,7 +544,6 @@ export class ToolsProvider {
       enabled: true,
       active: false,
       state: false,
-      tool: { name: MODES.crosshair },
       hotkey: KEY_BINDING_ACTION.crosshairs,
     };
   }

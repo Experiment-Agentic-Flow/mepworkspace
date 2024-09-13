@@ -16,7 +16,16 @@
     "nameRequired": "Name is required",
     "duplicateDrawingName": "Please enter a unique drawing name",
     "cancel": "Cancel",
-    "save": "Save"
+    "save": "Save",
+    "calibrate": {
+      "title": "Calibrate Drawing",
+      "titleWorkspace": "Calibrate Workspace",
+      "message": "Click on the drawing to draw the distance between two known points.",
+      "labelUS": "Distance In Feet",
+      "labelMetric": "Distance In Meters",
+      "placeholder": "Enter Distance",
+      "setScale": "Set Scale"
+    }
   },
   "linkedView": {
     "secondStepInstructions": {
