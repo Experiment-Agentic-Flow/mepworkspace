@@ -14,6 +14,7 @@ export const loadMaterialScheduleFailure = createAction('[TreeView] Load Materia
 export const selectSchedule = createAction('[TreeView] Select Schedule', props<{ selectedSchedule: Schedule }>());
 
 export const toggleTreeView = createAction('[TreeView] Toggle Tree View', props<{ toggleTreeView: boolean }>());
+export const resetToggleTreeView = createAction('[TreeView] Reset Toggle Tree View');
 
 export const setSearchBreadcrumbs = createAction(
   '[Search] Set Search BreadCrumbs',
