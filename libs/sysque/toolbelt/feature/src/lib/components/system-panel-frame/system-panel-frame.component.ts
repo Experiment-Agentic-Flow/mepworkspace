@@ -148,7 +148,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   constructor(
     @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) public facade: ISystemPanelFrameFacade,
     public copyPasteService: SysQueCopyPasteService,
-    private proccessingService: ProcessingService,
+    public proccessingService: ProcessingService,
     private cd: ChangeDetectorRef,
     private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
@@ -229,7 +229,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       this.dockedState.fittingList = fittings;
       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     });
-    
+
     this.clearFittingsAndCategories();
     this.categoryList$ = of([]);
     if (e.value) {
@@ -268,6 +268,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.ClearValueOnProjectChange();
     this.dockedState.projectName = event;
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.wireSpecList = await this.facade.getWireFillList(event, this.dockedState.selectedCategory);
   }
 
@@ -287,31 +288,31 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
   public checkIfMissingFamilies(): void {
     from(this.facade.checkIfUnreferencedFamilies(this.system))
-    .pipe(take(1))
-    .subscribe((result) => {
-      switch (result) {
-        case DownloadFamiliesReturnCodes.Download:
-          this.areMissing = true;
-          this.isError = false;
-          this.buttonOkOrYes = GlobalConstants.Yes;
-          this.isButtonNoDisabled = false;
-          this.dialogTitle = GlobalConstants.DownloadUnreferencedFamiliesTitle;
-          this.dialogBody = GlobalConstants.DownloadUnreferencedFamiliesBody;
-          break;
-        case DownloadFamiliesReturnCodes.NotDownload:
-          this.areMissing = false;
-          this.isError = false;
-          break;
-        case DownloadFamiliesReturnCodes.Error:
-          this.areMissing = false;
-          this.isError = true;
-          this.dialogTitle = GlobalConstants.TitleForUnableToDownloadUnreferencedamilies;
-          this.dialogBody = GlobalConstants.BodyForUnableToDownloadUnreferencedFamilies;
-          this.buttonOkOrYes = GlobalConstants.Dismiss;
-          this.isButtonNoDisabled = true;
-          break;
-      }
-    });
+      .pipe(take(1))
+      .subscribe((result) => {
+        switch (result) {
+          case DownloadFamiliesReturnCodes.Download:
+            this.areMissing = true;
+            this.isError = false;
+            this.buttonOkOrYes = GlobalConstants.Yes;
+            this.isButtonNoDisabled = false;
+            this.dialogTitle = GlobalConstants.DownloadUnreferencedFamiliesTitle;
+            this.dialogBody = GlobalConstants.DownloadUnreferencedFamiliesBody;
+            break;
+          case DownloadFamiliesReturnCodes.NotDownload:
+            this.areMissing = false;
+            this.isError = false;
+            break;
+          case DownloadFamiliesReturnCodes.Error:
+            this.areMissing = false;
+            this.isError = true;
+            this.dialogTitle = GlobalConstants.TitleForUnableToDownloadUnreferencedamilies;
+            this.dialogBody = GlobalConstants.BodyForUnableToDownloadUnreferencedFamilies;
+            this.buttonOkOrYes = GlobalConstants.Dismiss;
+            this.isButtonNoDisabled = true;
+            break;
+        }
+      });
   }
 
   public onYesClick(): void {
@@ -321,7 +322,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       this.progressBarTitle = GlobalConstants.Downloading;
       this.progressBarBody = GlobalConstants.UnreferencedFamilies + this.system;
       this.cd.detectChanges();
-      
+
       setTimeout(() => {
         this.facade
           .downloadUnreferencedFamilies(this.system)
@@ -338,8 +339,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
             }
             this.isLoading = false;
           });
-      }, 1000); 
-
+      }, 1000);
     } else {
       this.isError = false;
     }
@@ -417,7 +417,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public async initializeSystemType(): Promise<void> {
     this.isPanelSystem = await this.facade.getPanelType(this.dockedState.selectedSystem);
     if (this.isPanelSystem) {
-      
       this.panelList$ = from(this.facade.notifyGetDockablePanelListAction());
 
       this.panelList$.pipe(take(1)).subscribe((data) => {
@@ -499,12 +498,14 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.disableApplyBtn = true;
     this.circuitList = await this.facade.getCircuitList(event.PanelName, event.ProjectName);
 
-    this.circuitList.forEach((element) => {
-      this.checkBoxConfigs.push(CheckBoxConfig.create(element, false));
+    this.circuitList.forEach((element, index) => {
+      this.checkBoxConfigs.push(CheckBoxConfig.create(element, false, index));
     });
 
     this.dockedState.projectAndPanelName = [event.ProjectName, event.PanelName];
     this.dockedState.checkBoxConfigs = [];
+    this.dockedState.panelName = event.PanelName;
+    this.dockedState.projectName = event.ProjectName;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
@@ -595,9 +596,13 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         break;
       case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
-      case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.storageEventDuplicateImportReorderedSystem();
+          this.storageEventDuplicateImportSystem();
+        }
+        break;
+      case GlobalConstants.SYSTEM_MANAGER_OPERATIONS_SUCCESS:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.storageEventSystemManagerOperations();
         }
         break;
       case GlobalConstants.ELEMENT_SELECTION_STATUS:
@@ -728,26 +733,68 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   /**
-   * Handle the events for Duplicate System, Import Systems and Reordered Systems
+   * Handle the events for Duplicate System and Import System(s)
    */
-  private storageEventDuplicateImportReorderedSystem(): void {
+  private storageEventDuplicateImportSystem(): void {
     const systemSelected = this.dockedState.selectedSystem;
 
-    this.updateSystemsList();
+    this.updateSystemsList(false);
 
     this.dockedState.selectedSystem = systemSelected;
   }
 
   /**
-   * This method updates the systems list in the state
+   * Handle the events for Duplicate System, Import Systems and Reordered Systems
    */
-  private updateSystemsList(): void {
-    this.facade.updateSystemList();
-    this.stateSystemInfo$ = this.facade.selectSystems();
-    this.stateSystemInfo$.subscribe((response) => {
-      this.dockedState.systemList = response;
+  private storageEventSystemManagerOperations(): void {
+    const systemSelected = this.dockedState.selectedSystem;
+
+    this.updateSystemsList(true, systemSelected);
+  }
+
+  /**
+   * This method updates the systems list in the state 
+   * @param isVisibilityChanged - if the visibility of the system was changed
+   * @param systemSelected - the system selected
+   */
+  private updateSystemsList(isVisibilityChanged: boolean, selectedSystem?: string): void {
+    this.facade.getSystems().pipe(take(1)).subscribe((systems) => {
+      this.setProperties(systems);
+
+      // If the changes includes the system visibility, then refresh the values
+      if(isVisibilityChanged){
+        this.checkSystemVisibility(selectedSystem);
+      }
+      
+      this.cd.detectChanges();
     });
   }
+
+  /**
+   * This method checks the visibility of the system selected
+   * @param systemSelected - the system selected
+   */
+  private checkSystemVisibility(systemSelected: string): void {
+    const system: SystemInfo = this.dockedState.systemList.find((x) => x.name === systemSelected);
+
+    // If the system is not visible, then clear the fittings and categories
+    // Otherwise, update the fittings and categories
+    if(system){
+      this.onValueChanged({ value: systemSelected, event: 'System Manager operations' });
+    } else {
+      this.system = '';
+      this.selectedCategory = '';
+      this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+      this.dockedState.selectedSystem = '';
+      this.dockedState.selectedCategory = '';
+      this.dockedState.categoryList = [];
+      this.stateCategoryList$ = of([]);
+      this.categoryList$ = of([]);
+      this.clearFittingsAndCategories();
+      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    }
+  }
+
 
   //#endregion
 

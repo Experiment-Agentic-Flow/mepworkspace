@@ -43,7 +43,6 @@ import { AnnotationFlyoutComponent } from './components/annotation-flyout/annota
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { AnnotationStyleInputsComponent } from './components/annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from './components/annotation-style/annotation-style.component';
-import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.component';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
@@ -94,7 +93,6 @@ import { featureScopeFactory } from './transloco.scope';
   ],
   declarations: [
     CanvasAlertComponent,
-    CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
@@ -113,7 +111,6 @@ import { featureScopeFactory } from './transloco.scope';
   ],
   exports: [
     CanvasAlertComponent,
-    CalibrateDrawingPaneComponent,
     AdderElevationPaneComponent,
     AnnotationDetailsComponent,
     AnnotationStyleComponent,

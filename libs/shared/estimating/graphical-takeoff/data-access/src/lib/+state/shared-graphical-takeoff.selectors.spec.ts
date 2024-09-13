@@ -33,6 +33,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
           isMigratingCompanyStylesInProgress: true,
           showAddImageNoProjectPopup: true,
           canvasMode: MODES.select,
+          setPendingCalibration: { drawingId: 'drawingId' },
         }
       ),
     };
@@ -52,5 +53,10 @@ describe('SharedGraphicalTakeoff Selectors', () => {
   it('getCanvasMode() should return canvasMode value', () => {
     const result = SharedGraphicalTakeoffSelectors.getCanvasMode(state);
     expect(result).toBe(MODES.select);
+  });
+
+  it('getPendingCalibration() should return showScaleCalibratePane value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getPendingCalibration(state);
+    expect(result).toEqual({ drawingId: 'drawingId' });
   });
 });

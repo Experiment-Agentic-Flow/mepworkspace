@@ -1,0 +1,12 @@
+::ng-deep {
+  .dx-treeview-item-without-checkbox.dx-state-focused {
+    .dx-treeview-item {
+      background-color: transparent;
+      color: black;
+    }
+  }
+
+  .bold span {
+    font-weight: bold;
+  }
+}
