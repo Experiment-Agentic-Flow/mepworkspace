@@ -118,17 +118,12 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.DRAWINGS,
     children: [...drawingRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, RedirectFeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard],
     resolve: [DrawingsResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuDrawings'],
-      redirectFeatureFlagGuard: {
-        name: 'LC_3dQuantityTakeoff',
-        redirectTo: ROUTE_PATHS.MODELS,
-        useDefaultRedirect: false,
-      },
     },
   },
   {
