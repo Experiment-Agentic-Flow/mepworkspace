@@ -1,4 +1,4 @@
-import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import {
   AssemblyItemUi,
@@ -11,20 +11,37 @@ import {
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 export class AssembliesHelper {
-  static convertToTopazData(item: DiscoveryItemResponse): TopazItem {
-    const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
+  // static convertToTopazData(item: DiscoveryItemResponse): TopazItem {    
+  //   const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
 
-    let labor = priceLaborDetail?.laborValues[LaborUnits.TrimbleLabor] || 0;
+  //   let labor = priceLaborDetail?.laborValues[LaborUnits.TrimbleLabor] || 0;
+
+  //   const topazData: TopazItem = {
+  //     id: item.componentId,
+  //     itemDescription: item.product.name,
+  //     size: discoveryItemMapper.componentSize(item),
+  //     measureType: item.attributes.measureType as MeasureType,
+  //     price: priceLaborDetail.unitPrice ?? 0,
+  //     labor: labor,
+  //     priceUnit: priceLaborDetail.priceQuantity ?? 1,
+  //     laborUnit: priceLaborDetail.laborQuantity ?? 1,
+  //   };
+
+  //   return topazData;
+  // }
+
+  static convertToTopazData(item: DiscoveryItem): TopazItem {        
+    let labor = item.laborValues[LaborUnits.TrimbleLabor] || 0;
 
     const topazData: TopazItem = {
-      id: item.componentId,
-      itemDescription: item.product.name,
-      size: discoveryItemMapper.componentSize(item),
-      measureType: item.attributes.measureType as MeasureType,
-      price: priceLaborDetail.unitPrice ?? 0,
+      id: item.id,
+      itemDescription: item.itemDescription,
+      size: item.size,
+      measureType: item.measureType as MeasureType,
+      price: item.unitPrice ?? 0,
       labor: labor,
-      priceUnit: priceLaborDetail.priceQuantity ?? 1,
-      laborUnit: priceLaborDetail.laborQuantity ?? 1,
+      priceUnit: item.priceQuantity ?? 1,
+      laborUnit: item.laborQuantity ?? 1,
     };
 
     return topazData;

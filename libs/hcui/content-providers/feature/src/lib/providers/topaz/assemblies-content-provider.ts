@@ -90,7 +90,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
           }
         }
         return featureTopazUserPricing
-          ? this.setChildrenCustomProperties(item.children).then((updatedChildren) => {
+          ? this.trimbleContentExplorerHelperService.setCustomProperties(item.children, this.laborUnits).then((updatedChildren) => {
               return {
                 ...item,
                 children: updatedChildren,
@@ -101,38 +101,38 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
     );
   }
 
-  private setChildrenCustomProperties(children: ContentItem[]): Promise<ContentItem[]> {
-    const childrenIds = children.map((item) => item.itemId);
-    this.trimbleContentExplorerApi.getExtendedData(childrenIds);
+  // private setChildrenCustomProperties(children: ContentItem[]): Promise<ContentItem[]> {
+  //   const childrenIds = children.map((item) => item.itemId);
+  //   this.trimbleContentExplorerApi.getExtendedData(childrenIds);
 
-    return new Promise((resolve, reject) => {
-      this.trimbleContentExplorerApi.extendedData$
-        .pipe(
-          filter((extendedData) => !!extendedData),
-          take(1)
-        )
-        .subscribe((extendedData) => {
-          const contentItemsWithExtendedDataMap = new Map(extendedData.map((item) => [item.sourceIdentifier, item]));
+  //   return new Promise((resolve, reject) => {
+  //     this.trimbleContentExplorerApi.extendedData$
+  //       .pipe(
+  //         filter((extendedData) => !!extendedData),
+  //         take(1)
+  //       )
+  //       .subscribe((extendedData) => {
+  //         const contentItemsWithExtendedDataMap = new Map(extendedData.map((item) => [item.sourceIdentifier, item]));
 
-          const data: ContentItem[] = children.map((item) => {
-            const contentItemWithExtendedData = contentItemsWithExtendedDataMap.get(item.itemId);
-            const extendedDiscoveryItem = this.trimbleContentExplorerHelperService.calculateCustomProperties(
-              item as unknown as DiscoveryItem,
-              contentItemWithExtendedData
-            );
+  //         const data: ContentItem[] = children.map((item) => {
+  //           const contentItemWithExtendedData = contentItemsWithExtendedDataMap.get(item.itemId);
+  //           const extendedDiscoveryItem = this.trimbleContentExplorerHelperService.calculateCustomProperties(
+  //             item as unknown as DiscoveryItem,
+  //             contentItemWithExtendedData
+  //           );
 
-            const configuredChildData = this.trimbleContentExplorerHelperService.configureContentItem(
-              item,
-              extendedDiscoveryItem,
-              this.laborUnits
-            );
+  //           const configuredChildData = this.trimbleContentExplorerHelperService.configureContentItem(
+  //             item,
+  //             extendedDiscoveryItem,
+  //             this.laborUnits
+  //           );
 
-            return configuredChildData;
-          });
-          return resolve(data);
-        });
-    });
-  }
+  //           return configuredChildData;
+  //         });
+  //         return resolve(data);
+  //       });
+  //   });
+  // }
 
   private mapSplitPriceLaborAssemblyComponentToContentItem(
     assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]
