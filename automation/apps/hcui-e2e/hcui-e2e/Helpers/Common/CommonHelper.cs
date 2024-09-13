@@ -14,6 +14,7 @@ using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.GraphicalTakeOff;
+using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.TestData;
@@ -75,6 +76,7 @@ namespace hcui_e2e.Helpers.Common
     private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
     private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private EstimateLineItemData _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[10];
+    private ItemLibraryPage _itemLibraryPage;
     private LinkAndUnlinkAnnotationPage _linkAndUnlinkAnnotationPage;
     private NavigationMenuPage _navigationMenuPage;
     private FavoritesListsPage _newFavoritesListsPage;
@@ -113,7 +115,7 @@ namespace hcui_e2e.Helpers.Common
       CanvasDrawingDropdownPage canvasDrawingDropdownPage, DrawingsHelper lcuiDrawingsHelper,
       GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper, ContentSearchPage contentSearchPage,
       DrawingHelper.DrawingHelper hcuiDrawingHelper,
-      EstimateHelper estimateHelper, EstimatesPage estimatesPage,
+      EstimateHelper estimateHelper, EstimatesPage estimatesPage, ItemLibraryPage itemLibraryPage,
       EstimateItemsHelper estimateItemsHelper, WBSHelper wbsHelper,
       FavoritesListsPage favoritesListsPage,
       GraphicalTakeOffHelper.GraphicalTakeOffHelper graphicalTakeOffHelper,
@@ -143,6 +145,7 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper = estimateHelper;
       _estimateItemsHelper = estimateItemsHelper;
       _estimatesPage = estimatesPage;
+      _itemLibraryPage = itemLibraryPage;
       _favoritesHelper = favoritesHelper;
       _favoritesListsPage = favoritesListsPage;
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
@@ -1104,6 +1107,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToCreateList(string menu)
     {
       SelectMenuFromMyContent(menu);
+      _itemLibraryPage.ClickCustomLibraryTab();
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
     }
