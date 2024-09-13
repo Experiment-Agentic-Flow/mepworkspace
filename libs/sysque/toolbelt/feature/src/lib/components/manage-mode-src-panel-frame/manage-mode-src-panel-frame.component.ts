@@ -96,6 +96,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     this.tempSystemList = this.state.systemList;
     this.clearFittingsAndCategories();
     this.copyPasteService.setCopiedItemsList([]);
+    this.copyPasteService.setUniqueCopiedItemsList([]);
     // Call initial updateData
     this.updateData();
   }
@@ -105,6 +106,16 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
     this.defaultCategory = this.state.selectedCategory;
+    const copiedItemList = this.copyPasteService.getCopiedItemsList();
+
+    if (Array.isArray(this.state.fittingList)) {
+      this.state.fittingList.forEach((fitting) => {
+        if (copiedItemList.includes(fitting)) {
+          fitting.isCopyState = false;
+        }
+      });
+    }
+
     this.fittingList = this.state.fittingList;
     this.fittingList$ = of(this.fittingList);
     this.menuItems = [
@@ -149,13 +160,11 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public updateCopiedItemList(e: Item): void {
-    this.copyPasteService.copiedItemsList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
-      this.selectedItems = data;
-      if (!this.selectedItems.includes(e)) {
-        this.selectedItems.push(e);
-      }
+    this.selectedItems = this.copyPasteService.getCopiedItemsList();
+    if (!this.selectedItems.includes(e)) {
+      this.selectedItems.push(e);
       this.copyPasteService.setCopiedItemsList(this.selectedItems);
-    });
+    }
   }
 
   public onRightClick(e: MouseEvent): void {
@@ -186,6 +195,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     this.copyPasteService.setCopiedItemsName([]);
     this.copyPasteService.setCopiedItemsList([]);
     this.copyPasteService.setDuplicateItemsList([]);
+    this.copyPasteService.setUniqueCopiedItemsList([]);
   }
 
   private retrieveCategories(selectedSystem: string): void {
@@ -355,13 +365,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
           this.storageEventRenameSystem();
         }
         break;
-      case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
-      case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
-      case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.storageEventDuplicateImportReorderedSystem();
-        }
-        break;
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
@@ -373,7 +376,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
         }
         break;
       case GlobalConstants.CanExecutePasteLogic:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+        if (
+          event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          localStorage.getItem('ManageModeOperations')
+        ) {
           this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
         }
         break;
@@ -480,31 +486,12 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     });
   }
 
-  /**
-   * Handle the events for Duplicate System, Import Systems and Reordered Systems
-   */
-  private storageEventDuplicateImportReorderedSystem(): void {
-    const systemSelected = this.state.selectedSystem;
-
-    this.updateSystemsList();
-
-    this.state.selectedSystem = systemSelected;
-  }
-
-  /**
-   * This method updates the systems list in the state
-   */
-  private updateSystemsList(): void {
-    this.facade.updateSystemList();
-    this.systemInfo$ = this.facade.selectSystems();
-    this.systemInfo$.subscribe((response) => {
-      this.state.systemList = response;
-    });
-  }
-
   //#endregion
 
   public updateState(): void {
     this.sysqueStateService.setManageSrcState(this.state);
+    this.sysqueStateService.setElectricalState(this.state);
+    this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state);
+    this.cd.detectChanges();
   }
 }

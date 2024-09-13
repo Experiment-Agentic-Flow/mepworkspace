@@ -237,7 +237,6 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   public doneClick(): void {
     new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);   
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
-    this.acrylicSurfaceService.hide();
   }
 
   public handleStorageEvent(event: StorageEvent): void {

@@ -76,9 +76,6 @@ import {
   lowPriorityRefreshDrawings,
   nextDrawing,
   nextDrawingSuccess,
-  orchestrateCopyAnnotationsToNewDrawing,
-  orchestrateCopyAnnotationsToNewDrawingError,
-  orchestrateCopyAnnotationsToNewDrawingSuccess,
   previousDrawing,
   previousDrawingSuccess,
   realignDrawingOverlay,
@@ -1329,46 +1326,7 @@ describe('DrawingsEffects', () => {
     });
   });
 
-  describe('orchestrateCopyAnnotationsToNewDrawing$', () => {
-    it('should call orchestrateCopyAnnotationsToNewDrawing and dispatch orchestrateCopyAnnotationsToNewDrawingSuccess() action when service result is valid', () => {
-      actions$ = hot('a', {
-        a: orchestrateCopyAnnotationsToNewDrawing({
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        }),
-      });
-      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
-      const serviceSpy = spyOn(drawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(of('Result'));
-
-      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
-
-      expect(effects.orchestrateCopyAnnotationsToNewDrawing$).toBeObservable(
-        hot('a', { a: orchestrateCopyAnnotationsToNewDrawingSuccess() })
-      );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call orchestrateCopyAnnotationsToNewDrawing() method and dispatch orchestrateCopyAnnotationsToNewDrawingError when the service errors', () => {
-      actions$ = hot('a', {
-        a: orchestrateCopyAnnotationsToNewDrawing({
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        }),
-      });
-      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
-      const serviceSpy = spyOn(drawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(
-        throwError('Error')
-      );
-      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
-
-      expect(effects.orchestrateCopyAnnotationsToNewDrawing$).toBeObservable(
-        hot('a', { a: orchestrateCopyAnnotationsToNewDrawingError() })
-      );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
+  
 
   describe('createDrawingVersion$', () => {
     it('should call createDrawingVersion and dispatch createDrawingVersionSuccess() and loadDrawings() actions when service result is valid', () => {

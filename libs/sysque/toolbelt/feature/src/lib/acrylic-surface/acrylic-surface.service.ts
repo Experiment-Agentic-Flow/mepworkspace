@@ -12,7 +12,7 @@ import { LocalStorageService } from '../../../../utils/src/lib/local-storage/loc
 })
 export class AcrylicSurfaceService {
 
-  private readonly localStorageKey = 'acrylicOverlay';
+  private readonly localStorageKey = GlobalConstants.ACRYLIC_OVERLAY;
   private isVisibleSubject = new BehaviorSubject<boolean>(false);
   public isVisible$ = this.isVisibleSubject.asObservable();
 

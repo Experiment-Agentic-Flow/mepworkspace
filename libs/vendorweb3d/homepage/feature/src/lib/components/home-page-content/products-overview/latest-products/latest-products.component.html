@@ -6,7 +6,12 @@
     [linkIcon]="linkIcon">
     <div class="latest-products">
       <ng-container *ngFor="let product of products">
-        <mep-product-tile [product]="product"></mep-product-tile>
+        <mep-product-tile
+          [item]="product"
+          [type]="ProductTileType.Home"
+          [itemHeight]="354"
+          [position]="ProductTilePosition.Relative"
+        ></mep-product-tile>
       </ng-container>
     </div>
   </mep-header-wrapper>
