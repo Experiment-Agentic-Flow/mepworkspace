@@ -69,6 +69,11 @@ describe('Search Actions', () => {
     expect(action.toggleTreeView).toBe(toggleTreeView);
   });
 
+  it('should create resetToggleTreeView action with payload', () => {
+    const action = SearchActions.resetToggleTreeView();
+    expect(action.type).toBe('[TreeView] Reset Toggle Tree View');
+  });
+
   it('should create selectSchedule action with payload', () => {
     const selectedSchedule = {
       path: 'ABB\\Steel',

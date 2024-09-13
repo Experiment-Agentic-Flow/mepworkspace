@@ -31,6 +31,10 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.toggleTreeView({ toggleTreeView }));
   }
 
+  resetToggleTreeView() {
+    this.store.dispatch(SearchActions.resetToggleTreeView());
+  }
+
   selectSchedule(path: string, id: string): void {
     this.store.dispatch(SearchActions.selectSchedule({ selectedSchedule: { path, id } }));
   }

@@ -4,34 +4,44 @@ import { SearchService } from '../services/search.service';
 import { MockModule } from 'ng-mocks';
 import { Vendorweb3dSearchDataAccessModule } from '@hcworkspace/vendorweb3d/search/data-access';
 import { BUILDING_DATA_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
-import { API_KEY, IMAGES_FOLDER, USER_KEY } from './constants';
+import { DEV_API_KEY, STG_API_KEY, PROD_API_KEY, IMAGES_FOLDER, USER_KEY } from './constants';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { MaterialSchedule } from '../../../../model/src/lib/models/schedule.model';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 describe('SearchService', () => {
   let httpTestingController: HttpTestingController;
   let searchService: SearchService;
   const baseUri = 'https://dev-buildingdata.mepdevelopment.net';
 
-  beforeEach(() => {
+  const setupTestBed = (env: string) => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, MockModule(Vendorweb3dSearchDataAccessModule)],
-      providers: [SearchService, { provide: BUILDING_DATA_BASE_URI, useValue: baseUri }],
+      providers: [
+        SearchService,
+        { provide: BUILDING_DATA_BASE_URI, useValue: baseUri },
+        { provide: ENVIRONMENT_TYPE, useValue: env },
+      ],
     });
 
     httpTestingController = TestBed.inject(HttpTestingController);
     searchService = TestBed.inject(SearchService);
-  });
+  };
 
   afterEach(() => {
     httpTestingController.verify();
   });
 
   it('should be created', () => {
+    setupTestBed('dev');
     expect(searchService).toBeTruthy();
   });
 
   describe('getTree', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+
     it('should get tree data successfully', () => {
       const mockTreeData: TreeNode[] = [{ folders: [], name: 'Test Tree', schedules: null }];
 
@@ -58,6 +68,10 @@ describe('SearchService', () => {
   });
 
   describe('getScheduleDataById', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+
     it('should get schedule data successfully', () => {
       const mockSchedule: MaterialSchedule = {
         data: {
@@ -91,6 +105,10 @@ describe('SearchService', () => {
   });
 
   describe('getItems', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+
     it('should get items successfully', () => {
       const mockItems = { results: [], totalCount: 0 };
 
@@ -118,22 +136,44 @@ describe('SearchService', () => {
   });
 
   describe('createHeaders', () => {
-    it('should create headers with default values', () => {
+    it('should create headers with default values for dev environment', () => {
+      setupTestBed('dev');
       const headers = searchService['createHeaders']();
       expect(headers.get('Content-Type')).toEqual('application/json');
       expect(headers.get('accept')).toEqual('application/json');
       expect(headers.get('user-Key')).toEqual(USER_KEY);
-      expect(headers.get('api-key')).toEqual(API_KEY);
+      expect(headers.get('api-key')).toEqual(DEV_API_KEY);
       expect(headers.get('imagesFolder')).toEqual('');
     });
 
-    it('should create headers with a specific imagesFolder value', () => {
+    it('should create headers with a specific imagesFolder value for dev environment', () => {
+      setupTestBed('dev');
       const headers = searchService['createHeaders'](IMAGES_FOLDER.SYSQUE);
       expect(headers.get('Content-Type')).toEqual('application/json');
       expect(headers.get('accept')).toEqual('application/json');
       expect(headers.get('user-Key')).toEqual(USER_KEY);
-      expect(headers.get('api-key')).toEqual(API_KEY);
+      expect(headers.get('api-key')).toEqual(DEV_API_KEY);
       expect(headers.get('imagesFolder')).toEqual(IMAGES_FOLDER.SYSQUE);
+    });
+
+    it('should create headers for stg environment', () => {
+      setupTestBed('stg');
+      const headers = searchService['createHeaders']();
+      expect(headers.get('Content-Type')).toEqual('application/json');
+      expect(headers.get('accept')).toEqual('application/json');
+      expect(headers.get('user-Key')).toEqual(USER_KEY);
+      expect(headers.get('api-key')).toEqual(STG_API_KEY);
+      expect(headers.get('imagesFolder')).toEqual('');
+    });
+
+    it('should create headers for prod environment', () => {
+      setupTestBed('prod');
+      const headers = searchService['createHeaders']();
+      expect(headers.get('Content-Type')).toEqual('application/json');
+      expect(headers.get('accept')).toEqual('application/json');
+      expect(headers.get('user-Key')).toEqual(USER_KEY);
+      expect(headers.get('api-key')).toEqual(PROD_API_KEY);
+      expect(headers.get('imagesFolder')).toEqual('');
     });
   });
 });
