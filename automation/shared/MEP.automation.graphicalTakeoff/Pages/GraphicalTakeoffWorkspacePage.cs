@@ -17,7 +17,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _byCalibratedOptionSidePanel = By.CssSelector("div:nth-of-type(16) > span");
     private By _byCalibrateWorkspaceDistanceInputField = By.CssSelector("#paneInput");
-    private By _byCalibrateWorkspaceScaleDialog = By.Id("calibrationContainer");
+    private By _byCalibrateWorkspaceScaleDialog = By.CssSelector("mep-calibrate-scale .docked-pane");
     private By _byCreateWorkspaceCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byCreateWorkspaceModalDialog = By.Id("createWorkspaceForm");
     private By _byCreateWorkspaceNameInputField = By.Id("createWorkspaceNameInput");
