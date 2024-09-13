@@ -59,6 +59,11 @@
       background-color: $col_white;
     }
 
+    &.dx-editor-cell:not(.dx-datagrid-cell-expandable) { // Specific fix after upgrade to DevExtreme 24.1 to keep the desired padding
+      background-color: $col_white;
+      padding-left: $tb_row_padding_left; 
+    }
+
     & div.dx-template-wrapper {
       vertical-align: middle;
       font-size: $tb_row_font_size;
@@ -69,6 +74,7 @@
       line-height: $tb_row_height;
     }
   }
+
   &.dx-row-inserted td div.dx-template-wrapper {
     background-color: $col_white;
   }
