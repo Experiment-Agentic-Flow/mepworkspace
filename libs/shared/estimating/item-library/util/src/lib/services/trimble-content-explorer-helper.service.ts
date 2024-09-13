@@ -61,8 +61,11 @@ export class TrimbleContentExplorerHelperService {
       ? DiscountOrigin.CompanyDefined
       : null;
     const laborType = laborUnit;
-    const isCompanyDefinedLabor =
-      extendedDiscoveryItem.customLaborManuallyChanged && laborUnit === LaborUnits.TrimbleLabor;
+    const hasCustomLaborManuallyChanged = extendedDiscoveryItem.customLaborManuallyChanged;
+    if (hasCustomLaborManuallyChanged) {
+      extendedDiscoveryItem.laborValues[LaborUnits.CustomLabor] = extendedDiscoveryItem.customLabor;
+    }
+    const isCompanyDefinedLabor = hasCustomLaborManuallyChanged && laborUnit === LaborUnits.TrimbleLabor;
     const laborOrigin = isCompanyDefinedLabor ? LaborOrigin.CompanyDefined : null;
     const laborHours = isCompanyDefinedLabor ? extendedDiscoveryItem.customLabor : baseContentItem.laborHours;
 
@@ -70,12 +73,13 @@ export class TrimbleContentExplorerHelperService {
       ...baseContentItem,
       netPrice,
       priceOrigin,
-      
+
       discountOrigin,
       discountMultiplier,
       laborHours,
       laborType,
       laborOrigin,
+      laborValues: extendedDiscoveryItem.laborValues,
     };
     return item;
   }

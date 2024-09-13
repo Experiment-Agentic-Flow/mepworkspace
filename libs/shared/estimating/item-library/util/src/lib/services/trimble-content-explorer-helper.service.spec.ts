@@ -10,6 +10,7 @@ import {
   TrimbleContentProps,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { TrimbleContentExplorerHelperService } from './trimble-content-explorer-helper.service';
+import { LaborValues } from '@hcworkspace/shared/content/provider/model';
 
 describe('Service: RegionsIndustriesHelper', () => {
   let service: TrimbleContentExplorerHelperService;
@@ -331,6 +332,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         discountMultiplier: 1,
         customLabor: 60,
         customLaborManuallyChanged: true,
+        laborValues: {},
       } as ExtendedDiscoveryItem;
 
       const laborUnit = LaborUnits.TrimbleLabor;
@@ -392,6 +394,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         customLabor: 60,
         customLaborManuallyChanged: true,
         netPriceManuallyChanged: true,
+        laborValues: {},
       } as ExtendedDiscoveryItem;
 
       const laborUnit = LaborUnits.MCAALabor;
@@ -553,5 +556,126 @@ describe('Service: RegionsIndustriesHelper', () => {
       );
     });
 
+    it('should add Custom Labor in laborValues if custom labor has been changed at company level', () => {
+      const contentItem = {
+        catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+        catalogNumber: 'catalog-number-1',
+        itemId: 'id-1',
+        itemDescription: 'item-description-1',
+        itemType: 'item-type-1',
+        installationType: 'installation-type-1',
+        material: 'material-1',
+        color: 'color-1',
+        finish: 'finish-1',
+        laborHours: 10,
+        laborQuantity: 100,
+        manufacturerName: 'manufacturer-name-1',
+        measureType: ItemMeasureType.Length,
+        priceQuantity: 100,
+        size: 'size-1',
+        unitPrice: 1000,
+        itemProps: { componentProp: 'value' },
+      } as ContentItem;
+
+      const extendedItem: ExtendedDiscoveryItem = {
+        netPrice: 1000,
+        discountMultiplier: 1,
+        customLabor: 60,
+        laborValues: { [LaborUnits.TrimbleLabor]: 0 } as LaborValues,
+        customLaborManuallyChanged: true,
+      } as ExtendedDiscoveryItem;
+
+      const laborUnit = LaborUnits.TrimbleLabor;
+
+      const result = service.configureContentItem(contentItem, extendedItem, laborUnit);
+
+      expect(result).toEqual(
+        expect.objectContaining({
+          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+          catalogNumber: 'catalog-number-1',
+          itemDescription: 'item-description-1',
+          itemId: 'id-1',
+          itemType: 'item-type-1',
+          installationType: 'installation-type-1',
+          material: 'material-1',
+          color: 'color-1',
+          finish: 'finish-1',
+          laborHours: 60,
+          laborValues: { [LaborUnits.TrimbleLabor]: 0, [LaborUnits.CustomLabor]: 60 } as LaborValues,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: ItemMeasureType.Length,
+          priceQuantity: 100,
+          laborQuantity: 100,
+          size: 'size-1',
+          unitPrice: 1000,
+          netPrice: 1000,
+          itemProps: { componentProp: 'value' },
+          discountMultiplier: 1,
+          priceOrigin: null,
+          laborType: LaborUnits.TrimbleLabor,
+          laborOrigin: LaborOrigin.CompanyDefined,
+        })
+      );
+    });
+
+    it('should not add Custom Labor in laborValues if custom labor has not been changed at company level', () => {
+      const contentItem = {
+        catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+        catalogNumber: 'catalog-number-1',
+        itemId: 'id-1',
+        itemDescription: 'item-description-1',
+        itemType: 'item-type-1',
+        installationType: 'installation-type-1',
+        material: 'material-1',
+        color: 'color-1',
+        finish: 'finish-1',
+        laborHours: 10,
+        laborQuantity: 100,
+        manufacturerName: 'manufacturer-name-1',
+        measureType: ItemMeasureType.Length,
+        priceQuantity: 100,
+        size: 'size-1',
+        unitPrice: 1000,
+        itemProps: { componentProp: 'value' },
+      } as ContentItem;
+
+      const extendedItem: ExtendedDiscoveryItem = {
+        netPrice: 1000,
+        discountMultiplier: 1,
+        laborValues: { [LaborUnits.TrimbleLabor]: 0 } as LaborValues,
+        customLaborManuallyChanged: false,
+      } as ExtendedDiscoveryItem;
+
+      const laborUnit = LaborUnits.TrimbleLabor;
+
+      const result = service.configureContentItem(contentItem, extendedItem, laborUnit);
+
+      expect(result).toEqual(
+        expect.objectContaining({
+          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
+          catalogNumber: 'catalog-number-1',
+          itemDescription: 'item-description-1',
+          itemId: 'id-1',
+          itemType: 'item-type-1',
+          installationType: 'installation-type-1',
+          material: 'material-1',
+          color: 'color-1',
+          finish: 'finish-1',
+          laborHours: 10,
+          laborValues: { [LaborUnits.TrimbleLabor]: 0 } as LaborValues,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: ItemMeasureType.Length,
+          priceQuantity: 100,
+          laborQuantity: 100,
+          size: 'size-1',
+          unitPrice: 1000,
+          netPrice: 1000,
+          itemProps: { componentProp: 'value' },
+          discountMultiplier: 1,
+          priceOrigin: null,
+          laborType: LaborUnits.TrimbleLabor,
+        })
+      );
+    });
   });
 });
