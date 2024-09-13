@@ -62,7 +62,8 @@ export class SxmobileProjectsService {
 
     const payload: ListSearchRequest = {
       industryType,
-      filters
+      filters,
+      returnFacets: true
     };
 
     return this.httpClient.post(

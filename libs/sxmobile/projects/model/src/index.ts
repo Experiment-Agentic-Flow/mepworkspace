@@ -12,3 +12,6 @@ export * from './lib/models/product-virtual.interface';
 export * from './lib/models/product-list-config.interface';
 export * from './lib/models/product-tile-types.enum';
 export * from './lib/models/product-tile-position.enum';
+export * from './lib/models/facets.model';
+export * from './lib/models/facets-item.model';
+export * from './lib/models/paginated-products.model';

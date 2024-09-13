@@ -11,6 +11,7 @@ import {
   QuantityUom,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
+import { PaginatedProducts } from "@hcworkspace/sxmobile/projects/model";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -19,7 +20,7 @@ export interface SxmobileProjectsState {
   projects: Paginated<ProcurementProject>;
   presetLists: Paginated<PresetList>;
   purchaseLists: Paginated<PurchaseList>;
-  listProducts: Paginated<ProductItem>;
+  listProducts: PaginatedProducts<ProductItem>;
   presetListsIndustries: string[];
   selectedPresetListsIndustry: IndustryType;
   selectedProject: ProcurementProject;
