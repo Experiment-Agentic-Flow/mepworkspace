@@ -15,7 +15,6 @@ import {
   AnnotationFiltersPanelComponent,
   AnnotationFlyoutComponent,
   AnnotationPropertiesComponent,
-  CalibrateDrawingPaneComponent,
   CanvasAlertComponent,
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
@@ -72,6 +71,7 @@ import {
   CanvasManager,
   ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
+  SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   AddImageComponent,
@@ -121,7 +121,6 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { Guid } from 'guid-typescript';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
@@ -162,6 +161,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let symbolPointsFacade: SymbolPointsFacade;
   let toastService: MepToastService;
   let toolsProvider: ToolsProvider;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(async () => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -323,6 +323,10 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(annotationsFacade);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
     drawingsApi = MockService(DrawingsApi, {
       activeDrawingScale$: EMPTY,
       allActiveAndInactiveDrawings$: EMPTY,
@@ -411,7 +415,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AnnotationFiltersPanelComponent),
         MockComponent(AnnotationFlyoutComponent),
         MockComponent(AnnotationPropertiesComponent),
-        MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(CanvasAlertComponent),
         MockComponent(CanvasComponent),
         MockComponent(CanvasLayoutComponent),
@@ -479,6 +482,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: AutocountApi, useValue: autocountApi },
         { provide: DrawingViewsApi, useValue: drawingViewsApi },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     }).compileComponents();
   });
@@ -1084,13 +1088,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-    it('should set the currentScale when currentDrawingScale$ emits a value on ngOnInit', () => {
-      drawingsApi.activeDrawingScale$ = of(<any>{ id: 'test-scale-1' });
-      createComponent();
-      expect(component.currentScale).toEqual({ id: 'test-scale-1' });
-    });
-  });
-
   describe('canRotate$', () => {
     it('should only be true when there are no annotations and no views and a drawing is selected and not resulted from compare', async () => {
       const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
@@ -1522,7 +1519,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.ngOnInit();
         fixture.detectChanges();
         expect(component.selectedEstimateName).toEqual('estimateName');
-        expect(component.knownLength.uom.isMetric).toEqual(true);
       });
 
       describe('toggleAddersAndElevations command', () => {
@@ -1822,282 +1818,19 @@ describe('MainGraphicalTakeoffComponent', () => {
     }));
   });
 
-  describe('Calibration', () => {
-    let canvasElement: HTMLElement;
-    beforeEach(() => {
+  describe('onCalibrateScaleChangeCancelled', () =>{
+    it('should call open scale selector from main toolbar', () => {
       createComponent();
-      canvasElement = document.createElement('canvas');
-      jest.spyOn(canvasElement.classList, 'add');
-      jest.spyOn(canvasElement.classList, 'remove');
-      jest.spyOn(document, 'getElementsByClassName').mockImplementation(((classNames) => {
-        return classNames === 'upper-canvas' ? [canvasElement] : null;
-      }) as any);
-    });
+      jest.spyOn(component.mainToolbar, 'openScaleSelector');
 
-    describe('startCalibration()', () => {
-      it('should set isCalibratePaneVisible to true', () => {
-        component.isCalibratePaneVisible = false;
-        component.startCalibration();
-        expect(component.isCalibratePaneVisible).toBeTruthy();
-      });
+      component.onCalibrateScaleChangeCancelled();
 
-      it('should add css class to canvas element', () => {
-        component.startCalibration();
-        expect(canvasElement.classList.add).toHaveBeenCalledWith('canvas-calibrate');
-      });
-
-      it('should set pane title for drawing calibration if a workspace calibration is not pending', () => {
-        component.pendingWorkspaceCalibration = null;
-
-        component.startCalibration();
-        fixture.detectChanges();
-
-        const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
-        expect(paneElement.componentInstance.titleText).toEqual('sharedAnnotations.drawings.calibrate.title');
-      });
-
-      it('should set pane title for workspace calibration if pending', () => {
-        component.pendingWorkspaceCalibration = {} as SaveWorkspaceCallbackData;
-
-        component.startCalibration();
-        fixture.detectChanges();
-
-        const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
-        expect(paneElement.componentInstance.titleText).toEqual('sharedAnnotations.drawings.calibrate.titleWorkspace');
-      });
-    });
-
-    describe('onCalibrateComplete()', () => {
-      it('should do nothing if calculatedScale is not set', () => {
-        component.calculatedScale = null;
-        component.isCalibratePaneVisible = true;
-
-        component.onCalibrateComplete();
-
-        expect(component.isCalibratePaneVisible).toBeTruthy();
-      });
-
-      describe('if calculated scale is set', () => {
-        beforeEach(() => {
-          component.isCalibratePaneVisible = true;
-
-          component.activeDrawing = {
-            id: 'activeDrawingId',
-            scaleId: 'originalScaleId',
-          } as Drawing;
-
-          component.calculatedScale = {
-            drawingUoM: { isMetric: true },
-            screenLength: 3.56,
-            drawingLength: 12.34,
-          };
-
-          jest.spyOn(component, 'calculateScaleMultiplierRatio');
-          jest.spyOn(component, 'updateAnnotationsForScaleChange');
-        });
-
-        describe('applyCalculatedScaleToPendingWorkspace()', () => {
-          beforeEach(() => {
-            component.pendingWorkspaceCalibration = {
-              workspace: { id: 'workspace-id' },
-              saveCallback: jest.fn(),
-              cancelCallback: jest.fn(),
-            };
-
-            jest.spyOn(Guid, 'create').mockReturnValue({ toString: () => 'new-guid' } as any);
-          });
-
-          it('should set a metric detail scale and save', (done) => {
-            component.calculatedScale.drawingUoM.isMetric = true;
-
-            jest.spyOn(component.pendingWorkspaceCalibration, 'saveCallback').mockImplementation(() => {
-              expect(component.pendingWorkspaceCalibration.workspace.detailScale).toEqual({
-                drawingId: 'activeDrawingId',
-                drawingLength: 12.34,
-                drawingUoM: { isMetric: true },
-                id: 'new-guid',
-                name: '3.56cm = 12.34m',
-                screenLength: 3.56,
-              });
-              done();
-            });
-
-            component.onCalibrateComplete();
-
-            expect(component.pendingWorkspaceCalibration).toBeFalsy();
-          });
-
-          it('should set an imperial detail scale and save', (done) => {
-            component.calculatedScale.drawingUoM.isMetric = false;
-
-            jest.spyOn(component.pendingWorkspaceCalibration, 'saveCallback').mockImplementation(() => {
-              expect(component.pendingWorkspaceCalibration.workspace.detailScale).toEqual({
-                drawingId: 'activeDrawingId',
-                drawingLength: 12.34,
-                drawingUoM: { isMetric: false },
-                id: 'new-guid',
-                name: `1" = 12.34'`,
-                screenLength: 3.56,
-              });
-              done();
-            });
-
-            component.onCalibrateComplete();
-
-            expect(component.pendingWorkspaceCalibration).toBeFalsy();
-          });
-        });
-
-        describe('applyCalculatedScaleToActiveDrawing()', () => {
-          beforeEach(() => {
-            component.pendingWorkspaceCalibration = null;
-          });
-
-          it('should call saveCalibratedDrawingScale, setScaleOnDrawing and updateAnnotationsForScaleChange with metric scale when isMetric is true', () => {
-            component.calculatedScale.drawingUoM.isMetric = true;
-
-            component.onCalibrateComplete();
-
-            expect(drawingsApi.saveCalibratedDrawingScale).toHaveBeenCalledWith(
-              expect.objectContaining({
-                name: '3.56cm = 12.34m',
-              })
-            );
-
-            expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
-            expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
-          });
-
-          it('should saveCalibratedDrawingScale, setScaleOnDrawing and updateAnnotationsForScaleChange with imperial scale', () => {
-            component.calculatedScale.drawingUoM.isMetric = false;
-
-            component.onCalibrateComplete();
-
-            expect(drawingsApi.saveCalibratedDrawingScale).toHaveBeenCalledWith(
-              expect.objectContaining({
-                name: '1" = 12.34\'',
-              })
-            );
-
-            expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
-            expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
-          });
-        });
-
-        describe('disableCalibrateScaleMode()', () => {
-          it('should remove css class from canvas element', () => {
-            component.onCalibrateComplete();
-            expect(canvasElement.classList.remove).toHaveBeenCalledWith('canvas-calibrate');
-          });
-
-          it('should set isCalibratePaneVisible to false', () => {
-            component.onCalibrateComplete();
-            expect(component.isCalibratePaneVisible).toBeFalsy();
-          });
-
-          it('should reset calculatedScale', () => {
-            component.onCalibrateComplete();
-            expect(component.calculatedScale).toBeFalsy();
-          });
-        });
-      });
-    });
-
-    describe('onCalibrateInputChanged()', () => {
-      it('should call canvasManager.setCalibrateKnownLength with knownValue', () => {
-        component.onCalibrateInputChanged(123);
-
-        expect(component.knownLength.value).toEqual(123);
-        expect(canvasManager.setCalibrateKnownLength).toHaveBeenCalledWith(component.knownLength);
-      });
-    });
-
-    describe('onCalibrateCancel', () => {
-      beforeEach(() => {
-        component.activeDrawing = {
-          id: 'activeDrawingId',
-          scaleId: 'originalScaleId',
-        } as Drawing;
-        component.calculatedScale = {
-          id: 'newScaleId',
-          drawingId: 'drawingId',
-          drawingUoM: {
-            isMetric: true,
-          },
-          screenLength: 10,
-          drawingLength: 1,
-        };
-        component.isCalibratePaneVisible = true;
-        jest.spyOn(component.mainToolbar, 'openScaleSelector');
-      });
-
-      describe('if workspace is pending calibration', () => {
-        beforeEach(() => {
-          component.pendingWorkspaceCalibration = {
-            workspace: { id: 'workspace-id' },
-            saveCallback: jest.fn(),
-            cancelCallback: jest.fn(),
-          };
-        });
-
-        it('should cancel the workspace', (done) => {
-          jest.spyOn(component.pendingWorkspaceCalibration, 'cancelCallback').mockImplementation(() => {
-            done();
-          });
-
-          component.onCalibrateCancel();
-
-          expect(component.pendingWorkspaceCalibration).toBeFalsy();
-        });
-
-        it('should NOT reopen the scales dropdown', fakeAsync(() => {
-          component.onCalibrateCancel();
-          flush();
-
-          expect(component.mainToolbar.openScaleSelector).not.toHaveBeenCalled();
-        }));
-      });
-
-      it('if calibrating the active drawing, should reopen the scales dropdown', fakeAsync(() => {
-        component.onCalibrateCancel();
-        flush();
-
-        expect(component.mainToolbar.openScaleSelector).toHaveBeenCalled();
-      }));
-
-      describe('disableCalibrateScaleMode()', () => {
-        it('should remove css class from canvas element', () => {
-          component.onCalibrateCancel();
-          expect(canvasElement.classList.remove).toHaveBeenCalledWith('canvas-calibrate');
-        });
-
-        it('should set isCalibratePaneVisible to false', () => {
-          component.onCalibrateCancel();
-          expect(component.isCalibratePaneVisible).toBeFalsy();
-        });
-
-        it('should reset calculatedScale', () => {
-          component.onCalibrateCancel();
-          expect(component.calculatedScale).toBeFalsy();
-        });
-      });
+      expect(component.mainToolbar.openScaleSelector).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('onNotifyUser()', () => {
     describe('presentCalibratedScaleCallBack', () => {
-      it('should set calculatedScale', () => {
-        const calculatedScale = 'calculatedScale';
-        const event = {
-          name: CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack,
-          data: { calculatedScale },
-        } as CanvasCallback;
-
-        createComponent().onNotifyUser(event);
-
-        expect(component.calculatedScale).toEqual(calculatedScale);
-      });
-
       it('should focus calibrate pane input after 5ms', fakeAsync(() => {
         const element = { focus: jest.fn() };
         jest.spyOn(document, 'getElementById').mockImplementation(((elementId) => {
@@ -2887,24 +2620,23 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-    describe('on "calibrateWorkspaceCallback"', () => {
-      it('should start workspace calibration', () => {
-        createComponent();
-        jest.spyOn(component, 'startCalibration');
+  describe('on "calibrateWorkspaceCallback"', () => {
+    it('should start workspace calibration', () => {
+       createComponent();
+       jest.spyOn(component.sharedGraphicalTakeoffFacade, 'setPendingCalibration');
 
-        const data = { workspace: { id: 'workspaceId' } } as SaveWorkspaceCallbackData;
-        component.onCanvasInputRequiredEvent({
-          name: CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback,
-          type: CANVAS_CALLBACK_TYPE.input,
-          data,
-        });
-
-        expect(component.pendingWorkspaceCalibration).toBe(data);
-        expect(component.startCalibration).toHaveBeenCalled();
-      });
+       const data = { workspace: { id: 'workspaceId' }, saveCallback: () => {}, cancelCallback: () => {} } as SaveWorkspaceCallbackData;
+       component.onCanvasInputRequiredEvent({
+         name: CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback,
+         type: CANVAS_CALLBACK_TYPE.input,
+         data,
+       });
+       
+      expect(component.sharedGraphicalTakeoffFacade.setPendingCalibration).toHaveBeenCalledWith({saveCallback: data.saveCallback, cancelCallback: data.cancelCallback});
     });
+   });
   });
-
+});
   describe('load job styles in ngOnInit', () => {
     it('should load job styles when they are not loaded', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
