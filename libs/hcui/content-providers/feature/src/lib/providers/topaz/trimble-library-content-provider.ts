@@ -25,38 +25,14 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
     const itemDetails$ = this.topazComponentProvider.getContentDetails(itemId);
     return itemDetails$.pipe(
       withLatestFrom(this.estimateApi.laborUnits$),
-      switchMap(([itemDetails, laborUnit]) => {        
-        return this.trimbleContentExplorerHelperService.setCustomProperties([itemDetails], laborUnit).then((updatedItem) => {
-          return updatedItem[0];
-        });
+      switchMap(([itemDetails, laborUnit]) => {
+        return this.trimbleContentExplorerHelperService
+          .setCustomPropertiesForContentItems([itemDetails], laborUnit)
+          .then((updatedItem) => {
+            return updatedItem[0];
+          });
       })
     );
   }
 
-  // private setCustomProperties(itemId: string, contentItem: ContentItem, laborUnit: LaborUnits): Promise<ContentItem> {
-  //   this.trimbleContentExplorerApi.getExtendedData([itemId]);
-
-  //   return new Promise((resolve, reject) => {
-  //     this.trimbleContentExplorerApi.extendedData$
-  //       .pipe(
-  //         filter((extendedData) => !!extendedData),
-  //         take(1)
-  //       )
-  //       .subscribe((extendedData) => {
-  //         const extendedDiscoveryItem = this.trimbleContentExplorerHelperService.calculateCustomProperties(
-  //           contentItem as unknown as DiscoveryItem,
-  //           extendedData[0]
-  //         );
-
-          // const item: ContentItem = this.trimbleContentExplorerHelperService.configureContentItem(
-          //   contentItem,
-          //   extendedDiscoveryItem,
-          //   laborUnit
-          // );
-  //         const item: ContentItem = this.trimbleContentExplorerHelperService.configureContentItem(contentItem, extendedDiscoveryItem, laborUnit)
-
-  //         resolve(item);
-  //       });
-  //   });
-  // }
 }

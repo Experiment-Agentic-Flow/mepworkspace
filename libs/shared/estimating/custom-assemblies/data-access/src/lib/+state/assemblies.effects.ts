@@ -13,22 +13,21 @@ import {
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Observable, forkJoin, from, of } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { Observable, forkJoin, of } from 'rxjs';
+import { catchError, concatMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
-import { TrimbleContentListItem } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { AssembliesService } from '../services/assemblies.service';
 import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesHelper } from './assemblies.helper';
-import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable()
 export class AssembliesEffects {
@@ -42,8 +41,8 @@ export class AssembliesEffects {
     private assembliesFacade: AssembliesFacade,
     private router: Router,
     private customAssembliesService: CustomAssembliesApi,
-    private trimbleContentExplorerApi: TrimbleContentExplorerApi,
-    private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService
+    private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
 
   loadAssemblyItems$ = createEffect(() =>
@@ -96,7 +95,8 @@ export class AssembliesEffects {
   searchForItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.searchForItems),
-      switchMap((action) => {
+      withLatestFrom(this.featureFlagsApi.featureTopazUserPricing$),
+      switchMap(([action, featureTopazUserPricing]) => {
         //Prevent making a request if there are no items
         if (action.assemblyItems.length === 0) {
           return of(AssembliesActions.addAssemblyItems({ assemblyItems: [] }));
@@ -114,21 +114,30 @@ export class AssembliesEffects {
             ? contentListManagerItems.map((item) => item.sourceId)
             : [];
 
-        const topazComponentsRequests: Observable<DiscoveryItem>[] = [];
+        const topazComponentsRequests: Observable<DiscoveryItem[]>[] = [];
         let index = 0;
 
         while (index < topazItemIds.length) {
-          const observableArray = this.customAssembliesService
+          const topazDiscoveryItems = this.customAssembliesService
             .getTopazItemsDetails(topazItemIds.slice(index, index + this.Topaz_Query_Limit))
             .pipe(
-              mergeMap((items) => from(items)), // Flatten the array of observables
-              map((item) => discoveryItemMapper.mapToDiscoveryItem(item, LaborUnits.TrimbleLabor))
+              map((items) =>
+                items.map((item) => {
+                  return discoveryItemMapper.mapToDiscoveryItem(item, LaborUnits.TrimbleLabor);
+                })
+              ),
+              switchMap((items) => {
+                return featureTopazUserPricing
+                  ? this.trimbleContentExplorerHelperService
+                      .setCustomPropertiesForDiscoveryItems(items, LaborUnits.TrimbleLabor)
+                      .then((updatedItems) => {
+                        return updatedItems;
+                      })
+                  : of(items);
+              })
             );
 
-          topazComponentsRequests.push(observableArray);
-          // topazComponentsRequests.push(
-          //   this.customAssembliesService.getTopazItemsDetails(topazItemIds.slice(index, index + this.Topaz_Query_Limit))
-          // );
+          topazComponentsRequests.push(topazDiscoveryItems);
           index += this.Topaz_Query_Limit;
         }
 
@@ -154,8 +163,7 @@ export class AssembliesEffects {
             ? of([])
             : forkJoin(topazComponentsRequests).pipe(
                 map((items) => {
-                  items = [].concat(...items);
-                  const topazResponses = items.map((item) => AssembliesHelper.convertToTopazData(item));
+                  const topazResponses = items.flat().map((item) => AssembliesHelper.convertToTopazData(item));
                   const modifiedItems = topazItems.map((item) => {
                     const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
                     let assemblyItem = AssembliesHelper.convertTopazItemToAssemblyItemUi(matchingTopazItem, item);
@@ -163,13 +171,6 @@ export class AssembliesEffects {
                     return assemblyItem;
                   });
                   return modifiedItems;
-                }),
-                switchMap((topazResponseItems) => {
-                  return this.trimbleContentExplorerHelperService
-                    .setCustomPropertiesForAssemblies(topazResponseItems)
-                    .then((updatedItems) => {
-                      return updatedItems;
-                    });
                 })
               );
 
@@ -185,41 +186,6 @@ export class AssembliesEffects {
       })
     )
   );
-
-  private setCustomProperties(topazData: AssemblyItemUi[]): Promise<AssemblyItemUi[]> {
-    const topazIds = topazData.map((item) => item.sourceId);
-
-    this.trimbleContentExplorerApi.getExtendedData(topazIds);
-
-    return new Promise((resolve, reject) => {
-      this.trimbleContentExplorerApi.extendedData$
-        .pipe(
-          filter((extendedData) => !!extendedData),
-          take(1)
-        )
-        .subscribe((extendedData) => {
-          const customItemsListMap = this.createMapOfCustomItems(extendedData);
-
-          const data = topazData.map((item) => {
-            const foundExtendedAttributesItem = customItemsListMap.get(item.sourceId);
-
-            return this.trimbleContentExplorerHelperService.updateCustomPropertiesForAssemblyItem(
-              item,
-              foundExtendedAttributesItem
-            );
-          });
-          return resolve(data);
-        });
-    });
-  }
-
-  private createMapOfCustomItems(items: TrimbleContentListItem[]): Map<string, TrimbleContentListItem> {
-    const map = new Map<string, TrimbleContentListItem>();
-    items.forEach((item) => {
-      map.set(item.sourceIdentifier, item);
-    });
-    return map;
-  }
 
   loadAssemblies$ = createEffect(() =>
     this.actions$.pipe(
