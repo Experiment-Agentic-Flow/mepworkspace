@@ -40,6 +40,10 @@ export const searchReducer = createReducer(
     ...state,
     toggleTreeView,
   })),
+  on(searchActions.resetToggleTreeView, (state) => ({
+    ...state,
+    toggleTreeView: initialState.toggleTreeView,
+  })),
   on(searchActions.selectSchedule, (state, { selectedSchedule }) => ({ ...state, selectedSchedule })),
   on(searchActions.setSearchBreadcrumbs, (state, { searchBreadcrumbs }) => ({
     ...state,

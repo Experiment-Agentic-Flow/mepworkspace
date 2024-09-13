@@ -220,5 +220,14 @@ describe('Search Reducer', () => {
       const newState = searchReducer(initialState, action);
       expect(newState.toggleTreeView).toEqual(true);
     });
+
+    it('should clear toggleTreeView when reset action was called', () => {
+      const action = SearchActions.resetToggleTreeView();
+
+      const originalState = { ...initialState, toggleTreeView: false };
+      const result = searchReducer(originalState, action);
+
+      expect(result.toggleTreeView).toEqual(initialState.toggleTreeView);
+    });
   });
 });
