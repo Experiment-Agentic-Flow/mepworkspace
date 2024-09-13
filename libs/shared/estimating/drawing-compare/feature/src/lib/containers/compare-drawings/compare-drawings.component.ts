@@ -20,6 +20,7 @@ import { DrawingCompareSnackbarService } from '../../services/drawing-compare-sn
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { flags } from '@hcworkspace/shared/estimating/drawing-compare/flags';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-compare-drawings',
@@ -182,10 +183,13 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
       if (this.featureDrawingVersioningSagaEnabled) {
-        this.versionDrawingsApi.orchestrateCopyAnnotations(
-          originalDrawing.id,
-          revisedDrawing.id,
-          this.currentMatrix
+        this.versionDrawingsApi.orchestrateCopyAnnotations([{
+          correlationId: Guid.create().toString(),
+          originalDrawingId: originalDrawing.id,
+          revisedDrawingId: revisedDrawing.id,
+          matrix: this.currentMatrix,
+          estimateId: this.estimateId
+        }]
         );
       }
       else{

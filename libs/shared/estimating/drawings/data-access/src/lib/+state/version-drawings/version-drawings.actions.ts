@@ -12,11 +12,11 @@ export const orchestrateCopyAnnotationsToNewDrawingError = createAction(
 
 export const orchestrateCopyAnnotationsToNewDrawing = createAction(
     '[Version Drawings] Orchestrate Copy Annotations',
-    props<{ originalDrawingId: string; revisedDrawingId: string; matrix: TransformMatrix }>()
+    props<{ versionDrawingRequests: VersionDrawingRequest[] }>()
 );
 
 export const orchestrateCopyAnnotationsToNewDrawingStarted = createAction(
     '[Version Drawings] Orchestrate Copy Annotations Started',
-    props<{ versionDrawingRequest: VersionDrawingRequest }>()
+    props<{ versionDrawingRequests: VersionDrawingRequest[] }>()
 );
 
