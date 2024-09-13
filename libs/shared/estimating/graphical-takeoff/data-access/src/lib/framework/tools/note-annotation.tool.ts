@@ -3,6 +3,7 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { FabricNoteAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -16,8 +17,8 @@ export class NoteAnnotationTool extends AnnotationTool {
   private note: FabricNoteAnnotation;
   private mouseStartCoord: any;
 
-  constructor(utilities: Utilities) {
-    super(utilities);
+  constructor(sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, utilities: Utilities) {
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   protected getDefaultOptions() {
