@@ -23,8 +23,9 @@ export class SxmobileProjectsFacade {
   allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
   allListProducts$ = this.store.select(projectsQuery.getListProducts);
+  commodity$ = this.store.select(projectsQuery.getListProductsCommodity);
+  dropdownButtons$ = this.store.select(projectsQuery.getListDropdownButtons);
   allListProductsItems$ = this.store.select(projectsQuery.getListProductsItems);
-  commodityCodes$ = this.store.select(projectsQuery.getListProductsItemsCommodityCodes);
   allListProductsTotalItems$ = this.store.select(projectsQuery.getListProductsTotalItems);
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
   selectedList$ = this.store.select(projectsQuery.getSelectedList);

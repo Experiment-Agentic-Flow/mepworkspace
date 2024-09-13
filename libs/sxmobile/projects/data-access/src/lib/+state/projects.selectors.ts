@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
-import { ProductItem } from "@hcworkspace/sxmobile/projects/model";
+import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
 
 // Lookup the 'Projects' feature state managed by NgRx
 export const getProjectsState = createFeatureSelector<SxmobileProjectsState>(PROJECTS_FEATURE_KEY);
@@ -16,14 +16,41 @@ const getPurchaseLists = createSelector(getProjectsState, (state) => state.purch
 const getPurchaseListItems = createSelector(getPurchaseLists, (state) => state?.items);
 const getListProducts = createSelector(getProjectsState, (state) => state?.listProducts);
 const getListProductsItems = createSelector(getListProducts, (state) => state?.items);
-const getListProductsItemsCommodityCodes = createSelector(getListProductsItems, (state) => {
-  return [...new Set(state?.map((item: ProductItem) => item.commodityName))].map(
-    (commodityName: string, index: number) => ({
-      id: index,
-      active: false,
-      text: commodityName,
-    })
-  );
+const getListProductsFacets = createSelector(getListProducts, (state) => state?.facets);
+const getListProductsCommodity = createSelector(getListProductsFacets, (state) =>
+  state?.commodity.map((item: FacetsItem, index: number) => ({
+    ...item,
+    id: index,
+    active: false,
+  }))
+);
+const getListProductsMaterial = createSelector(getListProductsFacets, (state) =>
+  state?.material.map((item: FacetsItem, index: number) => ({
+    ...item,
+    id: index,
+    active: false,
+  }))
+);
+const getListProductsSize = createSelector(getListProductsFacets, (state) =>
+  state?.size.map((item: FacetsItem, index: number) => ({
+    ...item,
+    id: index,
+    active: false,
+  }))
+);
+const getListDropdownButtons = createSelector(getListProductsMaterial, getListProductsSize, (material, size) => {
+  return [
+    {
+      text: 'Material',
+      id: 'material',
+      items: material,
+    },
+    {
+      text: 'Size',
+      id: '1',
+      items: size,
+    },
+  ];
 });
 const getListProductsTotalItems = createSelector(getListProducts, (state) => state?.totalItems);
 
@@ -52,7 +79,11 @@ export const projectsQuery = {
   getPurchaseListItems,
   getListProducts,
   getListProductsItems,
-  getListProductsItemsCommodityCodes,
+  getListProductsFacets,
+  getListProductsCommodity,
+  getListProductsMaterial,
+  getListProductsSize,
+  getListDropdownButtons,
   getListProductsTotalItems,
   getSelectedProject,
   getSelectedList,

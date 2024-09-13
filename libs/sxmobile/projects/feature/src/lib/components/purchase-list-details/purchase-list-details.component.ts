@@ -19,6 +19,7 @@ import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants'
 import { PURCHASE_LIST_DROPDOWN_BUTTONS } from '../../assets/constants/purchase-list-dropdown-buttons.contants';
 import { filter } from "rxjs/operators";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
+import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -91,7 +92,8 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   };
   productListLength = 0; // todo remove this
   totalItems$: Observable<number>;
-  commodityCodes$: Observable<{id: number; active: boolean; text: string}[]>;
+  commodity$: Observable<FacetsItem[]>;
+  dropdownButtons$: Observable<any[]>;
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
@@ -119,7 +121,8 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
         this.productListLength = [...listProducts].length;
       });
 
-    this.commodityCodes$ = this.projectsFacade.commodityCodes$;
+    this.commodity$ = this.projectsFacade.commodity$;
+    this.dropdownButtons$ = this.projectsFacade.dropdownButtons$;
     this.totalItems$ = this.projectsFacade.allListProductsTotalItems$;
   }
 
