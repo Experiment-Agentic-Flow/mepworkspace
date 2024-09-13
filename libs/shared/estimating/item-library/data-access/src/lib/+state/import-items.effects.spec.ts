@@ -407,7 +407,6 @@ describe('ImportItemsEffects', () => {
 
         const emits = [];
         subject.uploadFileWithProgress$.subscribe((action) => emits.push(action));
-
         actions$.next(ImportItemsActions.startImportSuccess({ fileUploadUrl: 'url' }));
         tick(cancelAfterMs);
 

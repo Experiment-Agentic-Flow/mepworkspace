@@ -153,6 +153,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     projectName: '',
     projectAndPanelName: [],
     wirefillSpec: '',
+    panelName: ''
   };
   const sourceState: SysqueElectricalState = {
     selectedSystem: 'System2',
@@ -176,6 +177,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     projectName: '',
     projectAndPanelName: [],
     wirefillSpec: '',
+    panelName: ''
   };
   let cdr = {
     detectChanges: jest.fn(),
@@ -401,6 +403,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     const sourceState: SysqueElectricalState = {
@@ -437,6 +440,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     component.IsCopyCategory = false;
@@ -498,6 +502,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     const sState: SysqueElectricalState = {
       selectedSystem: 'System2',
@@ -527,6 +532,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     component.IsCopyCategory = false;
     jest.spyOn(component, 'getSelectedItemsDetails');
@@ -768,6 +774,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     // Act
@@ -801,6 +808,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     // Act
@@ -845,6 +853,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     jest.spyOn(electricalStateService, 'getManageSrcState').mockReturnValue(mockState);
     jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);
@@ -879,6 +888,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     jest.spyOn(electricalStateService, 'getManageSrcState').mockReturnValue(mockState);
     jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);

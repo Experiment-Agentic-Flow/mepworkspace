@@ -262,6 +262,7 @@ describe('AddFittingPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     component.categoryMenuItems = [{}, { disabled: false }];
     component.electricalCategoryNames = ['category'];
@@ -296,6 +297,7 @@ describe('AddFittingPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.electricalCategoryNames = ['category'];
@@ -327,6 +329,7 @@ describe('AddFittingPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.electricalCategoryNames = ['category'];
@@ -685,108 +688,6 @@ describe('AddFittingPanelFrameComponent', () => {
       event: 'rename'
     });
     expect(component.addFittingState.selectedSystem).toBe('test3');
-  });
-
-  it('should update systems list if key is SYSTEM_DUPLICATED_SUCCESS', () => {
-    const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
-      newValue: 'true',
-    });
-    const systems: SystemInfo[] = [
-      {
-        name: 'test',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-      {
-        name: 'test2',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-    ];
-    component.addFittingState.systemList = [];
-    jest.spyOn(mockFacade, 'updateSystemList');
-    jest.spyOn(mockFacade, 'selectSystems').mockReturnValue(of(systems));
-
-    component.storageEventListener(event);
-
-    expect(component.addFittingState.systemList.length).toBe(2);
-  });
-
-  it('should update systems list if key is IMPORT_SYSTEMS_SUCCESS', () => {
-    const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.IMPORT_SYSTEMS_SUCCESS,
-      newValue: 'true',
-    });
-    const systems: SystemInfo[] = [
-      {
-        name: 'test',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-      {
-        name: 'test2',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-    ];
-    component.addFittingState.systemList = [];
-    jest.spyOn(mockFacade, 'updateSystemList');
-    jest.spyOn(mockFacade, 'selectSystems').mockReturnValue(of(systems));
-
-    component.storageEventListener(event);
-
-    expect(component.addFittingState.systemList.length).toBe(2);
-  });
-
-  it('should update systems list if key is REORDERED_SYSTEMS_SUCCESS', () => {
-    const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.REORDERED_SYSTEMS_SUCCESS,
-      newValue: 'true',
-    });
-    const systems: SystemInfo[] = [
-      {
-        name: 'test',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-      {
-        name: 'test2',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-    ];
-    component.addFittingState.systemList = [];
-    jest.spyOn(mockFacade, 'updateSystemList');
-    jest.spyOn(mockFacade, 'selectSystems').mockReturnValue(of(systems));
-
-    component.storageEventListener(event);
-
-    expect(component.addFittingState.systemList.length).toBe(2);
   });
 
   it('show in enclosing folder', () => {

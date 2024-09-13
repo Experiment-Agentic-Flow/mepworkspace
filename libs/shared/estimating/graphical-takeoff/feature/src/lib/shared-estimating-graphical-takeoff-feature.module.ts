@@ -41,6 +41,7 @@ import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { SharedEstimatingGraphicalTakeoffFeatureApiService } from './api-services/shared-estimating-graphical-takeoff-feature.api-service';
 import { AddImageWithoutConnectComponent } from './components/add-image-without-connect/add-image-without-connect.component';
 import { AddImageComponent } from './components/add-image/add-image.component';
+import { CalibrateScalePaneComponent } from './components/calibrate-scale/calibrate-scale.component';
 import { CanvasContextMenuComponent } from './components/canvas-context-menu/canvas-context-menu.component';
 import { CanvasNavigationToolbarComponent } from './components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
@@ -106,6 +107,7 @@ import { featureScopeFactory } from './transloco.scope';
   declarations: [
     AddImageComponent,
     AddImageWithoutConnectComponent,
+    CalibrateScalePaneComponent,
     CanvasComponent,
     CanvasContextMenuComponent,
     CanvasLayoutComponent,
@@ -123,6 +125,7 @@ import { featureScopeFactory } from './transloco.scope';
     DetachedGraphicalTakeoffComponent,
     CanvasLayoutComponent,
     DrawingsListPanelComponent,
+    CalibrateScalePaneComponent,
     CanvasComponent,
     CanvasNavigationToolbarComponent,
     HoverPanelComponent,

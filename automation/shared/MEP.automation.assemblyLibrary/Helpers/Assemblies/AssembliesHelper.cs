@@ -113,7 +113,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
       _assembliesPage.ClickArrowToCollapseFolder();
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
+    }    
 
     public void CreateAssembly(string assemblyName, string itemName)
     {
@@ -184,6 +184,14 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
+    public void ExpandFolder()
+    {
+      _waitHelper.PowerNap("large");
+      _assembliesPage.ClickArrowToExpandFolder();
+      _spinner.WaitForTinyBlueSpinnerToBeVisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
     public string GetUrl()
     {
       return _webDriverManager.WebDriver.Url;
@@ -212,6 +220,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
 
     public void OpenAssemblyClickingEditButton()
     {
+      _assembliesPage.ClickAssembly(0);
       _assembliesPage.ClickEditAssemblyButton();
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
