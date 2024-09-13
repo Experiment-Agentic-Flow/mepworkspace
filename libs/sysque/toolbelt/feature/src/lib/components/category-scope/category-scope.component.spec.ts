@@ -27,6 +27,7 @@ import { SysqueTooltipModule } from '../../../../../../shared/ui/src/lib/compone
 import { AddFittingBtnModule } from '../add-fitting-btn';
 import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { MockModule } from 'ng-mocks';
+import { SysqueNumberBoxVM } from '../../../../../../shared/ui/src/lib/models/sysque-number-box-vm';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -352,6 +353,24 @@ describe('CategoryScopeComponent', () => {
 
   it('should send drawing options if key is "sp"', () => {
     component.key = 'sp';
+    const ctNumberText: SysqueNumberBoxVM[] = [
+      {
+        label: 'Label 1',
+        value: 42,
+        isMetric: true,
+        isAngle: false,
+        height: '100px',
+        width: '200px',
+      },
+      {
+        label: 'Label 2',
+        value: 84,
+        isMetric: false,
+        isAngle: true,
+        height: '150px',
+        width: '250px',
+      },
+    ];
     const item: Item = {
       name: 'test',
       itemType: 'type',
@@ -400,12 +419,23 @@ describe('CategoryScopeComponent', () => {
       centerRadius: '',
       height: ''
     };
+    const mockCheckBoxConfigs = [
+      { order: 2, label: 'Circuit B', checked: true },
+      { order: 1, label: 'Circuit A', checked: true },
+      { order: 3, label: 'Circuit C', checked: true },
+    ];
+    const expectedCheckBoxConfigs = 'Circuit A_Circuit B_Circuit C';
     const dockedState = {
       selectedSystem: 'system',
       selectedCategory: 'category',
       onlyFittingProcess: false,
       isHangerNeeded: false,
       isSysQueConnectOn: false,
+      projectName: 'projectName',
+      panelName: 'panelName',
+      wirefillSpec: 'wirefillSpec',
+      checkBoxConfigs: mockCheckBoxConfigs,
+      cableTrayNumberText: ctNumberText
     }; 
     jest.spyOn(mockCategoryScopeFacade, 'getLocalStorage').mockReturnValue(dockedState);
     const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
@@ -420,6 +450,11 @@ describe('CategoryScopeComponent', () => {
       isProcessOnlyFitting: dockedState.onlyFittingProcess,
       isSysQueConnectOn: true,
       isHangerNeeded: dockedState.isHangerNeeded,
+      projectName: dockedState.projectName,
+      panelName: dockedState.panelName,
+      wireFillSpec: dockedState.wirefillSpec,
+      circuits: expectedCheckBoxConfigs,
+      cableTrayNumberText: dockedState.cableTrayNumberText,
     };
     expect(spy).toHaveBeenCalledWith(GlobalConstants.DrawingCommand, expectedDrawingObject);
   });

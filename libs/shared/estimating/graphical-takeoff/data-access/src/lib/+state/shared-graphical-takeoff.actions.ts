@@ -3,6 +3,7 @@ import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotatio
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction, props } from '@ngrx/store';
+import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 
 export const initSharedGraphicalTakeoff = createAction('[SharedGraphicalTakeoff Page] Init');
 
@@ -71,4 +72,9 @@ export const resetActiveTool = createAction('[SharedGraphicalTakeoff Page] Reset
 export const changeCanvasMode = createAction(
   '[SharedGraphicalTakeoff Page] Change Canvas Mode',
   props<{ mode: MODES }>()
+);
+
+export const setPendingCalibration = createAction
+('[SharedGraphicalTakeoff] Set Pending Calibration',
+  props<{ calibration: PendingCalibration }>()
 );
