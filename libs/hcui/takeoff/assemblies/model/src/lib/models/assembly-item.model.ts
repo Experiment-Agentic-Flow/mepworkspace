@@ -32,4 +32,3 @@ export interface AssemblyItem {
     laborOrigin?: LaborOrigin;
     laborType?: LaborUnits;
   }
-  
