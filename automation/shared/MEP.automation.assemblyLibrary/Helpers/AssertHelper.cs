@@ -56,6 +56,7 @@ namespace MEP.automation.assemblyLibrary.Helpers
 
     public void MovedFolderPresent(string folderName, int index)
     {
+      _assembliesHelper.ExpandFolder();
       _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
       Assert.Equal(folderName, _assembliesPage.ReturnTextForFolderName(index));
       _assembliesHelper.CollapseFolder();

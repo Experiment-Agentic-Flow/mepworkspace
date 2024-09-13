@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -11,16 +12,16 @@ import {
   FabricPolygonCircle,
   MiscFabricGroupType,
   MiscFabricType,
+  MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
@@ -64,12 +65,14 @@ describe('ObjectEventsProcessor', () => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
 
-    ActiveMode.mode.name = MODES.select;
-
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
@@ -146,7 +149,6 @@ describe('ObjectEventsProcessor', () => {
 
   describe('onObjectsModified events', () => {
     beforeEach(() => {
-      ActiveMode.mode = {} as any;
       ActiveCanvas.processEvent = {} as any;
     });
 
@@ -157,7 +159,7 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should not call Utilities.clearCanvasTextObjects() when pan mode is set', () => {
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       objectEventsProcessor.onObjectsModified({});
 
       expect(Utilities.clearCanvasTextObjects).not.toHaveBeenCalled();

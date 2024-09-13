@@ -154,6 +154,16 @@ describe('ImportItemsComponent', () => {
 
       expect(importItemsFacade.startImport).not.toHaveBeenCalled();
     });
+
+    it('should not peform an upload using the uploader native functionality', () => {
+      const fileUploader = fixture.debugElement
+        .query(By.directive(DxFileUploaderComponent))
+        .injector.get(DxFileUploaderComponent);
+
+        // Setting use buttons prevents the control from immediately starting an upload request
+        // In our case we only use the control for file handling / visual purposes and will handle the actual upload
+      expect(fileUploader.uploadMode).toEqual('useButtons'); 
+    });
   });
 
   describe('Upload Area', () => {

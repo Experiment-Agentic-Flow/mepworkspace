@@ -3,3 +3,7 @@ label {
   font-size: $font-size-12;
   font-weight: $font-weight-bold;
 }
+
+input:focus, textarea:focus {
+  touch-action: manipulation; /* Prevent zooming behavior */
+}

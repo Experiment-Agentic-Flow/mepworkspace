@@ -1,14 +1,17 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -19,6 +22,7 @@ import { CircleAnnotationTool } from './circle-annotation.tool';
 describe('CircleAnnotationTool', () => {
   let spyResult: any;
   let objectFactory: ObjectFactory;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let tool: CircleAnnotationTool;
@@ -31,6 +35,12 @@ describe('CircleAnnotationTool', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -59,13 +69,14 @@ describe('CircleAnnotationTool', () => {
       providers: [
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
     }).inject(CircleAnnotationTool);
     tool.initialize(canvas);
 
     ActiveTool.tool.name = AnnotationGroupType.circle;
-    ActiveMode.mode.name = MODES.select;
+
     ActiveMode.isPanning = false;
   });
 
@@ -78,7 +89,7 @@ describe('CircleAnnotationTool', () => {
     });
 
     it('should return false if active mode is pan', () => {
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       const result = tool.isActive();
 
       expect(result).toBe(false);
@@ -86,7 +97,7 @@ describe('CircleAnnotationTool', () => {
 
     it('should return true if tool name is circle and mode is not pan', () => {
       ActiveTool.tool.name = AnnotationGroupType.circle;
-      ActiveMode.mode.name = MODES.select;
+
       const result = tool.isActive();
 
       expect(result).toBe(true);
