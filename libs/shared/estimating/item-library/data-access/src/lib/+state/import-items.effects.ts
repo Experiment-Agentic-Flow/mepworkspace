@@ -59,6 +59,7 @@ export class ImportItemsEffects {
     this.actions$.pipe(
       ofType(ImportItemsActions.fileImportCancelled),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+      filter(([_, selectedFile])=> !!selectedFile?.id),
       switchMap(([_, selectedFile]) => {
         return this.importItemsService.cancelImport(selectedFile.id).pipe(
           map((_) => {
