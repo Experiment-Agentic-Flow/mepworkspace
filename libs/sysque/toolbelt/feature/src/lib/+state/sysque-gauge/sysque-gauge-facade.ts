@@ -9,6 +9,7 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemStateManager } from 'libs/sysque/toolbelt/utils/src/lib/system-state-manager.service';
+import { SysqueGaugeHelper } from 'libs/sysque/toolbelt/utils/src/lib/common-helper/sysque-gauge-helper/sysque-gauge-helper';
 
 @Injectable({
   providedIn: 'root',
@@ -23,6 +24,11 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
     private localStorageService: LocalStorageService,
     private stateMangerSvc: SystemStateManager
   ) {}
+
+  setSysqueConnectFittingVariables(dockState: SysqueElectricalState, width: number, height: number, diameter: string): void {
+    let  helper = new SysqueGaugeHelper(dockState, width, height, diameter,this.localStorageService,this.stateMangerSvc);
+    helper.initialLoad();
+  }
 
   updateDockableState(state: SysqueElectricalState): void {
     this.stateMangerSvc.setDockedState(state);
