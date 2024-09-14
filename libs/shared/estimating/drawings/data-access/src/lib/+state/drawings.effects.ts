@@ -77,9 +77,6 @@ import {
   lowPriorityRefreshDrawings,
   nextDrawing,
   nextDrawingSuccess,
-  orchestrateCopyAnnotationsToNewDrawing,
-  orchestrateCopyAnnotationsToNewDrawingError,
-  orchestrateCopyAnnotationsToNewDrawingSuccess,
   previousDrawing,
   previousDrawingSuccess,
   realignDrawingOverlay,
@@ -387,29 +384,7 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
-  orchestrateCopyAnnotationsToNewDrawing$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(orchestrateCopyAnnotationsToNewDrawing),
-      withLatestFrom(this.stateService.selectedEstimateId$),
-      concatMap(([action, estimateId]) => {
-        return this.drawingService
-          .orchestrateCopyAnnotationsToNewDrawing(
-            action.originalDrawingId,
-            action.revisedDrawingId,
-            action.matrix,
-            estimateId
-          )
-          .pipe(
-            map(() => {
-              return orchestrateCopyAnnotationsToNewDrawingSuccess();
-            }),
-            catchError(() => {
-              return of(orchestrateCopyAnnotationsToNewDrawingError());
-            })
-          );
-      })
-    )
-  );
+  
 
   editDrawingStatus$ = createEffect(() =>
     this.actions$.pipe(

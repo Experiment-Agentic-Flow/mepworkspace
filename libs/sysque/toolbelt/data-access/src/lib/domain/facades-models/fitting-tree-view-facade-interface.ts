@@ -9,7 +9,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 
 export interface IFittingTreeViewFacade {
   getResultInformationFromTreeViewFolder(validItems: FittingTreeView[]): unknown;
-  updateTreeViewNodeOnExpansionChanged(itemData: any): Observable<any>;
+  updateTreeViewNodeOnExpansionChanged(itemData: any): Promise<any>;
   getTreeViewItems(): Observable<any>;
   updateSelectorForResult(): void;
   getLocalStorageUpdate(): BehaviorSubject<string>;

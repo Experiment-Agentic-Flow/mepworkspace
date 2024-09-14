@@ -59,7 +59,7 @@ describe('TermsOfServiceEffects', () => {
       actions$ = hot('a', { a: TermsActions.getTermsOfService('sku', true) });
 
       const termsService = TestBed.inject(TermsService);
-      spyOn(termsService, 'getTermsOfService').and.returnValue(of(terms));
+      jest.spyOn(termsService, 'getTermsOfService').mockReturnValue(of(terms));
 
       const termsEffects = TestBed.inject(TermsOfServiceEffects);
 
@@ -70,7 +70,7 @@ describe('TermsOfServiceEffects', () => {
       actions$ = hot('a', { a: TermsActions.getTermsOfService('sku', true) });
 
       const termsService = TestBed.inject(TermsService);
-      spyOn(termsService, 'getTermsOfService').and.returnValue(cold('#', {}, 'error!'));
+      jest.spyOn(termsService, 'getTermsOfService').mockReturnValue(cold('#', {}, 'error!'));
 
       const termsEffects = TestBed.inject(TermsOfServiceEffects);
 
@@ -87,10 +87,10 @@ describe('TermsOfServiceEffects', () => {
   describe('termsError$', () => {
     it('should redirect to /apiError and show toast error when termsError action is dispatched', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       const payloadError = { message: 'error message', error: { message: 'error-stack' } };
       actions$ = hot('a', { a: TermsActions.termsError(payloadError) });
@@ -112,7 +112,7 @@ describe('TermsOfServiceEffects', () => {
       actions$ = hot('a', { a: TermsActions.acceptTermsOfService(acceptedTerms) });
 
       const termsService = TestBed.inject(TermsService);
-      spyOn(termsService, 'acceptTermsOfService').and.returnValue(of(true));
+      jest.spyOn(termsService, 'acceptTermsOfService').mockReturnValue(of(true));
 
       const termsEffects = TestBed.inject(TermsOfServiceEffects);
 
@@ -123,7 +123,7 @@ describe('TermsOfServiceEffects', () => {
       actions$ = hot('a', { a: TermsActions.acceptTermsOfService(<any>{}) });
 
       const termsService = TestBed.inject(TermsService);
-      spyOn(termsService, 'acceptTermsOfService').and.returnValue(cold('#', {}, 'error!'));
+      jest.spyOn(termsService, 'acceptTermsOfService').mockReturnValue(cold('#', {}, 'error!'));
 
       const termsEffects = TestBed.inject(TermsOfServiceEffects);
 
@@ -142,7 +142,7 @@ describe('TermsOfServiceEffects', () => {
       actions$ = hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku', true) });
 
       const termsService = TestBed.inject(TermsService);
-      spyOn(termsService, 'getAcceptanceTermsStatus').and.returnValue(of(true));
+      jest.spyOn(termsService, 'getAcceptanceTermsStatus').mockReturnValue(of(true));
 
       const termsEffects = TestBed.inject(TermsOfServiceEffects);
 
@@ -153,7 +153,7 @@ describe('TermsOfServiceEffects', () => {
       actions$ = hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku', true) });
 
       const termsService = TestBed.inject(TermsService);
-      spyOn(termsService, 'getAcceptanceTermsStatus').and.returnValue(of(false));
+      jest.spyOn(termsService, 'getAcceptanceTermsStatus').mockReturnValue(of(false));
 
       const termsEffects = TestBed.inject(TermsOfServiceEffects);
 
@@ -166,7 +166,7 @@ describe('TermsOfServiceEffects', () => {
       actions$ = hot('a', { a: TermsActions.getAcceptanceTermsStatus(<any>{}, true) });
 
       const termsService = TestBed.inject(TermsService);
-      spyOn(termsService, 'getAcceptanceTermsStatus').and.returnValue(cold('#', {}, 'error!'));
+      jest.spyOn(termsService, 'getAcceptanceTermsStatus').mockReturnValue(cold('#', {}, 'error!'));
 
       const termsEffects = TestBed.inject(TermsOfServiceEffects);
 

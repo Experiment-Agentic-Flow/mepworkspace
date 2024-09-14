@@ -23,17 +23,19 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     private WaitHelper _waitHelper;
     private TakeoffManagerGridColumnNames TakeoffManagerGridColumnNames = JsonConvert.DeserializeObject<TakeoffManagerGridColumnNames>(File.ReadAllText(@"TestData/TakeoffManager/TakeoffManagerGridColumns/TakeoffManagerGridColumnNames.json"));
 
-    public HideOrShowColumnStepDefinitions(TakeoffManagerTablePage takeoffManagerTablePage, TakeoffManagerTableHelper takeoffManagerTableHelper, Spinners spinner)
+    public HideOrShowColumnStepDefinitions(TakeoffManagerTablePage takeoffManagerTablePage, TakeoffManagerTableHelper takeoffManagerTableHelper, Spinners spinner, WaitHelper waitHelper)
     {
       _takeoffManagerTablePage = takeoffManagerTablePage;
       _takeoffManagerTableHelper = takeoffManagerTableHelper;
       _spinner = spinner;
+      _waitHelper = waitHelper;
     }
 
-    [Then(@"the Count column should be removed from the current view")]
-    public void ThenTheCountColumnShouldBeRemovedFromTheCurrentView()
+    [Then(@"the ItemType column should be removed from the current view")]
+    public void ThenTheItemTypeColumnShouldBeRemovedFromTheCurrentView()
     {
-      Assert.DoesNotContain(TakeoffManagerGridColumnNames.Count, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
+      _waitHelper.PowerNap("xlarge");
+      Assert.DoesNotContain(TakeoffManagerGridColumnNames.ItemType, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
     }
 
     [Then(@"the current view should turn to Edited state")]
@@ -47,15 +49,15 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     public void WhenClicksTheApplyChangesButton()
     {
       _takeoffManagerTablePage.ClickApplyChangesButtonColumnOptionsModal();
+      _waitHelper.PowerNap("xlarge");
     }
 
-    [When(@"the estimator clicks the Column Options button, and moves the Count field from the Visible list to the Hidden list")]
-    public void WhenTheEstimatorClicksTheColumnOptionsButtonAndMovesTheCountFieldFromTheVisibleListToTheHiddenList()
+    [When(@"the estimator clicks the Column Options button, and moves the ItemType field from the Visible list to the Hidden list")]
+    public void WhenTheEstimatorClicksTheColumnOptionsButtonAndMovesTheItemTypeFieldFromTheVisibleListToTheHiddenList()
     {
       _takeoffManagerTablePage.ClickColumnsOptionsButton();
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _takeoffManagerTableHelper.MoveColumnFromVisibleListToHiddenList(TakeoffManagerGridColumnNames.Count);
+      _waitHelper.PowerNap("medium");
+      _takeoffManagerTableHelper.MoveColumnFromVisibleListToHiddenList(TakeoffManagerGridColumnNames.ItemType);
     }
   }
 }

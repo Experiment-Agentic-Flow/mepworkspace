@@ -5,11 +5,11 @@ import {
   FabricAutoCountTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { last, sortBy } from 'lodash';
-import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';
 import DataSerializer from '../core/data-serializer';
@@ -32,9 +32,10 @@ export class AutoCountTakeoffAnnotationTool extends AnnotationTool {
     private dataSerializer: DataSerializer,
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities);
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   isActive(): boolean {
@@ -42,7 +43,7 @@ export class AutoCountTakeoffAnnotationTool extends AnnotationTool {
   }
 
   onMouseUp(event): void {
-    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
+    if (event.e.button !== 0) {
       return;
     }
 

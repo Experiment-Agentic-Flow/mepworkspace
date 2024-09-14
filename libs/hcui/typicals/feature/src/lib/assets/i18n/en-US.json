@@ -30,7 +30,7 @@
       "typicalItemsEmpty": "There are no Items to Display",
       "noItemsDescription": "To add items and assemblies to this Typical, select them on<br>the Audit Trail and select <b>Add to Existing Typical<b>"
     },
-    "createTypicalSuccess": "Typical successfully saved"
+    "savedTypicalSuccess": "Typical successfully saved"
   },
   "typicalItems": {
     "items": "Items",

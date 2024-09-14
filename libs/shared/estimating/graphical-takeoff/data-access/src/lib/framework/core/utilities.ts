@@ -9,6 +9,7 @@ import {
   FabricObjectWith,
   MiscFabricGroupType,
   MiscFabricType,
+  MODES,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
@@ -16,13 +17,13 @@ import { Object as FabricObject } from 'fabric/fabric-impl';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
-import { CURSORS, MODES, TOOLS } from '../config/constants';
+import { CURSORS, TOOLS } from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import Calculate from './calculate';
@@ -47,6 +48,7 @@ export default class Utilities implements OnDestroy {
     private connection: Connection,
     private decoration: Decoration,
     private activeCanvasService: ActiveCanvasService,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
     private localizationUtilities: LocalizationUtilities
   ) {
@@ -302,7 +304,7 @@ export default class Utilities implements OnDestroy {
     CallbackInvoker.invokeToggleForegroundCanvasCallback(false);
     ActiveRun.inProgress = false;
 
-    Utilities.resetCursorForActiveMode();
+    this.resetCursorForActiveMode();
 
     if (ActiveCanvas.canvas.isDrawingMode === true) {
       ActiveCanvas.canvas.isDrawingMode = false;
@@ -369,9 +371,9 @@ export default class Utilities implements OnDestroy {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  static resetCursorForActiveMode() {
+  resetCursorForActiveMode() {
     let cursor, hoverCursor;
-    if (ActiveMode.mode.name === MODES.pan) {
+    if (this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
       cursor = CURSORS.pan;
       hoverCursor = CURSORS.pan;
     } else if (ActiveRun.inProgress) {

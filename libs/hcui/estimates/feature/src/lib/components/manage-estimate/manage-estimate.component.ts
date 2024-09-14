@@ -513,6 +513,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
           return industry === DiscriminatorIndustry.Electrical && isCreate && !this.isUkLicense;
         case LaborUnits.UKLabour:
           return false;
+        case LaborUnits.CustomLabor:
+          return false;
         default:
           return true;
       }
