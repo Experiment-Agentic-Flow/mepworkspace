@@ -12,6 +12,7 @@ import {
   Observable,
   mergeMap,
   debounceTime,
+  takeUntil,
 } from 'rxjs';
 import { Store } from '@ngrx/store';
 import {
@@ -47,6 +48,7 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class ImportItemsEffects {
+
   constructor(
     private actions$: Actions,
     private actionsHub$: Actions<HubAction>,
@@ -212,7 +214,13 @@ export class ImportItemsEffects {
           }),
           catchError((_) => {
             return of(ImportItemsActions.fileUploadFailed());
-          })
+          }),
+          takeUntil( // terminate stream on cancel action receieved, which in turn unsubscribes and causes abort.
+            this.actions$.pipe(
+              
+              ofType(ImportItemsActions.fileImportCancelled, ImportItemsActions.fileUploadCancelled)
+            )
+          )
         );
       })
     )
@@ -249,6 +257,8 @@ export class ImportItemsEffects {
 
   createUploadObservable(uploadUrl: string, file: File): Observable<any> {
     const upload$ = new Observable((observer) => {
+      const abortController = new AbortController();
+      const { signal } = abortController;
       const blobClient = new BlockBlobClient(uploadUrl);
       blobClient
         .uploadData(file, {
@@ -260,6 +270,7 @@ export class ImportItemsEffects {
               totalBytes: file.size,
             });
           },
+          abortSignal: signal,
         })
         .then(() => {
           observer.next({ success: true });
@@ -268,6 +279,10 @@ export class ImportItemsEffects {
         .catch((error) => {
           observer.error(error);
         });
+
+      return () => {
+        abortController.abort(); // Called when the Observable is unsubscribed
+      };
     });
 
     // Azure client will notify a progress change when a failure occurs

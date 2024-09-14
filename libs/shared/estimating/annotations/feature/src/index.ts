@@ -3,7 +3,6 @@ export * from './lib/components/adder-elevation-pane/adder-elevation-pane.compon
 export * from './lib/components/annotation-filters-panel/annotation-filters-panel.component';
 export * from './lib/components/annotation-flyout/annotation-flyout.component';
 export * from './lib/components/annotation-properties/annotation-properties.component';
-export * from './lib/components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 export * from './lib/components/canvas-alert/canvas-alert.component';
 export * from './lib/components/create-workspace-popup/create-workspace-popup.component';
 export * from './lib/components/debug-tools-panel/debug-tools-panel.component';

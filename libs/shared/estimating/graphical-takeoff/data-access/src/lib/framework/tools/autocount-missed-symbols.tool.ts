@@ -4,6 +4,7 @@ import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/m
 import { FabricReviewCircle, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants, { REVIEW_COLOR } from '../config/constants';
 import Calculate from '../core/calculate';
 import { CancelRunCallBackData } from '../core/callback.data';
@@ -21,7 +22,7 @@ export class AutocountMissedSymbolsTool extends AnnotationTool {
   private readonly objectFactory = this.injector.get(ObjectFactory);
 
   constructor(private injector: Injector) {
-    super(injector.get(Utilities));
+    super(injector.get(SharedGraphicalTakeoffFacade), injector.get(Utilities));
   }
 
   isActive(): boolean {
@@ -54,7 +55,7 @@ export class AutocountMissedSymbolsTool extends AnnotationTool {
     const activeAutoCountContext = this.autocountApi.activeContext();
     let radius = 50;
     if (activeAutoCountContext.type === AutocountContextType.AddingMissedSymbols) {
-      radius = activeAutoCountContext.radius;
+      radius = activeAutoCountContext.radius || radius;
     }
 
     const missedSymbol = this.objectFactory.buildCircleForReview(this.options, pointer.x, pointer.y, radius);

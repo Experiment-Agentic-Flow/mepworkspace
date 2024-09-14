@@ -34,13 +34,13 @@
         ></mep-counter-button>
       </div>
 
-      <button class="comment-icon d-flex align-self-baseline btn" (click)="handleAddComment()">
+      <a class="comment-icon d-flex align-self-baseline btn" (pointerdown)="handleAddComment()">
         <i class="d-inline-block icon"
            [ngClass]="{'icon-comment-empty': !isCommentVisible, 'icon-comment': isCommentVisible}"></i>
-      </button>
-      <button class="delete-icon d-flex align-self-baseline btn" (click)="removeFromQuickList()">
+      </a>
+      <a class="delete-icon d-flex align-self-baseline btn" (touchend)="removeFromQuickList()">
         <i class="d-inline-block icon icon-trash-bin"></i>
-      </button>
+      </a>
     </div>
   </div>
   <div class="d-flex comment-wrapper w-100 mt-2" *ngIf="isCommentFieldVisible">
@@ -49,12 +49,14 @@
         [(ngModel)]="comment"
         maxlength="150"
         class="theme-input width-100 mt-4 comment-input"
-        (focusout)="onFocusOut()"
+        (blur)="onFocusOut()"
+        autofocus
+        #editIconEl
         placeholder="Enter your comment...">
       </textarea>
 
     <ng-template #commentTmpl>
-      <div class="d-flex w-100 comment-text-container align-items-center" (click)="startEdit()">
+      <div class="d-flex w-100 comment-text-container align-items-center" (pointerdown)="startEdit()">
         <i class="d-inline-block icon icon-comment mr-4"></i>
         <span class="comment-text">{{ comment }}</span>
       </div>

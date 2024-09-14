@@ -1,4 +1,4 @@
-import { Injector } from '@angular/core';
+import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
@@ -43,6 +43,7 @@ import {
   ISO_METRIC_SCALE_ID,
   ManualAlignStep,
   MiscFabricGroupType,
+  MODES,
   MultiPageRunInfo,
   ObjectConnection,
   ToolStyle,
@@ -54,16 +55,16 @@ import { IEvent } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import { firstValueFrom, of } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import ActiveCanvas from './+state/active-canvas';
-import ActiveMode from './+state/active-mode';
 import ActiveRun from './+state/active-run';
 import ActiveTool from './+state/active-tool';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
-import Constants, { MODES, REVIEW_COLOR } from './config/constants';
+import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
@@ -122,10 +123,10 @@ describe('CanvasManager', () => {
   let objectFactory: ObjectFactory;
   let panZoomEventsHandler: PanZoomEventsHandler;
   let patternUtils: PatternUtils;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let injector: Injector;
 
   let spyResults;
   let spies;
@@ -197,6 +198,13 @@ describe('CanvasManager', () => {
 
     patternUtils = MockService(PatternUtils);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -262,7 +270,6 @@ describe('CanvasManager', () => {
     spyOn(CallbackInvoker, 'setCallbackHandler');
 
     spyOn(Utilities, 'disableAll');
-    spyOn(Utilities, 'resetCursorForActiveMode');
     spyOn(Utilities, 'setCursors');
     spyOn(Utilities, 'showAnnotations');
 
@@ -326,6 +333,7 @@ describe('CanvasManager', () => {
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
         { provide: PatternUtils, useValue: patternUtils },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
@@ -335,8 +343,6 @@ describe('CanvasManager', () => {
         { provide: AutocountApi, useValue: {} },
       ],
     }).inject(CanvasManager);
-
-    injector = TestBed.inject(Injector);
   });
 
   let initOptions;
@@ -397,6 +403,7 @@ describe('CanvasManager', () => {
         objectFactory,
         panZoomEventsHandler,
         patternUtils,
+        sharedGraphicalTakeoffFacade,
         translocoService,
         utilities,
         workspaceUtil,
@@ -473,7 +480,7 @@ describe('CanvasManager', () => {
     it('should reset cursor', () => {
       canvasManager.init(initOptions);
 
-      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
+      expect(utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
 
     it('should not reset polar mode', () => {
@@ -556,40 +563,34 @@ describe('CanvasManager', () => {
     });
 
     it('should change active mode with new value', () => {
-      const mode = { name: MODES.select };
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       ActiveRun.inProgress = false;
       activeToolSpy.and.returnValue({ name: 'is_not_AutoCount' });
 
-      canvasManager.changeMode(mode);
+      canvasManager.changeMode(MODES.pan);
       expect(Utilities.showAnnotations).toHaveBeenCalled();
-      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(MODES.select);
-      expect(ActiveMode.mode.name).toEqual(MODES.select);
+      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
     });
 
     it('should change active mode to select when the same mode is called', () => {
-      const mode = { name: MODES.pan };
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       ActiveRun.inProgress = false;
       activeToolSpy.and.returnValue({ name: 'is_not_AutoCount' });
 
-      canvasManager.changeMode(mode);
+      canvasManager.changeMode(MODES.select);
       expect(Utilities.showAnnotations).toHaveBeenCalled();
-      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(MODES.select);
-      expect(ActiveMode.mode.name).toEqual(MODES.select);
+      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
     });
 
     it('should set cursor to active tool when active run is in progress', () => {
-      const mode = { name: MODES.select };
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       ActiveRun.inProgress = true;
       activeToolSpy.and.returnValue({ name: 'is_not_AutoCount' });
 
-      canvasManager.changeMode(mode);
+      canvasManager.changeMode(MODES.select);
       expect(Utilities.showAnnotations).toHaveBeenCalled();
-      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
-      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(MODES.select);
-      expect(ActiveMode.mode.name).toEqual(MODES.select);
+      expect(utilities.resetCursorForActiveMode).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
     });
 
     [true, false].forEach((hideAnnotations) => {
@@ -599,8 +600,7 @@ describe('CanvasManager', () => {
         activeToolSpy.and.returnValue({ name: 'is_not_AutoCount' });
         spyOnProperty(activeCanvasService, 'hideAnnotations').and.returnValue(hideAnnotations);
 
-        const mode = { name: MODES.select };
-        canvasManager.changeMode(mode);
+        canvasManager.changeMode(MODES.select);
 
         if (hideAnnotations) {
           expect(Utilities.showAnnotations).not.toHaveBeenCalled();
@@ -612,17 +612,16 @@ describe('CanvasManager', () => {
 
     [MODES.select].forEach((mode) =>
       it(`should enable selection if mode is "${mode}"`, () => {
-        ActiveMode.mode.name = ('not' + mode) as any;
-        canvasManager.changeMode({ name: mode });
+        canvasManager.changeMode(mode);
         expect(ActiveCanvas.canvas.selection).toBe(true);
       })
     );
 
     [MODES.pan].forEach((mode) =>
       it(`should disable selection if mode is "${mode}"`, () => {
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(mode));
         ActiveCanvas.detached = true;
-        ActiveMode.mode.name = ('not' + mode) as any;
-        canvasManager.changeMode({ name: mode });
+        canvasManager.changeMode(mode);
         expect(ActiveCanvas.canvas.selection).toBe(false);
       })
     );
@@ -859,7 +858,7 @@ describe('CanvasManager', () => {
 
     it('should reset cursor', () => {
       canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
-      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
+      expect(utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
 
     it('should set zoom and position when secondary match rectangle is drawn', () => {
@@ -2227,7 +2226,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateObjectDetailScale', () => {
+  describe('updateObjectDetailScale', () => { 
     let groupObj1: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     let groupObj2: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     const options = { isNew: false, unCount: false, notify: true, context: null };

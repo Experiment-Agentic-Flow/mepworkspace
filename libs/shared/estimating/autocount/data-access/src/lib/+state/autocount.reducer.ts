@@ -362,17 +362,18 @@ const reducer = createReducer(
     return state;
   }),
   on(pendingMissedSymbolsChanged, (state, action) => {
-    const { search } = findSearch(state.activeDrawingSearches, state.selectedSearchId);
+    const { search, subSearch } = findSearch(state.activeDrawingSearches, state.selectedSearchId);
     if (!search) {
       // this should never happen, pendingMissedSymbolsChanged should only be dispatched when there is a selected search
       state = { ...state, pendingMissedSymbolsData: undefined };
     } else {
-      const { width, height } = search.matches[0];
+      const { width, height } = (subSearch || search).matches[0];
       state = {
         ...state,
         pendingMissedSymbolsData: {
           searchId: search.searchId,
-          searchName: search.name,
+          subSearchId: subSearch?.searchId,
+          searchName: (subSearch || search).name,
           missedSymbols: action.missedSymbols,
           symbolWidth: width,
           symbolHeight: height,
@@ -384,17 +385,27 @@ const reducer = createReducer(
   on(commitPendingMissedSymbols, (state, action) => {
     const activeDrawingSearches = [...state.activeDrawingSearches];
 
-    const { search, searchIndex } = findSearch(activeDrawingSearches, action.pendingMissedSymbols.searchId);
+    const { search, searchIndex, subSearch, subSearchIndex } = findSearch(
+      activeDrawingSearches,
+      action.pendingMissedSymbols.subSearchId || action.pendingMissedSymbols.searchId
+    );
     if (search) {
       const searchClone = cloneDeep(search);
-      searchClone.matches.push(...action.addMatchesRequest.matchesToAdd);
+
+      if (subSearch) {
+        const subSearchClone = cloneDeep(subSearch);
+        subSearchClone.matches.push(...action.addMatchesRequest.matchesToAdd);
+        searchClone.subSearches[subSearchIndex] = subSearchClone;
+      } else {
+        searchClone.matches.push(...action.addMatchesRequest.matchesToAdd);
+      }
       activeDrawingSearches[searchIndex] = searchClone;
     }
 
     const selectedMatches = state.selectedMatches.concat(
       action.addMatchesRequest.matchesToAdd.map((m) => ({
         className: m.className,
-        searchId: action.pendingMissedSymbols.searchId,
+        searchId: action.pendingMissedSymbols.subSearchId || action.pendingMissedSymbols.searchId,
         selected: true,
       }))
     );
