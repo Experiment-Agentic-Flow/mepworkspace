@@ -1,6 +1,6 @@
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { BehaviorSubject, debounceTime, Subject, takeUntil } from 'rxjs';
-import { Router } from '@angular/router';
+import { debounceTime, Subject, takeUntil } from 'rxjs';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { ProcurementProject, SearchMode } from '@hcworkspace/sxmobile/projects/model';
 import DevExpress from 'devextreme';
 import { NavigationStateService } from './module-services/navigation-state.service';
@@ -8,6 +8,7 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
 import { ProductsGridService, ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
+import { filter, map, mergeMap } from "rxjs/operators";
 
 validateDevExtremeLicense();
 
@@ -24,6 +25,7 @@ export class AppComponent implements OnInit, OnDestroy {
   showSpinner: boolean;
   searchSubject$ = new Subject<string>();
   private searchText: string = '';
+  private searchMode: SearchMode;
 
   constructor(
     private router: Router,
@@ -33,6 +35,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private renderer: Renderer2,
     private el: ElementRef,
     private productsGridService: ProductsGridService,
+    private activatedRoute: ActivatedRoute
   ) {}
 
   get isQuickListRoute(): boolean {
@@ -90,13 +93,40 @@ export class AppComponent implements OnInit, OnDestroy {
         this.onSearchIconClick();
       }
     });
+    this.handleSearchMode();
     this.subscribeOnSearch();
+  }
+
+  handleSearchMode() {
+    this.router.events
+      .pipe(
+        filter((e) => e instanceof NavigationEnd),
+        map(() => {
+          let route = this.activatedRoute.firstChild;
+          let child = route;
+
+          while (child) {
+            if (child.firstChild) {
+              child = child.firstChild;
+              route = child;
+            } else {
+              child = null;
+            }
+          }
+
+          return route;
+        }),
+        mergeMap((route) => route.data)
+      )
+      .subscribe((data) => {
+        this.searchMode = data['searchMode'];
+      });
   }
 
   private subscribeOnSearch() {
     this.searchSubject$.pipe(debounceTime(300)).subscribe((searchText) => {
       this.searchText = searchText;
-      switch (this.navigationStateService.searchMode) {
+      switch (this.searchMode) {
         case SearchMode.Projects:
           // todo: handle search for current search mode
           break;

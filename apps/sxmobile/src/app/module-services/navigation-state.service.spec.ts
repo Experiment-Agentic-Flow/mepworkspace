@@ -8,7 +8,13 @@ import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { menuType } from '../menu/menu-type';
 import { NavigationStateService } from './navigation-state.service';
-import { Router, NavigationEnd, ActivationEnd, RouterEvent, ActivatedRouteSnapshot } from '@angular/router';
+import {
+  Router,
+  NavigationEnd,
+  ActivationEnd,
+  RouterEvent,
+  ActivatedRouteSnapshot,
+} from '@angular/router';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {
