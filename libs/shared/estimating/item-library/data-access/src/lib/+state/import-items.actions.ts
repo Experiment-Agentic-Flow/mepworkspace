@@ -56,6 +56,6 @@ export const confirmImportSuccess = createAction('[ImportItems] Confirm Import S
 
 export const confirmImportFailed = createAction('[ImportItems] Confirm Import Failed');
 
-export const cancelImportSuccess = createAction('[ImportItems] Cancel Import Success');
+export const cancelImportSuccess = createAction('[ImportItems] Cancel Import Success', props<{ importRequestId: string }>());
 
-export const cancelImportFailed = createAction('[ImportItems] Cancel Import Failed');
+export const cancelImportFailed = createAction('[ImportItems] Cancel Import Failed', props<{ importRequestId: string }>());

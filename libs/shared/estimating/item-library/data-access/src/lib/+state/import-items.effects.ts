@@ -65,10 +65,10 @@ export class ImportItemsEffects {
       switchMap(([_, selectedFile]) => {
         return this.importItemsService.cancelImport(selectedFile.id).pipe(
           map((_) => {
-            return ImportItemsActions.cancelImportSuccess();
+            return ImportItemsActions.cancelImportSuccess({ importRequestId: selectedFile.id });
           }),
           catchError(() => {
-            return of(ImportItemsActions.cancelImportFailed());
+            return of(ImportItemsActions.cancelImportFailed({ importRequestId: selectedFile.id }));
           })
         );
       })
@@ -77,7 +77,7 @@ export class ImportItemsEffects {
 
   hubConnectionLost$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ngrxSignalr.signalrError, signalrReconnecting),
+      ofType(signalrReconnecting),
       filter((action) => {
         return action.hubName === this.importItemsSignalrBaseConfig.hubName;
       }),
@@ -139,7 +139,11 @@ export class ImportItemsEffects {
               default:
                 return { type: 'NO_ACTION' };
             }
-          })
+          }),
+          catchError(() => {
+            // Handle failure to start hub before stop was called
+            return of({ type: 'NO_ACTION' });
+          }),
         );
 
         return merge(onStatusUpdated$, of(ngrxSignalr.startSignalRHub(hub)));
@@ -200,7 +204,8 @@ export class ImportItemsEffects {
     this.actions$.pipe(
       ofType(ImportItemsActions.startImportSuccess),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
-      mergeMap(([action, selectedFile]) => {
+      filter(([action, selectedFile]) => !!selectedFile), // Filtering to deal with scenario where user cancels immediately after starting the import
+      switchMap(([action, selectedFile]) => {
         return this.createUploadObservable(action.fileUploadUrl, selectedFile.file).pipe(
           map((event) => {
             if (event.success) {
@@ -217,12 +222,11 @@ export class ImportItemsEffects {
           }),
           takeUntil( // terminate stream on cancel action receieved, which in turn unsubscribes and causes abort.
             this.actions$.pipe(
-              
               ofType(ImportItemsActions.fileImportCancelled, ImportItemsActions.fileUploadCancelled)
             )
           )
-        );
-      })
+        )
+      }),
     )
   );
 
@@ -242,12 +246,10 @@ export class ImportItemsEffects {
 
   stopSignalRHubOnFileImportCancelled$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ImportItemsActions.fileImportCancelled),
-      withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
-      filter(([_, selectedFile]) => !!selectedFile),
-      switchMap(([_, selectedFile]) => {
+      ofType(ImportItemsActions.cancelImportSuccess, ImportItemsActions.cancelImportFailed),
+      switchMap((action) => {
         const hub = {
-          url: `${this.importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`,
+          url: `${this.importItemsSignalrBaseConfig.url}?groupId=${action.importRequestId}`,
           hubName: this.importItemsSignalrBaseConfig.hubName,
         };
         return of(ngrxSignalr.stopSignalRHub(hub), ImportItemsActions.clearSelectedFile());
