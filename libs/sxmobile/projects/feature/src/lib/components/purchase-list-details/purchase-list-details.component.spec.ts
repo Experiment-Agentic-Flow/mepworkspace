@@ -6,6 +6,7 @@ import { MockService } from "ng-mocks";
 import { EMPTY, of, Subject } from "rxjs";
 import { IndustryType, ProcurementProject, PurchaseList, QuantityUom } from "@hcworkspace/sxmobile/projects/model";
 import { Router } from "@angular/router";
+import { MOCK_PURCHASE_LIST_ITEMS } from "../../assets/constants/purchase-list-items.constants";
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -113,17 +114,17 @@ describe('PurchaseListDetailsComponent', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const addToQuickListSpy = jest.spyOn(projectsFacade, 'addToQuickList');
     component.selectedProject = mockSelectProject;
-    component.addToQuickList(component.purchaseListItems[0]);
-    expect(addToQuickListSpy).toHaveBeenCalledWith(mockSelectProject.id, component.purchaseListItems[0]);
+    component.addToQuickList(MOCK_PURCHASE_LIST_ITEMS[0]);
+    expect(addToQuickListSpy).toHaveBeenCalledWith(mockSelectProject.id, MOCK_PURCHASE_LIST_ITEMS[0]);
   });
 
   it('should remove item from quick list', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const removeFromQuickListSpy = jest.spyOn(projectsFacade, 'removeFromQuickList');
     component.selectedProject = mockSelectProject;
-    component.addToQuickList(component.purchaseListItems[0]);
-    component.removeFromQuickList(component.purchaseListItems[0]);
-    expect(removeFromQuickListSpy).toHaveBeenCalledWith(mockSelectProject.id, component.purchaseListItems[0].id);
+    component.addToQuickList(MOCK_PURCHASE_LIST_ITEMS[0]);
+    component.removeFromQuickList(MOCK_PURCHASE_LIST_ITEMS[0]);
+    expect(removeFromQuickListSpy).toHaveBeenCalledWith(mockSelectProject.id, MOCK_PURCHASE_LIST_ITEMS[0].id);
   });
 
   describe('findProductInQuickList', () => {

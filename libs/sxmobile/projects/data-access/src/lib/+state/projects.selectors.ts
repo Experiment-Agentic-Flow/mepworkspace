@@ -47,7 +47,7 @@ const getListDropdownButtons = createSelector(getListProductsMaterial, getListPr
     },
     {
       text: 'Size',
-      id: '1',
+      id: 'size',
       items: size,
     },
   ];

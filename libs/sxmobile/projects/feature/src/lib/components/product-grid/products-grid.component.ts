@@ -120,7 +120,7 @@ export class ProductsGridComponent implements OnInit {
         filter(paginated => paginated !== undefined),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(paginated => this.totalPages = paginated.totalPages);
+      .subscribe(paginated => this.totalPages = paginated.totalPages); // todo replace with selector getListProductsTotalItems
     this.projectsFacade.allListProductsItems$
       .pipe(
         filter(listProducts => listProducts !== undefined),

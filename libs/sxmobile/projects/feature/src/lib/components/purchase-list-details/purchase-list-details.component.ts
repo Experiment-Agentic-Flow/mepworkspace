@@ -16,7 +16,6 @@ import { DeviceWidth } from '../../assets/constants/device-width.constants';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
 import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants';
-import { PURCHASE_LIST_DROPDOWN_BUTTONS } from '../../assets/constants/purchase-list-dropdown-buttons.contants';
 import { filter } from "rxjs/operators";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
@@ -63,7 +62,6 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   industrySwitcherVisible = false;
   selectedIndustry: string;
   filterButtons = FILTER_BUTTONS;
-  dropdownButtons = PURCHASE_LIST_DROPDOWN_BUTTONS;
   quickList = [];
   cardViewConfig: ProductListConfig = {
     perPage: 100,
@@ -111,15 +109,6 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.setBreadcrumbs();
     this.setIndustry();
     this.handleProductsAddedToQuickList();
-
-    this.projectsFacade.allListProductsItems$ // todo remove this
-      .pipe(
-        filter((listProducts) => listProducts !== undefined),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((listProducts: ProductItem[]) => {
-        this.productListLength = [...listProducts].length;
-      });
 
     this.commodity$ = this.projectsFacade.commodity$;
     this.dropdownButtons$ = this.projectsFacade.dropdownButtons$;

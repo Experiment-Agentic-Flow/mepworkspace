@@ -109,7 +109,7 @@ describe('Projects Reducer', () => {
     pageSize: 10,
   };
 
-  const mockEmptyListsResponse = {
+  const mockEmptyResponse = {
     items: null,
     itemCount: 1,
     totalPages: 1,
@@ -119,6 +119,15 @@ describe('Projects Reducer', () => {
   };
 
   const mockProductItem = MOCK_PURCHASE_LIST_ITEMS[0];
+
+  const mockProductsResponse = {
+    items: [mockProductItem],
+    itemCount: 1,
+    totalPages: 1,
+    totalItems: 1,
+    pageNumber: 1,
+    pageSize: 10,
+  };
 
   it('should return the initial state', () => {
     const action = {} as Action;
@@ -155,7 +164,14 @@ describe('Projects Reducer', () => {
         selectedPresetListsIndustry: null,
         selectedProduct: null,
         quickLists: {},
-        listProducts: null,
+        listProducts: {
+          items: [],
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          pageNumber: null,
+          pageSize: null,
+        },
       },
       action
     );
@@ -242,9 +258,9 @@ describe('Projects Reducer', () => {
         expected: mockPresetListsResponse,
       },
       {
-        value: mockEmptyListsResponse,
+        value: mockEmptyResponse,
         expected: {
-          ...mockEmptyListsResponse,
+          ...mockEmptyResponse,
           items: [],
         },
       },
@@ -345,9 +361,9 @@ describe('Projects Reducer', () => {
         expected: mockPurchaseListsResponse,
       },
       {
-        value: mockEmptyListsResponse,
+        value: mockEmptyResponse,
         expected: {
-          ...mockEmptyListsResponse,
+          ...mockEmptyResponse,
           items: [],
         },
       },
@@ -814,6 +830,46 @@ describe('Projects Reducer', () => {
       const expectedQuickList = {};
 
       expect(result.quickLists).toEqual(expectedQuickList);
+    });
+  });
+
+  describe('loadListProductsSuccess', () => {
+    [
+      {
+        value: mockProductsResponse,
+        expected: mockProductsResponse,
+      },
+      {
+        value: mockEmptyResponse,
+        expected: {
+          ...mockEmptyResponse,
+          items: [],
+        },
+      },
+    ].forEach((next) => {
+      it('should set products list', () => {
+        const action = ProjectsActions.loadListProductsSuccess({
+          listProducts: next.value,
+        });
+
+        const newState = projectsReducer(initialState, action);
+        expect(newState.listProducts).toEqual(next.expected);
+      });
+    });
+  });
+
+  describe('Refresh Projects', () => {
+    it('should clear list of products when reset action was called', () => {
+      const action = ProjectsActions.refreshListProducts();
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          listProducts: { items: mockProductsResponse.items },
+        },
+        action
+      );
+
+      expect(result.listProducts).toEqual(initialState.listProducts);
     });
   });
 });
