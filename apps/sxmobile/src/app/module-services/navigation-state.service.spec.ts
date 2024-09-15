@@ -207,5 +207,17 @@ describe('NavigationStateService', () => {
         expect(projectId).toBe('2');
       });
     }));
-  })
+  });
+
+  describe('iconClick', () => {
+    it('should set next clickedIcon$', () => {
+      const service = TestBed.inject(NavigationStateService);
+      const clickedIconSpy = jest.spyOn(service.clickedIcon$, 'next');
+      const iconName = 'search';
+
+      service.iconClick(iconName);
+
+      expect(clickedIconSpy).toHaveBeenCalledWith(iconName);
+    });
+  });
 });
