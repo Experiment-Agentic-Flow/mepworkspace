@@ -253,9 +253,9 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
   }
 
-  private displayUnableLoadDataWarning() {
+  private displayUnableLoadDataWarning = () => {
     const component = this.resultsGrid.dxGrid.instance;
-    const noDataSpan = $(component.element()).find('.dx-datagrid-nodata').empty();
+    const noDataSpan = $(component?.element()).find('.dx-datagrid-nodata').empty();
 
     const view = this.viewContainerRef.createEmbeddedView(this.unableLoadDataTemplate);
 
@@ -263,7 +263,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     view.rootNodes.forEach((node) => {
       noDataSpan[0].appendChild(node);
     });
-  }
+  };
 
   private addTrimbleContentExplorerGridColumns(columns: MEPColumnOptions[]): MEPColumnOptions[] {
     const trimbleContentExplorerGridColumns = this.trimbleContentExplorerGridColumnDefinition.getColumns();
@@ -345,39 +345,16 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   private setCustomProperties(topazData: DiscoveryItem[]): Promise<ExtendedDiscoveryItem[]> {
     const currentIds = topazData.map((item) => item.id);
-    if (!isEqual(this.ids, currentIds) || !this.extendedDataLoadedSuccessfully) {
+    const shouldRefresh = !isEqual(this.ids, currentIds) || !this.extendedDataLoadedSuccessfully;
+    if (shouldRefresh) {
       this.ids = topazData.map((item) => item.id);
-      this.trimbleContentExplorerFacade.getExtendedData(currentIds);
     }
 
-    return new Promise((resolve, reject) => {
-      this.trimbleContentExplorerFacade.extendedData$
-        .pipe(
-          withLatestFrom(this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$),
-          filter(([extendedData, _]) => extendedData !== undefined),
-          take(1),
-          map(([extendedData, extendedDataLoadedSuccessfully]) => {
-            if (!extendedDataLoadedSuccessfully) {
-              this.displayUnableLoadDataWarning();
-              throw new Error('Unable to load extended data');
-            }
-            return this.createMapOfCustomItems(extendedData);
-          })
-        )
-        .subscribe({
-          next: (contentListItemsMap) => {
-            const data: ExtendedDiscoveryItem[] = topazData.map((item) => {
-              const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
-              return this.trimbleContentExplorerHelperService.calculateCustomProperties(
-                item,
-                foundExtendedAttributesItem
-              );
-            });
-            resolve(data);
-          },
-          error: () => reject(),
-        });
-    });
+    return this.trimbleContentExplorerHelperService.extendDiscoveryItemsWithCustomProperties(
+      topazData,
+      shouldRefresh,
+      this.displayUnableLoadDataWarning
+    );
   }
 
   private createMapOfCustomItems(items: TrimbleContentListItem[]): Map<string, TrimbleContentListItem> {

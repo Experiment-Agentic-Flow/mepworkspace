@@ -91,7 +91,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
         }
         return featureTopazUserPricing
           ? this.trimbleContentExplorerHelperService
-              .setCustomPropertiesForContentItems(item.children, this.laborUnits)
+              .updateContentItemsWithCustomProperties(item.children, this.laborUnits)
               .then((updatedChildren) => {
                 return {
                   ...item,
@@ -102,7 +102,6 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
       })
     );
   }
-
 
   private mapSplitPriceLaborAssemblyComponentToContentItem(
     assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]

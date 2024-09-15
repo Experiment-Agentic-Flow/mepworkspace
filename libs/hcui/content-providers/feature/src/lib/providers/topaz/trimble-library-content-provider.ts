@@ -27,12 +27,11 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
       withLatestFrom(this.estimateApi.laborUnits$),
       switchMap(([itemDetails, laborUnit]) => {
         return this.trimbleContentExplorerHelperService
-          .setCustomPropertiesForContentItems([itemDetails], laborUnit)
+          .updateContentItemsWithCustomProperties([itemDetails], laborUnit)
           .then((updatedItem) => {
             return updatedItem[0];
           });
       })
     );
   }
-
 }
