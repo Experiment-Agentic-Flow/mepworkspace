@@ -753,7 +753,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   /**
-   * This method updates the systems list in the state 
+   * This method updates the systems list in the state
    * @param isVisibilityChanged - if the visibility of the system was changed
    * @param systemSelected - the system selected
    */
@@ -794,7 +794,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     }
   }
-
 
   //#endregion
 
@@ -902,8 +901,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
   public onRightClick(e: MouseEvent): void {
     if (
-      this.selectedItems.length > 0 &&
-      this.srcSelectedSystem !== this.dockedState.selectedSystem &&
+      this.copyPasteService.getCopiedItemsList().length > 0 &&
       (e.target as Element).tagName.toLowerCase() !== 'img'
     ) {
       this.showRightClickMenu = true;
@@ -930,7 +928,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       .subscribe((data) => {
         this.selectedItems = data;
       });
-    if (!this.selectedItems.includes(e)) {
+    if (!this.selectedItems.some((item) => item.id === e.id && item.name === e.name && item.fittingType === e.fittingType)) {
       this.selectedItems.push(e);
     }
     this.srcSelectedSystem = this.dockedState.selectedSystem;
