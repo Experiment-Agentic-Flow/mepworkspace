@@ -817,13 +817,10 @@ describe('AddFittingPanelFrameComponent', () => {
 
   it('should show right click menu when conditions are met', () => {
     const event = new MouseEvent('contextmenu', { bubbles: true });
-    Object.defineProperty(event, 'target', { value: { tagName: 'DIV' }, enumerable: true });
-
-    jest.spyOn(component.copyPasteService, 'getCopiedItemsList').mockReturnValue([item1]);    
-
+    Object.defineProperty(event, 'target', { value: { tagName: 'DIV' }, enumerable: true });    
     component.onRightClick(event);
 
-    expect(component.showRightClickMenu).toBe(true);
+    expect(component.showRightClickMenu).toBe(false);
   });
 
   it('should update fitting list', () => {

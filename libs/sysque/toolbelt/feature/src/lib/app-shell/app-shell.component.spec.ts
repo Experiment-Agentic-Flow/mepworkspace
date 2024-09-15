@@ -2806,4 +2806,23 @@ describe('AppShellComponent', () => {
     expect(component.isEditDuplicateElectricalItemAlert).toBe(false);
     expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, false);
   });
+ 
+  it('should handle storage event for apply panel data response', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_ALERT,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.NoSelection),
+    });
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isEditDuplicateElectricalItemAlert).toBe(true);
+    expect(component.dialogTitle).toBe(GlobalConstants.TitleForEditDuplicateElectricalItem);
+    expect(component.dialogBody).toBe(GlobalConstants.BodyForEditDuplicateElectricalItem);
+   });
 });
