@@ -8,7 +8,7 @@ import {
   ExtendedDiscoveryItem,
   TrimbleContentListItem,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
-import { filter, take } from 'rxjs';
+import { filter, map, take, withLatestFrom } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -16,7 +16,7 @@ import { filter, take } from 'rxjs';
 export class TrimbleContentExplorerHelperService {
   private readonly trimbleContentExplorerFacade = inject(TrimbleContentExplorerFacade);
 
-  calculateCustomProperties(
+  private calculateCustomProperties(
     topazData: DiscoveryItem,
     foundExtendedAttributesItem: TrimbleContentListItem
   ): ExtendedDiscoveryItem {
@@ -53,81 +53,6 @@ export class TrimbleContentExplorerHelperService {
     return resultItem;
   }
 
-  public setCustomPropertiesForContentItems(
-    contentItems: ContentItem[],
-    laborUnit: LaborUnits
-  ): Promise<ContentItem[]> {
-    const childrenIds = contentItems.map((item) => item.itemId);
-    this.trimbleContentExplorerFacade.getExtendedData(childrenIds);
-
-    return new Promise((resolve, reject) => {
-      this.trimbleContentExplorerFacade.extendedData$
-        .pipe(
-          filter((extendedData) => !!extendedData),
-          take(1)
-        )
-        .subscribe((extendedData) => {
-          const contentItemsWithExtendedDataMap = this.createMapOfCustomItems(extendedData);
-
-          const data: ContentItem[] = contentItems.map((item) => {
-            const contentItemWithExtendedData = contentItemsWithExtendedDataMap.get(item.itemId);
-            const extendedDiscoveryItem = this.calculateCustomProperties(
-              item as unknown as DiscoveryItem,
-              contentItemWithExtendedData
-            );
-
-            const configuredData = this.configureContentItem(item, extendedDiscoveryItem, laborUnit);
-
-            return configuredData;
-          });
-          return resolve(data);
-        });
-    });
-  }
-
-  public setCustomPropertiesForDiscoveryItems(
-    topazData: DiscoveryItem[],
-    laborUnit: LaborUnits
-  ): Promise<DiscoveryItem[]> {
-    const topazIds = topazData.map((item) => item.id);
-
-    this.trimbleContentExplorerFacade.getExtendedData(topazIds);
-
-    return new Promise((resolve, reject) => {
-      this.trimbleContentExplorerFacade.extendedData$
-        .pipe(
-          filter((extendedData) => !!extendedData),
-          take(1)
-        )
-        .subscribe((extendedData) => {
-          const customItemsListMap = this.createMapOfCustomItems(extendedData);
-
-          const data = topazData.map((item) => {
-            const foundExtendedAttributesItem = customItemsListMap.get(item.id);
-            const extendedDiscoveryItem = this.calculateCustomProperties(item, foundExtendedAttributesItem);
-
-            return {
-              ...item,
-              unitPrice: extendedDiscoveryItem.netPrice,
-              laborHours:
-                laborUnit === LaborUnits.TrimbleLabor
-                  ? extendedDiscoveryItem.customLabor
-                  : extendedDiscoveryItem.laborHours,
-            };
-          });
-          return resolve(data);
-        });
-    });
-  }
-
-  private createMapOfCustomItems(items: TrimbleContentListItem[]): Map<string, TrimbleContentListItem> {
-    const map = new Map<string, TrimbleContentListItem>();
-    items.forEach((item) => {
-      map.set(item.sourceIdentifier, item);
-    });
-    return map;
-  }
-
   private configureContentItem(
     baseContentItem: ContentItem,
     extendedDiscoveryItem: ExtendedDiscoveryItem,
@@ -161,5 +86,93 @@ export class TrimbleContentExplorerHelperService {
       laborValues: extendedDiscoveryItem.laborValues,
     };
     return item;
+  }
+
+  updateContentItemsWithCustomProperties(contentItems: ContentItem[], laborUnit: LaborUnits): Promise<ContentItem[]> {
+    const itemIds = contentItems.map((item) => item.itemId);
+    this.trimbleContentExplorerFacade.getExtendedData(itemIds);
+
+    return new Promise((resolve, reject) => {
+      this.trimbleContentExplorerFacade.extendedData$
+        .pipe(
+          filter((extendedData) => !!extendedData),
+          take(1)
+        )
+        .subscribe((extendedData) => {
+          const contentItemsWithExtendedDataMap = this.createMapOfCustomItems(extendedData);
+
+          const data: ContentItem[] = contentItems.map((item) => {
+            const contentItemWithExtendedData = contentItemsWithExtendedDataMap.get(item.itemId);
+            const extendedDiscoveryItem = this.calculateCustomProperties(
+              item as unknown as DiscoveryItem,
+              contentItemWithExtendedData
+            );
+
+            const configuredData = this.configureContentItem(item, extendedDiscoveryItem, laborUnit);
+
+            return configuredData;
+          });
+          return resolve(data);
+        });
+    });
+  }
+
+  setCustomProperties(items: DiscoveryItem[], laborUnit: LaborUnits): Promise<DiscoveryItem[]> {
+    return this.extendDiscoveryItemsWithCustomProperties(items, true).then((updatedItems) => {
+      return updatedItems.map((item) => {
+        const clonedItem = { ...item };
+        clonedItem.unitPrice = clonedItem.netPrice;
+        clonedItem.laborHours = laborUnit === LaborUnits.TrimbleLabor ? clonedItem.customLabor : clonedItem.laborHours;
+        return clonedItem as DiscoveryItem;
+      });
+    });
+  }
+
+  extendDiscoveryItemsWithCustomProperties(
+    topazData: DiscoveryItem[],
+    needRefreshData: boolean,
+    onFailureCallback?: () => void
+  ): Promise<ExtendedDiscoveryItem[]> {
+    const topazIds = topazData.map((item) => item.id);
+
+    if (needRefreshData) {
+      this.trimbleContentExplorerFacade.getExtendedData(topazIds);
+    }
+
+    return new Promise((resolve, reject) => {
+      this.trimbleContentExplorerFacade.extendedData$
+        .pipe(
+          withLatestFrom(this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$),
+          filter(([extendedData, _]) => extendedData !== undefined),
+          take(1),
+          map(([extendedData, extendedDataLoadedSuccessfully]) => {
+            if (!extendedDataLoadedSuccessfully) {
+              if (onFailureCallback) {
+                onFailureCallback();
+              }
+              throw new Error('Unable to load extended data');
+            }
+            return this.createMapOfCustomItems(extendedData);
+          })
+        )
+        .subscribe({
+          next: (contentListItemsMap) => {
+            const data: ExtendedDiscoveryItem[] = topazData.map((item) => {
+              const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
+              return this.calculateCustomProperties(item, foundExtendedAttributesItem);
+            });
+            resolve(data);
+          },
+          error: () => reject(),
+        });
+    });
+  }
+
+  private createMapOfCustomItems(items: TrimbleContentListItem[]): Map<string, TrimbleContentListItem> {
+    const map = new Map<string, TrimbleContentListItem>();
+    items.forEach((item) => {
+      map.set(item.sourceIdentifier, item);
+    });
+    return map;
   }
 }

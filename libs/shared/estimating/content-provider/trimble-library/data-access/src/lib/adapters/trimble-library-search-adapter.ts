@@ -28,12 +28,9 @@ export class TrimbleLibrarySearchAdapter implements ContentSearchAdapter {
       map((response) => response ?? ({ totalCount: 0, data: [] } as PagedSearchResults)),
       switchMap((response: PagedSearchResults) => {
         return this.trimbleContentExplorerHelperService
-          .setCustomPropertiesForDiscoveryItems(
-            response.data as DiscoveryItem[],
-            this.discoverySearchAdapter.laborUnits
-          )
-          .then((items) => {
-            response.data = items;
+          .setCustomProperties(response.data as DiscoveryItem[], this.discoverySearchAdapter.laborUnits)
+          .then((result) => {
+            response.data = result;
             return response;
           });
       })
