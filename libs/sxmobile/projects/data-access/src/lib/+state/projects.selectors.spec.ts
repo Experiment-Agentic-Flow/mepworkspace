@@ -1,6 +1,7 @@
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
 import { getProjectsState, projectsQuery } from './projects.selectors';
 import {
+  FacetsItem,
   IndustryType,
   Paginated,
   PresetList,
@@ -63,6 +64,63 @@ describe('Projects Selectors', () => {
 
   const mockProductItem = MOCK_PURCHASE_LIST_ITEMS[0];
 
+  const mockProductsResponse = {
+    items: [mockProductItem],
+    itemCount: 1,
+    totalPages: 1,
+    totalItems: 1,
+    pageNumber: 1,
+    pageSize: 10,
+    facets: {
+      size: [
+        {
+          name: null,
+          value: null,
+          count: 2971
+        }
+      ],
+      material: [
+        {
+          name: null,
+          value: null,
+          count: 2971
+        }
+      ],
+      commodity: [
+        {
+          name: "Nipples, Bull Plugs, Refinery Plugs",
+          value: "111111",
+          count: 22
+        },
+        {
+          name: "Valves",
+          value: "222222",
+          count: 333
+        },
+        {
+          name: "Pipe & Tube Fittings",
+          value: "111111",
+          count: 444
+        },
+        {
+          name: "Pipe & Tubing",
+          value: "111111",
+          count: 11
+        },
+        {
+          name: "Drainage Specialties",
+          value: "111111",
+          count: 4
+        },
+        {
+          name: "Fasteners & Hardware",
+          value: "333333",
+          count: 10
+        }
+      ]
+    }
+  };
+
   beforeEach(() => {
     storeState = {
       projects: {
@@ -76,7 +134,7 @@ describe('Projects Selectors', () => {
         selectedList: mockPurchaseLists[0],
         selectedProduct: mockProductItem,
         quickLists: {},
-        listProducts: null
+        listProducts: mockProductsResponse
       },
     };
   });
@@ -147,6 +205,82 @@ describe('Projects Selectors', () => {
   it('getPurchaseListItems should return the current purchase list items', () => {
     const result = projectsQuery.getPurchaseListItems(storeState);
     expect(result).toEqual(mockPurchaseLists);
+  });
+
+  it('getListProducts should return the current list of products', () => {
+    const result = projectsQuery.getListProducts(storeState);
+    expect(result).toEqual(mockProductsResponse);
+  });
+
+  it('getListProductsItems should return the current list of products items', () => {
+    const result = projectsQuery.getListProductsItems(storeState);
+    expect(result).toEqual(mockProductsResponse.items);
+  });
+
+  it('getListProductsFacets should return the current list of products facets', () => {
+    const result = projectsQuery.getListProductsFacets(storeState);
+    expect(result).toEqual(mockProductsResponse.facets);
+  });
+
+  it('getListProductsCommodity should return the current list of products commodity', () => {
+    const result = projectsQuery.getListProductsCommodity(storeState);
+    const commodity = mockProductsResponse.facets.commodity.map((item: FacetsItem, index: number) => ({
+      ...item,
+      id: index,
+      active: false,
+    }));
+    expect(result).toEqual(commodity);
+  });
+
+  it('getListProductsMaterial should return the current list of products material', () => {
+    const result = projectsQuery.getListProductsMaterial(storeState);
+    const material = mockProductsResponse.facets.material.map((item: FacetsItem, index: number) => ({
+      ...item,
+      id: index,
+      active: false,
+    }));
+    expect(result).toEqual(material);
+  });
+
+  it('getListProductsSize should return the current list of products size', () => {
+    const result = projectsQuery.getListProductsSize(storeState);
+    const size = mockProductsResponse.facets.size.map((item: FacetsItem, index: number) => ({
+      ...item,
+      id: index,
+      active: false,
+    }));
+    expect(result).toEqual(size);
+  });
+
+  it('getListDropdownButtons should return the current list of products DropdownButtons', () => {
+    const result = projectsQuery.getListDropdownButtons(storeState);
+    const material = mockProductsResponse.facets.material.map((item: FacetsItem, index: number) => ({
+      ...item,
+      id: index,
+      active: false,
+    }));
+    const size = mockProductsResponse.facets.size.map((item: FacetsItem, index: number) => ({
+      ...item,
+      id: index,
+      active: false,
+    }));
+    expect(result).toEqual([
+      {
+        text: 'Material',
+        id: 'material',
+        items: material,
+      },
+      {
+        text: 'Size',
+        id: 'size',
+        items: size,
+      },
+    ]);
+  });
+
+  it('getListProductsTotalItems should return the current list of products TotalItems', () => {
+    const result = projectsQuery.getListProductsTotalItems(storeState);
+    expect(result).toEqual(mockProductsResponse.totalItems);
   });
 
   it('getSelectedProject should return the selected project', () => {
