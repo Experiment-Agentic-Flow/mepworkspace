@@ -3,7 +3,7 @@
  */
 
 import { AnnotationSettings, CurrentSelectionResult, DisplayUnit } from "../../models/annotation-settings";
-import { GetAnnotationSettingsFromXMLFileSuccess, GetRevitInformationSuccess, GetTagLocationPathSuccess, IsCurrentSelectionValidSuccess } from "./annotation-settings-actions";
+import { GetAnnotationSettingsFromXMLFileSuccess, GetFittingsTagLocationPathSuccess, GetRevitInformationSuccess, GetTagLocationPathSuccess, IsCurrentSelectionValidSuccess } from "./annotation-settings-actions";
 import { AnnotationSettingsReducer, AnnotationSettingsState, initialAnnotationSettingsState } from "./annotation-settings-reducer";
 
 describe('AnnotationSettingsReducer', () => {
@@ -58,6 +58,21 @@ describe('AnnotationSettingsReducer', () => {
       const expectedState: AnnotationSettingsState = {
         ...initialAnnotationSettingsState,
         tagLocationPath: 'C:\\ProgramData\\Building Data\\Support',
+      };
+
+      // Act
+      const result = AnnotationSettingsReducer(initialAnnotationSettingsState, action);
+
+      // Assert
+      expect(result).toEqual(expectedState);
+    });
+
+    it('should update fittingsTagLocationPath on GetFittingsTagLocationPathSuccess action', () => {
+      // Arrange
+      const action = GetFittingsTagLocationPathSuccess({ response: 'C:\\ProgramData\\Building Data\\Support' });
+      const expectedState: AnnotationSettingsState = {
+        ...initialAnnotationSettingsState,
+        fittingsTagLocationPath: 'C:\\ProgramData\\Building Data\\Support',
       };
 
       // Act
