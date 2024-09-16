@@ -157,7 +157,7 @@ const reducer = createReducer(
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      progressValue: state.selectedFile.progressValue + 5,
+      progressValue: state.selectedFile.progressValue + 2,
       importStatus: ImportItemsStatus.dataStagingInProgress,
     },
   })),
