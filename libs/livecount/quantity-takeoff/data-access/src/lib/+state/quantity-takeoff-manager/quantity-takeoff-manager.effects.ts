@@ -39,19 +39,31 @@ export class QuantityTakeoffManagerEffects {
       ofType(QuantityTakeoffManagerAction.rowSelected),
       switchMap((action) => {
         const row = action.value;
-  
+
         if (!row || row.origin === OriginType.manual) {
           return of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight());
         }
-  
+
         if (row.parentId === null && (row.origin === OriginType.model3D || row.origin === OriginType.varies)) {
           return this.quantityTakeoffService.getModel3DIndicesAssociatedWithTakeoffItem(row.estimateId, row.id).pipe(
             map((value) => QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value })),
             catchError(() => of(QuantityTakeoffManagerAction.clear3DObjectsToHighlight()))
           );
         }
-  
+
         return of(QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value: [row.model3DItemIdIndex.idx] }));
+      })
+    )
+  );
+  restoreQuantity$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.restoreQuantity),
+      switchMap((action) => {
+        return this.quantityTakeoffService.restoreTakeoffQuantity(action.restoreRequest).pipe(
+          map((restoreStatus) => {
+            return QuantityTakeoffManagerAction.restoreQuantitySuccess({ restoreStatus: restoreStatus });
+          })
+        );
       })
     )
   );

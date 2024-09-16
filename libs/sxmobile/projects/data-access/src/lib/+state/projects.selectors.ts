@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
+import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
 
 // Lookup the 'Projects' feature state managed by NgRx
 export const getProjectsState = createFeatureSelector<SxmobileProjectsState>(PROJECTS_FEATURE_KEY);
@@ -13,13 +14,43 @@ const getPresetLists = createSelector(getProjectsState, (state) => state.presetL
 const getPresetListItems = createSelector(getPresetLists, (state) => state?.items);
 const getPurchaseLists = createSelector(getProjectsState, (state) => state.purchaseLists);
 const getPurchaseListItems = createSelector(getPurchaseLists, (state) => state?.items);
+const getListProducts = createSelector(getProjectsState, (state) => state?.listProducts);
+const getListProductsItems = createSelector(getListProducts, (state) => state?.items);
+const getListProductsItemsLength = createSelector(getListProductsItems, (state) => state?.length);
+const getListProductsFacets = createSelector(getListProducts, (state) => state?.facets);
+const mapFacets = (facets: FacetsItem[], active: boolean = false) =>
+  facets
+    ?.filter((item: FacetsItem) => item.name)
+    .map((item: FacetsItem, index: number) => ({
+      ...item,
+      id: index,
+      active,
+    }));
+const getListProductsCommodity = createSelector(getListProductsFacets, (state) => mapFacets(state?.commodity));
+const getListProductsMaterial = createSelector(getListProductsFacets, (state) => mapFacets(state?.material, true));
+const getListProductsSize = createSelector(getListProductsFacets, (state) => mapFacets(state?.size, true));
+const getListDropdownButtons = createSelector(getListProductsMaterial, getListProductsSize, (material, size) => {
+  return [
+    {
+      text: 'Material',
+      id: 'material',
+      items: material,
+    },
+    {
+      text: 'Size',
+      id: 'size',
+      items: size,
+    },
+  ];
+});
+const getListProductsTotalItems = createSelector(getListProducts, (state) => state?.totalItems);
 
 const getPresetListsIndustries = createSelector(getProjectsState, (state) => state?.presetListsIndustries);
 const getSelectedPresetListsIndustry = createSelector(getProjectsState, (state) => state?.selectedPresetListsIndustry);
 
 const getAllProjectsItems = createSelector(getAllProjects, (state) => state?.items);
 const getSelectedProject = createSelector(getProjectsState, (state) => state?.selectedProject);
-const getSelectedPurchaseList = createSelector(getProjectsState, (state) => state?.selectedPurchaseList);
+const getSelectedList = createSelector(getProjectsState, (state) => state?.selectedList);
 const getSelectedProduct = createSelector(getProjectsState, (state) => state?.selectedProduct);
 const getQuickLists = createSelector(getProjectsState, (state) => state?.quickLists);
 const getQuickListItemCount = createSelector(getProjectsState, (state) => {
@@ -37,8 +68,17 @@ export const projectsQuery = {
   getPurchaseLists,
   getPresetListItems,
   getPurchaseListItems,
+  getListProducts,
+  getListProductsItems,
+  getListProductsItemsLength,
+  getListProductsFacets,
+  getListProductsCommodity,
+  getListProductsMaterial,
+  getListProductsSize,
+  getListDropdownButtons,
+  getListProductsTotalItems,
   getSelectedProject,
-  getSelectedPurchaseList,
+  getSelectedList,
   getPresetListsIndustries,
   getSelectedPresetListsIndustry,
   getSelectedProduct,
