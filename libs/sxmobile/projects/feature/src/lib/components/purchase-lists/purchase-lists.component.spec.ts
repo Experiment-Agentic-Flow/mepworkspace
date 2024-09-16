@@ -303,7 +303,7 @@ describe('PurchaseListsComponent', () => {
 
     component.selectedProject = mockSelectProject;
 
-    component.handlePurchaseItemClick({ id: 'id' } as PurchaseList);
+    component.handleListItemClick({ id: 'id' } as PurchaseList);
 
     expect(routerSpy).toHaveBeenCalledWith(['projects/1/purchaselist/id']);
   });
