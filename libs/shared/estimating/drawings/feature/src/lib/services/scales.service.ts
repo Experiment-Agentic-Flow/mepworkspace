@@ -41,7 +41,7 @@ export class ScalesService implements OnDestroy {
       // add scales from active drawings that which has been deleted from the scales list
       const drawingsScales = activeDrawings
         .map((drawing) => drawing.scale)
-        .filter((s) => s?.scaleType !== ScaleType.Calibrated && s?.scaleType !== ScaleType.NoScale);
+        .filter((s) => s && s.scaleType !== ScaleType.Calibrated && s.scaleType !== ScaleType.NoScale);
       const distinctScales = uniqBy(drawingsScales, 'id');
       const drawingScalesNotInScales = distinctScales.filter(
         (drawingScale) => !allNewScales.some((scale) => scale.id === drawingScale.id)
