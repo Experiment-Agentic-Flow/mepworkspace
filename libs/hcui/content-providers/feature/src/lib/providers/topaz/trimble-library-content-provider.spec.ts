@@ -2,15 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import { TopazComponentContentProvider } from './topaz-component-content-provider';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleLibraryContentProvider } from './trimble-library-content-provider';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 
 describe('TrimbleLibraryContentProvider', () => {
   let topazComponentProvider: TopazComponentContentProvider;
-  let trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService;
+  let trimbleContentExplorerApi: TrimbleContentExplorerApi;
   let estimateApi: EstimatesApi;
 
   beforeEach(() => {
@@ -20,7 +20,7 @@ describe('TrimbleLibraryContentProvider', () => {
       },
     });
 
-    trimbleContentExplorerHelperService = MockService(TrimbleContentExplorerHelperService, {
+    trimbleContentExplorerApi = MockService(TrimbleContentExplorerApi, {
       updateContentItemsWithCustomProperties(contentItems, laborUnits) {
         return Promise.resolve(
           contentItems.map((item) => ({
@@ -38,8 +38,8 @@ describe('TrimbleLibraryContentProvider', () => {
       providers: [
         TrimbleLibraryContentProvider,
         { provide: TopazComponentContentProvider, useValue: topazComponentProvider },
-        { provide: TrimbleContentExplorerHelperService, useValue: trimbleContentExplorerHelperService },
         { provide: EstimatesApi, useValue: estimateApi },
+        { provide: TrimbleContentExplorerApi, useValue: trimbleContentExplorerApi }
       ],
     });
   });
@@ -71,12 +71,12 @@ describe('TrimbleLibraryContentProvider', () => {
 
       spyOn(topazComponentProvider, 'getContentDetails').and.returnValue(of(contentItem));
 
-      spyOn(trimbleContentExplorerHelperService, 'updateContentItemsWithCustomProperties').and.returnValue(
+      spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(
         Promise.resolve([])
       );
 
       subject.getContentDetails('id-1').subscribe(() => {
-        expect(trimbleContentExplorerHelperService.updateContentItemsWithCustomProperties).toHaveBeenCalledOnceWith(
+        expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties).toHaveBeenCalledOnceWith(
           [contentItem],
           LaborUnits.NECADifficult
         );

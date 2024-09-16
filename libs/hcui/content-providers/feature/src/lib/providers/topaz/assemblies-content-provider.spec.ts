@@ -3,18 +3,19 @@ import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspac
 import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AssembliesContentProvider } from './assemblies-content-provider';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 
 describe('AssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
   let featureFlagsApi: FeatureFlagsApi;
-  let trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService;
+  let trimbleContentExplorerApi: TrimbleContentExplorerApi;
+
 
   beforeEach(() => {
     const assemblySearchServiceStub = MockService(AssemblySearchService);
@@ -28,7 +29,7 @@ describe('AssembliesContentProvider', () => {
       featureTopazUserPricing$: of(false),
     });
 
-    trimbleContentExplorerHelperService = MockService(TrimbleContentExplorerHelperService, {
+    trimbleContentExplorerApi = MockService(TrimbleContentExplorerApi, {
       updateContentItemsWithCustomProperties(contentItems, laborUnits) {
         return Promise.resolve(
           contentItems.map((item) => ({
@@ -53,7 +54,7 @@ describe('AssembliesContentProvider', () => {
         { provide: AssemblySearchService, useFactory: () => assemblySearchServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: TrimbleContentExplorerHelperService, useValue: trimbleContentExplorerHelperService },
+        { provide: TrimbleContentExplorerApi, useFactory: () => trimbleContentExplorerApi },
       ],
     });
   });
@@ -205,10 +206,10 @@ describe('AssembliesContentProvider', () => {
     });
 
     describe('Assembly components custom proprieties', () => {
-      it('should call updateContentItemsWithCustomProperties from trimbleContentExplorerHelperService with FF for TopazUserPricing', (done) => {
+      it('should call updateContentItemsWithCustomProperties from trimbleContentExplorerApi with FF for TopazUserPricing', (done) => {
         featureFlagsApi.featureTopazUserPricing$ = of(true);
         (laborUnits$ as BehaviorSubject<LaborUnits>).next(LaborUnits.NECADifficult);
-        
+
         const subject = TestBed.inject(AssembliesContentProvider);
         const searchService = TestBed.inject(AssemblySearchService);
         searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(
@@ -244,12 +245,12 @@ describe('AssembliesContentProvider', () => {
           assemblyItemCalculationBase: undefined,
         };
 
-        spyOn(trimbleContentExplorerHelperService, 'updateContentItemsWithCustomProperties').and.returnValue(
+        spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(
           Promise.resolve([])
         );
 
         subject.getContentDetails('42336').subscribe(() => {
-          expect(trimbleContentExplorerHelperService.updateContentItemsWithCustomProperties).toHaveBeenCalledOnceWith(
+          expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties).toHaveBeenCalledOnceWith(
             [contentItem],
             LaborUnits.NECADifficult
           );
@@ -257,7 +258,7 @@ describe('AssembliesContentProvider', () => {
         });
       });
 
-      it('should NOT call updateContentItemsWithCustomProperties from trimbleContentExplorerHelperService without FF for TopazUserPricing', (done) => {
+      it('should NOT call updateContentItemsWithCustomProperties from trimbleContentExplorerApi without FF for TopazUserPricing', (done) => {
         featureFlagsApi.featureTopazUserPricing$ = of(false);
         const subject = TestBed.inject(AssembliesContentProvider);
         const searchService = TestBed.inject(AssemblySearchService);
@@ -274,12 +275,12 @@ describe('AssembliesContentProvider', () => {
           })
         );
 
-        spyOn(trimbleContentExplorerHelperService, 'updateContentItemsWithCustomProperties').and.returnValue(
+        spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(
           Promise.resolve([])
         );
 
         subject.getContentDetails('42336').subscribe(() => {
-          expect(trimbleContentExplorerHelperService.updateContentItemsWithCustomProperties).not.toHaveBeenCalled();
+          expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties).not.toHaveBeenCalled();
           done();
         });
       });
