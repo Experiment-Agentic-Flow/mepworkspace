@@ -85,6 +85,10 @@
   border-color: transparent;  
 }
 
+:host ::ng-deep #gridIndirectLabor .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
+  border-bottom-width: 1px;
+}
+
 div[data-test-header="hourlyCost"] {
   white-space: normal;  
 }  
