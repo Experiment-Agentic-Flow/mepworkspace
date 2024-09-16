@@ -56,7 +56,7 @@
     </div>
   </div>
 </div>
-<div class="purchase-list-details-body-container" [class.d-none]="!productListLength" [mepSpinner]="showSpinner" mepSpinnerSize="large">
+<div class="purchase-list-details-body-container" [class.d-none]="!(productsLength$ | async)" [mepSpinner]="showSpinner" mepSpinnerSize="large">
   <div class="results-text">{{ totalItems$ | async }} results matched criteria</div>
   <mep-products-grid
     *ngIf="cardView && !mobileView"
@@ -92,7 +92,7 @@
   ></mep-products-grid>
 </div>
 <div class="no-data-text text-center align-items-center flex-column"
-     [ngClass]="{'d-none': productListLength, 'd-flex': !productListLength}">
+     [ngClass]="{'d-none': (productsLength$ | async), 'd-flex': !(productsLength$ | async)}">
   <i class="icon icon-large icon-folder-outline d-flex"></i>
   No results matched your criteria
 </div>
