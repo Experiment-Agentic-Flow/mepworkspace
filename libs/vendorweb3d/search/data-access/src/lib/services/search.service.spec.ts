@@ -112,18 +112,18 @@ describe('SearchService', () => {
     it('should get items successfully', () => {
       const mockItems = { results: [], totalCount: 0 };
 
-      searchService.getItems(0, 10).subscribe((data) => {
+      searchService.getItems('mock-search-key', 0, 10).subscribe((data) => {
         expect(data).toEqual(mockItems);
       });
 
       const req = httpTestingController.expectOne(`${baseUri}/v1/fittingdata/query`);
       expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual({ searchWords: 'valve', startIndex: 0, recordCount: 10 });
+      expect(req.request.body).toEqual({ searchWords: 'mock-search-key', startIndex: 0, recordCount: 10 });
       req.flush(mockItems);
     });
 
     it('should handle errors when getting items', () => {
-      searchService.getItems(0, 10).subscribe({
+      searchService.getItems('mock-search-key', 0, 10).subscribe({
         next: () => fail('should have failed with a 400 error'),
         error: (error) => {
           expect(error.status).toEqual(400);
