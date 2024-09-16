@@ -181,6 +181,88 @@ describe('ScalesService', () => {
       expect(resultScales.length).toEqual(3);
       expect(resultScales).toEqual([mockScales[0], deletedScaleOfDrawing, isometricScaleService.getIsoScale()]);
     });
+
+    it('should not return duplicated iso scales when the drawing has set an iso scale', () => {
+      scalesFacade.scales$ = of(mockScales);
+      estimatesFacade.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+      stateService.isMetric$ = of(false);
+      stateService.userId$ = of('user-id');
+
+      const isoScale = isometricScaleService.getIsoScale();
+      const drawingWithIsoScale = {
+        id: 'drawing_id',
+        name: 'Drawing Name',
+        scaleId: isoScale.id,
+        scale: isoScale,
+      } as Drawing;
+
+      drawingsFacade.allCalibratedDrawingScales$ = of([]);
+      drawingsFacade.allActiveDrawings$ = of([drawingWithIsoScale]);
+
+      const subject = TestBed.inject(ScalesService);
+      let resultScales = [];
+      subject.scales$.subscribe((e) => (resultScales = e));
+
+      expect(resultScales.length).toEqual(2);
+      expect(resultScales).toEqual([mockScales[0], isoScale]);
+    });
+
+    it('should return only the calibrated scales when the drawing has a calibrated scale', () => {
+      scalesFacade.scales$ = of(mockScales);
+      estimatesFacade.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+      stateService.isMetric$ = of(false);
+      stateService.userId$ = of('user-id');
+
+      const calibratedScale = {
+        id: 'calibrated_scale_id',
+        name: '1/39 = 1',
+        screenLength: 1,
+        screenLengthUoM: 'Inches',
+        drawingLength: 5,
+        drawingUoM: { isMetric: false, UnitOfMeasure: 'Meters', id: '1', name: 'Meters', abbreviation: 'M' },
+        category: 'Metric',
+        scaleType: ScaleType.Calibrated,
+      } as Scale;
+
+      drawingsFacade.allCalibratedDrawingScales$ = of([calibratedScale]);
+      drawingsFacade.allActiveDrawings$ = of([
+        {
+          id: 'drawing_id',
+          name: 'Drawing Name',
+          scaleId: calibratedScale.id,
+          scale: calibratedScale,
+        } as Drawing,
+      ]);
+
+      const subject = TestBed.inject(ScalesService);
+      let resultScales = [];
+      subject.scales$.subscribe((e) => (resultScales = e));
+
+      expect(resultScales.length).toEqual(3);
+      expect(resultScales).toEqual([mockScales[0], calibratedScale, isometricScaleService.getIsoScale()]);
+    });
+
+    it('should not return "undefined" scale into scales list if the drawing has not set a scale', () => {
+      scalesFacade.scales$ = of(mockScales);
+      estimatesFacade.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+      stateService.isMetric$ = of(false);
+      stateService.userId$ = of('user-id');
+
+      drawingsFacade.allCalibratedDrawingScales$ = of([]);
+      drawingsFacade.allActiveDrawings$ = of([
+        {
+          id: 'drawing_id',
+          name: 'Drawing Name',
+        } as Drawing,
+      ]);
+
+      const subject = TestBed.inject(ScalesService);
+      let resultScales = [];
+      subject.scales$.subscribe((e) => (resultScales = e));
+
+      expect(resultScales.length).toEqual(2);
+      expect(resultScales).toEqual([mockScales[0], isometricScaleService.getIsoScale()]);
+    });
   });
 
   describe('sorting', () => {
