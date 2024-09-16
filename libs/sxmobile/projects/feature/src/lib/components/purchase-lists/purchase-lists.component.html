@@ -12,11 +12,11 @@
 <div class="purchase-list-container">
   <ng-container *ngIf="purchaseLists?.length && !showSpinner">
     <h4 class="list-title">Purchase lists</h4>
-    <mep-purchase-list-item *ngFor="let list of purchaseLists" [item]="list" (click)="handlePurchaseItemClick(list)"></mep-purchase-list-item>
+    <mep-purchase-list-item *ngFor="let list of purchaseLists" [item]="list" (click)="handleListItemClick(list)"></mep-purchase-list-item>
   </ng-container>
   <ng-container *ngIf="presetLists?.length && !showSpinner">
     <h4 class="list-title">Trimble Preset Lists</h4>
-    <mep-purchase-list-item *ngFor="let list of presetLists" [item]="list" [isPresetList]="true"></mep-purchase-list-item>
+    <mep-purchase-list-item *ngFor="let list of presetLists" [item]="list" [isPresetList]="true" (click)="handleListItemClick(list)"></mep-purchase-list-item>
   </ng-container>
   <ng-container *ngIf="!purchaseLists?.length && !showSpinner">
     <div class="no-data-text text-center">

@@ -4,7 +4,7 @@
                     maxItemsShown="2"></mep-breadcrumb>
   </div>
   <div class="purchase-list-details-header d-flex flex-row justify-content-between">
-    <h5 class="purchase-list-name">{{ selectedPurchaseList?.name }}</h5>
+    <h5 class="purchase-list-name">{{ selectedList?.name }}</h5>
     <div class="header-buttons d-flex">
       <div class="switcher-btn-wrapper">
         <mep-switcher
@@ -35,126 +35,64 @@
     </div>
   </div>
   <div class="filter-buttons d-flex">
-    <div class="filter-button" *ngFor="let btn of filterButtons">
+    <div class="filter-button" *ngFor="let code of (commodity$ | async); let i = index">
       <div
-        [id]="btn.id"
+        [id]="code.id"
         class="mobile-btn-outlined quick-list-btn"
-        (click)="handleFilterButtonClick(btn)"
-        [ngClass]="{'filter-button-active':btn.active}"
+        (click)="handleFilterButtonClick(code)"
+        [ngClass]="{'filter-button-active':code.active}"
       >
         <div class="button-content">
-          <span [ngClass]="{'filter-button-active-text':btn.active}">
-            {{ btn.text }}
+          <span [ngClass]="{'filter-button-active-text':code.active}">
+            {{ code.name }}
           </span>
         </div>
       </div>
     </div>
   </div>
   <div class="filter-buttons d-flex">
-    <div class="filter-button" *ngFor="let btn of dropdownButtons">
+    <div class="filter-button" *ngFor="let btn of (dropdownButtons$ | async)">
       <mep-checkbox-dropdown [config]="btn"></mep-checkbox-dropdown>
     </div>
   </div>
 </div>
-<div class="purchase-list-details-body-container" *ngIf="productsVisible; else noData" [mepSpinner]="showSpinner" mepSpinnerSize="large">
-  <div class="results-text">5 results matched criteria</div>
-  <mep-card
-    [id]="'id'"
-    [showBorders]="false"
-    [navOnClick]="true"
-    class="custom-card purchase-list-item"
-    [isHeaderHidden]="true"
-    *ngFor="let item of purchaseListItems; let i = index"
-    [ngClass]="{
-      'purchase-list-item-card-view':cardView,
-      'd-inline-block':cardView,
-      'h-auto':cardView,
-      'purchase-list-item-list-view':!cardView,
-      'd-flex':!cardView
-    }">
-    <ng-template #bodyTemplate>
-      <div class="custom-card-body" [ngClass]="{
-          'd-flex':!cardView,
-          'flex-row':!cardView
-        }">
-        <div class="card-image-wrapper" [ngClass]="{ 'd-flex':!cardView }" (click)="navigateToDetails(item)">
-          <img [src]="'/assets/images/placeholders/'+ item.thumbnail + '.png'"
-               [ngClass]="{ 'w-100':!cardView }"
-               class="card-image">
-        </div>
-        <div class="card-text-wrapper"
-             (click)="navigateToDetails(item)">
-          <div class="card-title">{{ item.productName }}</div>
-          <div class="card-manufacturer">
-            <span>Manufacturer: </span>
-            {{ item.manufacturerName }}
-          </div>
-          <div class="card-catalog-code">
-            <span>Catalog Code: </span>
-            {{ item.manufacturerCatalogCode }}
-          </div>
-        </div>
-        <div class="quick-list-btn-wrapper" *ngIf="!cardView">
-          <dx-button
-            [id]="'listViewQuickList-'+i"
-            stylingMode="outlined"
-            class="mobile-btn-outlined quick-list-btn"
-            type="default"
-            *ngIf="!isInQuickList(item)"
-            (touchend)="addToQuickList(item)"
-          >
-            <img src="/assets/images/quick-list-white.svg" class="chevron-icon"/>
-          </dx-button>
-          <ng-container *ngIf="isInQuickList(item)">
-            <mep-counter-button [config]="getCounterConfig(item)" (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
-            <dx-button
-              [id]="'listViewBinBtn-'+i"
-              stylingMode="outlined"
-              class="mobile-btn-outlined quick-list-btn"
-              type="default"
-              (touchend)="removeFromQuickList(item)"
-            >
-              <img src="/assets/images/bin-white.svg" class="chevron-icon"/>
-            </dx-button>
-          </ng-container>
-        </div>
-      </div>
-    </ng-template>
-    <ng-template #footerTemplate *ngIf="cardView">
-      <div class="custom-card-footer">
-        <div class="quick-list-btn-wrapper">
-          <dx-button
-            [id]="'cardViewQuickList-'+i"
-            stylingMode="outlined"
-            class="mobile-btn-outlined quick-list-btn"
-            type="default"
-            *ngIf="!isInQuickList(item)"
-            (pointerdown)="addToQuickList(item)"
-            (touchend)="addToQuickList(item)"
-          >
-            <img src="/assets/images/quick-list-white.svg" class="chevron-icon"/>
-          </dx-button>
-          <ng-container *ngIf="isInQuickList(item)">
-            <mep-counter-button [config]="getCounterConfig(item)" (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
-            <dx-button
-              [id]="'cardViewBinBtn-'+i"
-              stylingMode="outlined"
-              class="mobile-btn-outlined quick-list-btn"
-              type="default"
-              (pointerdown)="removeFromQuickList(item)"
-              (touchend)="removeFromQuickList(item)"
-            >
-              <img src="/assets/images/bin-white.svg" class="chevron-icon"/>
-            </dx-button>
-          </ng-container>
-        </div>
-      </div>
-    </ng-template>
-  </mep-card>
+<div class="purchase-list-details-body-container" [class.d-none]="!(productsLength$ | async)" [mepSpinner]="showSpinner" mepSpinnerSize="large">
+  <div class="results-text">{{ totalItems$ | async }} results matched criteria</div>
+  <mep-products-grid
+    *ngIf="cardView && !mobileView"
+    [perPage]=cardViewConfig.perPage
+    [itemHeight]=cardViewConfig.itemHeight
+    [itemWidth]=cardViewConfig.itemWidth
+    [columns]=cardViewConfig.columns
+    [rows]=cardViewConfig.rows
+    [margin]=cardViewConfig.margin
+    [cardView]=cardView
+  ></mep-products-grid>
+  <mep-products-grid
+    *ngIf="cardView && mobileView"
+    [perPage]=mobileViewConfig.perPage
+    [itemHeight]=mobileViewConfig.itemHeight
+    [itemWidth]=mobileViewConfig.itemWidth
+    [columns]=mobileViewConfig.columns
+    [rows]=mobileViewConfig.rows
+    [margin]=mobileViewConfig.margin
+    [cardView]=cardView
+    [cardImageWrapperHeight]=mobileViewConfig.cardImageWrapperHeight
+    [mobileView]=true
+  ></mep-products-grid>
+  <mep-products-grid
+    *ngIf="!cardView"
+    [perPage]=listViewConfig.perPage
+    [itemHeight]=listViewConfig.itemHeight
+    [itemWidth]=listViewConfig.itemWidth
+    [columns]=listViewConfig.columns
+    [rows]=listViewConfig.rows
+    [margin]=listViewConfig.margin
+    [cardView]=cardView
+  ></mep-products-grid>
 </div>
-<ng-template #noData>
-  <div class="no-data-text text-center d-flex align-items-center flex-column">
-    <i class="icon icon-large icon-folder-outline d-flex"></i>
-    No results matched your criteria
-  </div>
-</ng-template>
+<div class="no-data-text text-center align-items-center flex-column"
+     [ngClass]="{'d-none': (productsLength$ | async), 'd-flex': !(productsLength$ | async)}">
+  <i class="icon icon-large icon-folder-outline d-flex"></i>
+  No results matched your criteria
+</div>

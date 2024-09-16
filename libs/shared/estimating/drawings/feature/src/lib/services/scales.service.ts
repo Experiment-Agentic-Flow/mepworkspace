@@ -1,9 +1,10 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { uniqBy } from 'lodash';
 import { Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
@@ -24,9 +25,10 @@ export class ScalesService implements OnDestroy {
     this.stateService.isMetric$,
     this.stateService.userId$,
     this.drawingsFacade.allCalibratedDrawingScales$,
+    this.drawingsFacade.allActiveDrawings$,
   ]).pipe(
     takeUntil(this.unsubscribe$),
-    map(([scales, measurementSystem, isMetric, userId, calibratedScales]) => {
+    map(([scales, measurementSystem, isMetric, userId, calibratedScales, activeDrawings]) => {
       scales = scales.filter((scale) => scale.drawingUoM?.isMetric === isMetric);
       calibratedScales = calibratedScales.filter((scale) => scale.drawingUoM?.isMetric === isMetric);
       this.lookupScaleSorting(userId);
@@ -36,41 +38,21 @@ export class ScalesService implements OnDestroy {
           ? scales.filter((scale) => scale.scaleType !== ScaleType.Metric)
           : scales.filter((scale) => scale.scaleType !== ScaleType.Imperial);
 
-      allNewScales.sort((a, b) => {
-        const stringProperty1A: string = a[this.sortByPropertyName1];
-        const stringProperty1B: string = b[this.sortByPropertyName1];
-        let result = stringProperty1A.localeCompare(stringProperty1B);
-        if (result === 0 && this.sortByPropertyName2) {
-          const numberProperty1A: number = a[this.sortByPropertyName2];
-          const numberProperty1B: number = b[this.sortByPropertyName2];
-          if (numberProperty1A < numberProperty1B) result = -1;
-          else if (numberProperty1A > numberProperty1B) result = 1;
-        }
+      // add scales from active drawings that which has been deleted from the scales list
+      const drawingsScales = activeDrawings
+        .map((drawing) => drawing.scale)
+        .filter((s) => s && s.scaleType !== ScaleType.Calibrated && s.scaleType !== ScaleType.NoScale);
+      const distinctScales = uniqBy(drawingsScales, 'id');
+      const drawingScalesNotInScales = distinctScales.filter(
+        (drawingScale) => !allNewScales.some((scale) => scale.id === drawingScale.id)
+      );
 
-        if (this.sortOrder === 'desc') return -result;
-        return result;
-      });
+      allNewScales.push(...drawingScalesNotInScales);
 
-      calibratedScales.sort((a, b) => {
-        const stringProperty1A: string = a[this.sortByPropertyName1];
-        const stringProperty1B: string = b[this.sortByPropertyName1];
-        let result = stringProperty1A.localeCompare(stringProperty1B);
-        if (result === 0 && this.sortByPropertyName2) {
-          const numberProperty1A: number = a[this.sortByPropertyName2];
-          const numberProperty1B: number = b[this.sortByPropertyName2];
-          if (numberProperty1A < numberProperty1B) result = -1;
-          else if (numberProperty1A > numberProperty1B) result = 1;
-        }
+      this.sortScaleList(allNewScales);
+      this.sortScaleList(calibratedScales);
 
-        if (this.sortOrder === 'desc') return -result;
-        return result;
-      });
-
-      calibratedScales.forEach((scale) => {
-        if (scale != null) {
-          allNewScales.push(scale);
-        }
-      });
+      allNewScales.push(...calibratedScales);
 
       if (isMetric) {
         allNewScales.push(this.isometricScaleService.getIsoMetricScale());
@@ -81,6 +63,26 @@ export class ScalesService implements OnDestroy {
       return allNewScales;
     })
   );
+
+  private sortScaleList(scales: Scale[]) {
+    scales.sort((a, b) => {
+      const stringProperty1A: string = a[this.sortByPropertyName1];
+      const stringProperty1B: string = b[this.sortByPropertyName1];
+      let result = stringProperty1A.localeCompare(stringProperty1B);
+      if (result === 0 && this.sortByPropertyName2) {
+        const numberProperty1A: number = a[this.sortByPropertyName2];
+        const numberProperty1B: number = b[this.sortByPropertyName2];
+        if (numberProperty1A < numberProperty1B) result = -1;
+        else if (numberProperty1A > numberProperty1B) result = 1;
+      }
+
+      if (this.sortOrder === 'desc') {
+        return -result;
+      }
+
+      return result;
+    });
+  }
 
   constructor(
     private scalesFacade: ScalesFacade,

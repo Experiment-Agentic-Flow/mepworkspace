@@ -1733,17 +1733,7 @@ describe('AppShellComponent', () => {
     expect(component.isLoading).toBe(false);
     expect(component.areMissing).toBe(false);
     expect(spy).toHaveBeenCalled();
-  });
-
-  it('should set isEditDuplicateElectricalItemAlert to false on onDisapprovalClick', () => {
-    component.isEditDuplicateElectricalItemAlert = true;    
-
-    const spy = jest.spyOn(appShellFacade, 'updateLocalStorage');
-    component.onDisapprovalClick();
-
-    expect(component.isEditDuplicateElectricalItemAlert).toBe(false);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, false);
-  });
+  });  
 
   it('should set isInvalidShortcut to true and set dialogTitle and dialogBody when checkInvalidShortcuts returns InvalidShortcutsOpening', (done) => {
     appShellFacade.checkInvalidShortcuts.mockReturnValue(of(ElectricalSettingsReturnCodes.InvalidShortcutsOpening));
@@ -2790,4 +2780,49 @@ describe('AppShellComponent', () => {
     expect(component.isError).toBeFalsy();
     expect(spy).toHaveBeenCalled();
   }));
+
+  it('should set isEditDuplicateElectricalItemAlert to false and update local storage on onOkClick', () => {
+    // Arrange
+    component.isEditDuplicateElectricalItemAlert = true;
+    jest.spyOn(component.facade, 'updateLocalStorage');
+
+    // Act
+    component.onOkClick();
+
+    // Assert
+    expect(component.isEditDuplicateElectricalItemAlert).toBe(false);
+    expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, true);
+  });
+
+  it('should set isEditDuplicateElectricalItemAlert to false and update local storage on onNoClick', () => {
+    // Arrange
+    component.isEditDuplicateElectricalItemAlert = true;
+    jest.spyOn(component.facade, 'updateLocalStorage');
+
+    // Act
+    component.onNoClick();
+
+    // Assert
+    expect(component.isEditDuplicateElectricalItemAlert).toBe(false);
+    expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, false);
+  });
+ 
+  it('should handle storage event for apply panel data response', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_ALERT,
+      newValue: JSON.stringify(PanelCircuitDataReturnCodes.NoSelection),
+    });
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isEditDuplicateElectricalItemAlert).toBe(true);
+    expect(component.dialogTitle).toBe(GlobalConstants.TitleForEditDuplicateElectricalItem);
+    expect(component.dialogBody).toBe(GlobalConstants.BodyForEditDuplicateElectricalItem);
+   });
 });
