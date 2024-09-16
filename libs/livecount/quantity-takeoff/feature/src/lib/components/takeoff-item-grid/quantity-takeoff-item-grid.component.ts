@@ -273,6 +273,16 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.mepGrid.dxGrid.dataSource.reload();
       }
     });
+
+    this.quantityTakeoffManagerFacade.isQuantityRestored$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((isQuantityRestored) => isQuantityRestored !== undefined)
+      )
+      .subscribe((isQuantityRestored) => {
+        (this.mepGrid.dxGrid.dataSource as DataSource).reload();
+      });
+
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
 
