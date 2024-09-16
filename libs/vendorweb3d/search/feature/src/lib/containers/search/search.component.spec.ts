@@ -7,7 +7,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { GeneralPageHeaderComponent } from '../../components/general-page-header.component';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { ProductsGridComponent } from '../../components/product-grid/products-grid.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
@@ -32,7 +31,7 @@ describe('SearchComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, MepSpinnerDirectiveStub],
-      declarations: [SearchComponent, MockComponent(MepBreadcrumbComponent), GeneralPageHeaderComponent, ProductsGridComponent],
+      declarations: [SearchComponent, MockComponent(MepBreadcrumbComponent), GeneralPageHeaderComponent],
       providers: [
         {
           provide: Vendorweb3dSearchFacade,
