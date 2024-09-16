@@ -24,7 +24,11 @@ describe('QuantityTakeoffManagerFacade', () => {
 
   describe('selectedRowItem$', () => {
     it('should provide the selected row from state', () => {
-      const expectedResult = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other } as QuantityTakeoffItem;
+      const expectedResult = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+      } as QuantityTakeoffItem;
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffManagerSelector.getSelectedRowItem, expectedResult);
 
@@ -71,7 +75,9 @@ describe('QuantityTakeoffManagerFacade', () => {
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.itemTypeUpdated(QuantityTakeoffItemType.other);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemTypeUpdated({ value: QuantityTakeoffItemType.other }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.itemTypeUpdated({ value: QuantityTakeoffItemType.other })
+      );
     });
   });
 
@@ -106,7 +112,7 @@ describe('QuantityTakeoffManagerFacade', () => {
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.deleteQuantityTakeoffItem('1');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemDelete({id : '1'}));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemDelete({ id: '1' }));
     });
   });
 
@@ -148,7 +154,7 @@ describe('QuantityTakeoffManagerFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value }));
     });
-  })
+  });
 
   describe('clear3DObjectsToHighlight', () => {
     it('should dispatch clear3DObjectsToHighlight action', () => {
@@ -159,6 +165,19 @@ describe('QuantityTakeoffManagerFacade', () => {
       subject.clear3DObjectsToHighlight();
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clear3DObjectsToHighlight());
+    });
+  });
+
+  describe('restoreQuantity', () => {
+    it('should dispatch restoreQuantity action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const restoreRequest = { id: '1', fieldName: 'count', updatedQtyValue: '10' };
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.restoreQuantity(restoreRequest);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.restoreQuantity({ restoreRequest }));
     });
   });
 });

@@ -61,7 +61,7 @@ import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/
 import { SxmobileProjectsDataAccessModule } from '@hcworkspace/sxmobile/projects/data-access';
 import { SxmobileProjectsFeatureModule } from '@hcworkspace/sxmobile/projects/feature';
 import { AppEndpointModule } from './app-endpoint.module';
-import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { DxSelectBoxModule, DxTemplateModule, DxTextBoxModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @NgModule({

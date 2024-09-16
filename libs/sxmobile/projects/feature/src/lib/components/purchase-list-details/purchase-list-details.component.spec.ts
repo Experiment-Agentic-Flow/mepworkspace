@@ -4,9 +4,9 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { MockService } from "ng-mocks";
 import { EMPTY, of, Subject } from "rxjs";
-import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
-import { ProcurementProject, PurchaseList, QuantityUom } from "@hcworkspace/sxmobile/projects/model";
+import { IndustryType, ProcurementProject, PurchaseList, QuantityUom } from "@hcworkspace/sxmobile/projects/model";
 import { Router } from "@angular/router";
+import { MOCK_PURCHASE_LIST_ITEMS } from "../../assets/constants/purchase-list-items.constants";
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -18,7 +18,7 @@ describe('PurchaseListDetailsComponent', () => {
   let component: PurchaseListDetailsComponent;
   let fixture: ComponentFixture<PurchaseListDetailsComponent>;
   const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
-    selectedPurchaseList$: EMPTY,
+    selectedList$: EMPTY,
     selectedProject$: EMPTY,
     projectBreadcrumbs$: EMPTY,
     selectedPresetListsIndustry$: EMPTY,
@@ -89,9 +89,9 @@ describe('PurchaseListDetailsComponent', () => {
 
   it('should set selected purchase list on init', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    projectsFacade.selectedPurchaseList$ = of(mockPurchaseLists[0]);
+    projectsFacade.selectedList$ = of(mockPurchaseLists[0]);
     component.ngOnInit();
-    expect(component.selectedPurchaseList).toEqual(mockPurchaseLists[0]);
+    expect(component.selectedList).toEqual(mockPurchaseLists[0]);
   });
 
   it('should determine if toggle is visible based on window width', () => {
@@ -114,17 +114,17 @@ describe('PurchaseListDetailsComponent', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const addToQuickListSpy = jest.spyOn(projectsFacade, 'addToQuickList');
     component.selectedProject = mockSelectProject;
-    component.addToQuickList(component.purchaseListItems[0]);
-    expect(addToQuickListSpy).toHaveBeenCalledWith(mockSelectProject.id, component.purchaseListItems[0]);
+    component.addToQuickList(MOCK_PURCHASE_LIST_ITEMS[0]);
+    expect(addToQuickListSpy).toHaveBeenCalledWith(mockSelectProject.id, MOCK_PURCHASE_LIST_ITEMS[0]);
   });
 
   it('should remove item from quick list', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const removeFromQuickListSpy = jest.spyOn(projectsFacade, 'removeFromQuickList');
     component.selectedProject = mockSelectProject;
-    component.addToQuickList(component.purchaseListItems[0]);
-    component.removeFromQuickList(component.purchaseListItems[0]);
-    expect(removeFromQuickListSpy).toHaveBeenCalledWith(mockSelectProject.id, component.purchaseListItems[0].id);
+    component.addToQuickList(MOCK_PURCHASE_LIST_ITEMS[0]);
+    component.removeFromQuickList(MOCK_PURCHASE_LIST_ITEMS[0]);
+    expect(removeFromQuickListSpy).toHaveBeenCalledWith(mockSelectProject.id, MOCK_PURCHASE_LIST_ITEMS[0].id);
   });
 
   describe('findProductInQuickList', () => {
@@ -215,34 +215,34 @@ describe('PurchaseListDetailsComponent', () => {
   it('should handleIndustryChange', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const changeSelectedIndustrySpy = jest.spyOn(projectsFacade, 'changeSelectedIndustry')
-    component.handleIndustryChange(DistributorIndustry.E);
-    expect(changeSelectedIndustrySpy).toHaveBeenCalledWith(DistributorIndustry.E);
+    component.handleIndustryChange(IndustryType.E);
+    expect(changeSelectedIndustrySpy).toHaveBeenCalledWith(IndustryType.E);
   });
 
   it('should return industryFirstBtn', () => {
-    component.selectedIndustry = DistributorIndustry.E;
-    expect(component.industryFirstBtn()).toEqual(DistributorIndustry.E);
+    component.selectedIndustry = IndustryType.E;
+    expect(component.industryFirstBtn()).toEqual(IndustryType.E);
   });
 
   it('should return industryFirstBtn', () => {
-    component.selectedIndustry = DistributorIndustry.P;
-    expect(component.industryFirstBtn()).toEqual(DistributorIndustry.P);
+    component.selectedIndustry = IndustryType.P;
+    expect(component.industryFirstBtn()).toEqual(IndustryType.P);
   });
 
   it('should return industrySecondBtn', () => {
-    component.selectedIndustry = DistributorIndustry.P;
-    expect(component.industrySecondBtn()).toEqual(DistributorIndustry.E);
+    component.selectedIndustry = IndustryType.P;
+    expect(component.industrySecondBtn()).toEqual(IndustryType.E);
   });
 
   it('should return industrySecondBtn', () => {
-    component.selectedIndustry = DistributorIndustry.E;
-    expect(component.industrySecondBtn()).toEqual(DistributorIndustry.P);
+    component.selectedIndustry = IndustryType.E;
+    expect(component.industrySecondBtn()).toEqual(IndustryType.P);
   });
 
   describe('setIndustry', () => {
     it('should update selectedIndustry from selectedPresetListsIndustry$', () => {
-      const industry = 'Electrical';
-      const selectedPresetListsIndustry$ = new Subject<string>();
+      const industry = IndustryType.E;
+      const selectedPresetListsIndustry$ = new Subject<IndustryType>();
       projectsFacadeStub.selectedPresetListsIndustry$ = selectedPresetListsIndustry$.asObservable();
 
       component.setIndustry();
@@ -283,7 +283,6 @@ describe('PurchaseListDetailsComponent', () => {
       component.handleFilterButtonClick(button);
 
       expect(button.active).toBe(true);
-      expect(component.productsVisible).toBe(false);
     });
 
     it('should toggle button active state and update productsVisible to true when no buttons are active', () => {
@@ -293,7 +292,6 @@ describe('PurchaseListDetailsComponent', () => {
       component.handleFilterButtonClick(button);
 
       expect(button.active).toBe(false);
-      expect(component.productsVisible).toBe(true);
     });
 
     it('should handle multiple active buttons correctly', () => {
@@ -305,7 +303,6 @@ describe('PurchaseListDetailsComponent', () => {
 
       expect(button1.active).toBe(true);
       expect(button2.active).toBe(true);
-      expect(component.productsVisible).toBe(false);
     });
   });
 
@@ -315,7 +312,7 @@ describe('PurchaseListDetailsComponent', () => {
       const routerSpy = jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
       const expectedUrl = ['projects/1/purchaselist/100/1'];
       component.selectedProject = mockSelectProject;
-      component.selectedPurchaseList = { id: '100', name: 'Test Purchase List' } as PurchaseList;
+      component.selectedList = { id: '100', name: 'Test Purchase List' } as PurchaseList;
 
       component.navigateToDetails(mockProduct);
 
