@@ -7,6 +7,8 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
 import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { MockService } from 'ng-mocks';
 
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -28,8 +30,13 @@ class SvgIconComponentStub {}
 describe('CellValidationComponent', () => {
   let component: WrapperComponent;
   let fixture: ComponentFixture<WrapperComponent>;
-
+  let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
+  let cellValidationComponent: CellValidationComponent;
+  let cellValidationFixture: ComponentFixture<CellValidationComponent>;
   beforeEach(async () => {
+    quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade);
+    spyOnAllFunctions(quantityTakeoffManagerFacade);
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -46,9 +53,16 @@ describe('CellValidationComponent', () => {
       declarations: [CellValidationComponent, DxTemplateTestDoubleDirective, WrapperComponent, SvgIconComponentStub],
       providers: [
         provideTranslocoLocale(),
+        { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
       ],
     }).compileComponents();
   });
+
+  function createComponent() {
+    cellValidationFixture = TestBed.createComponent(CellValidationComponent);
+    cellValidationComponent = cellValidationFixture.componentInstance;
+    cellValidationFixture.detectChanges();
+  }
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WrapperComponent);
@@ -63,7 +77,7 @@ describe('CellValidationComponent', () => {
   it('should display the annotation icon when hasAnnotation is true', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
-    const dataSourceRow = { count: { isReadOnly: false, value: 10, hasAnnotation: true }};
+    const dataSourceRow = { count: { isReadOnly: false, value: 10, hasAnnotation: true } };
     component.dataSource = [dataSourceRow];
     component.columns = [
       {
@@ -86,9 +100,9 @@ describe('CellValidationComponent', () => {
 
   it('should not display the annotation icon when hasAnnotation is false', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
-    
+
     const component = fixture.componentInstance;
-    const dataSourceRow = { count: { isReadOnly: false, value: 10, hasAnnotation: false }};
+    const dataSourceRow = { count: { isReadOnly: false, value: 10, hasAnnotation: false } };
     component.dataSource = [dataSourceRow];
     component.columns = [
       {
@@ -110,9 +124,9 @@ describe('CellValidationComponent', () => {
 
   it('should display tooltip on the annotation icon when hasAnnotation is true', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
-    
+
     const component = fixture.componentInstance;
-    const dataSourceRow = { count: { isReadOnly: false, value: 10, hasAnnotation: true }};
+    const dataSourceRow = { count: { isReadOnly: false, value: 10, hasAnnotation: true } };
     component.dataSource = [dataSourceRow];
     component.columns = [
       {
@@ -152,9 +166,152 @@ describe('CellValidationComponent', () => {
     ];
     fixture.detectChanges();
     tick(100);
-    
+
     fixture.detectChanges();
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
     expect(cellTemplate.innerText).toEqual('266.53');
   }));
+
+  it('should display the restore icon when isManuallyEdited is true and parentId is not null', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      parentId: 'parentId',
+      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+    fixture.detectChanges();
+
+    const restoreIconContainer = fixture.debugElement.nativeElement.querySelector(
+      '#restoreIconContainer'
+    ) as HTMLDivElement;
+
+    expect(restoreIconContainer).toBeDefined();
+  }));
+
+  it('should not display the restore icon when isManuallyEdited is false', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      parentId: 'parentId',
+      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: false },
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+    fixture.detectChanges();
+
+    const manuallyEditedIcon = fixture.debugElement.nativeElement.querySelector(
+      '#manuallyEditedIcon'
+    ) as HTMLDivElement;
+
+    expect(manuallyEditedIcon).toBeNull();
+  }));
+
+  it('should not display the restore icon when parentId is null', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      parentId: undefined,
+      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+    fixture.detectChanges();
+
+    const manuallyEditedIcon = fixture.debugElement.nativeElement.querySelector(
+      '#manuallyEditedIcon'
+    ) as HTMLDivElement;
+
+    expect(manuallyEditedIcon).toBeNull();
+  }));
+  it('should display tooltip on the restore icon when isManuallyEdited is true', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      parentId: 'parentId',
+      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+    fixture.detectChanges();
+    tick(100);
+
+    const restoreIconTooltip = fixture.debugElement.nativeElement.querySelector('#restoreButtonTooltip') as HTMLElement;
+
+    expect(restoreIconTooltip).toBeDefined();
+  }));
+  it('should display tooltip on the updated value when isManuallyEdited is true', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      parentId: 'parentId',
+      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+    fixture.detectChanges();
+    tick(100);
+
+    const updatedValueTooltip = fixture.debugElement.nativeElement.querySelector(
+      '#manualQuantityValueTooltip'
+    ) as HTMLElement;
+
+    expect(updatedValueTooltip).toBeDefined();
+  }));
+  it('should call restoreQuantity', () => {
+    createComponent();
+    let cellData: { column: { name: string }; data: { id: string; count: any } } = {
+      column: {
+        name: 'count',
+      },
+      data: {
+        id: '1',
+        count: { originalValue: '10' },
+      },
+    };
+    cellValidationComponent.onRestoreClick(cellData);
+    expect(quantityTakeoffManagerFacade.restoreQuantity).toHaveBeenCalled();
+  });
 });

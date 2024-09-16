@@ -1,6 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
+import { Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 
 export const loadTreeData = createAction('[TreeView] Load Tree Data');
@@ -24,3 +25,12 @@ export const setSearchBreadcrumbs = createAction(
 export const addNewBreadcrumb = createAction('[Search] Add New Breadcrumb', props<{ searchBreadcrumb: Breadcrumb }>());
 
 export const searchBreadcrumbsChanged = createAction('[Search] Search Breadcrumbs Changed', props<{ index: number }>());
+
+export const loadProducts = createAction(
+  '[Search] Load Products',
+  props<{ searchWords: string; startIndex: number; recordCount: number }>()
+);
+
+export const loadProductsSuccess = createAction('[Search] Load Products Success', props<{ products: Product[] }>());
+
+export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());

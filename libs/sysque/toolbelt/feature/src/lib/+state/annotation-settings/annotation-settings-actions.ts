@@ -43,6 +43,15 @@ export const GetTagLocationPathSuccess = createAction(
     props<{ response: string }>()
 );
 
+export const GetFittingsTagLocationPath = createAction(
+  AnnotationSettingsActionsNames.GetFittingsTagLocationPath()
+);
+
+export const GetFittingsTagLocationPathSuccess = createAction(
+  AnnotationSettingsActionsNames.GetFittingsTagLocationPathSuccess(),
+  props<{ response: string }>()
+);
+
 export const IsCurrentSelectionValid = createAction(
     AnnotationSettingsActionsNames.IsCurrentSelectionValid()
 );

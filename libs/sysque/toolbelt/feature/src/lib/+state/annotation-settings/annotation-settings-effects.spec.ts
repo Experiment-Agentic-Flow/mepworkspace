@@ -7,7 +7,7 @@ import { AnnotationSettingsEffects } from "./annotation-settings-effects";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { AnnotationSettingsService } from '../../../../../utils/src/lib/sysque-backend/annotation-settings.service'
 import { Observable, of } from "rxjs";
-import { ApplyData, ApplyDataSuccess, GetAnnotationSettingsFromXMLFile, GetAnnotationSettingsFromXMLFileSuccess, GetRevitInformation, GetTagLocationPath, GetTagLocationPathSuccess, IsCurrentSelectionValid, IsCurrentSelectionValidSuccess, SaveAnnotationSettingsToXmlFile, SaveAnnotationSettingsToXmlFileSuccess, GetRevitInformationSuccess } from "./annotation-settings-actions";
+import { ApplyData, ApplyDataSuccess, GetAnnotationSettingsFromXMLFile, GetAnnotationSettingsFromXMLFileSuccess, GetRevitInformation, GetTagLocationPath, GetTagLocationPathSuccess, IsCurrentSelectionValid, IsCurrentSelectionValidSuccess, SaveAnnotationSettingsToXmlFile, SaveAnnotationSettingsToXmlFileSuccess, GetRevitInformationSuccess, GetFittingsTagLocationPathSuccess, GetFittingsTagLocationPath } from "./annotation-settings-actions";
 import { AnnotationSettings, AnnotationSettingsTabType, CurrentSelectionResult, RevitInformation } from "../../models/annotation-settings";
 
 describe('AnnotationSettingsEffects', () => {
@@ -88,6 +88,19 @@ describe('AnnotationSettingsEffects', () => {
       effects.getTagLocationPath$.subscribe((res) => {
         // Assert
         expect(res).toEqual(GetTagLocationPathSuccess({ response: 'C:\\ProgramData\\Building Data\\Support' }));
+        expect(spy).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    it('should dispatch GetFittingsTagLocationPathSuccess action on successful getFittingsTagLocationPath action', () => {
+      // Arrange
+      actions$ = of(GetFittingsTagLocationPath());
+      const spy = jest.spyOn(annotationSettingsService, 'getTagLocationPath');
+
+      // Act
+      effects.getFittingsTagLocationPath$.subscribe((res) => {
+        // Assert
+        expect(res).toEqual(GetFittingsTagLocationPathSuccess({ response: 'C:\\ProgramData\\Building Data\\Support' }));
         expect(spy).toHaveBeenCalledTimes(1);
       });
     });
