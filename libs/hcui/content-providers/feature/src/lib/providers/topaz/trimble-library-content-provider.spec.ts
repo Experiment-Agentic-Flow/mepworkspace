@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { TopazComponentContentProvider } from './topaz-component-content-provider';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { TrimbleLibraryContentProvider } from './trimble-library-content-provider';
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TopazComponentContentProvider } from './topaz-component-content-provider';
+import { TrimbleLibraryContentProvider } from './trimble-library-content-provider';
 
 describe('TrimbleLibraryContentProvider', () => {
   let topazComponentProvider: TopazComponentContentProvider;
@@ -14,6 +14,15 @@ describe('TrimbleLibraryContentProvider', () => {
   let estimateApi: EstimatesApi;
 
   beforeEach(() => {
+
+    estimateApi = MockService(EstimatesApi);
+    estimateApi.selectedEstimate$ = of({
+      id: '1111',
+      name: 'test',
+      physicalDrawings: [],
+      version: 2,
+    } as Estimate);
+
     topazComponentProvider = MockService(TopazComponentContentProvider, {
       getContentDetails() {
         return EMPTY;
@@ -27,7 +36,7 @@ describe('TrimbleLibraryContentProvider', () => {
             ...item,
           }))
         );
-      },
+      }
     });
 
     estimateApi = MockService(EstimatesApi);

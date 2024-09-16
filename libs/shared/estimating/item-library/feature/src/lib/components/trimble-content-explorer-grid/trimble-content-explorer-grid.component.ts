@@ -9,6 +9,7 @@ import {
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import {
@@ -39,8 +40,8 @@ import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Observable, filter, first, map, raceWith } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import isEqual from 'lodash/isEqual';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/data-access';
+
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -108,6 +109,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     );
 
     this.gridOptions.columns = this.addTrimbleContentExplorerGridColumns(this.gridOptions.columns);
+    this.gridOptions.columns = this.setTranslationForLaborColumn(this.gridOptions.columns, this.LABOR_HOURS_COLUMN);
     this.gridDataSource = new DataSource(
       new CustomStore({
         key: 'id',
@@ -304,6 +306,16 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     if (index !== -1 && column) {
       columns.splice(index + 1, 0, column);
     }
+  }
+
+  private setTranslationForLaborColumn(columns: MEPColumnOptions[], dataField: string): MEPColumnOptions[] {
+    const index = columns.findIndex((column) => column.dataField === dataField);
+    if (index !== -1) {
+      columns[index].caption = this.translocoService.translateObject(
+        'itemLibrary.trimbleContentExplorer.gridColumns.laborHours'
+      );
+    }
+    return columns;
   }
 
   private loadResults(pageToLoad: number): Promise<{ data: ExtendedDiscoveryItem[]; totalCount: number }> {

@@ -1,0 +1,20 @@
+@import 'trimbleThemes/theme.scss';
+
+.main {
+  position: relative;
+  .product-container {
+    overflow: auto;
+    position: relative;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    margin: 20px 0;
+
+    &.disable {
+      opacity: 50%;
+    }
+  }
+
+  .product-container::-webkit-scrollbar {
+    display: none;
+  }
+}

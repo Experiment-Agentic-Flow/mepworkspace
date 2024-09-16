@@ -482,6 +482,54 @@ describe('TrimbleContentExplorerGridComponent', () => {
       });
       expect(spy).toHaveBeenCalled();
     });
+
+    it('should update labor column caption if it exist', () => {
+      const columns = [{ dataField: 'laborHours', caption: 'test' }];
+      const expectedTranslation = 'update';
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
+        if (arg === 'itemLibrary.trimbleContentExplorer.gridColumns.laborHours') {
+          return 'update';
+        }
+      });
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: columns,
+        }),
+      };
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(grid.gridOptions.columns[0].caption).toEqual(expectedTranslation);
+    });
+
+    it('should not update labor column caption if it does not exist', () => {
+      const expectedColumns = [{ dataField: 'color' }];
+      const columns = [{ dataField: 'color' }];
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const spy = jest.spyOn(translocoService, 'translate');
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: columns,
+        }),
+      };
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      grid.gridOptions.columns.forEach((column, index) => {
+        expect(column.dataField).toEqual(expectedColumns[index].dataField);
+      });
+      expect(spy).not.toHaveBeenCalledWith('itemLibrary.trimbleContentExplorer.gridColumns.laborHours');
+    });
   });
 
   describe('onContentReady', () => {
