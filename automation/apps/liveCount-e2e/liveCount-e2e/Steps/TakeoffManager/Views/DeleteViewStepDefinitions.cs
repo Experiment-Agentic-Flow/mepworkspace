@@ -56,7 +56,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
     [Then(@"the delete view confirmation toast is displayed")]
     public void ThenTheDeleteViewConfirmationToastIsDisplayed()
     {
-      Assert.Equal($"Your view '{ViewName}' has been deleted.", _toastsPage.ReturnToastMessage());
+      Assert.Equal($"Your view \"{ViewName}\" has been deleted.", _toastsPage.ReturnToastMessage());
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
