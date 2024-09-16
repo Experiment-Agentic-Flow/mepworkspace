@@ -26,7 +26,13 @@ const mapFacets = (facets: FacetsItem[], active: boolean = false) =>
       id: index,
       active,
     }));
-const getListProductsCommodity = createSelector(getListProductsFacets, (state) => mapFacets(state?.commodity));
+const getAppliedCommodityFilters = createSelector(getProjectsState, (state) => state?.commodityFilters);
+const getListProductsCommodity = createSelector(getListProductsFacets, getAppliedCommodityFilters, (facets, filters) =>
+  mapFacets(facets?.commodity)?.map((item) => ({
+    ...item,
+    active: filters.includes(item.value),
+  }))
+);
 const getListProductsMaterial = createSelector(getListProductsFacets, (state) => mapFacets(state?.material, true));
 const getListProductsSize = createSelector(getListProductsFacets, (state) => mapFacets(state?.size, true));
 const getListDropdownButtons = createSelector(getListProductsMaterial, getListProductsSize, (material, size) => {
@@ -84,6 +90,7 @@ export const projectsQuery = {
   getPresetListsIndustries,
   getSelectedPresetListsIndustry,
   getSelectedSortOrder,
+  getAppliedCommodityFilters,
   getSearchQuery,
   getSelectedProduct,
   getQuickLists,

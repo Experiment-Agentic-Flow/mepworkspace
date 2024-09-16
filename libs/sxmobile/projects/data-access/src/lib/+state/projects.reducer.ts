@@ -26,6 +26,7 @@ export interface SxmobileProjectsState {
   selectedPresetListsIndustry: IndustryType;
   selectedSortOrder: SortOrder;
   searchQuery: string;
+  commodityFilters: string[];
   selectedProject: ProcurementProject;
   selectedList: PurchaseList | PresetList;
   selectedProduct: ProductItem;
@@ -66,6 +67,7 @@ export const initialState: SxmobileProjectsState = {
   selectedPresetListsIndustry: null,
   selectedSortOrder: SortOrder.ASC,
   searchQuery: null,
+  commodityFilters: [],
   selectedProject: null,
   selectedList: null,
   selectedProduct: null,
@@ -178,6 +180,19 @@ export const projectsReducer = createReducer(
     ...state,
     searchQuery,
   })),
+  on(projectsActions.addCommodityFilter, (state, { commodityFilter }) => ({
+    ...state,
+    commodityFilters: [...new Set([...state.commodityFilters, commodityFilter])],
+  })),
+  on(projectsActions.removeCommodityFilter, (state, { commodityFilter }) => {
+    const index = state.commodityFilters.findIndex((item) => item === commodityFilter);
+    const commodityFilters = [...state.commodityFilters];
+    commodityFilters.splice(index, 1);
+    return {
+      ...state,
+      commodityFilters,
+    };
+  }),
   on(projectsActions.setSelectedProduct, (state, { product }) => ({
     ...state,
     selectedProduct: product,

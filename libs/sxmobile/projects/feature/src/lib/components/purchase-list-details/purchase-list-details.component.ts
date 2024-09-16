@@ -211,6 +211,11 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.loadProductsData();
   }
 
+  handleFilterButtonClick(button: FacetsItem) {
+    button.active ? this.projectsFacade.removeCommodityFilter(button.value) : this.projectsFacade.addCommodityFilter(button.value);
+    this.loadProductsData();
+  }
+
   loadProductsData() {
     this.projectsFacade.refreshListProducts();
     this.projectsFacade.setSearchQuery(this.searchQuery);
@@ -230,10 +235,6 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   isToggleVisible() {
     this.innerWidth = window.innerWidth;
     return this.innerWidth > DeviceWidth.mobileMaxWidth;
-  }
-
-  handleFilterButtonClick(button) {
-    button.active = !button.active;
   }
 
   ngOnDestroy(): void {

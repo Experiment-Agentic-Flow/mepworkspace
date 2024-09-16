@@ -133,9 +133,10 @@ export class SxmobileProjectsEffects {
         this.projectsFacade.selectedList$,
         this.projectsFacade.selectedPresetListsIndustry$,
         this.projectsFacade.selectedSortOrder$,
+        this.projectsFacade.getAppliedCommodityFilters$,
       ),
-      concatMap(([action, selectedList, industry, sortOrder]) => {
-        return this.projectsService.getProducts(action.searchQuery, selectedList.id, action.pageNumber, action.pageSize, industry, sortOrder).pipe(
+      concatMap(([action, selectedList, industry, sortOrder, commodityFilters]) => {
+        return this.projectsService.getProducts(action.searchQuery, selectedList.id, action.pageNumber, action.pageSize, industry, sortOrder, commodityFilters).pipe(
           map((response) => {
             if (response.status === 204) {
               return ProjectsActions.loadListProductsSuccess({ listProducts: mockProductsResponse });
