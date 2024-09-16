@@ -8,6 +8,10 @@
     margin: 10px;
     width: 100%;
   }
+
+  ::ng-deep .dx-cell-modified::after {
+    border: 0;
+  }
 }
 
 :host #itemsAccordion ::ng-deep {
