@@ -32,8 +32,4 @@ export class TrimbleContentExplorerApiService implements TrimbleContentExplorerA
   updateDiscoveryItemsWithCustomProperties(items: DiscoveryItem[], laborUnit: LaborUnits): Promise<DiscoveryItem[]> {
     return this.trimbleContentExplorerHelperService.updateDiscoveryItemsWithCustomProperties(items, laborUnit)
    }
-
-  extendDiscoveryItemsWithCustomProperties(topazData: DiscoveryItem[], needRefreshData: boolean, onFailureCallback?: () => void): Promise<ExtendedDiscoveryItem[]>{
-    return this.trimbleContentExplorerHelperService.extendDiscoveryItemsWithCustomProperties(topazData, needRefreshData, onFailureCallback)
-  }
 }

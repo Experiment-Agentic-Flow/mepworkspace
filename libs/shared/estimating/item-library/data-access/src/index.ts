@@ -15,3 +15,4 @@ export * from './lib/+state/trimble-content-explorer/trimble-content-explorer.ef
 export * from './lib/+state/trimble-content-explorer/trimble-content-explorer.facade';
 export * from './lib/+state/trimble-content-explorer/trimble-content-explorer.reducer';
 export * from './lib/+state/trimble-content-explorer/trimble-content-explorer.selectors';
+export * from './lib/service/trimble-content-explorer-helper-service/trimble-content-explorer-helper.service';
