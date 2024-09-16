@@ -7,6 +7,7 @@ import {
   ProcurementProject,
   ProductItem,
   PurchaseList,
+  SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 
 export const setProjectsBreadcrumbs = createAction(
@@ -86,6 +87,16 @@ export const setSelectedList = createAction(
 export const changeSelectedIndustry = createAction(
   '[Projects] Change Selected Industry',
   props<{ selectedPresetListsIndustry: IndustryType }>()
+);
+
+export const changeSelectedSortOrder = createAction(
+  '[Projects] Change Selected Sort Order',
+  props<{ selectedSortOrder: SortOrder }>()
+);
+
+export const setSearchQuery = createAction(
+  '[Projects] Set search query',
+  props<{ searchQuery: string }>()
 );
 
 export const addToQuickList = createAction(

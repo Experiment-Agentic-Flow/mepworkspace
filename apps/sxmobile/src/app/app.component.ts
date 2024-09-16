@@ -5,7 +5,7 @@ import { ProcurementProject, SearchMode } from '@hcworkspace/sxmobile/projects/m
 import DevExpress from 'devextreme';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { ProductsGridService, ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
+import { ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 import { filter, map, mergeMap } from "rxjs/operators";
@@ -24,7 +24,7 @@ export class AppComponent implements OnInit, OnDestroy {
   allUserProjectsItems: ProcurementProject[];
   showSpinner: boolean;
   searchSubject$ = new Subject<string>();
-  private searchText: string = '';
+  private searchQuery: string = '';
   private searchMode: SearchMode;
 
   constructor(
@@ -34,7 +34,6 @@ export class AppComponent implements OnInit, OnDestroy {
     private projectsService: ProjectsService,
     private renderer: Renderer2,
     private el: ElementRef,
-    private productsGridService: ProductsGridService,
     private activatedRoute: ActivatedRoute
   ) {}
 
@@ -124,8 +123,8 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private subscribeOnSearch() {
-    this.searchSubject$.pipe(debounceTime(300)).subscribe((searchText) => {
-      this.searchText = searchText;
+    this.searchSubject$.pipe(debounceTime(300)).subscribe((searchQuery) => {
+      this.searchQuery = searchQuery;
       switch (this.searchMode) {
         case SearchMode.Projects:
           // todo: handle search for current search mode
@@ -136,7 +135,8 @@ export class AppComponent implements OnInit, OnDestroy {
         case SearchMode.ListProducts:
           // todo: handle search for current search mode
           this.projectsFacade.refreshListProducts();
-          this.productsGridService.startProductsLoad$.next(searchText);
+          debugger
+          this.projectsFacade.setSearchQuery(searchQuery);
           break;
         default:
           break;
@@ -163,7 +163,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   onSearchCloseIconClick() {
-    if (this.searchText !== '') {
+    if (this.searchQuery !== '') {
       this.searchSubject$.next('');
     }
     this.onSearchIconClick( false);
