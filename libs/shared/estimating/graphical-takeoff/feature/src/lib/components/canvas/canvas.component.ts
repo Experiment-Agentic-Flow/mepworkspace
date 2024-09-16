@@ -22,8 +22,6 @@ import {
   ActiveCanvasService,
   AnnotationReverter,
   CanvasManager,
-  CanvasMode,
-  MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -31,6 +29,7 @@ import {
   COMMAND,
   CanvasCallback,
   CanvasCommand,
+  MODES,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -149,8 +148,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.bindConnectedObjects();
         this.canvasManager.bindObjectDecorations();
       });
-
-      this.canvasManager.changeMode({ name: MODES.select });
 
       this.stateService.selectedOrDefaultStyle$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedStyle) => {
         this.canvasManager.changeToolProperties(selectedStyle);
@@ -292,7 +289,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     if (command !== null && command.type !== null) {
       switch (command.type) {
         case TOOL_TYPE.mode:
-          this.canvasManager.changeMode({ name: MODES[command.name] });
+          this.canvasManager.changeMode(MODES[command.name]);
           break;
         case TOOL_TYPE.annotation:
         case TOOL_TYPE.annotationList:
@@ -356,7 +353,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.toggleShadows(canvasCommand.state);
         break;
       case COMMAND.toggleMode:
-        this.canvasManager.changeMode(canvasCommand.tool as CanvasMode);
+        this.canvasManager.changeMode(canvasCommand.tool.name as MODES);
         break;
       case COMMAND.togglePolar:
         this.canvasManager.setPolarMode(!canvasCommand.state);

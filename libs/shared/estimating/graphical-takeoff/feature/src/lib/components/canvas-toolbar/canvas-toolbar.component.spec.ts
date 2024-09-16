@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { KEY_BINDING_ACTION, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   COMMAND,
   CanvasCommand,
@@ -25,18 +25,9 @@ describe('CanvasToolbarComponent', () => {
   let toolHotkeyService: ToolHotkeyService;
   let selectTool;
   let panTool;
-  let annotationTool;
-  let autoCountTool;
-  let polarModeTool;
-  let pointTextTool;
-  let debugTool;
-  let crosshairTool;
-  let renameDrawingTool;
-  let toggleAnnotationsTool;
 
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
-    activeCanvasService.annotationMode = new BehaviorSubject(MODES.select);
     activeCanvasService.activeTool$ = new BehaviorSubject(undefined);
     activeCanvasService.polarMode$ = of(false);
     activeCanvasService.pointText$ = of(false);
@@ -210,14 +201,6 @@ describe('CanvasToolbarComponent', () => {
 
     selectTool = component.tools[0];
     panTool = component.tools[1];
-    annotationTool = component.tools[2];
-    autoCountTool = component.tools[3];
-    polarModeTool = component.tools[4];
-    pointTextTool = component.tools[5];
-    debugTool = component.tools[6];
-    crosshairTool = component.tools[7];
-    renameDrawingTool = component.tools[8];
-    toggleAnnotationsTool = component.tools[9];
 
     spyOn(component.toolSelectedEvent, 'emit');
     spyOn(component, 'filterTools').and.callThrough();

@@ -71,6 +71,7 @@ describe('SystemPanelFrameComponent', () => {
   facade.executePasteItemsAction = jest.fn();
   facade.checkForDuplicateItems = jest.fn().mockReturnValue(of([]));
   facade.checkIfCurrentWindowIsDockable = jest.fn().mockReturnValue(false);
+  facade.getSystems = jest.fn().mockReturnValue(of([]));
 
   const item1: Item = {
     descriptionInstance: 'Test Description',
@@ -426,10 +427,12 @@ describe('SystemPanelFrameComponent', () => {
     expect(getcircuitListSpy).toHaveBeenCalledWith('test panel', 'test project');
     expect(component.circuitList).toEqual(['circuit1', 'circuit2']);
     expect(component.checkBoxConfigs).toEqual([
-      { label: 'circuit1', checked: false },
-      { label: 'circuit2', checked: false },
+      { label: 'circuit1', checked: false, order: 0 },
+      { label: 'circuit2', checked: false, order: 1 },
     ]);
     expect(component.dockedState.projectAndPanelName).toEqual(['test project', 'test panel']);
+    expect(component.dockedState.panelName).toEqual('test panel');
+    expect(component.dockedState.projectName).toEqual('test project');
     expect(component.dockedState.checkBoxConfigs).toEqual([]);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
@@ -635,7 +638,7 @@ describe('SystemPanelFrameComponent', () => {
         updateLocalStorage: jest.fn(),
         sendPopupRoutingAction: jest.fn(),
         getFittings: jest.fn().mockReturnValue(of([])),
-        getSystems: jest.fn(),
+        getSystems: jest.fn().mockReturnValue(of([])),
         checkIfCurrentWindowIsDockable : jest.fn().mockReturnValue(false),
       } as unknown as ISystemPanelFrameFacade;
 
@@ -797,6 +800,7 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should select last system in the list if key is SYSTEM_CREATION_SUCCESS', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_CREATION_SUCCESS,
       newValue: 'true',
@@ -821,13 +825,17 @@ describe('SystemPanelFrameComponent', () => {
         isClearance: false,
       },
     ];
+    component.dockedState.systemList = systems;
 
+    // Act
     component.storageEventListener(event);
 
-    expect(component.dockedState.selectedSystem).toBe('validSystem');
+    // Assert
+    expect(component.dockedState.selectedSystem).toBe('test2');
   });
 
   it('should select next system if first system deleted and key is SYSTEM_DELETED_SUCCESS', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
       newValue: 'true',
@@ -851,13 +859,17 @@ describe('SystemPanelFrameComponent', () => {
       isClearance: false,
     };
     component.stateSystemInfo$ = of([system1, system2]);
+    component.dockedState.systemList = [system2];
 
+    // Act
     component.storageEventListener(event);
 
-    expect(component.dockedState.selectedSystem).toBe('validSystem');
+    // Assert
+    expect(component.dockedState.selectedSystem).toBe('test2');
   });
 
   it('should select the previous system when a system other than the first one is deleted and the key is SYSTEM_DELETED_SUCCESS', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
       newValue: 'true',
@@ -890,13 +902,17 @@ describe('SystemPanelFrameComponent', () => {
       isClearance: false,
     };
     component.stateSystemInfo$ = of([system1, system2, system3]);
+    component.dockedState.systemList = [system1, system3];
 
+    // Act
     component.storageEventListener(event);
 
-    expect(component.dockedState.selectedSystem).toBe('validSystem');
+    // Assert
+    expect(component.dockedState.selectedSystem).toBe('test1');
   });
 
   it('should select the renamed system if key is SYSTEM_RENAMED_SUCCESS', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_RENAMED_SUCCESS,
       newValue: 'true',
@@ -944,12 +960,15 @@ describe('SystemPanelFrameComponent', () => {
     component.stateSystemInfo$ = of(systems);
     component.dockedState.systemList = renamedSystems;
 
+    // Act
     component.storageEventListener(event);
 
+    // Assert
     expect(component.dockedState.selectedSystem).toBe('test2');
   });
 
   it('should update systems list if key is SYSTEM_DUPLICATED_SUCCESS', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
       newValue: 'true',
@@ -975,15 +994,18 @@ describe('SystemPanelFrameComponent', () => {
       },
     ];
     component.dockedState.systemList = [];
-    jest.spyOn(component.facade, 'updateSystemList');
-    jest.spyOn(component.facade, 'selectSystems').mockReturnValue(of(systems));
+    jest.spyOn(component.facade, 'updateLocalStorage');
+    jest.spyOn(component.facade, 'getSystems').mockReturnValue(of(systems));
 
+    // Act
     component.storageEventListener(event);
 
+    // Assert
     expect(component.dockedState.systemList.length).toBe(2);
   });
 
   it('should update systems list if key is IMPORT_SYSTEMS_SUCCESS', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.IMPORT_SYSTEMS_SUCCESS,
       newValue: 'true',
@@ -1009,17 +1031,20 @@ describe('SystemPanelFrameComponent', () => {
       },
     ];
     component.dockedState.systemList = [];
-    jest.spyOn(component.facade, 'updateSystemList');
-    jest.spyOn(component.facade, 'selectSystems').mockReturnValue(of(systems));
+    jest.spyOn(component.facade, 'updateLocalStorage');
+    jest.spyOn(component.facade, 'getSystems').mockReturnValue(of(systems));
 
+    // Act
     component.storageEventListener(event);
 
+    // Assert
     expect(component.dockedState.systemList.length).toBe(2);
   });
 
-  it('should update systems list if key is REORDERED_SYSTEMS_SUCCESS', () => {
+  it('should update systems list if key is SYSTEM_MANAGER_OPERATIONS_SUCCESS and system selected', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.REORDERED_SYSTEMS_SUCCESS,
+      key: GlobalConstants.SYSTEM_MANAGER_OPERATIONS_SUCCESS,
       newValue: 'true',
     });
     const systems: SystemInfo[] = [
@@ -1043,11 +1068,53 @@ describe('SystemPanelFrameComponent', () => {
       },
     ];
     component.dockedState.systemList = [];
-    jest.spyOn(component.facade, 'updateSystemList');
-    jest.spyOn(component.facade, 'selectSystems').mockReturnValue(of(systems));
+    component.dockedState.selectedSystem = 'test1';
+    jest.spyOn(component.facade, 'updateLocalStorage');
+    jest.spyOn(component.facade, 'getSystems').mockReturnValue(of(systems));
 
+    // Act
     component.storageEventListener(event);
 
+    // Assert
+    expect(component.dockedState.systemList.length).toBe(2);
+    expect(component.dockedState.selectedSystem).toBe('');
+  });
+
+  it('should update systems list if key is SYSTEM_MANAGER_OPERATIONS_SUCCESS and let clear selected system', () => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SYSTEM_MANAGER_OPERATIONS_SUCCESS,
+      newValue: 'true',
+    });
+    const systems: SystemInfo[] = [
+      {
+        name: 'test',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'test2',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    component.dockedState.systemList = [];
+    component.dockedState.selectedSystem = 'test';
+    jest.spyOn(component.facade, 'updateLocalStorage');
+    jest.spyOn(component.facade, 'getSystems').mockReturnValue(of(systems));
+
+    // Act
+    component.storageEventListener(event);
+
+    // Assert
     expect(component.dockedState.systemList.length).toBe(2);
   });
 
@@ -1773,7 +1840,8 @@ describe('SystemPanelFrameComponent', () => {
       cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
-      wirefillSpec: ''
+      wirefillSpec: '',
+      panelName: '',
     };
 
     component.dockedState.selectedSystem = 'system';

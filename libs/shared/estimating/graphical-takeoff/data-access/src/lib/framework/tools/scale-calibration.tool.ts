@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
-  CANVAS_CALLBACK_NAME,
   FabricScaleCalibrationCircle,
   FabricScaleCalibrationLine,
   MiscFabricGroupType,
@@ -9,6 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
@@ -36,9 +36,10 @@ export class ScaleCalibrationTool extends AnnotationTool {
   constructor(
     private connection: Connection,
     private objectFactory: ObjectFactory,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities);
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   isActive() {
