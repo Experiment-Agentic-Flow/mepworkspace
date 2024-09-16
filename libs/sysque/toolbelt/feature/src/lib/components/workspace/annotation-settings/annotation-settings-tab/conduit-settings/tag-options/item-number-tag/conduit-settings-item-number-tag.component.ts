@@ -116,7 +116,7 @@ export class ConduitSettingsItemNumberTagComponent implements OnInit, OnDestroy 
   }
 
   public getFittingsTagLocationPath(): void {
-    this.selectedFittingsPathSubscription = this.annotationSettingsFacade.getTagLocationPath().subscribe((data) => {
+    this.selectedFittingsPathSubscription = this.annotationSettingsFacade.getFittingsTagLocationPath().subscribe((data) => {
       this.fittingLocationPath = data;
     });
   }

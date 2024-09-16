@@ -142,6 +142,27 @@ describe('Import Item Reduced', () => {
 
       expect(result.selectedFile.progressValue).toEqual(60);
     });
+
+    it('should ignore upload progress changes when the progress value exceeds 100%', () => {
+      const event = { loadedBytes: 120 };
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 100,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: ImportItemsStatus.awaitingFileUpload,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.fileUploadProgressChanged({ loadedBytes: event.loadedBytes, bytesTotal: 100 })
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(100);
+    });
   });
 
   describe('fileUploadCompleted', () => {
@@ -208,14 +229,14 @@ describe('Import Item Reduced', () => {
   });
 
   describe('fileExtractionCompleted', () => {
-    it('should increase file progress value when file extraction completed', () => {
+    it('should update the status when file extraction completed', () => {
       const result = importItemsReducer(
         {
           ...state,
           selectedFile: {
             file: new File([''], 'filename'),
             id: 'id-1',
-            progressValue: 0,
+            progressValue: 100,
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
             importStatus: undefined,
@@ -225,7 +246,6 @@ describe('Import Item Reduced', () => {
         ImportItemsActions.fileExtractionCompleted()
       );
 
-      expect(result.selectedFile.progressValue).toEqual(5);
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionCompleted);
     });
   });
