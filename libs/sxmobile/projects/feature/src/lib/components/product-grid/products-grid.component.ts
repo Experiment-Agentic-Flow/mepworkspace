@@ -53,15 +53,7 @@ export class ProductsGridComponent implements OnInit {
     this.endIndex = this.rows * this.columns;
     this.loadItems('', this.currentPage, this.perPage);
     this.subscribeOnProducts();
-    combineLatest(this.projectsFacade.startProductsLoad$, this.projectsFacade.searchQuery$)
-      .pipe(
-        filter(([startProductsLoad, searchQuery]) => startProductsLoad && searchQuery !== undefined && searchQuery !== null),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(([startProductsLoad, searchQuery]) => {
-        this.searchQuery = searchQuery;
-        this.loadItems(this.searchQuery, this.currentPage, this.perPage);
-      });
+    this.subscribeOnSearch();
   }
 
   onScroll(event: Event) {
@@ -140,6 +132,20 @@ export class ProductsGridComponent implements OnInit {
           this.items.length
         );
         this.buildContainer();
+      });
+  }
+
+  subscribeOnSearch() {
+    combineLatest(this.projectsFacade.startProductsLoad$, this.projectsFacade.searchQuery$)
+      .pipe(
+        filter(([startProductsLoad, searchQuery]) => startProductsLoad && searchQuery !== undefined && searchQuery !== null),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([startProductsLoad, searchQuery]) => {
+        this.searchQuery = searchQuery;
+        this.items = [];
+        this.virtualItems = [];
+        this.loadItems(this.searchQuery, this.currentPage, this.perPage);
       });
   }
 

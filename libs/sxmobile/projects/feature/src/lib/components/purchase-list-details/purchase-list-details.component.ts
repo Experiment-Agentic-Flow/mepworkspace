@@ -1,13 +1,12 @@
 import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
-import { combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import {
   IndustryType,
   PresetList,
   ProcurementProject,
-  ProductItem,
   ProductListConfig,
   PurchaseList,
   SortOrder
@@ -20,7 +19,6 @@ import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants'
 import { filter } from "rxjs/operators";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
-import { ProductsGridComponent } from "../product-grid/products-grid.component";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -65,7 +63,6 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   selectedIndustry: string;
   selectedSortOrder: SortOrder;
   filterButtons = FILTER_BUTTONS;
-  quickList = [];
   cardViewConfig: ProductListConfig = {
     perPage: 100,
     itemHeight: 360,
@@ -98,7 +95,6 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   dropdownButtons$: Observable<any[]>;
   sortAscTxt = 'Sort by: A to Z';
   sortDescTxt = 'Sort by: Z to A';
-  @ViewChild('productsGrid') productsGrid: ProductsGridComponent;
 
   get industryFirstBtn() {
     return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
@@ -139,7 +135,6 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     });
     this.setBreadcrumbs();
     this.setIndustry();
-    this.handleProductsAddedToQuickList();
 
     this.commodity$ = this.projectsFacade.commodity$;
     this.dropdownButtons$ = this.projectsFacade.dropdownButtons$;
@@ -160,24 +155,6 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((sortOrder: SortOrder) => {
         this.selectedSortOrder = sortOrder;
-      });
-  }
-
-  handleProductsAddedToQuickList() {
-    this.showSpinner = true;
-    combineLatest([this.projectsFacade.getQuickLists$, this.projectsFacade.selectedProject$])
-      .pipe(
-        filter(([quickLists, selectedProject]) => {
-          return quickLists !== undefined && selectedProject !== undefined
-        }),
-        map(([quickLists, selectedProject]) => {
-          return quickLists[selectedProject.id]?.items || [];
-        }),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(entries => {
-        this.quickList = entries;
-        this.showSpinner = false;
       });
   }
 
@@ -226,24 +203,18 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
 
   sortDirectionChanged($event: SortOrder) {
     this.projectsFacade.changeSelectedSortOrder($event);
-    this.refreshProductsGrid();
+    this.loadProductsData();
   }
 
   handleIndustryChange($event: IndustryType) {
     this.projectsFacade.changeSelectedIndustry($event);
-    this.refreshProductsGrid();
+    this.loadProductsData();
   }
 
-  refreshProductsGrid() {
+  loadProductsData() {
     this.projectsFacade.refreshListProducts();
-    this.resetProductsGridComponent();
     this.projectsFacade.setSearchQuery(this.searchQuery);
     this.projectsFacade.startProductsLoad$.next(true);
-  }
-
-  private resetProductsGridComponent() {
-    this.productsGrid.items = [];
-    this.productsGrid.virtualItems = [];
   }
 
   handleToggleChange($event: string) {
@@ -261,54 +232,8 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     return this.innerWidth > DeviceWidth.mobileMaxWidth;
   }
 
-  addToQuickList(productItem) {
-    this.projectsFacade.addToQuickList(this.selectedProject?.id, productItem);
-    this.toastService.success(
-      'Product was added to the Quick List successfully',
-      null,
-      750
-    );
-  }
-
-  removeFromQuickList(productItem) {
-    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, productItem.id);
-    this.toastService.success(
-      'Product was removed from Quick List successfully',
-      null,
-      750
-    );
-  }
-
-  findProductInQuickList(product: ProductItem) {
-    return this.quickList.find(item => product.id === item.id);
-  }
-
-  getCounterConfig(product: ProductItem) {
-    const quickListProduct = this.findProductInQuickList(product);
-    if (!quickListProduct) {
-      return undefined;
-    }
-    const { quantity, quantityUom } = quickListProduct;
-    return { counter: quantity, uom: quantityUom, step: 100 };
-  }
-
-  handleCounterChange(quantity: number, product: ProductItem) {
-    this.projectsFacade.changeProductQuantity(this.selectedProject?.id, product.id, quantity);
-  }
-
-  isInQuickList(product) {
-    return !!this.quickList.find(item => product.id === item.id);
-  }
-
   handleFilterButtonClick(button) {
     button.active = !button.active;
-  }
-
-  navigateToDetails(item: ProductItem): void {
-    this.projectsFacade.setSelectedProduct(item);
-    this.router.navigate([
-      `projects/${this.selectedProject.id}/purchaselist/${this.selectedList.id}/${item.id}`,
-    ]);
   }
 
   ngOnDestroy(): void {

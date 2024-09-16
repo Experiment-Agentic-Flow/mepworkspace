@@ -135,8 +135,8 @@ export class AppComponent implements OnInit, OnDestroy {
         case SearchMode.ListProducts:
           // todo: handle search for current search mode
           this.projectsFacade.refreshListProducts();
-          debugger
-          this.projectsFacade.setSearchQuery(searchQuery);
+          this.projectsFacade.setSearchQuery(this.searchQuery);
+          this.projectsFacade.startProductsLoad$.next(true);
           break;
         default:
           break;
