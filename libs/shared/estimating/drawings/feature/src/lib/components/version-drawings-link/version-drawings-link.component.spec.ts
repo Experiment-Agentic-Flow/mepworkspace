@@ -1,15 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { VersionDrawingsLinkComponent } from './version-drawings-link.component';
-import { MockComponent, MockService } from 'ng-mocks';
-import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
-import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selection-grid/version-drawings-selection-grid.component';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { VersionDrawingsLinkedGridComponent } from '../version-drawings-linked-grid/version-drawings-linked-grid.component';
 import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ExtendedDrawing } from '../../models/extended-drawing';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
+import { VersionDrawingsFailuresDialogComponent } from '../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
+import { VersionDrawingsLinkedGridComponent } from '../version-drawings-linked-grid/version-drawings-linked-grid.component';
+import { VersionDrawingsProgressDialogComponent } from '../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
+import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selection-grid/version-drawings-selection-grid.component';
+import { VersionDrawingsLinkComponent } from './version-drawings-link.component';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsLinkComponent;
@@ -27,15 +29,17 @@ describe('VersionDrawingsLinkComponent', () => {
       completedVersionDrawingRequest$: EMPTY,
     });
     estimatesApi = {
-      selectedEstimateId$: of('estimate-id')
+      selectedEstimateId$: of('estimate-id'),
     } as EstimatesApi;
 
     await TestBed.configureTestingModule({
       declarations: [
         VersionDrawingsLinkComponent,
         MockComponent(NewVersionDrawingsGridComponent),
-        MockComponent(VersionDrawingsSelectionGridComponent),  
-        MockComponent(VersionDrawingsLinkedGridComponent)  
+        MockComponent(VersionDrawingsSelectionGridComponent),
+        MockComponent(VersionDrawingsLinkedGridComponent),
+        MockComponent(VersionDrawingsProgressDialogComponent),
+        MockComponent(VersionDrawingsFailuresDialogComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -68,14 +72,13 @@ describe('VersionDrawingsLinkComponent', () => {
     expect(component).toBeTruthy();
   });
 
- describe('constructor', () => {
+  describe('constructor', () => {
     it('should set the selectedEstimateId', () => {
       createComponent();
 
       expect(component.estimateId).toEqual('estimate-id');
     });
   });
-
 
   describe('ngOnInit', () => {
     it('should set the selected Drawings quantity to 0 and drawingsSelectedOfQuantity to the lenth of the selected Drawings', () => {
@@ -126,7 +129,7 @@ describe('VersionDrawingsLinkComponent', () => {
   describe('copyAnnotationsToNewVersions', () => {
     it('should start the orchestration process with the first item in the array ', () => {
       createComponent();
-      component.selectedLinkedDrawings = [<any>{currentDrawing: <any>{id:'1234'}, newDrawing: <any>{id:'567'}}];
+      component.selectedLinkedDrawings = [<any>{ currentDrawing: <any>{ id: '1234' }, newDrawing: <any>{ id: '567' } }];
       component.inProgressDialogVisible = false;
       spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
 
@@ -158,7 +161,6 @@ describe('VersionDrawingsLinkComponent', () => {
       expect(component.failuresDialogVisible).toEqual(false);
     });
   });
-
 
   describe('onCancelDrawingVersioning', () => {
     it('should set the inProgressModelVisible to false ', () => {

@@ -2,6 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 import {
+  IndustryType,
   Paginated,
   PresetList,
   ProcurementProject,
@@ -10,7 +11,7 @@ import {
   QuantityUom,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
-import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
+import { PaginatedProducts } from "@hcworkspace/sxmobile/projects/model";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -19,10 +20,11 @@ export interface SxmobileProjectsState {
   projects: Paginated<ProcurementProject>;
   presetLists: Paginated<PresetList>;
   purchaseLists: Paginated<PurchaseList>;
+  listProducts: PaginatedProducts<ProductItem>;
   presetListsIndustries: string[];
-  selectedPresetListsIndustry: string;
+  selectedPresetListsIndustry: IndustryType;
   selectedProject: ProcurementProject;
-  selectedPurchaseList: PurchaseList;
+  selectedList: PurchaseList | PresetList;
   selectedProduct: ProductItem;
   quickLists: {};
 }
@@ -60,9 +62,17 @@ export const initialState: SxmobileProjectsState = {
   presetListsIndustries: [],
   selectedPresetListsIndustry: null,
   selectedProject: null,
-  selectedPurchaseList: null,
+  selectedList: null,
   selectedProduct: null,
-  quickLists: {}
+  quickLists: {},
+  listProducts: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+  },
 };
 
 export const projectsReducer = createReducer(
@@ -102,22 +112,21 @@ export const projectsReducer = createReducer(
     purchaseLists: initialState.purchaseLists,
   })),
   on(projectsActions.loadPresetListsSuccess, (state, action) => {
-    const presetListsIndustries: string[] = [
+    const presetListsIndustries: IndustryType[] = [
       ...new Set([
         ...state?.presetLists?.items.map((item) => item.industryType),
         ...(action?.presetLists?.items?.map((item) => item.industryType) ?? []),
       ]),
     ];
     // By default, when user first open the Purchase list switcher is set to "Electrical" (in case user has two industries available)
-    let selectedPresetListsIndustry =
-      presetListsIndustries.length > 1 ? DistributorIndustry.E : presetListsIndustries[0];
+    let selectedPresetListsIndustry = presetListsIndustries.length > 1 ? IndustryType.E : presetListsIndustries[0];
 
     // todo: temp solution, plumbing industry name should be corrected in DB or API
     if (
-      selectedPresetListsIndustry === DistributorIndustry.P + DistributorIndustry.M ||
-      selectedPresetListsIndustry === DistributorIndustry.P
+      selectedPresetListsIndustry === IndustryType.P + IndustryType.M ||
+      selectedPresetListsIndustry === IndustryType.P
     ) {
-      selectedPresetListsIndustry = DistributorIndustry.P;
+      selectedPresetListsIndustry = IndustryType.P;
     }
 
     // When user make selection inside Purchase list for industry Electrical/Plumbing, it should be saved across Purchase lists
@@ -148,9 +157,9 @@ export const projectsReducer = createReducer(
     ...state,
     selectedProject: project,
   })),
-  on(projectsActions.setSelectedPurchaseList, (state, { purchaseList }) => ({
+  on(projectsActions.setSelectedList, (state, { list }) => ({
     ...state,
-    selectedPurchaseList: purchaseList,
+    selectedList: list,
   })),
   on(projectsActions.changeSelectedIndustry, (state, { selectedPresetListsIndustry }) => ({
     ...state,
@@ -175,6 +184,7 @@ export const projectsReducer = createReducer(
       quickLists: {
         ...updatedQuickLists,
         [projectId]: {
+          ...updatedQuickLists[projectId],
           items: existingList,
         },
       },
@@ -193,9 +203,7 @@ export const projectsReducer = createReducer(
       const { [projectId]: omittedProperty, ...remainingQuickLists }: { [key: string]: {} } = updatedQuickLists;
       return {
         ...state,
-        quickLists: {
-          ...remainingQuickLists,
-        },
+        quickLists: remainingQuickLists,
       };
     }
 
@@ -204,6 +212,7 @@ export const projectsReducer = createReducer(
       quickLists: {
         ...updatedQuickLists,
         [projectId]: {
+          ...updatedQuickLists[projectId],
           items: existingList,
         },
       },
@@ -227,6 +236,7 @@ export const projectsReducer = createReducer(
       quickLists: {
         ...updatedQuickLists,
         [projectId]: {
+          ...updatedQuickLists[projectId],
           items: existingList,
         },
       },
@@ -306,5 +316,16 @@ export const projectsReducer = createReducer(
       ...state,
       quickLists: updatedQuickLists,
     };
-  })
+  }),
+  on(projectsActions.loadListProductsSuccess, (state, action) => ({
+    ...state,
+    listProducts: {
+      ...action.listProducts,
+      items: [...state.listProducts?.items, ...(action.listProducts?.items ?? [])],
+    },
+  })),
+  on(projectsActions.refreshListProducts, (state) => ({
+    ...state,
+    listProducts: initialState.listProducts,
+  })),
 );
