@@ -5,11 +5,11 @@ import {
   ProductTileType,
   VirtualProduct
 } from "@hcworkspace/sxmobile/projects/model";
-import { ProductListScrollService } from "./product-list-scroll.service";
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { filter } from "rxjs/operators";
 import { Subject, takeUntil } from "rxjs";
 import { ProductsGridService } from "@hcworkspace/sxmobile/projects/feature";
+import { ProductListScrollService } from "../../services/product-list-scroll.service";
 
 @Component({
   selector: 'mep-products-grid',
