@@ -187,7 +187,7 @@ const reducer = createReducer(
       importStatus: ImportItemsStatus.confirmingImportFailed,
     },
   })),
-  on(ImportItemsActions.importSuccess, (state) => ({
+  on(ImportItemsActions.importCompletedSuccess, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
@@ -201,6 +201,13 @@ const reducer = createReducer(
       importStatus: ImportItemsStatus.dataAlreadyExtracted,
       hasError: true,
     },
+  })),
+  on(ImportItemsActions.importCancelRequested, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      importStatus: ImportItemsStatus.importCancelling
+    }
   }))
 );
 
