@@ -9,6 +9,6 @@ export abstract class TrimbleContentExplorerApi {
   abstract listId$: Observable<string>;
   abstract getExtendedData(topazIds: string[]): void;
   abstract updateContentItemsWithCustomProperties(contentItems: ContentItem[], laborUnit: LaborUnits): Promise<ContentItem[]>;
-  abstract setCustomProperties(items: DiscoveryItem[], laborUnit: LaborUnits): Promise<DiscoveryItem[]>;
+  abstract updateDiscoveryItemsWithCustomProperties(items: DiscoveryItem[], laborUnit: LaborUnits): Promise<DiscoveryItem[]>;
   abstract extendDiscoveryItemsWithCustomProperties(topazData: DiscoveryItem[], needRefreshData: boolean, onFailureCallback?: () => void): Promise<ExtendedDiscoveryItem[]>;
 }

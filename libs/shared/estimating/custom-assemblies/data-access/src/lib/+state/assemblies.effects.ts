@@ -128,7 +128,7 @@ export class AssembliesEffects {
               ),
               switchMap((items) => {
                 return featureTopazUserPricing
-                  ? this.trimbleContentExplorerApi.setCustomProperties(items, LaborUnits.TrimbleLabor).then(result => {
+                  ? this.trimbleContentExplorerApi.updateDiscoveryItemsWithCustomProperties(items, LaborUnits.TrimbleLabor).then(result => {
                       return result;
                   })
                   : of(items);

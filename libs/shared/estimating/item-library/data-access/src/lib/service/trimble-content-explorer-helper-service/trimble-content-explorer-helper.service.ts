@@ -117,7 +117,7 @@ export class TrimbleContentExplorerHelperService {
     });
   }
 
-  setCustomProperties(items: DiscoveryItem[], laborUnit: LaborUnits): Promise<DiscoveryItem[]> {
+  updateDiscoveryItemsWithCustomProperties(items: DiscoveryItem[], laborUnit: LaborUnits): Promise<DiscoveryItem[]> {
     return this.extendDiscoveryItemsWithCustomProperties(items, true).then((updatedItems) => {
       return updatedItems.map((item) => {
         const clonedItem = { ...item };

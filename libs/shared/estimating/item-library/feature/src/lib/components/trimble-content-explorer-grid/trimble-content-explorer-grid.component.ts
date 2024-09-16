@@ -329,7 +329,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
             });
           }
 
-          this.setCustomProperties(result.data)
+          this.updateDiscoveryItemsWithCustomProperties(result.data)
             .then((data) => {
               return resolve({
                 data,
@@ -343,7 +343,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     });
   }
 
-  private setCustomProperties(topazData: DiscoveryItem[]): Promise<ExtendedDiscoveryItem[]> {
+  private updateDiscoveryItemsWithCustomProperties(topazData: DiscoveryItem[]): Promise<ExtendedDiscoveryItem[]> {
     const currentIds = topazData.map((item) => item.id);
     const shouldRefresh = !isEqual(this.ids, currentIds) || !this.extendedDataLoadedSuccessfully;
     if (shouldRefresh) {
