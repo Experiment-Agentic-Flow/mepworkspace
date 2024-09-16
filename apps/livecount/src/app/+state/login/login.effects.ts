@@ -134,8 +134,8 @@ export class LoginEffects {
           this.featureFlagsApi.featureFlagData$.pipe(map((featureFlags) => featureFlags.LC_3dQuantityTakeoff))
         ),
         tap(([selectEstimate, model3DAccess]) => {
-          if (model3DAccess) this.router.navigate([ROUTE_PATHS.MODELS], { state: { waitForResolver: false } });
-          else this.router.navigate([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+          const routePath = model3DAccess ? ROUTE_PATHS.MODELS : ROUTE_PATHS.DRAWINGS;
+          this.router.navigate([routePath], { state: { waitForResolver: false } });
         })
       ),
     { dispatch: false }
