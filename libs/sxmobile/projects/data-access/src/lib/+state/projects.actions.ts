@@ -1,6 +1,7 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { createAction, props } from '@ngrx/store';
 import {
+  IndustryType,
   Paginated,
   PresetList,
   ProcurementProject,
@@ -35,6 +36,7 @@ export const loadProjectsFailure = createAction('[Projects] Load Projects Failur
 export const resetProjects = createAction('[Projects] Reset Projects');
 export const refreshPresetLists = createAction('[Projects] Refresh Preset Lists');
 export const refreshPurchaseLists = createAction('[Projects] Refresh Purchase Lists');
+export const refreshListProducts = createAction('[Projects] Refresh List Products');
 
 export const loadPresetLists = createAction(
   '[Projects] Load Preset Lists',
@@ -76,14 +78,14 @@ export const setSelectedProduct = createAction(
   props<{ product: ProductItem }>()
 );
 
-export const setSelectedPurchaseList = createAction(
-  '[Projects] Set Selected Purchase List',
-  props<{ purchaseList: PurchaseList }>()
+export const setSelectedList = createAction(
+  '[Projects] Set Selected Purchase or Preset List',
+  props<{ list: PurchaseList | PresetList }>()
 );
 
 export const changeSelectedIndustry = createAction(
   '[Projects] Change Selected Industry',
-  props<{ selectedPresetListsIndustry: string }>()
+  props<{ selectedPresetListsIndustry: IndustryType }>()
 );
 
 export const addToQuickList = createAction(
@@ -117,3 +119,15 @@ export const updateQuickListDate = createAction(
 );
 
 export const submitQuickList = createAction('[Projects] Submit Quick List', props<{ projectId: string }>());
+
+export const loadListProducts = createAction(
+  '[Projects] Load List Products',
+  props<{ searchQuery: string, pageNumber: number; pageSize: number }>()
+);
+
+export const loadListProductsSuccess = createAction(
+  '[Projects] Load List Products Success',
+  props<{ listProducts: Paginated<ProductItem> }>()
+);
+
+export const loadListProductsFailure = createAction('[Projects] Load List Products Failure', props<{ errorMessage: any }>());
