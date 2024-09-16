@@ -1,10 +1,16 @@
 ﻿{
   "manageTypicals": {
     "createNewTypicals": "Create Typical",
+    "editTypicals": "Edit Typical",
     "create": "Create",
+    "save": "Save",
     "cancel": "Cancel",
     "closeButtonTooltip": "Close",
-    "typicalsNameLabel": "Name"
+    "typicalsNameLabel": "Name",
+    "validationMessage": {
+      "typicalsNameRequired": "Typical name is required",
+      "typicalsNameUnique": "Typical name must be unique"
+    }
   },
   "workBreakdown": {
     "workBreakdownQuantity": "Work Breakdown and Quantity",
@@ -20,9 +26,11 @@
     "grid": {
       "name": "Name",
       "quantity": "Quantity",
-      "tagsQuantity": "Quantity must be a number greater than or equal to 0"
+      "tagsQuantity": "Quantity must be a number greater than or equal to 0",
+      "typicalItemsEmpty": "There are no Items to Display",
+      "noItemsDescription": "To add items and assemblies to this Typical, select them on<br>the Audit Trail and select <b>Add to Existing Typical<b>"
     },
-    "createTypicalSucces": "Typical successfully saved"
+    "savedTypicalSuccess": "Typical successfully saved"
   },
   "typicalItems": {
     "items": "Items",
@@ -64,25 +72,9 @@
       "noDrawing": "No drawing",
       "origin": "Origin"
     },
-    "source": {
-      "ItemLibrary": "Item Library",
-      "Assemblies": "Trimble Assemblies",
-      "BuildingData": "Trade Service",
-      "Custom": "Custom",
-      "EstimateItems": "Estimate Items",
-      "Luckins": "Luckins",
-      "LuckinsIGH": "IGH",
-      "TopazNaElectrical": "Trade Service",
-      "TopazComponent": "Trade Service",
-      "CustomAssembly": "Custom Assembly",
-      "AssemblyLibrary": "Assembly Library",
-      "UPCCODE": "Supplier Priced",
-      "EstimateAssembly": "Estimate Assemblies",
-      "CustomLibrary": "Custom Library"
-    },
     "deleteButtonTooltip": "Delete",
     "disabledDeleteButtonTooltip": "To delete item(s), select one or more rows"
   },
-  "createTypical":"Create New Typical",
-  "addToExistingTypical":"Add to Existing Typical"
+  "createTypical": "Create New Typical",
+  "addToExistingTypical": "Add to Existing Typical"
 }

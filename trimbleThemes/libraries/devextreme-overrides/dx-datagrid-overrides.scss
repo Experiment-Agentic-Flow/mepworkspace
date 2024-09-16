@@ -16,6 +16,14 @@
   }
 }
 
+:host ::ng-deep #mepGrid .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
+  border-bottom-width: 1px;
+}
+
+:host ::ng-deep #mepGrid .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2)>td {
+  border-bottom-width: 1px;
+}
+
 :host ::ng-deep tr.dx-row.dx-header-row td {
   height: $tb_header_height;
   &.dx-editor-cell {
@@ -59,6 +67,11 @@
       background-color: $col_white;
     }
 
+    &.dx-editor-cell:not(.dx-datagrid-cell-expandable) { // Specific fix after the upgrade to DevExtreme 24.1 to keep the desired padding
+      background-color: $col_white;
+      padding-left: $tb_row_padding_left; 
+    }
+
     & div.dx-template-wrapper {
       vertical-align: middle;
       font-size: $tb_row_font_size;
@@ -69,6 +82,7 @@
       line-height: $tb_row_height;
     }
   }
+
   &.dx-row-inserted td div.dx-template-wrapper {
     background-color: $col_white;
   }

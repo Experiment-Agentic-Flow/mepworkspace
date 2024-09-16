@@ -1,10 +1,11 @@
-import { Injectable, Injector } from '@angular/core';
+import { Injectable } from '@angular/core';
 import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupType,
   AnnotationPropertiesToUpdate,
   AnnotationType,
+  AnnotationWith,
   CalibrationKnownLength,
   CountTakeoffAnnotation,
   CrudOperation,
@@ -18,13 +19,14 @@ import {
   SCALE_TO_BE_CALIBRATED_ID,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   Count,
   MatchExtended,
   ResultsToDraw,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CANVAS_CALLBACK_NAME,
@@ -39,6 +41,7 @@ import {
   FabricReviewCircle,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
+  MODES,
   ManualAlignStep,
   MiscFabricGroupType,
   ObjectConnection,
@@ -47,23 +50,21 @@ import {
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import includes from 'lodash/includes';
-import sortBy from 'lodash/sortBy';
+import { includes, sortBy } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
+import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from './+state/active-canvas';
-import ActiveMode, { CanvasMode } from './+state/active-mode';
 import ActiveRun from './+state/active-run';
 import ActiveTool from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
-import Constants, { MODES, REVIEW_COLOR } from './config/constants';
+import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
-import { AnnotationObjectStyler } from './core/annotation.object.styler';
 import Calculate from './core/calculate';
 import CallbackInvoker from './core/callback-invoker';
 import { SaveWorkspaceCallbackData } from './core/callback.data';
@@ -83,30 +84,12 @@ import { PolarUtils } from './core/utilities.polar';
 import { UncountUtils } from './core/utilities.uncount';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
-import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
-import { ArrowAnnotationTool } from './tools/arrow-annotation.tool';
-import { AutoCountTakeoffAnnotationTool } from './tools/auto-count-takeoff-annotation.tool';
-import { AutocountMissedSymbolsTool } from './tools/autocount-missed-symbols.tool';
-import { CircleAnnotationTool } from './tools/circle-annotation.tool';
-import { DimensionAnnotationTool } from './tools/dimension-annotation.tool';
-import { FreehandHighlighterAnnotationTool } from './tools/freehand-highlighter-annotation.tool';
-import { LengthTakeoffAnnotationTool } from './tools/length-takeoff-annotation.tool';
-import { LineHighlighterAnnotationTool } from './tools/line-highlighter-annotation.tool';
-import { LinkedViewAnnotationTool } from './tools/linked-view-annotation.tool';
-import { ManualCountTakeoffAnnotationTool } from './tools/manual-count-takeoff-annotation.tool';
-import { ManualDrawingAlignTool } from './tools/manual-drawing-align.tool';
-import { NoteAnnotationTool } from './tools/note-annotation.tool';
-import { PatternSearchTool } from './tools/pattern-search.tool';
-import { PolygonAnnotationTool } from './tools/polygon-annotation.tool';
-import { PolygonWorkspaceAnnotationTool } from './tools/polygon-workspace-annotation.tool';
-import { RectangleAnnotationTool } from './tools/rectangle-annotation.tool';
-import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspace-annotation.tool';
-import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
+import { CanvasToolsProvider } from './tools/canvas-tools.provider';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
@@ -149,27 +132,24 @@ export class CanvasManager {
     private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectLoader: AnnotationObjectLoader,
-    private annotationObjectStyler: AnnotationObjectStyler,
-    private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationToolsHandler: AnnotationToolsHandler,
-    private calculate: Calculate,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
+    private canvasToolsProvider: CanvasToolsProvider,
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
-    private cursorEventsProcessor: CursorEventsProcessor,
     private dataSerializer: DataSerializer,
     private decoration: Decoration,
     private dialogService: MepDialogService,
     private drawingCompareProcessor: DrawingCompareProcessor,
-    private injector: Injector,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private localizationUtilities: LocalizationUtilities,
     private objectEventsHandler: ObjectEventsHandler,
     private objectFactory: ObjectFactory,
     private panZoomEventsHandler: PanZoomEventsHandler,
     private patternUtils: PatternUtils,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
@@ -414,7 +394,6 @@ export class CanvasManager {
     ActiveCanvas.subJobId = options.subJobId;
     ActiveUser.user.id = options.activeUserId;
     ActiveUser.user.name = options.activeUserName;
-    ActiveCanvas.activeLayer = '';
     ActiveCanvas.activeIndustry = '';
     Config.snapAngles = options.snapAngles;
     ActiveCanvas.adderValue = options.adderValue;
@@ -442,7 +421,7 @@ export class CanvasManager {
 
     this.bindTools();
 
-    Utilities.resetCursorForActiveMode();
+    this.utilities.resetCursorForActiveMode();
     this.endRun(false);
 
     // reset texture size to default value in case was modified during drawing compare, etc
@@ -479,64 +458,11 @@ export class CanvasManager {
   }
 
   private bindTools() {
-    this.annotationToolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
-      // workspace annotations
-      new RectangularWorkspaceAnnotationTool(this.annotationObjectStyler, this.utilities),
-      new PolygonWorkspaceAnnotationTool(this.workspaceUtil, this.utilities, this.localizationUtilities),
-
-      // takeoff annotations
-      new ManualCountTakeoffAnnotationTool(
-        this.annotationQuantityProcessor,
-        this.dataSerializer,
-        this.decoration,
-        this.objectFactory,
-        this.utilities
-      ),
-      new LengthTakeoffAnnotationTool(
-        this.annotationQuantityProcessor,
-        this.connection,
-        this.cursorEventsProcessor,
-        this.dataSerializer,
-        this.decoration,
-        this.objectFactory,
-        this.workspaceUtil,
-        this.utilities
-      ),
-      new AutoCountTakeoffAnnotationTool(this.dataSerializer, this.decoration, this.objectFactory, this.utilities),
-
-      // not (strictly) takeoff annotations
-      new PolygonAnnotationTool(
-        this.dataSerializer,
-        this.workspaceUtil,
-        this.utilities,
-        this.localizationUtilities,
-        this.calculate
-      ),
-      new RectangleAnnotationTool(this.workspaceUtil, this.utilities),
-      new CircleAnnotationTool(this.objectFactory, this.workspaceUtil, this.utilities),
-      new NoteAnnotationTool(this.utilities),
-      new ArrowAnnotationTool(this.connection, this.dataSerializer, this.objectFactory, this.utilities),
-      new LineHighlighterAnnotationTool(this.connection, this.dataSerializer, this.objectFactory, this.utilities),
-      new FreehandHighlighterAnnotationTool(this.annotationObjectStyler, this.dataSerializer, this.utilities),
-      new DimensionAnnotationTool(
-        this.connection,
-        this.dataSerializer,
-        this.decoration,
-        this.objectFactory,
-        this.workspaceUtil,
-        this.utilities
-      ),
-      new LinkedViewAnnotationTool(this.dataSerializer, this.utilities),
-
-      // not (strictly) annotations
-      new PatternSearchTool(this.patternUtils, this.workspaceUtil, this.utilities),
-      new AutocountMissedSymbolsTool(this.injector),
-      new ManualDrawingAlignTool(this.utilities),
-    ]);
-
-    this.annotationToolsHandler.bindTools(ActiveCanvas.canvas, [
-      new ScaleCalibrationTool(this.connection, this.objectFactory, this.utilities),
-    ]);
+    this.annotationToolsHandler.bindTools(
+      ActiveCanvas.foregroundCanvas,
+      this.canvasToolsProvider.getForegroundCanvasTools()
+    );
+    this.annotationToolsHandler.bindTools(ActiveCanvas.canvas, this.canvasToolsProvider.getMainCanvasTools());
   }
 
   setShowSegmentLength(segmentLength: boolean) {
@@ -579,11 +505,6 @@ export class CanvasManager {
 
   setNextLinkedView(view: any) {
     ActiveCanvas.nextLinkedView = view;
-  }
-
-  setActiveLayer(layer: any) {
-    ActiveCanvas.activeLayer = layer.name;
-    ActiveCanvas.activeLayerId = layer.id;
   }
 
   setAdderValue(adderValue: number) {
@@ -1007,7 +928,7 @@ export class CanvasManager {
 
   changeTool(command: CanvasCommand) {
     const tool = { ...command.tool };
-    this.changeMode({ name: MODES.select });
+    this.changeMode(MODES.select);
 
     if (command.command === COMMAND.drawAnnotation) {
       this.clearSelection();
@@ -1048,7 +969,7 @@ export class CanvasManager {
       this.utilities.enableAll();
     }
 
-    Utilities.resetCursorForActiveMode();
+    this.utilities.resetCursorForActiveMode();
 
     if (ActiveRun.inProgress) {
       ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
@@ -1087,28 +1008,26 @@ export class CanvasManager {
     ActiveCanvas.setPosition(positionSettings);
   }
 
-  changeMode(mode: CanvasMode) {
-    if (ActiveMode.mode.name === mode.name) {
-      ActiveMode.mode.name = MODES.select;
+  changeMode(mode: MODES) {
+    if (this.sharedGraphicalTakeoffFacade.canvasMode() === mode) {
+      this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
     } else {
-      ActiveMode.mode.name = mode.name;
+      this.sharedGraphicalTakeoffFacade.changeCanvasMode(mode);
     }
 
     if (!this.activeCanvasService.hideAnnotations) {
       Utilities.showAnnotations();
     }
 
-    if (ActiveMode.mode.name === MODES.pan) {
+    if (this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
       Utilities.disableAll();
     } else {
       this.utilities.enableAll();
     }
 
-    Utilities.resetCursorForActiveMode();
+    this.utilities.resetCursorForActiveMode();
 
-    this.activeCanvasService.setAnnotationMode(ActiveMode.mode.name);
-
-    ActiveCanvas.canvas.selection = ActiveMode.mode.name === MODES.select;
+    ActiveCanvas.canvas.selection = this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.select;
   }
 
   changeToolProperties(properties: Partial<ToolStyle>) {
@@ -1503,14 +1422,19 @@ export class CanvasManager {
         obj.dirty = true;
 
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
-          const workspace: SaveWorkspaceCallbackData = {
+          const data: SaveWorkspaceCallbackData = {
             workspace: obj,
-            saveCallback: () => {
+            saveCallback: (detailScale: AnnotationWith<'detailScale'>['detailScale']) => {
+              if (detailScale) {
+                obj.detailScale = detailScale;
+              }
               this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
             },
-            cancelCallback: () => {},
+            cancelCallback: () => {
+              this.clearSelection();
+            },
           };
-          CallbackInvoker.invokeCalibrateWorkspaceCallback(workspace);
+          CallbackInvoker.invokeCalibrateWorkspaceCallback(data);
         } else {
           canSave = true;
           objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
@@ -1794,14 +1718,14 @@ export class CanvasManager {
   }
 
   endRun(continueRun: boolean) {
-    this.changeMode({ name: MODES.select });
+    this.changeMode(MODES.select);
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     this.resumeActiveTool();
   }
 
   endCurrentPageRun(continueRun: boolean) {
-    this.changeMode({ name: MODES.select });
+    this.changeMode(MODES.select);
     ActiveCanvas.canvas.fire(Constants.EVENTS.endCurrentPageRun, {
       continueRun: continueRun,
       isMultiPageRun: true,
@@ -1862,7 +1786,7 @@ export class CanvasManager {
     this.utilities.enableAll();
   }
 
-  setDrawingScale(scale: any) {
+  setDrawingScale(scale: Scale) {
     const newScale = scale || Config.getDefaultScale();
     Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(newScale);
     Config.DRAWINGSCALE = newScale;

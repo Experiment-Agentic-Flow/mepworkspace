@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 
 @Injectable({

@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as EstimateActions from './estimates.actions';
-import * as cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 export const ESTIMATES_FEATURE_KEY = 'estimates';
 
 export interface EstimatesState {
@@ -206,7 +206,7 @@ const estimatesReducer = createReducer(
   on(EstimateActions.setNextEstimate, (state, action) => ({
     ...state,
     nextEstimate: action.estimate,
-  })),
+  }))
 );
 
 export function reducer(state: EstimatesState | undefined, action: Action) {

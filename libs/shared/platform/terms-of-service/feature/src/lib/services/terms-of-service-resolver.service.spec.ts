@@ -44,13 +44,13 @@ describe('Terms Of Service Resolver Service', () => {
     const getTermsByCommonTag = true;
 
     const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
-    spyOnProperty(termsOfServiceFacade, 'sku$').and.returnValue(hot('-a', { a: sku }));
+    jest.spyOn(termsOfServiceFacade, 'sku$', 'get').mockReturnValue(hot('-a', { a: sku }));
 
-    const termsOfServiceFacadeSpy = spyOn(termsOfServiceFacade, 'getTermsOfService');
+    const termsOfServiceFacadeSpy = jest.spyOn(termsOfServiceFacade, 'getTermsOfService');
 
     actions$ = hot('b', { b: loadTermsSuccess });
 
-    spyOnProperty(termsOfServiceFacade, 'isTermsLoaded$').and.returnValue(hot('-cd', { c: false, d: true }));
+    jest.spyOn(termsOfServiceFacade, 'isTermsLoaded$', 'get').mockReturnValue(hot('-cd', { c: false, d: true }));
 
     const expected$ = hot('--(e|)', { e: true });
 
@@ -70,13 +70,13 @@ describe('Terms Of Service Resolver Service', () => {
     };
 
     const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
-    spyOnProperty(termsOfServiceFacade, 'sku$').and.returnValue(hot('-a', { a: sku }));
+    jest.spyOn(termsOfServiceFacade, 'sku$', 'get').mockReturnValue(hot('-a', { a: sku }));
 
-    const termsOfServiceFacadeSpy = spyOn(termsOfServiceFacade, 'getTermsOfService');
+    const termsOfServiceFacadeSpy = jest.spyOn(termsOfServiceFacade, 'getTermsOfService');
 
     actions$ = hot('b', { b: loadTermsSuccess });
 
-    spyOnProperty(termsOfServiceFacade, 'isTermsLoaded$').and.returnValue(hot('-cd', { c: false, d: true }));
+    jest.spyOn(termsOfServiceFacade, 'isTermsLoaded$', 'get').mockReturnValue(hot('-cd', { c: false, d: true }));
 
     const expected$ = hot('--(e|)', { e: true });
 
@@ -88,13 +88,13 @@ describe('Terms Of Service Resolver Service', () => {
 
   it('should emit an error if there is an error loading terms', () => {
     const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
-    spyOnProperty(termsOfServiceFacade, 'sku$').and.returnValue(hot('-a', { a: 'sku' }));
+    jest.spyOn(termsOfServiceFacade, 'sku$', 'get').mockReturnValue(hot('-a', { a: 'sku' }));
 
-    const termsOfServiceFacadeSpy = spyOn(termsOfServiceFacade, 'getTermsOfService').and.callFake(() => {});
+    const termsOfServiceFacadeSpy = jest.spyOn(termsOfServiceFacade, 'getTermsOfService').mockImplementation(() => {});
 
     actions$ = hot('b', { b: termsError });
 
-    spyOnProperty(termsOfServiceFacade, 'isTermsLoaded$').and.returnValue(hot('-cd', { c: false, d: true }));
+    jest.spyOn(termsOfServiceFacade, 'isTermsLoaded$', 'get').mockReturnValue(hot('-cd', { c: false, d: true }));
 
     const expected$ = hot('#', null, termsError);
     subject = TestBed.inject(TermsOfServiceResolverService);

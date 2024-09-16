@@ -29,12 +29,22 @@
       left: 66px;
       width: 130px;
     }
+
+    .search-input {
+      left: 66px;
+      width: calc(100% - 175px);
+    }
   }
 
   .tablet-view {
     dx-select-box {
       left: 300px;
       width: 200px;
+    }
+
+    .search-input {
+      left: 300px;
+      width: calc(100% - 420px);
     }
   }
 
@@ -46,6 +56,19 @@
     .dx-dropdowneditor-icon {
       background-color: transparent !important;
     }
+  }
+
+  .search-input {
+    position: absolute !important;
+    top: 4px !important;
+    margin: 0 !important;
+    height: 48px !important;
+  }
+
+  .search-icon-close-wrapper {
+    position: absolute;
+    top: 15px;
+    right: 130px;
   }
 
   .dx-dropdowneditor-active {
@@ -99,4 +122,20 @@
       display: none !important;
     }
   }
+}
+
+.quick-list-badge {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background-color: $col_blue;
+  position: absolute;
+  top: 4px;
+  left: 28px;
+  color: white;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
 }

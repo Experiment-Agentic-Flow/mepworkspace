@@ -11,14 +11,35 @@ import { Observable, from } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
+/**
+ * Facade for the About Dialog feature.
+ */
 export class AboutDialogFacade implements IAboutDialogFacade {
   constructor(public messageHandler: DotNetRequestMessageService) {}
 
-  closeWindow(): void {
+/**
+ * Opens the specified URL.
+ * 
+ * @param url - The URL to open.
+ */
+ public openUrl(url: string): void {
+    this.messageHandler.sendRequestAsync(GlobalConstants.OpenUrl,[url]);
+  }
+
+  /**
+   * Closes the window.
+   */
+  public closeWindow(): void {
     this.messageHandler.sendRequestAsync(GlobalConstants.OnCloseWindow);
   }
 
-  getUserData(nameOfRequest: string): Observable<any> {
+  /**
+   * Retrieves user data based on the provided request name.
+   *
+   * @param nameOfRequest - The name of the request.
+   * @returns An observable that emits the user data.
+   */
+  public getUserData(nameOfRequest: string): Observable<any> {
     return from<Promise<any>>(this.messageHandler.sendRequestAsync(nameOfRequest));
   }
 }

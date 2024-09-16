@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  TemplateRef,
+  ViewChild,
+  ViewContainerRef,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import {
@@ -9,12 +19,13 @@ import {
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
 import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import {
-  createExtensionMethods,
   MEPColumnOptions,
   MEPGridComponent,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
+  createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
@@ -27,11 +38,10 @@ import {
   TrimbleContentListItem,
   TrimbleContentProps,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import isEqual from 'lodash/isEqual';
-import { BehaviorSubject, filter, first, map, Observable, raceWith, take } from 'rxjs';
+import { BehaviorSubject, Observable, filter, first, map, raceWith, take, withLatestFrom } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
-import { TrimbleContentExplorerHelperService } from '../../services/trimble-content-explorer-helper.service';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -50,6 +60,7 @@ import { TrimbleContentExplorerHelperService } from '../../services/trimble-cont
 })
 export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelComponent, OnInit {
   @ViewChild('mepGrid') resultsGrid: MEPGridComponent;
+  @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
 
   @Input() config: ResultsComponentConfig;
   @Input() paginationMode: 'client' | 'server';
@@ -73,6 +84,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
   selectedItems = [];
+  extendedDataLoadedSuccessfully: boolean;
   private ids: string[];
 
   constructor(
@@ -80,10 +92,14 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition,
     private applicationSettingsApi: ApplicationSettingsApi,
     private trimbleContentExplorerFacade: TrimbleContentExplorerFacade,
-    private destroyRef: DestroyRef,
     private regionService: RegionService,
-    private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService
-  ) {}
+    private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService,
+    private viewContainerRef: ViewContainerRef
+  ) {
+    this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$.pipe(takeUntilDestroyed()).subscribe((value) => {
+      this.extendedDataLoadedSuccessfully = value;
+    });
+  }
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
@@ -93,6 +109,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     );
 
     this.gridOptions.columns = this.addTrimbleContentExplorerGridColumns(this.gridOptions.columns);
+    this.gridOptions.columns = this.setTranslationForLaborColumn(this.gridOptions.columns, this.LABOR_HOURS_COLUMN);
     this.gridDataSource = new DataSource(
       new CustomStore({
         key: 'id',
@@ -130,7 +147,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           const foundItem = this.gridDataSource.items().find((item) => item.id === key);
 
           const hasSameValuesAsTopaz = this.hasSameValuesAsTopaz(foundItem, values);
-          const resultExtendedData = this.getUpdatedExtendendedDataItem(foundItem, values);
+          const resultExtendedData = this.getUpdatedExtendedDataItem(foundItem, values);
 
           if (!foundItem.extendedDataId) {
             this.trimbleContentExplorerFacade.createExtendedDataItem({
@@ -162,8 +179,12 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           );
           return this.convertToPromise(success$, failure$);
         },
+        errorHandler: () => {
+          this.isPageLoading = false;
+        },
       })
     );
+    this.gridOptions.errorRowEnabled = false;
 
     this.gridOptions.noDataText = this.translocoService.translateObject(
       'itemLibrary.trimbleContentExplorer.searchResults.noResultsText'
@@ -218,6 +239,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     // When data is received due to actions from outside of the component i.e. not from having changed page,
     // we need to notify the grid to load the data into the store.
     if (!this.isPageLoading) {
+      this.trimbleContentExplorerFacade.resetLoadedExtendedDataSuccessfully();
       this.gridDataSource.reload();
     }
   }
@@ -230,6 +252,18 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     if (!this.showBeginYourSearchImage) {
       this.componentBusy.emit(isBusy);
     }
+  }
+
+  private displayUnableLoadDataWarning() {
+    const component = this.resultsGrid.dxGrid.instance;
+    const noDataSpan = $(component.element()).find('.dx-datagrid-nodata').empty();
+
+    const view = this.viewContainerRef.createEmbeddedView(this.unableLoadDataTemplate);
+
+    //Append the template content to the specified element
+    view.rootNodes.forEach((node) => {
+      noDataSpan[0].appendChild(node);
+    });
   }
 
   private addTrimbleContentExplorerGridColumns(columns: MEPColumnOptions[]): MEPColumnOptions[] {
@@ -274,6 +308,16 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
   }
 
+  private setTranslationForLaborColumn(columns: MEPColumnOptions[], dataField: string): MEPColumnOptions[] {
+    const index = columns.findIndex((column) => column.dataField === dataField);
+    if (index !== -1) {
+      columns[index].caption = this.translocoService.translateObject(
+        'itemLibrary.trimbleContentExplorer.gridColumns.laborHours'
+      );
+    }
+    return columns;
+  }
+
   private loadResults(pageToLoad: number): Promise<{ data: ExtendedDiscoveryItem[]; totalCount: number }> {
     return new Promise((resolve, reject) => {
       this.results$
@@ -296,19 +340,23 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
             });
           }
 
-          this.setCustomProperties(result.data).then((data) => {
-            return resolve({
-              data,
-              totalCount: result.totalCount,
+          this.setCustomProperties(result.data)
+            .then((data) => {
+              return resolve({
+                data,
+                totalCount: result.totalCount,
+              });
+            })
+            .catch(() => {
+              reject();
             });
-          });
         });
     });
   }
 
   private setCustomProperties(topazData: DiscoveryItem[]): Promise<ExtendedDiscoveryItem[]> {
     const currentIds = topazData.map((item) => item.id);
-    if (!isEqual(this.ids, currentIds)) {
+    if (!isEqual(this.ids, currentIds) || !this.extendedDataLoadedSuccessfully) {
       this.ids = topazData.map((item) => item.id);
       this.trimbleContentExplorerFacade.getExtendedData(currentIds);
     }
@@ -316,20 +364,29 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     return new Promise((resolve, reject) => {
       this.trimbleContentExplorerFacade.extendedData$
         .pipe(
-          filter((extendedData) => !!extendedData),
-          take(1)
+          withLatestFrom(this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$),
+          filter(([extendedData, _]) => extendedData !== undefined),
+          take(1),
+          map(([extendedData, extendedDataLoadedSuccessfully]) => {
+            if (!extendedDataLoadedSuccessfully) {
+              this.displayUnableLoadDataWarning();
+              throw new Error('Unable to load extended data');
+            }
+            return this.createMapOfCustomItems(extendedData);
+          })
         )
-        .subscribe((extendedData) => {
-          const contentListItemsMap = this.createMapOfCustomItems(extendedData);
-
-          const data: ExtendedDiscoveryItem[] = topazData.map((item) => {
-            const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
-            return this.trimbleContentExplorerHelperService.calculateCustomProperties(
-              item,
-              foundExtendedAttributesItem
-            );
-          });
-          return resolve(data);
+        .subscribe({
+          next: (contentListItemsMap) => {
+            const data: ExtendedDiscoveryItem[] = topazData.map((item) => {
+              const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
+              return this.trimbleContentExplorerHelperService.calculateCustomProperties(
+                item,
+                foundExtendedAttributesItem
+              );
+            });
+            resolve(data);
+          },
+          error: () => reject(),
         });
     });
   }
@@ -350,21 +407,21 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
     if (hasNetPrice) {
       item = {
-        ...foundItem, 
+        ...foundItem,
         netPrice: values.netPrice,
-        discountMultiplier: values.netPrice / foundItem.unitPrice
-       };
+        discountMultiplier: values.netPrice / foundItem.unitPrice,
+      };
     }
 
-    if(hasDiscountMultiplier){
+    if (hasDiscountMultiplier) {
       item = {
-        ...foundItem, 
+        ...foundItem,
         discountMultiplier: values.discountMultiplier,
-        netPrice: values.discountMultiplier * foundItem.unitPrice
-       };
+        netPrice: values.discountMultiplier * foundItem.unitPrice,
+      };
     }
 
-    if(hasCustomLabor){
+    if (hasCustomLabor) {
       item = { ...foundItem, ...values };
     }
 
@@ -383,12 +440,12 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     return Number(num1) === Number(num2);
   }
 
-  private getUpdatedExtendendedDataItem(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>) {
+  private getUpdatedExtendedDataItem(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>) {
     const item = { ...foundItem, ...values };
 
-    let hasNetPrice = values.netPrice != null ? true : false;
-    let hasDiscountMultiplier = values.discountMultiplier != null ? true : false;
-    let hasCustomLabor = values.customLabor != null ? true : false;
+    const hasNetPrice = values.netPrice != null;
+    const hasDiscountMultiplier = values.discountMultiplier != null;
+    const hasCustomLabor = values.customLabor != null;
     let deletedValues: Partial<TrimbleContentProps> = {};
 
     if (hasNetPrice) {

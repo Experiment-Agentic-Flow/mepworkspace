@@ -9,6 +9,10 @@
   text-align: right;
 }
 
+:host ::ng-deep #gridContainerGlobalFactor .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
+  border-bottom-width: 1px;
+}
+
 .direct-labor-title {
   font-size: 14px;
   font-weight: 600;

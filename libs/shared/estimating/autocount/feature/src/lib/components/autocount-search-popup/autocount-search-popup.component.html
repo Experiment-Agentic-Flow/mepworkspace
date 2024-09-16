@@ -146,15 +146,37 @@
       <button id="createSearchCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">
         {{ t('cancelButton') }}
       </button>
-      <button
-        id="createSearchButton"
-        type="submit"
-        class="theme-button-primary"
-        (click)="search()"
-        [disabled]="isSearchDisabled()"
-      >
-        {{ isEditSearch ? t('rerunButton') : t('searchButton') }}
-      </button>
+      @if (isEditSearch) {
+        <button
+          id="rerunSearchButton"
+          type="submit"
+          class="theme-button-primary"
+          (click)="rerunSearch()"
+          [disabled]="isSearchDisabled()"
+        >
+          {{ t('rerunButton') }}
+        </button>
+      } @else if (isSecondary()) {
+        <button
+          id="createSecondarySearchButton"
+          type="submit"
+          class="theme-button-primary"
+          (click)="createSearch()"
+          [disabled]="isSearchDisabled()"
+        >
+          {{ t('searchButton') }}
+        </button>
+      } @else {
+        <button
+          id="createPrimarySearchButton"
+          type="submit"
+          class="theme-button-primary"
+          (click)="createSearch()"
+          [disabled]="isSearchDisabled()"
+        >
+          {{ t('searchButton') }}
+        </button>
+      }
     </div>
   </div>
 
@@ -165,10 +187,17 @@
     <div id="createSearchGraphicalElement">
       <img id="createSearchGraphicalElementImage" [src]="imgDataURL" />
     </div>
-    <div class="dialog-buttons" *ngIf="!isEditSearch">
-      <button id="createSearchEditSelectionButton" type="button" class="theme-button-outline" (click)="editSelection()">
-        {{ t('editSelection') }}
-      </button>
-    </div>
+    @if (!isEditSearch) {
+      <div class="dialog-buttons">
+        <button
+          id="createSearchEditSelectionButton"
+          type="button"
+          class="theme-button-outline"
+          (click)="editSelection()"
+        >
+          {{ t('editSelection') }}
+        </button>
+      </div>
+    }
   </div>
 </div>

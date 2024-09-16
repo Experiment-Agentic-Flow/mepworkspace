@@ -40,6 +40,7 @@ namespace hcui_e2e.Helpers.AssertHelper
 
     public void AuditTrailGridContainsExpectedItem(string _scenarioRegionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex, bool notNeededInSplit = true)
     {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       if (notNeededInSplit) _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
       AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItemData, lineItemRowindex);
@@ -146,6 +147,17 @@ namespace hcui_e2e.Helpers.AssertHelper
     public void AssertSummaryGridWithManufacturerGrouping(EstimateLineItemData summaryGridData, int index)
     {
       Assert.Equal(summaryGridData.Manufacturer, _summaryPage.ReturnTextForManufacturerFilter(index));
+
+      int totalPriceIndex = index + index;
+      int laborIndex = totalPriceIndex + 1;
+
+      Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
+      Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+    }
+
+    public void AssertSummaryGridWithMaterialGrouping(EstimateLineItemData summaryGridData, int index)
+    {
+      Assert.Equal(summaryGridData.Material, _summaryPage.ReturnTextForMaterialFilter(index));
 
       int totalPriceIndex = index + index;
       int laborIndex = totalPriceIndex + 1;

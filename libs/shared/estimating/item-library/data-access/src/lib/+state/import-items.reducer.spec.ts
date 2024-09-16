@@ -3,7 +3,7 @@ import { Action } from '@ngrx/store';
 import * as ImportItemsActions from './import-items.actions';
 import { ImportItemsState, initialImportItemsState, importItemsReducer } from './import-items.reducer';
 
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { ImportItemsStatus } from '../models/import-items-status.enum';
 import { UploadFile } from '../models/upload-file.model';
 import { Guid } from 'guid-typescript';
@@ -142,6 +142,27 @@ describe('Import Item Reduced', () => {
 
       expect(result.selectedFile.progressValue).toEqual(60);
     });
+
+    it('should ignore upload progress changes when the progress value exceeds 100%', () => {
+      const event = { loadedBytes: 120 };
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 100,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: ImportItemsStatus.awaitingFileUpload,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.fileUploadProgressChanged({ loadedBytes: event.loadedBytes, bytesTotal: 100 })
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(100);
+    });
   });
 
   describe('fileUploadCompleted', () => {
@@ -208,14 +229,14 @@ describe('Import Item Reduced', () => {
   });
 
   describe('fileExtractionCompleted', () => {
-    it('should increase file progress value when file extraction completed', () => {
+    it('should update the status when file extraction completed', () => {
       const result = importItemsReducer(
         {
           ...state,
           selectedFile: {
             file: new File([''], 'filename'),
             id: 'id-1',
-            progressValue: 0,
+            progressValue: 100,
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
             importStatus: undefined,
@@ -225,7 +246,6 @@ describe('Import Item Reduced', () => {
         ImportItemsActions.fileExtractionCompleted()
       );
 
-      expect(result.selectedFile.progressValue).toEqual(5);
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionCompleted);
     });
   });
@@ -271,7 +291,7 @@ describe('Import Item Reduced', () => {
         ImportItemsActions.dataStagingFailed()
       );
 
-      expect(result.selectedFile.hasError).toBeTruthy()
+      expect(result.selectedFile.hasError).toBeTruthy();
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataStagingFailed);
     });
   });
@@ -415,7 +435,7 @@ describe('Import Item Reduced', () => {
     });
   });
 
-  describe('awaitingConfirmation', () => {
+  describe('dataStaged', () => {
     it('should increase file progress value to 100 and update the status', () => {
       const result = importItemsReducer(
         {
@@ -427,11 +447,11 @@ describe('Import Item Reduced', () => {
             importStatus: undefined,
           } as any,
         },
-        ImportItemsActions.awaitingConfirmation()
+        ImportItemsActions.dataStaged()
       );
 
       expect(result.selectedFile.progressValue).toEqual(100);
-      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.awaitingConfirmation);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataStaged);
     });
   });
 

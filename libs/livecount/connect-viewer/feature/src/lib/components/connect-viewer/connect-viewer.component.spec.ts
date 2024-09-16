@@ -6,6 +6,8 @@ import { ConnectViewerConfig } from '../../config/connect-viewer.config';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 
 describe('ConnectViewerComponent', () => {
   let component: ConnectViewerComponent;
@@ -13,6 +15,12 @@ describe('ConnectViewerComponent', () => {
   let stateService: ConnectViewerStateService;
   let trimbleWorkspaceAPI: WorkspaceAPI;
   let workspaceAPIConnectSpy: jasmine.Spy;
+  let quantityTakeoffApiStub = MockService(QuantityTakeoffApi, {
+    objects3DToHighlight$: of({
+      referenceId: undefined,
+      modelIndices: [1, 2, 3],
+    } as Objects3DIdentifier),
+  });
   beforeEach(async () => {
     const connectViewerConfigStub: ConnectViewerConfig = {
       trimbleConnectEnvironment: 'stage',
@@ -86,14 +94,15 @@ describe('ConnectViewerComponent', () => {
       selectedConnectFileId$: of('connectFileId'),
       allModels$: of([]),
       selectedEstimateId$: of('estimateId'),
-      selectedRowItem$: of(undefined),
     });
+
     spyOnAllFunctions(stateService);
     await TestBed.configureTestingModule({
       declarations: [ConnectViewerComponent],
       providers: [
         { provide: ConnectViewerStateService, useValue: stateService },
         { provide: ConnectViewerConfig, useValue: connectViewerConfigStub },
+        { provide: QuantityTakeoffApi, useValue: quantityTakeoffApiStub },
       ],
     }).compileComponents();
 
@@ -164,36 +173,41 @@ describe('ConnectViewerComponent', () => {
     connectArgs[1]();
     expect(workspaceAPI.connect).toHaveBeenCalled();
   });
-
-  it('should highlight 3D element if api and selectedRowItem exist', fakeAsync(() => {
+  it('should return early if objects3DToHighlight is undefined', fakeAsync(() => {
     // Arrange
     component.wsApi = trimbleWorkspaceAPI;
     component.connectViewer = jasmine.createSpy('connectViewer');
-    // Act
-    stateService.selectedRowItem$ = of(<any>[
-      {
-        id: 'id',
-        itemDescription: 'itemDescription',
-        itemType: 'itemTypeId',
-        origin: OriginType.model3D,
-        estimateId: 'estimateId',
-        referenceId: 'connectFileId',
-        model3DItemIdIndex: {
-          id: 'id',
-          idx: 0,
-        },
-      },
-    ]);
-    component.ngOnInit();
+    quantityTakeoffApiStub.objects3DToHighlight$ = undefined;
 
+    // Act
+    component.ngOnInit();
     tick();
+
+    // Assert
+    expect(trimbleWorkspaceAPI.viewer.setSelection).not.toHaveBeenCalled();
+    expect(component.connectViewer).not.toHaveBeenCalled();
+  }));
+
+  it('should call setSelection with correct parameters when referenceId is not null', fakeAsync(() => {
+    // Arrange
+    component.wsApi = trimbleWorkspaceAPI;
+    component.connectViewer = jasmine.createSpy('connectViewer');
+    quantityTakeoffApiStub.objects3DToHighlight$ = of({
+      referenceId: 'reference-id',
+      modelIndices: [1, 2, 3],
+    } as Objects3DIdentifier);
+
+    // Act
+    component.ngOnInit();
+    tick();
+
     // Assert
     expect(trimbleWorkspaceAPI.viewer.setSelection).toHaveBeenCalledWith(
       {
         modelObjectIds: [
           {
-            modelId: component.selectedRowItem.referenceId,
-            objectRuntimeIds: [component.selectedRowItem.model3DItemIdIndex.idx],
+            modelId: 'reference-id',
+            objectRuntimeIds: [1, 2, 3],
           },
         ],
       },
@@ -202,20 +216,70 @@ describe('ConnectViewerComponent', () => {
     expect(component.connectViewer).not.toHaveBeenCalled();
   }));
 
-  it('should not highlight 3D element if selectedRowItem does not exist', fakeAsync(() => {
+  it('should call setSelection with modelId if referenceId is undefined', fakeAsync(() => {
     // Arrange
     component.wsApi = trimbleWorkspaceAPI;
     component.connectViewer = jasmine.createSpy('connectViewer');
+    stateService.allModels$ = of([
+      {
+        id: 'modelId',
+        estimateId: 'estimateId',
+        connectFileId: 'connectFileId',
+        name: 'name',
+        thumbnailPath: 'thumbnailPath',
+        createdDate: '1/1/21',
+        status: '1',
+        groupProperties: [],
+        itemTypes: [],
+        modelProperties: [],
+        customerId: 'CustomerId',
+        projectId: 'ProjectId',
+        versionId: '1',
+      }
+    ]);
+    quantityTakeoffApiStub.objects3DToHighlight$ = of({
+      referenceId: undefined,
+      modelIndices: [1, 2, 3],
+    } as Objects3DIdentifier);
+
     // Act
     component.ngOnInit();
     tick();
+
     // Assert
     expect(trimbleWorkspaceAPI.viewer.setSelection).toHaveBeenCalledWith(
       {
         modelObjectIds: [
           {
-            modelId: component.modelId,
-            objectRuntimeIds: null,
+            modelId: 'connectFileId',
+            objectRuntimeIds: [1, 2, 3],
+          },
+        ],
+      },
+      'set'
+    );
+    expect(component.connectViewer).not.toHaveBeenCalled();
+  }));
+  it('should call setSelection with empty array if modelIndices is undefined', fakeAsync(() => {
+    // Arrange
+    component.wsApi = trimbleWorkspaceAPI;
+    component.connectViewer = jasmine.createSpy('connectViewer');
+    quantityTakeoffApiStub.objects3DToHighlight$ = of({
+      referenceId: 'reference-id',
+      modelIndices: undefined,
+    } as Objects3DIdentifier);
+
+    // Act
+    component.ngOnInit();
+    tick();
+
+    // Assert
+    expect(trimbleWorkspaceAPI.viewer.setSelection).toHaveBeenCalledWith(
+      {
+        modelObjectIds: [
+          {
+            modelId: 'reference-id',
+            objectRuntimeIds: [],
           },
         ],
       },

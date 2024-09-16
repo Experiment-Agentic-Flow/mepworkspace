@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
 import { FabricDecoration } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
@@ -278,7 +278,7 @@ export default class Calculate {
     circle.set('radius', radius).set('rawLength', rawLength).set('length', calcLength).set('area', area);
   }
 
-  static getScaleMultiplier(scale: any): number {
+  static getScaleMultiplier(scale: Scale): number {
     if (scale && scale.scaleType !== ScaleType.NoScale) {
       const lengthInInches = scale.drawingLength / scale.screenLength / CanvasBackgroundManager.getDpi();
       if (scale.screenUoM.isMetric) {

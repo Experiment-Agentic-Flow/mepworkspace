@@ -34,6 +34,10 @@
       font-weight: normal;
     }
 }
+
+:host ::ng-deep #gridContainerCrewRate .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
+    border-bottom-width: 1px;
+}
   
 #btnAddLabor:hover {
     background-color: #dcdcdc;

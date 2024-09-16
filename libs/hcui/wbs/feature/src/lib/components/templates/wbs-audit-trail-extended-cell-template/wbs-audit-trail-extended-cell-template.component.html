@@ -3,6 +3,9 @@
   *dxTemplate="let cell of 'wbsAuditTrailExtendedCellTemplate'"
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
+  [ngClass]="{
+    'read-only-cell': extensionMethods.loadWbsLookUpData(cell)?.isReadOnly
+  }"
 >
   <div *ngIf="cell.data[cell.column.dataField]" id="cellDataFiled">
     <mep-chip
@@ -10,7 +13,7 @@
       [text]="cell.data[cell.column.dataField]"
       [title]="cell.data[cell.column.dataField]"
       [showClearButton]="false"
-      [color]="extensionMethods.loadWbsLookUpData(cell)?.color" 
+      [color]="extensionMethods.loadWbsLookUpData(cell)?.color"
       [backgroundColor]="white"
     ></mep-chip>
   </div>

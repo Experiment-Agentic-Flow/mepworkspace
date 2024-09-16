@@ -1,0 +1,12 @@
+<h1>Categories</h1>
+<dx-tree-view
+  [createChildren]="createChildren"
+  dataStructure="plain"
+  rootValue=""
+  [expandNodesRecursive]="false"
+  [height]="700"
+  (onItemClick)="onItemClick($event)"
+  (onItemExpanded)="onItemExpanded($event)"
+  (onItemCollapsed)="onItemCollapsed($event)"
+>
+</dx-tree-view>

@@ -1,4 +1,4 @@
-import { Injector } from '@angular/core';
+import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
@@ -16,7 +16,7 @@ import {
   RevisedImageConfig,
   SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -43,6 +43,7 @@ import {
   ISO_METRIC_SCALE_ID,
   ManualAlignStep,
   MiscFabricGroupType,
+  MODES,
   MultiPageRunInfo,
   ObjectConnection,
   ToolStyle,
@@ -50,24 +51,24 @@ import {
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
+import { IEvent } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import { firstValueFrom, of } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import ActiveCanvas from './+state/active-canvas';
-import ActiveMode from './+state/active-mode';
 import ActiveRun from './+state/active-run';
 import ActiveTool from './+state/active-tool';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
-import Constants, { MODES, REVIEW_COLOR } from './config/constants';
+import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
-import { AnnotationObjectStyler } from './core/annotation.object.styler';
 import Calculate from './core/calculate';
 import CallbackInvoker from './core/callback-invoker';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
@@ -86,30 +87,13 @@ import { PolarUtils } from './core/utilities.polar';
 import { UncountUtils } from './core/utilities.uncount';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
-import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
-import { ArrowAnnotationTool } from './tools/arrow-annotation.tool';
-import { AutoCountTakeoffAnnotationTool } from './tools/auto-count-takeoff-annotation.tool';
-import { AutocountMissedSymbolsTool } from './tools/autocount-missed-symbols.tool';
-import { CircleAnnotationTool } from './tools/circle-annotation.tool';
-import { DimensionAnnotationTool } from './tools/dimension-annotation.tool';
-import { FreehandHighlighterAnnotationTool } from './tools/freehand-highlighter-annotation.tool';
-import { LengthTakeoffAnnotationTool } from './tools/length-takeoff-annotation.tool';
-import { LineHighlighterAnnotationTool } from './tools/line-highlighter-annotation.tool';
-import { LinkedViewAnnotationTool } from './tools/linked-view-annotation.tool';
-import { ManualCountTakeoffAnnotationTool } from './tools/manual-count-takeoff-annotation.tool';
-import { ManualDrawingAlignTool } from './tools/manual-drawing-align.tool';
-import { NoteAnnotationTool } from './tools/note-annotation.tool';
-import { PatternSearchTool } from './tools/pattern-search.tool';
-import { PolygonAnnotationTool } from './tools/polygon-annotation.tool';
-import { PolygonWorkspaceAnnotationTool } from './tools/polygon-workspace-annotation.tool';
-import { RectangleAnnotationTool } from './tools/rectangle-annotation.tool';
-import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspace-annotation.tool';
-import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
+import { CanvasToolsProvider } from './tools/canvas-tools.provider';
+import { AnnotationTool } from './tools/tool.annotation';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
@@ -120,22 +104,18 @@ describe('CanvasManager', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectLoader: AnnotationObjectLoader;
-  let annotationObjectStyler: AnnotationObjectStyler;
-  let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let annotationToolsHandler: AnnotationToolsHandler;
-  let calculate: Calculate;
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasManager: CanvasManager;
   let canvasStyleMapper: CanvasStyleMapper;
+  let canvasToolsProvider: CanvasToolsProvider;
   let connection: Connection;
   let cursorEventsHandler: CursorEventsHandler;
-  let cursorEventsProcessor: CursorEventsProcessor;
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
   let dialogService: MepDialogService;
   let drawingCompareProcessor: DrawingCompareProcessor;
-  let injector: Injector;
   let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let localizationUtilities: LocalizationUtilities;
@@ -143,6 +123,7 @@ describe('CanvasManager', () => {
   let objectFactory: ObjectFactory;
   let panZoomEventsHandler: PanZoomEventsHandler;
   let patternUtils: PatternUtils;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -164,9 +145,6 @@ describe('CanvasManager', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
-    annotationObjectStyler = MockService(AnnotationObjectStyler);
-    spyOnAllFunctions(annotationObjectStyler);
-
     annotationSplitProcessor = MockService(AnnotationSplitProcessor);
     spyOnAllFunctions(annotationSplitProcessor);
 
@@ -179,14 +157,14 @@ describe('CanvasManager', () => {
 
     canvasStyleMapper = MockService(CanvasStyleMapper);
 
+    canvasToolsProvider = MockService(CanvasToolsProvider);
+    spyOnAllFunctions(canvasToolsProvider);
+
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
     cursorEventsHandler = MockService(CursorEventsHandler);
     spyOnAllFunctions(cursorEventsHandler);
-
-    cursorEventsProcessor = MockService(CursorEventsProcessor);
-    spyOnAllFunctions(cursorEventsProcessor);
 
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
@@ -219,6 +197,13 @@ describe('CanvasManager', () => {
     spyOnAllFunctions(panZoomEventsHandler);
 
     patternUtils = MockService(PatternUtils);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -285,7 +270,6 @@ describe('CanvasManager', () => {
     spyOn(CallbackInvoker, 'setCallbackHandler');
 
     spyOn(Utilities, 'disableAll');
-    spyOn(Utilities, 'resetCursorForActiveMode');
     spyOn(Utilities, 'setCursors');
     spyOn(Utilities, 'showAnnotations');
 
@@ -331,16 +315,13 @@ describe('CanvasManager', () => {
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationObjectLoader, useValue: annotationObjectLoader },
-        { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
-        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
-        { provide: Calculate, useValue: calculate },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
+        { provide: CanvasToolsProvider, useValue: canvasToolsProvider },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsHandler, useValue: cursorEventsHandler },
-        { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: Decoration, useValue: decoration },
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
@@ -352,6 +333,7 @@ describe('CanvasManager', () => {
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
         { provide: PatternUtils, useValue: patternUtils },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
@@ -361,8 +343,6 @@ describe('CanvasManager', () => {
         { provide: AutocountApi, useValue: {} },
       ],
     }).inject(CanvasManager);
-
-    injector = TestBed.inject(Injector);
   });
 
   let initOptions;
@@ -406,27 +386,24 @@ describe('CanvasManager', () => {
         annotationMergeProcessor,
         annotationObjectInfo,
         annotationObjectLoader,
-        annotationObjectStyler,
-        annotationQuantityProcessor,
         annotationSplitProcessor,
         annotationToolsHandler,
-        calculate,
         canvasBackgroundManager,
         canvasStyleMapper,
+        canvasToolsProvider,
         connection,
         cursorEventsHandler,
-        cursorEventsProcessor,
         dataSerializer,
         decoration,
         dialogService,
         drawingCompareProcessor,
-        injector,
         keyboardEventsHandler,
         localizationUtilities,
         objectEventsHandler,
         objectFactory,
         panZoomEventsHandler,
         patternUtils,
+        sharedGraphicalTakeoffFacade,
         translocoService,
         utilities,
         workspaceUtil,
@@ -448,33 +425,18 @@ describe('CanvasManager', () => {
     });
 
     it('should bind tools', () => {
+      const foregroundAnnotationTool: AnnotationTool = { onMouseUp: (ev: IEvent<MouseEvent>) => {} } as AnnotationTool;
+      const mainAnnotationTool: AnnotationTool = { onKeyDown(ev: IEvent) {} } as AnnotationTool;
+
+      (canvasToolsProvider.getForegroundCanvasTools as jasmine.Spy).and.returnValue([foregroundAnnotationTool]);
+      (canvasToolsProvider.getMainCanvasTools as jasmine.Spy).and.returnValue([mainAnnotationTool]);
+
       canvasManager.init(initOptions);
 
       expect(annotationToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
-        jasmine.any(RectangularWorkspaceAnnotationTool),
-        jasmine.any(PolygonWorkspaceAnnotationTool),
-
-        jasmine.any(ManualCountTakeoffAnnotationTool),
-        jasmine.any(LengthTakeoffAnnotationTool),
-        jasmine.any(AutoCountTakeoffAnnotationTool),
-
-        jasmine.any(PolygonAnnotationTool),
-        jasmine.any(RectangleAnnotationTool),
-        jasmine.any(CircleAnnotationTool),
-        jasmine.any(NoteAnnotationTool),
-        jasmine.any(ArrowAnnotationTool),
-        jasmine.any(LineHighlighterAnnotationTool),
-        jasmine.any(FreehandHighlighterAnnotationTool),
-        jasmine.any(DimensionAnnotationTool),
-        jasmine.any(LinkedViewAnnotationTool),
-
-        jasmine.any(PatternSearchTool),
-        jasmine.any(AutocountMissedSymbolsTool),
-        jasmine.any(ManualDrawingAlignTool),
+        foregroundAnnotationTool,
       ]);
-      expect(annotationToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.canvas, [
-        jasmine.any(ScaleCalibrationTool),
-      ]);
+      expect(annotationToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.canvas, [mainAnnotationTool]);
     });
 
     it('should set canvasBackgroundManager viewport', async () => {
@@ -518,7 +480,7 @@ describe('CanvasManager', () => {
     it('should reset cursor', () => {
       canvasManager.init(initOptions);
 
-      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
+      expect(utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
 
     it('should not reset polar mode', () => {
@@ -601,40 +563,34 @@ describe('CanvasManager', () => {
     });
 
     it('should change active mode with new value', () => {
-      const mode = { name: MODES.select };
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       ActiveRun.inProgress = false;
       activeToolSpy.and.returnValue({ name: 'is_not_AutoCount' });
 
-      canvasManager.changeMode(mode);
+      canvasManager.changeMode(MODES.pan);
       expect(Utilities.showAnnotations).toHaveBeenCalled();
-      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(MODES.select);
-      expect(ActiveMode.mode.name).toEqual(MODES.select);
+      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
     });
 
     it('should change active mode to select when the same mode is called', () => {
-      const mode = { name: MODES.pan };
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       ActiveRun.inProgress = false;
       activeToolSpy.and.returnValue({ name: 'is_not_AutoCount' });
 
-      canvasManager.changeMode(mode);
+      canvasManager.changeMode(MODES.select);
       expect(Utilities.showAnnotations).toHaveBeenCalled();
-      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(MODES.select);
-      expect(ActiveMode.mode.name).toEqual(MODES.select);
+      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
     });
 
     it('should set cursor to active tool when active run is in progress', () => {
-      const mode = { name: MODES.select };
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       ActiveRun.inProgress = true;
       activeToolSpy.and.returnValue({ name: 'is_not_AutoCount' });
 
-      canvasManager.changeMode(mode);
+      canvasManager.changeMode(MODES.select);
       expect(Utilities.showAnnotations).toHaveBeenCalled();
-      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
-      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(MODES.select);
-      expect(ActiveMode.mode.name).toEqual(MODES.select);
+      expect(utilities.resetCursorForActiveMode).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
     });
 
     [true, false].forEach((hideAnnotations) => {
@@ -644,8 +600,7 @@ describe('CanvasManager', () => {
         activeToolSpy.and.returnValue({ name: 'is_not_AutoCount' });
         spyOnProperty(activeCanvasService, 'hideAnnotations').and.returnValue(hideAnnotations);
 
-        const mode = { name: MODES.select };
-        canvasManager.changeMode(mode);
+        canvasManager.changeMode(MODES.select);
 
         if (hideAnnotations) {
           expect(Utilities.showAnnotations).not.toHaveBeenCalled();
@@ -657,17 +612,16 @@ describe('CanvasManager', () => {
 
     [MODES.select].forEach((mode) =>
       it(`should enable selection if mode is "${mode}"`, () => {
-        ActiveMode.mode.name = ('not' + mode) as any;
-        canvasManager.changeMode({ name: mode });
+        canvasManager.changeMode(mode);
         expect(ActiveCanvas.canvas.selection).toBe(true);
       })
     );
 
     [MODES.pan].forEach((mode) =>
       it(`should disable selection if mode is "${mode}"`, () => {
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(mode));
         ActiveCanvas.detached = true;
-        ActiveMode.mode.name = ('not' + mode) as any;
-        canvasManager.changeMode({ name: mode });
+        canvasManager.changeMode(mode);
         expect(ActiveCanvas.canvas.selection).toBe(false);
       })
     );
@@ -904,7 +858,7 @@ describe('CanvasManager', () => {
 
     it('should reset cursor', () => {
       canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
-      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
+      expect(utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
 
     it('should set zoom and position when secondary match rectangle is drawn', () => {
@@ -2272,7 +2226,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateObjectDetailScale', () => {
+  describe('updateObjectDetailScale', () => { 
     let groupObj1: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     let groupObj2: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     const options = { isNew: false, unCount: false, notify: true, context: null };

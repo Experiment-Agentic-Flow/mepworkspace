@@ -1,9 +1,17 @@
 import { createReducer, on } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
-import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import {
+  IndustryType,
+  Paginated,
+  PresetList,
+  ProcurementProject,
+  ProductItem,
+  PurchaseList,
+  QuantityUom,
+} from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
-import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
+import { PaginatedProducts } from "@hcworkspace/sxmobile/projects/model";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -12,10 +20,13 @@ export interface SxmobileProjectsState {
   projects: Paginated<ProcurementProject>;
   presetLists: Paginated<PresetList>;
   purchaseLists: Paginated<PurchaseList>;
+  listProducts: PaginatedProducts<ProductItem>;
   presetListsIndustries: string[];
-  selectedPresetListsIndustry: string;
+  selectedPresetListsIndustry: IndustryType;
   selectedProject: ProcurementProject;
-  selectedPurchaseList: PurchaseList;
+  selectedList: PurchaseList | PresetList;
+  selectedProduct: ProductItem;
+  quickLists: {};
 }
 
 export interface ProjectsPartialState {
@@ -51,7 +62,17 @@ export const initialState: SxmobileProjectsState = {
   presetListsIndustries: [],
   selectedPresetListsIndustry: null,
   selectedProject: null,
-  selectedPurchaseList: null,
+  selectedList: null,
+  selectedProduct: null,
+  quickLists: {},
+  listProducts: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+  },
 };
 
 export const projectsReducer = createReducer(
@@ -91,21 +112,21 @@ export const projectsReducer = createReducer(
     purchaseLists: initialState.purchaseLists,
   })),
   on(projectsActions.loadPresetListsSuccess, (state, action) => {
-    const presetListsIndustries: string[] = [
+    const presetListsIndustries: IndustryType[] = [
       ...new Set([
-        ...state?.presetLists?.items.map(item => item.industryType),
-        ...(action?.presetLists?.items?.map(item => item.industryType) ?? [])
-      ])
+        ...state?.presetLists?.items.map((item) => item.industryType),
+        ...(action?.presetLists?.items?.map((item) => item.industryType) ?? []),
+      ]),
     ];
     // By default, when user first open the Purchase list switcher is set to "Electrical" (in case user has two industries available)
-    let selectedPresetListsIndustry = presetListsIndustries.length > 1 ? DistributorIndustry.E : presetListsIndustries[0];
+    let selectedPresetListsIndustry = presetListsIndustries.length > 1 ? IndustryType.E : presetListsIndustries[0];
 
     // todo: temp solution, plumbing industry name should be corrected in DB or API
     if (
-      selectedPresetListsIndustry === DistributorIndustry.P + DistributorIndustry.M ||
-      selectedPresetListsIndustry === DistributorIndustry.P
+      selectedPresetListsIndustry === IndustryType.P + IndustryType.M ||
+      selectedPresetListsIndustry === IndustryType.P
     ) {
-      selectedPresetListsIndustry = DistributorIndustry.P;
+      selectedPresetListsIndustry = IndustryType.P;
     }
 
     // When user make selection inside Purchase list for industry Electrical/Plumbing, it should be saved across Purchase lists
@@ -120,7 +141,7 @@ export const projectsReducer = createReducer(
         items: [...state?.presetLists?.items, ...(action?.presetLists?.items ?? [])],
       },
       presetListsIndustries,
-      selectedPresetListsIndustry
+      selectedPresetListsIndustry,
     };
   }),
   on(projectsActions.loadPurchaseListsSuccess, (state, action) => {
@@ -136,12 +157,175 @@ export const projectsReducer = createReducer(
     ...state,
     selectedProject: project,
   })),
-  on(projectsActions.setSelectedPurchaseList, (state, { purchaseList }) => ({
+  on(projectsActions.setSelectedList, (state, { list }) => ({
     ...state,
-    selectedPurchaseList: purchaseList,
+    selectedList: list,
   })),
   on(projectsActions.changeSelectedIndustry, (state, { selectedPresetListsIndustry }) => ({
     ...state,
     selectedPresetListsIndustry,
+  })),
+  on(projectsActions.setSelectedProduct, (state, { product }) => ({
+    ...state,
+    selectedProduct: product,
+  })),
+  on(projectsActions.addToQuickList, (state, { projectId, productItem }) => {
+    const updatedQuickLists = state.quickLists;
+    const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
+
+    existingList.push({
+      ...productItem,
+      quantity: productItem.quantity ? productItem.quantity : 100,
+      quantityUom: productItem.quantityUom ? productItem.quantityUom : QuantityUom.EA,
+    });
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: {
+          ...updatedQuickLists[projectId],
+          items: existingList,
+        },
+      },
+    };
+  }),
+  on(projectsActions.removeFromQuickList, (state, { projectId, productId }) => {
+    const updatedQuickLists = state.quickLists;
+    const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
+    const index = existingList.findIndex((item) => item.id === productId);
+
+    if (index !== -1) {
+      existingList.splice(index, 1);
+    }
+
+    if (!existingList.length) {
+      const { [projectId]: omittedProperty, ...remainingQuickLists }: { [key: string]: {} } = updatedQuickLists;
+      return {
+        ...state,
+        quickLists: remainingQuickLists,
+      };
+    }
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: {
+          ...updatedQuickLists[projectId],
+          items: existingList,
+        },
+      },
+    };
+  }),
+
+  on(projectsActions.changeProductQuantity, (state, { projectId, productId, quantity }) => {
+    const updatedQuickLists = state.quickLists;
+    const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
+    const index = existingList.findIndex((item) => item.id === productId);
+
+    if (index !== -1) {
+      existingList[index] = {
+        ...existingList[index],
+        quantity,
+      };
+    }
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: {
+          ...updatedQuickLists[projectId],
+          items: existingList,
+        },
+      },
+    };
+  }),
+
+  on(projectsActions.addQuickListItemComment, (state, { projectId, productItem, comment }) => {
+    const updatedQuickLists = state.quickLists;
+    const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
+    const index = existingList.findIndex((item) => item.id === productItem.id);
+
+    if (index !== -1) {
+      existingList[index] = {
+        ...existingList[index],
+        comment,
+      };
+    }
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: {
+          ...updatedQuickLists[projectId],
+          items: existingList,
+        },
+      },
+    };
+  }),
+
+  on(projectsActions.updateQuickListComment, (state, { projectId, comment }) => {
+    const updatedQuickLists = state.quickLists;
+    let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
+
+    if (existingList.length) {
+      existingList = {
+        ...existingList[0],
+        comment
+      }
+    }
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList
+      },
+    };
+  }),
+
+  on(projectsActions.updateQuickListDate, (state, { projectId, date }) => {
+    const updatedQuickLists = state.quickLists || {};
+    let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
+
+    if (existingList.length) {
+      existingList = {
+        ...existingList[0],
+        date
+      }
+    }
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList
+      },
+    };
+  }),
+
+  on(projectsActions.submitQuickList, (state, { projectId }) => {
+    const updatedQuickLists = { ...state.quickLists };
+
+    delete updatedQuickLists[projectId];
+
+    return {
+      ...state,
+      quickLists: updatedQuickLists,
+    };
+  }),
+  on(projectsActions.loadListProductsSuccess, (state, action) => ({
+    ...state,
+    listProducts: {
+      ...action.listProducts,
+      items: [...state.listProducts?.items, ...(action.listProducts?.items ?? [])],
+    },
+  })),
+  on(projectsActions.refreshListProducts, (state) => ({
+    ...state,
+    listProducts: initialState.listProducts,
   })),
 );

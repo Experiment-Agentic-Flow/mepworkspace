@@ -26,10 +26,7 @@ export class ItemTypeCellTemplateComponent extends BaseCellTemplateComponent {
     this.quantityTakeoffManagerFacade.itemTypeUpdated(itemType);
   }
 
-  hasAnnotation = (data) => {
-    let quantitiesHasAnnotations = Object.values(data).filter(
-      (value) => value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
-    );
-    return quantitiesHasAnnotations.length >= 1;
-  };
+  isElement(data) {
+    return data.parentId !== null;
+  }
 }

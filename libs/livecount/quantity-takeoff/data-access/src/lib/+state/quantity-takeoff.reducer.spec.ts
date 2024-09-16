@@ -8,7 +8,7 @@ import { initialPanelState } from './quantity-takeoff-panel/quantity-takeoff-pan
 import { initialDetailState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
 import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-takeoff-panel.actions';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { initialQuantitiesState } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
 import { initialTakeoffManagerState } from './quantity-takeoff-manager/quantity-takeoff-manager.reducer';
 
@@ -51,7 +51,6 @@ describe('TakeoffReducer', () => {
         const populatedState = generatePopulateState(state);
         const reducer = clearPanelRelatedFeatureState(quantityTakeoffReducer);
         const reducedState = reducer(populatedState, clearAction);
-
         expect(reducedState).toEqual(state);
       });
     });
@@ -78,6 +77,8 @@ describe('TakeoffReducer', () => {
       currentGridState: undefined,
       isGridEdited: false,
       annotationTakeoffIds: undefined,
+      objects3DToBeHighlighted: undefined,
+      isQuantityRestored: undefined,
     };
 
     return populatedState;
