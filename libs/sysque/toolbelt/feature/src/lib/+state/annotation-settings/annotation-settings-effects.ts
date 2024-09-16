@@ -10,6 +10,8 @@ import {
   ApplyDataSuccess,
   GetAnnotationSettingsFromXMLFile,
   GetAnnotationSettingsFromXMLFileSuccess,
+  GetFittingsTagLocationPath,
+  GetFittingsTagLocationPathSuccess,
   GetRevitInformation,
   GetRevitInformationSuccess,
   GetTagLocationPath,
@@ -65,6 +67,17 @@ export class AnnotationSettingsEffects {
         this.annotationSettingService
           .getTagLocationPath()
           .pipe(map((data) => data && GetTagLocationPathSuccess({ response: data })))
+      )
+    );
+  });
+
+  getFittingsTagLocationPath$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(GetFittingsTagLocationPath),
+      concatMap(() =>
+        this.annotationSettingService
+          .getTagLocationPath()
+          .pipe(map((data) => data && GetFittingsTagLocationPathSuccess({ response: data })))
       )
     );
   });

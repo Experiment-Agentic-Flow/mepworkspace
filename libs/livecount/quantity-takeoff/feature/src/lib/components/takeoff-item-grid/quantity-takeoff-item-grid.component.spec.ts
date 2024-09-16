@@ -69,6 +69,7 @@ describe('TakeoffItemGridComponent', () => {
     },
     setCurrentGridState: () => {},
     setGridEdited: () => {},
+    isQuantityRestored$: EMPTY,
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -310,7 +311,7 @@ describe('TakeoffItemGridComponent', () => {
           columnMinWidth: 16,
           editing: jasmine.objectContaining({
             mode: 'cell',
-            trimValues: true
+            trimValues: true,
           }),
           stateStoring: jasmine.objectContaining({
             type: 'custom',
@@ -591,6 +592,7 @@ describe('TakeoffItemGridComponent', () => {
       };
 
       createComponent();
+      quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
       fixture.detectChanges();
 
       const optionChangedArgs = <any>{
@@ -630,7 +632,7 @@ describe('TakeoffItemGridComponent', () => {
       itemType: QuantityTakeoffItemType.window,
       estimateId: 'estId',
       origin: OriginType.manual,
-      properties:[]
+      properties: [],
     };
     let deleteTakeoffItemDialog = {
       isCloseDisabled: false,
@@ -655,7 +657,7 @@ describe('TakeoffItemGridComponent', () => {
         selectedRowsData: [{ id: '123456' }],
       });
       row1['parentId'] = null;
-      deleteTakeoffItemDialog["message"] = 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffMessage';
+      deleteTakeoffItemDialog['message'] = 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffMessage';
       component.selectedRow = row1;
       dataSource = new DataSource({
         store: new ArrayStore({
@@ -679,14 +681,15 @@ describe('TakeoffItemGridComponent', () => {
     });
     it('should delete the takeoff element when it is selected', () => {
       row1['parentId'] = 'parentId';
-      deleteTakeoffItemDialog["message"] = 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffElementMessage';
+      deleteTakeoffItemDialog['message'] = 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffElementMessage';
       createComponent();
       const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
       const deleteTakeoffElementSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
       const dialogServiceSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-
       component.selectedRow = row1;
+
       component.deleteTakeoffItem();
+
       expect(deleteTakeoffElementSpy).toHaveBeenCalledWith(row1.id);
       expect(dialogServiceSpy).toHaveBeenCalledWith(deleteTakeoffItemDialog);
     });
@@ -1328,6 +1331,7 @@ describe('TakeoffItemGridComponent', () => {
   describe('onCellPrepared', () => {
     it('should show loader if the item row is expanded', fakeAsync(() => {
       createComponent();
+      quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
       let event = {
         rowType: 'data',
         row: { isExpanded: true, key: '1', data: { id: '1' } },
@@ -1515,6 +1519,8 @@ describe('TakeoffItemGridComponent', () => {
   describe('on grid horizontal Scroll', () => {
     it('should update scrollLeft on scroll', fakeAsync(() => {
       createComponent();
+      quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
+
       fixture.detectChanges();
 
       const mockScrollable = {
@@ -1588,7 +1594,7 @@ describe('TakeoffItemGridComponent', () => {
     it('should disable download takeoff data button if there are no takeoff items', () => {
       createComponent();
       let buttonIsDisabled = false;
-
+      quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'downloadTakeoffDataButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
       fixture.detectChanges();
@@ -1712,10 +1718,39 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-  it('should emit the selected element takeoff id when the cell is selected in element grid',() => {
+  it('should emit the selected element takeoff id when the cell is selected in element grid', () => {
     createComponent();
     let selectedTakeoffIdSpy = spyOn(component.selectedTakeoffId, 'emit');
     component.selectedElementTakeoffId('1');
     expect(selectedTakeoffIdSpy).toHaveBeenCalledWith('1');
-  })
+  });
+
+  it('should reload the dataSource when the quantity is restored', () => {
+    createComponent();
+    const dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [{ id: '1' }],
+      }),
+    });
+    component.mepGrid.dxGrid.dataSource = dataSource;
+    const reloadSpy = spyOn(dataSource, 'reload');
+    quantityTakeoffManagerFacade.isQuantityRestored$ = of(true);
+    component.ngOnInit();
+    expect(reloadSpy).toHaveBeenCalled();
+  });
+
+  it('should not reload the dataSource when the quantity is not restored', () => {
+    createComponent();
+    const dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [{ id: '1' }],
+      }),
+    });
+    component.mepGrid.dxGrid.dataSource = dataSource;
+    const reloadSpy = spyOn(dataSource, 'reload');
+    quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
+    expect(reloadSpy).toHaveBeenCalledTimes(0);
+  });
 });

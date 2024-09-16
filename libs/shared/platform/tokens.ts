@@ -199,7 +199,7 @@ export const TRIMBLE_BUILDING_DATA_URI_FACTORY = new InjectionToken<EnvironmentR
       case 'dev':
         return 'https://dev-buildingdata.mepdevelopment.net';
       case 'stg':
-        return 'https://stg-buildingdata.trimbleplatform.net';
+        return 'https://stg-buildingdata.mepdevelopment.net';
       case 'prod':
         return 'https://buildingdata.trimbleplatform.net';
       default:
