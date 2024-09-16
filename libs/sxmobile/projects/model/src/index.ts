@@ -16,3 +16,4 @@ export * from './lib/models/facets.model';
 export * from './lib/models/facets-item.model';
 export * from './lib/models/paginated-products.model';
 export * from './lib/models/sort-order.enum';
+export * from './lib/models/checkbox-dropdown-config';

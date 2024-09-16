@@ -7,6 +7,7 @@ import {
   PresetList,
   ProcurementProject,
   ProductItem,
+  Property,
   PurchaseList,
   QuantityUom,
 } from '@hcworkspace/sxmobile/projects/model';
@@ -27,6 +28,8 @@ export interface SxmobileProjectsState {
   selectedSortOrder: SortOrder;
   searchQuery: string;
   commodityFilters: string[];
+  materialFilters: string[];
+  sizeFilters: string[];
   selectedProject: ProcurementProject;
   selectedList: PurchaseList | PresetList;
   selectedProduct: ProductItem;
@@ -68,6 +71,8 @@ export const initialState: SxmobileProjectsState = {
   selectedSortOrder: SortOrder.ASC,
   searchQuery: null,
   commodityFilters: [],
+  materialFilters: [],
+  sizeFilters: [],
   selectedProject: null,
   selectedList: null,
   selectedProduct: null,
@@ -193,6 +198,11 @@ export const projectsReducer = createReducer(
       commodityFilters,
     };
   }),
+  on(projectsActions.applyDropdownFilter, (state, { activeItems, dropdownId }) => ({
+    ...state,
+    materialFilters: dropdownId === Property.M ? (activeItems.map(item => item.value)) : state.materialFilters,
+    sizeFilters: dropdownId === Property.S ? (activeItems.map(item => item.value)) : state.sizeFilters,
+  })),
   on(projectsActions.setSelectedProduct, (state, { product }) => ({
     ...state,
     selectedProduct: product,

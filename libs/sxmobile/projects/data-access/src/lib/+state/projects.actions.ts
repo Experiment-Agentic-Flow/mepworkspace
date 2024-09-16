@@ -1,6 +1,7 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { createAction, props } from '@ngrx/store';
 import {
+  FacetsItem,
   IndustryType,
   Paginated,
   PresetList,
@@ -107,6 +108,11 @@ export const addCommodityFilter = createAction(
 export const removeCommodityFilter = createAction(
   '[Projects] Remove commodity filter from the list of applied commodity filters',
   props<{ commodityFilter: string }>()
+);
+
+export const applyDropdownFilter = createAction(
+  '[Projects] Apply dropdown filter',
+  props<{ activeItems: FacetsItem[], dropdownId: string }>()
 );
 
 export const addToQuickList = createAction(
