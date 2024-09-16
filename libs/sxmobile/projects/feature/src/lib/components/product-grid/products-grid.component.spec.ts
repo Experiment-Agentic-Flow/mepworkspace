@@ -3,8 +3,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ProductsGridComponent } from './products-grid.component';
 import { EMPTY, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { ProductListScrollService } from "./product-list-scroll.service";
 import { SxmobileProjectsFacade, SxmobileProjectsService } from "@hcworkspace/sxmobile/projects/data-access";
+import { ProductListScrollService } from "../../services/product-list-scroll.service";
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
