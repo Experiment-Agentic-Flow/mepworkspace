@@ -699,7 +699,7 @@ describe('AutocountSearchPopupComponent', () => {
       component.customRotationInterval = 15;
       component.onChangeRotation();
 
-      tick(10);
+      tick(300);
 
       expect(component.rotations).toEqual([15, 30, 45, 60, 75]);
       expect(component.customRotationResults).toEqual('15,30,45,60,75');
@@ -717,10 +717,77 @@ describe('AutocountSearchPopupComponent', () => {
 
       component.onChangedInterval();
 
-      tick(10);
+      tick(300);
 
       expect(component.rotations).toEqual([12, 22, 32, 42, 52, 62, 72, 82]);
       expect(component.customRotationResults).toEqual('12,22,32,42,52,62,72,82');
     }));
+  });
+
+  describe('onChangedSelectedConfidence()', () => {
+    it('should update selected confidence', () => {
+      createComponent();
+
+      component.onChangedSelectedConfidence(85);
+
+      expect(component.selectedConfidence).toEqual(85);
+    });
+  });
+
+  describe('onChangedCustomRotationStart()', () => {
+    it('should update custom rotation start and trigger rotation change', fakeAsync(() => {
+      createComponent();
+
+      component.onChangedCustomRotationStart(10);
+
+      tick(300);
+
+      expect(component.customRotationStart).toEqual(10);
+      expect(component.rotations).toEqual([10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90]);
+    }));
+  });
+
+  describe('onChangedCustomRotationEnd()', () => {
+    it('should update custom rotation end and trigger rotation change', fakeAsync(() => {
+      createComponent();
+
+      component.onChangedCustomRotationEnd(100);
+
+      tick(300);
+
+      expect(component.customRotationEnd).toEqual(100);
+      expect(component.rotations).toEqual([
+        0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100,
+      ]);
+    }));
+  });
+
+  describe('onChangedCustomRotationInterval()', () => {
+    it('should update custom rotation interval and trigger rotation change', fakeAsync(() => {
+      createComponent();
+
+      component.onChangedCustomRotationInterval(20);
+
+      tick(300);
+
+      expect(component.customRotationInterval).toEqual(20);
+      expect(component.rotations).toEqual([0, 20, 40, 60, 80]);
+    }));
+  });
+
+  describe('isSearchDisabled()', () => {
+    it('should return true if rotations list is empty', () => {
+      createComponent();
+      component.rotations = [];
+
+      expect(component.isSearchDisabled()).toBeTrue();
+    });
+
+    it('should return false if rotations list is not empty', () => {
+      createComponent();
+      component.rotations = [0, 90, 180, 270];
+
+      expect(component.isSearchDisabled()).toBeFalse();
+    });
   });
 });
