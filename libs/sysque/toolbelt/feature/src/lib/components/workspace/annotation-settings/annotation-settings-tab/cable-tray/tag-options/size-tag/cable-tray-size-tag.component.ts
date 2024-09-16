@@ -33,7 +33,6 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
   placementItems: string[] = [GlobalConstants.ABOVE, GlobalConstants.CENTER, GlobalConstants.BELOW];
 
   //Offset initialization
-  offsetLabel: string = GlobalConstants.OFFSET_LABEL;
   showOffsetSpinButtons = true;
   offsetItems: SysqueNumberBoxVM[] = [];
 
@@ -201,7 +200,7 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
   }
 
   public getFittingsTagLocationPath(): void {
-    this.selectedFittingsPathSubscription = this.annotationSettingsFacade.getTagLocationPath().subscribe((data) => {
+    this.selectedFittingsPathSubscription = this.annotationSettingsFacade.getFittingsTagLocationPath().subscribe((data) => {
       this.fittingLocationPath = data;
     });
   }
