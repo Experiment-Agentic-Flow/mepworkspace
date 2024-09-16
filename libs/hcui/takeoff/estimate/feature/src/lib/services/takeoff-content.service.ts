@@ -56,7 +56,7 @@ export class TakeoffContentService {
       itemId: contentItem.itemId,
       itemDescription: contentItem.itemDescription,
       catalog: contentItem.catalog as Catalog,
-      discountMultiplier: contentItem.discountMultiplier,
+      discountMultiplier: contentItem.discountMultiplier == null ? 1 : contentItem.discountMultiplier,
       drawingId: drawingId,
       estimateId: estimateId,
       itemType: contentItem.itemType,
