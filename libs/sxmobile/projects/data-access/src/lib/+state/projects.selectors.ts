@@ -16,6 +16,7 @@ const getPurchaseLists = createSelector(getProjectsState, (state) => state.purch
 const getPurchaseListItems = createSelector(getPurchaseLists, (state) => state?.items);
 const getListProducts = createSelector(getProjectsState, (state) => state?.listProducts);
 const getListProductsItems = createSelector(getListProducts, (state) => state?.items);
+const getListProductsItemsLength = createSelector(getListProductsItems, (state) => state?.length);
 const getListProductsFacets = createSelector(getListProducts, (state) => state?.facets);
 const getListProductsCommodity = createSelector(getListProductsFacets, (state) =>
   state?.commodity.map((item: FacetsItem, index: number) => ({
@@ -79,6 +80,7 @@ export const projectsQuery = {
   getPurchaseListItems,
   getListProducts,
   getListProductsItems,
+  getListProductsItemsLength,
   getListProductsFacets,
   getListProductsCommodity,
   getListProductsMaterial,

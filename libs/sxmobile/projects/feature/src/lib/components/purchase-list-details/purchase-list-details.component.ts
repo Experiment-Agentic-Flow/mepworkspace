@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -88,8 +88,8 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     rows: 20,
     margin: 8,
   };
-  productListLength = 0; // todo remove this
   totalItems$: Observable<number>;
+  productsLength$: Observable<number>;
   commodity$: Observable<FacetsItem[]>;
   dropdownButtons$: Observable<any[]>;
 
@@ -113,6 +113,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.commodity$ = this.projectsFacade.commodity$;
     this.dropdownButtons$ = this.projectsFacade.dropdownButtons$;
     this.totalItems$ = this.projectsFacade.allListProductsTotalItems$;
+    this.productsLength$ = this.projectsFacade.getListProductsItemsLength$;
   }
 
   handleProductsAddedToQuickList() {

@@ -217,6 +217,11 @@ describe('Projects Selectors', () => {
     expect(result).toEqual(mockProductsResponse.items);
   });
 
+  it('getListProductsItemsLength should return the current list of products items length', () => {
+    const result = projectsQuery.getListProductsItemsLength(storeState);
+    expect(result).toEqual(mockProductsResponse.items.length);
+  });
+
   it('getListProductsFacets should return the current list of products facets', () => {
     const result = projectsQuery.getListProductsFacets(storeState);
     expect(result).toEqual(mockProductsResponse.facets);
