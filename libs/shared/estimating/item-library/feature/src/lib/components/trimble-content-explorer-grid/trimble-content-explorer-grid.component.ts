@@ -18,7 +18,6 @@ import {
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
 import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import {
   MEPColumnOptions,
   MEPGridComponent,
@@ -42,6 +41,7 @@ import { BehaviorSubject, Observable, filter, first, map, raceWith, take, withLa
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import isEqual from 'lodash/isEqual';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -93,7 +93,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     private applicationSettingsApi: ApplicationSettingsApi,
     private trimbleContentExplorerFacade: TrimbleContentExplorerFacade,
     private regionService: RegionService,
-    private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService,
+    private trimbleContentExplorerApi: TrimbleContentExplorerApi,
     private viewContainerRef: ViewContainerRef
   ) {
     this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$.pipe(takeUntilDestroyed()).subscribe((value) => {
@@ -350,7 +350,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       this.ids = topazData.map((item) => item.id);
     }
 
-    return this.trimbleContentExplorerHelperService.extendDiscoveryItemsWithCustomProperties(
+    return this.trimbleContentExplorerApi.extendDiscoveryItemsWithCustomProperties(
       topazData,
       shouldRefresh,
       this.displayUnableLoadDataWarning

@@ -16,22 +16,22 @@ import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topa
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Observable } from 'rxjs';
 import { switchMap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesContentProvider implements ContentProvider<Assembly> {
   providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
-  private laborUnits: LaborUnits;  
-  private readonly trimbleContentExplorerHelperService = inject(TrimbleContentExplorerHelperService);
+  private laborUnits: LaborUnits;
 
   constructor(
     private assemblySearchService: AssemblySearchService,
     private stateService: StateService,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private trimbleContentExplorerApi: TrimbleContentExplorerApi
   ) {
     this.stateService.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
   }
@@ -87,7 +87,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
           }
         }
         return featureTopazUserPricing
-          ? this.trimbleContentExplorerHelperService
+          ? this.trimbleContentExplorerApi
               .updateContentItemsWithCustomProperties(item.children, this.laborUnits)
               .then((updatedChildren) => {
                 return {
