@@ -263,7 +263,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
     this.visibleColumnsListChange$.pipe(takeUntil(this.unsubscribe$)).subscribe((visibleColumnsList) => {
       if (visibleColumnsList && this.mepGrid.dxGrid && this.mepGrid.dxGrid.dataSource instanceof DataSource) {
-        let visibleColumns = ['id', 'estimateId'];
+        const idField: keyof QuantityTakeoffItem = 'id';
+        const estimateIdField: keyof QuantityTakeoffItem = 'estimateId';
+        let visibleColumns: string[] = [idField, estimateIdField];
         visibleColumns = visibleColumns.concat(
           visibleColumnsList
             .filter((col) => col.id !== 'documentName' && col.id !== this.gridConfig.rowSelector)
