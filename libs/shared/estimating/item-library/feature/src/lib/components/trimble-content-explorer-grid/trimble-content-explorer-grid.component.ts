@@ -33,15 +33,14 @@ import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import {
   ExtendedDiscoveryItem,
-  TrimbleContentListItem,
   TrimbleContentProps,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Observable, filter, first, map, raceWith, take, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, Observable, filter, first, map, raceWith } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import isEqual from 'lodash/isEqual';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/data-access';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -93,7 +92,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     private applicationSettingsApi: ApplicationSettingsApi,
     private trimbleContentExplorerFacade: TrimbleContentExplorerFacade,
     private regionService: RegionService,
-    private trimbleContentExplorerApi: TrimbleContentExplorerApi,
+    private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService,
     private viewContainerRef: ViewContainerRef
   ) {
     this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$.pipe(takeUntilDestroyed()).subscribe((value) => {
@@ -350,7 +349,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       this.ids = topazData.map((item) => item.id);
     }
 
-    return this.trimbleContentExplorerApi.extendDiscoveryItemsWithCustomProperties(
+    return this.trimbleContentExplorerHelperService.extendDiscoveryItemsWithCustomProperties(
       topazData,
       shouldRefresh,
       this.displayUnableLoadDataWarning
