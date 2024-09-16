@@ -7,7 +7,7 @@ import {
   ResultFilterCategory,
   SearchFilterCategory,
 } from '@hcworkspace/shared/content/unified-search/data-access';
-import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { map, Observable, switchMap } from 'rxjs';
 
 export class TrimbleLibrarySearchAdapter implements ContentSearchAdapter {
@@ -18,7 +18,7 @@ export class TrimbleLibrarySearchAdapter implements ContentSearchAdapter {
 
   constructor(
     private discoverySearchAdapter: DiscoverySearchAdapter,
-    private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService
+    private trimbleContentExplorerApi: TrimbleContentExplorerApi
   ) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
@@ -27,7 +27,7 @@ export class TrimbleLibrarySearchAdapter implements ContentSearchAdapter {
     return discoverySearchResults.pipe(
       map((response) => response ?? ({ totalCount: 0, data: [] } as PagedSearchResults)),
       switchMap((response: PagedSearchResults) => {
-        return this.trimbleContentExplorerHelperService
+        return this.trimbleContentExplorerApi
           .setCustomProperties(response.data as DiscoveryItem[], this.discoverySearchAdapter.laborUnits)
           .then((result) => {
             response.data = result;

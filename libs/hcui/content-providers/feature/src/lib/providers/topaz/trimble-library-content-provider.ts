@@ -2,15 +2,15 @@ import { inject, Injectable } from '@angular/core';
 import { ContentItem, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import { Observable } from 'rxjs';
 import { switchMap, withLatestFrom } from 'rxjs/operators';
 import { TopazComponentContentProvider } from './topaz-component-content-provider';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 
 @Injectable({ providedIn: 'root' })
 export class TrimbleLibraryContentProvider implements ContentProvider {
   providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
-  private readonly trimbleContentExplorerHelperService = inject(TrimbleContentExplorerHelperService);
+  private readonly trimbleContentExplorerApi = inject(TrimbleContentExplorerApi);
   private readonly topazComponentProvider = inject(TopazComponentContentProvider);
   private readonly estimateApi = inject(EstimatesApi);
 
@@ -19,7 +19,7 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
     return itemDetails$.pipe(
       withLatestFrom(this.estimateApi.laborUnits$),
       switchMap(([itemDetails, laborUnit]) => {
-        return this.trimbleContentExplorerHelperService
+        return this.trimbleContentExplorerApi
           .updateContentItemsWithCustomProperties([itemDetails], laborUnit)
           .then((updatedItem) => {
             return updatedItem[0];

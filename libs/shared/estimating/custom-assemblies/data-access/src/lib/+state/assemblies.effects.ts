@@ -18,7 +18,6 @@ import { catchError, concatMap, map, switchMap, tap, withLatestFrom } from 'rxjs
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
-import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import { AssembliesService } from '../services/assemblies.service';
 import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
@@ -28,6 +27,7 @@ import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discov
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 
 @Injectable()
 export class AssembliesEffects {
@@ -41,7 +41,7 @@ export class AssembliesEffects {
     private assembliesFacade: AssembliesFacade,
     private router: Router,
     private customAssembliesService: CustomAssembliesApi,
-    private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService,
+    private trimbleContentExplorerApi: TrimbleContentExplorerApi,
     private featureFlagsApi: FeatureFlagsApi
   ) {}
 
@@ -128,7 +128,7 @@ export class AssembliesEffects {
               ),
               switchMap((items) => {
                 return featureTopazUserPricing
-                  ? this.trimbleContentExplorerHelperService.setCustomProperties(items, LaborUnits.TrimbleLabor).then(result => {
+                  ? this.trimbleContentExplorerApi.setCustomProperties(items, LaborUnits.TrimbleLabor).then(result => {
                       return result;
                   })
                   : of(items);
