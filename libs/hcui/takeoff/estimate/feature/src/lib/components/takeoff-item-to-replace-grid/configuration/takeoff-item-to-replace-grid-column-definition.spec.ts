@@ -1,25 +1,29 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  MeasureTypeCellTemplateComponent,
-} from '@hcworkspace/takeoff/estimate/ui';
+import { MeasureTypeCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffItemToReplaceGridColumnDefinition } from './takeoff-item-to-replace-grid-column-definition';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 
 describe('TakeoffItemToReplaceGridColumnDefinition', () => {
+  let featureFlagsApi: FeatureFlagsApi;
+
   beforeEach(() => {
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.featureTopazUserPricing$ = of(false);
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        TakeoffItemToReplaceGridColumnDefinition,
-      ],
+      providers: [TakeoffItemToReplaceGridColumnDefinition, { provide: FeatureFlagsApi, useValue: featureFlagsApi }],
     });
   });
 
@@ -123,6 +127,13 @@ describe('TakeoffItemToReplaceGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+
+    it('should provide the price column with netPrice when TopazUserPricing feature flag is enabled', () => {
+      featureFlagsApi.featureTopazUserPricing$ = of(true);
+      const definitions = TestBed.inject(TakeoffItemToReplaceGridColumnDefinition);
+
+      expect(definitions.price.dataField).toEqual('netPrice');
     });
   });
 });
