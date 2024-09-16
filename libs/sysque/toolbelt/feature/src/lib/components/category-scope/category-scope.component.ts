@@ -221,6 +221,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
     }
+    item.isSysQueConnectOn = this.categoryFacade.getSysqueConnectState();
     this.defaultItems = this.categoryFacade.menuItemsUpdate(
       item,
       this.defaultCategory,
@@ -258,7 +259,15 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         sizeSelected: optionClicked.text,
         isCutIn: menuItem.text === GlobalConstants.TakeOffCutIn,
       };
-    } else if (
+    }
+    else if((this.selectedCategory === GlobalConstants.CustomContent || this.selectedCategory === GlobalConstants.Accessories) && optionClicked.text === GlobalConstants.TakeOff) {
+      dockableDrawingObjectProperties = {
+        ...dockableDrawingObjectProperties,
+        optionSelected: optionClicked.text,       
+        isCutIn: false ,
+      };
+    }    
+    else if (
       optionClicked.text !== GlobalConstants.TakeOffAsMultiRackHanger &&
       optionClicked.text !== GlobalConstants.PlaceHanger
     ) {

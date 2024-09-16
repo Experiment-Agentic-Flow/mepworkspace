@@ -27,7 +27,6 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     private int secondListIndex = 1;
     private string rowIndexOfItem = "1";
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
-    private string firsListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private string secondListName = favoritesData[2].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
 
@@ -128,10 +127,6 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _commonHelper.CommonStepsToCreateList("Item Library");
       var item = new List<EstimateLineItemData>() { itemlibraryData[4] };
       _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10], false);
-
-      _commonHelper.SelectMenuFromMyContent("Favorites Lists");
-      _commonHelper.SelectMenuFromMyContent("Item Library");
-
       _favoritesHelper.CreateList(secondListName, toastMessageDataList[3]);
       var item2 = new List<EstimateLineItemData>() { itemlibraryData[3] };
       _itemLibraryHelper.CreateItem(item2, secondListIndex, toastMessageDataList[10], true);
@@ -143,10 +138,6 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _commonHelper.CommonStepsToCreateList("Item Library");
       var item = new List<EstimateLineItemData>() { itemlibraryData[3] };
       _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10], true);
-
-      _commonHelper.SelectMenuFromMyContent("Favorites Lists");
-      _commonHelper.SelectMenuFromMyContent("Item Library");
-
       _favoritesHelper.CreateList(secondListName, toastMessageDataList[3]);
       var item2 = new List<EstimateLineItemData>() { itemlibraryData[4] };
       _itemLibraryHelper.CreateItem(item2, secondListIndex, toastMessageDataList[10], false);
@@ -158,10 +149,6 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _commonHelper.CommonStepsToCreateList("Item Library");
       var item = new List<EstimateLineItemData>() { itemlibraryData[2] };
       _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10]);
-
-      _commonHelper.SelectMenuFromMyContent("Favorites Lists");
-      _commonHelper.SelectMenuFromMyContent("Item Library");
-
       _favoritesHelper.CreateList(secondListName, toastMessageDataList[3]);
       var item2 = new List<EstimateLineItemData>() { itemlibraryData[4] };
       _itemLibraryHelper.CreateItem(item2, secondListIndex, toastMessageDataList[10]); ;
@@ -173,10 +160,6 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _commonHelper.CommonStepsToCreateList("Item Library");
       var item = new List<EstimateLineItemData>() { itemlibraryData[3] };
       _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10], true);
-
-      _commonHelper.SelectMenuFromMyContent("Favorites Lists");
-      _commonHelper.SelectMenuFromMyContent("Item Library");
-
       _favoritesHelper.CreateList(secondListName, toastMessageDataList[3]);
       var item2 = new List<EstimateLineItemData>() { itemlibraryData[6] };
       _itemLibraryHelper.CreateItem(item2, secondListIndex, toastMessageDataList[10], true);
