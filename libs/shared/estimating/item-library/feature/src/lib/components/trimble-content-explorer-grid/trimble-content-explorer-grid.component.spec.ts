@@ -7,8 +7,7 @@ import { Region } from '@hcworkspace/shared/application-settings/model';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-search/ui';
-import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
+import { TrimbleContentExplorerFacade, TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { MEPGridComponent, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -89,7 +88,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       ): Promise<ExtendedDiscoveryItem[]> {
         return Promise.resolve(
           discoveryItems.map((item) => ({
-            ...item as ExtendedDiscoveryItem,            
+            ...item as ExtendedDiscoveryItem,
           }))
         );
       },
@@ -669,7 +668,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
               laborHours: 85,
             },
           ] as DiscoveryItem[];
-          component.setSearchResults(mockSearchResults);          
+          component.setSearchResults(mockSearchResults);
 
           const expectedResult = [expectedItem];
           let resultData;
@@ -677,7 +676,11 @@ describe('TrimbleContentExplorerGridComponent', () => {
           tick(100);
 
           expect(resultData).toEqual(expectedResult);
-          expect(trimbleContentExplorerHelperServiceSpy).toHaveBeenCalledWith(mockSearchResults, true, expect.any(Function));          
+          expect(trimbleContentExplorerHelperServiceSpy).toHaveBeenCalledWith(
+            mockSearchResults,
+            true,
+            expect.any(Function)
+          );
         }));
 
         it('should call extend discovery items with custom properties without refresh if second search use same ids as first search', fakeAsync(() => {
@@ -728,7 +731,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
               laborHours: 85,
             },
           ] as DiscoveryItem[];
-          component.setSearchResults(mockSearchResults);          
+          component.setSearchResults(mockSearchResults);
 
           let resultData;
           gridDataSource.load().then((data) => (resultData = data));
@@ -736,8 +739,12 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
           gridDataSource.load().then((data) => (resultData = data));
           tick(100);
-          
-          expect(trimbleContentExplorerHelperServiceSpy).toHaveBeenCalledWith(mockSearchResults, false, expect.any(Function));          
+
+          expect(trimbleContentExplorerHelperServiceSpy).toHaveBeenCalledWith(
+            mockSearchResults,
+            false,
+            expect.any(Function)
+          );
         }));
 
         it('should call extend discovery items with custom properties with should refresh on true if first time load data fail', fakeAsync(() => {
@@ -788,8 +795,8 @@ describe('TrimbleContentExplorerGridComponent', () => {
               laborHours: 85,
             },
           ] as DiscoveryItem[];
-          component.setSearchResults(mockSearchResults);          
-          
+          component.setSearchResults(mockSearchResults);
+
           let resultData;
           gridDataSource.load().then((data) => (resultData = data));
           tick(100);
@@ -798,66 +805,93 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
           gridDataSource.load().then((data) => (resultData = data));
           tick(100);
-          
-          expect(trimbleContentExplorerHelperServiceSpy).toHaveBeenCalledWith(mockSearchResults, true, expect.any(Function));          
+
+          expect(trimbleContentExplorerHelperServiceSpy).toHaveBeenCalledWith(
+            mockSearchResults,
+            true,
+            expect.any(Function)
+          );
         }));
 
+        it('should reject promise when load data fails', fakeAsync(() => {
+          jest
+            .spyOn(trimbleContentExplorerHelperService, 'extendDiscoveryItemsWithCustomProperties')
+            .mockReturnValue(Promise.reject());
 
-      //   it("should call displayUnableLoadDataWarning when error occurred on extendedData$ and data didn't load successfully", fakeAsync(() => {
-      //     (window as any).$ = $;
-      //     const translocoService = TestBed.inject(TranslocoService);
-      //     jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
-      //       switch (arg) {
-      //         case 'itemLibrary.trimbleContentExplorer.errors.unableLoadData':
-      //           return '<b>Unable to Load Data</b>';
-      //         case 'itemLibrary.trimbleContentExplorer.errors.connectToServer':
-      //           return "We can't seem to connect to the server. Please try again.";
-      //       }
-      //     });
+          const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+          const component = fixture.componentInstance;
+          component.config = {
+            gridOptions: createGridOptions({
+              columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+            }),
+          };
+          fixture.detectChanges();
+          component.resultsGrid = {
+            dxGrid: {
+              pager: {
+                visible: false,
+              },
+            },
+          } as any;
+          const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+          const gridDataSource = grid.gridOptions.dataSource as DataSource;
 
-      //     trimbleContentExplorerFacade.extendedData$ = of(null as TrimbleContentListItem[]);
-      //     trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$ = of(false);
+          component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
 
-      //     const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-      //     const component = fixture.componentInstance;
-      //     component.config = {
-      //       gridOptions: createGridOptions({
-      //         columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
-      //       }),
-      //     };
-      //     fixture.detectChanges();
+          let resultData;
+          gridDataSource.load().then((data) => (resultData = data));
+          tick(100);
 
-      //     component.resultsGrid = {
-      //       dxGrid: {
-      //         instance: {
-      //           element: () => {
-      //             const grid = document.createElement('div');
-      //             const noDataSpan = document.createElement('span');
-      //             noDataSpan.className = 'dx-datagrid-nodata';
-      //             grid.appendChild(noDataSpan);
-      //             document.body.appendChild(grid);
-      //             return grid;
-      //           },
-      //         },
-      //       },
-      //     } as any;
-      //     component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
-
-      //     const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      //     const gridDataSource = grid.gridOptions.dataSource as DataSource;
-
-      //     gridDataSource.load().then((data) => {});
-      //     tick(100);
-      //     fixture.detectChanges();
-
-      //     const headerContent = fixture.debugElement.query(By.css('.dx-datagrid-nodata h1')).nativeElement;
-      //     expect(headerContent.textContent).toEqual('Unable to Load Data');
-
-      //     const paragraphContent = fixture.debugElement.query(By.css('.dx-datagrid-nodata p')).nativeElement;
-      //     expect(paragraphContent.textContent).toEqual("We can't seem to connect to the server. Please try again.");
-      //   }));
-       });
+          expect(resultData).toBeUndefined();
+        }));
+      });
     });
+
+    it('displayUnableLoadDataWarning should display a warning message in the case of not loading grid data successfully', fakeAsync(() => {
+      (window as any).$ = $;
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
+        switch (arg) {
+          case 'itemLibrary.trimbleContentExplorer.errors.unableLoadData':
+            return '<b>Unable to Load Data</b>';
+          case 'itemLibrary.trimbleContentExplorer.errors.connectToServer':
+            return "We can't seem to connect to the server. Please try again.";
+        }
+      });
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+        }),
+      };
+      fixture.detectChanges();
+
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            element: () => {
+              const grid = document.createElement('div');
+              const noDataSpan = document.createElement('span');
+              noDataSpan.className = 'dx-datagrid-nodata';
+              grid.appendChild(noDataSpan);
+              document.body.appendChild(grid);
+              return grid;
+            },
+          },
+        },
+      } as any;
+
+      component['displayUnableLoadDataWarning'](); // ACT
+      fixture.detectChanges();
+
+      const headerContent = fixture.debugElement.query(By.css('.dx-datagrid-nodata h1')).nativeElement;
+      expect(headerContent.textContent).toEqual('Unable to Load Data');
+
+      const paragraphContent = fixture.debugElement.query(By.css('.dx-datagrid-nodata p')).nativeElement;
+      expect(paragraphContent.textContent).toEqual("We can't seem to connect to the server. Please try again.");
+    }));
 
     describe('update', () => {
       it('should create the extendedDataItem with the updated values as itemProps when the extendedItemId is not found on the element', fakeAsync(() => {
