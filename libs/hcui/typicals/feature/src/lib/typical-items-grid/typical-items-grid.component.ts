@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnDestroy, OnInit, ViewChild, EventEmitter, Output } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnDestroy, OnInit, ViewChild, EventEmitter, Output, SimpleChanges } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import {
@@ -47,6 +47,7 @@ import { featureScopeFactory } from '../transloco.scope';
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   @Input() items: EstimateLineItem[];
+  @Input() selectedWbsCategory: { id: string; name: string };
   @Output() onItemRemoved: EventEmitter<string> = new EventEmitter<string>();
 
   gridOptions: MEPGridOptions;
@@ -74,6 +75,26 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
       this.estimateWbsTrees = estimateTrees;
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.selectedWbsCategory.currentValue) {
+      const wbsCategoryName = changes.selectedWbsCategory.currentValue.name;
+      this.gridOptions?.columns?.forEach((col) => {
+        if (col.name.toLowerCase() === wbsCategoryName.toLowerCase()) {
+          //get the initial configuration for the typical-items grid
+          this.configureGrid();
+          this.mepGrid.dxGrid.instance.refresh();
+
+          const rowsLength = this.mepGrid.dxGrid.instance.getVisibleRows().length;
+
+          for (let i = 0; i < rowsLength; i++) {
+            this.mepGrid.dxGrid.instance.cellValue(i, col.dataField, '');
+          }
+          this.mepGrid.dxGrid.instance.refresh();
+        }
+      });
+    }
   }
 
   configureGrid() {
