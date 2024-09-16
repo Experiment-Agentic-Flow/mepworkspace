@@ -134,23 +134,37 @@ export class SxmobileProjectsEffects {
         this.projectsFacade.selectedPresetListsIndustry$,
         this.projectsFacade.selectedSortOrder$,
         this.projectsFacade.getAppliedCommodityFilters$,
+        this.projectsFacade.getAppliedMaterialFilters$,
+        this.projectsFacade.getAppliedSizeFilters$
       ),
-      concatMap(([action, selectedList, industry, sortOrder, commodityFilters]) => {
-        return this.projectsService.getProducts(action.searchQuery, selectedList.id, action.pageNumber, action.pageSize, industry, sortOrder, commodityFilters).pipe(
-          map((response) => {
-            if (response.status === 204) {
-              return ProjectsActions.loadListProductsSuccess({ listProducts: mockProductsResponse });
-            }
-            return ProjectsActions.loadListProductsSuccess({ listProducts: response.body as any });
-          }),
-          catchError((error) => {
-            return of(
-              ProjectsActions.loadListProductsFailure({
-                errorMessage: error,
-              })
-            );
-          })
-        );
+      concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters]) => {
+        return this.projectsService
+          .getProducts(
+            action.searchQuery,
+            selectedList.id,
+            action.pageNumber,
+            action.pageSize,
+            industry,
+            sortOrder,
+            commodityFilters,
+            materialFilters,
+            sizeFilters
+          )
+          .pipe(
+            map((response) => {
+              if (response.status === 204) {
+                return ProjectsActions.loadListProductsSuccess({ listProducts: mockProductsResponse });
+              }
+              return ProjectsActions.loadListProductsSuccess({ listProducts: response.body as any });
+            }),
+            catchError((error) => {
+              return of(
+                ProjectsActions.loadListProductsFailure({
+                  errorMessage: error,
+                })
+              );
+            })
+          );
       })
     )
   );

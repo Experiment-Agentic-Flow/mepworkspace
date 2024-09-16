@@ -92,7 +92,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   productsLength: number;
   private searchQuery: string = '';
   commodity$: Observable<FacetsItem[]>;
-  dropdownButtons$: Observable<any[]>;
+  dropdownButtons$: Observable<any[]>; // todo
   sortAscTxt = 'Sort by: A to Z';
   sortDescTxt = 'Sort by: Z to A';
 
@@ -213,6 +213,11 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
 
   handleFilterButtonClick(button: FacetsItem) {
     button.active ? this.projectsFacade.removeCommodityFilter(button.value) : this.projectsFacade.addCommodityFilter(button.value);
+    this.loadProductsData();
+  }
+
+  handledDropdownBtnClick(activeItems: FacetsItem[], dropdownId: string) {
+    this.projectsFacade.applyDropdownFilter(activeItems, dropdownId);
     this.loadProductsData();
   }
 

@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
-import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
+import { FacetsItem, Property } from "@hcworkspace/sxmobile/projects/model";
 
 // Lookup the 'Projects' feature state managed by NgRx
 export const getProjectsState = createFeatureSelector<SxmobileProjectsState>(PROJECTS_FEATURE_KEY);
@@ -33,18 +33,20 @@ const getListProductsCommodity = createSelector(getListProductsFacets, getApplie
     active: filters.includes(item.value),
   }))
 );
+const getAppliedMaterialFilters = createSelector(getProjectsState, (state) => state?.materialFilters);
+const getAppliedSizeFilters = createSelector(getProjectsState, (state) => state?.sizeFilters);
 const getListProductsMaterial = createSelector(getListProductsFacets, (state) => mapFacets(state?.material, true));
 const getListProductsSize = createSelector(getListProductsFacets, (state) => mapFacets(state?.size, true));
 const getListDropdownButtons = createSelector(getListProductsMaterial, getListProductsSize, (material, size) => {
   return [
     {
-      text: 'Material',
-      id: 'material',
+      text: Property.M,
+      id: Property.M,
       items: material,
     },
     {
-      text: 'Size',
-      id: 'size',
+      text: Property.S,
+      id: Property.S,
       items: size,
     },
   ];
@@ -81,6 +83,8 @@ export const projectsQuery = {
   getListProductsItemsLength,
   getListProductsFacets,
   getListProductsCommodity,
+  getAppliedMaterialFilters,
+  getAppliedSizeFilters,
   getListProductsMaterial,
   getListProductsSize,
   getListDropdownButtons,

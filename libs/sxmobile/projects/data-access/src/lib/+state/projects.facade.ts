@@ -6,6 +6,7 @@ import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import {
+  FacetsItem,
   IndustryType,
   PresetList,
   ProcurementProject,
@@ -36,6 +37,8 @@ export class SxmobileProjectsFacade {
   selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
   selectedSortOrder$ = this.store.select(projectsQuery.getSelectedSortOrder);
   getAppliedCommodityFilters$ = this.store.select(projectsQuery.getAppliedCommodityFilters);
+  getAppliedMaterialFilters$ = this.store.select(projectsQuery.getAppliedMaterialFilters);
+  getAppliedSizeFilters$ = this.store.select(projectsQuery.getAppliedSizeFilters);
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
   getQuickLists$ = this.store.select(projectsQuery.getQuickLists);
   getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
@@ -119,6 +122,10 @@ export class SxmobileProjectsFacade {
 
   removeCommodityFilter(commodityFilter: string) {
     this.store.dispatch(ProjectsActions.removeCommodityFilter({ commodityFilter }));
+  }
+
+  applyDropdownFilter(activeItems: FacetsItem[], dropdownId: string) {
+    this.store.dispatch(ProjectsActions.applyDropdownFilter({ activeItems, dropdownId }));
   }
 
   addToQuickList(projectId: string, productItem: ProductItem) {
