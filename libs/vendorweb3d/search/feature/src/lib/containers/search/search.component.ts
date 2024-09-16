@@ -15,10 +15,10 @@ export class SearchComponent implements OnInit {
   breadCrumbs$: Observable<Breadcrumb[]>;
 
   productListConfig: ProductListConfig = {
-    perPage: 30,
+    perPage: 60,
     itemHeight: 354,
     itemWidth: 275,
-    columns: 4,
+    columns: 3,
     rows: 2,
     margin: 16,
   };
