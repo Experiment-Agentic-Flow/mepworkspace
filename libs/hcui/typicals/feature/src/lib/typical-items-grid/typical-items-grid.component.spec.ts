@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TypicalItemsGridComponent } from './typical-items-grid.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
@@ -414,4 +414,33 @@ describe('TypicalItemsGridComponent', () => {
 
     expect(component.hasItems).toBeFalsy();
   });
+
+  it('should remove selected items and emit onItemRemoved event on deleteSelectedRows', fakeAsync(() => {
+    const gridInstanceMock = {
+      getSelectedRowKeys: jest.fn().mockReturnValue([55]),
+      getDataSource: jest.fn().mockReturnValue({
+        store: jest.fn().mockReturnValue({
+          remove: jest.fn().mockImplementation((key) => Promise.resolve())
+        }),
+        reload: jest.fn()
+      })
+    };
+
+    component.mepGrid = {
+      dxGrid: {
+        instance: gridInstanceMock
+      }
+    } as any;
+
+    const emitSpy = jest.spyOn(component.onItemRemoved, 'emit');
+
+    component.deleteSelectedRows();
+    tick();
+    
+    expect(gridInstanceMock.getSelectedRowKeys).toHaveBeenCalled();
+    expect(gridInstanceMock.getDataSource).toHaveBeenCalled();
+    expect(gridInstanceMock.getDataSource().store().remove).toHaveBeenCalledWith(55);
+    expect(gridInstanceMock.getDataSource().reload).toHaveBeenCalled();
+    expect(emitSpy).toHaveBeenCalledWith(55);
+  }));
 });

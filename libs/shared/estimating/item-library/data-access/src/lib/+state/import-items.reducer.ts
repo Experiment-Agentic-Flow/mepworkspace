@@ -75,11 +75,17 @@ const reducer = createReducer(
       return state;
     }
 
+    const progressValue = Math.round((action.loadedBytes / action.bytesTotal) * 100);
+    if (progressValue > 100) {
+      // This is a safeguard for when the progress value exceeds 100%.
+      return state;
+    }
+
     return {
       ...state,
       selectedFile: {
         ...state.selectedFile,
-        progressValue: Math.round((action.loadedBytes / action.bytesTotal) * 100),
+        progressValue: progressValue,
         estimatedTimeRemaining: calculateTimeRemaining(
           action.loadedBytes,
           action.bytesTotal,
@@ -136,7 +142,6 @@ const reducer = createReducer(
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      progressValue: state.selectedFile.progressValue + 5,
       importStatus: ImportItemsStatus.fileExtractionCompleted,
     },
   })),

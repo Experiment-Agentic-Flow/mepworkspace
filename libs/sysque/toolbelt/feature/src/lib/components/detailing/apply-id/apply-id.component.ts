@@ -120,6 +120,7 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   public hideAlert(): void {
     this.applyIdFacade.windowResize(this.nonAlertHeight);
     this.warningMessage = '';
+    this.alertType = '';
   }
 
   public verifySelection(): void {
@@ -148,6 +149,7 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   }
 
   public applyId(): void {
+    this.hideAlert();
     this.applyIdFacade.applyIdClick(this.id);
   }
 
