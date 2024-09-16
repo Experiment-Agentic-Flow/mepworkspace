@@ -357,14 +357,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     );
   }
 
-  private createMapOfCustomItems(items: TrimbleContentListItem[]): Map<string, TrimbleContentListItem> {
-    const map = new Map<string, TrimbleContentListItem>();
-    items.forEach((item) => {
-      map.set(item.sourceIdentifier, item);
-    });
-    return map;
-  }
-
   private hasSameValuesAsTopaz(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>): boolean {
     let hasNetPrice = values.netPrice != null ? true : false;
     let hasDiscountMultiplier = values.discountMultiplier != null ? true : false;

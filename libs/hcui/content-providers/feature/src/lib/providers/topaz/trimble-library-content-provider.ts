@@ -1,22 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import { ContentItem, ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
-import { DiscountOrigin, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
-import { filter, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { switchMap, withLatestFrom } from 'rxjs/operators';
 import { TopazComponentContentProvider } from './topaz-component-content-provider';
 
 @Injectable({ providedIn: 'root' })
 export class TrimbleLibraryContentProvider implements ContentProvider {
   providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
-  providerName = 'Trade Service';
-  laborUnits = LaborUnits.TrimbleLabor;
-  private readonly trimbleContentExplorerApi = inject(TrimbleContentExplorerApi);
   private readonly trimbleContentExplorerHelperService = inject(TrimbleContentExplorerHelperService);
   private readonly topazComponentProvider = inject(TopazComponentContentProvider);
   private readonly estimateApi = inject(EstimatesApi);
