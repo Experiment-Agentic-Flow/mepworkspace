@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -65,6 +66,7 @@ describe('AutocountDrawComponent', () => {
             defaultLang: 'en',
           },
         }),
+        FormsModule,
       ],
       declarations: [
         AutocountDrawComponent,

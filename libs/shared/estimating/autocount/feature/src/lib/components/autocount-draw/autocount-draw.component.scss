@@ -79,4 +79,16 @@
   .dx-slider-label {
     top: -27px;
   }
+
+  .confidence-slider-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .label-font {
+      font-size: $font-size-12;
+      font-weight: $font-weight-regular;
+      padding-left: $spacing-02;
+    }
+  }
 }
