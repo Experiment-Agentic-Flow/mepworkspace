@@ -157,7 +157,7 @@ export class AssembliesEffects {
           );
 
         const topazResponse =
-          topazComponentsRequests == null || topazComponentsRequests.length == 0
+          topazComponentsRequests == null || topazComponentsRequests.length === 0
             ? of([])
             : forkJoin(topazComponentsRequests).pipe(
                 map((items) => {
