@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -9,7 +9,8 @@ import {
   ProcurementProject,
   ProductItem,
   ProductListConfig,
-  PurchaseList
+  PurchaseList,
+  SortOrder
 } from '@hcworkspace/sxmobile/projects/model';
 import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
 import { DeviceWidth } from '../../assets/constants/device-width.constants';
@@ -19,6 +20,7 @@ import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants'
 import { filter } from "rxjs/operators";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
+import { ProductsGridComponent } from "../product-grid/products-grid.component";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -61,6 +63,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   selectedList: PurchaseList | PresetList;
   industrySwitcherVisible = false;
   selectedIndustry: string;
+  selectedSortOrder: SortOrder;
   filterButtons = FILTER_BUTTONS;
   quickList = [];
   cardViewConfig: ProductListConfig = {
@@ -89,9 +92,37 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     margin: 8,
   };
   totalItems$: Observable<number>;
-  productsLength$: Observable<number>;
+  productsLength: number;
+  private searchQuery: string = '';
   commodity$: Observable<FacetsItem[]>;
   dropdownButtons$: Observable<any[]>;
+  sortAscTxt = 'Sort by: A to Z';
+  sortDescTxt = 'Sort by: Z to A';
+  @ViewChild('productsGrid') productsGrid: ProductsGridComponent;
+
+  get industryFirstBtn() {
+    return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
+  }
+
+  get industrySecondBtn() {
+    return this.selectedIndustry === DistributorIndustry.P ? DistributorIndustry.E : DistributorIndustry.P;
+  }
+
+  get sortFirstBtn() {
+    return this.selectedSortOrder === SortOrder.ASC ? SortOrder.ASC : SortOrder.DESC;
+  }
+
+  get sortSecondBtn() {
+    return this.selectedSortOrder === SortOrder.DESC ? SortOrder.ASC : SortOrder.DESC;
+  }
+
+  get sortFirstBtnTxt() {
+    return this.selectedSortOrder === SortOrder.ASC ? this.sortAscTxt : this.sortDescTxt;
+  }
+
+  get sortSecondBtnTxt() {
+    return this.selectedSortOrder === SortOrder.DESC ? this.sortAscTxt : this.sortDescTxt;
+  }
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
@@ -113,7 +144,23 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.commodity$ = this.projectsFacade.commodity$;
     this.dropdownButtons$ = this.projectsFacade.dropdownButtons$;
     this.totalItems$ = this.projectsFacade.allListProductsTotalItems$;
-    this.productsLength$ = this.projectsFacade.getListProductsItemsLength$;
+    this.projectsFacade.getListProductsItemsLength$.pipe(
+      filter(length => length !== undefined),
+      takeUntil(this.unsubscribe$)
+    ).subscribe(length => {
+      this.productsLength = length;
+    });
+    this.projectsFacade.searchQuery$.pipe(
+      filter(searchQuery => searchQuery !== undefined && searchQuery !== null),
+      takeUntil(this.unsubscribe$)
+    ).subscribe(searchQuery => {
+      this.searchQuery = searchQuery;
+    });
+    this.projectsFacade.selectedSortOrder$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((sortOrder: SortOrder) => {
+        this.selectedSortOrder = sortOrder;
+      });
   }
 
   handleProductsAddedToQuickList() {
@@ -177,7 +224,27 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.projectsFacade.projectBreadcrumbsChanged($event);
   }
 
-  sortDirectionChanged($event: string) {}
+  sortDirectionChanged($event: SortOrder) {
+    this.projectsFacade.changeSelectedSortOrder($event);
+    this.refreshProductsGrid();
+  }
+
+  handleIndustryChange($event: IndustryType) {
+    this.projectsFacade.changeSelectedIndustry($event);
+    this.refreshProductsGrid();
+  }
+
+  refreshProductsGrid() {
+    this.projectsFacade.refreshListProducts();
+    this.resetProductsGridComponent();
+    this.projectsFacade.setSearchQuery(this.searchQuery);
+    this.projectsFacade.startProductsLoad$.next(true);
+  }
+
+  private resetProductsGridComponent() {
+    this.productsGrid.items = [];
+    this.productsGrid.virtualItems = [];
+  }
 
   handleToggleChange($event: string) {
     this.projectsFacade.refreshListProducts();
@@ -231,18 +298,6 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
 
   isInQuickList(product) {
     return !!this.quickList.find(item => product.id === item.id);
-  }
-
-  handleIndustryChange($event: IndustryType) {
-    this.projectsFacade.changeSelectedIndustry($event);
-  }
-
-  industryFirstBtn() {
-    return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
-  }
-
-  industrySecondBtn() {
-    return this.selectedIndustry === DistributorIndustry.P ? DistributorIndustry.E : DistributorIndustry.P;
   }
 
   handleFilterButtonClick(button) {

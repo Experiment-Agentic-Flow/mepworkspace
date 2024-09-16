@@ -6,7 +6,8 @@ import {
   Paginated,
   PresetList,
   ProcurementProject,
-  PurchaseList
+  PurchaseList,
+  SortOrder
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { Observable } from 'rxjs';
@@ -48,7 +49,7 @@ export class SxmobileProjectsService {
     });
   }
 
-  getProducts(searchQuery: string, listId: string, pageNumber: number, pageSize: number, industryType: IndustryType) {
+  getProducts(searchQuery: string, listId: string, pageNumber: number, pageSize: number, industryType: IndustryType, sortOrder: SortOrder) {
     const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
 
@@ -63,6 +64,7 @@ export class SxmobileProjectsService {
     const payload: ListSearchRequest = {
       industryType,
       filters,
+      sortOrder,
       returnFacets: true
     };
 

@@ -10,8 +10,10 @@ import {
   PresetList,
   ProcurementProject,
   ProductItem,
-  PurchaseList
+  PurchaseList,
+  SortOrder
 } from '@hcworkspace/sxmobile/projects/model';
+import { Subject } from "rxjs";
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -32,6 +34,7 @@ export class SxmobileProjectsFacade {
   selectedList$ = this.store.select(projectsQuery.getSelectedList);
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
   selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
+  selectedSortOrder$ = this.store.select(projectsQuery.getSelectedSortOrder);
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
   getQuickLists$ = this.store.select(projectsQuery.getQuickLists);
   getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
@@ -41,6 +44,8 @@ export class SxmobileProjectsFacade {
   isLoadProjectsCalled$ = this.actions$.pipe(ofType(ProjectsActions.loadProjects));
   isLoadProjectsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsSuccess));
   isLoadProjectsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsFailure));
+  searchQuery$ = this.store.select(projectsQuery.getSearchQuery)
+  startProductsLoad$ = new Subject<boolean>();
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -97,6 +102,14 @@ export class SxmobileProjectsFacade {
 
   changeSelectedIndustry(selectedPresetListsIndustry: IndustryType) {
     this.store.dispatch(ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry }));
+  }
+
+  changeSelectedSortOrder(selectedSortOrder: SortOrder) {
+    this.store.dispatch(ProjectsActions.changeSelectedSortOrder({ selectedSortOrder }));
+  }
+
+  setSearchQuery(searchQuery: string) {
+    this.store.dispatch(ProjectsActions.setSearchQuery({ searchQuery }));
   }
 
   addToQuickList(projectId: string, productItem: ProductItem) {

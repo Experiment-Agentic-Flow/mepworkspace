@@ -7,8 +7,7 @@ import {
 } from "@hcworkspace/sxmobile/projects/model";
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { filter } from "rxjs/operators";
-import { Subject, takeUntil } from "rxjs";
-import { ProductsGridService } from "@hcworkspace/sxmobile/projects/feature";
+import { combineLatest, Subject, takeUntil } from "rxjs";
 import { ProductListScrollService } from "../../services/product-list-scroll.service";
 
 @Component({
@@ -47,16 +46,19 @@ export class ProductsGridComponent implements OnInit {
   protected readonly ProductTilePosition = ProductTilePosition;
   constructor(
     private productListScrollService: ProductListScrollService,
-    private projectsFacade: SxmobileProjectsFacade,
-    private productsGridService: ProductsGridService,
+    private projectsFacade: SxmobileProjectsFacade
   ) {}
 
   ngOnInit() {
     this.endIndex = this.rows * this.columns;
     this.loadItems('', this.currentPage, this.perPage);
     this.subscribeOnProducts();
-    this.productsGridService.startProductsLoad$.pipe(takeUntil(this.unsubscribe$))
-      .subscribe((searchQuery: string) => {
+    combineLatest(this.projectsFacade.startProductsLoad$, this.projectsFacade.searchQuery$)
+      .pipe(
+        filter(([startProductsLoad, searchQuery]) => startProductsLoad && searchQuery !== undefined && searchQuery !== null),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([startProductsLoad, searchQuery]) => {
         this.searchQuery = searchQuery;
         this.loadItems(this.searchQuery, this.currentPage, this.perPage);
       });
@@ -117,13 +119,13 @@ export class ProductsGridComponent implements OnInit {
   subscribeOnProducts() {
     this.projectsFacade.allListProducts$
       .pipe(
-        filter(paginated => paginated !== undefined),
+        filter((paginated) => paginated !== undefined),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(paginated => this.totalPages = paginated.totalPages); // todo replace with selector getListProductsTotalItems
+      .subscribe((paginated) => (this.totalPages = paginated.totalPages)); // todo replace with selector getListProductsTotalItems
     this.projectsFacade.allListProductsItems$
       .pipe(
-        filter(listProducts => listProducts !== undefined),
+        filter((listProducts) => listProducts !== undefined),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((listProducts: ProductItem[]) => {

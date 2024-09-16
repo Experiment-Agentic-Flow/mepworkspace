@@ -131,10 +131,11 @@ export class SxmobileProjectsEffects {
       ofType(ProjectsActions.loadListProducts),
       withLatestFrom(
         this.projectsFacade.selectedList$,
-        this.projectsFacade.selectedPresetListsIndustry$
+        this.projectsFacade.selectedPresetListsIndustry$,
+        this.projectsFacade.selectedSortOrder$,
       ),
-      concatMap(([action, selectedList, industry]) => {
-        return this.projectsService.getProducts(action.searchQuery, selectedList.id, action.pageNumber, action.pageSize, industry).pipe(
+      concatMap(([action, selectedList, industry, sortOrder]) => {
+        return this.projectsService.getProducts(action.searchQuery, selectedList.id, action.pageNumber, action.pageSize, industry, sortOrder).pipe(
           map((response) => {
             if (response.status === 204) {
               return ProjectsActions.loadListProductsSuccess({ listProducts: mockProductsResponse });

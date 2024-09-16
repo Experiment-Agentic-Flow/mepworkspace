@@ -15,3 +15,4 @@ export * from './lib/models/product-tile-position.enum';
 export * from './lib/models/facets.model';
 export * from './lib/models/facets-item.model';
 export * from './lib/models/paginated-products.model';
+export * from './lib/models/sort-order.enum';

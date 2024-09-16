@@ -12,6 +12,7 @@ import {
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
 import { PaginatedProducts } from "@hcworkspace/sxmobile/projects/model";
+import { SortOrder } from "@hcworkspace/sxmobile/projects/model";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -23,6 +24,8 @@ export interface SxmobileProjectsState {
   listProducts: PaginatedProducts<ProductItem>;
   presetListsIndustries: string[];
   selectedPresetListsIndustry: IndustryType;
+  selectedSortOrder: SortOrder;
+  searchQuery: string;
   selectedProject: ProcurementProject;
   selectedList: PurchaseList | PresetList;
   selectedProduct: ProductItem;
@@ -61,6 +64,8 @@ export const initialState: SxmobileProjectsState = {
   },
   presetListsIndustries: [],
   selectedPresetListsIndustry: null,
+  selectedSortOrder: SortOrder.ASC,
+  searchQuery: null,
   selectedProject: null,
   selectedList: null,
   selectedProduct: null,
@@ -164,6 +169,14 @@ export const projectsReducer = createReducer(
   on(projectsActions.changeSelectedIndustry, (state, { selectedPresetListsIndustry }) => ({
     ...state,
     selectedPresetListsIndustry,
+  })),
+  on(projectsActions.changeSelectedSortOrder, (state, { selectedSortOrder }) => ({
+    ...state,
+    selectedSortOrder,
+  })),
+  on(projectsActions.setSearchQuery, (state, { searchQuery }) => ({
+    ...state,
+    searchQuery,
   })),
   on(projectsActions.setSelectedProduct, (state, { product }) => ({
     ...state,

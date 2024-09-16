@@ -9,20 +9,20 @@
       <div class="switcher-btn-wrapper">
         <mep-switcher
           *ngIf="industrySwitcherVisible"
-          [firstBtn]="industryFirstBtn()"
-          [secondBtn]="industrySecondBtn()"
+          [firstBtn]="industryFirstBtn"
+          [secondBtn]="industrySecondBtn"
           [activeBtn]="selectedIndustry"
-          [firstBtnTxt]="industryFirstBtn()"
-          [secondBtnTxt]="industrySecondBtn()"
+          [firstBtnTxt]="industryFirstBtn"
+          [secondBtnTxt]="industrySecondBtn"
           (changed)="handleIndustryChange($event)"></mep-switcher>
       </div>
       <div class="switcher-btn-wrapper">
         <mep-switcher
-          firstBtn="asc"
-          secondBtn="desc"
-          activeBtn="asc"
-          firstBtnTxt="Sort by: A to Z"
-          secondBtnTxt="Sort by: Z to A"
+          [firstBtn]="sortFirstBtn"
+          [secondBtn]="sortSecondBtn"
+          [activeBtn]="sortFirstBtn"
+          [firstBtnTxt]="sortFirstBtnTxt"
+          [secondBtnTxt]="sortSecondBtnTxt"
           prefix="sort"
           (changed)="sortDirectionChanged($event)"></mep-switcher>
       </div>
@@ -56,9 +56,10 @@
     </div>
   </div>
 </div>
-<div class="purchase-list-details-body-container" [class.d-none]="!(productsLength$ | async)" [mepSpinner]="showSpinner" mepSpinnerSize="large">
-  <div class="results-text">{{ totalItems$ | async }} results matched criteria</div>
+<div class="purchase-list-details-body-container" [mepSpinner]="showSpinner" mepSpinnerSize="large">
+  <div class="results-text" *ngIf="productsLength">{{ totalItems$ | async }} results matched criteria</div>
   <mep-products-grid
+    #productsGrid
     *ngIf="cardView && !mobileView"
     [perPage]=cardViewConfig.perPage
     [itemHeight]=cardViewConfig.itemHeight
@@ -92,7 +93,7 @@
   ></mep-products-grid>
 </div>
 <div class="no-data-text text-center align-items-center flex-column"
-     [ngClass]="{'d-none': (productsLength$ | async), 'd-flex': !(productsLength$ | async)}">
+     *ngIf="!productsLength">
   <i class="icon icon-large icon-folder-outline d-flex"></i>
   No results matched your criteria
 </div>
