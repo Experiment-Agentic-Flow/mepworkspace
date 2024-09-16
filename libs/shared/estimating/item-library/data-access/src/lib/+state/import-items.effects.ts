@@ -59,18 +59,23 @@ export class ImportItemsEffects {
 
   cancelImport$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ImportItemsActions.fileImportCancelled),
+      ofType(ImportItemsActions.importCancelRequested),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
-      filter(([_, selectedFile])=> !!selectedFile?.id),
       switchMap(([_, selectedFile]) => {
-        return this.importItemsService.cancelImport(selectedFile.id).pipe(
-          map((_) => {
-            return ImportItemsActions.cancelImportSuccess({ importRequestId: selectedFile.id });
-          }),
-          catchError(() => {
-            return of(ImportItemsActions.cancelImportFailed({ importRequestId: selectedFile.id }));
-          })
-        );
+        if(selectedFile.id)
+        {
+          return this.importItemsService.cancelImport(selectedFile.id).pipe(
+            map(_ => {
+              return ImportItemsActions.importCancelSuccess({ importRequestId: selectedFile.id });
+            }),
+            catchError(() => {
+              return of(ImportItemsActions.importCancelFailed({ importRequestId: selectedFile.id }));
+            })
+          );
+        }
+        else {
+          return of(ImportItemsActions.importCancelSuccess({}));
+        }
       })
     )
   );
@@ -133,7 +138,7 @@ export class ImportItemsEffects {
               case ImportItemsStatus.confirmingImportFailed:
                 return ImportItemsActions.confirmingImportFailed();
               case ImportItemsStatus.importSuccess:
-                return ImportItemsActions.importSuccess();
+                return ImportItemsActions.importCompletedSuccess();
               case ImportItemsStatus.dataAlreadyExtracted:
                 return ImportItemsActions.dataAlreadyExtracted();
               default:
@@ -166,6 +171,7 @@ export class ImportItemsEffects {
     this.actions$.pipe(
       ofType(ImportItemsActions.importSignalRHubConnected), // Need to revisit this coupling on hub connected and starting the import
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+      filter(([action, file]) => !!file && file.importStatus !== ImportItemsStatus.importCancelling),
       switchMap(([_, selectedFile]) => {
         const timeoutInMillis = 30000;
         return this.importItemsService.startImport(selectedFile.id).pipe(
@@ -175,8 +181,9 @@ export class ImportItemsEffects {
           }),
           catchError(() => {
             return of(ImportItemsActions.startImportFailed());
-          })
-        );
+          }),
+          takeUntil(this.actions$.pipe(ofType(ImportItemsActions.importCancelRequested)))
+        )
       })
     )
   );
@@ -222,7 +229,7 @@ export class ImportItemsEffects {
           }),
           takeUntil( // terminate stream on cancel action receieved, which in turn unsubscribes and causes abort.
             this.actions$.pipe(
-              ofType(ImportItemsActions.fileImportCancelled, ImportItemsActions.fileUploadCancelled)
+              ofType(ImportItemsActions.importCancelRequested, ImportItemsActions.fileUploadCancelled)
             )
           )
         )
@@ -246,10 +253,24 @@ export class ImportItemsEffects {
 
   stopSignalRHubOnFileImportCancelled$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ImportItemsActions.cancelImportSuccess, ImportItemsActions.cancelImportFailed),
+      ofType(ImportItemsActions.importCancelSuccess, ImportItemsActions.importCancelFailed),
       switchMap((action) => {
         const hub = {
           url: `${this.importItemsSignalrBaseConfig.url}?groupId=${action.importRequestId}`,
+          hubName: this.importItemsSignalrBaseConfig.hubName,
+        };
+        return of(ngrxSignalr.stopSignalRHub(hub), ImportItemsActions.clearSelectedFile());
+      })
+    )
+  );
+
+  stopSignalRHubOnFileImportCompleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ImportItemsActions.importCompletedSuccess),
+      withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+      switchMap(([action, file]) => {
+        const hub = {
+          url: `${this.importItemsSignalrBaseConfig.url}?groupId=${file.id}`,
           hubName: this.importItemsSignalrBaseConfig.hubName,
         };
         return of(ngrxSignalr.stopSignalRHub(hub), ImportItemsActions.clearSelectedFile());

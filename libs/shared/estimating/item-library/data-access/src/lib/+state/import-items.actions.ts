@@ -22,9 +22,7 @@ export const confirmingImport = createAction('[ImportItems] Confirming Import');
 
 export const confirmingImportFailed = createAction('[ImportItems] Confirming Import Failed');
 
-export const importSuccess = createAction('[ImportItems] Import Success');
-
-export const fileImportCancelled = createAction('[ImportItems] File Import Cancelled');
+export const importCompletedSuccess = createAction('[ImportItems] Import Completed Success');
 
 export const fileUploadCancelled = createAction('[ImportItems] File Upload Cancelled');
 
@@ -56,6 +54,8 @@ export const confirmImportSuccess = createAction('[ImportItems] Confirm Import S
 
 export const confirmImportFailed = createAction('[ImportItems] Confirm Import Failed');
 
-export const cancelImportSuccess = createAction('[ImportItems] Cancel Import Success', props<{ importRequestId: string }>());
+export const importCancelRequested = createAction('[ImportItems] Import Cancel Requested');
 
-export const cancelImportFailed = createAction('[ImportItems] Cancel Import Failed', props<{ importRequestId: string }>());
+export const importCancelSuccess = createAction('[ImportItems] Import Cancel Success', props<{ importRequestId?: string }>());
+
+export const importCancelFailed = createAction('[ImportItems] Import Cancel Failed', props<{ importRequestId: string }>());
