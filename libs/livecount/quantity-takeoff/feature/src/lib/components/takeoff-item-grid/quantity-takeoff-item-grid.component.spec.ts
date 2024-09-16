@@ -1753,7 +1753,6 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
     expect(reloadSpy).toHaveBeenCalledTimes(0);
   });
-  });
 
   it('should include estimateId in selector of dataSource and reload the dataSource on columns Change', () => {
     createComponent();
