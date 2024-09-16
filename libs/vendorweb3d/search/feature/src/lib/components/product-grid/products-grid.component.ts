@@ -21,7 +21,7 @@ export class ProductsGridComponent implements OnInit, OnChanges {
   @Output() loadProducts = new EventEmitter<boolean>();
 
   virtualItems: VirtualProduct[] = [];
-  isLoading = true;
+  isLoading = false;
 
   containerHeight = 0;
   containerWidth = 0;
@@ -39,11 +39,9 @@ export class ProductsGridComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.items) {
-      if (changes.items.currentValue) {
-        this.isLoading = !this.items.length;
-        this.productListScrollService.init(this.config, this.items.length);
-        this.buildContainer();
-      }
+      this.isLoading = false;
+      this.productListScrollService.init(this.config, this.items.length);
+      this.buildContainer();
     }
   }
 
