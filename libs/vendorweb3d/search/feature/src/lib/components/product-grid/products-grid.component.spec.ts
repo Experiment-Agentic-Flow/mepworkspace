@@ -99,10 +99,12 @@ describe('ProductsGridComponent', () => {
   });
 
   it('should load next items', () => {
+    const expectedIndex = 49;
     component.startFrom = START_INDEX;
     component.config = { perPage: PER_PAGE, rows: ROWS, columns: COLUMNS } as ProductListConfig;
     jest.spyOn(component.loadProducts, 'emit');
-    component.loadNext(END_INDEX - 1);
+
+    component.loadNext(expectedIndex);
     expect(component.isLoading).toBe(true);
   });
 
