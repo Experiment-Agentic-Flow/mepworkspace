@@ -13,22 +13,19 @@ import {
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/model';
 import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Observable } from 'rxjs';
-import { filter, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { switchMap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesContentProvider implements ContentProvider<Assembly> {
   providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
-  private laborUnits: LaborUnits;
-  private readonly trimbleContentExplorerApi = inject(TrimbleContentExplorerApi);
+  private laborUnits: LaborUnits;  
   private readonly trimbleContentExplorerHelperService = inject(TrimbleContentExplorerHelperService);
 
   constructor(
