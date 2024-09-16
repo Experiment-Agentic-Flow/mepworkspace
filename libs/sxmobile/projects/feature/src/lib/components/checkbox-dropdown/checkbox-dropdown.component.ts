@@ -1,14 +1,36 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnDestroy, Output, Renderer2 } from '@angular/core';
 
 @Component({
   selector: 'mep-checkbox-dropdown',
   templateUrl: './checkbox-dropdown.component.html',
   styleUrl: './checkbox-dropdown.component.scss',
 })
-export class CheckboxDropdownComponent {
+export class CheckboxDropdownComponent implements OnDestroy {
   @Input() config: any;
   @Output() selectionChange: EventEmitter<[]> = new EventEmitter<[]>();
   dropdownOpen = false;
+  private documentClickListener: () => void;
+
+  constructor(private el: ElementRef, private renderer: Renderer2) {
+    this.documentClickListener = this.renderer.listen('document', 'click', (event: MouseEvent) => {
+      this.onClickOutside(event);
+    });
+  }
+
+  onClickOutside(event: MouseEvent) {
+    if (this.dropdownOpen && !this.el.nativeElement.contains(event.target)) {
+      this.dropdownOpen = false;
+    }
+  }
+
+  get chevronIcon() {
+    return (
+      'chevron-icon ' +
+      'chevron-down-' +
+      (this.dropdownOpen ? 'white' : 'black') +
+      (this.dropdownOpen ? ' chevron-icon-up' : '')
+    );
+  }
 
   get selectedItemsText() {
     return this.allItemsActive || this.allItemsNotActive
@@ -33,5 +55,12 @@ export class CheckboxDropdownComponent {
   handleItemClick(item) {
     item.active = !item.active;
     this.selectionChange.emit(this.activeItems);
+  }
+
+  ngOnDestroy() {
+    // Call the function to remove the event listener
+    if (this.documentClickListener) {
+      this.documentClickListener();
+    }
   }
 }

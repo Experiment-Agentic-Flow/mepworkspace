@@ -21,7 +21,7 @@ namespace hcui_e2e.Pages.Estimates
     private By _byEditButton = By.Id("editEstimate");
     private By _byEstimateId = By.CssSelector("[data-test-field='estimateid']");
     private By _byEstimateName = By.CssSelector("[data-test-field='name']");
-    private By _byEstimatesMenu = By.Id("menuEstimates");
+    private By _byEstimatesMenu = By.CssSelector("#left-sidebar #menuEstimates");
     private By _byEstimateStatus = By.CssSelector("[data-test-field='status']");
     private By _byFilterEstimatesTextbox = By.CssSelector(".dx-texteditor-input");
     private By _byNoEstimatesTextDisplayed = By.Id("noItemsMessage");
@@ -118,6 +118,7 @@ namespace hcui_e2e.Pages.Estimates
     public void WaitUntilEstimateIdVisible() => WaitHelper.WaitUntilElementIsVisible(_byEstimateId);
 
     public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
+    public bool IsCreateEstimateButtonNotDisplayed() => ActionsHelper.IsElementVisible(_byCreateEstimateButton,Times.FIVE_SECONDS);
 
     #endregion Methods
   }

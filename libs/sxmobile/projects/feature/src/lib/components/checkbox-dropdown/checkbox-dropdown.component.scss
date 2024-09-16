@@ -6,7 +6,7 @@
 }
 
 .toggle-dropdown {
-  background-color: $col_trimble_blue;
+  background-color: $col_trimble_blue !important;
 
   &-text {
     color: $col_neutral_white;
@@ -15,6 +15,12 @@
   .chevron-icon-up {
     transform: rotate(180deg);
   }
+}
+
+.chevron-icon {
+  width: 24px;
+  height: 24px;
+  background-repeat: no-repeat;
 }
 
 .checkbox-dropdown-items-wrapper {
@@ -42,6 +48,21 @@
 
     &-text {
       margin-left: 8px;
+    }
+
+    .dropdown-checkbox {
+      display: inline-flex;
+      vertical-align: text-bottom;
+    }
+
+    .dropdown-checkbox-icon {
+      width: 18px;
+      height: 18px;
+      border: 1px solid $col_gray_4;
+    }
+
+    .dropdown-checkbox-icon-checked {
+      border: 0;
     }
   }
 }

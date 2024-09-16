@@ -8,7 +8,7 @@ import {
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
-import isEqual from 'lodash/isEqual';
+import { isEqual } from 'lodash';
 import { Subject } from 'rxjs';
 import { debounceTime, takeUntil } from 'rxjs/operators';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
@@ -130,21 +130,11 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
     this.autoSelectNameInput = true;
   }
 
-  search() {
-    if (this.isEditSearch) {
-      this.rerunSearch();
-    } else {
-      this.createPatternSearch();
-    }
-
-    this.reset();
-  }
-
   isSearchDisabled() {
     return this.rotations.length === 0;
   }
 
-  private rerunSearch(): void {
+  rerunSearch(): void {
     const options: RepeatSearchOptions = {
       minimumConfidence: this.selectedConfidence / 100,
       rotations: this.rotations,
@@ -155,9 +145,11 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       name: this.searchName,
     };
     this.autocountFacade.rerunSearch(repeatSearchSource, this.url, options);
+
+    this.reset();
   }
 
-  private createPatternSearch() {
+  createSearch() {
     const confidence = this.selectedConfidence / 100;
     const delta = Math.max(this.area.secondarySearchArea?.height ?? 0, this.area.secondarySearchArea?.width ?? 0, 50);
     this.autocountFacade.createPatternSearch({
@@ -173,6 +165,8 @@ export class AutoCountSearchPopupComponent implements OnDestroy {
       points: this.searchInWorkspace && this.showSearchInWorkspace ? this.area.points : undefined,
       delta,
     });
+
+    this.reset();
   }
 
   cancel() {

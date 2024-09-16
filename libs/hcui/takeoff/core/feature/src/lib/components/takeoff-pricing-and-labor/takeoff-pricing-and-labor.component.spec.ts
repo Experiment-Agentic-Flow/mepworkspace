@@ -1,38 +1,34 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent } from 'ng-mocks';
-import { TakeoffPricingAndLaborComponent } from './takeoff-pricing-and-labor.component';
-import { TakeoffLaborComponent } from '../takeoff-labor/takeoff-labor.component';
-import { TakeoffPricingComponent } from '../takeoff-pricing/takeoff-pricing.component';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
+import { TakeoffLaborComponent } from '../takeoff-labor/takeoff-labor.component';
+import { TakeoffPricingComponent } from '../takeoff-pricing/takeoff-pricing.component';
+import { TakeoffPricingAndLaborComponent } from './takeoff-pricing-and-labor.component';
 
 describe('TakeoffPricingAndLaborComponent', () => {
-  
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
-        FormsModule, 
+        FormsModule,
         ReactiveFormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-      
       ],
       declarations: [
-        TakeoffPricingAndLaborComponent, 
+        TakeoffPricingAndLaborComponent,
         MockComponent(TakeoffLaborComponent),
-        MockComponent(TakeoffPricingComponent)
+        MockComponent(TakeoffPricingComponent),
       ],
-      providers: [ 
-      ],
+      providers: [],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {});
 
@@ -52,7 +48,7 @@ describe('TakeoffPricingAndLaborComponent', () => {
       const expectedForm = new FormGroup({});
       component.laborIsEditable = true;
       component.showLaborQuantity = false;
-      component.laborColumnCaption = "Test Caption";
+      component.laborColumnCaption = 'Test Caption';
       component.takeoffForm = expectedForm;
 
       fixture.detectChanges();
@@ -62,7 +58,7 @@ describe('TakeoffPricingAndLaborComponent', () => {
         .injector.get(TakeoffLaborComponent);
 
       expect(laborComponent.takeoffForm).toBe(expectedForm);
-      expect(laborComponent.laborColumnCaption).toBe("Test Caption");
+      expect(laborComponent.laborColumnCaption).toBe('Test Caption');
       expect(laborComponent.showLaborQuantity).toBe(false);
       expect(laborComponent.isEditable).toBe(true);
     });
@@ -73,10 +69,10 @@ describe('TakeoffPricingAndLaborComponent', () => {
       const fixture = TestBed.createComponent(TakeoffPricingAndLaborComponent);
       const component = fixture.componentInstance;
       const expectedForm = new FormGroup({});
-      component.currency = "USD";
+      component.currency = 'USD';
       component.pricingIsEditable = true;
       component.showPriceQuantity = false;
-      component.priceColumnCaption = "Test Caption";
+      component.priceColumnCaption = 'Test Caption';
       component.takeoffForm = expectedForm;
 
       fixture.detectChanges();
@@ -86,11 +82,10 @@ describe('TakeoffPricingAndLaborComponent', () => {
         .injector.get(TakeoffPricingComponent);
 
       expect(pricingComponent.takeoffForm).toBe(expectedForm);
-      expect(pricingComponent.priceColumnCaption).toBe("Test Caption");
+      expect(pricingComponent.priceColumnCaption).toBe('Test Caption');
       expect(pricingComponent.showPriceQuantity).toBe(false);
       expect(pricingComponent.isEditable).toBe(true);
-      expect(pricingComponent.currency).toBe("USD");
+      expect(pricingComponent.currency).toBe('USD');
     });
   });
-  
 });

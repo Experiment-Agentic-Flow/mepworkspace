@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CanvasAlertComponent } from './canvas-alert.component';
 
@@ -7,7 +8,7 @@ describe('LinkTakeoffComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [],
+      imports: [CommonModule],
       declarations: [],
       providers: [],
     }).compileComponents();

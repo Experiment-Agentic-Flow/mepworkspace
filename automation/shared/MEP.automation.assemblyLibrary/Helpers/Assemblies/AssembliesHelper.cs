@@ -32,7 +32,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
       _waitHelper.PowerNap("large");
       _webDriverManager.WebDriver.Navigate().Refresh();
       _assembliesPage.SelectFolderByIndex(index);
-      _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _assembliesPage.ClickCreateAssembly();
     }
 
@@ -90,7 +90,6 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
     {
       _assembliesPage.ClickDeleteButton();
       _assembliesPage.ClickCancelDeleteFolder();
-      _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
     }
 
     public void CancelEditingFolder(string folderNameEdited)
@@ -114,7 +113,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
       _assembliesPage.ClickArrowToCollapseFolder();
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
+    }    
 
     public void CreateAssembly(string assemblyName, string itemName)
     {
@@ -130,6 +129,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
       AddFolder(folderName);
       AddAssembly(index);
       _assemblyBuilderHelper.AddAssemblyName(assemblyName);
+      _assemblyBuilderHelper.AddItem(itemName);
       _assemblyBuilderHelper.AddItem(itemName);
       _assemblyBuilderHelper.SaveAssembly();
       _assemblyBuilderHelper.CloseAssembly();
@@ -184,6 +184,14 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
+    public void ExpandFolder()
+    {
+      _waitHelper.PowerNap("large");
+      _assembliesPage.ClickArrowToExpandFolder();
+      _spinner.WaitForTinyBlueSpinnerToBeVisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
     public string GetUrl()
     {
       return _webDriverManager.WebDriver.Url;
@@ -199,7 +207,6 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
     {
       _assembliesPage.DragAndDropFolderIntoAnotherFolder();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
     }
 
     public void OpenAssembly()
@@ -213,6 +220,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
 
     public void OpenAssemblyClickingEditButton()
     {
+      _assembliesPage.ClickAssembly(0);
       _assembliesPage.ClickEditAssemblyButton();
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();

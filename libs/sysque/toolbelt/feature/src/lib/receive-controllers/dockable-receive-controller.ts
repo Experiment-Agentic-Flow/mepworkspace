@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { BackendService, LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
+import { LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
 import { GlobalConstants } from '../constants/global-constants';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { FamilyInformationItem } from '../models/family-information-model';
@@ -46,6 +46,14 @@ export class DockableReceiveController {
 
   public UpdateSelectionChangesStatus(response: boolean): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
+  }
+
+  public DownloadGenericFittingsStart(): void{
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'true');
+  }
+
+  public DownloadGenericFittingsEnd(): void{
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'false');
   }
 
   public ApplyPanelDataStatus(response: PanelCircuitDataReturnCodes, fittingCount: number): void {
@@ -230,5 +238,13 @@ export class DockableReceiveController {
 
   public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
+  }
+
+  public ApplyPanelDataValidationResult(response: PanelCircuitDataReturnCodes): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE, response);
+  }
+
+  public UnableToProcessFittingsError(): void {
+    this.dockableMessagesService.setUnableToProcessFittingsError(true);
   }
 }

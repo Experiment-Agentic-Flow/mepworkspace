@@ -124,7 +124,7 @@ export class ContentProviderFactory {
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {       
+      map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {
         return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
       })
     );
@@ -132,9 +132,14 @@ export class ContentProviderFactory {
     this.contentProviders$ = combineLatest([
       this.featureFlagsApi.isUkLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
+      this.featureFlagsApi.featureTopazUserPricing$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {
+      map(([isUKLicense, selectedEstimate, featureTopazUserPricing]: [boolean, Estimate, boolean]) => {
+
+        if (featureTopazUserPricing) {
+          return this.getLibraryContentProviders();
+        }
         return this.getContentProviders(isUKLicense, selectedEstimate.industry);
       })
     );

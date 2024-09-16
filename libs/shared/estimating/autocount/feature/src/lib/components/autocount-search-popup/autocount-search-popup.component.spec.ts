@@ -314,7 +314,7 @@ describe('AutocountSearchPopupComponent', () => {
     });
   });
 
-  describe('search()', () => {
+  describe('createSearch()', () => {
     it('should reset search data after creating search', () => {
       createComponent();
 
@@ -326,7 +326,7 @@ describe('AutocountSearchPopupComponent', () => {
         0
       );
 
-      component.search();
+      component.createSearch();
 
       expect(component.autoSelectNameInput).toEqual(false);
       expect(component.searchName).toEqual('');
@@ -349,7 +349,7 @@ describe('AutocountSearchPopupComponent', () => {
         },
         0
       );
-      component.search();
+      component.createSearch();
 
       expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
         searchId: undefined,
@@ -389,7 +389,7 @@ describe('AutocountSearchPopupComponent', () => {
         },
         0
       );
-      component.search();
+      component.createSearch();
 
       expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
         searchId: undefined,
@@ -435,7 +435,7 @@ describe('AutocountSearchPopupComponent', () => {
           },
           0
         );
-        component.search();
+        component.createSearch();
 
         expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
           searchId: 'parent-search-id',
@@ -459,7 +459,7 @@ describe('AutocountSearchPopupComponent', () => {
       component.init('', {} as PatternSearchArea, 0);
       component.imgDataURL = '_Test_Image_URL_';
 
-      component.search();
+      component.createSearch();
 
       expect(component.imgDataURL).toEqual('');
     });
@@ -470,12 +470,14 @@ describe('AutocountSearchPopupComponent', () => {
       component.init('', {} as PatternSearchArea, 0);
       component.searchName = 'My Fixture';
 
-      component.search();
+      component.createSearch();
 
       expect(component.searchName).toEqual('');
     });
+  });
 
-    it('should call rerunSearch when edit a search result', () => {
+  describe('rerunSearch()', () => {
+    it('should rerun the search being edited', () => {
       const autoCountFacadeStub = TestBed.inject(AutocountFacade);
       autoCountFacadeStub.isTranslationLoaded$ = of(true);
 
@@ -513,7 +515,7 @@ describe('AutocountSearchPopupComponent', () => {
       component.selectedConfidence = 65;
       component.rotations = [0, 50, 100];
 
-      component.search();
+      component.rerunSearch();
       const options: RepeatSearchOptions = {
         minimumConfidence: 65 / 100,
         rotations: [0, 50, 100],

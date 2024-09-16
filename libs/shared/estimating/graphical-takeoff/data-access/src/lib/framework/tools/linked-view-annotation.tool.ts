@@ -1,12 +1,12 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   CANVAS_CALLBACK_NAME,
   FabricLinkedViewAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import { MODES } from '../config/constants';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';
 import DataSerializer from '../core/data-serializer';
@@ -22,11 +22,18 @@ import { AnnotationTool } from './tool.annotation';
  * Callbacks:
  *            CANVAS_CALLBACK_NAME.linkedViewPointPlaced
  */
+@Injectable({
+  providedIn: 'root',
+})
 export class LinkedViewAnnotationTool extends AnnotationTool {
   private currentLinkAnnotations: FabricLinkedViewAnnotation[] = [];
 
-  constructor(private dataSerializer: DataSerializer, utilities: Utilities) {
-    super(utilities);
+  constructor(
+    private dataSerializer: DataSerializer,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    utilities: Utilities
+  ) {
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   protected getDefaultOptions() {
@@ -42,7 +49,7 @@ export class LinkedViewAnnotationTool extends AnnotationTool {
   }
 
   onMouseUp(event) {
-    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
+    if (event.e.button !== 0) {
       return;
     }
 

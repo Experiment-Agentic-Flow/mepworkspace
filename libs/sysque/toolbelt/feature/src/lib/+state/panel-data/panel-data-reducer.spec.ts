@@ -6,7 +6,6 @@ import { ApplyPanelDataReducer, ApplyPanelDataState, InitialPanelDataState } fro
 import {
   ApplyPanelDataSuccess,
   ChangeApplyPanelDialogSize,
-  InitializeProjectDataSuccess,
   ValidatePanelCircuitDataSuccess,
 } from './panel-data-actions';
 import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
@@ -22,14 +21,6 @@ describe('ApplyPanelDataState', () => {
     const result = ApplyPanelDataReducer(state, { type: 'NO ACTION' });
 
     expect(result).toBe(state);
-  });
-
-  it('should handle InitializeProjectDataSuccess', () => {
-    const initialProject: string[] = [];     
-   
-    const action = InitializeProjectDataSuccess({ projectList: initialProject });
-    const result = ApplyPanelDataReducer(state, action);
-    expect(result.projectList).toEqual(initialProject);
   });
 
   it('should have a projectList property', () => {

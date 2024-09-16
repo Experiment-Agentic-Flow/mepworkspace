@@ -5,7 +5,13 @@ import { Actions, ofType } from '@ngrx/effects';
 import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
-import { ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import {
+  IndustryType,
+  PresetList,
+  ProcurementProject,
+  ProductItem,
+  PurchaseList
+} from '@hcworkspace/sxmobile/projects/model';
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -16,10 +22,19 @@ export class SxmobileProjectsFacade {
   allPurchaseListItems$ = this.store.select(projectsQuery.getPurchaseListItems);
   allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
+  allListProducts$ = this.store.select(projectsQuery.getListProducts);
+  commodity$ = this.store.select(projectsQuery.getListProductsCommodity);
+  dropdownButtons$ = this.store.select(projectsQuery.getListDropdownButtons);
+  allListProductsItems$ = this.store.select(projectsQuery.getListProductsItems);
+  allListProductsTotalItems$ = this.store.select(projectsQuery.getListProductsTotalItems);
+  getListProductsItemsLength$ = this.store.select(projectsQuery.getListProductsItemsLength);
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
-  selectedPurchaseList$ = this.store.select(projectsQuery.getSelectedPurchaseList);
+  selectedList$ = this.store.select(projectsQuery.getSelectedList);
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
   selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
+  selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
+  getQuickLists$ = this.store.select(projectsQuery.getQuickLists);
+  getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
   isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
@@ -72,11 +87,51 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.setSelectedProject({ project }));
   }
 
-  setSelectedPurchaseList(purchaseList: PurchaseList): void {
-    this.store.dispatch(ProjectsActions.setSelectedPurchaseList({ purchaseList }));
+  setSelectedProduct(product: ProductItem): void {
+    this.store.dispatch(ProjectsActions.setSelectedProduct({ product }));
   }
 
-  changeSelectedIndustry(selectedPresetListsIndustry: string) {
+  setSelectedList(list: PurchaseList | PresetList): void {
+    this.store.dispatch(ProjectsActions.setSelectedList({ list }));
+  }
+
+  changeSelectedIndustry(selectedPresetListsIndustry: IndustryType) {
     this.store.dispatch(ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry }));
+  }
+
+  addToQuickList(projectId: string, productItem: ProductItem) {
+    this.store.dispatch(ProjectsActions.addToQuickList({ projectId, productItem }));
+  }
+
+  removeFromQuickList(projectId: string, productId: string) {
+    this.store.dispatch(ProjectsActions.removeFromQuickList({ projectId, productId }));
+  }
+
+  changeProductQuantity(projectId: string, productId: string, quantity: number) {
+    this.store.dispatch(ProjectsActions.changeProductQuantity({ projectId, productId, quantity }));
+  }
+
+  addQuickListItemComment(projectId: string, productItem: ProductItem, comment: string) {
+    this.store.dispatch(ProjectsActions.addQuickListItemComment({ projectId, productItem, comment }));
+  }
+
+  updateQuickListComment(projectId: string, comment: string) {
+    this.store.dispatch(ProjectsActions.updateQuickListComment({ projectId, comment }));
+  }
+
+  updateQuickListDate(projectId: string, date: number) {
+    this.store.dispatch(ProjectsActions.updateQuickListDate({ projectId, date }));
+  }
+
+  submitQuickList(projectId: string) {
+    this.store.dispatch(ProjectsActions.submitQuickList({ projectId }));
+  }
+
+  refreshListProducts() {
+    this.store.dispatch(ProjectsActions.refreshListProducts());
+  }
+
+  loadListProducts(searchQuery: string, pageNumber: number, pageSize: number) {
+    this.store.dispatch(ProjectsActions.loadListProducts({ searchQuery, pageNumber, pageSize }));
   }
 }

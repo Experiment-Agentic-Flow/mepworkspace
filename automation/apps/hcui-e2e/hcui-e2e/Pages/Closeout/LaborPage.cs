@@ -19,6 +19,7 @@ namespace hcui_e2e.Pages.Closeout
     #region methods 
     public void ClickDirectLabor()
     {
+      WaitHelper.PowerNap("medium");
       WaitHelper.WaitUntilElementToBeClickable(_byDirectLaborButton);
       WaitHelper.PowerNap("large");
       ActionsHelper.Click(_byDirectLaborButton);

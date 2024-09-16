@@ -10,7 +10,9 @@ using MEP.automation.core.Helpers;
 using Newtonsoft.Json;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;
+using Xunit;
 
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
 namespace ecui_e2e.Hooks
 {
   [Binding]

@@ -216,6 +216,7 @@
       "@hcworkspace/hcui/typicals/api": ["libs/hcui/typicals/api/src/index.ts"],
       "@hcworkspace/hcui/typicals/data-access": ["libs/hcui/typicals/data-access/src/index.ts"],
       "@hcworkspace/hcui/typicals/feature": ["libs/hcui/typicals/feature/src/index.ts"],
+      "@hcworkspace/hcui/typicals/model": ["libs/hcui/typicals/model/src/index.ts"],
       "@hcworkspace/hcui/wbs/api": ["libs/hcui/wbs/api/src/index.ts"],
       "@hcworkspace/hcui/wbs/data-access": ["libs/hcui/wbs/data-access/src/index.ts"],
       "@hcworkspace/hcui/wbs/feature": ["libs/hcui/wbs/feature/src/index.ts"],
@@ -236,6 +237,7 @@
       "@hcworkspace/livecount/models/tokens": ["libs/livecount/models/tokens.ts"],
       "@hcworkspace/livecount/projects/data-access": ["libs/livecount/projects/data-access/src/index.ts"],
       "@hcworkspace/livecount/projects/feature": ["libs/livecount/projects/feature/src/index.ts"],
+      "@hcworkspace/livecount/quantity-takeoff/api": ["libs/livecount/quantity-takeoff/api/src/index.ts"],
       "@hcworkspace/livecount/quantity-takeoff/data-access": [
         "libs/livecount/quantity-takeoff/data-access/src/index.ts"
       ],
@@ -251,7 +253,6 @@
       "@hcworkspace/shared-platform-mep-authenticate-feature": [
         "libs/shared/platform/mep-authenticate/feature/src/index.ts"
       ],
-      "@hcworkspace/shared/platform/mep-authenticate/tokens": ["libs/shared/platform/mep-authenticate/tokens.ts"],
       "@hcworkspace/shared-platform-mep-contacts-data-access": [
         "libs/shared/platform/mep-contacts/data-access/src/index.ts"
       ],
@@ -307,6 +308,7 @@
       "@hcworkspace/shared/content/list-management/feature": [
         "libs/shared/content/list-management/feature/src/index.ts"
       ],
+      "@hcworkspace/shared/content/list-management/api": ["libs/shared/content/list-management/api/src/index.ts"],
       "@hcworkspace/shared/content/list-management/model": ["libs/shared/content/list-management/model/src/index.ts"],
       "@hcworkspace/shared/content/list-management/tokens": ["libs/shared/content/list-management/tokens.ts"],
       "@hcworkspace/shared/content/provider/assembly-library/assemblies/api": [
@@ -408,11 +410,11 @@
       "@hcworkspace/shared/estimating/content-provider/topaz-component/model": [
         "libs/shared/estimating/content-provider/topaz-component/model/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/content-provider/trimble-library/feature": [
-        "libs/shared/estimating/content-provider/trimble-library/feature/src/index.ts"
-      ],
       "@hcworkspace/shared/estimating/content-provider/trimble-library/data-access": [
         "libs/shared/estimating/content-provider/trimble-library/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/content-provider/trimble-library/feature": [
+        "libs/shared/estimating/content-provider/trimble-library/feature/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature": [
         "libs/shared/estimating/content-provider/workbench-assemblies/feature/src/index.ts"
@@ -482,6 +484,12 @@
       "@hcworkspace/shared/estimating/favorite-lists/feature": [
         "libs/shared/estimating/favorite-lists/feature/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/graphical-takeoff-main/feature": [
+        "libs/shared/estimating/graphical-takeoff-main/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/graphical-takeoff-main/flags": [
+        "libs/shared/estimating/graphical-takeoff-main/flags"
+      ],
       "@hcworkspace/shared/estimating/graphical-takeoff-settings-feature": [
         "libs/shared/estimating/graphical-takeoff-settings/feature/src/index.ts"
       ],
@@ -546,6 +554,7 @@
       "@hcworkspace/shared/platform/gainsight/model": ["libs/shared/platform/gainsight/model/src/index.ts"],
       "@hcworkspace/shared/platform/gainsight/util": ["libs/shared/platform/gainsight/util/src/index.ts"],
       "@hcworkspace/shared/platform/logrocket/data-access": ["libs/shared/platform/logrocket/data-access/src/index.ts"],
+      "@hcworkspace/shared/platform/mep-authenticate/tokens": ["libs/shared/platform/mep-authenticate/tokens.ts"],
       "@hcworkspace/shared/platform/mep-contacts/model": ["libs/shared/platform/mep-contacts/model/src/index.ts"],
       "@hcworkspace/shared/platform/mep-contacts/tokens": ["libs/shared/platform/mep-contacts/tokens.ts"],
       "@hcworkspace/shared/platform/mep-license/api": ["libs/shared/platform/mep-license/api/src/index.ts"],
@@ -586,6 +595,7 @@
       ],
       "@hcworkspace/shared/user-interface/auto-select": ["libs/shared/user-interface/auto-select/src/index.ts"],
       "@hcworkspace/shared/user-interface/directives": ["libs/shared/user-interface/directives/src/index.ts"],
+      "@hcworkspace/shared/user-interface/icons": ["libs/shared/user-interface/icons/index.ts"],
       "@hcworkspace/shared/user-interface/mep-alternate-dialog": [
         "libs/shared/user-interface/mep-alternate-dialog/src/index.ts"
       ],
@@ -686,6 +696,10 @@
       "@hcworkspace/vendorweb3d/search/data-access": ["libs/vendorweb3d/search/data-access/src/index.ts"],
       "@hcworkspace/vendorweb3d/search/feature": ["libs/vendorweb3d/search/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/search/model": ["libs/vendorweb3d/search/model/src/index.ts"],
+      "@hcworkspace/vendorweb3d/search/tokens": ["libs/vendorweb3d/search/tokens.ts"],
+      "@hcworkspace/vendorweb3d/shared/data-access": ["libs/vendorweb3d/shared/data-access/src/index.ts"],
+      "@hcworkspace/vendorweb3d/shared/feature": ["libs/vendorweb3d/shared/feature/src/index.ts"],
+      "@hcworkspace/vendorweb3d/shared/model": ["libs/vendorweb3d/shared/model/src/index.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "devextreme-validator": ["devextreme-license-validator.ts"],
@@ -699,12 +713,6 @@
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
-      "@hcworkspace/shared/estimating/graphical-takeoff-main/feature": [
-        "libs/shared/estimating/graphical-takeoff-main/feature/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/graphical-takeoff-main/flags": [
-        "libs/shared/estimating/graphical-takeoff-main/flags"
-      ],
       "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"]
     }
   },

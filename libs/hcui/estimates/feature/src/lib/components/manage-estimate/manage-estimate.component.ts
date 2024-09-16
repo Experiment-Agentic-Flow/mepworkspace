@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -18,7 +18,7 @@ import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projec
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -26,6 +26,7 @@ import { FeatureFlags } from '../../flags';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Guid } from 'guid-typescript';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -42,6 +43,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
+  WBS_CUSTOMER_KEY = 'MepWbsCustomerForest';
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
   featureFlags: FeatureToggleData;
@@ -77,14 +79,15 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   trimbleConnectLicenseId: string;
   lastCreatedEstimateId: string;
   userId: string;
-  customerForest?: string;
+  customerId: string;
 
   constructor(
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
     private estimateStateService: StateService,
     private estimateFacade: HcuiEstimatesFacade,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    @Inject(ENVIRONMENT_TYPE) private environmentType: string
   ) {
     this.isAlive = true;
     this.estimateStateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
@@ -105,9 +108,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.featureFlags = featureFlagData;
     });
 
-    this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)).subscribe(featureFlagMultipleLabor => {
-      this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
-    })
+    this.featureFlagsApi
+      .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns)
+      .pipe(take(1))
+      .subscribe((featureFlagMultipleLabor) => {
+        this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
+      });
 
     this.featureFlagsApi
       .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_CreateEstimateIssue)
@@ -145,6 +151,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
     this.estimateStateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
       this.region = companySettings.region;
+      this.customerId = companySettings.tenant;
 
       if (!companySettings.selectedIndustries || companySettings.selectedIndustries.length < 1) {
         this.selectedIndustries = [companySettings.industry];
@@ -177,10 +184,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.userId = userId;
     });
-
-    this.estimateStateService.customerForest$
-      .pipe(take(1))
-      .subscribe((customerForest) => (this.customerForest = customerForest));
   }
 
   private storeSelectedIndustry() {
@@ -441,6 +444,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
       }
 
+      const customerForest = `${this.WBS_CUSTOMER_KEY}_${this.customerId}_${this.environmentType}`;
+
       if (this.featureDevCreateEstimateIssue) {
         var transactionId = Guid.create().toString();
 
@@ -450,7 +455,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
           generateNewProject: generateNewProject,
           projectInfo: projectInfo,
           templateEstimateId: this.selectedTemplateEstimateInfo?.id,
-          customerForest: this.customerForest
+          customerForest: customerForest
         });
       } else {
         this.estimateFacade.createEstimateJob(
@@ -459,7 +464,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
           this.userId,
           projectInfo,
           this.selectedTemplateEstimateInfo?.id,
-          this.customerForest
+          customerForest
         );
       }
 
@@ -507,6 +512,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         case LaborUnits.NECAVeryDifficult:
           return industry === DiscriminatorIndustry.Electrical && isCreate && !this.isUkLicense;
         case LaborUnits.UKLabour:
+          return false;
+        case LaborUnits.CustomLabor:
           return false;
         default:
           return true;

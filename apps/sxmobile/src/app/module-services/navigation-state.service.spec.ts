@@ -8,7 +8,13 @@ import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { menuType } from '../menu/menu-type';
 import { NavigationStateService } from './navigation-state.service';
-import { Router, NavigationEnd, ActivationEnd, RouterEvent, ActivatedRouteSnapshot } from '@angular/router';
+import {
+  Router,
+  NavigationEnd,
+  ActivationEnd,
+  RouterEvent,
+  ActivatedRouteSnapshot,
+} from '@angular/router';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {
@@ -114,21 +120,28 @@ describe('NavigationStateService', () => {
     });
   });
 
-  it('should get get navigation settings icons', () => {
-    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
-    const result = subject.getNavSettingsIcons();
-    const expected = [
-      {
-        path:'../assets/images/search.svg',
-        name: 'search',
-      },
-      {
-        path: '../assets/images/shopping-cart_outline.svg',
-        name: 'cart',
-      },
-    ];
+  it('should get navigation settings icons', (done) => {
+    const path = '../assets/images/';
+    const search = {
+      path: path + 'search.svg',
+      name: 'search',
+    };
+    const quickList = {
+      path: path + 'quick-list-black.svg',
+      name: 'quick-list',
+    };
 
-    expect(result).toEqual(expected);
+    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+    subject.navSettingsIcons$.next( [search, quickList]);
+
+    subject.getNavSettingsIcons().subscribe(result => {
+      const expected = [search, quickList];
+
+      expect(result).toEqual(expected);
+      done();
+    });
+
+    subject.setNavSettingsIcons();
   });
 
   describe('router events', () => {
@@ -194,5 +207,17 @@ describe('NavigationStateService', () => {
         expect(projectId).toBe('2');
       });
     }));
-  })
+  });
+
+  describe('iconClick', () => {
+    it('should set next clickedIcon$', () => {
+      const service = TestBed.inject(NavigationStateService);
+      const clickedIconSpy = jest.spyOn(service.clickedIcon$, 'next');
+      const iconName = 'search';
+
+      service.iconClick(iconName);
+
+      expect(clickedIconSpy).toHaveBeenCalledWith(iconName);
+    });
+  });
 });

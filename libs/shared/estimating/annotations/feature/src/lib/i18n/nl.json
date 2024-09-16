@@ -108,16 +108,7 @@
     "cannotDeleteMessage": "U kunt deze tekening niet uit deze calculatie verwijderen, omdat er al hoeveelheden of annotaties zijn die zijn geassocieerd met deze tekening.",
     "cannotDeleteHeader": "Niet in staat om tekening te verwijderen",
     "sureToDelete": "Weet u zeker dat u de tekening wilt verwijderen \"{{drawingName}}\"?",
-    "delete": "Verwijderen",
-    "calibrate": {
-      "title": "Tekening kalibreren ",
-      "titleWorkspace": "Werkruimte kalibreren",
-      "message": "Klik op de tekening om de afstand tussen twee bekende punten te tekenen.",
-      "labelUS": "Afstand in voet",
-      "labelMetric": "Afstand in meters",
-      "placeholder": "Afstand invoeren",
-      "setScale": "Schaal instellen "
-    }
+    "delete": "Verwijderen"
   },
   "workspaceProperties": {
     "createWorkspace": "Werkruimte aanmaken",
@@ -144,7 +135,6 @@
     "scale": "Schaal",
     "uploaded": "Geüpload",
     "noDrawings": "Geen tekeningen",
-    "noScaleSet": "Schaal vereist",
     "autoAlignSuccessToastMsg": "Resultaten van auto-uitlijning worden hierboven getoond. Annotaties kunnen nu worden gekopieerd naar de nieuwe tekening. Handmatig uitlijnen kan worden gebruikt om de tekeninguitlijning aan te passen.",
     "manualAlignSuccessToastMsg": "Tekeningen uittgelijnd met behulp van de gekozen punten. Kopieer uw annotaties naar de nieuwe tekening of klik op Opnieuw handmatig uitlijnen om de tekeningen opnieuw uit te lijnen.",
     "realignSuccessToastMsg": "Tekeningen uitgelijnd met behulp van de gekozen punten. Lijn de tekeningen opnieuw uit en keer terug naar de Kwantificeren-pagina, of klik op Handmatig uitlijnen om de uitlijning van de tekening te verfijnen.",

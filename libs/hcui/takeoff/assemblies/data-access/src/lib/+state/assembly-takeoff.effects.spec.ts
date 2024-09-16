@@ -8,7 +8,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import * as cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
 import { Subject, of, throwError } from 'rxjs';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
@@ -33,7 +33,6 @@ describe('AssemblyTakeoffEffects', () => {
       assembliesContentProviders$: [],
       libraryContentProviders$: [],
     };
-
 
     assemblyTakeoffService = MockService(AssemblyTakeoffService, {
       calculateLengthCountAssemblyPriceLabor: () => of({} as AssemblyPriceLabor),
@@ -116,7 +115,7 @@ describe('AssemblyTakeoffEffects', () => {
   describe('takeoffLoading$', () => {
     [AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly].forEach((testCaseAction) => {
       it('should dispatch a contentLoading action when content has been selected for takeoff', () => {
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', assemblyName: 'assembly-name'};
+        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', assemblyName: 'assembly-name' };
         const loadingContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
@@ -480,7 +479,7 @@ describe('AssemblyTakeoffEffects', () => {
           length: undefined,
           count: undefined,
           isLinked: false,
-          isLengthAndCount: false
+          isLengthAndCount: false,
         })
       );
     });
@@ -511,7 +510,7 @@ describe('AssemblyTakeoffEffects', () => {
           length: 5,
           count: 2,
           isLinked: true,
-          isLengthAndCount: false
+          isLengthAndCount: false,
         })
       );
     });

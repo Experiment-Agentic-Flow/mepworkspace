@@ -1,4 +1,4 @@
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 
 export interface MEPCellNotificationOptions {
   iconMode: 'image' | 'cssClass';

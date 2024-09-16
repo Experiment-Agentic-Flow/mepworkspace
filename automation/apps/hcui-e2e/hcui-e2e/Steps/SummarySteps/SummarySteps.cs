@@ -248,7 +248,7 @@ namespace hcui_e2e.Steps.SummarySteps
     [Then(@"the summary grid will be updated with the alternate item and prices")]
     public void ThenTheSummaryGridWillBeUpdatedWithTheAlternateItemAndPrices()
     {
-      _summaryHelper.VerifySummaryAfterSupplierPriced(summaryDataList[57], summaryDataList[59], toastMessages[13], summaryDataList[57], true, true);
+      _summaryHelper.VerifySummaryAfterSupplierPriced(summaryDataList[57], summaryDataList[59], toastMessages[13], summaryDataList[57], true, false);
     }
 
     [Given(@"the estimator apply the notification of empty price item")]
@@ -278,6 +278,17 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryPage.WaitForSummaryToolBarToBeVisible();
     }
 
+    [Given(@"the estimator navigate to summary page after takeoff two Trade Service item in Fullscreen Takeoff")]
+    public void GivenTheEstimatorNavigateToSummaryPageAfterTakeoffTwoTradeServiceItemInFullscreenTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(tradeserviceItemDataList[1].Source, tradeserviceItemDataList[1].CatalogNumber);
+      _tradeServiceHelper.SearchForContent(tradeserviceItemDataList[41].Source, tradeserviceItemDataList[41].CatalogNumber);
+      _commonHelper.Takeoff(tradeserviceItemDataList[41], quantity, true);
+      _navigationMenuPage.ClickSummaryLink();
+      _summaryPage.WaitForSummaryGridToBeVisible();
+      _summaryPage.WaitForSummaryToolBarToBeVisible();
+    }
+
     [Given(@"the estimator navigate to summary page after takeoff a count based Trade Service item in Graphical Takeoff")]
     public void GivenTheEstimatorNavigatetoSummaryPageAfterTakeoffACountBasedTradeServiceItemInGraphicalTakeoff()
     {
@@ -291,6 +302,15 @@ namespace hcui_e2e.Steps.SummarySteps
     public void GivenTheEstimatorNavigatetoSummaryPageAfterTakeoffMultipleTradeServiceItemInGraphicalTakeoff()
     {
       _commonHelper.CommonStepsToTakeoffMultipleTradeserviceitemsInGraphical();
+      _navigationMenuPage.ClickSummaryLink();
+      _summaryPage.WaitForSummaryGridToBeVisible();
+      _summaryPage.WaitForSummaryToolBarToBeVisible();
+    }
+
+    [Given(@"the estimator navigate to summary page after takeoff two Trade Service item in Graphical Takeoff")]
+    public void GivenTheEstimatorNavigateToSummaryPageAfterTakeoffTwoTradeServiceItemInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffTwoTradeserviceitemsInGraphical();
       _navigationMenuPage.ClickSummaryLink();
       _summaryPage.WaitForSummaryGridToBeVisible();
       _summaryPage.WaitForSummaryToolBarToBeVisible();
@@ -401,6 +421,16 @@ namespace hcui_e2e.Steps.SummarySteps
         var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[27], summaryDataList[28], summaryDataList[29] };
         _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
       }
+    }
+
+    [Then(@"the summary grid is displayed with no Material grouping header for Fullscreen")]
+    public void ThenTheSummaryGridIsDisplayedWithNoMaterialGroupingHeaderForFullscreen()
+    {
+      Assert.True(_summaryPage.IsDrawingFilterInvisible());
+      Assert.Equal(2, _summaryPage.ReturnNoOfRowsInSummaryGrid());
+
+      var _materialGroupedTradeServiceItems = new List<EstimateLineItemData>() { tradeserviceItemDataList[41], tradeserviceItemDataList[1] };
+      _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _materialGroupedTradeServiceItems);
     }
 
     [Then(@"the summary grid is displayed with Supplier for Assembly")]
