@@ -35,6 +35,7 @@ export class SxmobileProjectsFacade {
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
   selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
   selectedSortOrder$ = this.store.select(projectsQuery.getSelectedSortOrder);
+  getAppliedCommodityFilters$ = this.store.select(projectsQuery.getAppliedCommodityFilters);
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
   getQuickLists$ = this.store.select(projectsQuery.getQuickLists);
   getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
@@ -110,6 +111,14 @@ export class SxmobileProjectsFacade {
 
   setSearchQuery(searchQuery: string) {
     this.store.dispatch(ProjectsActions.setSearchQuery({ searchQuery }));
+  }
+
+  addCommodityFilter(commodityFilter: string) {
+    this.store.dispatch(ProjectsActions.addCommodityFilter({ commodityFilter }));
+  }
+
+  removeCommodityFilter(commodityFilter: string) {
+    this.store.dispatch(ProjectsActions.removeCommodityFilter({ commodityFilter }));
   }
 
   addToQuickList(projectId: string, productItem: ProductItem) {

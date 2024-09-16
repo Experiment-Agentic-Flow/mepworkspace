@@ -49,7 +49,7 @@ export class SxmobileProjectsService {
     });
   }
 
-  getProducts(searchQuery: string, listId: string, pageNumber: number, pageSize: number, industryType: IndustryType, sortOrder: SortOrder) {
+  getProducts(searchQuery: string, listId: string, pageNumber: number, pageSize: number, industryType: IndustryType, sortOrder: SortOrder, commodityFilters: string[]) {
     const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
 
@@ -58,6 +58,12 @@ export class SxmobileProjectsService {
       filters.push({
         property: Property.D,
         values: [searchQuery]
+      });
+    }
+    if (commodityFilters?.length) {
+      filters.push({
+        property: Property.C,
+        values: commodityFilters
       });
     }
 

@@ -99,6 +99,16 @@ export const setSearchQuery = createAction(
   props<{ searchQuery: string }>()
 );
 
+export const addCommodityFilter = createAction(
+  '[Projects] Add commodity filter to the list of applied commodity filters',
+  props<{ commodityFilter: string }>()
+);
+
+export const removeCommodityFilter = createAction(
+  '[Projects] Remove commodity filter from the list of applied commodity filters',
+  props<{ commodityFilter: string }>()
+);
+
 export const addToQuickList = createAction(
   '[Projects] Add to quick list',
   props<{ projectId: string, productItem: ProductItem }>()
