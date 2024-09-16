@@ -78,7 +78,7 @@ export class AssemblyTakeoffService {
         },
       })),
     };
-    
+
     const url = `${this.estimateLineItemBaseURI}/v2/assemblylineitem/calculate-pricelabor`;
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
