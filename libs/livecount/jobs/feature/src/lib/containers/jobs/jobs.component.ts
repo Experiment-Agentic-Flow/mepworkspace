@@ -30,6 +30,8 @@ export class JobsComponent {
   gridOptions: MEPGridOptions;
   allEstimates: EstimateInfo[] = [];
   hideCopyEstimateButton = true;
+  hideEditEstimateButton = false;
+  isNewJob: boolean;
 
   constructor(private jobsPageConfig: JobsPageConfig, private stateService: StateService) {
     this.gridOptions = this.jobsPageConfig.gridOptions;
@@ -58,14 +60,17 @@ export class JobsComponent {
         }
 
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
+        this.hideEditEstimateButton = !ffData.LC_3dQuantityTakeoff;
       });
   }
 
   onCreateEstimate() {
+    this.isNewJob = true;
     this.isCreateJobPopUpVisible = true;
   }
 
   onCloseCreateJobPopup() {
+    this.isNewJob = false;
     this.isCreateJobPopUpVisible = false;
   }
 
@@ -83,5 +88,10 @@ export class JobsComponent {
 
   onRowDblClick(estimate: Estimate) {
     this.stateService.selectEstimate(estimate.id);
+  }
+
+  onEditEstimate(estimate: Estimate) {
+    this.isCreateJobPopUpVisible = true;
+    this.selectedEstimate = estimate;
   }
 }
