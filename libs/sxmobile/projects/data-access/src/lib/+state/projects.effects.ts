@@ -140,7 +140,7 @@ export class SxmobileProjectsEffects {
       concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters]) => {
         return this.projectsService
           .getProducts(
-            action.searchQuery,
+            action.searchQuery.trim(),
             selectedList.id,
             action.pageNumber,
             action.pageSize,
