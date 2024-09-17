@@ -82,7 +82,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     if (changes.selectedWbsCategory.currentValue) {
        const wbsCategoryName = changes.selectedWbsCategory.currentValue.name;
        this.selectedWbsCategoryName = wbsCategoryName;
-       this.configureGrid();
+       this.mepGrid.dxGrid.instance.refresh();
     }
   }
 
@@ -184,10 +184,8 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     const categoryColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
     const wbsColumn = this.typicalItemsColumnDefinition.wbsColumns.find((col) => col.name === cell.column.name);
 
-    if (cell.column.name.toLowerCase() === this.selectedWbsCategoryName?.toLocaleLowerCase()) {
+    if (cell.column.name?.toLowerCase() === this.selectedWbsCategoryName?.toLocaleLowerCase()) {
       return {
-        wbsNodes: activeCategoryNodes,
-        color: categoryColor,
         isHidden: true
       };
     }
