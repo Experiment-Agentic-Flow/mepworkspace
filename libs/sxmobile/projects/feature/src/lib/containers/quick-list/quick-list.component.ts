@@ -8,6 +8,7 @@ import { filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/projects/feature';
 
 @Component({
   selector: 'mep-quick-list',
@@ -48,10 +49,13 @@ export class QuickListComponent implements OnInit, OnDestroy {
 
     this.quickListsDataHandler();
 
-    this.breakpointObserver.observe([Breakpoints.Handset, Breakpoints.Tablet]).pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
-      this.isMobile = result.breakpoints[Breakpoints.Handset];
-      this.isTablet = result.breakpoints[Breakpoints.Tablet];
-    });
+    this.breakpointObserver
+      .observe([Breakpoints.Handset, Breakpoints.Tablet])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((result) => {
+        this.isMobile = result.breakpoints[Breakpoints.Handset];
+        this.isTablet = result.breakpoints[Breakpoints.Tablet];
+      });
   }
 
   initForm(): void {
@@ -103,10 +107,7 @@ export class QuickListComponent implements OnInit, OnDestroy {
             this.form.get('comment')?.setValue(quickLists[selectedProject?.id]?.comment);
           }
 
-          if (
-            !!quickLists[selectedProject?.id]?.date &&
-            selectedDate !== quickLists[selectedProject?.id]?.date
-          ) {
+          if (!!quickLists[selectedProject?.id]?.date && selectedDate !== quickLists[selectedProject?.id]?.date) {
             this.form
               .get('needByDate')
               ?.patchValue(
@@ -133,11 +134,11 @@ export class QuickListComponent implements OnInit, OnDestroy {
     this.projectFacade.submitQuickList(this.selectedProject.id);
 
     //TODO: replace with API call response action
-    this.toastService.success(
-      'Request was submitted successfully.',
-      null,
-      1000
-    );
+    this.toastService.success('Request was submitted successfully.', null, 1000);
+  }
+
+  addCustomItemToQuickList(): void {
+    this.projectFacade.addToQuickList(this.selectedProject.id, CUSTOM_ITEM);
   }
 
   ngOnDestroy() {
