@@ -9,7 +9,7 @@ import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
 })
 export class CheckboxDropdownComponent implements OnDestroy {
   @Input() config: CheckboxDropdownConfig;
-  @Output() selectionChange: EventEmitter<FacetsItem[]> = new EventEmitter<FacetsItem[]>();
+  @Output() selectionChange: EventEmitter<FacetsItem> = new EventEmitter<FacetsItem>();
   dropdownOpen = false;
   private documentClickListener: () => void;
 
@@ -55,8 +55,10 @@ export class CheckboxDropdownComponent implements OnDestroy {
   }
 
   handleItemClick(item) {
-    item.active = !item.active;
-    this.selectionChange.emit(this.activeItems);
+    this.selectionChange.emit({
+      ...item,
+      active: !item.active
+    });
   }
 
   ngOnDestroy() {

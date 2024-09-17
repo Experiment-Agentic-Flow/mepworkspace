@@ -133,9 +133,9 @@ export class SxmobileProjectsEffects {
         this.projectsFacade.selectedList$,
         this.projectsFacade.selectedPresetListsIndustry$,
         this.projectsFacade.selectedSortOrder$,
-        this.projectsFacade.getAppliedCommodityFilters$,
-        this.projectsFacade.getAppliedMaterialFilters$,
-        this.projectsFacade.getAppliedSizeFilters$
+        this.projectsFacade.getActiveCommodity$,
+        this.projectsFacade.getActiveMaterial$,
+        this.projectsFacade.getActiveSize$
       ),
       concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters]) => {
         return this.projectsService

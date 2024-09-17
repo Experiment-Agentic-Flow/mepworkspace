@@ -2,12 +2,13 @@ import { createReducer, on } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 import {
+  Facets,
+  FacetsItem,
   IndustryType,
   Paginated,
   PresetList,
   ProcurementProject,
   ProductItem,
-  Property,
   PurchaseList,
   QuantityUom,
 } from '@hcworkspace/sxmobile/projects/model';
@@ -23,6 +24,7 @@ export interface SxmobileProjectsState {
   presetLists: Paginated<PresetList>;
   purchaseLists: Paginated<PurchaseList>;
   listProducts: PaginatedProducts<ProductItem>;
+  facets: Facets;
   presetListsIndustries: string[];
   selectedPresetListsIndustry: IndustryType;
   selectedSortOrder: SortOrder;
@@ -85,7 +87,21 @@ export const initialState: SxmobileProjectsState = {
     pageNumber: null,
     pageSize: null,
   },
+  facets: {
+    commodity: [],
+    material: [],
+    size: [],
+  }
 };
+
+const mapFacets = (facets: FacetsItem[], active: boolean) =>
+  facets
+    ?.filter((item: FacetsItem) => item.name)
+    .map((item: FacetsItem, index: number) => ({
+      ...item,
+      id: index,
+      active,
+    }));
 
 export const projectsReducer = createReducer(
   initialState,
@@ -185,23 +201,26 @@ export const projectsReducer = createReducer(
     ...state,
     searchQuery,
   })),
-  on(projectsActions.addCommodityFilter, (state, { commodityFilter }) => ({
+  on(projectsActions.setCommodityActive, (state, { commodityFilter, active }) => ({
     ...state,
-    commodityFilters: [...new Set([...state.commodityFilters, commodityFilter])],
+    facets: {
+      ...state?.facets,
+      commodity: state?.facets?.commodity.map((item) => (commodityFilter === item.value ? { ...item, active } : item)),
+    },
   })),
-  on(projectsActions.removeCommodityFilter, (state, { commodityFilter }) => {
-    const index = state.commodityFilters.findIndex((item) => item === commodityFilter);
-    const commodityFilters = [...state.commodityFilters];
-    commodityFilters.splice(index, 1);
-    return {
-      ...state,
-      commodityFilters,
-    };
-  }),
-  on(projectsActions.applyDropdownFilter, (state, { activeItems, dropdownId }) => ({
+  on(projectsActions.applyDropdownFilter, (state, { item, dropdownId }) => ({
     ...state,
-    materialFilters: dropdownId === Property.M ? (activeItems.map(item => item.value)) : state.materialFilters,
-    sizeFilters: dropdownId === Property.S ? (activeItems.map(item => item.value)) : state.sizeFilters,
+    facets: {
+      ...state.facets,
+      [dropdownId]: state.facets[dropdownId]?.map((facetItem) =>
+        facetItem.value === item.value
+          ? {
+              ...facetItem,
+              active: item.active,
+            }
+          : facetItem
+      ),
+    },
   })),
   on(projectsActions.setSelectedProduct, (state, { product }) => ({
     ...state,
@@ -363,4 +382,16 @@ export const projectsReducer = createReducer(
     ...state,
     listProducts: initialState.listProducts,
   })),
+  on(projectsActions.setupProductsFacets, (state, action) => {
+    const facets = state?.listProducts?.facets;
+    if (!facets) return state;
+    return {
+      ...state,
+      facets: {
+        commodity: mapFacets(facets.commodity, true),
+        material: mapFacets(facets.material, true),
+        size: mapFacets(facets.size, true),
+      },
+    };
+  })
 );

@@ -17,27 +17,14 @@ const getPurchaseListItems = createSelector(getPurchaseLists, (state) => state?.
 const getListProducts = createSelector(getProjectsState, (state) => state?.listProducts);
 const getListProductsItems = createSelector(getListProducts, (state) => state?.items);
 const getListProductsItemsLength = createSelector(getListProductsItems, (state) => state?.length);
-const getListProductsFacets = createSelector(getListProducts, (state) => state?.facets);
-const mapFacets = (facets: FacetsItem[], active: boolean = false) =>
-  facets
-    ?.filter((item: FacetsItem) => item.name)
-    .map((item: FacetsItem, index: number) => ({
-      ...item,
-      id: index,
-      active,
-    }));
-const getAppliedCommodityFilters = createSelector(getProjectsState, (state) => state?.commodityFilters);
-const getListProductsCommodity = createSelector(getListProductsFacets, getAppliedCommodityFilters, (facets, filters) =>
-  mapFacets(facets?.commodity)?.map((item) => ({
-    ...item,
-    active: filters.includes(item.value),
-  }))
-);
-const getAppliedMaterialFilters = createSelector(getProjectsState, (state) => state?.materialFilters);
-const getAppliedSizeFilters = createSelector(getProjectsState, (state) => state?.sizeFilters);
-const getListProductsMaterial = createSelector(getListProductsFacets, (state) => mapFacets(state?.material, true));
-const getListProductsSize = createSelector(getListProductsFacets, (state) => mapFacets(state?.size, true));
-const getListDropdownButtons = createSelector(getListProductsMaterial, getListProductsSize, (material, size) => {
+const getListProductsFacets = createSelector(getProjectsState, (state) => state?.facets);
+const getFacetsCommodity = createSelector(getListProductsFacets, (state) => state?.commodity);
+const getActiveCommodity = createSelector(getFacetsCommodity, (state) => state?.filter(item => item.active)?.map(item => item.value));
+const getFacetsMaterial = createSelector(getListProductsFacets, (state) => state?.material);
+const getActiveMaterial = createSelector(getFacetsMaterial, (state) => state?.filter(item => item.active)?.map(item => item.value));
+const getFacetsSize = createSelector(getListProductsFacets, (state) => state?.size);
+const getActiveSize = createSelector(getFacetsSize, (state) => state?.filter(item => item.active)?.map(item => item.value));
+const getListDropdownButtons = createSelector(getFacetsMaterial, getFacetsSize, (material, size) => {
   return [
     {
       text: Property.M,
@@ -82,11 +69,10 @@ export const projectsQuery = {
   getListProductsItems,
   getListProductsItemsLength,
   getListProductsFacets,
-  getListProductsCommodity,
-  getAppliedMaterialFilters,
-  getAppliedSizeFilters,
-  getListProductsMaterial,
-  getListProductsSize,
+  getFacetsCommodity,
+  getActiveCommodity,
+  getActiveMaterial,
+  getActiveSize,
   getListDropdownButtons,
   getListProductsTotalItems,
   getSelectedProject,
@@ -94,7 +80,6 @@ export const projectsQuery = {
   getPresetListsIndustries,
   getSelectedPresetListsIndustry,
   getSelectedSortOrder,
-  getAppliedCommodityFilters,
   getSearchQuery,
   getSelectedProduct,
   getQuickLists,

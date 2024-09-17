@@ -41,6 +41,7 @@ export class ProductsGridComponent implements OnInit {
   totalPages = 0;
   private searchQuery: string = '';
   private readonly unsubscribe$ = new Subject<void>();
+  private firstLoadCompleted = false;
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductTilePosition = ProductTilePosition;
@@ -121,6 +122,10 @@ export class ProductsGridComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((listProducts: ProductItem[]) => {
+        if (!this.firstLoadCompleted && listProducts?.length) {
+          this.firstLoadCompleted = true;
+          this.projectsFacade.setupProductsFacets();
+        }
         this.items.push(...listProducts);
         this.isLoading = false;
         this.productListScrollService.init(

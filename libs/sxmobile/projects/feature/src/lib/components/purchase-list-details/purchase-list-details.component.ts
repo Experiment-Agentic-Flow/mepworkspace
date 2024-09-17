@@ -128,6 +128,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.projectsFacade.refreshListProducts();
+    this.projectsFacade.setupProductsFacets();
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
     this.toggleVisible = this.isToggleVisible();
     this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
@@ -212,12 +213,12 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   }
 
   handleFilterButtonClick(button: FacetsItem) {
-    button.active ? this.projectsFacade.removeCommodityFilter(button.value) : this.projectsFacade.addCommodityFilter(button.value);
+    this.projectsFacade.setCommodityActive(button.value, !button.active);
     this.loadProductsData();
   }
 
-  handledDropdownBtnClick(activeItems: FacetsItem[], dropdownId: string) {
-    this.projectsFacade.applyDropdownFilter(activeItems, dropdownId);
+  handledDropdownBtnClick(item: FacetsItem, dropdownId: string) {
+    this.projectsFacade.applyDropdownFilter(item, dropdownId);
     this.loadProductsData();
   }
 
