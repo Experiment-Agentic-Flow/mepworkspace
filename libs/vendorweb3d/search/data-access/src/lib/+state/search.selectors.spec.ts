@@ -1,6 +1,7 @@
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
+import { PRODUCTS_OBJECT, PRODUCTS_EMPTY_STATE } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('Search Selectors', () => {
   let storeState: {
@@ -59,6 +60,7 @@ describe('Search Selectors', () => {
         schedule,
         toggleTreeView: true,
         searchBreadcrumbs: [],
+        products: PRODUCTS_OBJECT,
       },
     };
   });
@@ -71,6 +73,7 @@ describe('Search Selectors', () => {
         selectedSchedule: mockSelectedSchedule,
         toggleTreeView: true,
         searchBreadcrumbs: [],
+        products: PRODUCTS_EMPTY_STATE,
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
@@ -179,6 +182,35 @@ describe('Search Selectors', () => {
         },
       };
       const result = searchQuery.getSelectSchedule(storeState);
+      expect(result).toEqual(undefined);
+    });
+  });
+
+  describe('getAllProducts', () => {
+    it('should return the current products data', () => {
+      const result = searchQuery.getAllProducts(storeState);
+      expect(result).toEqual(PRODUCTS_OBJECT);
+    });
+
+    it('should handle empty products data', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          products: PRODUCTS_EMPTY_STATE,
+        },
+      };
+      const result = searchQuery.getAllProducts(storeState);
+      expect(result).toEqual(PRODUCTS_EMPTY_STATE);
+    });
+
+    it('should handle undefined products', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          products: undefined,
+        },
+      };
+      const result = searchQuery.getAllProducts(storeState);
       expect(result).toEqual(undefined);
     });
   });

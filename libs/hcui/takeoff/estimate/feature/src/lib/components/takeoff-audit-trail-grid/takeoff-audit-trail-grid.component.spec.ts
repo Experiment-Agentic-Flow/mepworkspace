@@ -1544,36 +1544,34 @@ describe('TakeoffAuditTrailGridComponent', () => {
       })
     });
 
-    it('should be visible while isTypicalsEnabled is enabled', () => {
+    it('should be visible while isTypicalsEnabled is enabled and hasGraphicalTakeoff is false', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
+      component.hasGraphicalTakeoff = false;
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
-      let hideItem: boolean;
+      const isVisible = item.visible;
 
-      item.hideItem$.subscribe((res) => hideItem = res);
-
-      expect(hideItem).toEqual(false);
+      expect(isVisible).toEqual(true);
     });
 
-    it('should NOT be visible while isTypicalsEnabled is false', () => {
+    it('should NOT be visible while isTypicalsEnabled is true and hasGraphicalTakeoff is true', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isTypicalsEnabled$ = of(false);
+      stateService.isTypicalsEnabled$ = of(true);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
+      component.hasGraphicalTakeoff = true;
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
-      let hideItem: boolean;
+      const isVisible = item.visible;
 
-      item.hideItem$.subscribe((res) => hideItem = res);
-
-      expect(hideItem).toEqual(true);
+      expect(isVisible).toEqual(false);
     });
 
     it('should assign typicalDropDownComponent as html template ref', () => {
@@ -3077,7 +3075,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(buttonIsDisabled).toBeFalsy();
     });
 
-    it('should enable editAssemblyOrTypical if grid row selected and is typical', () => {
+    it('should enable editAssemblyOrTypical if grid row selected and is typical and hasGraphicalTakeoff is false', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(true);
 
@@ -3091,6 +3089,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       });
       component.isAlive = true;
+      component.hasGraphicalTakeoff = false;
       fixture.detectChanges();
 
       let buttonIsDisabled = false;
@@ -3139,53 +3138,104 @@ describe('TakeoffAuditTrailGridComponent', () => {
         tooltip: 'estimateTakeoffFeature.disabledEditAssemblyButtonTooltip',
         state: 'disabled',
         selectedRowsData: [{ id: '1', isAssembly: false }],
-        isTypicalEnable: false
+        isTypicalEnable: false,
+        hasGraphicalTakeoff: true
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.disabledEditAssemblyButtonTooltip',
+        state: 'disabled',
+        selectedRowsData: [{ id: '1', isAssembly: false }],
+        isTypicalEnable: false,
+        hasGraphicalTakeoff: false
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.disabledEditAssemblyButtonTooltip',
+        state: 'disabled',
+        selectedRowsData: [{ id: '1', isAssembly: false }],
+        isTypicalEnable: true,
+        hasGraphicalTakeoff: true
       },
       {
         tooltip: 'estimateTakeoffFeature.disabledEditAssemblyButtonTooltip',
         state: 'disabled',
         selectedRowsData: [{ id: '1', catalog: Catalog.ItemLibrary }],
-        isTypicalEnable: false
+        isTypicalEnable: false,
+        hasGraphicalTakeoff: true
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.disabledEditAssemblyButtonTooltip',
+        state: 'disabled',
+        selectedRowsData: [{ id: '1', catalog: Catalog.ItemLibrary }],
+        isTypicalEnable: true,
+        hasGraphicalTakeoff: true
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.disabledEditAssemblyButtonTooltip',
+        state: 'disabled',
+        selectedRowsData: [{ id: '1', catalog: Catalog.ItemLibrary }],
+        isTypicalEnable: false,
+        hasGraphicalTakeoff: false
       },
       {
         tooltip: 'estimateTakeoffFeature.editAssemblyButtonTooltip',
         state: 'enabled',
         selectedRowsData: [{ id: '1', isAssembly: true }],
-        isTypicalEnable: false
+        isTypicalEnable: false,
+        hasGraphicalTakeoff: true
       },
       {
-        tooltip: 'estimateTakeoffFeature.disabledEditAssemblyButtonTooltip',
+        tooltip: 'estimateTakeoffFeature.editAssemblyButtonTooltip',
+        state: 'enabled',
+        selectedRowsData: [{ id: '1', isAssembly: true }],
+        isTypicalEnable: true,
+        hasGraphicalTakeoff: true
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.editAssemblyButtonTooltip',
+        state: 'enabled',
+        selectedRowsData: [{ id: '1', isAssembly: true }],
+        isTypicalEnable: false,
+        hasGraphicalTakeoff: false
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.disabledEditAssemblyOrTypicalButtonTooltip',
         state: 'disabled',
         selectedRowsData: [
           { id: '1', catalog: Catalog.Typical },
           { id: '2', isAssembly: true }
         ],
-        isTypicalEnable: false
-      },
-      {
-        tooltip: 'estimateTakeoffFeature.disabledEditAssemblyOrTypicalButtonTooltip',
-        state: 'disabled',
-        selectedRowsData: [{ id: '1', isAssembly: false, catalog: Catalog.TopazComponent }],
-        isTypicalEnable: true
+        isTypicalEnable: true,
+        hasGraphicalTakeoff: false
       },
       {
         tooltip: 'estimateTakeoffFeature.editAssemblyOrTypicalButtonTooltip',
         state: 'enabled',
         selectedRowsData: [{ id: '1', isAssembly: false, catalog: Catalog.Typical }],
-        isTypicalEnable: true
+        isTypicalEnable: true,
+        hasGraphicalTakeoff: false
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.disabledEditAssemblyOrTypicalButtonTooltip',
+        state: 'disabled',
+        selectedRowsData: [{ id: '1', isAssembly: false, catalog: Catalog.TopazComponent }],
+        isTypicalEnable: true,
+        hasGraphicalTakeoff: false
       },
       {
         tooltip: 'estimateTakeoffFeature.disabledEditAssemblyOrTypicalButtonTooltip',
         state: 'disabled',
         selectedRowsData: [],
-        isTypicalEnable: true
+        isTypicalEnable: true,
+        hasGraphicalTakeoff: false
       },
     ].forEach((testcase) => {
-      it(`should provide a translated tooltip of edit assembly or typical button if button is ${testcase.state} and isTypicalEnable is ${testcase.isTypicalEnable}`, () => {
+      it(`should provide a translated tooltip of edit assembly or typical button if button is ${testcase.state}, isTypicalEnable is ${testcase.isTypicalEnable} and hasGraphicalTakeoff is ${testcase.hasGraphicalTakeoff}`, () => {
         const stateService = TestBed.inject(StateService);
         stateService.isTypicalsEnabled$ = of(testcase.isTypicalEnable);
 
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        component.hasGraphicalTakeoff = testcase.hasGraphicalTakeoff;
         fixture.detectChanges();
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate').and.callThrough();

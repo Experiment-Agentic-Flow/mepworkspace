@@ -142,6 +142,27 @@ describe('Import Item Reduced', () => {
 
       expect(result.selectedFile.progressValue).toEqual(60);
     });
+
+    it('should ignore upload progress changes when the progress value exceeds 100%', () => {
+      const event = { loadedBytes: 120 };
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 100,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: ImportItemsStatus.awaitingFileUpload,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.fileUploadProgressChanged({ loadedBytes: event.loadedBytes, bytesTotal: 100 })
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(100);
+    });
   });
 
   describe('fileUploadCompleted', () => {
@@ -208,14 +229,14 @@ describe('Import Item Reduced', () => {
   });
 
   describe('fileExtractionCompleted', () => {
-    it('should increase file progress value when file extraction completed', () => {
+    it('should update the status when file extraction completed', () => {
       const result = importItemsReducer(
         {
           ...state,
           selectedFile: {
             file: new File([''], 'filename'),
             id: 'id-1',
-            progressValue: 0,
+            progressValue: 100,
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
             importStatus: undefined,
@@ -225,7 +246,6 @@ describe('Import Item Reduced', () => {
         ImportItemsActions.fileExtractionCompleted()
       );
 
-      expect(result.selectedFile.progressValue).toEqual(5);
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionCompleted);
     });
   });
@@ -248,7 +268,7 @@ describe('Import Item Reduced', () => {
         ImportItemsActions.dataStagingInProgress()
       );
 
-      expect(result.selectedFile.progressValue).toEqual(5);
+      expect(result.selectedFile.progressValue).toEqual(2);
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataStagingInProgress);
     });
   });
@@ -436,7 +456,7 @@ describe('Import Item Reduced', () => {
   });
 
   describe('confirmImport', () => {
-    it('should update the status to confirm import', () => {
+    it('should update the status to confirming import when confirmation requested', () => {
       const result = importItemsReducer(
         {
           ...state,
@@ -451,10 +471,8 @@ describe('Import Item Reduced', () => {
       );
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.confirmingImport);
     });
-  });
 
-  describe('confirmImportFailed', () => {
-    it('should update the status to finalizing migration failed', () => {
+    it('should update the status to confirm import failed when confirmation fails', () => {
       const result = importItemsReducer(
         {
           ...state,
@@ -471,8 +489,8 @@ describe('Import Item Reduced', () => {
     });
   });
 
-  describe('importSuccess', () => {
-    it('should update the status to migration finalized', () => {
+  describe('importCompleted', () => {
+    it('should update the status to import success', () => {
       const result = importItemsReducer(
         {
           ...state,
@@ -483,7 +501,7 @@ describe('Import Item Reduced', () => {
             importStatus: undefined,
           } as any,
         },
-        ImportItemsActions.importSuccess()
+        ImportItemsActions.importCompletedSuccess()
       );
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.importSuccess);
     });
@@ -516,4 +534,20 @@ describe('Import Item Reduced', () => {
       expect(result.selectedFile.hasError).toEqual(true);
     });
   });
+
+  describe('Cancellation', () => {
+    it('should set the import status to cancelling when cancellation requested', () => {
+      const selectedFile = createSelectedFile();
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile,
+        },
+        ImportItemsActions.importCancelRequested()
+      );
+
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.importCancelling);
+    })
+
+  })
 });
