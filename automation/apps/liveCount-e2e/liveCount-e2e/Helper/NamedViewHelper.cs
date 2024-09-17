@@ -51,10 +51,10 @@ namespace liveCount_e2e.Helper
       _canvasLeftHandNavigationToolbarPage.ClickDeleteNamedViewButton(index);
     }
 
-    public void RetrieveSavedViewByIndex(int index)
+    public void AccessSavedNamedViewByIndex(int index)
     {
-      _canvasLeftHandNavigationToolbarPage.ClickSavedNamedViewText(0);
-      _canvasLeftHandNavigationToolbarPage.ClickNamedViewsCloseButton();
+      _canvasLeftHandNavigationToolbarPage.ClickSavedNamedViewText(index);
+      _canvasLeftHandNavigationToolbarPage.ClickCloseLeftHandSidePanelButton();
     }
   }
 }
