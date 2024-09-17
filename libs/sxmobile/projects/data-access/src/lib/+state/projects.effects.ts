@@ -153,7 +153,7 @@ export class SxmobileProjectsEffects {
           .pipe(
             map((response) => {
               if (response.status === 204) {
-                return ProjectsActions.loadListProductsSuccess({ listProducts: mockProductsResponse });
+                return ProjectsActions.refreshListProducts();
               }
               return ProjectsActions.loadListProductsSuccess({ listProducts: response.body as any });
             }),
