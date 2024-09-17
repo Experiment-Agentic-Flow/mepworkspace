@@ -10,10 +10,7 @@ import {
   PurchaseList,
   QuantityUom,
 } from '@hcworkspace/sxmobile/projects/model';
-import {
-  CUSTOM_ITEM,
-  MOCK_PURCHASE_LIST_ITEMS,
-} from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
+import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [

@@ -7,10 +7,7 @@ import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProjectsActions from './projects.actions';
 import { IndustryType, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import {
-  CUSTOM_ITEM,
-  MOCK_PURCHASE_LIST_ITEMS,
-} from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
+import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
