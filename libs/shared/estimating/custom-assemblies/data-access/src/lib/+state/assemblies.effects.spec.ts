@@ -18,8 +18,7 @@ import {
   ItemRequest,
   ItemSourceType,
   ItemsRequest,
-  ItemsResponse,
-  ListCategories,
+  ItemsResponse,  
   MeasureType,
   OperationType,
   ReplaceAssemblyRequest,
@@ -30,12 +29,11 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import { TrimbleContentListItem } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { AssembliesService } from '../services/assemblies.service';
 import { ContentListManagerService } from '../services/content-list-manager.service';
@@ -44,6 +42,7 @@ import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 
 describe('AssembliesEffects', () => {
   let actions$: Observable<any>;
@@ -54,10 +53,6 @@ describe('AssembliesEffects', () => {
 
   const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
     sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
-  };
-
-  const mockCategories: ListCategories = {
-    rootIdentifier: 'dummyRootIdentifier',
   };
 
   beforeEach(() => {
@@ -73,9 +68,6 @@ describe('AssembliesEffects', () => {
     });
 
     trimbleContentExplorerApi = MockService(TrimbleContentExplorerApi, {
-      // getExtendedData() {
-      //   return EMPTY;
-      // },
       updateDiscoveryItemsWithCustomProperties(discountItems, laborUnits) {
         return Promise.resolve(
           discountItems.map((item) => ({
@@ -259,6 +251,7 @@ describe('AssembliesEffects', () => {
 
       customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
       customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([]));
+      jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue({} as DiscoveryItem);
 
       actions$ = hot('-a-|', {
         a: AssembliesActions.searchForItems({
@@ -321,6 +314,7 @@ describe('AssembliesEffects', () => {
 
       customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of([]));
       customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([contentListItem]));
+      jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue({} as DiscoveryItem);
 
       actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [assemblyItemToAdd] }) });
 
@@ -391,6 +385,7 @@ describe('AssembliesEffects', () => {
 
       customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
       customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([contentListItem]));
+      jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue({} as DiscoveryItem);
 
       actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: assemblyItemsToAdd }) });
 
@@ -429,8 +424,8 @@ describe('AssembliesEffects', () => {
 
       const serviceErrorResponse = cold('#', null, errorResponse);
       customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(serviceErrorResponse);
-
       customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of(contentListItem));
+      jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue({} as DiscoveryItem);
 
       actions$ = hot('-a-|', {
         a: AssembliesActions.searchForItems({
@@ -537,6 +532,7 @@ describe('AssembliesEffects', () => {
 
       customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
       customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([contentListItem]));
+      jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue({} as DiscoveryItem);
 
       actions$ = hot('-a-|', {
         a: AssembliesActions.searchForItems({
@@ -607,6 +603,7 @@ describe('AssembliesEffects', () => {
 
       customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
       customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([]));
+      jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue({} as DiscoveryItem);
 
       actions$ = hot('-a-|', {
         a: AssembliesActions.searchForItems({
@@ -630,9 +627,90 @@ describe('AssembliesEffects', () => {
       });
     });
 
+    it('should call map to discovery item with correct parameters', () => {
+      const discoveryItemsResponse = {
+        componentId: '1',
+        product: {
+          name: 'Stud (Wedge) Anchor - Plated Steel',
+          manufacturerName: 'Powers Fasteners',
+          class: 'Anchors',
+          line: 'Plated Steel Anchors',
+          type: 'Wedge Anchor',
+          installationType: 'Plated Steel',
+        },
+        componentName: '3/8-16 x 2-1/4"',
+        attributes: { measureType: MeasureType.Length, material: 'Steel', color: 'Red', finish: 'Plated' },
+        references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as DiscoveryReference,
+        componentGroup: 'Hardware',
+      } as DiscoveryItemResponse;
+
+      const discoveryItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        manufacturerName: 'Powers Fasteners',
+        itemType: 'Wedge Anchor',
+        material: 'Steel',
+        measureType: 'Length',
+        catalogNumber: '7410SD1',
+        color: 'Red',
+        size: '3/8-16 x 2-1/4"',
+        finish: 'Plated',
+        installationType: 'Plated Steel',
+        laborHours: undefined,
+        laborQuantity: undefined,
+        laborValues: {},
+        modelSources: [],
+        priceQuantity: undefined,
+        unitPrice: undefined,
+      } as DiscoveryItem;
+
+      const contentListItem = {
+        id: '1',
+        description: 'Stud (Wedge) Anchor - Plated Steel',
+        itemProps: {
+          size: '3/8-16 x 2-1/4"',
+          priceQuantity: 0,
+          laborQuantity: 0,
+          measureType: 'length',
+          unitPrice: 1,
+          laborHours: 1,
+        },
+        listId: '1',
+        source: 'contentListManager',
+        sourceIdentifier: '1',
+      } as ContentListItem;
+
+      const spy = jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem');
+
+      customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of([discoveryItemsResponse]));
+      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([contentListItem]));
+      jest
+        .spyOn(trimbleContentExplorerApi, 'updateDiscoveryItemsWithCustomProperties')
+        .mockResolvedValue(Promise.resolve([discoveryItem]));
+
+      actions$ = hot('-a-|', {
+        a: AssembliesActions.searchForItems({
+          assemblyItems: [
+            {
+              id: '1',
+              calculationBase: CalculationBaseType.Length,
+              sourceId: '1',
+              source: ItemSourceType.Topaz,
+            } as AssemblyItemUi,
+          ],
+        }),
+      });
+
+      const effect = TestBed.inject(AssembliesEffects);
+
+      expect(effect.searchForItems$).toSatisfyOnFlush(() => {
+        expect(spy).toBeCalledWith(discoveryItemsResponse, LaborUnits.TrimbleLabor);
+      });
+    });
+
     it('should call updateDiscoveryItemsWithCustomProperties when featureTopazUserPricing is true', () => {
       featureFlagsApi.featureTopazUserPricing$ = of(true);
-      const topazItems = [
+      const discoveryItemsResponse = [
         {
           componentId: '1',
           product: {
@@ -650,33 +728,33 @@ describe('AssembliesEffects', () => {
         },
       ] as DiscoveryItemResponse[];
 
-      const discoveryItems = [
-        {
-          id: '1',
-          itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
-          manufacturerName: 'Powers Fasteners',
-          itemType: 'Wedge Anchor',
-          material: 'Steel',
-          measureType: 'Count',
-          catalogNumber: '7410SD1',
-          color: 'Red',
-          size: '3/8-16 x 2-1/4"',
-          finish: 'Plated',
-          installationType: 'Plated Steel',
-          laborHours: undefined,
-          laborQuantity: undefined,
-          laborValues: {},
-          modelSources: [],
-          priceQuantity: undefined,
-          unitPrice: undefined,
-        },
-      ] as DiscoveryItem[];
+      const discoveryItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        manufacturerName: 'Powers Fasteners',
+        itemType: 'Wedge Anchor',
+        material: 'Steel',
+        measureType: 'Count',
+        catalogNumber: '7410SD1',
+        color: 'Red',
+        size: '3/8-16 x 2-1/4"',
+        finish: 'Plated',
+        installationType: 'Plated Steel',
+        laborHours: undefined,
+        laborQuantity: undefined,
+        laborValues: {},
+        modelSources: [],
+        priceQuantity: undefined,
+        unitPrice: undefined,
+      } as DiscoveryItem;
 
-      customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+      jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue(discoveryItem);
+
+      customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(discoveryItemsResponse));
       customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([]));
       const updateDiscoveryItemsWithCustomPropertiesSpy = jest
         .spyOn(trimbleContentExplorerApi, 'updateDiscoveryItemsWithCustomProperties')
-        .mockResolvedValue(Promise.resolve(discoveryItems));
+        .mockResolvedValue(Promise.resolve([discoveryItem]));
 
       actions$ = hot('-a-|', {
         a: AssembliesActions.searchForItems({
@@ -694,13 +772,13 @@ describe('AssembliesEffects', () => {
       const effect = TestBed.inject(AssembliesEffects);
 
       expect(effect.searchForItems$).toSatisfyOnFlush(() => {
-        expect(updateDiscoveryItemsWithCustomPropertiesSpy).toBeCalledWith(discoveryItems, LaborUnits.TrimbleLabor);
+        expect(updateDiscoveryItemsWithCustomPropertiesSpy).toBeCalledWith([discoveryItem], LaborUnits.TrimbleLabor);
       });
     });
 
     it('should not call updateDiscoveryItemsWithCustomProperties when featureTopazUserPricing is false', () => {
       featureFlagsApi.featureTopazUserPricing$ = of(false);
-      const topazItems = [
+      const discoveryItemsResponse = [
         {
           componentId: '1',
           product: {
@@ -717,13 +795,16 @@ describe('AssembliesEffects', () => {
         },
       ] as DiscoveryItemResponse[];
 
-      const discoveryItems = [{ id: '1' }] as DiscoveryItem[];
+      const discoveryItem = {
+        id: '1',
+      } as DiscoveryItem;
+      jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue(discoveryItem);
 
-      customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+      customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(discoveryItemsResponse));
       customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([]));
       const updateDiscoveryItemsWithCustomPropertiesSpy = jest
         .spyOn(trimbleContentExplorerApi, 'updateDiscoveryItemsWithCustomProperties')
-        .mockResolvedValue(Promise.resolve(discoveryItems));
+        .mockResolvedValue(Promise.resolve([discoveryItem]));
 
       actions$ = hot('-a-|', {
         a: AssembliesActions.searchForItems({
