@@ -12,4 +12,5 @@ export enum ImportItemsStatus {
     confirmingImportFailed = 10,
     importSuccess = 11,
     dataAlreadyExtracted = 12,
+    importCancelling = 13
 }
