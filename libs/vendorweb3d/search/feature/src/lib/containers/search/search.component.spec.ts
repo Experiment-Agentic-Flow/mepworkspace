@@ -9,6 +9,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { PRODUCTS_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -27,6 +28,7 @@ describe('SearchComponent', () => {
       toggleTreeView$: of(true),
       setSearchBreadcrumbs: jest.fn(),
       searchBreadcrumbsChanged: jest.fn(),
+      allProducts$: of(PRODUCTS_OBJECT),
     });
 
     await TestBed.configureTestingModule({
@@ -81,5 +83,15 @@ describe('SearchComponent', () => {
     component.onBreadcrumbChange(breadcrumbId);
 
     expect(searchFacade.searchBreadcrumbsChanged).toHaveBeenCalledWith(breadcrumbId);
+  });
+
+  it('should change start from', () => {
+    component.onLoadNextProducts();
+    expect(component.startFrom).toEqual(component.productListConfig.perPage);
+  });
+
+  it('should load products', () => {
+    component.loadItems();
+    expect(component.items).toEqual(PRODUCTS_OBJECT.items);
   });
 });
