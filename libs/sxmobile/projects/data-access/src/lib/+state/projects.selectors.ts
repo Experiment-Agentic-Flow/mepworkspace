@@ -19,7 +19,14 @@ const getListProductsItems = createSelector(getListProducts, (state) => state?.i
 const getListProductsItemsLength = createSelector(getListProductsItems, (state) => state?.length);
 const getListProductsFacets = createSelector(getProjectsState, (state) => state?.facets);
 const getFacetsCommodity = createSelector(getListProductsFacets, (state) => state?.commodity);
-const getActiveCommodity = createSelector(getFacetsCommodity, (state) => state?.filter(item => item.active)?.map(item => item.value));
+const getActiveCommodity = createSelector(getFacetsCommodity, (state) => {
+  // this condition should be treated as all commodities selected
+  if (state?.every(item => item.active) || state?.every(item => !item.active)) {
+    return [];
+  }
+  // otherwise return active items
+  return state?.filter(item => item.active)?.map(item => item.value)
+});
 const getFacetsMaterial = createSelector(getListProductsFacets, (state) => state?.material);
 const getActiveMaterial = createSelector(getFacetsMaterial, (state) => state?.filter(item => item.active)?.map(item => item.value));
 const getFacetsSize = createSelector(getListProductsFacets, (state) => state?.size);
