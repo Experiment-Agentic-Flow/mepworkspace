@@ -76,7 +76,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
         return Promise.resolve(null);
       },
     });
-    trimbleContentExplorerApi.extendedData$ = new BehaviorSubject<TrimbleContentListItem[]>([]);
 
     TestBed.configureTestingModule({
       imports: [
@@ -728,11 +727,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
           assemblyItemFrequency: undefined,
           assemblyItemCalculationBase: undefined,
         };
-        const trimbleContentListItem: TrimbleContentListItem = {
-          id: '99',
-          sourceIdentifier: '99',
-        } as TrimbleContentListItem;
-        (trimbleContentExplorerApi.extendedData$ as Subject<TrimbleContentListItem[]>).next([trimbleContentListItem]);
 
         spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(Promise.resolve([]));
         featureFlagApi.featureTopazUserPricing$ = of(true);
