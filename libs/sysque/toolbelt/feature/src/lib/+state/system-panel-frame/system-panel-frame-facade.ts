@@ -52,10 +52,6 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private backendService: BackendService,
     private dataInitializerService: DataInitializerService
   ) {}  
-  getSysqueConnectFitting(): Observable<Item[]> {
-    let connectState  = this.localStorageService.getStorage('connectFitting') as SysqueElectricalState;
-    return of(connectState.fittingList as Item[]);
-  }
 
   /**
    * Retrieves the SysQue connect fitting variables.
@@ -130,8 +126,8 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.stateManager.getDockedModeState();
   }
 
-  public notifyGetFittingsListAction(system: string, value: any): void {
-    this.store.dispatch(getFittingsListAction({ systemName: system, category: value }));
+  public notifyGetFittingsListAction(system: string, value: any, isSysQueConnect: boolean): void {
+    this.store.dispatch(getFittingsListAction({ systemName: system, category: value, isSysQueConnect: isSysQueConnect }));
   }
 
   public notifyGetCategoryListAction(systemName: string): void {
@@ -143,10 +139,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   public updateLocalStorage(key: string, value: any): void {
-    this.localStorageService.updateDispatchLocalStorage(key, value);
-    if(key===GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY){
-      this.stateManager.setDockedState(value);
-    }
+    this.localStorageService.updateDispatchLocalStorage(key, value);   
   }
 
   public sendPopupRoutingAction(route: string, width: number, height: number): void {
@@ -175,6 +168,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
       this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
         systemName,
         categoryName,
+        false,
       ])
     );
   }

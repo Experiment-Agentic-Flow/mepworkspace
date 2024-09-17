@@ -12,7 +12,7 @@ import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { sysqueFamilyPartTypeList } from '../../../../../../data-access/src/lib/domain/data/sysque-family-part-type-list';
 import { SysQueStateService } from '../../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
-import { SysqueGaugeHelper } from '../../../../../../utils/src/lib/common-helper/sysque-gauge-helper/sysque-gauge-helper';
+
 @Component({
   selector: 'sysque-gauge-component',
   templateUrl: './sysque-gauge-component.html',
@@ -25,15 +25,13 @@ import { SysqueGaugeHelper } from '../../../../../../utils/src/lib/common-helper
  */
 export class SysqueGaugeComponent implements OnInit {
   public state: SysqueElectricalState = new SysqueElectricalState();
-  public previousState: SysqueElectricalState = new SysqueElectricalState();
+  public selectedSystem: string;
   public rotationValue = 0;
   public diameter: string;
   public displayUnit: string;
   public width: number;
   public height: number;
   public familyPartTypeList = sysqueFamilyPartTypeList;
-  private isSystemMatched = true;
-  public helper : SysqueGaugeHelper ;
 
   constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade, private sysqueStateService : SysQueStateService) { }
 
@@ -43,9 +41,7 @@ export class SysqueGaugeComponent implements OnInit {
    */
   public ngOnInit(): void {
     this.sysqueGaugeFacade.initializeSysQueGauge();
-    this.sysqueGaugeFacade.updateLocalStorage("updateFittings", false);
-    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, '');
-this.sysqueGaugeFacade.updateLocalStorage('connectFitting', this.sysqueGaugeFacade.getSystemState());
+    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, ''); 
     this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
   }
 
@@ -109,36 +105,24 @@ this.sysqueGaugeFacade.updateLocalStorage('connectFitting', this.sysqueGaugeFaca
    */
   public async applyGaugeValue(): Promise<void> {
     try {
-      this.sysqueGaugeFacade.updateLocalStorage('connectFittingstate',false);
       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
-      this.previousState = this.sysqueStateService.getElectricalState();
       const systemName = await this.sysqueGaugeFacade.getSelectedElementSystemName();
-      if (systemName !== this.previousState.selectedSystem) {
-       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, systemName);    
-       const newState = this.sysqueStateService.getElectricalState();
-       console.log('System newState:', newState);
-       this.isSystemMatched = false;
+      if (systemName !== this.sysqueGaugeFacade.getSelectedSystemName()) {
+       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, systemName);     
+        this.sysqueStateService.getElectricalState();
       }
-      else{
-      
       this.state = this.sysqueGaugeFacade.getSystemState();
-      console.log('System state:', this.state);
       this.displayUnit = this.state.systemList[0].unitType;
       this.getExistingFittings();
-     
+
       await this.getDiameterAndSizeCheck();
-     this.sysqueGaugeFacade.setSysqueConnectFittingVariables(this.state, this.width, this.height, this.diameter);
-      // this.state.fittingList.forEach((item) => {
-      //   const sizeList: string[] = item.sizeRange.split(',');
-      //   this.helper = new SysqueGaugeHelper(this.sysqueGaugeFacade,this.state);
-      //   this.helper.enableDisableSysQueConnect(item, sizeList);
-      // });
-      this.sysqueStateService.updateProperty('fittingList', this.state.fittingList);
-      if(this.isSystemMatched){
+      this.state.fittingList.forEach((item) => {
+        const sizeList: string[] = item.sizeRange.split(',');
+        this.enableDisableSysQueConnect(item, sizeList);
+      });
+      this.sysqueGaugeFacade.updateDockableState(this.state);
       this.sysqueGaugeFacade.updateSystemState(this.state);
-      }
       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
-    }
       this.sysqueGaugeFacade.closeWindow();
     } catch (error) {
       console.error('An error occurred while applying the gauge value:', error);
@@ -221,12 +205,12 @@ this.sysqueGaugeFacade.updateLocalStorage('connectFitting', this.sysqueGaugeFaca
     }
   }
 
-   /**
+  /**
    * Retrieves the diameter and size check for the SysQue gauge component.
    * If the selected category is not a tray item, it sets the diameter value.
    * Otherwise, it sets the width and height values based on the result.
    */
-   public async getDiameterAndSizeCheck(): Promise<void> {
+  private async getDiameterAndSizeCheck(): Promise<void> {
     const result = (await this.sysqueGaugeFacade.getSysQueConnectFittingVariables()) as string[];
     if (!this.isTrayItem(this.state.selectedCategory)) {
       this.diameter = result[0];

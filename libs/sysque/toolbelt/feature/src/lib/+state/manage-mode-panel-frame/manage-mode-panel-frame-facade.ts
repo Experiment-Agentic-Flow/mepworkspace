@@ -106,6 +106,7 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
       this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
         systemName,
         categoryName,
+        false
       ])
     );
   }

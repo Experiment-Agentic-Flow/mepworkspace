@@ -25,12 +25,28 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
     private stateMangerSvc: SystemStateManager
   ) {}
 
-  setSysqueConnectFittingVariables(dockState: SysqueElectricalState, width: number, height: number, diameter: string): void {
-    let  helper = new SysqueGaugeHelper(dockState, width, height, diameter,this.localStorageService,this.stateMangerSvc);
+  public getSelectedSystemName(): string {
+    return this.localStorageService.getStorage(GlobalConstants.SELECTED_SYSTEM_NAME);
+  }
+
+  public setSysqueConnectFittingVariables(
+    dockState: SysqueElectricalState,
+    width: number,
+    height: number,
+    diameter: string
+  ): void {
+    let helper = new SysqueGaugeHelper(
+      dockState,
+      width,
+      height,
+      diameter,
+      this.localStorageService,
+      this.stateMangerSvc
+    );
     helper.initialLoad();
   }
 
-  updateDockableState(state: SysqueElectricalState): void {
+  public updateDockableState(state: SysqueElectricalState): void {
     this.stateMangerSvc.setDockedState(state);
   }
 
@@ -39,7 +55,7 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
    * @returns The existing dockable state.
    */
   public getExistingDockableState(): SysqueElectricalState {
-   return this.localStorageService.getStorage(GlobalConstants.EXISTING_DOCK_STATE);
+    return this.localStorageService.getStorage(GlobalConstants.EXISTING_DOCK_STATE);
   }
 
   /**
@@ -98,12 +114,12 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
     this.gaugeService.closeWindow();
   }
 
-    /**
- * Retrieves the system name of the selected element.
- * 
- * @returns A promise that resolves to a string representing the system name of the selected element.
- */
- public getSelectedElementSystemName(): Promise<string> {
-  return this.gaugeService.getSelectedElementSystemName();
-}
+  /**
+   * Retrieves the system name of the selected element.
+   *
+   * @returns A promise that resolves to a string representing the system name of the selected element.
+   */
+  public getSelectedElementSystemName(): Promise<string> {
+    return this.gaugeService.getSelectedElementSystemName();
+  }
 }

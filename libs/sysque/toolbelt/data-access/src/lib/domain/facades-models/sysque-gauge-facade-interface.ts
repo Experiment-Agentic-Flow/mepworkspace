@@ -65,6 +65,8 @@ export interface ISysQueGaugeFacade {
    updateDockableState(state: SysqueElectricalState): void;
 
    setSysqueConnectFittingVariables(dockState : SysqueElectricalState, width: number, height: number, diameter: string): void
+
+   getSelectedSystemName(): string;
 }
 
 export const SYSQUE_GAUGE_FACADE_TOKEN = new InjectionToken<ISysQueGaugeFacade>('SYSQUE_GAUGE_FACADE_TOKEN');

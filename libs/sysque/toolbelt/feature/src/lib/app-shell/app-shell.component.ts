@@ -487,7 +487,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       if (event.newValue === '') {
         return;
       }
-      const response: SysQueGaugeReturnCodes = JSON.parse(event.newValue);
+      const response: SysQueGaugeReturnCodes = JSON.parse(event.newValue).response;
       if (response === SysQueGaugeReturnCodes.ResetAll) {
         let existingFittings = this.facade.getExistingFittings();
         if (existingFittings !== null && existingFittings.length !== 0) {
