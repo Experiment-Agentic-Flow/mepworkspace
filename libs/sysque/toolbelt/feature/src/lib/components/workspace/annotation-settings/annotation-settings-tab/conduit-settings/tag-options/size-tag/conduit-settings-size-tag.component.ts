@@ -35,7 +35,6 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
   ];
 
   //Offset initialization
-  offsetLabel = GlobalConstants.OFFSET_LABEL;
   showOffsetSpinButtons = true;
   offsetItems: SysqueNumberBoxVM[] = [];
 
