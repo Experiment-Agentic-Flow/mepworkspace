@@ -248,7 +248,7 @@ namespace hcui_e2e.Steps.SummarySteps
     [Then(@"the summary grid will be updated with the alternate item and prices")]
     public void ThenTheSummaryGridWillBeUpdatedWithTheAlternateItemAndPrices()
     {
-      _summaryHelper.VerifySummaryAfterSupplierPriced(summaryDataList[57], summaryDataList[59], toastMessages[13], summaryDataList[57], true, true);
+      _summaryHelper.VerifySummaryAfterSupplierPriced(summaryDataList[57], summaryDataList[59], toastMessages[13], summaryDataList[57], true, false);
     }
 
     [Given(@"the estimator apply the notification of empty price item")]

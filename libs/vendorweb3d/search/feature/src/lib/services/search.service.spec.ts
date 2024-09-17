@@ -30,6 +30,13 @@ describe('SearchService', () => {
     expect(service).toBeTruthy();
   });
 
+  describe('loadTreeData', () => {
+    it('should call loadTreeData on searchFacade', () => {
+      service.loadTreeData();
+      expect(searchFacade.loadTreeData).toHaveBeenCalled();
+    });
+  });
+
   describe('transformNodes', () => {
     it('should transform nodes correctly', () => {
       const nodes = [
@@ -95,6 +102,35 @@ describe('SearchService', () => {
           hasItems: false,
         },
       ]);
+    });
+
+    it('should handle nodes with schedules but no folders', () => {
+      const nodes = [
+        {
+          id: '1',
+          name: 'Node 1',
+          folders: [],
+          schedules: [{ id: 'sched1', path: '' }],
+        },
+      ];
+
+      const result = service.transformNodes(nodes, 'parentId');
+
+      expect(result).toEqual([
+        {
+          schedules: [{ id: 'sched1', path: '' }],
+          parentId: 'parentId',
+          id: 'parentId/0',
+          text: 'Node 1',
+          hasItems: false,
+        },
+      ]);
+    });
+
+    it('should handle empty nodes array', () => {
+      const result = service.transformNodes([], 'parentId');
+
+      expect(result).toEqual([]);
     });
   });
 

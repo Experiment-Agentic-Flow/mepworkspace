@@ -381,4 +381,38 @@ describe('ItemLibraryContainerComponent', () => {
       expect(trimbleItemLibraryContainer).not.toBeNull();
     });
   });
+
+  describe('Confirming import', () => {
+    it('should display a busy spinner while confirming', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      const importStatusSubject = new BehaviorSubject<ImportItemsStatus>(ImportItemsStatus.confirmingImport);
+      importItemsFacade.importStatus$ = importStatusSubject.asObservable();
+      initComponent();
+
+      importStatusSubject.next(ImportItemsStatus.confirmingImport);
+
+      expect(component.showBusy()).toBeTruthy();
+
+      importStatusSubject.next(ImportItemsStatus.importSuccess);
+
+      expect(component.showBusy()).toBeFalsy();
+    })
+  })
+
+  describe('Cancel import', () => {
+    it('should display a busy spinner while cancelling', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      const importStatusSubject = new BehaviorSubject<ImportItemsStatus>(ImportItemsStatus.confirmingImport);
+      importItemsFacade.importStatus$ = importStatusSubject.asObservable();
+      initComponent();
+
+      importStatusSubject.next(ImportItemsStatus.importCancelling);
+
+      expect(component.showBusy()).toBeTruthy();
+
+      importStatusSubject.next(undefined);
+
+      expect(component.showBusy()).toBeFalsy();
+    })
+  })
 });
