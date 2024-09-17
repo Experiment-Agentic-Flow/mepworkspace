@@ -119,6 +119,10 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       this.isReadonlyContentList.set(list?.isSeeded);
       this.reloadGrid();
     });
+
+    this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.reloadGrid();
+    });
   }
 
   onGridApiReady(gridApi) {

@@ -47,7 +47,7 @@
       </div>
     </div>
 
-    <div *ngIf="areMissing || isError || isEditDuplicateElectricalItemAlert" class="loading-overlay">
+    <div *ngIf="areMissing || isError" class="loading-overlay">
       <dx-dialog id="errorDownload">
         <div class="dialog-content">
           <p class="dialog-title">{{ dialogTitle }}</p>
@@ -58,6 +58,19 @@
           <button class="button-yes-no" [hidden]="isDisapprovalButtonDisabled" (click)="onDisapprovalClick()">
             {{ disapprovalButton }}
           </button>
+        </div>
+      </dx-dialog>
+    </div>
+
+    <div *ngIf = "isEditDuplicateElectricalItemAlert" class="loading-overlay">
+      <dx-dialog id="errorDownload">
+        <div class="dialog-content">
+          <p class="dialog-title">{{ dialogTitle }}</p>
+          <p class="dialog-body">{{ dialogBody }}</p>
+        </div>
+        <div class="button-grid">
+          <button class="button-yes-no" (click)="onOkClick()">Yes</button>
+          <button class="button-yes-no" (click)="onNoClick()">No</button>
         </div>
       </dx-dialog>
     </div>

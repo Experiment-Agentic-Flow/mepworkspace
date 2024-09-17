@@ -19,4 +19,8 @@ export class ImportItemsService {
   confirmImport(requestId: string): Observable<any> {
     return this.httpClient.post(`${this.importItemsBaseURI}/confirmImport`, { requestId });
   }
+
+  cancelImport(requestId: string): Observable<any> {
+    return this.httpClient.post(`${this.importItemsBaseURI}/cancelImport`, { requestId });
+  }
 }

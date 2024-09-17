@@ -2,6 +2,12 @@ import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.mode
 import * as SearchActions from './search.actions';
 import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import {
+  MOCK_PRODUCTS,
+  MOCK_RECORD_COUNT,
+  MOCK_SEARCH_KEY,
+  MOCK_START_INDEX,
+} from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('Search Actions', () => {
   it('should create loadTreeData action', () => {
@@ -63,6 +69,11 @@ describe('Search Actions', () => {
     expect(action.toggleTreeView).toBe(toggleTreeView);
   });
 
+  it('should create resetToggleTreeView action with payload', () => {
+    const action = SearchActions.resetToggleTreeView();
+    expect(action.type).toBe('[TreeView] Reset Toggle Tree View');
+  });
+
   it('should create selectSchedule action with payload', () => {
     const selectedSchedule = {
       path: 'ABB\\Steel',
@@ -121,5 +132,28 @@ describe('Search Actions', () => {
     const action = SearchActions.addNewBreadcrumb({ searchBreadcrumb: breadcrumb });
     expect(action.type).toBe('[Search] Add New Breadcrumb');
     expect(action.searchBreadcrumb).toEqual(breadcrumb);
+  });
+
+  it('should create loadProducts action', () => {
+    const action = SearchActions.loadProducts({
+      searchWords: MOCK_SEARCH_KEY,
+      recordCount: MOCK_RECORD_COUNT,
+      startIndex: MOCK_START_INDEX,
+    });
+    expect(action.type).toBe('[Search] Load Products');
+  });
+
+  it('should create loadProductsSuccess action with payload', () => {
+    const products = MOCK_PRODUCTS;
+    const action = SearchActions.loadProductsSuccess({ products });
+    expect(action.type).toBe('[Search] Load Products Success');
+    expect(action.products).toEqual(products);
+  });
+
+  it('should create loadProductsFailure action with payload', () => {
+    const errorMessage = 'Error loading data';
+    const action = SearchActions.loadProductsFailure({ errorMessage });
+    expect(action.type).toBe('[Search] Load Products Failure');
+    expect(action.errorMessage).toBe(errorMessage);
   });
 });
