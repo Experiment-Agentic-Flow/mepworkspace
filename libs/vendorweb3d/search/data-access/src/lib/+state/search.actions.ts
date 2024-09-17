@@ -9,8 +9,14 @@ export const loadTreeDataSuccess = createAction('[TreeView] Load Tree Data Succe
 export const loadTreeDataFailure = createAction('[TreeView] Load Tree Data Failure', props<{ errorMessage: any }>());
 
 export const loadMaterialSchedule = createAction('[TreeView] Load Material Schedule', props<{ id: string }>());
-export const loadMaterialScheduleSuccess = createAction('[TreeView] Load Material Schedule Success', props<{ schedule: MaterialSchedule }>());
-export const loadMaterialScheduleFailure = createAction('[TreeView] Load Material Schedule Failure', props<{ errorMessage: any }>());
+export const loadMaterialScheduleSuccess = createAction(
+  '[TreeView] Load Material Schedule Success',
+  props<{ schedule: MaterialSchedule }>()
+);
+export const loadMaterialScheduleFailure = createAction(
+  '[TreeView] Load Material Schedule Failure',
+  props<{ errorMessage: any }>()
+);
 
 export const selectSchedule = createAction('[TreeView] Select Schedule', props<{ selectedSchedule: Schedule }>());
 
@@ -21,6 +27,8 @@ export const setSearchBreadcrumbs = createAction(
   '[Search] Set Search BreadCrumbs',
   props<{ searchBreadcrumbs: Breadcrumb[] }>()
 );
+
+export const projectsEffectsInit = createAction('[Search] Init');
 
 export const addNewBreadcrumb = createAction('[Search] Add New Breadcrumb', props<{ searchBreadcrumb: Breadcrumb }>());
 
