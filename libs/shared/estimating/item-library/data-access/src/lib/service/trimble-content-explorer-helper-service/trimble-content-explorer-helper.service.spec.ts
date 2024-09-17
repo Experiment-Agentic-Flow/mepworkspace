@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CalculationBaseType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
@@ -10,11 +10,14 @@ import {
   TrimbleContentListItem,
   TrimbleContentProps,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
+import { TrimbleContentExplorerFacade } from '../../+state/trimble-content-explorer/trimble-content-explorer.facade';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { TrimbleContentExplorerHelperService } from './trimble-content-explorer-helper.service';
-import { LaborValues } from '@hcworkspace/shared/content/provider/model';
 
 describe('Service: RegionsIndustriesHelper', () => {
   let service: TrimbleContentExplorerHelperService;
+  let trimbleContentExplorerFacade: TrimbleContentExplorerFacade;
 
   const discoveryItem: DiscoveryItem = {
     id: '548730',
@@ -24,8 +27,32 @@ describe('Service: RegionsIndustriesHelper', () => {
   } as DiscoveryItem;
 
   beforeEach(() => {
+    trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade, {
+      getExtendedData: () => EMPTY,
+      extendedDataLoadedSuccessfully$: of(true),
+    });
+    trimbleContentExplorerFacade.extendedData$ = of([
+      {
+        id: '21757',
+        itemProps: {
+          discountMultiplier: 20,
+          netPrice: 75,
+          customLabor: 6,
+        },
+      },
+      {
+        id: '242756',
+        itemProps: {
+          discountMultiplier: 2,
+          customLabor: 1,
+        },
+      },
+    ] as TrimbleContentListItem[]);
     TestBed.configureTestingModule({
-      providers: [TrimbleContentExplorerHelperService],
+      providers: [
+        TrimbleContentExplorerHelperService,
+        { provide: TrimbleContentExplorerFacade, useValue: trimbleContentExplorerFacade },
+      ],
     });
     service = TestBed.inject(TrimbleContentExplorerHelperService);
   });
@@ -34,4 +61,6 @@ describe('Service: RegionsIndustriesHelper', () => {
     const subject = TestBed.inject(TrimbleContentExplorerHelperService);
     expect(subject).toBeTruthy();
   });
+
+
 });
