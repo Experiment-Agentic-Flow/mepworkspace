@@ -2,9 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
+
 import { SearchService } from '../../services/search.service';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+
+import { ProductCore, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-search',
@@ -16,6 +18,7 @@ export class SearchComponent implements OnInit {
   toggleTreeView$: Observable<boolean>;
 
   breadCrumbs$: Observable<Breadcrumb[]>;
+
   productListConfig: ProductListConfig = {
     perPage: 60,
     itemHeight: 354,
@@ -24,12 +27,14 @@ export class SearchComponent implements OnInit {
     rows: 2,
     margin: 16,
   };
+  startFrom = 0;
   searchKey = 'valve';
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
     private searchService: SearchService
   ) {}
+  items: ProductCore[] = [];
 
   ngOnInit() {
     this.searchService.loadTreeData();
@@ -45,6 +50,7 @@ export class SearchComponent implements OnInit {
     this.breadCrumbs$ = this.searchFacade.searchBreadcrumbs$;
     this.toggleTreeView$ = this.searchFacade.toggleTreeView$;
     this.setBreadcrumbs();
+    this.loadItems();
   }
 
   setBreadcrumbs() {
@@ -66,6 +72,17 @@ export class SearchComponent implements OnInit {
     this.searchFacade.searchBreadcrumbsChanged($event);
   }
 
+  onLoadNextProducts() {
+    this.startFrom += this.productListConfig.perPage;
+    this.searchFacade.loadProducts(this.searchKey, this.startFrom, this.productListConfig.perPage);
+  }
+
+  loadItems() {
+    this.searchFacade.allProducts$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
+      this.items = products.items;
+    });
+    this.searchFacade.loadProducts(this.searchKey, this.startFrom, this.productListConfig.perPage);
+  }
   ngOnDestroy(): void {
     this.unsubscribe.next();
   }

@@ -19,8 +19,11 @@
       <mep-filters></mep-filters>
       <div class="container">
         <mep-products-grid
+          [items]="items"
+          [startFrom]="startFrom"
           [searchKey]=searchKey
           [config]="productListConfig"
+          (loadProducts)="onLoadNextProducts()"
         ></mep-products-grid>
       </div>
     </div>

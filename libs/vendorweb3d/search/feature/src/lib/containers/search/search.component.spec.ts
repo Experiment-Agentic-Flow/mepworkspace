@@ -12,6 +12,7 @@ import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SearchService } from '../../services/search.service';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { ProductsGridComponent } from '../../components/product-grid/products-grid.component';
+import { PRODUCTS_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -35,12 +36,14 @@ describe('SearchComponent', () => {
       searchBreadcrumbs$: of([]),
       toggleTreeView$: of(true),
       selectSchedule$: selectSchedule$.asObservable(), 
-      allProducts$: of([]),
+      allProducts$: of(PRODUCTS_OBJECT),
       setSearchBreadcrumbs: jest.fn(),
       searchBreadcrumbsChanged: jest.fn(),
       resetToggleTreeView: jest.fn(),
       loadProducts: jest.fn()
     };
+     
+    
 
     await TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -136,5 +139,14 @@ describe('SearchComponent', () => {
     const breadcrumbId = 3;
     component.onBreadcrumbChange(breadcrumbId);
     expect(searchFacade.searchBreadcrumbsChanged).toHaveBeenCalledWith(breadcrumbId);
+  });
+  it('should change start from', () => {
+    component.onLoadNextProducts();
+    expect(component.startFrom).toEqual(component.productListConfig.perPage);
+  });
+
+  it('should load products', () => {
+    component.loadItems();
+    expect(component.items).toEqual(PRODUCTS_OBJECT.items);
   });
 });
