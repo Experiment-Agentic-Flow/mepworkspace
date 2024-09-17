@@ -782,6 +782,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       } else {
         this.progressBarBody = '';
         this.progressBarTitle = '';
+        this.acrylicSurfaceService.hide();
       }
       this.cd.detectChanges();
     });
