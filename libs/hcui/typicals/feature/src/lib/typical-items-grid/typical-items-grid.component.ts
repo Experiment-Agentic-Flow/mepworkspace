@@ -59,6 +59,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   dataSource: DataSource;
   hasItems = true;
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
+  selectedWbsCategoryName: string;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -79,21 +80,9 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.selectedWbsCategory.currentValue) {
-      const wbsCategoryName = changes.selectedWbsCategory.currentValue.name;
-      this.gridOptions?.columns?.forEach((col) => {
-        if (col.name.toLowerCase() === wbsCategoryName.toLowerCase()) {
-          //get the initial configuration for the typical-items grid
-          this.configureGrid();
-          this.mepGrid.dxGrid.instance.refresh();
-
-          const rowsLength = this.mepGrid.dxGrid.instance.getVisibleRows().length;
-
-          for (let i = 0; i < rowsLength; i++) {
-            this.mepGrid.dxGrid.instance.cellValue(i, col.dataField, '');
-          }
-          this.mepGrid.dxGrid.instance.refresh();
-        }
-      });
+       const wbsCategoryName = changes.selectedWbsCategory.currentValue.name;
+       this.selectedWbsCategoryName = wbsCategoryName;
+       this.configureGrid();
     }
   }
 
@@ -195,6 +184,14 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     const categoryColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
     const wbsColumn = this.typicalItemsColumnDefinition.wbsColumns.find((col) => col.name === cell.column.name);
 
+    if (cell.column.name.toLowerCase() === this.selectedWbsCategoryName?.toLocaleLowerCase()) {
+      return {
+        wbsNodes: activeCategoryNodes,
+        color: categoryColor,
+        isHidden: true
+      };
+    }
+    
     if (cell.column.name === wbsColumn?.name) {
       return {
         wbsNodes: activeCategoryNodes,
