@@ -87,7 +87,7 @@ export const CUSTOM_ITEM: ProductItem = {
   id: new Date().getTime().toString(),
   thumbnail: null,
   productName: '',
-  quantity: 1,
+  quantity: 100,
   comment: '',
   isCustom: true,
 };
