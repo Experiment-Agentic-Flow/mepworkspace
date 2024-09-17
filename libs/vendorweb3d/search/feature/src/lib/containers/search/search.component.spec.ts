@@ -7,11 +7,11 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { GeneralPageHeaderComponent } from '../../components/general-page-header.component';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { ProductsGridComponent } from '../../components/product-grid/products-grid.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SearchService } from '../../services/search.service';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import { ProductsGridComponent } from '../../components/product-grid/products-grid.component';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -40,7 +40,7 @@ describe('SearchComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [HttpClientTestingModule, MepSpinnerDirectiveStub],
       declarations: [
         SearchComponent,
         MockComponent(MepBreadcrumbComponent),

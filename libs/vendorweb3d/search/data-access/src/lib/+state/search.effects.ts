@@ -2,10 +2,9 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Vendorweb3dSearchFacade } from './search.facade';
 import * as SearchActions from './search.actions';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { catchError, map, concatMap, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SearchService } from '../services/search.service';
-import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 
 @Injectable()
 export class Vendorweb3dSearchEffects {
@@ -36,6 +35,26 @@ export class Vendorweb3dSearchEffects {
           catchError((error) => of(SearchActions.loadMaterialScheduleFailure({ errorMessage: error })))
         )
       )
+    )
+  );
+
+  loadProducts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SearchActions.loadProducts),
+      concatMap((action) => {
+        return this.searchService.getItems(action.searchWords, action.startIndex, action.recordCount).pipe(
+          map((response) => {
+            return SearchActions.loadProductsSuccess({ products: response.data.documents });
+          }),
+          catchError((error) => {
+            return of(
+              SearchActions.loadProductsFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
     )
   );
 }
