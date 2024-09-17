@@ -128,6 +128,24 @@
     }
   }
 
+  .add-custom-item-container {
+    display: flex;
+    padding: 20px;
+    background-color: $col_white;
+    margin-top: 10px;
+    border-radius: 8px;
+  }
+
+  .theme-button-ghost {
+    font-size: $font-size-16;
+    font-weight: $font-weight-semi-bold;
+
+    &:hover, &:active, &:focus {
+      border-color: transparent;
+      background-color: transparent;
+    }
+  }
+
   #goToProjectBtn {
     min-width: 312px;
   }
