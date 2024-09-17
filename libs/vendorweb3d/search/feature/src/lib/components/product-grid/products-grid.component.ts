@@ -1,13 +1,14 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { SearchService } from '@hcworkspace/vendorweb3d/search/data-access';
-import { map } from 'rxjs';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import {
   ProductCore,
+  ProductListConfig,
   ProductTilePosition,
   ProductTileType,
   VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-products-grid',
@@ -15,16 +16,14 @@ import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/data-a
   styleUrl: './products-grid.component.scss',
 })
 export class ProductsGridComponent implements OnInit {
-  @Input() perPage: number;
-  @Input() itemHeight: number;
-  @Input() itemWidth: number;
-  @Input() columns: number;
-  @Input() rows: number;
-  @Input() margin: number;
+  @Input() searchKey: string;
+  @Input() config: ProductListConfig;
+
+  private unsubscribe$ = new Subject<void>();
 
   items: ProductCore[] = [];
   virtualItems: VirtualProduct[] = [];
-  isLoading = false;
+  isLoading = true;
 
   startFrom = 0;
   containerHeight = 0;
@@ -36,12 +35,13 @@ export class ProductsGridComponent implements OnInit {
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductTilePosition = ProductTilePosition;
   constructor(
-    private searchService: SearchService,
-    private productListScrollService: ProductListScrollService
+    private productListScrollService: ProductListScrollService,
+    private searchFacade: Vendorweb3dSearchFacade
   ) {}
   ngOnInit() {
-    this.endIndex = this.rows * this.columns;
-    this.loadItems(this.startFrom, this.perPage);
+    this.endIndex = this.config.rows * this.config.columns;
+    this.searchFacade.loadProducts(this.searchKey, this.startFrom, this.config.perPage);
+    this.loadProducts();
   }
   onScroll(event: Event) {
     if (!this.isLoading) {
@@ -53,7 +53,7 @@ export class ProductsGridComponent implements OnInit {
       this.startIndex = this.productListScrollService.getStartIndex(rangeStart);
       this.endIndex = this.productListScrollService.getEndIndex(rangeEnd);
 
-      if (this.endIndex - this.columns < this.items.length) {
+      if (this.endIndex - this.config.columns < this.items.length) {
         this.setVirtualItems(this.startIndex, this.endIndex);
       }
     }
@@ -78,47 +78,33 @@ export class ProductsGridComponent implements OnInit {
     }
   }
   loadNext(index: number) {
-    if (index + 1 === this.startFrom + this.perPage) {
+    const isLoadNext =
+      index + 1 === this.startFrom + this.config.perPage &&
+      this.config.perPage > this.config.rows * this.config.columns;
+    if (isLoadNext) {
       this.isLoading = true;
-      this.loadItems(this.startFrom, this.perPage);
-      this.startFrom += this.perPage;
-    } else {
-      this.isLoading = false;
+      this.startFrom += this.config.perPage;
+      this.searchFacade.loadProducts(this.searchKey, this.startFrom, this.config.perPage);
     }
   }
-  loadItems(startIndex: number, perPage: number) {
-    this.searchService
-      .getItems(startIndex, perPage)
-      .pipe(
-        map((response) =>
-          response.data.documents.map((doc: any) => ({
-            _id: doc._id,
-            materialName: doc.materialName,
-            longDescription: doc.longDescription,
-            manufacturerName: doc.manufacturerName,
-            productLine: doc.productLine,
-            base64Image: doc.base64Image,
-          }))
-        )
-      )
-      .subscribe((items: ProductCore[]) => {
-        this.items.push(...items);
-        this.isLoading = false;
-        this.productListScrollService.init(
-          this.itemHeight + this.margin,
-          this.itemWidth,
-          this.columns,
-          this.rows,
-          this.margin,
-          this.items.length
-        );
-        this.buildContainer();
-      });
+
+  loadProducts() {
+    this.searchFacade.allProducts$.pipe(takeUntil(this.unsubscribe$)).subscribe((products) => {
+      this.items = products.items;
+      this.isLoading = !products.items.length;
+      this.productListScrollService.init(this.config, this.items.length);
+      this.buildContainer();
+    });
   }
+
   buildContainer() {
     this.totalHeight += this.productListScrollService.getTotalHeight();
     this.containerWidth = this.productListScrollService.getContainerWidth();
     this.containerHeight = this.productListScrollService.getContainerHeight();
     this.setVirtualItems(this.startIndex, this.endIndex);
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }

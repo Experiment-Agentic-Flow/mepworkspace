@@ -2,25 +2,40 @@
 
 .content-container {
   .tab-container {
-    width: 1490px;
-    height: 780px !important;
-    padding-top: 18px;
-    margin-bottom: -80px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    align-self: stretch;
+    margin-top: 20px;
+    margin-right: 36px;
   }
 
   .bottom-container {
-    background-color: $col_background_bottom_gray;
+    bottom: 0;
+    left: 0;
+    right: 0;
     display: flex;
-    height: 120px;
-    padding-top: 24px;
-    padding-right: 24px;
-    padding-left: 24px;
-    justify-content: flex-end;
+    width: 100%;
+    height: 80px;
+    padding-bottom: 22px;
+    padding-left: 35px;
+    padding-right: 35px;
+    justify-content: center;
+    align-items: flex-end;
+    align-self: stretch;
+    background: #f6f6f6;
+    border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
+    position: fixed;
+    z-index: 0;
+    border-right: 0.01px solid #e7e7e7;
     
     .alert-container {
       width: 820px;
       padding-right: 28px;
-      margin-top: -10px;
+      margin-bottom: -14px;
+      height: 62px;
     }
   }
 }

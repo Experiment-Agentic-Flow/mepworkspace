@@ -646,6 +646,7 @@ export class GlobalConstants {
   public static AddServiceMenuItem = 'Add Service';
   public static RemoveServiceMenuItem = 'Remove Service';
   public static LineGraphicsMenuItem = 'Define Line Graphics';
+  public static Accessories = 'Accessories';
 
   //keys for copy fittings
   public static CopiedItems = 'copiedItems';
