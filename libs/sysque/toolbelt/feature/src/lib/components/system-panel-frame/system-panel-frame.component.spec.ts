@@ -427,10 +427,12 @@ describe('SystemPanelFrameComponent', () => {
     expect(getcircuitListSpy).toHaveBeenCalledWith('test panel', 'test project');
     expect(component.circuitList).toEqual(['circuit1', 'circuit2']);
     expect(component.checkBoxConfigs).toEqual([
-      { label: 'circuit1', checked: false },
-      { label: 'circuit2', checked: false },
+      { label: 'circuit1', checked: false, order: 0 },
+      { label: 'circuit2', checked: false, order: 1 },
     ]);
     expect(component.dockedState.projectAndPanelName).toEqual(['test project', 'test panel']);
+    expect(component.dockedState.panelName).toEqual('test panel');
+    expect(component.dockedState.projectName).toEqual('test project');
     expect(component.dockedState.checkBoxConfigs).toEqual([]);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
@@ -1838,7 +1840,8 @@ describe('SystemPanelFrameComponent', () => {
       cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
-      wirefillSpec: ''
+      wirefillSpec: '',
+      panelName: '',
     };
 
     component.dockedState.selectedSystem = 'system';

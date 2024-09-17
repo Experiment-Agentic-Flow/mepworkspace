@@ -59,9 +59,11 @@
 
     .searchItemContainer {
       display: flex;
+      flex: 1;
       flex-flow: row nowrap;
       cursor: pointer;
       padding-left: 12px;
+      padding-right: $spacing-04;
 
       .automated-search-icon {
         color: $col_yellow;

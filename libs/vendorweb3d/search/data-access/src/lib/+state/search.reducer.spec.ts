@@ -4,11 +4,10 @@ import * as SearchActions from './search.actions';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { MaterialSchedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import { MOCK_PRODUCTS, PRODUCTS_EMPTY_STATE } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('Search Reducer', () => {
-  const mockBreadcrumbs: Breadcrumb[] = [
-    { id: 'homePage', name: 'Home Page', path: '/homePage' }
-  ];
+  const mockBreadcrumbs: Breadcrumb[] = [{ id: 'homePage', name: 'Home Page', path: '/homePage' }];
 
   const mockTreeDataResponse: TreeNode[] = [
     {
@@ -63,6 +62,7 @@ describe('Search Reducer', () => {
         selectedSchedule: { path: '', id: '' },
         toggleTreeView: true,
         searchBreadcrumbs: [],
+        products: PRODUCTS_EMPTY_STATE,
       },
       action
     );
@@ -219,6 +219,31 @@ describe('Search Reducer', () => {
 
       const newState = searchReducer(initialState, action);
       expect(newState.toggleTreeView).toEqual(true);
+    });
+
+    it('should clear toggleTreeView when reset action was called', () => {
+      const action = SearchActions.resetToggleTreeView();
+
+      const originalState = { ...initialState, toggleTreeView: false };
+      const result = searchReducer(originalState, action);
+
+      expect(result.toggleTreeView).toEqual(initialState.toggleTreeView);
+    });
+  });
+
+  describe('Load Products Success', () => {
+    it('should update the state with the loaded products', () => {
+      const action = SearchActions.loadProductsSuccess({ products: MOCK_PRODUCTS });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.products.items).toEqual(MOCK_PRODUCTS);
+    });
+
+    it('should handle empty array value', () => {
+      const action = SearchActions.loadProductsSuccess({ products: [] });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.products.items).toEqual([]);
     });
   });
 });

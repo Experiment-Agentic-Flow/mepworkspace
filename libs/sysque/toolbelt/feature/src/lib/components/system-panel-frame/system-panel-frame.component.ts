@@ -268,6 +268,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.ClearValueOnProjectChange();
     this.dockedState.projectName = event;
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.wireSpecList = await this.facade.getWireFillList(event, this.dockedState.selectedCategory);
   }
 
@@ -497,12 +498,14 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.disableApplyBtn = true;
     this.circuitList = await this.facade.getCircuitList(event.PanelName, event.ProjectName);
 
-    this.circuitList.forEach((element) => {
-      this.checkBoxConfigs.push(CheckBoxConfig.create(element, false));
+    this.circuitList.forEach((element, index) => {
+      this.checkBoxConfigs.push(CheckBoxConfig.create(element, false, index));
     });
 
     this.dockedState.projectAndPanelName = [event.ProjectName, event.PanelName];
     this.dockedState.checkBoxConfigs = [];
+    this.dockedState.panelName = event.PanelName;
+    this.dockedState.projectName = event.ProjectName;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
@@ -750,7 +753,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   /**
-   * This method updates the systems list in the state 
+   * This method updates the systems list in the state
    * @param isVisibilityChanged - if the visibility of the system was changed
    * @param systemSelected - the system selected
    */
@@ -791,7 +794,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     }
   }
-
 
   //#endregion
 
@@ -900,7 +902,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public onRightClick(e: MouseEvent): void {
     if (
       this.selectedItems.length > 0 &&
-      this.srcSelectedSystem !== this.dockedState.selectedSystem &&
       (e.target as Element).tagName.toLowerCase() !== 'img'
     ) {
       this.showRightClickMenu = true;
@@ -927,7 +928,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       .subscribe((data) => {
         this.selectedItems = data;
       });
-    if (!this.selectedItems.includes(e)) {
+    if (!this.selectedItems.some((item) => item.id === e.id && item.name === e.name && item.fittingType === e.fittingType)) {
       this.selectedItems.push(e);
     }
     this.srcSelectedSystem = this.dockedState.selectedSystem;

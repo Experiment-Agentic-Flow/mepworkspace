@@ -17,13 +17,15 @@ export class SearchComponent implements OnInit {
     perPage: 60,
     itemHeight: 354,
     itemWidth: 275,
-    columns: 4,
+    columns: 3,
     rows: 2,
     margin: 16,
   };
+  searchKey = 'valve';
   constructor(private searchFacade: Vendorweb3dSearchFacade) {}
 
   ngOnInit() {
+    this.searchFacade.resetToggleTreeView();
     this.breadCrumbs$ = this.searchFacade.searchBreadcrumbs$;
     this.toggleTreeView$ = this.searchFacade.toggleTreeView$;
     this.setBreadcrumbs();

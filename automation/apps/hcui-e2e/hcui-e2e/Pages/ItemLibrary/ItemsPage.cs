@@ -15,7 +15,7 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     private By _byCancelButton = By.Id("cancelButton");
     private By _byCatalogNumber = By.CssSelector("[data-test-field = 'itemProps.catalogNumber']");
-    private By _byCountTxtBox = By.CssSelector("#countInput > div > div.dx-texteditor-input-container > input");    
+    private By _byCountTxtBox = By.CssSelector("#countInput > div > div.dx-texteditor-input-container > input");
     private By _byCreateItemButton = By.Id("createContentListItem");
     private By _byCreateNewCustomItembutton = By.Id("btnCreateNewCustomItem");
     private By _byDeleteButton = By.Id("deleteContentListItem");
@@ -143,7 +143,7 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void HitTabKey() => ActionsHelper.HitTabKey();
 
-    public void IsCreateItemButtonEnabled() => ActionsHelper.IsElementDisplayed(_byCreateItemButton);
+    public void IsCreateItemButtonEnabled() => ActionsHelper.IsElementDisplayed(_byCreateItemButton, Times.THREE_SECONDS);
 
     public void IsDeleteButtonEnabled() => ActionsHelper.IsElementDisplayed(_byDeleteButton, Times.FIVE_SECONDS);    // set the time to 5 seconds because the button is not always enabled
 
