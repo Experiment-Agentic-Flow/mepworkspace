@@ -116,6 +116,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           returnedMatrix.c = -returnedMatrix.c;
         }
 
+        this.drawingCompareConfig.drawingCompareMode = this.drawingCompareMode;
         this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix);
         this.currentMatrix = returnedMatrix;
 

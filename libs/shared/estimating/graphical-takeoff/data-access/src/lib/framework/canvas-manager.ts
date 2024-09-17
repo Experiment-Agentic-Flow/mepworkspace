@@ -12,6 +12,7 @@ import {
   DEFAULT_POINT_TEXT_BACKGROUND,
   DEFAULT_POINT_TEXT_COLOR,
   DrawingCompareConfig,
+  DrawingCompareMode,
   ImageName,
   LATEST_ANNOTATION_VERSION,
   LinkedView,
@@ -692,7 +693,8 @@ export class CanvasManager {
         ActiveCanvas.applyTransform(
           revisedImage,
           revisedImageConfig.transformMatrix,
-          Math.abs(originalImage.angle).toFixed(0) === '0'
+          Math.abs(originalImage.angle).toFixed(0) === '0',
+          drawingCompareConfig.drawingCompareMode === DrawingCompareMode.manual
         );
       }
 

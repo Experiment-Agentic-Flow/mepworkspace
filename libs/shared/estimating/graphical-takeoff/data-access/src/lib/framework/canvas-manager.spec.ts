@@ -10,6 +10,7 @@ import {
   CalibrationKnownLength,
   CircleStyle,
   CrudOperation,
+  DrawingCompareMode,
   ImageName,
   LinkedView,
   OriginalImageConfig,
@@ -2226,7 +2227,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateObjectDetailScale', () => { 
+  describe('updateObjectDetailScale', () => {
     let groupObj1: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     let groupObj2: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     const options = { isNew: false, unCount: false, notify: true, context: null };
@@ -3935,6 +3936,7 @@ describe('CanvasManager', () => {
       const drawingsConfig = <any>{
         originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
         revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
+        drawingCompareMode: DrawingCompareMode.manual
       };
 
       const originalImageConfig = new OriginalImageConfig(
@@ -3990,7 +3992,89 @@ describe('CanvasManager', () => {
       expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformMatrix);
       expect(resetSpy).toHaveBeenCalled();
       expect(applyTransformSpy.calls.all()[0].args).toEqual([<any>originalImg, originalMatrix]);
-      expect(applyTransformSpy.calls.all()[1].args).toEqual([<any>revisedImg, transformMatrix, false]);
+      expect(applyTransformSpy.calls.all()[1].args).toEqual([<any>revisedImg, transformMatrix, false, true]);
+
+      expect(loadImageSpy.calls.all()[0].args[0].url).toEqual('blah://location/of/image1.svg');
+      expect(loadImageSpy.calls.all()[0].args[0].options.name).toEqual('original');
+      expect(loadImageSpy.calls.all()[0].args[0].options.opacity).toEqual(1);
+      expect(loadImageSpy.calls.all()[1].args[0].url).toEqual('blah://location/of/image2.svg');
+      expect(loadImageSpy.calls.all()[1].args[0].transformMatrix).toEqual(transformMatrix);
+      expect(loadImageSpy.calls.all()[1].args[0].options.name).toEqual('revised');
+      expect(loadImageSpy.calls.all()[1].args[0].options.opacity).toEqual(1);
+
+      expect(applyColorSpy.calls.all()[0].args).toEqual([<any>originalImg, '#A10000']);
+      expect(applyColorSpy.calls.all()[1].args).toEqual([<any>revisedImg, '#012394']);
+
+      expect(addImgSpy.calls.all()[0].args).toEqual([<any>originalImg]);
+      expect(addImgSpy.calls.all()[1].args).toEqual([<any>revisedImg]);
+
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
+    }));
+
+    it('should call applyTransform with the drawingCompareMode to determine if in manual align mode', fakeAsync(() => {
+      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
+      const drawingsConfig = <any>{
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
+        drawingCompareMode: DrawingCompareMode.auto
+      };
+
+      const originalImageConfig = new OriginalImageConfig(
+        75,
+        150,
+        drawingsConfig.originalDrawing.imagePath,
+        originalMatrix,
+        drawingsConfig.originalDrawing.rotation
+      );
+      const revisedImageConfig = new RevisedImageConfig(
+        75,
+        150,
+        drawingsConfig.revisedDrawing.imagePath,
+        transformMatrix
+      );
+
+      const originalImg = {
+        top: 75,
+        left: 150,
+        originX: 'center',
+        originY: 'center',
+        width: 2300,
+        height: 1800,
+        opacity: 1,
+        name: 'original',
+      } as fabric.Image;
+      const revisedImg = {
+        ...originalImg,
+        opacity: 1,
+        name: 'revised',
+      };
+
+      fabric.textureSize = 1000;
+
+      const textureSpy = spyOn(canvasManager, 'setTextureSize');
+      const resetSpy = spyOn(canvasManager, 'resetDrawingCompare');
+
+      const applyColorSpy = drawingCompareProcessor.applyColorToImage as jasmine.Spy;
+      const addImgSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
+      const applyTransformSpy = ActiveCanvas.applyTransform as jasmine.Spy;
+
+      const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
+      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
+
+      const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
+      loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.resolve(<any>revisedImg));
+
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+      flush();
+
+      expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(originalImg);
+      expect(textureSpy).toHaveBeenCalledWith(4600);
+      expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformMatrix);
+      expect(resetSpy).toHaveBeenCalled();
+      expect(applyTransformSpy.calls.all()[0].args).toEqual([<any>originalImg, originalMatrix]);
+      expect(applyTransformSpy.calls.all()[1].args).toEqual([<any>revisedImg, transformMatrix, false, false]);
 
       expect(loadImageSpy.calls.all()[0].args[0].url).toEqual('blah://location/of/image1.svg');
       expect(loadImageSpy.calls.all()[0].args[0].options.name).toEqual('original');
