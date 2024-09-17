@@ -5,6 +5,7 @@ import * as SearchActions from './search.actions';
 import { catchError, map, concatMap, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SearchService } from '../services/search.service';
+import { Action } from '@ngrx/store';
 
 @Injectable()
 export class Vendorweb3dSearchEffects {
@@ -13,6 +14,10 @@ export class Vendorweb3dSearchEffects {
     protected searchFacade: Vendorweb3dSearchFacade,
     protected searchService: SearchService
   ) {}
+
+  ngrxOnInitEffects(): Action {
+    return { type: SearchActions.projectsEffectsInit.type };
+  }
 
   loadTreeData$ = createEffect(() =>
     this.actions$.pipe(
