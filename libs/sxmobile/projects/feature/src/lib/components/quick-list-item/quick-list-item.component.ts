@@ -88,7 +88,7 @@ export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestr
   }
 
   onFocusOut(): void {
-    if (!this.comment.length && this.productItem.comment.length) {
+    if (!this.comment?.length && this.productItem?.comment?.length) {
       this.projectsFacade.addQuickListItemComment(this.selectedProject?.id, this.productItem, '');
       this.isEditing = !this.isEditing;
 
