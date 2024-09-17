@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { GeneralPageHeaderComponent } from '../../components/general-page-header.component';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -10,6 +10,8 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { ProductsGridComponent } from '../../components/product-grid/products-grid.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { SearchService } from '../../services/search.service';
+import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -21,22 +23,39 @@ describe('SearchComponent', () => {
   let component: SearchComponent;
   let fixture: ComponentFixture<SearchComponent>;
   let searchFacade: Vendorweb3dSearchFacade;
+  let searchService: SearchService;
+  const selectSchedule$ = new Subject<Schedule>();
+  const searchServiceStub = {
+    loadTreeData: jest.fn(),
+    loadSchedule: jest.fn(),
+  };
 
   beforeEach(async () => {
     const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
       searchBreadcrumbs$: of([]),
       toggleTreeView$: of(true),
+      selectSchedule$: selectSchedule$.asObservable(), // Підключити subject як observable
       setSearchBreadcrumbs: jest.fn(),
       searchBreadcrumbsChanged: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, MepSpinnerDirectiveStub],
-      declarations: [SearchComponent, MockComponent(MepBreadcrumbComponent), GeneralPageHeaderComponent, ProductsGridComponent],
+      imports: [HttpClientTestingModule],
+      declarations: [
+        SearchComponent,
+        MockComponent(MepBreadcrumbComponent),
+        GeneralPageHeaderComponent,
+        ProductsGridComponent,
+        MepSpinnerDirectiveStub,
+      ],
       providers: [
         {
           provide: Vendorweb3dSearchFacade,
           useFactory: () => searchFacadeStub,
+        },
+        {
+          provide: SearchService,
+          useFactory: () => MockService(SearchService, searchServiceStub),
         },
         {
           provide: ENVIRONMENT_TYPE,
@@ -48,12 +67,32 @@ describe('SearchComponent', () => {
 
     fixture = TestBed.createComponent(SearchComponent);
     component = fixture.componentInstance;
+    searchService = TestBed.inject(SearchService);
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call loadTreeData on init', () => {
+    expect(searchService.loadTreeData).toHaveBeenCalled();
+  });
+
+  it('should call loadSchedule when selectSchedule$ emits', () => {
+    const schedule: Schedule = { id: 'test-id' } as Schedule;
+    selectSchedule$.next(schedule);
+
+    expect(searchService.loadSchedule).toHaveBeenCalledWith('test-id');
+  });
+
+  it('should unsubscribe from selectSchedule$ on destroy', () => {
+    const unsubscribeSpy = jest.spyOn(component['unsubscribe'], 'next');
+
+    component.ngOnDestroy();
+
+    expect(unsubscribeSpy).toHaveBeenCalled();
   });
 
   it('should initialize with correct observables and set breadcrumbs', () => {
@@ -81,6 +120,18 @@ describe('SearchComponent', () => {
 
     component.onBreadcrumbChange(breadcrumbId);
 
+    expect(searchFacade.searchBreadcrumbsChanged).toHaveBeenCalledWith(breadcrumbId);
+  });
+
+  it('should call setBreadcrumbs during ngOnInit', () => {
+    const setBreadcrumbsSpy = jest.spyOn(component, 'setBreadcrumbs');
+    component.ngOnInit();
+    expect(setBreadcrumbsSpy).toHaveBeenCalled();
+  });
+
+  it('should call searchFacade.searchBreadcrumbsChanged with correct value on breadcrumb change', () => {
+    const breadcrumbId = 3;
+    component.onBreadcrumbChange(breadcrumbId);
     expect(searchFacade.searchBreadcrumbsChanged).toHaveBeenCalledWith(breadcrumbId);
   });
 });
