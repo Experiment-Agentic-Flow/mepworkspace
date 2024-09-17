@@ -138,7 +138,9 @@ export class QuickListComponent implements OnInit, OnDestroy {
   }
 
   addCustomItemToQuickList(): void {
-    this.projectFacade.addToQuickList(this.selectedProject.id, CUSTOM_ITEM);
+    const customItem = { ...CUSTOM_ITEM, id: new Date().getTime().toString() };
+    
+    this.projectFacade.addToQuickList(this.selectedProject.id, customItem);
   }
 
   ngOnDestroy() {
