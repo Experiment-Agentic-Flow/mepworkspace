@@ -89,7 +89,6 @@ export class ProductsGridComponent implements OnInit {
           data,
         });
       }
-      // if (this.totalPages === this.currentPage) return;
       this.loadNext(index);
     }
   }
@@ -126,6 +125,12 @@ export class ProductsGridComponent implements OnInit {
           this.firstLoadCompleted = true;
           this.projectsFacade.setupProductsFacets();
         }
+        if (!listProducts?.length) {
+          this.totalHeight = 0;
+          this.containerWidth = 0;
+          this.containerHeight = 0;
+          return;
+        }
         this.items.push(...listProducts);
         this.isLoading = false;
         this.productListScrollService.init(
@@ -146,7 +151,7 @@ export class ProductsGridComponent implements OnInit {
         filter(([startProductsLoad, searchQuery]) => startProductsLoad && searchQuery !== undefined && searchQuery !== null),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(([startProductsLoad, searchQuery]) => {
+      .subscribe(([, searchQuery]) => {
         this.searchQuery = searchQuery;
         this.items = [];
         this.virtualItems = [];
