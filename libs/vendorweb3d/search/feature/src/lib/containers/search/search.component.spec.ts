@@ -31,16 +31,19 @@ describe('SearchComponent', () => {
   };
 
   beforeEach(async () => {
-    const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
+    const searchFacadeStub = {
       searchBreadcrumbs$: of([]),
       toggleTreeView$: of(true),
-      selectSchedule$: selectSchedule$.asObservable(), // Підключити subject як observable
+      selectSchedule$: selectSchedule$.asObservable(), 
+      allProducts$: of([]),
       setSearchBreadcrumbs: jest.fn(),
       searchBreadcrumbsChanged: jest.fn(),
-    });
+      resetToggleTreeView: jest.fn(),
+      loadProducts: jest.fn()
+    };
 
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, MepSpinnerDirectiveStub],
+      imports: [HttpClientTestingModule],
       declarations: [
         SearchComponent,
         MockComponent(MepBreadcrumbComponent),
@@ -51,11 +54,11 @@ describe('SearchComponent', () => {
       providers: [
         {
           provide: Vendorweb3dSearchFacade,
-          useFactory: () => searchFacadeStub,
+          useValue: searchFacadeStub,
         },
         {
           provide: SearchService,
-          useFactory: () => MockService(SearchService, searchServiceStub),
+          useValue: searchServiceStub,
         },
         {
           provide: ENVIRONMENT_TYPE,
