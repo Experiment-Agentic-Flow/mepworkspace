@@ -100,19 +100,14 @@ export const setSearchQuery = createAction(
   props<{ searchQuery: string }>()
 );
 
-export const addCommodityFilter = createAction(
-  '[Projects] Add commodity filter to the list of applied commodity filters',
-  props<{ commodityFilter: string }>()
-);
-
-export const removeCommodityFilter = createAction(
-  '[Projects] Remove commodity filter from the list of applied commodity filters',
-  props<{ commodityFilter: string }>()
+export const setCommodityActive = createAction(
+  '[Projects] Set commodity active',
+  props<{ commodityFilter: string, active: boolean }>()
 );
 
 export const applyDropdownFilter = createAction(
   '[Projects] Apply dropdown filter',
-  props<{ activeItems: FacetsItem[], dropdownId: string }>()
+  props<{ item: FacetsItem, dropdownId: string }>()
 );
 
 export const addToQuickList = createAction(
@@ -158,3 +153,5 @@ export const loadListProductsSuccess = createAction(
 );
 
 export const loadListProductsFailure = createAction('[Projects] Load List Products Failure', props<{ errorMessage: any }>());
+
+export const setupProductsFacets = createAction('[Projects] Setup products facets');

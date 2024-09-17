@@ -26,7 +26,10 @@ export class SxmobileProjectsFacade {
   allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
   allListProducts$ = this.store.select(projectsQuery.getListProducts);
-  commodity$ = this.store.select(projectsQuery.getListProductsCommodity);
+  commodity$ = this.store.select(projectsQuery.getFacetsCommodity);
+  getActiveCommodity$ = this.store.select(projectsQuery.getActiveCommodity);
+  getActiveMaterial$ = this.store.select(projectsQuery.getActiveMaterial);
+  getActiveSize$ = this.store.select(projectsQuery.getActiveSize);
   dropdownButtons$ = this.store.select(projectsQuery.getListDropdownButtons);
   allListProductsItems$ = this.store.select(projectsQuery.getListProductsItems);
   allListProductsTotalItems$ = this.store.select(projectsQuery.getListProductsTotalItems);
@@ -36,9 +39,6 @@ export class SxmobileProjectsFacade {
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
   selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
   selectedSortOrder$ = this.store.select(projectsQuery.getSelectedSortOrder);
-  getAppliedCommodityFilters$ = this.store.select(projectsQuery.getAppliedCommodityFilters);
-  getAppliedMaterialFilters$ = this.store.select(projectsQuery.getAppliedMaterialFilters);
-  getAppliedSizeFilters$ = this.store.select(projectsQuery.getAppliedSizeFilters);
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
   getQuickLists$ = this.store.select(projectsQuery.getQuickLists);
   getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
@@ -116,16 +116,12 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.setSearchQuery({ searchQuery }));
   }
 
-  addCommodityFilter(commodityFilter: string) {
-    this.store.dispatch(ProjectsActions.addCommodityFilter({ commodityFilter }));
+  setCommodityActive(commodityFilter: string, active: boolean) {
+    this.store.dispatch(ProjectsActions.setCommodityActive({ commodityFilter, active }));
   }
 
-  removeCommodityFilter(commodityFilter: string) {
-    this.store.dispatch(ProjectsActions.removeCommodityFilter({ commodityFilter }));
-  }
-
-  applyDropdownFilter(activeItems: FacetsItem[], dropdownId: string) {
-    this.store.dispatch(ProjectsActions.applyDropdownFilter({ activeItems, dropdownId }));
+  applyDropdownFilter(item: FacetsItem, dropdownId: string) {
+    this.store.dispatch(ProjectsActions.applyDropdownFilter({ item, dropdownId }));
   }
 
   addToQuickList(projectId: string, productItem: ProductItem) {
@@ -162,5 +158,9 @@ export class SxmobileProjectsFacade {
 
   loadListProducts(searchQuery: string, pageNumber: number, pageSize: number) {
     this.store.dispatch(ProjectsActions.loadListProducts({ searchQuery, pageNumber, pageSize }));
+  }
+
+  setupProductsFacets() {
+    this.store.dispatch(ProjectsActions.setupProductsFacets());
   }
 }

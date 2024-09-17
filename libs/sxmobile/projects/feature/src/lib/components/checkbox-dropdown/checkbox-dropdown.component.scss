@@ -1,8 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
-:host ::ng-deep .dx-state-active {
-  background-color: $col_trimble_blue !important;
-  color: $col_white !important;
+.mobile-btn-outlined {
+  text-transform: capitalize;
 }
 
 .toggle-dropdown {
