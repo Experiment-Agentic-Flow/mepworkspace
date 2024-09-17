@@ -133,6 +133,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       cableTrayNumberText: this.dockedState.cableTrayNumberText,
     };
 
+    this.acrylicSurfaceService.show();
     this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
   }
 
@@ -269,6 +270,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       };
     }
 
+    this.acrylicSurfaceService.show();
     this.categoryFacade.sendDrawingOptions(GlobalConstants.RightClickDrawingCommand, dockableDrawingObjectProperties);
     return true;
   }
