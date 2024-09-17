@@ -46,6 +46,11 @@
   }
 }
 
+ // Specific fix after the upgrade to DevExtreme 24.1 to keep the desired padding
+:host ::ng-deep .dx-datagrid-content .dx-datagrid-table .dx-row .dx-editor-cell:not(.dx-datagrid-cell-expandable) {
+  padding-left: $tb_row_padding_left; 
+}
+
 // Non-header row styling
 :host ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row {
   & td {
@@ -57,11 +62,6 @@
 
     &.dx-editor-cell {
       background-color: $col_white;
-    }
-
-    &.dx-editor-cell:not(.dx-datagrid-cell-expandable) { // Specific fix after the upgrade to DevExtreme 24.1 to keep the desired padding
-      background-color: $col_white;
-      padding-left: $tb_row_padding_left; 
     }
 
     & div.dx-template-wrapper {
