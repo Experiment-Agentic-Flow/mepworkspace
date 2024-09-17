@@ -1,7 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+
+import { SearchService } from '../../services/search.service';
+import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+
 import { ProductCore, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
@@ -10,6 +14,7 @@ import { ProductCore, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/
   styleUrls: ['./search.component.scss'],
 })
 export class SearchComponent implements OnInit {
+  private unsubscribe = new Subject<void>();
   toggleTreeView$: Observable<boolean>;
 
   breadCrumbs$: Observable<Breadcrumb[]>;
@@ -24,12 +29,23 @@ export class SearchComponent implements OnInit {
   };
   startFrom = 0;
   searchKey = 'valve';
-  items: ProductCore[] = [];
-  private unsubscribe$ = new Subject<void>();
 
-  constructor(private searchFacade: Vendorweb3dSearchFacade) {}
+  constructor(
+    private searchFacade: Vendorweb3dSearchFacade,
+    private searchService: SearchService
+  ) {}
+  items: ProductCore[] = [];
 
   ngOnInit() {
+    this.searchService.loadTreeData();
+    this.searchFacade.selectSchedule$
+      .pipe(
+        takeUntil(this.unsubscribe),
+        filter((selectedSchedule: Schedule) => !!selectedSchedule.id)
+      )
+      .subscribe((selectedSchedule: Schedule) => {
+        this.searchService.loadSchedule(selectedSchedule.id);
+      });
     this.searchFacade.resetToggleTreeView();
     this.breadCrumbs$ = this.searchFacade.searchBreadcrumbs$;
     this.toggleTreeView$ = this.searchFacade.toggleTreeView$;
@@ -62,13 +78,12 @@ export class SearchComponent implements OnInit {
   }
 
   loadItems() {
-    this.searchFacade.allProducts$.pipe(takeUntil(this.unsubscribe$)).subscribe((products) => {
+    this.searchFacade.allProducts$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
       this.items = products.items;
     });
     this.searchFacade.loadProducts(this.searchKey, this.startFrom, this.productListConfig.perPage);
   }
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }
