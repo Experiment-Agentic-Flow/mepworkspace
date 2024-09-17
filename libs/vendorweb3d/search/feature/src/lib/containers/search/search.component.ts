@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable } from 'rxjs';
+import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
+import { SearchService } from '../../services/search.service';
+import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 
 @Component({
   selector: 'mep-search',
@@ -10,6 +12,7 @@ import { ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
   styleUrls: ['./search.component.scss'],
 })
 export class SearchComponent implements OnInit {
+  private unsubscribe = new Subject<void>();
   toggleTreeView$: Observable<boolean>;
 
   breadCrumbs$: Observable<Breadcrumb[]>;
@@ -21,9 +24,21 @@ export class SearchComponent implements OnInit {
     rows: 2,
     margin: 16,
   };
-  constructor(private searchFacade: Vendorweb3dSearchFacade) {}
+  constructor(
+    private searchFacade: Vendorweb3dSearchFacade,
+    private searchService: SearchService
+  ) {}
 
   ngOnInit() {
+    this.searchService.loadTreeData();
+    this.searchFacade.selectSchedule$
+      .pipe(
+        takeUntil(this.unsubscribe),
+        filter((selectedSchedule: Schedule) => !!selectedSchedule.id)
+      )
+      .subscribe((selectedSchedule: Schedule) => {
+        this.searchService.loadSchedule(selectedSchedule.id);
+      });
     this.searchFacade.resetToggleTreeView();
     this.breadCrumbs$ = this.searchFacade.searchBreadcrumbs$;
     this.toggleTreeView$ = this.searchFacade.toggleTreeView$;
@@ -47,5 +62,9 @@ export class SearchComponent implements OnInit {
 
   onBreadcrumbChange($event: number) {
     this.searchFacade.searchBreadcrumbsChanged($event);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }
