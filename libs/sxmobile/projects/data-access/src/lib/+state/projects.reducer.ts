@@ -388,7 +388,7 @@ export const projectsReducer = createReducer(
     return {
       ...state,
       facets: {
-        commodity: mapFacets(facets.commodity, true),
+        commodity: mapFacets(facets.commodity, false),
         material: mapFacets(facets.material, true),
         size: mapFacets(facets.size, true),
       },
