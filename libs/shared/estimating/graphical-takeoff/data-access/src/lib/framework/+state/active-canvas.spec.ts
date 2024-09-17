@@ -282,6 +282,38 @@ describe('Active Canvas', () => {
       expect(mockImage.left).toEqual(32);
       expect(mockImage.set).toHaveBeenCalledWith({ angle: 0, scaleX: 1.5, scaleY: 2, skewX: 0.4, skewY: 0.7 });
     });
+
+    it('should apply the matrix to the image if in manual align mode', () => {
+      const mockImage = <any>{
+        width: 4032,
+        height: 2880,
+        top: 0,
+        left: 0,
+        set: jasmine.createSpy(),
+      };
+      const matrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const setTranslations = true;
+      const manualAlign = true;
+
+      spyOn(ActiveCanvas, 'getCalculatedTransformMatrixOptions').and.returnValue({
+        angle: 10,
+        scaleX: 1.5,
+        scaleY: 2,
+        skewX: 0.4,
+        skewY: 0.7,
+        translateX: 32,
+        translateY: 42,
+      });
+
+      ActiveCanvas.backgroundCanvas.backgroundImage = mockImage;
+
+      ActiveCanvas.applyTransform(mockImage, matrix, setTranslations, manualAlign);
+
+      expect(ActiveCanvas.getCalculatedTransformMatrixOptions).toHaveBeenCalledWith(mockImage, [1, 2, 3, 4, 5, 6]);
+      expect(mockImage.top).toEqual(42);
+      expect(mockImage.left).toEqual(32);
+      expect(mockImage.set).toHaveBeenCalledWith({ angle: 10, scaleX: 1.5, scaleY: 2, skewX: 0.4, skewY: 0.7 });
+    });
   });
 
   describe('applyBackgroundImageOptions()', () => {

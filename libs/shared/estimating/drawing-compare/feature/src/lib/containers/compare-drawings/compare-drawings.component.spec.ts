@@ -19,7 +19,7 @@ import { EMPTY, of } from 'rxjs';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { CompareDrawingsComponent } from './compare-drawings.component';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { CanvasComponent, CanvasLayoutComponent, CanvasNavigationToolbarComponent, 
+import { CanvasComponent, CanvasLayoutComponent, CanvasNavigationToolbarComponent,
   CanvasToolbarComponent, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -44,7 +44,7 @@ describe('CompareDrawingsComponent', () => {
   let canvasManager: CanvasManager;
   let annotationsFacade: AnnotationsFacade;
   let annotationsConfig: AnnotationsConfig;
-  let toolsProvider: ToolsProvider;  
+  let toolsProvider: ToolsProvider;
   let resetMatrixSpy;
   let createVersionDrawingHubConnectionSpy;
   let drawingCompareSnackbarService;
@@ -89,9 +89,9 @@ describe('CompareDrawingsComponent', () => {
         };
       },
     };
- 
+
     estimatesApi = MockService(EstimatesApiService, {
-      selectedEstimateId$: of('selectedEstimate'), 
+      selectedEstimateId$: of('selectedEstimate'),
   });
 
     resetMatrixSpy = jest.spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
@@ -100,7 +100,7 @@ describe('CompareDrawingsComponent', () => {
       drawingsRealigned$: of(false),
       realignDrawingOverlay() {},
       updateDrawingMatrix() {},
-   });   
+   });
 
     drawingCompareSnackbarService = MockService(DrawingCompareSnackbarService);
     spyOnAllFunctions(drawingCompareSnackbarService);
@@ -156,7 +156,7 @@ describe('CompareDrawingsComponent', () => {
   beforeEach(() => {
     annotationsFacade.drawingCompareMatrix$ = of();
     annotationsFacade.isDrawingAlignError$ = of(false);
-    
+
     fixture = TestBed.createComponent(CompareDrawingsComponent);
     component = fixture.componentInstance;
     component.drawingCompareConfig = <any>{ originalDrawing: { name: 'abc' }, revisedDrawing: { name: 'def' } };
@@ -242,7 +242,7 @@ describe('CompareDrawingsComponent', () => {
     });
 
     describe('drawingCompareMatrix$ subscribe', () => {
-      it('should call loadDrawingsForCompare when the matrix in state changes', () => {
+      it('should set drawingCompareConfig drawingCompareMode and call loadDrawingsForCompare when the matrix in state changes', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         jest.spyOn(canvasManager, 'loadDrawingsForCompare');
@@ -277,6 +277,7 @@ describe('CompareDrawingsComponent', () => {
 
         component.ngOnInit();
 
+        expect(component.drawingCompareConfig.drawingCompareMode).toEqual(DrawingCompareMode.manual);
         expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, resultMatrix);
         expect(component.currentMatrix).toEqual(resultMatrix);
       });
@@ -316,6 +317,7 @@ describe('CompareDrawingsComponent', () => {
 
         component.ngOnInit();
 
+        expect(component.drawingCompareConfig.drawingCompareMode).toEqual(DrawingCompareMode.manual);
         expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, expectedMatrix);
         expect(component.currentMatrix).toEqual(expectedMatrix);
       });
@@ -346,6 +348,7 @@ describe('CompareDrawingsComponent', () => {
 
         component.ngOnInit();
 
+        expect(component.drawingCompareConfig.drawingCompareMode).toEqual(DrawingCompareMode.auto);
         expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix);
         expect(component.currentMatrix).toEqual(returnedMatrix);
       });
@@ -987,12 +990,12 @@ describe('CompareDrawingsComponent', () => {
 
       component.onManualAlignmentComplete();
 
-      const firstInvocationCallOrder =   manualAlignSpy.mock.invocationCallOrder; 
+      const firstInvocationCallOrder =   manualAlignSpy.mock.invocationCallOrder;
       const secondInvocationCallOrder = endRunSpy.mock.invocationCallOrder;
 
       const firstSmallest = firstInvocationCallOrder.reduce((acc, cur) => (acc < cur ? acc : cur));
       const secondSmallest = secondInvocationCallOrder.reduce((acc, cur) => (acc < cur ? acc : cur));
-    
+
       expect(firstSmallest).toBeLessThan(secondSmallest);
     });
   });
@@ -1357,7 +1360,7 @@ describe('CompareDrawingsComponent', () => {
     and created matrix when the featureDrawingVersioningSagaEnabled = true and the values are not null`, () => {
       const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
       jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
-      
+
       const fixture = TestBed.createComponent(CompareDrawingsComponent);
       const component = fixture.componentInstance;
       component.estimateId = 'Est_56789';
