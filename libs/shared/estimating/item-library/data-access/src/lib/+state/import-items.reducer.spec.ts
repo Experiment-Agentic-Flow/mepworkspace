@@ -66,6 +66,13 @@ describe('Import Item Reduced', () => {
 
       expect(result.selectedFile.estimatedTimeRemaining).toEqual(undefined);
     });
+
+    it('should set the status to awaitingUpload', () => {
+      const file = new File([''], 'filename');
+      const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file }));
+
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.awaitingFileUpload);
+    });
   });
 
   describe('awaitingFileUpload', () => {

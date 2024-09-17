@@ -46,7 +46,7 @@ const reducer = createReducer(
       progressValue: 1,
       estimatedTimeRemaining: undefined,
       uploadStartTime: new Date().getTime(),
-      importStatus: undefined,
+      importStatus: ImportItemsStatus.awaitingFileUpload,
       hasError: false,
     },
   })),
