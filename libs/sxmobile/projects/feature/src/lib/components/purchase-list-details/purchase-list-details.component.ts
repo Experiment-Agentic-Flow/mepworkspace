@@ -3,16 +3,22 @@ import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import {
+  IndustryType,
+  PresetList,
+  ProcurementProject,
+  ProductItem,
+  ProductListConfig,
+  PurchaseList
+} from '@hcworkspace/sxmobile/projects/model';
 import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
 import { DeviceWidth } from '../../assets/constants/device-width.constants';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
 import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants';
-import { PURCHASE_LIST_DROPDOWN_BUTTONS } from '../../assets/constants/purchase-list-dropdown-buttons.contants';
-import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
 import { filter } from "rxjs/operators";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
+import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -48,17 +54,44 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   ];
   innerWidth: number;
   toggleVisible = false;
-  purchaseListItems: ProductItem[] = MOCK_PURCHASE_LIST_ITEMS;
   cardView = true;
+  mobileView = window.innerWidth < 534;
   selectedProject: ProcurementProject;
   showSpinner: boolean = true;
-  selectedPurchaseList: PurchaseList;
+  selectedList: PurchaseList | PresetList;
   industrySwitcherVisible = false;
   selectedIndustry: string;
-  productsVisible = true;
   filterButtons = FILTER_BUTTONS;
-  dropdownButtons = PURCHASE_LIST_DROPDOWN_BUTTONS;
   quickList = [];
+  cardViewConfig: ProductListConfig = {
+    perPage: 100,
+    itemHeight: 360,
+    itemWidth: 235,
+    columns: window.innerWidth < 1000 ? (window.innerWidth < 767 ? 2 : 3) : 4,
+    rows: 20,
+    margin: 8,
+  };
+  listViewConfig: ProductListConfig = {
+    perPage: 100,
+    itemHeight: 116,
+    itemWidth: window.innerWidth < 1024 ? (window.innerWidth-38) : (1024-38),
+    columns: 1,
+    rows: 20,
+    margin: 4,
+  };
+  mobileViewConfig: ProductListConfig = {
+    perPage: 100,
+    itemHeight: window.innerWidth + 85,
+    itemWidth: window.innerWidth-48,
+    cardImageWrapperHeight: (window.innerWidth-48)/20*19,
+    columns: 1,
+    rows: 20,
+    margin: 8,
+  };
+  totalItems$: Observable<number>;
+  productsLength$: Observable<number>;
+  commodity$: Observable<FacetsItem[]>;
+  dropdownButtons$: Observable<any[]>;
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
@@ -67,14 +100,20 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
+    this.projectsFacade.refreshListProducts();
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
     this.toggleVisible = this.isToggleVisible();
-    this.projectsFacade.selectedPurchaseList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPurchaseList) => {
-      this.selectedPurchaseList = selectedPurchaseList;
+    this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
+      this.selectedList = selectedList;
     });
     this.setBreadcrumbs();
     this.setIndustry();
     this.handleProductsAddedToQuickList();
+
+    this.commodity$ = this.projectsFacade.commodity$;
+    this.dropdownButtons$ = this.projectsFacade.dropdownButtons$;
+    this.totalItems$ = this.projectsFacade.allListProductsTotalItems$;
+    this.productsLength$ = this.projectsFacade.getListProductsItemsLength$;
   }
 
   handleProductsAddedToQuickList() {
@@ -113,8 +152,8 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
         },
         {
           id: 'purchaseList',
-          name: this.selectedPurchaseList?.name,
-          path: `${this.selectedProject?.id}/${Urls.purchaseList}/${this.selectedPurchaseList?.id}`,
+          name: this.selectedList?.name,
+          path: `${this.selectedProject?.id}/${Urls.purchaseList}/${this.selectedList?.id}`,
         },
       ]);
       this.showSpinner = false;
@@ -141,6 +180,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   sortDirectionChanged($event: string) {}
 
   handleToggleChange($event: string) {
+    this.projectsFacade.refreshListProducts();
     this.cardView = $event === this.toggleConfigs[0].btnId;
   }
 
@@ -193,7 +233,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     return !!this.quickList.find(item => product.id === item.id);
   }
 
-  handleIndustryChange($event: string) {
+  handleIndustryChange($event: IndustryType) {
     this.projectsFacade.changeSelectedIndustry($event);
   }
 
@@ -207,16 +247,12 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
 
   handleFilterButtonClick(button) {
     button.active = !button.active;
-    // todo: temp functionality, will be replaced once api ready for products filtering
-    // In case there are no matched products for users selected criteria, user should see empty screen
-    const someItemsActive = this.filterButtons?.some((item) => item.active);
-    this.productsVisible = !someItemsActive;
   }
 
   navigateToDetails(item: ProductItem): void {
     this.projectsFacade.setSelectedProduct(item);
     this.router.navigate([
-      `projects/${this.selectedProject.id}/purchaselist/${this.selectedPurchaseList.id}/${item.id}`,
+      `projects/${this.selectedProject.id}/purchaselist/${this.selectedList.id}/${item.id}`,
     ]);
   }
 

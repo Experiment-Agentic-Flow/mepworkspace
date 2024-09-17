@@ -14,6 +14,9 @@ export class AnnotationSettingsActionsNames {
     
     static GetTagLocationPath = (): string => '[AnnotationSettings] GetTagLocationPath';
     static GetTagLocationPathSuccess = (): string => '[AnnotationSettings] GetTagLocationPath Success';
+
+    static GetFittingsTagLocationPath = (): string => '[AnnotationSettings] GetFittingsTagLocationPath';
+    static GetFittingsTagLocationPathSuccess = (): string => '[AnnotationSettings] GetFittingsTagLocationPath Success';
    
     static IsCurrentSelectionValid = (): string => '[AnnotationSettings] IsCurrentSelectionValid';
     static IsCurrentSelectionValidSuccess = (): string => '[AnnotationSettings] IsCurrentSelectionValid Success';

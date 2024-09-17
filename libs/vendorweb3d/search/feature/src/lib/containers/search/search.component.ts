@@ -24,6 +24,8 @@ export class SearchComponent implements OnInit {
     rows: 2,
     margin: 16,
   };
+  searchKey = 'valve';
+
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
     private searchService: SearchService

@@ -21,6 +21,7 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { AnnotationSettingsLabelsManager } from '../../../../../utils/src/lib/common-helper/annotation-settings-labels-manager/annotation-settings-labels-manager';
 import { GlobalConstants } from '../../constants/global-constants';
+import { GetFittingsTagLocationPath } from './annotation-settings-actions';
 
 describe('AnnotationSettingsEffects', () => {
   let actions$: Observable<any>;
@@ -159,6 +160,19 @@ describe('AnnotationSettingsEffects', () => {
 
     // Assert
     expect(dispatch).toHaveBeenCalledWith({ type: '[AnnotationSettings] GetTagLocationPath' });
+    expect(select).toHaveBeenCalled();
+  });
+
+  it('should dispatch GetFittingsTagLocationPath action on getfittingsTagLocationPath', () => {
+    // Arrange
+    const dispatch = jest.spyOn(store, 'dispatch');
+    const select = jest.spyOn(store, 'select').mockReturnValue(of('C:\\ProgramData\\Building Data\\Support'));
+
+    // Act
+    facade.getFittingsTagLocationPath();
+
+    // Assert
+    expect(dispatch).toHaveBeenCalledWith({ type: '[AnnotationSettings] GetFittingsTagLocationPath' });
     expect(select).toHaveBeenCalled();
   });
 
@@ -460,7 +474,7 @@ describe('AnnotationSettingsEffects', () => {
     expect(annotationSettingsService.setTagPathValueToStorage).toHaveBeenCalledWith(dataObjName, value);
   });
 
-  it('should set fittind tag path value to storage', () => {
+  it('should set fittings tag path value to storage', () => {
     // Arrange
     const dataObjName = 'test';
     const value = 'test';
