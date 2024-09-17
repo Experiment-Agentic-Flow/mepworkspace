@@ -394,38 +394,40 @@ describe('TakeoffContentService', () => {
         );
       });
 
-      it('should put discount multiplier to 1 when was not set', () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-
-        const stateService = TestBed.inject(StateService);
-        const mockContent = {
-          ...getMockContentItem(),
-          discountMultiplier: null,
-        };
-        stateService.contentProviders$ = of([
-          {
-            providerKey: Catalog.Custom,
-            getContentDetails() {
-              return of(mockContent);
+      [null, undefined].forEach((discountMultiplier) => {
+        it('should put discount multiplier to 1 when was not set in content provider', () => {
+          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+  
+          const stateService = TestBed.inject(StateService);
+          const mockContent = {
+            ...getMockContentItem(),
+            discountMultiplier,
+          };
+          stateService.contentProviders$ = of([
+            {
+              providerKey: Catalog.Custom,
+              getContentDetails() {
+                return of(mockContent);
+              },
             },
-          },
-        ]);
-
-        const subject = TestBed.inject(TakeoffContentService);
-        subject.prepareContentForTakeoff('item-id', Catalog.Custom);
-
-        expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            id: jasmine.any(String),
-            sizes: [],
-            wbsMetadata: undefined,
-            isAssembly: false,
-            laborTotal: 0,
-            priceTotal: 0,
-            discountMultiplier: 1,
-          })
-        );
+          ]);
+  
+          const subject = TestBed.inject(TakeoffContentService);
+          subject.prepareContentForTakeoff('item-id', Catalog.Custom);
+  
+          expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
+            jasmine.objectContaining({
+              id: jasmine.any(String),
+              sizes: [],
+              wbsMetadata: undefined,
+              isAssembly: false,
+              laborTotal: 0,
+              priceTotal: 0,
+              discountMultiplier: 1,
+            })
+          );
+        });  
       });
 
       [
