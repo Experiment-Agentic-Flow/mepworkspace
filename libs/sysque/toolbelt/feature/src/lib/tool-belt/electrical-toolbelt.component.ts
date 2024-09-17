@@ -218,7 +218,8 @@ export class ElectricalToolbeltComponent implements OnInit {
       item.itemName === GlobalConstants.CheckForExceedingFill ||
       item.itemName === GlobalConstants.CheckForExceedingMaxAngle ||
       item.itemName === GlobalConstants.DirectTakeOff|| 
-      item.itemName === 'Apply Panel/Circuit Data'
+      item.itemName === GlobalConstants.ApplyPanelCircuitData ||
+      item.itemName === GlobalConstants.GO_TO_SYSTEM
     ) {
       this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem, dockedState.selectedCategory);
       if(item.itemName === GlobalConstants.DirectTakeOff) {
@@ -256,12 +257,12 @@ export class ElectricalToolbeltComponent implements OnInit {
     let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
     if ([GlobalConstants.ConvertSystem, GlobalConstants.PlaceCoupling, GlobalConstants.ApplyEquipmentDetails, GlobalConstants.ApplySystemData, GlobalConstants.ApplyNominalSize,
-        GlobalConstants.Reporting, GlobalConstants.DirectTakeOff, GlobalConstants.AddDataParameters, GlobalConstants.CodeChecking].includes(item.itemName))
+        GlobalConstants.Reporting, GlobalConstants.DirectTakeOff, GlobalConstants.AddDataParameters, GlobalConstants.CodeChecking, GlobalConstants.GO_TO_SYSTEM].includes(item.itemName))
     {
       let shouldBeDisabled = true;
 
       if (this.selectionExists && ([GlobalConstants.ApplyEquipmentDetails, GlobalConstants.AddDataParameters, GlobalConstants.CodeChecking, 
-        GlobalConstants.Reporting].includes(item.itemName) || dockedState.selectedSystem)) {
+        GlobalConstants.Reporting, GlobalConstants.GO_TO_SYSTEM].includes(item.itemName) || dockedState.selectedSystem)) {
         shouldBeDisabled = false;
       }
       if (item.itemName === GlobalConstants.DirectTakeOff && dockedState.selectedSystem) {
