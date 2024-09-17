@@ -30,6 +30,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
   @Input() projectId: string;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
+  @Input() selectedEstimate: Estimate;
+  @Input() isNewJob: boolean;
 
   @ViewChild('name') jobNameInput: ElementRef<HTMLInputElement>;
 
@@ -124,6 +126,10 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   onShowing() {
     this.selectedProjectId = this.projectId;
     this.setDefaultValues();
+    if(!this.isNewJob) {
+      this.jobForm.controls.name.setValue(this.selectedEstimate.name);
+      this.setDefaultStatus_edit(this.selectedEstimate.status);
+    }
   }
 
   onShown() {
@@ -204,6 +210,10 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.selectedStatusId = this.statusOptions.filter(
       (status) => status.id.localeCompare(NONE, undefined, { sensitivity: 'accent' }) === 0
     )[0].id;
+  }
+
+  setDefaultStatus_edit(name) {
+    this.selectedStatusId = this.statusOptions.filter((status) => status.id == name)[0].id;
   }
 
   onSelectionChanged(event) {
