@@ -7,7 +7,6 @@ import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as TrimbleContentExplorerActions from '../+state/trimble-content-explorer/trimble-content-explorer.actions';
 import { trimbleContentExplorerQuery } from '../+state/trimble-content-explorer/trimble-content-explorer.selectors';
-import { ExtendedDiscoveryItem, TrimbleContentListItem } from '../models/trimble-content-list-item.model';
 import { TrimbleContentExplorerHelperService } from '../service/trimble-content-explorer-helper-service/trimble-content-explorer-helper.service';
 
 @Injectable({
@@ -15,10 +14,8 @@ import { TrimbleContentExplorerHelperService } from '../service/trimble-content-
 })
 export class TrimbleContentExplorerApiService implements TrimbleContentExplorerApi {
   constructor(private store: Store, private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService) {
-    this.extendedData$ = store.select(trimbleContentExplorerQuery.getExtendedData);
     this.listId$ = store.select(trimbleContentExplorerQuery.getListId);
   }
-  extendedData$: Observable<TrimbleContentListItem[]>;
   listId$: Observable<string>;
 
   getExtendedData(topazIds: string[]): void {
@@ -26,10 +23,10 @@ export class TrimbleContentExplorerApiService implements TrimbleContentExplorerA
   }
 
   updateContentItemsWithCustomProperties(contentItems: ContentItem[], laborUnit: LaborUnits): Promise<ContentItem[]> {
-    return this.trimbleContentExplorerHelperService.updateContentItemsWithCustomProperties(contentItems, laborUnit)
+    return this.trimbleContentExplorerHelperService.updateContentItemsWithCustomProperties(contentItems, laborUnit);
   }
 
   updateDiscoveryItemsWithCustomProperties(items: DiscoveryItem[], laborUnit: LaborUnits): Promise<DiscoveryItem[]> {
-    return this.trimbleContentExplorerHelperService.updateDiscoveryItemsWithCustomProperties(items, laborUnit)
+    return this.trimbleContentExplorerHelperService.updateDiscoveryItemsWithCustomProperties(items, laborUnit);
    }
 }
