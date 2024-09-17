@@ -31,6 +31,10 @@
   margin-bottom: 0;
 }
 
+:host ::ng-deep #mepGrid .dx-datagrid .dx-gridbase-container .dx-datagrid-borders .dx-datagrid-rowsview {
+  border-top: 0;
+}
+
 :host ::ng-deep #mepGrid .dx-datagrid-rowsview .dx-datagrid-content {
   margin-top: -1px;
 }
