@@ -29,12 +29,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byLeftHandDrawingsList = By.Id("drawing-list-panel");
     private By _byNamedViewDrawingName = By.Id("viewDrawingName");
     private By _byNamedViewsButton = By.Id("views");
-    private By _byNamedViewsCloseButton = By.CssSelector("[class=\"modus-icons\"]");
     private By _byNamedViewsDeleteButton = By.CssSelector("[class=\"ticons ticons-trash_outline\"]");
     private By _byNamedViewsSaveButton = By.Id("btnSaveView");
     private By _byNamedViewsTextField = By.Id("view-name");
     private By _bySavedNamedViewRow = By.CssSelector("[class=\"view-container\"]");
     private By _bySavedNamedViewText = By.CssSelector("[class=\"name\"]");
+    private By _byCloseLeftHandPanelButton = By.Id("closeLeftCanvasPanelBtn");
 
     #endregion By Locators
 
@@ -54,7 +54,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickNamedViewsButton() => ActionsHelper.Click(_byNamedViewsButton);
 
-    public void ClickNamedViewsCloseButton() => ActionsHelper.Click(_byNamedViewsCloseButton, 1);
+    public void ClickCloseLeftHandSidePanelButton() => ActionsHelper.Click(_byCloseLeftHandPanelButton);
 
     public void ClickNamedViewsSaveButton() => ActionsHelper.Click(_byNamedViewsSaveButton);
 
