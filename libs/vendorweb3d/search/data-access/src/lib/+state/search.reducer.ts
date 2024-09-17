@@ -41,6 +41,16 @@ export const initialState: Vendorweb3dSearchState = {
 
 export const searchReducer = createReducer(
   initialState,
+  on(searchActions.projectsEffectsInit, (state) => {
+    state = { ...state };
+    Object.keys(initialState).forEach((key) => {
+      if (!(key in state)) {
+        state[key] = initialState[key];
+      }
+    });
+    return state;
+  }),
+
   on(searchActions.loadTreeDataSuccess, (state, { nodes }) => ({
     ...state,
     treeData: nodes,
