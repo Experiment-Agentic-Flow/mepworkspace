@@ -97,6 +97,7 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
     return from<Promise<Item[]>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       categoryName,
+      false
     ]));
   }
 

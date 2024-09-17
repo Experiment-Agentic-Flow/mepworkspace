@@ -65,6 +65,7 @@ export class ElectricalSettingsFacade implements IElectricalSettingsFacade {
       this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
         systemName,
         categoryName,
+        false,
       ])
     );
   }
