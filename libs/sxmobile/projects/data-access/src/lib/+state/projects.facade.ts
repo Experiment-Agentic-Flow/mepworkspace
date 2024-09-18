@@ -10,7 +10,7 @@ import {
   PresetList,
   ProcurementProject,
   ProductItem,
-  PurchaseList
+  PurchaseList,
 } from '@hcworkspace/sxmobile/projects/model';
 
 @Injectable()
@@ -133,5 +133,9 @@ export class SxmobileProjectsFacade {
 
   loadListProducts(searchQuery: string, pageNumber: number, pageSize: number) {
     this.store.dispatch(ProjectsActions.loadListProducts({ searchQuery, pageNumber, pageSize }));
+  }
+
+  updateCustomQuickListItemName(projectId: string, productItem: ProductItem, name: string) {
+    this.store.dispatch(ProjectsActions.updateCustomQuickListItemName({ projectId, productItem, name }));
   }
 }

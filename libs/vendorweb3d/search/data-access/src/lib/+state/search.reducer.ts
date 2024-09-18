@@ -18,6 +18,7 @@ export interface Vendorweb3dSearchState {
     searchWords: string;
     startIndex: number;
     recordCount: number;
+    loading: boolean;
   };
 }
 
@@ -36,11 +37,22 @@ export const initialState: Vendorweb3dSearchState = {
     searchWords: null,
     startIndex: null,
     recordCount: null,
+    loading: false
   },
 };
 
 export const searchReducer = createReducer(
   initialState,
+  on(searchActions.projectsEffectsInit, (state) => {
+    state = { ...state };
+    Object.keys(initialState).forEach((key) => {
+      if (!(key in state)) {
+        state[key] = initialState[key];
+      }
+    });
+    return state;
+  }),
+
   on(searchActions.loadTreeDataSuccess, (state, { nodes }) => ({
     ...state,
     treeData: nodes,
@@ -73,13 +85,43 @@ export const searchReducer = createReducer(
     ...state,
     searchBreadcrumbs: state.searchBreadcrumbs.slice(0, index + 1),
   })),
-  on(searchActions.loadProductsSuccess, (state, action) => ({
-    ...state,
-    products: {
-      items: [...state.products.items, ...action.products],
-      searchWords: state.products.searchWords,
-      startIndex: state.products.startIndex,
-      recordCount: state.products.recordCount,
-    },
-  }))
+  on(searchActions.loadProductsSuccess, (state, action) => {
+    return ({
+      ...state,
+      products: {
+        items: [...state.products.items, ...action.products],
+        searchWords: action.searchWords,
+        startIndex: action.startIndex,
+        recordCount: action.recordCount,
+        loading: false
+      },
+    })
+  }),
+
+  on(searchActions.loadProducts, (state, action) => {
+    return ({
+      ...state,
+      products: {
+        ...state.products,
+        loading: true
+      },
+    })
+  }),
+
+  on(searchActions.loadProductsFailure, (state, action) => {
+    return ({
+      ...state,
+      products: {
+        ...state.products,
+        loading: false
+      },
+    })
+  }),
+
+  on(searchActions.clearSearchResults, (state) => {
+    return ({
+      ...state,
+      products: initialState.products
+    })
+  })
 );
