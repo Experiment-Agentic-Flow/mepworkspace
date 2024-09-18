@@ -2058,7 +2058,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('onSelectionChanged', () => {
-    it('should emit selected line item id when a row is selected', () => {
+    it('should emit selected line item id when a single row is selected', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const mockData = [
@@ -2084,6 +2084,32 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should not emit selected line item id when a row is not selected', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mockData = [
+        { annotationGroupId: '1234', id: '1', quantity: 10 },
+        <any>{ annotationGroupId: '1234', id: '2', quantity: 10 },
+      ];
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: mockData,
+        },
+      });
+      fixture.detectChanges();
+
+      const selectedItemIdSpy = spyOn(component.selectedItemId, 'emit');
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [
+        { annotationGroupId: '1235', id: '3', quantity: 10 },
+        { annotationGroupId: '1236', id: '4', quantity: 5 }
+      ] });
+      fixture.detectChanges();
+
+      expect(selectedItemIdSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not emit selected line item id when multiple rows are selected', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const mockData = [
