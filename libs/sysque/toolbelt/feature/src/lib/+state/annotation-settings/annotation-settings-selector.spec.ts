@@ -6,6 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   selectAnnotationSettings,
   selectCurrentSelectionResult,
+  selectFittingsTagLocationPath,
   selectRevitInformation,
   selectTagLocationPath,
 } from './annotation-settings-selector';
@@ -30,6 +31,7 @@ describe('AnnotationSettingsSelector', () => {
             annotationSettings: {},
             displayUnits: DisplayUnit.Metric,
             tagLocationPath: '',
+            fittingsTagLocationPath: '',
             currentSelectionResult: new CurrentSelectionResult(),
           },
         }),
@@ -40,6 +42,7 @@ describe('AnnotationSettingsSelector', () => {
       annotationSettings: new AnnotationSettings(),
       revitInformation: new RevitInformation(),
       tagLocationPath: 'testPath',
+      fittingsTagLocationPath: 'testPath',
       currentSelectionResult: new CurrentSelectionResult(),
     };
     store.setState(state);
@@ -63,6 +66,14 @@ describe('AnnotationSettingsSelector', () => {
   it('should select the feature state', () => {
     // Act
     const result = selectTagLocationPath.projector(state);
+
+    // Assert
+    expect(result).toEqual('testPath');
+  });
+
+  it('should select the feature state', () => {
+    // Act
+    const result = selectFittingsTagLocationPath.projector(state);
 
     // Assert
     expect(result).toEqual('testPath');

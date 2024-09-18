@@ -273,6 +273,16 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.mepGrid.dxGrid.dataSource.reload();
       }
     });
+
+    this.quantityTakeoffManagerFacade.isQuantityRestored$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((isQuantityRestored) => isQuantityRestored !== undefined)
+      )
+      .subscribe((isQuantityRestored) => {
+        (this.mepGrid.dxGrid.dataSource as DataSource).reload();
+      });
+
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
   }
 
@@ -374,7 +384,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     }
   }
 
-  onElementUpdated(e: string){
+  onElementUpdated(e: string) {
     (this.mepGrid.dxGrid.dataSource as DataSource).reload();
   }
 
@@ -769,7 +779,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   deleteTakeoffItem() {
-    let deleteItemId =  this.selectedRow.id ;
+    let deleteItemId = this.selectedRow.id;
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
       primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
@@ -778,11 +788,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       useInnerHTML: true,
     });
 
-    dialogOptions.message = !!this.selectedRow.parentId ? this.translocoService.translate(
-      featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage'
-    ) : this.translocoService.translate(
-      featureScopeName + '.deleteTakeoff.deleteTakeoffMessage'
-    );
+    dialogOptions.message = !!this.selectedRow.parentId
+      ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage')
+      : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage');
 
     const deleteDialog = this.dialogService.customDialog(dialogOptions);
 
