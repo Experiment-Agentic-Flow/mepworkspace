@@ -162,6 +162,12 @@ export class AssemblyMapperService {
       size: item.sizeString,
       totalQuantity: item.quantity,
       unitPrice: item.unitPrice, //unit price per price quantity.
+      discountMultiplier: item.discountMultiplier,
+      netPrice: item.netPrice,
+      priceOrigin: item.priceOrigin,
+      discountOrigin: item.discountOrigin,
+      laborOrigin: item.laborOrigin,
+      laborType: item.laborType
     } as AssemblyItem;
   }
 
