@@ -54,4 +54,8 @@ export class Vendorweb3dSearchFacade {
   loadProducts(searchWords: string, startIndex: number, recordCount: number) {
     this.store.dispatch(SearchActions.loadProducts({ searchWords, startIndex, recordCount }));
   }
+
+  clearSearchResults() {
+    this.store.dispatch(SearchActions.clearSearchResults());
+  }
 }
