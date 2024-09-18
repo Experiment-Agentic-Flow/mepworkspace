@@ -633,7 +633,7 @@ describe('EstimateLineItemService', () => {
   });
 
   describe('calculateLengthCountAssemblyPriceLabor', () => {
-    fit('should make an API version 2.0 request to calculate price/labor information with the specified assembly line item details', () => {
+    it('should make an API version 2.0 request to calculate price/labor information with the specified assembly line item details', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.accessToken$ = of(accessTokenValue);
       const assemblyCalculationService: AssemblyCalculationService = TestBed.inject(AssemblyCalculationService);
