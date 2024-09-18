@@ -8,10 +8,13 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
-import { ActiveCanvasService, SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  ActiveCanvasService,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
 import { LegendProcessor } from '../../services/legend.processor';
@@ -91,7 +94,10 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       setActiveStyle: jasmine.createSpy('stateService.setActiveStyle'),
     });
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {});
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      openLayerSelector$: EMPTY,
+      openStyleSelector$: EMPTY,
+    });
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
@@ -144,13 +150,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     fixture.detectChanges();
     return component;
   }
-
-  it('should initialize shortcutToolsReadOnlyExceptCommands', () => {
-    expect(createComponent().shortcutToolsReadOnlyExceptCommands).toEqual([
-      COMMAND.nextDrawing,
-      COMMAND.previousDrawing,
-    ]);
-  });
 
   it('should initialize tools', () => {
     createComponent();
@@ -270,20 +269,28 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   it('openStyleSelector should open StyleSelector', () => {
     const styleSelectorComponent = jasmine.createSpyObj('StyleSelectorComponent', ['openStyleSelector']);
+
+    const openStyleSelectorSubject = new Subject<any>();
+    sharedGraphicalTakeoffFacade.openStyleSelector$ = openStyleSelectorSubject.asObservable();
+
     createComponent();
     component.styleSelector = styleSelectorComponent;
-    component.openStyleSelector();
-    fixture.detectChanges();
+
+    openStyleSelectorSubject.next({});
 
     expect(styleSelectorComponent.openStyleSelector).toHaveBeenCalledTimes(1);
   });
 
   it('openLayerSelector should open LayerSelector', () => {
     const layerSelectorComponent = jasmine.createSpyObj('LayerSelectorComponent', ['openLayerSelector']);
+
+    const openLayerSelectorSubject = new Subject<any>();
+    sharedGraphicalTakeoffFacade.openLayerSelector$ = openLayerSelectorSubject.asObservable();
+
     createComponent();
     component.layerSelector = layerSelectorComponent;
-    component.openLayerSelector();
-    fixture.detectChanges();
+
+    openLayerSelectorSubject.next({});
 
     expect(layerSelectorComponent.openLayerSelector).toHaveBeenCalledTimes(1);
   });

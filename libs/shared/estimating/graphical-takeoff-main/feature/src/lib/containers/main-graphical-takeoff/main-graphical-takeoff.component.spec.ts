@@ -75,6 +75,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   AddImageComponent,
+  CalibrateScalePaneComponent,
   CanvasCallbackHandler,
   CanvasComponent,
   CanvasLayoutComponent,
@@ -82,7 +83,9 @@ import {
   DataHandlerOptions,
   DrawingCanvasSnackbarService,
   ExportService,
+  GraphicalTakeoffKeyboardShortcutConfig,
   HoverPanelComponent,
+  KeyboardShortcutsComponent,
   LinkedViewService,
   MainGraphicalTakeoffToolbarComponent,
   NotifyHandlerOptions,
@@ -162,6 +165,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let toastService: MepToastService;
   let toolsProvider: ToolsProvider;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
 
   beforeEach(async () => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -324,6 +328,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(annotationsFacade);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      openLayerSelector$: EMPTY,
+      openStyleSelector$: EMPTY,
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -397,6 +403,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(symbolPointsFacade);
     symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
 
+    keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig);
+    jest.spyOn(keyboardShortcutConfig, 'getKeyboardShortcuts').mockReturnValue([]);
+
     @Directive({ selector: '[mepSpinner]' })
     class MepSpinnerDirectiveStub {
       @Input() mepSpinner;
@@ -439,6 +448,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AddImageComponent),
         MockComponent(AutoCountContainerComponent),
         MockComponent(DeleteTakeOffPopupComponent),
+        MockComponent(CalibrateScalePaneComponent),
+        MockComponent(KeyboardShortcutsComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -483,6 +494,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: DrawingViewsApi, useValue: drawingViewsApi },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
       ],
     }).compileComponents();
   });
@@ -1088,1555 +1100,1544 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-  describe('canRotate$', () => {
-    it('should only be true when there are no annotations and no views and a drawing is selected and not resulted from compare', async () => {
-      const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
-      annotationsFacade.annotationGroups$ = annotationGroups$;
+    describe('canRotate$', () => {
+      it('should only be true when there are no annotations and no views and a drawing is selected and not resulted from compare', async () => {
+        const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
+        annotationsFacade.annotationGroups$ = annotationGroups$;
 
-      const selectedDrawing$ = new BehaviorSubject<Drawing>({ id: 'drawingId' } as Drawing);
-      drawingsApi.selectedDrawing$ = selectedDrawing$;
+        const selectedDrawing$ = new BehaviorSubject<Drawing>({ id: 'drawingId' } as Drawing);
+        drawingsApi.selectedDrawing$ = selectedDrawing$;
 
-      const drawingViewsApi = TestBed.inject(DrawingViewsApi);
-      const allViews$ = new BehaviorSubject<View[]>([]);
-      drawingViewsApi.allViews$ = allViews$;
+        const drawingViewsApi = TestBed.inject(DrawingViewsApi);
+        const allViews$ = new BehaviorSubject<View[]>([]);
+        drawingViewsApi.allViews$ = allViews$;
 
-      createComponent();
-      expect(await firstValueFrom(component.canRotate$)).toBe(true);
-
-      annotationGroups$.next([{} as AnnotationGroup]);
-      selectedDrawing$.next({ id: 'drawingId' } as Drawing);
-      expect(await firstValueFrom(component.canRotate$)).toBe(false);
-
-      annotationGroups$.next([]);
-      selectedDrawing$.next({ id: 'drawingId', transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 } } as Drawing);
-      expect(await firstValueFrom(component.canRotate$)).toBe(false);
-
-      annotationGroups$.next([]);
-      selectedDrawing$.next(null);
-      expect(await firstValueFrom(component.canRotate$)).toBe(false);
-
-      annotationGroups$.next([]);
-      selectedDrawing$.next({ id: 'drawingId' } as Drawing);
-      allViews$.next([
-        {
-          id: 'mockViewId1',
-          name: 'MockView1',
-          drawingId: 'drawingId',
-        },
-        {
-          id: 'mockViewId2',
-          name: 'MockView2',
-          drawingId: 'drawingId',
-        },
-      ] as View[]);
-      expect(await firstValueFrom(component.canRotate$)).toBe(false);
-    });
-  });
-
-  describe('isScaleSet', () => {
-    it('should not set isScaleSet to true if activeDrawingScale$ has no data', () => {
-      createComponent();
-
-      expect(component.isScaleSet).toBe(false);
-    });
-
-    it('should not set isScaleSet to true if activeDrawingScale$ has falsy data', () => {
-      drawingsApi.activeDrawingScale$ = of(null);
-
-      createComponent();
-
-      expect(component.isScaleSet).toBe(false);
-    });
-
-    it('should set isScaleSet to false if scaleId equals not set', () => {
-      drawingsApi.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
-
-      createComponent();
-
-      expect(component.isScaleSet).toBe(false);
-    });
-  });
-
-  describe('canvas toolbar', () => {
-    it('should stream the active canvas command on ngOnInit', () => {
-      const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
-      annotationsFacade.activeCanvasCommand$ = of(dummyCanvasCommand);
-
-      createComponent();
-      component.activeCommand = null;
-
-      jest.spyOn(component, 'streamActiveCanvasCommand');
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(component.streamActiveCanvasCommand).toHaveBeenCalled(); //TODO: assert what streamActiveCanvasCommand does
-    });
-
-    it('streamActiveCanvasCommand emit should set the activeCommand on the component when executeImmediately', fakeAsync(() => {
-      createComponent();
-      const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
-      (component as any).activeCommand$ = of(dummyCanvasCommand);
-
-      component.activeCommand = null;
-
-      component.streamActiveCanvasCommand();
-      fixture.detectChanges();
-
-      flush();
-
-      expect(component.activeCommand).toEqual(dummyCanvasCommand);
-    }));
-
-    it('streamActiveCanvasCommand emit should NOT set the activeCommand on the component when NOT executeImmediately', fakeAsync(() => {
-      createComponent();
-      const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false };
-      (component as any).activeCommand$ = of(dummyCanvasCommand);
-
-      component.activeCommand = null;
-
-      component.streamActiveCanvasCommand();
-      fixture.detectChanges();
-
-      flush();
-
-      expect(component.activeCommand).toEqual(null);
-    }));
-
-    it('streamActiveCanvasCommand emit should call cancelMerge if the commands category is annotations', fakeAsync(() => {
-      createComponent();
-      const dummyCanvasCommand = <CanvasCommand>{
-        id: 'test-command-id',
-        commandArgs: {},
-        executeImmediately: false,
-        category: TOOL_CATEGORY.annotations,
-      };
-      (component as any).activeCommand$ = of(dummyCanvasCommand);
-
-      component.activeCommand = null;
-
-      jest.spyOn(component, 'cancelMerge');
-
-      component.streamActiveCanvasCommand();
-      fixture.detectChanges();
-
-      flush();
-
-      expect(component.cancelMerge).toHaveBeenCalled();
-    }));
-
-    it('streamActiveCanvasCommand emit should NOT call cancelMerge if the commands category is not annotations', fakeAsync(() => {
-      createComponent();
-      const dummyCanvasCommand = <CanvasCommand>{
-        id: 'test-command-id',
-        commandArgs: {},
-        executeImmediately: false,
-        category: TOOL_CATEGORY.views,
-      };
-      (component as any).activeCommand$ = of(dummyCanvasCommand);
-
-      component.activeCommand = null;
-
-      jest.spyOn(component, 'cancelMerge');
-
-      component.streamActiveCanvasCommand();
-      fixture.detectChanges();
-
-      flush();
-
-      expect(component.cancelMerge).not.toHaveBeenCalled();
-    }));
-
-    it('streamActiveCanvasCommand emit should call cancelSplit if the commands category is annotations', fakeAsync(() => {
-      createComponent();
-      const dummyCanvasCommand = <CanvasCommand>{
-        id: 'test-command-id',
-        commandArgs: {},
-        executeImmediately: false,
-        category: TOOL_CATEGORY.annotations,
-      };
-      (component as any).activeCommand$ = of(dummyCanvasCommand);
-
-      component.activeCommand = null;
-
-      jest.spyOn(component, 'cancelSplit');
-
-      component.streamActiveCanvasCommand();
-      fixture.detectChanges();
-
-      flush();
-
-      expect(component.cancelSplit).toHaveBeenCalled();
-    }));
-
-    it('streamActiveCanvasCommand emit should NOT call cancelSplit if the commands category is not annotations', fakeAsync(() => {
-      createComponent();
-      const dummyCanvasCommand = <CanvasCommand>{
-        id: 'test-command-id',
-        commandArgs: {},
-        executeImmediately: false,
-        category: TOOL_CATEGORY.views,
-      };
-      (component as any).activeCommand$ = of(dummyCanvasCommand);
-
-      component.activeCommand = null;
-
-      jest.spyOn(component, 'cancelSplit');
-
-      component.streamActiveCanvasCommand();
-      fixture.detectChanges();
-
-      flush();
-
-      expect(component.cancelSplit).not.toHaveBeenCalled();
-    }));
-
-    describe('onToolSelected', () => {
-      beforeEach(() => {
         createComponent();
-        jest.spyOn(component, 'processCommand');
+        expect(await firstValueFrom(component.canRotate$)).toBe(true);
+
+        annotationGroups$.next([{} as AnnotationGroup]);
+        selectedDrawing$.next({ id: 'drawingId' } as Drawing);
+        expect(await firstValueFrom(component.canRotate$)).toBe(false);
+
+        annotationGroups$.next([]);
+        selectedDrawing$.next({
+          id: 'drawingId',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        } as Drawing);
+        expect(await firstValueFrom(component.canRotate$)).toBe(false);
+
+        annotationGroups$.next([]);
+        selectedDrawing$.next(null);
+        expect(await firstValueFrom(component.canRotate$)).toBe(false);
+
+        annotationGroups$.next([]);
+        selectedDrawing$.next({ id: 'drawingId' } as Drawing);
+        allViews$.next([
+          {
+            id: 'mockViewId1',
+            name: 'MockView1',
+            drawingId: 'drawingId',
+          },
+          {
+            id: 'mockViewId2',
+            name: 'MockView2',
+            drawingId: 'drawingId',
+          },
+        ] as View[]);
+        expect(await firstValueFrom(component.canRotate$)).toBe(false);
+      });
+    });
+
+    describe('isScaleSet', () => {
+      it('should not set isScaleSet to true if activeDrawingScale$ has no data', () => {
+        createComponent();
+
+        expect(component.isScaleSet).toBe(false);
       });
 
-      const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', 'polar'];
-      simpleCommandNames.forEach((simpleCommandName) =>
-        it(`should set given ${simpleCommandName} command as active`, () => {
-          component.onToolSelected(toolsProvider[simpleCommandName] as CanvasCommand);
+      it('should not set isScaleSet to true if activeDrawingScale$ has falsy data', () => {
+        drawingsApi.activeDrawingScale$ = of(null);
 
-          expect(component.processCommand).toHaveBeenCalledWith(toolsProvider[simpleCommandName] as CanvasCommand);
-        })
-      );
+        createComponent();
 
-      describe('canvasDrawingCompare command', () => {
-        it('should open the drawing compare slider panel if command is canvasDrawingCompare', () => {
-          jest.spyOn(component, 'showDrawingCompareDrawingListDialog');
+        expect(component.isScaleSet).toBe(false);
+      });
+
+      it('should set isScaleSet to false if scaleId equals not set', () => {
+        drawingsApi.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
+
+        createComponent();
+
+        expect(component.isScaleSet).toBe(false);
+      });
+    });
+
+    describe('canvas toolbar', () => {
+      it('should stream the active canvas command on ngOnInit', () => {
+        const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
+        annotationsFacade.activeCanvasCommand$ = of(dummyCanvasCommand);
+
+        createComponent();
+        component.activeCommand = null;
+
+        jest.spyOn(component, 'streamActiveCanvasCommand');
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(component.streamActiveCanvasCommand).toHaveBeenCalled(); //TODO: assert what streamActiveCanvasCommand does
+      });
+
+      it('streamActiveCanvasCommand emit should set the activeCommand on the component when executeImmediately', fakeAsync(() => {
+        createComponent();
+        const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: true };
+        (component as any).activeCommand$ = of(dummyCanvasCommand);
+
+        component.activeCommand = null;
+
+        component.streamActiveCanvasCommand();
+        fixture.detectChanges();
+
+        flush();
+
+        expect(component.activeCommand).toEqual(dummyCanvasCommand);
+      }));
+
+      it('streamActiveCanvasCommand emit should NOT set the activeCommand on the component when NOT executeImmediately', fakeAsync(() => {
+        createComponent();
+        const dummyCanvasCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: {}, executeImmediately: false };
+        (component as any).activeCommand$ = of(dummyCanvasCommand);
+
+        component.activeCommand = null;
+
+        component.streamActiveCanvasCommand();
+        fixture.detectChanges();
+
+        flush();
+
+        expect(component.activeCommand).toEqual(null);
+      }));
+
+      it('streamActiveCanvasCommand emit should call cancelMerge if the commands category is annotations', fakeAsync(() => {
+        createComponent();
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'test-command-id',
+          commandArgs: {},
+          executeImmediately: false,
+          category: TOOL_CATEGORY.annotations,
+        };
+        (component as any).activeCommand$ = of(dummyCanvasCommand);
+
+        component.activeCommand = null;
+
+        jest.spyOn(component, 'cancelMerge');
+
+        component.streamActiveCanvasCommand();
+        fixture.detectChanges();
+
+        flush();
+
+        expect(component.cancelMerge).toHaveBeenCalled();
+      }));
+
+      it('streamActiveCanvasCommand emit should NOT call cancelMerge if the commands category is not annotations', fakeAsync(() => {
+        createComponent();
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'test-command-id',
+          commandArgs: {},
+          executeImmediately: false,
+          category: TOOL_CATEGORY.views,
+        };
+        (component as any).activeCommand$ = of(dummyCanvasCommand);
+
+        component.activeCommand = null;
+
+        jest.spyOn(component, 'cancelMerge');
+
+        component.streamActiveCanvasCommand();
+        fixture.detectChanges();
+
+        flush();
+
+        expect(component.cancelMerge).not.toHaveBeenCalled();
+      }));
+
+      it('streamActiveCanvasCommand emit should call cancelSplit if the commands category is annotations', fakeAsync(() => {
+        createComponent();
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'test-command-id',
+          commandArgs: {},
+          executeImmediately: false,
+          category: TOOL_CATEGORY.annotations,
+        };
+        (component as any).activeCommand$ = of(dummyCanvasCommand);
+
+        component.activeCommand = null;
+
+        jest.spyOn(component, 'cancelSplit');
+
+        component.streamActiveCanvasCommand();
+        fixture.detectChanges();
+
+        flush();
+
+        expect(component.cancelSplit).toHaveBeenCalled();
+      }));
+
+      it('streamActiveCanvasCommand emit should NOT call cancelSplit if the commands category is not annotations', fakeAsync(() => {
+        createComponent();
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'test-command-id',
+          commandArgs: {},
+          executeImmediately: false,
+          category: TOOL_CATEGORY.views,
+        };
+        (component as any).activeCommand$ = of(dummyCanvasCommand);
+
+        component.activeCommand = null;
+
+        jest.spyOn(component, 'cancelSplit');
+
+        component.streamActiveCanvasCommand();
+        fixture.detectChanges();
+
+        flush();
+
+        expect(component.cancelSplit).not.toHaveBeenCalled();
+      }));
+
+      describe('onToolSelected', () => {
+        beforeEach(() => {
+          createComponent();
+          jest.spyOn(component, 'processCommand');
+        });
+
+        const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', 'polar'];
+        simpleCommandNames.forEach((simpleCommandName) =>
+          it(`should set given ${simpleCommandName} command as active`, () => {
+            component.onToolSelected(toolsProvider[simpleCommandName] as CanvasCommand);
+
+            expect(component.processCommand).toHaveBeenCalledWith(toolsProvider[simpleCommandName] as CanvasCommand);
+          })
+        );
+
+        describe('canvasDrawingCompare command', () => {
+          it('should open the drawing compare slider panel if command is canvasDrawingCompare', () => {
+            jest.spyOn(component, 'showDrawingCompareDrawingListDialog');
+            component.isDrawingComparePanelOpen = false;
+
+            component.onToolSelected(toolsProvider['drawingCompare']);
+
+            expect(component.showDrawingCompareDrawingListDialog).not.toHaveBeenCalled();
+            expect(component.isDrawingComparePanelOpen).toEqual(true);
+            expect(component.newVersionToast).toEqual(false);
+          });
+        });
+
+        it('should begin the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
+          const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
+          jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
+
+          component.annotationGroups = groups;
+          component.onToolSelected(toolsProvider['linkedViewAnnotation']);
+
+          expect(linkedViewService.beginLinkingViews).toHaveBeenCalled();
+        });
+
+        it('should not begin the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
+          jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
+
+          component.onToolSelected(toolsProvider['autoCount']);
+
+          expect(linkedViewService.beginLinkingViews).not.toHaveBeenCalled();
+        });
+
+        it(`should not call process command when the command has callback function`, () => {
+          const dummyCanvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            callback: () => {},
+          };
+          jest.spyOn(dummyCanvasCommand, 'callback');
+
+          component.onToolSelected(dummyCanvasCommand);
+
+          expect(dummyCanvasCommand.callback).toHaveBeenCalledTimes(1);
+          expect(component.processCommand).not.toHaveBeenCalled();
+        });
+
+        describe('renameCurrentDrawing', () => {
+          it(`when rename drawing context was 'none', it should show rename menu (set context to 'chooseManualOrAuto')`, () => {
+            (drawingsApi.renameContext$ as BehaviorSubject<RenameDrawingContext>).next('none');
+
+            const autoRenameApi = TestBed.inject(AutoRenameApi);
+            jest.spyOn(autoRenameApi, 'cancelAutoRename');
+            const renameCanvasCommand = <CanvasCommand>{
+              id: 'command-id',
+              command: COMMAND.renameCurrentDrawing,
+            };
+
+            component.onToolSelected(renameCanvasCommand);
+
+            expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('chooseManualOrAuto');
+          });
+
+          it(`when rename drawing context was 'auto', it should cancel auto rename and set context to 'none'`, () => {
+            (drawingsApi.renameContext$ as BehaviorSubject<RenameDrawingContext>).next('auto');
+
+            const autoRenameApi = TestBed.inject(AutoRenameApi);
+            jest.spyOn(autoRenameApi, 'cancelAutoRename');
+            const renameCanvasCommand = <CanvasCommand>{
+              id: 'command-id',
+              command: COMMAND.renameCurrentDrawing,
+            };
+
+            component.onToolSelected(renameCanvasCommand);
+
+            expect(autoRenameApi.cancelAutoRename).toHaveBeenCalled();
+            expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('none');
+          });
+        });
+
+        it(`should set show manual rename drawing form when command is manualRenameCurrentDrawing`, () => {
+          const autoRenameApi = TestBed.inject(AutoRenameApi);
+          jest.spyOn(autoRenameApi, 'cancelAutoRename');
+          const renameCanvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.manualRenameCurrentDrawing,
+          };
+
+          component.onToolSelected(renameCanvasCommand);
+
+          expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('manual');
+        });
+
+        describe('downloadActiveDrawing', () => {
+          it('should export the active drawing with filtered annotations if annotations are NOT hidden', (done) => {
+            const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
+            annotationsFacade.annotationGroups$ = annotationGroups$;
+
+            const canvasCommand = <CanvasCommand>{
+              id: 'command-id',
+              command: COMMAND.downloadActiveDrawing,
+            };
+            component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
+            jest.spyOn(activeCanvasService, 'hideAnnotations', 'get').mockReturnValue(false);
+
+            component.onToolSelected(canvasCommand);
+
+            setTimeout(() => {
+              expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', []);
+              expect(component.processCommand).not.toHaveBeenCalled();
+
+              done();
+            });
+          });
+
+          it('should export the active drawing without any annotations if annotations are hidden', fakeAsync(() => {
+            let resolvePromise;
+            const promise = new Promise<void>((resolve) => {
+              resolvePromise = resolve;
+            });
+            jest.spyOn(exportService, 'exportDrawingWithAnnotations').mockImplementation(() => promise);
+
+            const canvasCommand = <CanvasCommand>{
+              id: 'command-id',
+              command: COMMAND.downloadActiveDrawing,
+            };
+            component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
+            jest.spyOn(activeCanvasService, 'hideAnnotations', 'get').mockReturnValue(true);
+
+            component.onToolSelected(canvasCommand);
+
+            expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
+            expect(component.processCommand).not.toHaveBeenCalled();
+          }));
+        });
+
+        it(`should call getMeasurementReportData when the command is measurementSummary`, () => {
+          const estimate = {
+            id: 'estId1',
+            name: 'Floor 1 estimate',
+          } as Estimate;
+
+          estimatesApi.selectedEstimate$ = of(estimate);
+          estimatesApi.selectedEstimateId$ = of(estimate.id);
+          drawingsApi.allActiveDrawings$ = of([
+            { name: 'drawing 1', id: 'drId1', scale: { drawingUoM: { name: 'Meter' } } },
+            { name: 'drawing 2', id: 'drId2', scale: { drawingUoM: { name: 'Feet' } } },
+          ] as Drawing[]);
+          annotationLayersApi.layers$ = of([
+            { id: 'layerId1', nodeName: 'Layer1' },
+            { id: 'layerId2', nodeName: 'Layer2' },
+          ] as LayerNode[]);
+
+          const expectedMeasurementReportRequestObject: MeasurementReportRequest = {
+            estimateId: 'estId1',
+            drawings: {
+              ['drId1']: { name: 'drawing 1', unitOfMeasure: 'Meter' },
+              ['drId2']: { name: 'drawing 2', unitOfMeasure: 'Feet' },
+            },
+            layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
+          };
+
+          component.ngOnInit();
+          fixture.detectChanges();
+
+          component.onToolSelected({
+            id: 'command-id',
+            command: COMMAND.measurementSummary,
+          } as CanvasCommand);
+
+          expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalled();
+          expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledTimes(1);
+          expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledWith(
+            expectedMeasurementReportRequestObject,
+            estimate.name
+          );
+          expect(component.processCommand).not.toHaveBeenCalled();
+        });
+
+        it('should set the selected estimate on ngOnInit', () => {
+          const estimate: Estimate = <any>{
+            id: 'id',
+            name: 'estimateName',
+            measurementSystem: MeasurementSystem.MetricScale,
+          };
+
+          estimatesApi.selectedEstimate$ = of(estimate);
+          component.selectedEstimateName = null;
+          component.ngOnInit();
+          fixture.detectChanges();
+          expect(component.selectedEstimateName).toEqual('estimateName');
+        });
+
+        describe('toggleAddersAndElevations command', () => {
+          it(`should call toggleAdderElevationPane`, () => {
+            const dummyCanvasCommand = <CanvasCommand>{
+              id: 'command-id',
+              command: COMMAND.toggleAddersAndElevations,
+            };
+            jest.spyOn(component, 'toggleAdderElevationPane');
+
+            component.activeCanvasToolName = 'connectedLine';
+            component.isIsometric = false;
+            component.onToolSelected(dummyCanvasCommand);
+
+            expect(component.toggleAdderElevationPane).toHaveBeenCalledTimes(1);
+            expect(component.processCommand).not.toHaveBeenCalled();
+          });
+
+          it(`should not call toggleAdderElevationPane when enableAddersElevation is false`, () => {
+            const dummyCanvasCommand = <CanvasCommand>{
+              id: 'command-id',
+              command: COMMAND.toggleAddersAndElevations,
+            };
+            jest.spyOn(component, 'toggleAdderElevationPane');
+
+            stateService.enableAddersElevation$ = of(false);
+            component.ngOnInit();
+            component.activeCanvasToolName = 'connectedLine';
+            component.isIsometric = false;
+            component.onToolSelected(dummyCanvasCommand);
+
+            expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
+            expect(component.processCommand).toHaveBeenCalledTimes(1);
+          });
+
+          it(`should toggle the adder-elevation pane visibility`, () => {
+            const dummyCanvasCommand = <CanvasCommand>{
+              id: 'command-id',
+              command: COMMAND.toggleAddersAndElevations,
+            };
+            const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
+
+            component.activeCanvasToolName = 'connectedLine';
+            component.isIsometric = false;
+            component.showAdderElevationPane = false;
+            component.onToolSelected(dummyCanvasCommand);
+
+            expect(showPaneSpy).toHaveBeenCalledWith(true);
+          });
+
+          it(`should toggle the adder mode if Adder Mode`, () => {
+            const dummyCanvasCommand = <CanvasCommand>{
+              id: 'command-id',
+              command: COMMAND.toggleAddersAndElevations,
+            };
+            const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
+
+            component.activeCanvasToolName = 'connectedLine';
+            component.isIsometric = false;
+            component.adderElevationMode = 'Adder';
+            component.isInAdderMode = false;
+
+            component.onToolSelected(dummyCanvasCommand);
+
+            expect(adderModeSpy).toHaveBeenCalledWith(true);
+          });
+
+          it(`should set adder mode to false if in Elevation Mode`, () => {
+            const dummyCanvasCommand = <CanvasCommand>{
+              id: 'command-id',
+              command: COMMAND.toggleAddersAndElevations,
+            };
+            const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
+
+            component.activeCanvasToolName = 'connectedLine';
+            component.isAddersAndElevationsEnabled = true;
+            component.isIsometric = false;
+            component.adderElevationMode = 'Elevation';
+
+            component.onToolSelected(dummyCanvasCommand);
+
+            expect(adderModeSpy).toHaveBeenCalledWith(false);
+          });
+        });
+
+        describe('autoCountSearch tool', () => {
+          it('should draw primary search if tool is not already active', () => {
+            jest.spyOn(activeCanvasService, 'activeTool', 'get').mockReturnValue(undefined);
+
+            createComponent().onToolSelected(toolsProvider.autoCountSearch);
+
+            expect(autocountFacade.drawPrimarySearch).toHaveBeenCalled();
+          });
+
+          it('should close the autocount context if tool is already active', () => {
+            jest.spyOn(activeCanvasService, 'activeTool', 'get').mockReturnValue(toolsProvider.autoCountSearch.tool);
+
+            createComponent().onToolSelected(toolsProvider.autoCountSearch);
+
+            expect(autocountFacade.closeContext).toHaveBeenCalled();
+          });
+        });
+
+        it('should set isOpenAddImage = true when the command is addImage', () => {
+          const dummyCanvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.addImage,
+          };
+
+          createComponent();
+          component.onToolSelected(dummyCanvasCommand);
+
+          expect(component.isOpenAddImage).toBe(true);
+        });
+      });
+
+      describe('processCommand', () => {
+        let canvasComponent: CanvasComponent;
+        beforeEach(() => {
+          createComponent();
+          canvasComponent = fixture.debugElement.query(By.directive(CanvasComponent)).componentInstance;
+          spyOnAllFunctions(canvasComponent);
+        });
+
+        it('should process the command using canvas component', () => {
+          const command = <any>{ id: '1234', executeImmediately: true };
+          component.processCommand(command);
+          expect(canvasComponent.processCommand).toHaveBeenCalledWith(command);
+        });
+
+        it('should do nothing if command is null', () => {
+          component.processCommand(null);
+          expect(canvasComponent.processCommand).not.toHaveBeenCalled();
+        });
+      });
+
+      describe('cancelSplit', () => {
+        it('should call cancelSplit operation when you choose a different annotation tool', () => {
+          const dummyCanvasCommand = <CanvasCommand>{
+            id: 'test-command-id',
+            commandArgs: {},
+            executeImmediately: false,
+            category: TOOL_CATEGORY.annotations,
+          };
+
+          createComponent();
+          jest.spyOn(component, 'cancelSplit');
+          component.onToolSelected(dummyCanvasCommand);
+
+          expect(component.cancelSplit).toHaveBeenCalled();
+        });
+      });
+
+      describe('cancelMerge', () => {
+        it('should call cancelMerge operation when you choose a different annotation tool', () => {
+          const dummyCanvasCommand = <CanvasCommand>{
+            id: 'test-command-id',
+            commandArgs: {},
+            executeImmediately: false,
+            category: TOOL_CATEGORY.annotations,
+          };
+
+          createComponent();
+          jest.spyOn(component, 'cancelMerge');
+          component.onToolSelected(dummyCanvasCommand);
+
+          expect(component.cancelMerge).toHaveBeenCalled();
+        });
+      });
+
+      it('should call cancelMerge when the activeDrawingScale emits', () => {
+        drawingsApi.activeDrawingScale$ = of(undefined);
+
+        createComponent();
+        jest.spyOn(component, 'cancelMerge');
+
+        component.streamActiveScale();
+
+        expect(component.cancelMerge).toHaveBeenCalled();
+      });
+
+      it('should call cancelSplit when the activeDrawingScale emits', () => {
+        drawingsApi.activeDrawingScale$ = of(undefined);
+
+        createComponent();
+        jest.spyOn(component, 'cancelSplit');
+
+        component.streamActiveScale();
+
+        expect(component.cancelSplit).toHaveBeenCalled();
+      });
+
+      describe('onScaleChanged', () => {
+        it('should set scale on drawing', () => {
+          createComponent();
+          component.activeDrawing = <any>{ id: 'drawing1' };
+          jest.spyOn(drawingsApi, 'setScaleOnDrawing').mockClear();
+
+          component.onScaleChanged(<any>{ id: 'test-scale' });
+
+          expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
+        });
+      });
+
+      it('should emit scaleChanged when isAnnotationScaleUpdated$ emits a value on ngOnInit', () => {
+        createComponent();
+        const scaleChangedSpy = jest.spyOn(component.scaleChanged, 'emit');
+        component.scaleMultiplier = 2;
+
+        annotationsFacade.isAnnotationScaleUpdated$ = of(true);
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        expect(scaleChangedSpy).toHaveBeenCalled();
+      });
+
+      describe('showDrawingCompareDrawingListDialog()', () => {
+        it('should update the list of drawings with correct values for hasAnnotations', () => {
+          createComponent();
+          component.selectedEstimateId = 'est1';
+          drawingsApi.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
+          jest.spyOn(drawingsApi, 'getDrawingsWithAnnotations');
+
+          component.showDrawingCompareDrawingListDialog();
+
+          expect(drawingsApi.getDrawingsWithAnnotations).toHaveBeenCalledWith('est1');
+        });
+
+        it('should open the popup and close the drawing compare slider panel if open', () => {
+          drawingsApi.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
+          drawingsApi.allActiveDrawings$ = <any>of([
+            { id: 'a1', isDigitalDrawing: true },
+            { id: 'b2', isDigitalDrawing: true },
+            { id: 'c3', isDigitalDrawing: true },
+          ]);
+          createComponent();
+          component.selectedEstimateId = 'est1';
+          component.activeDrawing.id = 'a1';
+          component.isDrawingCompareListDialogVisible = false;
+          component.isDrawingComparePanelOpen = true;
+          jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
+
+          component.showDrawingCompareDrawingListDialog();
+          fixture.detectChanges();
+
+          expect(component.isDrawingCompareListDialogVisible).toBe(true);
+          expect(component.isDrawingComparePanelOpen).toBe(false);
+          expect(component.isDrawingComparePanelOpen).toBe(false);
+          expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
+        });
+
+        it('should NOT open the popup if fetching drawings with annotations fails', () => {
+          drawingsApi.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
+          drawingsApi.allActiveDrawings$ = <any>of([
+            { id: 'a1', isDigitalDrawing: true },
+            { id: 'b2', isDigitalDrawing: true },
+            { id: 'c3', isDigitalDrawing: true },
+          ]);
+          createComponent();
+          component.selectedEstimateId = 'est1';
+          component.activeDrawing.id = 'a1';
+          component.isDrawingCompareListDialogVisible = false;
           component.isDrawingComparePanelOpen = false;
 
-          component.onToolSelected(toolsProvider['drawingCompare']);
+          component.showDrawingCompareDrawingListDialog();
+          fixture.detectChanges();
 
-          expect(component.showDrawingCompareDrawingListDialog).not.toHaveBeenCalled();
-          expect(component.isDrawingComparePanelOpen).toEqual(true);
-          expect(component.newVersionToast).toEqual(false);
+          expect(component.isDrawingCompareListDialogVisible).toBe(false);
+          expect(component.isDrawingComparePanelOpen).toBe(false);
         });
       });
 
-      it('should begin the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
-        const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
-        jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
-
-        component.annotationGroups = groups;
-        component.onToolSelected(toolsProvider['linkedViewAnnotation']);
-
-        expect(linkedViewService.beginLinkingViews).toHaveBeenCalled();
+      it('should enable the "Compare" button', () => {
+        const expected = <any>{ id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true };
+        createComponent().onDrawingSelectedToCompare(expected);
+        expect(component.revisedDrawingForCompare).toEqual(expected);
       });
 
-      it('should not begin the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
-        jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
+      it('should close the drawing list modal and cancel the selection on clicking on cancel button ', () => {
+        createComponent().cancelDrawingCompareDialog();
 
-        component.onToolSelected(toolsProvider['autoCount']);
-
-        expect(linkedViewService.beginLinkingViews).not.toHaveBeenCalled();
+        expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
+        expect(component.revisedDrawingForCompare).toBeFalsy();
+        expect(canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
       });
 
-      it(`should not call process command when the command has callback function`, () => {
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'command-id',
-          callback: () => {},
-        };
-        jest.spyOn(dummyCanvasCommand, 'callback');
+      it('should start comparison of drawings', fakeAsync(() => {
+        createComponent();
+        jest.spyOn(component, 'compareDrawings');
+        component.revisedDrawingForCompare = <any>{ id: '2', name: 'revised' };
+        component.isDrawingCompareListDialogVisible = true;
+        fixture.detectChanges();
+        const button = fixture.debugElement.query(By.css('#compareDrawingButton'));
+        button.triggerEventHandler('click', null);
+        tick();
+        expect(component.compareDrawings).toHaveBeenCalled();
+      }));
+    });
 
-        component.onToolSelected(dummyCanvasCommand);
+    describe('onCalibrateScaleChangeCancelled', () => {
+      it('should call open scale selector from main toolbar', () => {
+        createComponent();
+        jest.spyOn(component.mainToolbar, 'openScaleSelector');
 
-        expect(dummyCanvasCommand.callback).toHaveBeenCalledTimes(1);
-        expect(component.processCommand).not.toHaveBeenCalled();
+        component.onCalibrateScaleChangeCancelled();
+
+        expect(component.mainToolbar.openScaleSelector).toHaveBeenCalledTimes(1);
       });
+    });
 
-      it(`should call openStyleSelector when the command is openStyleSelector`, () => {
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'command-id',
-          command: COMMAND.openStyleSelector,
-        };
-        jest.spyOn(component.mainToolbar, 'openStyleSelector');
+    describe('onNotifyUser()', () => {
+      describe('presentCalibratedScaleCallBack', () => {
+        it('should focus calibrate pane input after 5ms', fakeAsync(() => {
+          const element = { focus: jest.fn() };
+          jest.spyOn(document, 'getElementById').mockImplementation(((elementId) => {
+            if (elementId === 'paneInput') {
+              return element;
+            }
+            return null;
+          }) as any);
 
-        component.onToolSelected(dummyCanvasCommand);
+          createComponent().onNotifyUser({
+            name: CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack,
+            data: {},
+          } as CanvasCallback);
+          expect(element.focus).not.toHaveBeenCalled();
 
-        expect(component.mainToolbar.openStyleSelector).toHaveBeenCalledTimes(1);
-      });
-
-      it(`should call openLayerSelector when the command is openLayerSelector`, () => {
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'command-id',
-          command: COMMAND.openLayerSelector,
-        };
-        jest.spyOn(component.mainToolbar, 'openLayerSelector');
-
-        component.onToolSelected(dummyCanvasCommand);
-
-        expect(component.mainToolbar.openLayerSelector).toHaveBeenCalledTimes(1);
-        expect(component.processCommand).not.toHaveBeenCalled();
-      });
-
-      describe('renameCurrentDrawing', () => {
-        it(`when rename drawing context was 'none', it should show rename menu (set context to 'chooseManualOrAuto')`, () => {
-          (drawingsApi.renameContext$ as BehaviorSubject<RenameDrawingContext>).next('none');
-
-          const autoRenameApi = TestBed.inject(AutoRenameApi);
-          jest.spyOn(autoRenameApi, 'cancelAutoRename');
-          const renameCanvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.renameCurrentDrawing,
-          };
-
-          component.onToolSelected(renameCanvasCommand);
-
-          expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('chooseManualOrAuto');
-        });
-
-        it(`when rename drawing context was 'auto', it should cancel auto rename and set context to 'none'`, () => {
-          (drawingsApi.renameContext$ as BehaviorSubject<RenameDrawingContext>).next('auto');
-
-          const autoRenameApi = TestBed.inject(AutoRenameApi);
-          jest.spyOn(autoRenameApi, 'cancelAutoRename');
-          const renameCanvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.renameCurrentDrawing,
-          };
-
-          component.onToolSelected(renameCanvasCommand);
-
-          expect(autoRenameApi.cancelAutoRename).toHaveBeenCalled();
-          expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('none');
-        });
-      });
-
-      it(`should set show manual rename drawing form when command is manualRenameCurrentDrawing`, () => {
-        const autoRenameApi = TestBed.inject(AutoRenameApi);
-        jest.spyOn(autoRenameApi, 'cancelAutoRename');
-        const renameCanvasCommand = <CanvasCommand>{
-          id: 'command-id',
-          command: COMMAND.manualRenameCurrentDrawing,
-        };
-
-        component.onToolSelected(renameCanvasCommand);
-
-        expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('manual');
-      });
-
-      describe('downloadActiveDrawing', () => {
-        it('should export the active drawing with filtered annotations if annotations are NOT hidden', (done) => {
-          const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
-          annotationsFacade.annotationGroups$ = annotationGroups$;
-
-          const canvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.downloadActiveDrawing,
-          };
-          component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-          jest.spyOn(activeCanvasService, 'hideAnnotations', 'get').mockReturnValue(false);
-
-          component.onToolSelected(canvasCommand);
-
-          setTimeout(() => {
-            expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', []);
-            expect(component.processCommand).not.toHaveBeenCalled();
-
-            done();
-          });
-        });
-
-        it('should export the active drawing without any annotations if annotations are hidden', fakeAsync(() => {
-          let resolvePromise;
-          const promise = new Promise<void>((resolve) => {
-            resolvePromise = resolve;
-          });
-          jest.spyOn(exportService, 'exportDrawingWithAnnotations').mockImplementation(() => promise);
-
-          const canvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.downloadActiveDrawing,
-          };
-          component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-          jest.spyOn(activeCanvasService, 'hideAnnotations', 'get').mockReturnValue(true);
-
-          component.onToolSelected(canvasCommand);
-
-          expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
-          expect(component.processCommand).not.toHaveBeenCalled();
+          tick(5);
+          expect(element.focus).toHaveBeenCalled();
         }));
       });
 
-      it(`should call getMeasurementReportData when the command is measurementSummary`, () => {
-        const estimate = {
-          id: 'estId1',
-          name: 'Floor 1 estimate',
-        } as Estimate;
+      describe('getCurrentRunCallBack', () => {
+        it('should update the current annotation group', () => {
+          drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
+          estimatesApi.selectedEstimateId$ = of('test-estimate-id');
+          estimatesApi.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
+          const annotations = [
+            { id: '123', type: 'circle' },
+            { id: '456', type: 'circle' },
+          ] as Annotation[];
 
-        estimatesApi.selectedEstimate$ = of(estimate);
-        estimatesApi.selectedEstimateId$ = of(estimate.id);
-        drawingsApi.allActiveDrawings$ = of([
-          { name: 'drawing 1', id: 'drId1', scale: { drawingUoM: { name: 'Meter' } } },
-          { name: 'drawing 2', id: 'drId2', scale: { drawingUoM: { name: 'Feet' } } },
-        ] as Drawing[]);
-        annotationLayersApi.layers$ = of([
-          { id: 'layerId1', nodeName: 'Layer1' },
-          { id: 'layerId2', nodeName: 'Layer2' },
-        ] as LayerNode[]);
+          const annotationGroup = {
+            id: 'test-group-id',
+            annotations: [...annotations],
+          } as AnnotationGroup;
+          jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue(annotationGroup);
+          createComponent();
 
-        const expectedMeasurementReportRequestObject: MeasurementReportRequest = {
-          estimateId: 'estId1',
-          drawings: {
-            ['drId1']: { name: 'drawing 1', unitOfMeasure: 'Meter' },
-            ['drId2']: { name: 'drawing 2', unitOfMeasure: 'Feet' },
-          },
-          layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
-        };
+          component.onNotifyUser({
+            name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
+            data: { currentRun: [...annotations] },
+          } as CanvasCallback);
 
-        component.ngOnInit();
-        fixture.detectChanges();
+          expect(annotationSerializer.getAnnotationObjectsAsAnnotationGroup).toHaveBeenCalledWith(
+            annotations as any,
+            'test-drawing-id',
+            'test-estimate-id',
+            'test-sub-job-id'
+          );
+          expect(annotationsFacade.setCurrentAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
+        });
+      });
 
-        component.onToolSelected({
-          id: 'command-id',
-          command: COMMAND.measurementSummary,
-        } as CanvasCommand);
+      describe('endRunCallBack', () => {
+        it('should emit canvas callback and call toggleAdderMode(false)', () => {
+          createComponent();
+          jest.spyOn(component.canvasCallback, 'emit');
+          jest.spyOn(component, 'toggleAdderMode');
+          const event = {
+            name: CANVAS_CALLBACK_NAME.endRunCallBack,
+            data: { takeoffId: null, groupId: 'groupId_234' },
+          } as CanvasCallback;
 
-        expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalled();
-        expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledTimes(1);
-        expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledWith(
-          expectedMeasurementReportRequestObject,
-          estimate.name
+          component.onNotifyUser(event);
+          fixture.detectChanges();
+
+          expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
+        });
+      });
+
+      describe('continueRunCallBack', () => {
+        it('should emit canvas callback', () => {
+          createComponent();
+          jest.spyOn(component.canvasCallback, 'emit');
+          const event = {
+            name: CANVAS_CALLBACK_NAME.continueRunCallBack,
+            data: { takeoffId: null, groupId: 'groupId_234' },
+          } as CanvasCallback;
+
+          component.onNotifyUser(event);
+          fixture.detectChanges();
+
+          expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
+        });
+
+        it('should activate multiPageRun by invoking activateMultiPageRun()', () => {
+          createComponent();
+          (component as any).isMultiPageRunInProgress$ = of(false);
+          const event = {
+            name: CANVAS_CALLBACK_NAME.continueRunCallBack,
+            data: { takeoffId: null, groupId: 'groupId_234' },
+          } as CanvasCallback;
+          const activateMultiPageRunSpy = jest.spyOn(component, 'activateMultiPageRun');
+
+          component.onNotifyUser(event);
+          fixture.detectChanges();
+          expect(activateMultiPageRunSpy).toHaveBeenCalled();
+        });
+      });
+
+      describe('runContinuedSuccessfullyCallBack', () => {
+        it('should emit canvas callback', () => {
+          createComponent();
+          jest.spyOn(component.canvasCallback, 'emit');
+          const event = {
+            name: CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack,
+            data: { takeoffId: null, groupId: 'groupId_234' },
+          } as CanvasCallback;
+
+          component.onNotifyUser(event);
+          fixture.detectChanges();
+
+          expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
+        });
+
+        it('should clear multi page run info', () => {
+          createComponent().onNotifyUser({
+            name: CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack,
+            data: { takeoffId: null, groupId: 'groupId_234' },
+          } as CanvasCallback);
+
+          expect(activeCanvasService.clearMultiPageRunInfo).toHaveBeenCalled();
+        });
+      });
+
+      describe('cancelRunCallBack', () => {
+        it('should emit canvas callback and call toggleAdderMode(false)', () => {
+          createComponent();
+          jest.spyOn(component.canvasCallback, 'emit');
+          jest.spyOn(component, 'toggleAdderMode');
+          const event = { name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: {} } as CanvasCallback;
+
+          component.onNotifyUser(event);
+          fixture.detectChanges();
+
+          expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
+        });
+      });
+
+      describe('other callbacks', () => {
+        [CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, CANVAS_CALLBACK_NAME.deletePreventedCallBack].forEach(
+          (callbackName) => {
+            it(`should use canvasCallbackHandler if callback name is ${callbackName}`, () => {
+              const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
+              const event = { name: callbackName, data: { foo: 'bar' } } as CanvasCallback;
+
+              createComponent().onNotifyUser(event);
+
+              expect(canvasCallbackHandler.handleNotifyCallback).toHaveBeenCalledWith(event, expect.any(Object));
+              const options = handleNotifyCallbackSpy.mock.lastCall[1];
+
+              expect(options).toBeDefined();
+            });
+          }
         );
-        expect(component.processCommand).not.toHaveBeenCalled();
+
+        describe('cannotDeleteMultiDrawingLinkCallback', () => {
+          it('should show warning toast', () => {
+            const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
+            createComponent().onNotifyUser({} as CanvasCallback);
+            const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
+
+            options.cannotDeleteMultiDrawingLinkCallback();
+
+            expect(toastService.warning).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
+          });
+        });
+
+        describe('deleteLinkedAnnotationGroupCallback', () => {
+          it('should call promptDeleteLinkedGroup if linked annotations can be deleted', () => {
+            const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
+            createComponent();
+            jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(true as any);
+            jest.spyOn(annotationsApi, 'promptDeleteLinkedGroup');
+
+            component.onNotifyUser({} as CanvasCallback);
+            const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
+
+            options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
+
+            expect(annotationsApi.promptDeleteLinkedGroup).toHaveBeenCalledWith('test-groupId');
+          });
+
+          it('should show warning toast when linked annotations cannot be deleted ', () => {
+            const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
+            createComponent();
+            jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(false as any);
+            jest.spyOn(annotationsApi, 'promptDeleteLinkedGroup');
+
+            component.onNotifyUser({} as CanvasCallback);
+            const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
+
+            options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
+
+            expect(toastService.warning).toHaveBeenCalledWith('cannotDeleteTakeoffToast');
+            expect(annotationsApi.promptDeleteLinkedGroup).not.toHaveBeenCalled();
+          });
+        });
       });
 
-      it('should set the selected estimate on ngOnInit', () => {
-        const estimate: Estimate = <any>{
-          id: 'id',
-          name: 'estimateName',
-          measurementSystem: MeasurementSystem.MetricScale,
-        };
+      describe('objectsSelectedCallBack', () => {
+        it('should set selected annotations', () => {
+          const data: ObjectsSelectedCallbackData = {
+            selectedAnnotationIds: ['id-1', 'id-2'],
+            isExternal: false,
+          };
+          const callback = {
+            name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
+            data,
+          } as CanvasCallback;
 
-        estimatesApi.selectedEstimate$ = of(estimate);
-        component.selectedEstimateName = null;
-        component.ngOnInit();
+          createComponent().onNotifyUser(callback);
+
+          expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledTimes(1);
+          expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith(['id-1', 'id-2'], data.isExternal);
+        });
+      });
+
+      describe('selectionClearedCallBack', () => {
+        it('should clear selected annotations', () => {
+          const event = {
+            name: CANVAS_CALLBACK_NAME.selectionClearedCallBack,
+            data: { takeoffId: '123456' },
+          } as CanvasCallback;
+
+          createComponent().onNotifyUser(event);
+
+          expect(annotationsFacade.clearSelectedAnnotations).toHaveBeenCalled();
+        });
+      });
+
+      it('should set multiple objects on onNotifyUser ', () => {
+        const event = {
+          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
+          data: {
+            targetObject: { _objects: [{ groupId: '124', takeoffId: '123456', id: 'foo42' }] },
+            takeoffId: '123456',
+          },
+        } as CanvasCallback;
+        createComponent().onNotifyUser(event);
         fixture.detectChanges();
-        expect(component.selectedEstimateName).toEqual('estimateName');
+        expect(event.data.targetObject._objects.length).toEqual(1);
       });
 
-      describe('toggleAddersAndElevations command', () => {
-        it(`should call toggleAdderElevationPane`, () => {
-          const dummyCanvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.toggleAddersAndElevations,
-          };
-          jest.spyOn(component, 'toggleAdderElevationPane');
-
-          component.activeCanvasToolName = 'connectedLine';
-          component.isIsometric = false;
-          component.onToolSelected(dummyCanvasCommand);
-
-          expect(component.toggleAdderElevationPane).toHaveBeenCalledTimes(1);
-          expect(component.processCommand).not.toHaveBeenCalled();
-        });
-
-        it(`should not call toggleAdderElevationPane when enableAddersElevation is false`, () => {
-          const dummyCanvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.toggleAddersAndElevations,
-          };
-          jest.spyOn(component, 'toggleAdderElevationPane');
-
-          stateService.enableAddersElevation$ = of(false);
-          component.ngOnInit();
-          component.activeCanvasToolName = 'connectedLine';
-          component.isIsometric = false;
-          component.onToolSelected(dummyCanvasCommand);
-
-          expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
-          expect(component.processCommand).toHaveBeenCalledTimes(1);
-        });
-
+      describe('addersOrElevationsModeCallback', () => {
         it(`should toggle the adder-elevation pane visibility`, () => {
-          const dummyCanvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.toggleAddersAndElevations,
-          };
+          const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
+          createComponent();
           const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
-
           component.activeCanvasToolName = 'connectedLine';
-          component.isIsometric = false;
+          component.isAddersAndElevationsEnabled = true;
           component.showAdderElevationPane = false;
-          component.onToolSelected(dummyCanvasCommand);
+
+          component.onNotifyUser(event);
 
           expect(showPaneSpy).toHaveBeenCalledWith(true);
         });
 
-        it(`should toggle the adder mode if Adder Mode`, () => {
-          const dummyCanvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.toggleAddersAndElevations,
-          };
+        it('should toggle the adder mode if Adder Mode', () => {
+          createComponent();
           const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-
           component.activeCanvasToolName = 'connectedLine';
-          component.isIsometric = false;
+          component.isAddersAndElevationsEnabled = true;
           component.adderElevationMode = 'Adder';
           component.isInAdderMode = false;
 
-          component.onToolSelected(dummyCanvasCommand);
+          const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
+          component.onNotifyUser(event);
 
           expect(adderModeSpy).toHaveBeenCalledWith(true);
         });
 
-        it(`should set adder mode to false if in Elevation Mode`, () => {
-          const dummyCanvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.toggleAddersAndElevations,
-          };
+        it('should set adder mode to false if in Elevation Mode', () => {
+          createComponent();
           const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-
           component.activeCanvasToolName = 'connectedLine';
           component.isAddersAndElevationsEnabled = true;
-          component.isIsometric = false;
           component.adderElevationMode = 'Elevation';
 
-          component.onToolSelected(dummyCanvasCommand);
+          const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
+          component.onNotifyUser(event);
 
           expect(adderModeSpy).toHaveBeenCalledWith(false);
         });
       });
 
-      describe('autoCountSearch tool', () => {
-        it('should draw primary search if tool is not already active', () => {
-          jest.spyOn(activeCanvasService, 'activeTool', 'get').mockReturnValue(undefined);
+      describe('activateMergeModeCallback', () => {
+        it('should call onMergeModeActivated', () => {
+          createComponent();
+          const activateSpy = jest.spyOn(component, 'onMergeModeActivated');
 
-          createComponent().onToolSelected(toolsProvider.autoCountSearch);
+          const event = { name: CANVAS_CALLBACK_NAME.activateMergeModeCallback } as CanvasCallback;
+          component.onNotifyUser(event);
 
-          expect(autocountFacade.drawPrimarySearch).toHaveBeenCalled();
-        });
-
-        it('should close the autocount context if tool is already active', () => {
-          jest.spyOn(activeCanvasService, 'activeTool', 'get').mockReturnValue(toolsProvider.autoCountSearch.tool);
-
-          createComponent().onToolSelected(toolsProvider.autoCountSearch);
-
-          expect(autocountFacade.closeContext).toHaveBeenCalled();
+          expect(activateSpy).toHaveBeenCalled();
         });
       });
 
-      it('should set isOpenAddImage = true when the command is addImage', () => {
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'command-id',
-          command: COMMAND.addImage,
-        };
+      describe('activateSplitModeCallback', () => {
+        it('should call onSplitModeActivated', () => {
+          createComponent();
+          const activateSpy = jest.spyOn(component, 'onSplitModeActivated');
 
-        createComponent();
-        component.onToolSelected(dummyCanvasCommand);
+          const event = { name: CANVAS_CALLBACK_NAME.activateSplitModeCallback } as CanvasCallback;
+          component.onNotifyUser(event);
 
-        expect(component.isOpenAddImage).toBe(true);
-      });
-    });
-
-    describe('processCommand', () => {
-      let canvasComponent: CanvasComponent;
-      beforeEach(() => {
-        createComponent();
-        canvasComponent = fixture.debugElement.query(By.directive(CanvasComponent)).componentInstance;
-        spyOnAllFunctions(canvasComponent);
+          expect(activateSpy).toHaveBeenCalled();
+        });
       });
 
-      it('should process the command using canvas component', () => {
-        const command = <any>{ id: '1234', executeImmediately: true };
-        component.processCommand(command);
-        expect(canvasComponent.processCommand).toHaveBeenCalledWith(command);
+      describe('linkedViewPointPlaced Callback', () => {
+        it(`should convert the annotations in the linkData to an annotation group and create a transform matrix from the absolutePanX,
+        absolutePanY and zoomValue in the viewport and call linkAdded on the linkedViewService`, () => {
+          const annotationGroup = {
+            id: 'group_123',
+            drawingId: 'draw_123',
+          } as AnnotationGroup;
+          jest.spyOn(linkedViewService, 'linkAdded');
+          jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue(annotationGroup);
+
+          createComponent();
+          component.annotationGroups = [];
+          component.activeDrawing = <any>{ id: 'draw_123' };
+          const event = {
+            name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
+            data: {
+              linkData: [{ id: 123456, groupId: 'group_123', groupType: 'linkedView' }],
+              viewport: { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 },
+            },
+          } as CanvasCallback;
+
+          component.onNotifyUser(event);
+
+          expect(linkedViewService.linkAdded).toHaveBeenCalledWith(
+            expect.objectContaining({ drawingId: 'draw_123', id: 'group_123' }),
+            { a: 123, b: 0, c: 0, d: 123, tx: 456, ty: 789 }
+          );
+        });
       });
 
-      it('should do nothing if command is null', () => {
-        component.processCommand(null);
-        expect(canvasComponent.processCommand).not.toHaveBeenCalled();
-      });
-    });
+      describe('toggleAutoCountResults', () => {
+        it('should toggle toggle listing AutoCount results', () => {
+          createComponent();
 
-    describe('cancelSplit', () => {
-      it('should call cancelSplit operation when you choose a different annotation tool', () => {
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'test-command-id',
-          commandArgs: {},
-          executeImmediately: false,
-          category: TOOL_CATEGORY.annotations,
-        };
+          const event = { name: CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback } as CanvasCallback;
+          component.onNotifyUser(event);
 
-        createComponent();
-        jest.spyOn(component, 'cancelSplit');
-        component.onToolSelected(dummyCanvasCommand);
-
-        expect(component.cancelSplit).toHaveBeenCalled();
-      });
-    });
-
-    describe('cancelMerge', () => {
-      it('should call cancelMerge operation when you choose a different annotation tool', () => {
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'test-command-id',
-          commandArgs: {},
-          executeImmediately: false,
-          category: TOOL_CATEGORY.annotations,
-        };
-
-        createComponent();
-        jest.spyOn(component, 'cancelMerge');
-        component.onToolSelected(dummyCanvasCommand);
-
-        expect(component.cancelMerge).toHaveBeenCalled();
-      });
-    });
-
-    it('should call cancelMerge when the activeDrawingScale emits', () => {
-      drawingsApi.activeDrawingScale$ = of(undefined);
-
-      createComponent();
-      jest.spyOn(component, 'cancelMerge');
-
-      component.streamActiveScale();
-
-      expect(component.cancelMerge).toHaveBeenCalled();
-    });
-
-    it('should call cancelSplit when the activeDrawingScale emits', () => {
-      drawingsApi.activeDrawingScale$ = of(undefined);
-
-      createComponent();
-      jest.spyOn(component, 'cancelSplit');
-
-      component.streamActiveScale();
-
-      expect(component.cancelSplit).toHaveBeenCalled();
-    });
-
-    describe('onScaleChanged', () => {
-      it('should set scale on drawing', () => {
-        createComponent();
-        component.activeDrawing = <any>{ id: 'drawing1' };
-        jest.spyOn(drawingsApi, 'setScaleOnDrawing').mockClear();
-
-        component.onScaleChanged(<any>{ id: 'test-scale' });
-
-        expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
-      });
-    });
-
-    it('should emit scaleChanged when isAnnotationScaleUpdated$ emits a value on ngOnInit', () => {
-      createComponent();
-      const scaleChangedSpy = jest.spyOn(component.scaleChanged, 'emit');
-      component.scaleMultiplier = 2;
-
-      annotationsFacade.isAnnotationScaleUpdated$ = of(true);
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(scaleChangedSpy).toHaveBeenCalled();
-    });
-
-    describe('showDrawingCompareDrawingListDialog()', () => {
-      it('should update the list of drawings with correct values for hasAnnotations', () => {
-        createComponent();
-        component.selectedEstimateId = 'est1';
-        drawingsApi.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
-        jest.spyOn(drawingsApi, 'getDrawingsWithAnnotations');
-
-        component.showDrawingCompareDrawingListDialog();
-
-        expect(drawingsApi.getDrawingsWithAnnotations).toHaveBeenCalledWith('est1');
+          expect(autocountFacade.toggleListingResults).toHaveBeenCalled();
+        });
       });
 
-      it('should open the popup and close the drawing compare slider panel if open', () => {
-        drawingsApi.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
-        drawingsApi.allActiveDrawings$ = <any>of([
-          { id: 'a1', isDigitalDrawing: true },
-          { id: 'b2', isDigitalDrawing: true },
-          { id: 'c3', isDigitalDrawing: true },
-        ]);
-        createComponent();
-        component.selectedEstimateId = 'est1';
-        component.activeDrawing.id = 'a1';
-        component.isDrawingCompareListDialogVisible = false;
-        component.isDrawingComparePanelOpen = true;
-        jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
+      describe('toggleDebugTools', () => {
+        it('if previously closed, should set the debug panel open and reset the other left canvas panels', fakeAsync(() => {
+          createComponent();
+          component.isDebugToolsPanelOpen = false;
 
-        component.showDrawingCompareDrawingListDialog();
-        fixture.detectChanges();
+          const event = { name: CANVAS_CALLBACK_NAME.toggleDebugToolsCallback } as CanvasCallback;
+          component.onNotifyUser(event);
+          flush();
 
-        expect(component.isDrawingCompareListDialogVisible).toBe(true);
-        expect(component.isDrawingComparePanelOpen).toBe(false);
-        expect(component.isDrawingComparePanelOpen).toBe(false);
-        expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
+          expect(component.showFiltersPanel).toBe(false);
+          expect(component.showViewsPanel).toBe(false);
+          expect(component.showDrawingsPanel).toBe(false);
+          expect(component.isDebugToolsPanelOpen).toBe(true);
+          expect(component.leftCanvasPanelTitleText).toBeTruthy();
+        }));
+
+        it('if previously open, should set the debug panel closed and reset the other left canvas panels', fakeAsync(() => {
+          createComponent();
+          component.isDebugToolsPanelOpen = true;
+
+          const event = { name: CANVAS_CALLBACK_NAME.toggleDebugToolsCallback } as CanvasCallback;
+          component.onNotifyUser(event);
+          flush();
+
+          expect(component.showFiltersPanel).toBe(false);
+          expect(component.showViewsPanel).toBe(false);
+          expect(component.showDrawingsPanel).toBe(false);
+          expect(component.isDebugToolsPanelOpen).toBe(false);
+          expect(component.leftCanvasPanelTitleText).toBe(undefined);
+        }));
       });
 
-      it('should NOT open the popup if fetching drawings with annotations fails', () => {
-        drawingsApi.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
-        drawingsApi.allActiveDrawings$ = <any>of([
-          { id: 'a1', isDigitalDrawing: true },
-          { id: 'b2', isDigitalDrawing: true },
-          { id: 'c3', isDigitalDrawing: true },
-        ]);
-        createComponent();
-        component.selectedEstimateId = 'est1';
-        component.activeDrawing.id = 'a1';
-        component.isDrawingCompareListDialogVisible = false;
-        component.isDrawingComparePanelOpen = false;
+      describe('filterAnnotationByTakeoffIds Callback', () => {
+        it('should set filterTakeoffIds in DrawingFiltersService and filter annotations', () => {
+          const filterTakeoffIds = ['takeoffId1', 'takeoffId2'];
+          const event = {
+            name: CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds,
+            type: CANVAS_CALLBACK_TYPE.notify,
+            data: { filterTakeoffIds },
+          };
+          jest.spyOn(annotationsApi, 'updateFilterTakeoffIds');
 
-        component.showDrawingCompareDrawingListDialog();
-        fixture.detectChanges();
+          createComponent().onNotifyUser(event);
 
-        expect(component.isDrawingCompareListDialogVisible).toBe(false);
-        expect(component.isDrawingComparePanelOpen).toBe(false);
-      });
-    });
-
-    it('should enable the "Compare" button', () => {
-      const expected = <any>{ id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true };
-      createComponent().onDrawingSelectedToCompare(expected);
-      expect(component.revisedDrawingForCompare).toEqual(expected);
-    });
-
-    it('should close the drawing list modal and cancel the selection on clicking on cancel button ', () => {
-      createComponent().cancelDrawingCompareDialog();
-
-      expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
-      expect(component.revisedDrawingForCompare).toBeFalsy();
-      expect(canvasManager.setDrawingCompareMode).toHaveBeenCalledWith(false);
-    });
-
-    it('should start comparison of drawings', fakeAsync(() => {
-      createComponent();
-      jest.spyOn(component, 'compareDrawings');
-      component.revisedDrawingForCompare = <any>{ id: '2', name: 'revised' };
-      component.isDrawingCompareListDialogVisible = true;
-      fixture.detectChanges();
-      const button = fixture.debugElement.query(By.css('#compareDrawingButton'));
-      button.triggerEventHandler('click', null);
-      tick();
-      expect(component.compareDrawings).toHaveBeenCalled();
-    }));
-  });
-
-  describe('onCalibrateScaleChangeCancelled', () =>{
-    it('should call open scale selector from main toolbar', () => {
-      createComponent();
-      jest.spyOn(component.mainToolbar, 'openScaleSelector');
-
-      component.onCalibrateScaleChangeCancelled();
-
-      expect(component.mainToolbar.openScaleSelector).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('onNotifyUser()', () => {
-    describe('presentCalibratedScaleCallBack', () => {
-      it('should focus calibrate pane input after 5ms', fakeAsync(() => {
-        const element = { focus: jest.fn() };
-        jest.spyOn(document, 'getElementById').mockImplementation(((elementId) => {
-          if (elementId === 'paneInput') {
-            return element;
-          }
-          return null;
-        }) as any);
-
-        createComponent().onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack,
-          data: {},
-        } as CanvasCallback);
-        expect(element.focus).not.toHaveBeenCalled();
-
-        tick(5);
-        expect(element.focus).toHaveBeenCalled();
-      }));
-    });
-
-    describe('getCurrentRunCallBack', () => {
-      it('should update the current annotation group', () => {
-        drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
-        estimatesApi.selectedEstimateId$ = of('test-estimate-id');
-        estimatesApi.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
-        const annotations = [
-          { id: '123', type: 'circle' },
-          { id: '456', type: 'circle' },
-        ] as Annotation[];
-
-        const annotationGroup = {
-          id: 'test-group-id',
-          annotations: [...annotations],
-        } as AnnotationGroup;
-        jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue(annotationGroup);
-        createComponent();
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
-          data: { currentRun: [...annotations] },
-        } as CanvasCallback);
-
-        expect(annotationSerializer.getAnnotationObjectsAsAnnotationGroup).toHaveBeenCalledWith(
-          annotations as any,
-          'test-drawing-id',
-          'test-estimate-id',
-          'test-sub-job-id'
-        );
-        expect(annotationsFacade.setCurrentAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
-      });
-    });
-
-    describe('endRunCallBack', () => {
-      it('should emit canvas callback and call toggleAdderMode(false)', () => {
-        createComponent();
-        jest.spyOn(component.canvasCallback, 'emit');
-        jest.spyOn(component, 'toggleAdderMode');
-        const event = {
-          name: CANVAS_CALLBACK_NAME.endRunCallBack,
-          data: { takeoffId: null, groupId: 'groupId_234' },
-        } as CanvasCallback;
-
-        component.onNotifyUser(event);
-        fixture.detectChanges();
-
-        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-      });
-    });
-
-    describe('continueRunCallBack', () => {
-      it('should emit canvas callback', () => {
-        createComponent();
-        jest.spyOn(component.canvasCallback, 'emit');
-        const event = {
-          name: CANVAS_CALLBACK_NAME.continueRunCallBack,
-          data: { takeoffId: null, groupId: 'groupId_234' },
-        } as CanvasCallback;
-
-        component.onNotifyUser(event);
-        fixture.detectChanges();
-
-        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
+          expect(annotationsApi.updateFilterTakeoffIds).toHaveBeenCalledWith(filterTakeoffIds);
+        });
       });
 
-      it('should activate multiPageRun by invoking activateMultiPageRun()', () => {
-        createComponent();
-        (component as any).isMultiPageRunInProgress$ = of(false);
-        const event = {
-          name: CANVAS_CALLBACK_NAME.continueRunCallBack,
-          data: { takeoffId: null, groupId: 'groupId_234' },
-        } as CanvasCallback;
-        const activateMultiPageRunSpy = jest.spyOn(component, 'activateMultiPageRun');
+      describe('cancelDrawingCompareCallBack', () => {
+        it('should close the drawing compare panel but not call processCommand', () => {
+          createComponent();
+          component.isDrawingComparePanelOpen = true;
 
-        component.onNotifyUser(event);
-        fixture.detectChanges();
-        expect(activateMultiPageRunSpy).toHaveBeenCalled();
-      });
-    });
+          jest.spyOn(component, 'processCommand');
 
-    describe('runContinuedSuccessfullyCallBack', () => {
-      it('should emit canvas callback', () => {
-        createComponent();
-        jest.spyOn(component.canvasCallback, 'emit');
-        const event = {
-          name: CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack,
-          data: { takeoffId: null, groupId: 'groupId_234' },
-        } as CanvasCallback;
+          component.onNotifyUser({
+            name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack,
+          } as CanvasCallback);
 
-        component.onNotifyUser(event);
-        fixture.detectChanges();
-
-        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
+          expect(component.processCommand).not.toHaveBeenCalled();
+          expect(component.isDrawingComparePanelOpen).toBe(false);
+        });
       });
 
-      it('should clear multi page run info', () => {
-        createComponent().onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack,
-          data: { takeoffId: null, groupId: 'groupId_234' },
-        } as CanvasCallback);
+      describe('drawingLoadedCallback', () => {
+        it('should activate connected line tool if multi page run is in progress and drawing is different and scale is set and groupType is connectedLine', () => {
+          createComponent();
+          component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
 
-        expect(activeCanvasService.clearMultiPageRunInfo).toHaveBeenCalled();
-      });
-    });
-
-    describe('cancelRunCallBack', () => {
-      it('should emit canvas callback and call toggleAdderMode(false)', () => {
-        createComponent();
-        jest.spyOn(component.canvasCallback, 'emit');
-        jest.spyOn(component, 'toggleAdderMode');
-        const event = { name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: {} } as CanvasCallback;
-
-        component.onNotifyUser(event);
-        fixture.detectChanges();
-
-        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-      });
-    });
-
-    describe('other callbacks', () => {
-      [CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, CANVAS_CALLBACK_NAME.deletePreventedCallBack].forEach(
-        (callbackName) => {
-          it(`should use canvasCallbackHandler if callback name is ${callbackName}`, () => {
-            const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
-            const event = { name: callbackName, data: { foo: 'bar' } } as CanvasCallback;
-
-            createComponent().onNotifyUser(event);
-
-            expect(canvasCallbackHandler.handleNotifyCallback).toHaveBeenCalledWith(event, expect.any(Object));
-            const options = handleNotifyCallbackSpy.mock.lastCall[1];
-
-            expect(options).toBeDefined();
+          jest.spyOn(component, 'processCommand');
+          jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(<MultiPageRunInfo>{
+            revisionId: 'drawing-id-1',
+            groupType: AnnotationGroupType.lengthTakeoff,
           });
-        }
-      );
+          jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
 
-      describe('cannotDeleteMultiDrawingLinkCallback', () => {
-        it('should show warning toast', () => {
-          const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
-          createComponent().onNotifyUser({} as CanvasCallback);
-          const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
+          component.onNotifyUser({
+            name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
+          } as CanvasCallback);
 
-          options.cannotDeleteMultiDrawingLinkCallback();
-
-          expect(toastService.warning).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
+          expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.lengthTakeoffAnnotation);
         });
-      });
 
-      describe('deleteLinkedAnnotationGroupCallback', () => {
-        it('should call promptDeleteLinkedGroup if linked annotations can be deleted', () => {
-          const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
+        it('should activate point group tool if multi page run is in progress and drawing is different and scale is set and groupType is pointGroup', () => {
           createComponent();
-          jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(true as any);
-          jest.spyOn(annotationsApi, 'promptDeleteLinkedGroup');
+          component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
 
-          component.onNotifyUser({} as CanvasCallback);
-          const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
+          jest.spyOn(component, 'processCommand');
+          jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(<MultiPageRunInfo>{
+            revisionId: 'drawing-id-1',
+            groupType: AnnotationGroupType.manualCountTakeoff,
+          });
+          jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
 
-          options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
+          component.onNotifyUser({
+            name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
+          } as CanvasCallback);
 
-          expect(annotationsApi.promptDeleteLinkedGroup).toHaveBeenCalledWith('test-groupId');
+          expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.manualCountTakeoffAnnotation);
         });
 
-        it('should show warning toast when linked annotations cannot be deleted ', () => {
-          const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
+        it('should not dispatch connectedLine tool for multi page run if drawing scale is not set', () => {
           createComponent();
-          jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(false as any);
-          jest.spyOn(annotationsApi, 'promptDeleteLinkedGroup');
+          component.activeDrawing = <Drawing>{ id: 'drawing-id' };
 
-          component.onNotifyUser({} as CanvasCallback);
-          const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
+          jest.spyOn(component, 'processCommand');
+          jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(<MultiPageRunInfo>{
+            revisionId: 'drawing-id',
+            groupType: AnnotationGroupType.lengthTakeoff,
+          });
+          jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
 
-          options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
+          component.onNotifyUser({
+            name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
+          } as CanvasCallback);
 
-          expect(toastService.warning).toHaveBeenCalledWith('cannotDeleteTakeoffToast');
-          expect(annotationsApi.promptDeleteLinkedGroup).not.toHaveBeenCalled();
+          expect(component.processCommand).not.toHaveBeenCalled();
+        });
+
+        it('should not dispatch connectedLine tool for multi page run if multi page run info is not set', () => {
+          createComponent();
+          component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
+
+          jest.spyOn(component, 'processCommand');
+          jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(null);
+          jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
+
+          component.onNotifyUser({
+            name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
+          } as CanvasCallback);
+
+          expect(component.processCommand).not.toHaveBeenCalled();
         });
       });
     });
 
-    describe('objectsSelectedCallBack', () => {
-      it('should set selected annotations', () => {
-        const data: ObjectsSelectedCallbackData = {
-          selectedAnnotationIds: ['id-1', 'id-2'],
-          isExternal: false,
-        };
-        const callback = {
-          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data,
-        } as CanvasCallback;
+    describe('handleKeyUp', () => {
+      [
+        { keyCode: 'test', activeTool: 'connectedLine', addersEnabled: true },
+        { keyCode: 'Space', activeTool: 'test', addersEnabled: true },
+        { keyCode: 'Space', activeTool: 'connectedLine', addersEnabled: false },
+      ].forEach(({ keyCode, activeTool, addersEnabled }) => {
+        it(`should do nothing when key is ${keyCode}, activeTool is ${activeTool}, and addersEnabled is ${addersEnabled}`, () => {
+          createComponent();
+          const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
+          const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
+          component.activeCanvasToolName = activeTool;
+          component.isAddersAndElevationsEnabled = addersEnabled;
 
-        createComponent().onNotifyUser(callback);
+          window.dispatchEvent(new KeyboardEvent('keyup', { code: keyCode, cancelable: true }));
 
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledTimes(1);
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith(['id-1', 'id-2'], data.isExternal);
+          expect(adderModeSpy).not.toHaveBeenCalled();
+          expect(showPaneSpy).not.toHaveBeenCalled();
+        });
       });
     });
 
-    describe('selectionClearedCallBack', () => {
-      it('should clear selected annotations', () => {
-        const event = {
-          name: CANVAS_CALLBACK_NAME.selectionClearedCallBack,
-          data: { takeoffId: '123456' },
-        } as CanvasCallback;
-
-        createComponent().onNotifyUser(event);
-
-        expect(annotationsFacade.clearSelectedAnnotations).toHaveBeenCalled();
-      });
-    });
-
-    it('should set multiple objects on onNotifyUser ', () => {
-      const event = {
-        name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-        data: {
-          targetObject: { _objects: [{ groupId: '124', takeoffId: '123456', id: 'foo42' }] },
-          takeoffId: '123456',
-        },
-      } as CanvasCallback;
-      createComponent().onNotifyUser(event);
-      fixture.detectChanges();
-      expect(event.data.targetObject._objects.length).toEqual(1);
-    });
-
-    describe('addersOrElevationsModeCallback', () => {
-      it(`should toggle the adder-elevation pane visibility`, () => {
-        const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
+    describe('toggleAdderMode', () => {
+      it('should set isInAdderMode to the input value', () => {
         createComponent();
-        const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
-        component.activeCanvasToolName = 'connectedLine';
-        component.isAddersAndElevationsEnabled = true;
-        component.showAdderElevationPane = false;
-
-        component.onNotifyUser(event);
-
-        expect(showPaneSpy).toHaveBeenCalledWith(true);
-      });
-
-      it('should toggle the adder mode if Adder Mode', () => {
-        createComponent();
-        const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-        component.activeCanvasToolName = 'connectedLine';
-        component.isAddersAndElevationsEnabled = true;
-        component.adderElevationMode = 'Adder';
         component.isInAdderMode = false;
 
-        const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
-        component.onNotifyUser(event);
+        component.toggleAdderMode(true);
+        expect(component.isInAdderMode).toEqual(true);
 
-        expect(adderModeSpy).toHaveBeenCalledWith(true);
-      });
+        component.toggleAdderMode(true);
+        expect(component.isInAdderMode).toEqual(true);
 
-      it('should set adder mode to false if in Elevation Mode', () => {
-        createComponent();
-        const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-        component.activeCanvasToolName = 'connectedLine';
-        component.isAddersAndElevationsEnabled = true;
-        component.adderElevationMode = 'Elevation';
-
-        const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
-        component.onNotifyUser(event);
-
-        expect(adderModeSpy).toHaveBeenCalledWith(false);
+        component.toggleAdderMode(false);
+        expect(component.isInAdderMode).toEqual(false);
       });
     });
 
-    describe('activateMergeModeCallback', () => {
-      it('should call onMergeModeActivated', () => {
+    describe('toggleAdderElevationPane', () => {
+      it('should set showAdderElevationPane to the input value', () => {
         createComponent();
-        const activateSpy = jest.spyOn(component, 'onMergeModeActivated');
+        component.showAdderElevationPane = false;
 
-        const event = { name: CANVAS_CALLBACK_NAME.activateMergeModeCallback } as CanvasCallback;
-        component.onNotifyUser(event);
+        component.toggleAdderElevationPane(true);
+        expect(component.showAdderElevationPane).toEqual(true);
 
-        expect(activateSpy).toHaveBeenCalled();
+        component.toggleAdderElevationPane(false);
+        expect(component.showAdderElevationPane).toEqual(false);
       });
     });
 
-    describe('activateSplitModeCallback', () => {
-      it('should call onSplitModeActivated', () => {
-        createComponent();
-        const activateSpy = jest.spyOn(component, 'onSplitModeActivated');
+    describe('setElevation', () => {
+      it('should call canvasManager.setElevation with specified parameters', () => {
+        const elevation = 10;
 
-        const event = { name: CANVAS_CALLBACK_NAME.activateSplitModeCallback } as CanvasCallback;
-        component.onNotifyUser(event);
+        createComponent().setElevation(elevation);
 
-        expect(activateSpy).toHaveBeenCalled();
+        expect(canvasManager.setElevation).toHaveBeenCalledWith(elevation);
       });
     });
 
-    describe('linkedViewPointPlaced Callback', () => {
-      it(`should convert the annotations in the linkData to an annotation group and create a transform matrix from the absolutePanX,
-        absolutePanY and zoomValue in the viewport and call linkAdded on the linkedViewService`, () => {
-        const annotationGroup = {
-          id: 'group_123',
-          drawingId: 'draw_123',
-        } as AnnotationGroup;
-        jest.spyOn(linkedViewService, 'linkAdded');
-        jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue(annotationGroup);
-
+    describe('onDataChanged()', () => {
+      beforeEach(() => {
         createComponent();
-        component.annotationGroups = [];
-        component.activeDrawing = <any>{ id: 'draw_123' };
-        const event = {
-          name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
-          data: {
-            linkData: [{ id: 123456, groupId: 'group_123', groupType: 'linkedView' }],
-            viewport: { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 },
-          },
-        } as CanvasCallback;
-
-        component.onNotifyUser(event);
-
-        expect(linkedViewService.linkAdded).toHaveBeenCalledWith(
-          expect.objectContaining({ drawingId: 'draw_123', id: 'group_123' }),
-          { a: 123, b: 0, c: 0, d: 123, tx: 456, ty: 789 }
-        );
+        jest.spyOn(component.canvasCallback, 'emit');
+        jest.spyOn(component.canvasLineItemAnnotationsUpdated, 'emit');
       });
-    });
 
-    describe('toggleAutoCountResults', () => {
-      it('should toggle toggle listing AutoCount results', () => {
-        createComponent();
-
-        const event = { name: CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback } as CanvasCallback;
-        component.onNotifyUser(event);
-
-        expect(autocountFacade.toggleListingResults).toHaveBeenCalled();
-      });
-    });
-
-    describe('toggleDebugTools', () => {
-      it('if previously closed, should set the debug panel open and reset the other left canvas panels', fakeAsync(() => {
-        createComponent();
-        component.isDebugToolsPanelOpen = false;
-
-        const event = { name: CANVAS_CALLBACK_NAME.toggleDebugToolsCallback } as CanvasCallback;
-        component.onNotifyUser(event);
-        flush();
-
-        expect(component.showFiltersPanel).toBe(false);
-        expect(component.showViewsPanel).toBe(false);
-        expect(component.showDrawingsPanel).toBe(false);
-        expect(component.isDebugToolsPanelOpen).toBe(true);
-        expect(component.leftCanvasPanelTitleText).toBeTruthy();
-      }));
-
-      it('if previously open, should set the debug panel closed and reset the other left canvas panels', fakeAsync(() => {
-        createComponent();
-        component.isDebugToolsPanelOpen = true;
-
-        const event = { name: CANVAS_CALLBACK_NAME.toggleDebugToolsCallback } as CanvasCallback;
-        component.onNotifyUser(event);
-        flush();
-
-        expect(component.showFiltersPanel).toBe(false);
-        expect(component.showViewsPanel).toBe(false);
-        expect(component.showDrawingsPanel).toBe(false);
-        expect(component.isDebugToolsPanelOpen).toBe(false);
-        expect(component.leftCanvasPanelTitleText).toBe(undefined);
-      }));
-    });
-
-    describe('filterAnnotationByTakeoffIds Callback', () => {
-      it('should set filterTakeoffIds in DrawingFiltersService and filter annotations', () => {
-        const filterTakeoffIds = ['takeoffId1', 'takeoffId2'];
-        const event = {
-          name: CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds,
-          type: CANVAS_CALLBACK_TYPE.notify,
-          data: { filterTakeoffIds },
+      it('should call canvasCallbackHandler.handleDataCallback', () => {
+        const data = {
+          objects: [],
+          groupCount: { countedLength: 456.25 },
+          options: { runEnded: false, isNew: false },
         };
-        jest.spyOn(annotationsApi, 'updateFilterTakeoffIds');
-
-        createComponent().onNotifyUser(event);
-
-        expect(annotationsApi.updateFilterTakeoffIds).toHaveBeenCalledWith(filterTakeoffIds);
-      });
-    });
-
-    describe('cancelDrawingCompareCallBack', () => {
-      it('should close the drawing compare panel but not call processCommand', () => {
-        createComponent();
-        component.isDrawingComparePanelOpen = true;
-
-        jest.spyOn(component, 'processCommand');
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack,
-        } as CanvasCallback);
-
-        expect(component.processCommand).not.toHaveBeenCalled();
-        expect(component.isDrawingComparePanelOpen).toBe(false);
-      });
-    });
-
-    describe('drawingLoadedCallback', () => {
-      it('should activate connected line tool if multi page run is in progress and drawing is different and scale is set and groupType is connectedLine', () => {
-        createComponent();
-        component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
-
-        jest.spyOn(component, 'processCommand');
-        jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(<MultiPageRunInfo>{
-          revisionId: 'drawing-id-1',
-          groupType: AnnotationGroupType.lengthTakeoff,
-        });
-        jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
-        } as CanvasCallback);
-
-        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.lengthTakeoffAnnotation);
-      });
-
-      it('should activate point group tool if multi page run is in progress and drawing is different and scale is set and groupType is pointGroup', () => {
-        createComponent();
-        component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
-
-        jest.spyOn(component, 'processCommand');
-        jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(<MultiPageRunInfo>{
-          revisionId: 'drawing-id-1',
-          groupType: AnnotationGroupType.manualCountTakeoff,
-        });
-        jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
-        } as CanvasCallback);
-
-        expect(component.processCommand).toHaveBeenCalledWith(toolsProvider.manualCountTakeoffAnnotation);
-      });
-
-      it('should not dispatch connectedLine tool for multi page run if drawing scale is not set', () => {
-        createComponent();
-        component.activeDrawing = <Drawing>{ id: 'drawing-id' };
-
-        jest.spyOn(component, 'processCommand');
-        jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(<MultiPageRunInfo>{
-          revisionId: 'drawing-id',
-          groupType: AnnotationGroupType.lengthTakeoff,
-        });
-        jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
-        } as CanvasCallback);
-
-        expect(component.processCommand).not.toHaveBeenCalled();
-      });
-
-      it('should not dispatch connectedLine tool for multi page run if multi page run info is not set', () => {
-        createComponent();
-        component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
-
-        jest.spyOn(component, 'processCommand');
-        jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(null);
-        jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
-        } as CanvasCallback);
-
-        expect(component.processCommand).not.toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('handleKeyUp', () => {
-    [
-      { keyCode: 'test', activeTool: 'connectedLine', addersEnabled: true },
-      { keyCode: 'Space', activeTool: 'test', addersEnabled: true },
-      { keyCode: 'Space', activeTool: 'connectedLine', addersEnabled: false },
-    ].forEach(({ keyCode, activeTool, addersEnabled }) => {
-      it(`should do nothing when key is ${keyCode}, activeTool is ${activeTool}, and addersEnabled is ${addersEnabled}`, () => {
-        createComponent();
-        const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-        const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
-        component.activeCanvasToolName = activeTool;
-        component.isAddersAndElevationsEnabled = addersEnabled;
-
-        window.dispatchEvent(new KeyboardEvent('keyup', { code: keyCode, cancelable: true }));
-
-        expect(adderModeSpy).not.toHaveBeenCalled();
-        expect(showPaneSpy).not.toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('toggleAdderMode', () => {
-    it('should set isInAdderMode to the input value', () => {
-      createComponent();
-      component.isInAdderMode = false;
-
-      component.toggleAdderMode(true);
-      expect(component.isInAdderMode).toEqual(true);
-
-      component.toggleAdderMode(true);
-      expect(component.isInAdderMode).toEqual(true);
-
-      component.toggleAdderMode(false);
-      expect(component.isInAdderMode).toEqual(false);
-    });
-  });
-
-  describe('toggleAdderElevationPane', () => {
-    it('should set showAdderElevationPane to the input value', () => {
-      createComponent();
-      component.showAdderElevationPane = false;
-
-      component.toggleAdderElevationPane(true);
-      expect(component.showAdderElevationPane).toEqual(true);
-
-      component.toggleAdderElevationPane(false);
-      expect(component.showAdderElevationPane).toEqual(false);
-    });
-  });
-
-  describe('setElevation', () => {
-    it('should call canvasManager.setElevation with specified parameters', () => {
-      const elevation = 10;
-
-      createComponent().setElevation(elevation);
-
-      expect(canvasManager.setElevation).toHaveBeenCalledWith(elevation);
-    });
-  });
-
-  describe('onDataChanged()', () => {
-    beforeEach(() => {
-      createComponent();
-      jest.spyOn(component.canvasCallback, 'emit');
-      jest.spyOn(component.canvasLineItemAnnotationsUpdated, 'emit');
-    });
-
-    it('should call canvasCallbackHandler.handleDataCallback', () => {
-      const data = {
-        objects: [],
-        groupCount: { countedLength: 456.25 },
-        options: { runEnded: false, isNew: false },
-      };
-      const fakeEvent = {
-        action: 'save',
-        data,
-      };
-
-      const handleDataCallbackMockFn = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
-
-      component.activeDrawing = { id: 'drawingId' } as Drawing;
-      component.onDataChanged(fakeEvent);
-
-      expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(fakeEvent, expect.any(Object), 'drawingId');
-      const options = handleDataCallbackMockFn.mock.lastCall[1] as NotifyHandlerOptions;
-      expect(options).toBeDefined();
-    });
-
-    describe('dataHandlerOptions.saveNewIsometricCallback', () => {
-      it(`should call toggleQuantityPopup and set isIsoQuantityHandled to false`, () => {
-        const takeoffId = null;
-        const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
-        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
-        const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } } as QuantityEventData;
         const fakeEvent = {
           action: 'save',
           data,
         };
 
-        component.isIsoQuantityHandled = true;
-        component.isIsometric = true;
-        component.annotationGroups = <any>[{ id: '1' }];
         const handleDataCallbackMockFn = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
 
+        component.activeDrawing = { id: 'drawingId' } as Drawing;
         component.onDataChanged(fakeEvent);
-        const options = handleDataCallbackMockFn.mock.lastCall[1] as DataHandlerOptions;
-        options.saveNewIsometricCallback(data);
 
-        expect(component.isIsoQuantityHandled).toEqual(false);
+        expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(
+          fakeEvent,
+          expect.any(Object),
+          'drawingId'
+        );
+        const options = handleDataCallbackMockFn.mock.lastCall[1] as NotifyHandlerOptions;
+        expect(options).toBeDefined();
       });
-    });
 
-    it(`should emit CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack`, () => {
-      const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
-      const takeoffId = 'takeOff';
-      const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
-      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
-      const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } };
-      const fakeEvent = {
-        action: 'saveGroup',
-        data,
-      };
+      describe('dataHandlerOptions.saveNewIsometricCallback', () => {
+        it(`should call toggleQuantityPopup and set isIsoQuantityHandled to false`, () => {
+          const takeoffId = null;
+          const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } } as QuantityEventData;
+          const fakeEvent = {
+            action: 'save',
+            data,
+          };
 
-      const annotationGroupSaveObject = {
-        annotationGroup: {
+          component.isIsoQuantityHandled = true;
+          component.isIsometric = true;
+          component.annotationGroups = <any>[{ id: '1' }];
+          const handleDataCallbackMockFn = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
+
+          component.onDataChanged(fakeEvent);
+          const options = handleDataCallbackMockFn.mock.lastCall[1] as DataHandlerOptions;
+          options.saveNewIsometricCallback(data);
+
+          expect(component.isIsoQuantityHandled).toEqual(false);
+        });
+      });
+
+      it(`should emit CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack`, () => {
+        const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
+        const takeoffId = 'takeOff';
+        const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
+        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+        const data = { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } };
+        const fakeEvent = {
+          action: 'saveGroup',
+          data,
+        };
+
+        const annotationGroupSaveObject = {
+          annotationGroup: {
+            id: 'a2',
+            drawingId: 'c3',
+            estimateId: 'b2',
+            estimateLineItemId: undefined,
+            annotations: mockCanvasObjects,
+            multiPageId: undefined,
+            subJobId: undefined,
+            totalIsoLength: null,
+          },
+          crudOperation: 'save',
+          actionType: 'split',
+        } as AnnotationGroupSaveObject;
+
+        component.onDataChanged(fakeEvent);
+        const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
+        options.saveLinkedAnnotationGroupsCallBack([annotationGroupSaveObject]);
+
+        const event = {
+          name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
+          data: [annotationGroupSaveObject],
+        };
+
+        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
+      });
+
+      it('should emit updateLinkedAnnotationsCallback', () => {
+        const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
+        const takeoffId = 'test-takeoff-id';
+        const objects = [
+          { id: '1', takeoffId },
+          { id: '2', takeoffId },
+          { id: '3', takeoffId },
+        ] as Annotation[];
+
+        const fakeEvent = {
+          action: 'save',
+          data: {
+            objects,
+            groupCount: { countedCount: 123.45, countedLength: 456.25 },
+            options: { runEnded: true, isNew: false },
+          },
+        };
+
+        const annotationGroup = {
           id: 'a2',
           drawingId: 'c3',
           estimateId: 'b2',
           estimateLineItemId: undefined,
-          annotations: mockCanvasObjects,
+          annotations: objects,
           multiPageId: undefined,
           subJobId: undefined,
           totalIsoLength: null,
-        },
-        crudOperation: 'save',
-        actionType: 'split',
-      } as AnnotationGroupSaveObject;
+        } as AnnotationGroup;
 
-      component.onDataChanged(fakeEvent);
-      const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
-      options.saveLinkedAnnotationGroupsCallBack([annotationGroupSaveObject]);
-
-      const event = {
-        name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
-        data: [annotationGroupSaveObject],
-      };
-
-      expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-    });
-
-    it('should emit updateLinkedAnnotationsCallback', () => {
-      const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
-      const takeoffId = 'test-takeoff-id';
-      const objects = [
-        { id: '1', takeoffId },
-        { id: '2', takeoffId },
-        { id: '3', takeoffId },
-      ] as Annotation[];
-
-      const fakeEvent = {
-        action: 'save',
-        data: {
-          objects,
-          groupCount: { countedCount: 123.45, countedLength: 456.25 },
-          options: { runEnded: true, isNew: false },
-        },
-      };
-
-      const annotationGroup = {
-        id: 'a2',
-        drawingId: 'c3',
-        estimateId: 'b2',
-        estimateLineItemId: undefined,
-        annotations: objects,
-        multiPageId: undefined,
-        subJobId: undefined,
-        totalIsoLength: null,
-      } as AnnotationGroup;
-
-      component.onDataChanged(fakeEvent);
-      const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
-      options.updateLinkedAnnotationsCallback({
-        annotationGroup,
-        countedCount: 123.45,
-        countedLength: 456.25,
-        takeoffIdsToDelete: [],
-      });
-
-      expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
-        annotationGroup,
-        countedCount: 123.45,
-        countedLength: 456.25,
-      });
-    });
-
-    it('should emit updateLinkedAnnotationsCallback with idsToDelete', () => {
-      const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
-      const takeoffId = 'test-takeoff-id';
-      const objects = [
-        { id: '1', takeoffId },
-        { id: '2', takeoffId },
-        { id: '3', takeoffId },
-      ] as Annotation[];
-
-      const fakeEvent = {
-        action: 'save',
-        data: {
-          objects,
-          groupCount: { countedCount: 123.45, countedLength: 456.25 },
-          options: { runEnded: true, isNew: false },
-        },
-      };
-
-      const annotationGroup = {
-        id: 'a2',
-        drawingId: 'c3',
-        estimateId: 'b2',
-        estimateLineItemId: undefined,
-        annotations: objects,
-        multiPageId: undefined,
-        subJobId: undefined,
-        totalIsoLength: null,
-      } as AnnotationGroup;
-
-      component.onDataChanged(fakeEvent);
-      const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
-      options.updateLinkedAnnotationsCallback({
-        annotationGroup,
-        countedCount: 123.45,
-        countedLength: 456.25,
-        takeoffIdsToDelete: ['id1', 'id2'],
-      });
-
-      expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
-        annotationGroup,
-        countedCount: 123.45,
-        countedLength: 456.25,
-        idsToDelete: ['id1', 'id2'],
-      });
-    });
-
-    it('should emit CANVAS_CALLBACK_NAME.endRunCallBack', () => {
-      const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
-      const takeoffId = 'test-takeoff-id';
-      const objects = [
-        { id: '1', takeoffId },
-        { id: '2', takeoffId },
-        { id: '3', takeoffId },
-      ] as Annotation[];
-
-      const fakeEvent = {
-        action: 'save',
-        data: {
-          objects,
-          groupCount: { countedCount: 123.45, countedLength: 456.25 },
-          options: { runEnded: true, isNew: true },
-        },
-      };
-
-      const annotationGroup = {
-        id: 'a2',
-        drawingId: 'c3',
-        estimateId: 'b2',
-        estimateLineItemId: undefined,
-        annotations: objects,
-        multiPageId: undefined,
-        subJobId: undefined,
-        totalIsoLength: null,
-      } as AnnotationGroup;
-
-      component.onDataChanged(fakeEvent);
-      const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
-
-      options.endRunCallBack(annotationGroup);
-
-      const event = {
-        name: CANVAS_CALLBACK_NAME.endRunCallBack,
-        data: annotationGroup,
-      };
-
-      expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-    });
-  });
-
-  describe('onCanvasInputRequiredEvent()', () => {
-    describe('on "createWorkspaceCallback"', () => {
-      it('should display create workspace popup', () => {
-        createComponent();
-        const popup: CreateWorkspacePopupComponent = fixture.debugElement.query(
-          By.directive(CreateWorkspacePopupComponent)
-        ).componentInstance;
-
-        jest.spyOn(popup, 'display');
-        component.onCanvasInputRequiredEvent({
-          name: CANVAS_CALLBACK_NAME.createWorkspaceCallback,
-          type: CANVAS_CALLBACK_TYPE.input,
-          data: { workspace: { id: 'workspaceId' } },
+        component.onDataChanged(fakeEvent);
+        const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
+        options.updateLinkedAnnotationsCallback({
+          annotationGroup,
+          countedCount: 123.45,
+          countedLength: 456.25,
+          takeoffIdsToDelete: [],
         });
 
-        expect(popup.display).toHaveBeenCalledWith({ workspace: { id: 'workspaceId' } } as SaveWorkspaceCallbackData);
+        expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
+          annotationGroup,
+          countedCount: 123.45,
+          countedLength: 456.25,
+        });
+      });
+
+      it('should emit updateLinkedAnnotationsCallback with idsToDelete', () => {
+        const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
+        const takeoffId = 'test-takeoff-id';
+        const objects = [
+          { id: '1', takeoffId },
+          { id: '2', takeoffId },
+          { id: '3', takeoffId },
+        ] as Annotation[];
+
+        const fakeEvent = {
+          action: 'save',
+          data: {
+            objects,
+            groupCount: { countedCount: 123.45, countedLength: 456.25 },
+            options: { runEnded: true, isNew: false },
+          },
+        };
+
+        const annotationGroup = {
+          id: 'a2',
+          drawingId: 'c3',
+          estimateId: 'b2',
+          estimateLineItemId: undefined,
+          annotations: objects,
+          multiPageId: undefined,
+          subJobId: undefined,
+          totalIsoLength: null,
+        } as AnnotationGroup;
+
+        component.onDataChanged(fakeEvent);
+        const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
+        options.updateLinkedAnnotationsCallback({
+          annotationGroup,
+          countedCount: 123.45,
+          countedLength: 456.25,
+          takeoffIdsToDelete: ['id1', 'id2'],
+        });
+
+        expect(component.canvasLineItemAnnotationsUpdated.emit).toHaveBeenCalledWith({
+          annotationGroup,
+          countedCount: 123.45,
+          countedLength: 456.25,
+          idsToDelete: ['id1', 'id2'],
+        });
+      });
+
+      it('should emit CANVAS_CALLBACK_NAME.endRunCallBack', () => {
+        const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
+        const takeoffId = 'test-takeoff-id';
+        const objects = [
+          { id: '1', takeoffId },
+          { id: '2', takeoffId },
+          { id: '3', takeoffId },
+        ] as Annotation[];
+
+        const fakeEvent = {
+          action: 'save',
+          data: {
+            objects,
+            groupCount: { countedCount: 123.45, countedLength: 456.25 },
+            options: { runEnded: true, isNew: true },
+          },
+        };
+
+        const annotationGroup = {
+          id: 'a2',
+          drawingId: 'c3',
+          estimateId: 'b2',
+          estimateLineItemId: undefined,
+          annotations: objects,
+          multiPageId: undefined,
+          subJobId: undefined,
+          totalIsoLength: null,
+        } as AnnotationGroup;
+
+        component.onDataChanged(fakeEvent);
+        const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
+
+        options.endRunCallBack(annotationGroup);
+
+        const event = {
+          name: CANVAS_CALLBACK_NAME.endRunCallBack,
+          data: annotationGroup,
+        };
+
+        expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
       });
     });
 
-  describe('on "calibrateWorkspaceCallback"', () => {
-    it('should start workspace calibration', () => {
-       createComponent();
-       jest.spyOn(component.sharedGraphicalTakeoffFacade, 'setPendingCalibration');
+    describe('onCanvasInputRequiredEvent()', () => {
+      describe('on "createWorkspaceCallback"', () => {
+        it('should display create workspace popup', () => {
+          createComponent();
+          const popup: CreateWorkspacePopupComponent = fixture.debugElement.query(
+            By.directive(CreateWorkspacePopupComponent)
+          ).componentInstance;
 
-       const data = { workspace: { id: 'workspaceId' }, saveCallback: () => {}, cancelCallback: () => {} } as SaveWorkspaceCallbackData;
-       component.onCanvasInputRequiredEvent({
-         name: CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback,
-         type: CANVAS_CALLBACK_TYPE.input,
-         data,
-       });
-       
-      expect(component.sharedGraphicalTakeoffFacade.setPendingCalibration).toHaveBeenCalledWith({saveCallback: data.saveCallback, cancelCallback: data.cancelCallback});
+          jest.spyOn(popup, 'display');
+          component.onCanvasInputRequiredEvent({
+            name: CANVAS_CALLBACK_NAME.createWorkspaceCallback,
+            type: CANVAS_CALLBACK_TYPE.input,
+            data: { workspace: { id: 'workspaceId' } },
+          });
+
+          expect(popup.display).toHaveBeenCalledWith({ workspace: { id: 'workspaceId' } } as SaveWorkspaceCallbackData);
+        });
+      });
+
+      describe('on "calibrateWorkspaceCallback"', () => {
+        it('should start workspace calibration', () => {
+          createComponent();
+          jest.spyOn(component.sharedGraphicalTakeoffFacade, 'setPendingCalibration');
+
+          const data = {
+            workspace: { id: 'workspaceId' },
+            saveCallback: () => {},
+            cancelCallback: () => {},
+          } as SaveWorkspaceCallbackData;
+          component.onCanvasInputRequiredEvent({
+            name: CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback,
+            type: CANVAS_CALLBACK_TYPE.input,
+            data,
+          });
+
+          expect(component.sharedGraphicalTakeoffFacade.setPendingCalibration).toHaveBeenCalledWith({
+            saveCallback: data.saveCallback,
+            cancelCallback: data.cancelCallback,
+          });
+        });
+      });
     });
-   });
   });
-});
   describe('load job styles in ngOnInit', () => {
     it('should load job styles when they are not loaded', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
@@ -4078,6 +4079,22 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.newVersionToast).toEqual(false);
       const snackbarElement = fixture.debugElement.query(By.css('#newVersionSnackbar'));
       expect(snackbarElement).toBeFalsy();
+    });
+  });
+
+  describe('keyboardShortcutsDataSource', () => {
+    it('should set keyboardShortcutsDataSource to the value of keyboardShortcutConfig.getKeyboardShortcuts', () => {
+      jest
+        .spyOn(keyboardShortcutConfig, 'getKeyboardShortcuts')
+        .mockReturnValue([{ callback: () => {}, combo$: of('ctrl+shift+1'), description: 'test' }]);
+
+      createComponent();
+
+      expect(component.keyboardShortcutsDataSource).toEqual([
+        { callback: expect.any(Function), combo$: expect.any(Observable), description: 'test' },
+      ]);
+
+      expect(keyboardShortcutConfig.getKeyboardShortcuts).toHaveBeenCalledWith({ detachedMode: false });
     });
   });
 });

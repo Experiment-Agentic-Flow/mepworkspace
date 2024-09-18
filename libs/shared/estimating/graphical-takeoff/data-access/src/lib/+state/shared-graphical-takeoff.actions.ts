@@ -74,7 +74,11 @@ export const changeCanvasMode = createAction(
   props<{ mode: MODES }>()
 );
 
-export const setPendingCalibration = createAction
-('[SharedGraphicalTakeoff] Set Pending Calibration',
+export const setPendingCalibration = createAction(
+  '[SharedGraphicalTakeoff] Set Pending Calibration',
   props<{ calibration: PendingCalibration }>()
 );
+
+export const openLayerSelector = createAction('[SharedGraphicalTakeoff Page] Open Layer Selector');
+
+export const openStyleSelector = createAction('[SharedGraphicalTakeoff Page] Open Style Selector');

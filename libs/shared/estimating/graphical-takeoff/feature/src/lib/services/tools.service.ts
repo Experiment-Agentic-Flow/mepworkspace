@@ -168,12 +168,7 @@ export class ToolsService {
     tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
     !detached && tools.push(this.toolsProvider.autoCountSearch);
     tools.push(this.toolsProvider.addToRun);
-    !detached && tools.push(this.toolsProvider.nextDrawing);
-    !detached && tools.push(this.toolsProvider.previousDrawing);
-    !detached && tools.push(this.toolsProvider.previouslySelectedDrawing);
-    !detached && tools.push(this.toolsProvider.nextSelectedDrawing);
-    !detached && tools.push(this.toolsProvider.openLayerSelector);
-    !detached && tools.push(this.toolsProvider.openStyleSelector);
+
     if (this.enableAddersAndElevations) {
       !detached && tools.push(this.toolsProvider.toggleAddersAndElevations);
     }
