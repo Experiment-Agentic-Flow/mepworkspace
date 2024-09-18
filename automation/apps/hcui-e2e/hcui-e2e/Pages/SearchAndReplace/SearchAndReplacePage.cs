@@ -20,7 +20,7 @@ namespace hcui_e2e.Pages.SearchAndReplace
     private By _byFirstDataTestRow = By.CssSelector("[data-test-field = \"description\"]");
     private By _byFirstDataTestRowTradeService = By.CssSelector(".search-results-panel .dx-datagrid-rowsview .dx-datagrid-table.dx-datagrid-table-fixed tr.dx-row.dx-data-row[aria-rowindex=\"1\"]");
     private By _byFirstItemListName = By.ClassName("dx-treelist-text-content");
-    private By _bySecondItemListName = By.CssSelector("tbody tr:nth-child(2) td:nth-child(1) div:nth-child(2)");
+    private By _bySecondItemListName = By.CssSelector("[aria-level=\"1\"][aria-rowindex=\"2\"]");
     private By _byLibraryLink = By.CssSelector(".audittrail-item-replace-toolbar #estimateTakeoffSearch");
     private By _byReplaceItemButton = By.Id("replaceItemButton");
     private By _byRowSelector = By.CssSelector(".audittrail-item-replace-panel #mepGrid .dx-row.dx-data-row.dx-column-lines");

@@ -7,3 +7,4 @@ export * from './lib/quantity-value';
 export * from './lib/model-3D-identifier';
 export * from './lib/quantity-origin-type';
 export * from './lib/quantity-origin-type-translated';
+export * from './lib/restore-takeoff-quantity';

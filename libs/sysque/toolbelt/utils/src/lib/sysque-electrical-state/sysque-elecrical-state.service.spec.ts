@@ -39,6 +39,7 @@ describe('SysQueStateService', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: '',
     };
     service.setElectricalState(state);
     const retrievedState = service.getElectricalState();
@@ -65,6 +66,7 @@ describe('SysQueStateService', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: '',
     };
     service.setElectricalState(initialState);
     const newValue = true;
@@ -93,6 +95,7 @@ describe('SysQueStateService', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: '',
     };
     service.setManageSrcState(state);
     const retrievedState = service.getManageSrcState();
@@ -119,6 +122,7 @@ describe('SysQueStateService', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: '',
     };
     service.setManageDestState(state);
     const retrievedState = service.getManageDestState();
@@ -145,6 +149,7 @@ describe('SysQueStateService', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: '',
     };
     service.setManageSrcState(initialState);
     const newValue = true;
@@ -173,6 +178,7 @@ describe('SysQueStateService', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: '',
     };
     service.setManageDestState(initialState);
     const newValue = true;

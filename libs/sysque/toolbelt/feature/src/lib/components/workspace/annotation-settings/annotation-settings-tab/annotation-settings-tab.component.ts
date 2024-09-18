@@ -17,7 +17,7 @@ import { AnnotationSettingsTabType, CurrentSelectionResult } from '../../../../m
   styleUrls: ['./annotation-settings-tab.component.scss'],
 })
 export class AnnotationSettingsTabComponent implements OnInit, OnDestroy,  IAnnotationSettingsInterface {
-  @Output() validationResult = new EventEmitter<boolean>();
+  @Output() validationResult = new EventEmitter<CurrentSelectionResult>();
   selectedTab: AnnotationSettingsTabType = AnnotationSettingsTabType.CableTray;
   content: SysqueTabModel[] = [];
   validSelectionSubscription: Subscription;
@@ -46,15 +46,11 @@ export class AnnotationSettingsTabComponent implements OnInit, OnDestroy,  IAnno
   }
 
   titleClick(e: any) {
-    let validRevitSelection = false;
+    let validRevitSelection = new CurrentSelectionResult();
     this.selectedTab = e.itemIndex === 0 ? AnnotationSettingsTabType.CableTray : AnnotationSettingsTabType.Conduit;
     this.validSelection$ = this.annotationSettingsFacade.getCurrentSelectionResult();
     this.validSelectionSubscription  = this.validSelection$.subscribe((data) => {
-      if(e.itemData.name == 'Cable Tray') {
-        validRevitSelection = data.validForCableTray;
-      }else if(e.itemData.name == 'Conduit Settings') {
-        validRevitSelection = data.validForConduit;
-      }
+      validRevitSelection = data;
       this.validationResult.emit(validRevitSelection);
     });
   }
