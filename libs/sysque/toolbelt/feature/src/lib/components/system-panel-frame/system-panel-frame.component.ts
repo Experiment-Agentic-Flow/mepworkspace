@@ -634,6 +634,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       case GlobalConstants.DOWNLOAD_MISSING_FAMILIES_SUCCESS:
         this.onCategoryChanged({ value: this.selectedCategory });
         break;
+      case GlobalConstants.SYSTEM_NAME_GO_TO_SYSTEM:
+         this.dockedState.selectedSystem = JSON.parse( event.newValue);
+         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+         this.cd.detectChanges();
+         break;
     }
   }
 

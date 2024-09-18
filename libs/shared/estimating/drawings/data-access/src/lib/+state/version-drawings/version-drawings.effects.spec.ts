@@ -10,7 +10,12 @@ import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { ngrxSignalr, VersionDrawingsEffects } from './version-drawings.effects';
-import { orchestrateCopyAnnotationsToNewDrawing, orchestrateCopyAnnotationsToNewDrawingError, orchestrateCopyAnnotationsToNewDrawingStarted, orchestrateCopyAnnotationsToNewDrawingSuccess } from './version-drawings.actions';
+import { 
+  orchestrateCopyAnnotationsToNewDrawing, 
+  orchestrateCopyAnnotationsToNewDrawingError, 
+  orchestrateCopyAnnotationsToNewDrawingStarted, 
+  orchestrateCopyAnnotationsToNewDrawingSuccess 
+} from './version-drawings.actions';
 import { VersionDrawingsService } from '../../services/version-drawings.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Guid } from 'guid-typescript';
@@ -99,8 +104,44 @@ describe('VersionDrawingsEffects', () => {
         })
       );
     });
-  });
 
+    it('should start hub, handle "SaveOverlayError" event and dispatch orchestrateCopyAnnotationsToNewDrawingError action', () => {
+      const hub: any = {
+        on: jasmine.createSpy().and.callFake((eventName) => {
+          if (eventName === 'SaveOverlayError') {
+            return of({});
+          } else {
+            return EMPTY;
+          }
+        }),
+      };
+
+      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: signalrHubUnstarted,
+      });
+
+      const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);
+
+      expect(versionDrawingsEffect.listenToVersionDrawingEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: orchestrateCopyAnnotationsToNewDrawingError(),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+    });
+  });
 
   describe('orchestrateCopyAnnotationsToNewDrawing$', () => {
     it('should call orchestrateCopyAnnotationsToNewDrawing and dispatch orchestrateCopyAnnotationsToNewDrawingSuccess() action when service result is valid', () => {
