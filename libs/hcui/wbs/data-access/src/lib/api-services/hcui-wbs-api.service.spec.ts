@@ -1,14 +1,14 @@
 import { TestBed } from "@angular/core/testing";
 import { HcuiWbsApiService } from "./hcui-wbs-api.service";
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from "../+state/wbs.facade";
-import { of } from "rxjs";
+import { EMPTY, of } from "rxjs";
 
 describe('HcuiWbsApiService', () => {
     beforeEach(() => {
       const wbsFacadeStub = {
         wbsNodesList$: [],
+        customerForestId$: EMPTY
       };
 
       TestBed.configureTestingModule({
@@ -34,5 +34,16 @@ describe('HcuiWbsApiService', () => {
 
         expect(resultWbsNodesList).toEqual(wbsNodesListExpected);
       });
+    });
+
+    it('should provide the currently customerForestId', () => {
+      const wbsFacade = TestBed.inject(WbsFacade);
+      wbsFacade.customerForestId$ = of('customerForestId');
+
+      const subject = TestBed.inject(HcuiWbsApiService);
+      let resultCustomerForestId;
+      subject.customerForestId$.subscribe((customerForestId) => (resultCustomerForestId = customerForestId));
+
+      expect(resultCustomerForestId).toEqual('customerForestId');
     });
   });

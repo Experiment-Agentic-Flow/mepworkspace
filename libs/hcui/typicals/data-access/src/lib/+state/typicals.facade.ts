@@ -3,6 +3,7 @@ import { Store } from '@ngrx/store';
 import * as TypicalsActions from './typicals.actions';
 import { TypicalsPartialState } from './typicals.reducer';
 import { typicalsQuery } from './typicals.selectors';
+import { CreateTypicalRequest } from '@hcworkspace/hcui/typicals/model';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +15,7 @@ export class TypicalsFacade {
 
   constructor(private store: Store<TypicalsPartialState>) {}
 
-  createTypical(typicalData: { estimateId: string; name: string }) {
+  createTypical(typicalData: CreateTypicalRequest) {
     this.store.dispatch(TypicalsActions.createTypical({ typicalData }));
   }
 
@@ -26,7 +27,7 @@ export class TypicalsFacade {
     this.store.dispatch(TypicalsActions.resetTypicalCreated());
   }
 
-  isExistingTypical(typicalData: { estimateId: string; name: string } ) {
-    this.store.dispatch(TypicalsActions.checkIsExistingTypical({typicalData}));
+  isExistingTypical(typicalData: { estimateId: string; name: string }) {
+    this.store.dispatch(TypicalsActions.checkIsExistingTypical({ typicalData }));
   }
 }

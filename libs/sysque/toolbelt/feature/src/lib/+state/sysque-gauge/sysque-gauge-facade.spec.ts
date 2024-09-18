@@ -52,54 +52,7 @@ describe('SysQueGaugeFacade', () => {
     projectName: '',
     projectAndPanelName: [],
     wirefillSpec: '',
-  };
-  const result: Item = {
-    descriptionInstance: '',
-    descriptionType: '',
-    id: '',
-    isDefault: false,
-    defaultFor: '',
-    displayPosition: '',
-    position: '',
-    image: '',
-    isDisabled: false,
-    tooltipItems: [],
-    specId: '',
-    name: '',
-    fittingType: '',
-    connectors: '',
-    shape: '',
-    lengthTooltip: '',
-    manufacturer: '',
-    sizeRange: '',
-    serviceType: '',
-    serviceTypeColor: '',
-    bendRadius: '',
-    leadLength: '',
-    angle: '',
-    category: '',
-    unit: '',
-    spacing: '',
-    distFromFittings: '',
-    distFromCoupling: '',
-    distFromBeam: '',
-    diameter: '',
-    depth: '',
-    width: '',
-    errorHangerRodLength: '',
-    errorHangerColor: '',
-    rodDiameter: '',
-    noOverride: false,
-    itemType: '',
-    isEditViewSettings: false,
-    isHanger: '',
-    isSysQueConnectOn: false,
-    offsetType: '',
-    bendType: '',
-    imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: '',
-    centerRadius: '',
-    height: '',
+    panelName: ''
   };
   beforeEach(() => {
     localStorageService.getStorage = jest.fn().mockReturnValue(state);
@@ -154,6 +107,7 @@ describe('SysQueGaugeFacade', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedState);
     const result = facade.getSystemState();
@@ -208,6 +162,7 @@ describe('SysQueGaugeFacade', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
   
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedState);
@@ -247,6 +202,7 @@ describe('SysQueGaugeFacade', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     jest.spyOn(systemStateManager, 'setDockedState');

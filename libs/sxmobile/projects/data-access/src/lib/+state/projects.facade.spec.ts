@@ -6,9 +6,8 @@ import { SxmobileProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProjectsActions from './projects.actions';
-import { ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
-import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
+import { IndustryType, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -173,14 +172,12 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('setSelectedPurchaseList', () => {
-    it('should dispatch a setSelectedPurchaseList action', () => {
+  describe('setSelectedList', () => {
+    it('should dispatch a setSelectedList action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.setSelectedPurchaseList(mockPurchaseLists[0]);
+      projectsFacade.setSelectedList(mockPurchaseLists[0]);
 
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.setSelectedPurchaseList({ purchaseList: mockPurchaseLists[0] })
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setSelectedList({ list: mockPurchaseLists[0] }));
     });
   });
 
@@ -198,10 +195,10 @@ describe('ProjectsFacade', () => {
   describe('changeSelectedIndustry', () => {
     it('should dispatch a changeSelectedIndustry action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.changeSelectedIndustry(DistributorIndustry.P);
+      projectsFacade.changeSelectedIndustry(IndustryType.P);
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry: DistributorIndustry.P })
+        ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry: IndustryType.P })
       );
     });
   });
@@ -282,6 +279,22 @@ describe('ProjectsFacade', () => {
         ProjectsActions.updateQuickListDate({
           projectId: 'projectId',
           date: timestamp,
+        })
+      );
+    });
+  });
+
+  describe('updateQuickListItemName', () => {
+    it('should dispatch a updateQuickListItemName action', () => {
+      const timestamp = new Date().getTime();
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.updateCustomQuickListItemName('projectId', CUSTOM_ITEM, 'name');
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.updateCustomQuickListItemName({
+          projectId: 'projectId',
+          productItem: CUSTOM_ITEM,
+          name: 'name',
         })
       );
     });

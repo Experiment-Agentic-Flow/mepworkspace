@@ -204,6 +204,7 @@ describe('SysqueGaugeComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
@@ -270,6 +271,7 @@ describe('SysqueGaugeComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     fittingItem1.fittingType = GlobalConstants.UNION;
@@ -339,6 +341,7 @@ describe('SysqueGaugeComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     fittingItem1.fittingType = GlobalConstants.UNION;
@@ -408,6 +411,7 @@ describe('SysqueGaugeComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     fittingItem1.fittingType = 'LadderCableTrayElbow';
@@ -477,6 +481,7 @@ describe('SysqueGaugeComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     fittingItem1.fittingType = GlobalConstants.LadderCableTray;
@@ -546,6 +551,7 @@ describe('SysqueGaugeComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     fittingItem1.fittingType = GlobalConstants.LadderCableTray;
@@ -615,6 +621,7 @@ describe('SysqueGaugeComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     fittingItem1.fittingType = GlobalConstants.LadderCableTray;
@@ -684,6 +691,7 @@ describe('SysqueGaugeComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     fittingItem1.fittingType = GlobalConstants.Conduit;
@@ -753,6 +761,7 @@ describe('SysqueGaugeComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     fittingItem1.fittingType = GlobalConstants.Conduit;
@@ -822,6 +831,7 @@ describe('SysqueGaugeComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     fittingItem1.fittingType = GlobalConstants.Conduit;
@@ -891,6 +901,7 @@ describe('SysqueGaugeComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     fittingItem1.fittingType = GlobalConstants.MultiPort;
@@ -961,6 +972,7 @@ describe('SysqueGaugeComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     fittingItem1.fittingType = 'LadderCableTrayElbow';

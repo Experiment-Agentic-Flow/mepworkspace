@@ -213,7 +213,7 @@ describe('AddFittingPanelFrameFacade', () => {
     resultObservable.subscribe((result) => {
       expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
         'GetFittingsBySystemNameAndCategory',
-        [systemName, categoryName]
+        [systemName, categoryName, false]
       );
       expect(result).toEqual(mockItems);
       done();
