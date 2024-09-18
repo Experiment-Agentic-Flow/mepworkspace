@@ -5,7 +5,7 @@
   margin-top: 26px;
   gap: 8px;
 
-  & .btn {
+  .btn {
     height: 40px;
     background: $col_neutral_gray_10;
     border-radius: 4px;
@@ -15,6 +15,12 @@
     font-weight: $font-weight-semi-bold;
     line-height: 24px;
     letter-spacing: 0.15px;
+
+    .dx-button-has-text {
+      .dx-button-content {
+        padding: 8px;
+      }
+    }
 
     &.outlined {
       background: white;
@@ -29,5 +35,4 @@
       padding: 8px;
     }
   }
-
 }
