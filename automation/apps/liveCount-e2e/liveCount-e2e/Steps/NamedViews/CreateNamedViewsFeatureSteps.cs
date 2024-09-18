@@ -70,8 +70,8 @@ namespace liveCount_e2e.Steps.NamedViews
 
     #region Scenario: Create a named view and retrieve the view on drawing
 
-    [Given(@"the estimator creates a named view, View A on multipage drawing one")]
-    public void GivenTheEstimatorCreatesANamedViewViewAOnMultipageDrawingOne()
+    [Given(@"the estimator creates named View A on drawing one")]
+    public void GivenTheEstimatorCreatesNamedViewAOnDrawingOne()
     {
       PointCoords[] xyPointCoords = { new(85, 85), new(150, 85), new(250, 85) };
 
@@ -90,21 +90,8 @@ namespace liveCount_e2e.Steps.NamedViews
       Assert.Equal("Please enter a unique name", _canvasLeftHandNavigationToolbarPage.ReturnTextDuplicatedNamedViewWarning());
     }
 
-    [When(@"the estimator accesses the named view, View A from multipage drawing one")]
-    public void WhenTheEstimatorAccessesTheNamedViewViewAFromMultipageDrawingOne()
-    {
-      // Access Named View after chaging zoom level
-
-      // sleep added to wait for the named view to be saved and populate side panel before interacting with the zoom controls
-      _waitHelper.PowerNap("large");
-      _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
-      // sleep added to allow canvas to adjust to the zoom level before accessing the named view
-      _waitHelper.PowerNap("large");
-      _namedViewHelper.AccessSavedNamedViewByIndex(0);
-    }
-
-    [Then(@"estimator is able to select the annotation on multipage drawing one")]
-    public void ThenEstimatorIsAbleToSelectTheAnnotationOnMultipageDrawingOne()
+    [Then(@"estimator is able to select the annotation on drawing one")]
+    public void ThenEstimatorIsAbleToSelectTheAnnotationOnDrawingOne()
     {
       // After accessing the named view, validate the annotation type selected
       PointCoords[] selectCoords = { new(85, 85) };
@@ -112,31 +99,45 @@ namespace liveCount_e2e.Steps.NamedViews
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
     }
 
-    [Then(@"given the estimator creates a named view, View B on multipage drawing one")]
-    public void ThenGivenTheEstimatorCreatesANamedViewViewBOnMultipageDrawingOne()
+    [Then(@"given the estimator creates named View B on drawing one")]
+    public void ThenGivenTheEstimatorCreatesNamedViewBOnDrawingOne()
     {
       // Create Named View and validate name and drawing on side panel
       _namedViewHelper.CreateNamedView("View B");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickNamedViewsButton();
       _assertHelper.NamedViewAssertHelper("View B", "MultiPageDrawing1", 1);
     }
 
-
-    [When(@"the estimator accesses the named view, View B from multipage drawing two")]
-    public void WhenTheEstimatorAccessesTheNamedViewViewBFromMultipageDrawingTwo()
-    {
-      // Access Named View after changing drawing 
-      _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(1);
-      // sleep added to allow page to load and become functional before accessing the named view
-      _waitHelper.PowerNap("large");
-      _namedViewHelper.AccessSavedNamedViewByIndex(1);
-    }
-
-    [Then(@"when the estimator deletes named view, View A from drawing one")]
-    public void ThenWhenTheEstimatorDeletesNamedViewViewAFromDrawingOne()
+    [Then(@"when the estimator deletes View A from drawing one")]
+    public void ThenWhenTheEstimatorDeletesViewAFromDrawingOne()
     {
       _namedViewHelper.DeleteNamedViewByIndex(0);
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal("'View A' successfully deleted", _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
+
+    [When(@"the estimator accesses named View A from drawing one")]
+    public void WhenTheEstimatorAccessesNamedViewAFromDrawingOne()
+    {
+      // Access Named View after chaging zoom level
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickNamedViewsButton();
+      _namedViewHelper.AccessSavedNamedViewByIndex(0);
+    }
+
+    [When(@"the estimator accesses named View B from drawing two")]
+    public void WhenTheEstimatorAccessesNamedViewBFromDrawingTwo()
+    {
+      // Access Named View after changing drawing
+      _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(1);
+      // cannot remove this sleep , it is necessary for the test to pass
+      // tried waiting for the side toolbar to be enabled but it did not work
+      // tried waiting for the spinner to be invisible but it did not work
+      // will create a follow up ticket to investigate this
+      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.WaitForVisibilityOfCloseLeftHandSidePanelButton();
+      _namedViewHelper.AccessSavedNamedViewByIndex(1);
     }
 
     #endregion Scenario: Create a named view and retrieve the view on drawing

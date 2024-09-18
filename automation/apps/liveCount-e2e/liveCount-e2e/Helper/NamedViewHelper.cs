@@ -8,7 +8,6 @@ namespace liveCount_e2e.Helper
     #region Private Variables
 
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private WaitHelper _waitHelper;
 
     #endregion Private Variables
 
@@ -16,22 +15,26 @@ namespace liveCount_e2e.Helper
 
     public NamedViewHelper
       (
-        CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-        WaitHelper waitHelper
+        CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage
        )
     {
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _waitHelper = waitHelper;
     }
 
     #endregion Constructor
+
+    public void AccessSavedNamedViewByIndex(int index)
+    {
+      _canvasLeftHandNavigationToolbarPage.ClickSavedNamedViewText(index);
+      _canvasLeftHandNavigationToolbarPage.ClickCloseLeftHandSidePanelButton();
+    }
 
     public void CreateDuplicateNamedView(string viewName)
     {
       _canvasLeftHandNavigationToolbarPage.ClickNamedViewsTextField();
       _canvasLeftHandNavigationToolbarPage.SendKeysNamedViewsTextField(viewName);
       _canvasLeftHandNavigationToolbarPage.ClickNamedViewsSaveButton();
-      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.IsVisibleDuplicatedNamedViewWarning();
     }
 
     public void CreateNamedView(string viewName)
@@ -40,21 +43,14 @@ namespace liveCount_e2e.Helper
       _canvasLeftHandNavigationToolbarPage.ClickNamedViewsTextField();
       _canvasLeftHandNavigationToolbarPage.SendKeysNamedViewsTextField(viewName);
       _canvasLeftHandNavigationToolbarPage.ClickNamedViewsSaveButton();
-      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.WaitUntilVisibilityOfSavedNamedViewRow();
     }
 
     public void DeleteNamedViewByIndex(int index)
     {
       _canvasLeftHandNavigationToolbarPage.ClickNamedViewsButton();
       _canvasLeftHandNavigationToolbarPage.MoveToNamedViewRow(index);
-      _waitHelper.PowerNap();
       _canvasLeftHandNavigationToolbarPage.ClickDeleteNamedViewButton(index);
-    }
-
-    public void AccessSavedNamedViewByIndex(int index)
-    {
-      _canvasLeftHandNavigationToolbarPage.ClickSavedNamedViewText(index);
-      _canvasLeftHandNavigationToolbarPage.ClickCloseLeftHandSidePanelButton();
     }
   }
 }
