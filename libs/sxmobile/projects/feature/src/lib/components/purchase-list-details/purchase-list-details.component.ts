@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -7,25 +7,24 @@ import {
   IndustryType,
   PresetList,
   ProcurementProject,
-  ProductListConfig,
   PurchaseList,
   SortOrder
 } from '@hcworkspace/sxmobile/projects/model';
 import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
 import { DeviceWidth } from '../../assets/constants/device-width.constants';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
-import { Router } from '@angular/router';
 import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants';
 import { filter } from "rxjs/operators";
-import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
+import { ProductsGridComponent } from "../product-grid/products-grid.component";
 
 @Component({
   selector: 'mep-purchase-list-details',
   templateUrl: './purchase-list-details.component.html',
   styleUrl: './purchase-list-details.component.scss',
 })
-export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
+export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild('productsGrid') productsGrid: ProductsGridComponent;
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
   toggleConfigs: ToggleConfigItem[] = [
@@ -63,31 +62,6 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   selectedIndustry: string;
   selectedSortOrder: SortOrder;
   filterButtons = FILTER_BUTTONS;
-  cardViewConfig: ProductListConfig = {
-    perPage: 100,
-    itemHeight: 360,
-    itemWidth: 235,
-    columns: window.innerWidth < 1000 ? (window.innerWidth < 767 ? 2 : 3) : 4,
-    rows: 20,
-    margin: 8,
-  };
-  listViewConfig: ProductListConfig = {
-    perPage: 100,
-    itemHeight: 116,
-    itemWidth: window.innerWidth < 1024 ? (window.innerWidth-38) : (1024-38),
-    columns: 1,
-    rows: 20,
-    margin: 4,
-  };
-  mobileViewConfig: ProductListConfig = {
-    perPage: 100,
-    itemHeight: window.innerWidth + 85,
-    itemWidth: window.innerWidth-48,
-    cardImageWrapperHeight: (window.innerWidth-48)/20*19,
-    columns: 1,
-    rows: 20,
-    margin: 8,
-  };
   totalItems$: Observable<number>;
   productsLength: number;
   private searchQuery: string = '';
@@ -120,11 +94,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     return this.selectedSortOrder === SortOrder.DESC ? this.sortAscTxt : this.sortDescTxt;
   }
 
-  constructor(
-    private projectsFacade: SxmobileProjectsFacade,
-    private router: Router,
-    private toastService: MepToastService,
-  ) {}
+  constructor(private projectsFacade: SxmobileProjectsFacade) {}
 
   ngOnInit() {
     this.projectsFacade.refreshListProducts();
@@ -157,6 +127,16 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       .subscribe((sortOrder: SortOrder) => {
         this.selectedSortOrder = sortOrder;
       });
+  }
+
+  ngAfterViewInit() {
+    if (this.productsGrid) {
+      this.setProductsGridConfig();
+      this.productsGrid.setEndIndex();
+      this.productsGrid.loadItems('', this.productsGrid.currentPage, this.productsGrid.perPage);
+      this.productsGrid.subscribeOnProducts();
+      this.productsGrid.subscribeOnSearch();
+    }
   }
 
   setBreadcrumbs() {
@@ -229,13 +209,52 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   }
 
   handleToggleChange($event: string) {
-    this.projectsFacade.refreshListProducts();
     this.cardView = $event === this.toggleConfigs[0].btnId;
+    this.resetProductsGrid();
   }
 
   @HostListener('window:resize', ['$event'])
   onResize() {
     this.toggleVisible = this.isToggleVisible();
+    this.resetProductsGrid();
+  }
+
+  resetProductsGrid() {
+    this.setProductsGridConfig();
+    this.productsGrid.setEndIndex();
+    this.productsGrid.virtualItems = [];
+    this.productsGrid.init();
+  }
+
+  setProductsGridConfig() {
+    this.mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
+    switch (true) {
+      case this.mobileView:
+        this.productsGrid.itemHeight = window.innerWidth + 85;
+        this.productsGrid.itemWidth = window.innerWidth-48;
+        this.productsGrid.columns = 1;
+        this.productsGrid.margin = 8;
+        this.productsGrid.cardImageWrapperHeight = (window.innerWidth-48)/20*19;
+        this.productsGrid.mobileView = true;
+        break;
+      case this.cardView && !this.mobileView:
+        this.productsGrid.itemHeight = 360;
+        this.productsGrid.itemWidth = 235;
+        this.productsGrid.columns = window.innerWidth < 1000 ? (window.innerWidth < 767 ? 2 : 3) : 4;
+        this.productsGrid.margin = 8;
+        break;
+      case !this.cardView && !this.mobileView:
+        this.productsGrid.itemHeight = 116;
+        this.productsGrid.itemWidth = window.innerWidth < 1024 ? (window.innerWidth-38) : (1024-38);
+        this.productsGrid.columns = 1;
+        this.productsGrid.margin = 4;
+        break;
+      default:
+        break;
+    }
+    this.productsGrid.perPage = 100;
+    this.productsGrid.rows = 20;
+    this.productsGrid.cardView = this.cardView;
   }
 
   isToggleVisible() {
