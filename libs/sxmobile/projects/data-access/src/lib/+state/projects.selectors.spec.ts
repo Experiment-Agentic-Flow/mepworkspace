@@ -6,9 +6,9 @@ import {
   Paginated,
   PresetList,
   ProcurementProject,
-  PurchaseList
+  PurchaseList,
 } from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
+import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 
 describe('Projects Selectors', () => {
   let storeState: {
@@ -74,101 +74,101 @@ describe('Projects Selectors', () => {
     facets: {
       size: [
         {
-          name: "3",
-          value: "3",
-          count: 1
+          name: '3',
+          value: '3',
+          count: 1,
         },
         {
-          name: "2-1/4 Inch L x 11/16 Inch W",
-          value: "2-1/4 Inch L x 11/16 Inch W",
-          count: 1
+          name: '2-1/4 Inch L x 11/16 Inch W',
+          value: '2-1/4 Inch L x 11/16 Inch W',
+          count: 1,
         },
         {
-          name: "250",
-          value: "250",
-          count: 1
+          name: '250',
+          value: '250',
+          count: 1,
         },
         {
-          name: "1/2 Inch-14 NPSM",
-          value: "1/2 Inch-14 NPSM",
-          count: 1
+          name: '1/2 Inch-14 NPSM',
+          value: '1/2 Inch-14 NPSM',
+          count: 1,
         },
         {
-          name: "10",
-          value: "10",
-          count: 1
+          name: '10',
+          value: '10',
+          count: 1,
         },
         {
-          name: "1/2 Inch",
-          value: "1/2 Inch",
-          count: 3
-        }
+          name: '1/2 Inch',
+          value: '1/2 Inch',
+          count: 3,
+        },
       ],
       material: [
         {
-          name: "Zinc Electroplated Steel",
-          value: "Zinc Electroplated Steel",
-          count: 1
+          name: 'Zinc Electroplated Steel',
+          value: 'Zinc Electroplated Steel',
+          count: 1,
         },
         {
-          name: "PVC",
-          value: "PVC",
-          count: 1
+          name: 'PVC',
+          value: 'PVC',
+          count: 1,
         },
         {
           name: null,
           value: null,
-          count: 1
+          count: 1,
         },
         {
-          name: "Electro Zinc Plated Steel",
-          value: "Electro Zinc Plated Steel",
-          count: 3
+          name: 'Electro Zinc Plated Steel',
+          value: 'Electro Zinc Plated Steel',
+          count: 3,
         },
         {
-          name: "Steel",
-          value: "Steel",
-          count: 1
+          name: 'Steel',
+          value: 'Steel',
+          count: 1,
         },
         {
-          name: "Clear Coated High Strength 6061-T6 Aluminum Alloy",
-          value: "Clear Coated High Strength 6061-T6 Aluminum Alloy",
-          count: 1
-        }
+          name: 'Clear Coated High Strength 6061-T6 Aluminum Alloy',
+          value: 'Clear Coated High Strength 6061-T6 Aluminum Alloy',
+          count: 1,
+        },
       ],
       commodity: [
         {
-          name: "Nipples, Bull Plugs, Refinery Plugs",
-          value: "111111",
-          count: 22
+          name: 'Nipples, Bull Plugs, Refinery Plugs',
+          value: '111111',
+          count: 22,
         },
         {
-          name: "Valves",
-          value: "222222",
-          count: 333
+          name: 'Valves',
+          value: '222222',
+          count: 333,
         },
         {
-          name: "Pipe & Tube Fittings",
-          value: "111111",
-          count: 444
+          name: 'Pipe & Tube Fittings',
+          value: '111111',
+          count: 444,
         },
         {
-          name: "Pipe & Tubing",
-          value: "111111",
-          count: 11
+          name: 'Pipe & Tubing',
+          value: '111111',
+          count: 11,
         },
         {
-          name: "Drainage Specialties",
-          value: "111111",
-          count: 4
+          name: 'Drainage Specialties',
+          value: '111111',
+          count: 4,
         },
         {
-          name: "Fasteners & Hardware",
-          value: "333333",
-          count: 10
-        }
-      ]
-    }
+          name: 'Fasteners & Hardware',
+          value: '333333',
+          count: 10,
+        },
+      ],
+    },
   };
 
   beforeEach(() => {
@@ -184,7 +184,7 @@ describe('Projects Selectors', () => {
         selectedList: mockPurchaseLists[0],
         selectedProduct: mockProductItem,
         quickLists: {},
-        listProducts: mockProductsResponse
+        listProducts: mockProductsResponse,
       },
     };
   });
@@ -202,7 +202,7 @@ describe('Projects Selectors', () => {
         selectedList: undefined,
         selectedProduct: mockProductItem,
         quickLists: {},
-        listProducts: undefined
+        listProducts: undefined,
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
@@ -289,36 +289,44 @@ describe('Projects Selectors', () => {
 
   it('getListProductsMaterial should return the current list of products material', () => {
     const result = projectsQuery.getListProductsMaterial(storeState);
-    const material = mockProductsResponse.facets.material.filter((item: FacetsItem) => item.name).map((item: FacetsItem, index: number) => ({
-      ...item,
-      id: index,
-      active: true,
-    }));
+    const material = mockProductsResponse.facets.material
+      .filter((item: FacetsItem) => item.name)
+      .map((item: FacetsItem, index: number) => ({
+        ...item,
+        id: index,
+        active: true,
+      }));
     expect(result).toEqual(material);
   });
 
   it('getListProductsSize should return the current list of products size', () => {
     const result = projectsQuery.getListProductsSize(storeState);
-    const size = mockProductsResponse.facets.size.filter((item: FacetsItem) => item.name).map((item: FacetsItem, index: number) => ({
-      ...item,
-      id: index,
-      active: true,
-    }));
+    const size = mockProductsResponse.facets.size
+      .filter((item: FacetsItem) => item.name)
+      .map((item: FacetsItem, index: number) => ({
+        ...item,
+        id: index,
+        active: true,
+      }));
     expect(result).toEqual(size);
   });
 
   it('getListDropdownButtons should return the current list of products DropdownButtons', () => {
     const result = projectsQuery.getListDropdownButtons(storeState);
-    const material = mockProductsResponse.facets.material.filter((item: FacetsItem) => item.name).map((item: FacetsItem, index: number) => ({
-      ...item,
-      id: index,
-      active: true,
-    }));
-    const size = mockProductsResponse.facets.size.filter((item: FacetsItem) => item.name).map((item: FacetsItem, index: number) => ({
-      ...item,
-      id: index,
-      active: true,
-    }));
+    const material = mockProductsResponse.facets.material
+      .filter((item: FacetsItem) => item.name)
+      .map((item: FacetsItem, index: number) => ({
+        ...item,
+        id: index,
+        active: true,
+      }));
+    const size = mockProductsResponse.facets.size
+      .filter((item: FacetsItem) => item.name)
+      .map((item: FacetsItem, index: number) => ({
+        ...item,
+        id: index,
+        active: true,
+      }));
     expect(result).toEqual([
       {
         text: 'Material',
@@ -371,8 +379,8 @@ describe('Projects Selectors', () => {
   it('getQuickListItemCount should return the Quick List Item Count', () => {
     const quickLists = {
       '1': {
-        items: MOCK_PURCHASE_LIST_ITEMS
-      }
+        items: MOCK_PURCHASE_LIST_ITEMS,
+      },
     };
     const state = {
       projects: {
@@ -400,7 +408,7 @@ describe('Projects Selectors', () => {
     const state = {
       projects: {
         ...storeState.projects,
-        selectedProject: undefined
+        selectedProject: undefined,
       },
     };
     const result = projectsQuery.getQuickListItemCount(state);
