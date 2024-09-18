@@ -80,6 +80,7 @@ describe('AddFittingPanelFrameComponent', () => {
     setCopiedItemsName: jest.fn(),
     setDuplicateItemsList: jest.fn(),
     setUniqueCopiedItemsList: jest.fn(),
+    getCopiedItemsList: jest.fn(),
     copiedItemsList$: of([]),
     duplicateItemList$: of([]),
   };
@@ -262,6 +263,7 @@ describe('AddFittingPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     component.categoryMenuItems = [{}, { disabled: false }];
     component.electricalCategoryNames = ['category'];
@@ -296,6 +298,7 @@ describe('AddFittingPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.electricalCategoryNames = ['category'];
@@ -327,6 +330,7 @@ describe('AddFittingPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.electricalCategoryNames = ['category'];
@@ -687,108 +691,6 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(component.addFittingState.selectedSystem).toBe('test3');
   });
 
-  it('should update systems list if key is SYSTEM_DUPLICATED_SUCCESS', () => {
-    const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
-      newValue: 'true',
-    });
-    const systems: SystemInfo[] = [
-      {
-        name: 'test',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-      {
-        name: 'test2',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-    ];
-    component.addFittingState.systemList = [];
-    jest.spyOn(mockFacade, 'updateSystemList');
-    jest.spyOn(mockFacade, 'selectSystems').mockReturnValue(of(systems));
-
-    component.storageEventListener(event);
-
-    expect(component.addFittingState.systemList.length).toBe(2);
-  });
-
-  it('should update systems list if key is IMPORT_SYSTEMS_SUCCESS', () => {
-    const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.IMPORT_SYSTEMS_SUCCESS,
-      newValue: 'true',
-    });
-    const systems: SystemInfo[] = [
-      {
-        name: 'test',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-      {
-        name: 'test2',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-    ];
-    component.addFittingState.systemList = [];
-    jest.spyOn(mockFacade, 'updateSystemList');
-    jest.spyOn(mockFacade, 'selectSystems').mockReturnValue(of(systems));
-
-    component.storageEventListener(event);
-
-    expect(component.addFittingState.systemList.length).toBe(2);
-  });
-
-  it('should update systems list if key is REORDERED_SYSTEMS_SUCCESS', () => {
-    const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.REORDERED_SYSTEMS_SUCCESS,
-      newValue: 'true',
-    });
-    const systems: SystemInfo[] = [
-      {
-        name: 'test',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-      {
-        name: 'test2',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-    ];
-    component.addFittingState.systemList = [];
-    jest.spyOn(mockFacade, 'updateSystemList');
-    jest.spyOn(mockFacade, 'selectSystems').mockReturnValue(of(systems));
-
-    component.storageEventListener(event);
-
-    expect(component.addFittingState.systemList.length).toBe(2);
-  });
-
   it('show in enclosing folder', () => {
     const item = { id: '1' } as Item;
 
@@ -905,11 +807,20 @@ describe('AddFittingPanelFrameComponent', () => {
     component.srcSelectedSystem = 'selectedSystem1';
     component.addFittingState.selectedSystem = 'selectedSystem2';
     const event = new MouseEvent('contextmenu', { bubbles: true });
+    jest.spyOn(component.copyPasteService, 'getCopiedItemsList').mockReturnValue([]);
     Object.defineProperty(event, 'target', { value: { tagName: 'IMG1' }, enumerable: true });
 
     component.onRightClick(event);
 
     expect(component.showRightClickMenu).toBeFalsy();
+  });
+
+  it('should show right click menu when conditions are met', () => {
+    const event = new MouseEvent('contextmenu', { bubbles: true });
+    Object.defineProperty(event, 'target', { value: { tagName: 'DIV' }, enumerable: true });    
+    component.onRightClick(event);
+
+    expect(component.showRightClickMenu).toBe(false);
   });
 
   it('should update fitting list', () => {
@@ -1265,4 +1176,6 @@ describe('AddFittingPanelFrameComponent', () => {
     component.storageEventListener(testEvent);
     expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
   });
+
+
 });

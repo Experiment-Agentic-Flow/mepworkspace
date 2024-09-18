@@ -7,7 +7,7 @@
   <div class="product-details-container justify-content-between">
     <div class="product-main-info">
       <div class="product-image">
-        <img [src]="'/assets/images/placeholders/'+ selectedProduct.thumbnail + '.png'" alt="Product Image"
+        <img [src]="selectedProduct.thumbnail || '/assets/images/placeholders/placeholder-image.svg'" alt="Product Image"
              class="img-fluid">
       </div>
 

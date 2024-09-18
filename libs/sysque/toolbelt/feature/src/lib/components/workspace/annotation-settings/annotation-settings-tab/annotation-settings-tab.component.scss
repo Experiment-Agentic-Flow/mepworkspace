@@ -1,13 +1,14 @@
 @import '../../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
 .tab-container {
-  width: 1490px;
-  height: 940px;
-  padding-bottom: 30px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
 }
 
 ::ng-deep .dx-tabpanel-tabs-position-top .dx-tabs-wrapper {
-  background: transparent !important;
   width: 280px !important;
 }
 

@@ -5,6 +5,7 @@
   padding: 16px;
   display: flex;
   width: 100%;
+  border-radius: 8px;
 
   .product-main-info {
     display: flex;
@@ -100,7 +101,8 @@
       margin-left: 20px;
       justify-content: center;
 
-      &:focus, &:active {
+      &:focus,
+      &:active {
         outline: none;
         box-shadow: none;
       }
@@ -125,14 +127,6 @@
       width: 100%;
     }
 
-    .theme-input {
-      height: 48px;
-      border: 1px solid $col_trimble_gray;
-      padding: 12px;
-      border-radius: 4px;
-      resize: none;
-    }
-
     .comment-text-container {
       padding: 16px 16px 0;
     }
@@ -148,4 +142,12 @@
       background-size: contain;
     }
   }
+}
+
+.theme-input {
+  height: 48px;
+  border: 1px solid $col_trimble_gray;
+  padding: 12px;
+  border-radius: 4px;
+  resize: none;
 }

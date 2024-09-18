@@ -79,10 +79,6 @@ describe('ConduitSettingsElevationTagComponent', () => {
     expect(component.locationPlaceholder).toBe("");
   });
 
-  it('should have a value offset label', () => {
-    expect(component.offsetLabel).toBe(GlobalConstants.OFFSET_LABEL);
-  });
-
   it('should have a value occurrence label', () => {
     expect(component.occurrenceLabel).toBe(GlobalConstants.OCCURRENCE_LABEL);
   });

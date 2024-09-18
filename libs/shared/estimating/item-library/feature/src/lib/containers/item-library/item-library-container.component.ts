@@ -57,7 +57,8 @@ export class ItemLibraryContainerComponent {
     });
 
     this.showBusy = toSignal(
-      this.importItemsFacade.importStatus$.pipe(map((status) => status === ImportItemsStatus.confirmingImport))
+      this.importItemsFacade.importStatus$.pipe(map((status) => 
+        status === ImportItemsStatus.confirmingImport || status === ImportItemsStatus.importCancelling))
     );
 
     this.importItemsFacade.importStatus$
