@@ -401,6 +401,11 @@ export class HangerSpecificationFamilyInformation {
         this.addFamilyInformationFacade.updateItem(this.item);
         this.addFamilyInformationFacade.sendClosePopupAction();
       }
+      else if (response == AddFamilyInformationReturnCodes.HangerDiameterAlreadyExists) {
+        this.showAlert(GlobalConstants.DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertType.Warning);
+      } else if (response == AddFamilyInformationReturnCodes.HangerWidthAndDepthAlreadyExists) {
+        this.showAlert(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertType.Warning);
+      }
     }
   }
 
