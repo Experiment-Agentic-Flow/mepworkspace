@@ -100,6 +100,8 @@
                 [value]="MeasurementSystem.UsScale"
                 formControlName="measurementSystem"
                 [class.invalid]="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
+                [attr.disabled]="isNewJob ? null : true"
+
               />
               <label class="theme-radio-label" for="UsScale">{{
                 t('mepEstimates.estimates.measurementUnitTypes.UsScale')
@@ -112,6 +114,7 @@
                 [value]="MeasurementSystem.MetricScale"
                 formControlName="measurementSystem"
                 [class.invalid]="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
+                [disabled]="isNewJob ? null : true"
               />
               <label class="theme-radio-label" for="MetricScale">{{
                 t('mepEstimates.estimates.measurementUnitTypes.MetricScale')
