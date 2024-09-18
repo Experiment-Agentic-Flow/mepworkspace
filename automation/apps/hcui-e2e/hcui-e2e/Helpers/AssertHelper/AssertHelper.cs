@@ -40,6 +40,7 @@ namespace hcui_e2e.Helpers.AssertHelper
 
     public void AuditTrailGridContainsExpectedItem(string _scenarioRegionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex, bool notNeededInSplit = true)
     {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       if (notNeededInSplit) _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
       AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItemData, lineItemRowindex);

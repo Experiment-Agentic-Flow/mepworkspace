@@ -90,6 +90,8 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
 
       _itemsPage.ClickItemDisplayed(listIndex);
 
+      _favoritesListsPage.IsDeleteListItemButtonEnabled();
+
       foreach (var item in items)
       {
         _itemsPage.ClickCreateItemButton();

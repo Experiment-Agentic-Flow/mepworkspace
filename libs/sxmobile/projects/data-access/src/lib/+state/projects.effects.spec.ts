@@ -5,9 +5,15 @@ import { SxmobileProjectsEffects } from './projects.effects';
 import { SxmobileProjectsFacade } from './projects.facade';
 import { SxmobileProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
-import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import {
+  Paginated,
+  PresetList,
+  ProcurementProject,
+  PurchaseList,
+} from '@hcworkspace/sxmobile/projects/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
+import { MockService } from "ng-mocks";
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -64,7 +70,10 @@ describe('ProjectsEffects', () => {
   ];
 
   beforeEach(() => {
-    const sxmobileProjectsFacadeStub = {};
+    const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
+      selectedList$: of(),
+      selectedPresetListsIndustry$: of(),
+    });
     actions$ = new ReplaySubject(1);
 
     const serviceStub: SxmobileProjectsService = <any>{
@@ -77,13 +86,16 @@ describe('ProjectsEffects', () => {
       getPresetLists() {
         return of([]);
       },
+      getProducts() {
+        return of([]);
+      },
     };
 
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         SxmobileProjectsEffects,
-        { provide: SxmobileProjectsFacade, useFactory: () => sxmobileProjectsFacadeStub },
+        { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: MOBILE_PROCUREMENT_BASE_URI, useFactory: () => 'http://mobile-procurement/v1' },
         { provide: SxmobileProjectsService, useFactory: () => serviceStub },
         provideMockActions(() => actions$),

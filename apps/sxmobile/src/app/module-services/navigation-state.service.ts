@@ -4,7 +4,7 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
-import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
@@ -27,10 +27,24 @@ export class NavigationStateService implements StateService {
     '/eula/download',
     '/eula'
   ];
+  searchVisible: boolean = false;
   isEulaPage = false;
   projectId$ = new BehaviorSubject<string>('');
   navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
   clickedIcon$ = new BehaviorSubject<string>('');
+  imgPath = '../assets/images/';
+  get searchIcon() {
+    return {
+      path: this.imgPath + 'search.svg',
+      name: 'search',
+    };
+  }
+  get quickListIcon() {
+    return {
+      path: this.imgPath + 'quick-list-black.svg',
+      name: 'quick-list',
+    };
+  }
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -57,6 +71,7 @@ export class NavigationStateService implements StateService {
         this.isEulaPage = [this.projectsDropdownHiddenUrls[1], this.projectsDropdownHiddenUrls[2]].some(
           (url) => this.router.url === url
         );
+        this.searchVisible = false;
         this.setNavSettingsIcons();
       });
     this.breakpointObserver
@@ -87,16 +102,7 @@ export class NavigationStateService implements StateService {
   }
 
   setNavSettingsIcons() {
-    const path = '../assets/images/';
-    const search = {
-      path: path + 'search.svg',
-      name: 'search',
-    };
-    const quickList = {
-      path: path + 'quick-list-black.svg',
-      name: 'quick-list',
-    };
-    this.navSettingsIcons$.next(this.projectsDropdownVisible ? [search, quickList] : (this.isEulaPage ? [] : [search]));
+    this.navSettingsIcons$.next(this.projectsDropdownVisible ? [this.searchIcon, this.quickListIcon] : (this.isEulaPage ? [] : [this.searchIcon]));
   }
 
   getNavSettingsIcons() {

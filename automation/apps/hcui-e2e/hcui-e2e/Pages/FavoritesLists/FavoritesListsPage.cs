@@ -27,7 +27,8 @@ namespace hcui_e2e.Pages.FavoritesLists
     private By _byModalCancel = By.Id("modalCancel");
     private By _byModalSubmit = By.Id("modalSubmit");
     private By _byMyContentMenuDownArrow = By.CssSelector(".menu-toggle-arrow.center.ticons.ticons-chevron_down");
-    private By _byNewFavoritesMenu = By.Id("menuNewFavorites");
+    private By _byAddTopLevelList = By.Id("addTopLevelList");
+    private By _byDeleteListItem = By.Id("deleteContentListItem");
 
     #endregion By locators
 
@@ -41,7 +42,11 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public bool IsDeleteButtonEnabled() => ActionsHelper.IsElementEnabled(_byDeleteListButton, Times.THREE_SECONDS);
 
+    public bool IsDeleteListItemButtonEnabled() => ActionsHelper.IsElementEnabled(_byDeleteListItem, Times.THREE_SECONDS);
+
     public void ClickAddListButton() => ActionsHelper.Click(_byAddListButton);
+
+    public void ClickAddTopLevelList() => ActionsHelper.Click(_byAddTopLevelList);
 
     public void ClickCreateListButton()
     {
