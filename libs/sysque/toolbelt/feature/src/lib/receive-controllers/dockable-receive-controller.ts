@@ -14,7 +14,6 @@ import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/s
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 export class DockableReceiveController {
   constructor(

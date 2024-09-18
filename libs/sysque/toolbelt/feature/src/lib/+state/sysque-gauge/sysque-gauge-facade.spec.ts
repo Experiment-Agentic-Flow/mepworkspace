@@ -11,7 +11,6 @@ import { TestBed } from '@angular/core/testing';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
-import { set } from 'date-fns';
 
 describe('SysQueGaugeFacade', () => {
   let facade: SysQueGaugeFacade;

@@ -48,6 +48,7 @@ export interface ISystemPanelFrameFacade {
   checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]>;
   checkIfCurrentWindowIsDockable(): boolean;
   getSysQueConnectOnState(): boolean;
+  
 };
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(
