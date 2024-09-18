@@ -283,6 +283,7 @@ describe('ManageModePanelFrameFacade', () => {
       expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith('GetFittingsBySystemNameAndCategory', [
         systemName,
         categoryName,
+        false
       ]);
       expect(result).toEqual(items);
       done();

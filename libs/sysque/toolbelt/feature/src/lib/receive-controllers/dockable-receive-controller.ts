@@ -237,8 +237,8 @@ export class DockableReceiveController {
     this.acrylicSurfaceService.hide();
   }
 
-  public SysQueConnectResult(response: SysQueGaugeReturnCodes, items: Item[]): void {
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_CONNECT_RESULT, {response, items});
+  public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
   }
 
   public ApplyPanelDataValidationResult(response: PanelCircuitDataReturnCodes): void {

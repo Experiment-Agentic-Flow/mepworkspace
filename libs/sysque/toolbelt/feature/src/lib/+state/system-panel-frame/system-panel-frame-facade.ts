@@ -14,7 +14,7 @@ import {
   selectHangerNeeded,
   selectIsClearance,
 } from '../tool-belt.selector';
-import { Observable, from, of } from 'rxjs';
+import { Observable, from } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import {
@@ -41,7 +41,6 @@ import { DownloadFamiliesReturnCodes } from '../../models/download-families-retu
 import { GlobalConstants } from '../../constants/global-constants';
 import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
-import { SysqueGaugeHelper } from 'libs/sysque/toolbelt/utils/src/lib/common-helper/sysque-gauge-helper/sysque-gauge-helper';
 
 @Injectable({ providedIn: 'root' })
 export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
@@ -51,15 +50,10 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private stateManager: SystemStateManager,
     private backendService: BackendService,
     private dataInitializerService: DataInitializerService
-  ) {}  
+  ) {}
 
-  /**
-   * Retrieves the SysQue connect fitting variables.
-   *
-   * @returns A promise that resolves to an array of strings representing the SysQue connect fitting variables.
-   */
-  public getSysQueConnectFittingVariables(): Promise<string[]> {
-    return this.backendService.messageHandler.sendRequestAsync("GetSysQueConnectFittingVariables1");
+  getSysQueConnectOnState(): boolean {
+    return this.getLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON);
   }
 
   public getWireFillList(projectName: string, categoryName: string): Promise<string[]> {
@@ -127,7 +121,9 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   public notifyGetFittingsListAction(system: string, value: any, isSysQueConnect: boolean): void {
-    this.store.dispatch(getFittingsListAction({ systemName: system, category: value, isSysQueConnect: isSysQueConnect }));
+    this.store.dispatch(
+      getFittingsListAction({ systemName: system, category: value, isSysQueConnect: isSysQueConnect })
+    );
   }
 
   public notifyGetCategoryListAction(systemName: string): void {
@@ -139,7 +135,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   public updateLocalStorage(key: string, value: any): void {
-    this.localStorageService.updateDispatchLocalStorage(key, value);   
+    this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
   public sendPopupRoutingAction(route: string, width: number, height: number): void {
@@ -204,10 +200,5 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
 
   public checkIfCurrentWindowIsDockable(): boolean {
     return this.localStorageService.getStorage(GlobalConstants.DockableKey);
-  }
-
-  public setSysqueConnectFittingVariables(dockState : SysqueElectricalState, width: number, height: number, diameter: string): void {
-    let  helper = new SysqueGaugeHelper(dockState, width, height, diameter,this.localStorageService,this.stateManager);
-    helper.initialLoad();
   }
 }

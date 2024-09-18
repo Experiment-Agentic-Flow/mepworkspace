@@ -11,7 +11,6 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { sysqueFamilyPartTypeList } from '../../../../../../data-access/src/lib/domain/data/sysque-family-part-type-list';
-import { SysQueStateService } from '../../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @Component({
   selector: 'sysque-gauge-component',
@@ -33,7 +32,7 @@ export class SysqueGaugeComponent implements OnInit {
   public height: number;
   public familyPartTypeList = sysqueFamilyPartTypeList;
 
-  constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade, private sysqueStateService : SysQueStateService) { }
+  constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade) { }
 
   /**
    * Initializes the component after Angular initializes the data-bound input properties.
@@ -108,8 +107,7 @@ export class SysqueGaugeComponent implements OnInit {
       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
       const systemName = await this.sysqueGaugeFacade.getSelectedElementSystemName();
       if (systemName !== this.sysqueGaugeFacade.getSelectedSystemName()) {
-       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, systemName);     
-        this.sysqueStateService.getElectricalState();
+       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, systemName);      
       }
       this.state = this.sysqueGaugeFacade.getSystemState();
       this.displayUnit = this.state.systemList[0].unitType;
@@ -121,7 +119,6 @@ export class SysqueGaugeComponent implements OnInit {
         this.enableDisableSysQueConnect(item, sizeList);
       });
       this.sysqueGaugeFacade.updateDockableState(this.state);
-      this.sysqueGaugeFacade.updateSystemState(this.state);
       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
       this.sysqueGaugeFacade.closeWindow();
     } catch (error) {

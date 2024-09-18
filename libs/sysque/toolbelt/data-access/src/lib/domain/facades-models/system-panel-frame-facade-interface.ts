@@ -47,9 +47,8 @@ export interface ISystemPanelFrameFacade {
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
   checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]>;
   checkIfCurrentWindowIsDockable(): boolean;
-  getSysQueConnectFittingVariables(): Promise<string[]>;
-  setSysqueConnectFittingVariables(dockState : SysqueElectricalState, width: number, height: number, diameter: string): void  
-}
+  getSysQueConnectOnState(): boolean;
+};
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(
   'SYSTEM_PANEL_FRAME_FACADE_TOKEN'

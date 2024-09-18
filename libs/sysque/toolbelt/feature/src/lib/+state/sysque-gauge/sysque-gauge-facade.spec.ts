@@ -10,11 +10,14 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TestBed } from '@angular/core/testing';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
+import { set } from 'date-fns';
 
 describe('SysQueGaugeFacade', () => {
   let facade: SysQueGaugeFacade;
   let gaugeService: SysQueGaugeService;
   let localStorageService: LocalStorageService;
+  let systemStateManager: SystemStateManager;
 
   localStorageService = {} as LocalStorageService;
   localStorageService.getStorage = jest.fn().mockReturnValue('test');
@@ -23,10 +26,14 @@ describe('SysQueGaugeFacade', () => {
     initializeSysQueGauge: jest.fn(),
     closeWindow: jest.fn(),
     getSysQueConnectFittingVariables: jest.fn(),
+    getSelectedElementSystemName: jest.fn(),
     messageHandler: {
       sendRequestAsync: jest.fn(),
     } as any,
   });
+  systemStateManager = <SystemStateManager>(<unknown>{ 
+    setDockedState: jest.fn(),    
+  }) as SystemStateManager;
 
   const state: SysqueElectricalState = {
     selectedSystem: 'system',
@@ -114,7 +121,7 @@ describe('SysQueGaugeFacade', () => {
       ],
     });
 
-    facade = new SysQueGaugeFacade(gaugeService, localStorageService);
+    facade = new SysQueGaugeFacade(gaugeService, localStorageService, systemStateManager);
   });
 
   it('should be created', () => {
@@ -124,19 +131,10 @@ describe('SysQueGaugeFacade', () => {
   it('should update local storage', () => {
     const key = 'testKey';
     const value = 'testValue';
-    jest.spyOn(localStorageService, 'updateStorage');
-    facade.updateLocalStorage(key, value);
-    expect(localStorageService.updateStorage).toHaveBeenCalledWith(key, value);
-  });
-
-  it('should update system state', () => {
     jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
-    facade.updateSystemState(state);
-    expect(localStorageService.updateDispatchLocalStorage).toHaveBeenCalledWith(
-      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
-      state
-    );
-  });
+    facade.updateLocalStorage(key, value);
+    expect(localStorageService.updateDispatchLocalStorage).toHaveBeenCalledWith(key, value);
+  });  
 
   it('should get system state', () => {
     const expectedState: SysqueElectricalState = {
@@ -219,6 +217,53 @@ describe('SysQueGaugeFacade', () => {
   
     expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.EXISTING_DOCK_STATE);
     expect(result).toEqual(expectedState);
+  });
+
+  it('should get selected system name', () => {
+    const expectedSystemName = 'testSystemName';
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedSystemName);
+
+    const result = facade.getSelectedSystemName();
+
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SELECTED_SYSTEM_NAME);
+    expect(result).toEqual(expectedSystemName);
+  });
+
+  it('should update dockable state', () => {
+    const state: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: 'category',
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      systemList: [],
+      categoryList: [],
+      fittingList: [],
+      checkBoxConfigs: [],
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+
+    jest.spyOn(systemStateManager, 'setDockedState');
+    facade.updateDockableState(state);
+    expect(systemStateManager.setDockedState).toHaveBeenCalledWith(state);
+  });
+
+  it('should retrieve the selected element system name', async () => {
+    const expectedSystemName = 'testSystemName';
+
+    jest.spyOn(gaugeService, 'getSelectedElementSystemName').mockResolvedValue(expectedSystemName);
+
+    const result = await facade.getSelectedElementSystemName();
+
+    expect(gaugeService.getSelectedElementSystemName).toHaveBeenCalled();
+    expect(result).toEqual(expectedSystemName);
   });
 });
 
