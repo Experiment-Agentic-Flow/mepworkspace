@@ -62,12 +62,15 @@ export class ItemLibraryContainerComponent {
 
     this.importItemsFacade.importStatus$
       .pipe(
-        filter((status) => status === ImportItemsStatus.importSuccess),
         takeUntilDestroyed()
       )
-      .subscribe(() => {
-        this.contentListOptions.refresh?.emit();
-        this.toastService.success(this.translocoService.translate(`${featureScopeName}.importItems.importSuccess`));
+      .subscribe((status) => {
+        if(status === ImportItemsStatus.importSuccess) {
+          this.contentListOptions.refresh?.emit();
+          this.toastService.success(this.translocoService.translate(`${featureScopeName}.importItems.importSuccess`));
+        } else if(status === ImportItemsStatus.confirmingImportFailed) {
+          this.toastService.error(this.translocoService.translate(`${featureScopeName}.importItems.confirmingImportFailed`));
+        }
       });
   }
 

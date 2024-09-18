@@ -355,6 +355,21 @@ describe('ItemLibraryContainerComponent', () => {
 
       expect(toastService.success).toHaveBeenCalledWith('itemLibrary.importItems.importSuccess');
     });
+
+    it('should show error toast message when popup got close with confirming import failed', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      const importStatusSubject = new BehaviorSubject<ImportItemsStatus>(ImportItemsStatus.confirmingImportFailed);
+      importItemsFacade.importStatus$ = importStatusSubject.asObservable();
+      const toastService = TestBed.inject(MepToastService);
+      jest.spyOn(toastService, 'error');
+      initComponent();
+
+      component.isImportItemsPopupVisible = true;
+
+      importStatusSubject.next(ImportItemsStatus.confirmingImportFailed);
+
+      expect(toastService.error).toHaveBeenCalledWith('itemLibrary.importItems.confirmingImportFailed');
+    });
   });
 
   describe('onActiveToolbarItemChange', () => {
