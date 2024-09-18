@@ -4,6 +4,7 @@ import { Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import {
+  CheckboxDropdownConfig,
   IndustryType,
   PresetList,
   ProcurementProject,
@@ -13,7 +14,6 @@ import {
 import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
 import { DeviceWidth } from '@hcworkspace/sxmobile/projects/feature';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
-import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants';
 import { filter } from "rxjs/operators";
 import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
 import { ProductsGridComponent } from "../product-grid/products-grid.component";
@@ -24,9 +24,21 @@ import { ProductsGridComponent } from "../product-grid/products-grid.component";
   styleUrl: './purchase-list-details.component.scss',
 })
 export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
+
   @ViewChild('productsGrid') productsGrid: ProductsGridComponent;
   private readonly unsubscribe$ = new Subject<void>();
+  private innerWidth: number;
+  private cardView = true;
+  private mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
+  private selectedProject: ProcurementProject;
+  private selectedSortOrder: SortOrder;
+  private searchQuery: string = '';
+  private sortAscTxt = 'Sort by: A to Z';
+  private sortDescTxt = 'Sort by: Z to A';
   breadCrumbs$: Observable<Breadcrumb[]>;
+  totalItems$: Observable<number>;
+  commodity$: Observable<FacetsItem[]>;
+  dropdownButtons$: Observable<CheckboxDropdownConfig[]>;
   toggleConfigs: ToggleConfigItem[] = [
     {
       active: true,
@@ -51,24 +63,12 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       imgBlack: '/assets/images/list-view-black.svg',
     },
   ];
-  innerWidth: number;
   toggleVisible = false;
-  cardView = true;
-  mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
-  selectedProject: ProcurementProject;
   showSpinner: boolean = true;
   selectedList: PurchaseList | PresetList;
   industrySwitcherVisible = false;
   selectedIndustry: string;
-  selectedSortOrder: SortOrder;
-  filterButtons = FILTER_BUTTONS;
-  totalItems$: Observable<number>;
   productsLength: number;
-  private searchQuery: string = '';
-  commodity$: Observable<FacetsItem[]>;
-  dropdownButtons$: Observable<any[]>; // todo
-  sortAscTxt = 'Sort by: A to Z';
-  sortDescTxt = 'Sort by: Z to A';
 
   get industryFirstBtn() {
     return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;

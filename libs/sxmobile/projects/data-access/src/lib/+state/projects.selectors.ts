@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
-import { FacetsItem, Property } from "@hcworkspace/sxmobile/projects/model";
+import { CheckboxDropdownConfig, Property } from "@hcworkspace/sxmobile/projects/model";
 
 // Lookup the 'Projects' feature state managed by NgRx
 export const getProjectsState = createFeatureSelector<SxmobileProjectsState>(PROJECTS_FEATURE_KEY);
@@ -31,7 +31,7 @@ const getFacetsMaterial = createSelector(getListProductsFacets, (state) => state
 const getActiveMaterial = createSelector(getFacetsMaterial, (state) => state?.filter(item => item.active)?.map(item => item.value));
 const getFacetsSize = createSelector(getListProductsFacets, (state) => state?.size);
 const getActiveSize = createSelector(getFacetsSize, (state) => state?.filter(item => item.active)?.map(item => item.value));
-const getListDropdownButtons = createSelector(getFacetsMaterial, getFacetsSize, (material, size) => {
+const getListDropdownButtons = createSelector(getFacetsMaterial, getFacetsSize, (material, size): CheckboxDropdownConfig[] => {
   return [
     {
       text: Property.M,
