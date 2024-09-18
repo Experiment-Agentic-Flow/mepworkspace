@@ -51,12 +51,12 @@ export class MenuJobsConfig {
           if (menuTopItems.length > 0) {
             menuTopItems.push(this.menuDefinition.separator());
           }
-          menuTopItems.push(this.menuDefinition.drawings());
           if (is3DQuantityTakeoffEnabled) {
             menuTopItems.push(this.menuDefinition.models());
+            menuTopItems.push(this.menuDefinition.drawings());
             menuTopItems.push(this.menuDefinition.quantityTakeoff());
-          }
-          else{
+          } else {
+            menuTopItems.push(this.menuDefinition.drawings());
             menuTopItems.push(this.menuDefinition.graphicalTakeoff());
           }
         }

@@ -29,14 +29,14 @@
       text-align: left;
       padding: 8px 8px 8px 16px;
 
-      & > .title {
+      .title {
         height: 48px;
         font-size: $font-size-16;
         line-height: 24px;
         font-weight: $font-weight-semi-bold;
         color: $col_trimble_brand_neutral_gray;
       }
-      & > .second-title {
+      .second-title {
         height: 36px;
         margin-top: 4px;
         font-size: $font-size-12;
@@ -46,22 +46,45 @@
       }
     }
     .review {
+      display: flex;
+      justify-content: right;
+      align-items: center;
       height: 48px;
       font-size: $font-size-14;
       line-height: 24px;
       font-weight: $font-weight-semi-bold;
-      text-align: right;
       padding: 12px 16px;
       border-top: 1px solid $col_neutral_gray_0;
 
-      & > img {
+      ::ng-deep {
+        .dx-button-has-text .dx-button-content {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 0;
+        }
+
+        .dx-button-has-text .dx-icon {
+          order: 1;
+          margin-left: 8px;
+          margin-right: 0;
+        }
+      }
+
+      img {
         margin-left: 8px;
       }
 
-      & > a {
+      .btn {
         color: $col_blue_light;
-        text-decoration: none;
+        padding: 0;
+
+        &:hover {
+          background: none;
+        }
       }
     }
   }
 }
+
+
