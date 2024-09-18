@@ -4,7 +4,7 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { of, Subject } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
-import { GeneralPageHeaderComponent } from '../../components/general-page-header.component';
+import { GeneralPageHeaderComponent } from '../../components/general-page-header/general-page-header.component';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -35,15 +35,14 @@ describe('SearchComponent', () => {
     const searchFacadeStub = {
       searchBreadcrumbs$: of([]),
       toggleTreeView$: of(true),
-      selectSchedule$: selectSchedule$.asObservable(), 
+      selectSchedule$: selectSchedule$.asObservable(),
       allProducts$: of(PRODUCTS_OBJECT),
       setSearchBreadcrumbs: jest.fn(),
       searchBreadcrumbsChanged: jest.fn(),
       resetToggleTreeView: jest.fn(),
-      loadProducts: jest.fn()
+      loadProducts: jest.fn(),
+      clearSearchResults: jest.fn(),
     };
-     
-    
 
     await TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -149,4 +148,28 @@ describe('SearchComponent', () => {
     component.loadItems();
     expect(component.items).toEqual(PRODUCTS_OBJECT.items);
   });
+
+  it('should not start searching and not call "loadItems" if searchQuery is empty string', () => {
+    const clearSearchSpy = jest.spyOn(searchFacade, 'clearSearchResults');
+    const loadItemsSpy = jest.spyOn(component, 'loadItems');
+
+    const searchQuery = ' ';
+
+    component.startSearchProcess(searchQuery);
+
+    expect(clearSearchSpy).not.toHaveBeenCalled();
+    expect(loadItemsSpy).not.toHaveBeenCalled();
+  })
+
+  it('should start searching and call "loadItems" if searchQuery is not empty string', () => {
+    const clearSearchSpy = jest.spyOn(searchFacade, 'clearSearchResults');
+    const loadItemsSpy = jest.spyOn(component, 'loadItems');
+
+    const searchQuery = 'test';
+
+    component.startSearchProcess(searchQuery);
+
+    expect(loadItemsSpy).toHaveBeenCalled();
+    expect(clearSearchSpy).toHaveBeenCalled();
+  })
 });
