@@ -14,7 +14,7 @@ import { SearchComponent } from './containers/search/search.component';
 import { TreeViewComponent } from './components/tree-view/tree-view.component';
 import { FiltersComponent } from './components/filters/filters.component';
 import { TreeSwitcherComponent } from './components/tree-switcher/tree-switcher.component';
-import { GeneralPageHeaderComponent } from './components/general-page-header.component';
+import { GeneralPageHeaderComponent } from './components/general-page-header/general-page-header.component';
 import { ProductsGridComponent } from './components/product-grid/products-grid.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
