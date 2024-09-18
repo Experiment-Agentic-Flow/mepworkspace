@@ -55,6 +55,7 @@ export const PRODUCTS_OBJECT = {
   searchWords: 'mock-search-key',
   startIndex: 0,
   recordCount: 100,
+  loading: false
 };
 
 export const PRODUCTS_EMPTY_STATE = {
@@ -62,6 +63,7 @@ export const PRODUCTS_EMPTY_STATE = {
   searchWords: null,
   startIndex: null,
   recordCount: null,
+  loading: false,
 };
 
 export const MOCK_SEARCH_KEY = 'mock-search-key';

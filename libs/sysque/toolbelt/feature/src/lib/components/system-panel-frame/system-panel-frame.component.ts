@@ -418,7 +418,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.isPanelSystem = await this.facade.getPanelType(this.dockedState.selectedSystem);
     if (this.isPanelSystem) {
       this.panelList$ = from(this.facade.notifyGetDockablePanelListAction());
-
       this.panelList$.pipe(take(1)).subscribe((data) => {
         this.panelsList = data;
         this.facade.updateLocalStorage(GlobalConstants.PANEL_LIST, this.panelsList);
@@ -633,6 +632,23 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         break;
       case GlobalConstants.DOWNLOAD_MISSING_FAMILIES_SUCCESS:
         this.onCategoryChanged({ value: this.selectedCategory });
+        break;
+      case GlobalConstants.SYSTEM_NAME_GO_TO_SYSTEM:
+         this.dockedState.selectedSystem = JSON.parse( event.newValue);
+         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+         this.cd.detectChanges();
+         break;
+      case GlobalConstants.UPDATE_PROJECT_LIST:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.initializeSystemType();
+          this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROJECT_LIST, false);
+        }
+        break;
+        case GlobalConstants.UPDATE_PANEL_LIST:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.initializeSystemType();
+          this.facade.updateLocalStorage(GlobalConstants.UPDATE_PANEL_LIST, false);
+        }
         break;
     }
   }
