@@ -24,10 +24,13 @@
       </div>
     </div>
     <div class="review">
-      <a href="">Review
-        <span>
-          <img [src]="'/assets/images/icons/icon_right.svg'" alt="Product Image" />
-        </span></a>
+      <dx-button
+        icon="/assets/images/icons/icon_right.svg"
+        class="btn"
+        text="Review"
+        type="underline"
+        (click)="displayPopup()"
+      ></dx-button>
     </div>
   </div>
 </div>
