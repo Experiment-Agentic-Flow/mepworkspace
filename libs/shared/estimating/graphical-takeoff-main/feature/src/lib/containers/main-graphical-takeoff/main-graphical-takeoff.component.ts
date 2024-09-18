@@ -64,6 +64,8 @@ import {
   DataHandlerOptions,
   DrawingCanvasSnackbarService,
   ExportService,
+  GraphicalTakeoffKeyboardShortcutConfig,
+  KeyboardShortcutData,
   LinkedViewService,
   MainGraphicalTakeoffToolbarComponent,
   QuantityEventData,
@@ -333,6 +335,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isOpenAddImage = false;
 
+  keyboardShortcutsDataSource: KeyboardShortcutData[] = this.keyboardShortcutConfig.getKeyboardShortcuts({
+    detachedMode: false,
+  });
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationLayersApi: AnnotationLayersApi,
@@ -344,9 +350,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private autoRenameApi: AutoRenameApi,
     private canvasCallbackHandler: CanvasCallbackHandler,
     private canvasManager: CanvasManager,
+    private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
+    private drawingViewsApi: DrawingViewsApi,
     private estimatesApi: EstimatesApi,
     private exportService: ExportService,
+    private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
     private scalesService: ScalesService,
@@ -359,9 +368,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
     public sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    public snackbarService: DrawingCanvasSnackbarService,
-    private drawingViewsApi: DrawingViewsApi,
-    private drawingCompareApi: DrawingCompareApi
+    public snackbarService: DrawingCanvasSnackbarService
   ) {
     effect(() => {
       const context = this.symbolPointsFacade.activeContext();
@@ -730,16 +737,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onToolSelected(command: CanvasCommand) {
     if (command.callback) {
       command.callback();
-      return;
-    }
-
-    if (command.command === COMMAND.openStyleSelector) {
-      this.openStyleSelector();
-      return;
-    }
-
-    if (command.command === COMMAND.openLayerSelector) {
-      this.openLayerSelector();
       return;
     }
 
@@ -1280,14 +1277,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   cancelSplit() {
     this.snackbarService.toggleAnnotationSplit(false);
     this.canvasManager.cancelSplit();
-  }
-
-  private openStyleSelector() {
-    this.mainToolbar.openStyleSelector();
-  }
-
-  private openLayerSelector() {
-    this.mainToolbar.openLayerSelector();
   }
 
   private async downloadActiveDrawing() {

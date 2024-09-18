@@ -362,12 +362,6 @@ describe('ToolsService', () => {
         toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
         toolsProvider.autoCountSearch,
         toolsProvider.addToRun,
-        toolsProvider.nextDrawing,
-        toolsProvider.previousDrawing,
-        toolsProvider.previouslySelectedDrawing,
-        toolsProvider.nextSelectedDrawing,
-        toolsProvider.openLayerSelector,
-        toolsProvider.openStyleSelector,
         toolsProvider.toggleAddersAndElevations,
       ]);
     });
