@@ -58,7 +58,7 @@ export class SearchComponent implements OnInit {
       {
         id: 'homePage',
         name: 'Home Page',
-        path: '/homePage',
+        path: '/homepage',
       },
       {
         id: 'categories',

@@ -1,0 +1,16 @@
+<dx-popup
+  id="productPopup"
+  [wrapperAttr]="{class: 'product-popup'}"
+  [width]="'600px'"
+  [height]="'100vh'"
+  [hideOnOutsideClick]="true"
+  [position]= "{my: 'right bottom', at: 'right bottom', offset: '0 65'}"
+  [(visible)]="showPopup"
+  [dragEnabled]="false"
+  (onHiding)="close()"
+>
+  <div class="title" *dxTemplate="let data of 'title'">
+  </div>
+  <div class="content" *dxTemplate="let data of 'content'"> 
+  </div>
+</dx-popup>
