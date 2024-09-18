@@ -20,7 +20,7 @@
           'd-flex':!cardView,
           'flex-row':!cardView
         }">
-        <div class="card-image-wrapper" [style.height.px]="cardImageWrapperHeight" [ngClass]="{ 'd-flex':!cardView }" (click)="navigateToDetails(item.data)">
+        <div class="card-image-wrapper" [style.height.px]="cardImageWrapperHeight ? cardImageWrapperHeight : null" [ngClass]="{ 'd-flex':!cardView }" (click)="navigateToDetails(item.data)">
           <img [src]="item.data.thumbnail || '/assets/images/placeholders/placeholder-image.svg'"
                [ngClass]="{ 'w-100':!cardView, 'cover-image': !item.data.thumbnail }"
                class="card-image">

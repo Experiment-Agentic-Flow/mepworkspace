@@ -229,26 +229,33 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   setProductsGridConfig() {
     this.mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
     switch (true) {
+      // card view mobile
       case this.mobileView:
         this.cardView = true;
-        this.productsGrid.itemHeight = window.innerWidth + 85;
+        this.productsGrid.itemHeight = 312;
         this.productsGrid.itemWidth = window.innerWidth-48;
         this.productsGrid.columns = 1;
         this.productsGrid.margin = 8;
-        this.productsGrid.cardImageWrapperHeight = (window.innerWidth-48)/20*19;
+        this.productsGrid.cardImageWrapperHeight = 162;
         this.productsGrid.mobileView = true;
         break;
+      // card view
       case this.cardView && !this.mobileView:
-        this.productsGrid.itemHeight = 360;
+        this.productsGrid.itemHeight = 368;
         this.productsGrid.itemWidth = 235;
         this.productsGrid.columns = window.innerWidth < 1000 ? (window.innerWidth < 767 ? 2 : 3) : 4;
         this.productsGrid.margin = 8;
+        this.productsGrid.cardImageWrapperHeight = 218;
+        this.productsGrid.mobileView = false;
         break;
+      // list view
       case !this.cardView && !this.mobileView:
         this.productsGrid.itemHeight = 116;
         this.productsGrid.itemWidth = window.innerWidth < 1024 ? (window.innerWidth-38) : (1024-38);
         this.productsGrid.columns = 1;
         this.productsGrid.margin = 4;
+        this.productsGrid.cardImageWrapperHeight = 0;
+        this.productsGrid.mobileView = false;
         break;
       default:
         break;
