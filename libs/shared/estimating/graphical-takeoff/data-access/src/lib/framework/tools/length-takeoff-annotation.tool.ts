@@ -14,11 +14,11 @@ import {
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';
@@ -56,9 +56,10 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
     private workspaceUtil: WorkspaceUtil,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities);
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   isActive(methodName?: keyof AnnotationTool) {
@@ -85,7 +86,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
   }
 
   onMouseUp(event) {
-    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
+    if (event.e.button !== 0) {
       return;
     }
 

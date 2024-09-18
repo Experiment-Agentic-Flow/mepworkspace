@@ -107,6 +107,7 @@ describe('CategoryScopeFacade', () => {
     projectName: '',
     projectAndPanelName: [],
     wirefillSpec: '',
+    panelName: ''
   };
 
   beforeEach(() => {
@@ -1023,6 +1024,7 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
+        panelName: ''
       };
       const item: Item = { id: '1' } as Item;
       fittingList.id = '1';
@@ -1044,6 +1046,7 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
+        panelName: ''
       };
 
       jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(destState);
@@ -1073,11 +1076,7 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-      };
-
-      const currentState = {
-        selectedSystem: 'system1',
-        fittingList: [{ id: '1', isCopyState: true }],
+        panelName: ''
       };
 
       jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(state);
@@ -1108,6 +1107,7 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
+        panelName: ''
       };
 
       const updateSrcPropertySpy = jest.spyOn(electricalServiceState, 'updateSrcProperty');
@@ -1139,6 +1139,7 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
+        panelName: ''
       };
 
       const updateSrcPropertySpy = jest.spyOn(electricalServiceState, 'updateSrcProperty');
@@ -1169,6 +1170,7 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
+        panelName: ''
       };
 
       jest.spyOn(electricalServiceState, 'getManageSrcState').mockReturnValue(mockSrcState);
@@ -1198,6 +1200,7 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
+        panelName: ''
       };
 
       jest.spyOn(stateMangerSvcMock, 'getDockedModeState').mockReturnValue(mockDockedState);
@@ -1207,5 +1210,4 @@ describe('CategoryScopeFacade', () => {
       expect(result).toEqual(mockDockedState);
       expect(stateMangerSvcMock.getDockedModeState).toHaveBeenCalled();
   });
-
 });

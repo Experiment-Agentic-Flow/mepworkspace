@@ -53,6 +53,7 @@ export class GlobalConstants {
   public static APPLY_SYSTEM_DATA = 'Apply System Data';
   public static APPLY_NOMINAL_SIZE = 'Apply Nominal Size';
   public static UPDATE_EXTENDED_DATA = 'Update Extended Data';
+  public static GO_TO_SYSTEM = 'Go To System';
 
   //local storage keys
   public static SYSTEM_STATE = 'systemState';
@@ -72,7 +73,7 @@ export class GlobalConstants {
   public static PROJECT_CREATION_SUCCESS = 'addNewProjectSuccess';
   public static IMPORT_SYSTEMS_FILE = 'ImportSystemsFile';
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
-  public static REORDERED_SYSTEMS_SUCCESS = 'reorderedSystemsSuccess';
+  public static SYSTEM_MANAGER_OPERATIONS_SUCCESS = 'systemManagerOperationsSuccess';
   public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
   public static REORDERED_FITTINGS_SUCCESS = 'reorderedFittingsSuccess';
   public static LINE_GRAPHICS_SUCCESS = 'lineGraphicsSuccess';
@@ -120,6 +121,9 @@ export class GlobalConstants {
   public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
   public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
   public static PANEL_DATA_VALIDATION_RESPONSE = 'applyPanelDataValidationResponse';
+  public static SYSTEM_NAME_GO_TO_SYSTEM = 'sendSystemNameForGoToSystem';
+  public static UPDATE_PROJECT_LIST = 'updateProjectList';
+  public static UPDATE_PANEL_LIST = 'updatePanelList';
   public static SYSQUE_CONNECT_SYSTEM_NAME = 'sysQueConnectSystem';
 
   //#region Annotation Settings data
@@ -577,6 +581,7 @@ export class GlobalConstants {
   public static CheckForExceedingFill = 'Check for Exceeding Fill %';
   public static CheckForExceedingMaxAngle = 'Check for Exceeding Max Angle';
   public static CodeChecking = 'Code Checking';
+  public static ApplyPanelCircuitData = 'Apply Panel/Circuit Data';
   public static ApplyEquipmentDetails = 'Apply Equipment Details';
   public static ApplySystemData = 'Apply System Data';
   public static ApplyNominalSize = 'Apply Nominal Size';
@@ -648,6 +653,7 @@ export class GlobalConstants {
   public static AddServiceMenuItem = 'Add Service';
   public static RemoveServiceMenuItem = 'Remove Service';
   public static LineGraphicsMenuItem = 'Define Line Graphics';
+  public static Accessories = 'Accessories';
 
   //keys for copy fittings
   public static CopiedItems = 'copiedItems';

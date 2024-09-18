@@ -317,21 +317,16 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public onConfirmationClick(): void {
     this.areMissing = false;
     if (this.confirmationButton === GlobalConstants.Yes) {
-      if (!this.isEditDuplicateElectricalItemAlert) {
-        switch (this.downloadType) {
-          case GlobalConstants.MissingFamiliesType:
-            this.missingFamiliesLogic();
-            break;
-          case GlobalConstants.UnreferencedFamiliesType:
-            this.unreferencedFamiliesLogic();
-            break;
-          case GlobalConstants.GenericFamilies:
-            this.updateGenericFittingsLogic();
-            break;
-        }
-      } else {
-        this.isEditDuplicateElectricalItemAlert = false;
-        this.facade.updateLocalStorage(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, true);
+      switch (this.downloadType) {
+        case GlobalConstants.MissingFamiliesType:
+          this.missingFamiliesLogic();
+          break;
+        case GlobalConstants.UnreferencedFamiliesType:
+          this.unreferencedFamiliesLogic();
+          break;
+        case GlobalConstants.GenericFamilies:
+          this.updateGenericFittingsLogic();
+          break;
       }
     } else if (this.confirmationButton === GlobalConstants.Dismiss) {
       this.isError = false;
@@ -340,14 +335,19 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public onDisapprovalClick(): void {
-    if (!this.isEditDuplicateElectricalItemAlert) {
-      this.areMissing = false;
-      this.isLoading = false;
-      this.checkInvalidShortcuts();
-    } else {
-      this.isEditDuplicateElectricalItemAlert = false;
-      this.facade.updateLocalStorage(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, false);
-    }
+    this.areMissing = false;
+    this.isLoading = false;
+    this.checkInvalidShortcuts();
+  }
+
+  public onOkClick(): void {
+    this.isEditDuplicateElectricalItemAlert = false;
+    this.facade.updateLocalStorage(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, true);
+  }
+
+  public onNoClick(): void {
+    this.isEditDuplicateElectricalItemAlert = false;
+    this.facade.updateLocalStorage(GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW, false);
   }
 
   public resolvePopupVisibility(config: SysquePopupConfig): void {
@@ -538,16 +538,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
       }
       this.isMsgPopupVisible = true;
       this.getApplyPanelAlertInfo(event.newValue);
-      this.cd.detectChanges();
-    }
-
-    if (event.key === GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_ALERT) {
-      if (event.newValue === '') {
-        return;
-      }
-      this.isEditDuplicateElectricalItemAlert = true;
-      this.dialogTitle = GlobalConstants.TitleForEditDuplicateElectricalItem;
-      this.dialogBody = GlobalConstants.BodyForEditDuplicateElectricalItem;
       this.cd.detectChanges();
     }
 
@@ -782,6 +772,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       } else {
         this.progressBarBody = '';
         this.progressBarTitle = '';
+        this.acrylicSurfaceService.hide();
       }
       this.cd.detectChanges();
     });
@@ -1047,10 +1038,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
           this.isCommentsOrConduitIdMissing = true;
           break;
         case GlobalConstants.UNABLE_TO_PROCESS_FITTINGS_ERROR:
-            titleKey = 'UnableToProcessFittingsErrorTitle';
-            bodyKey = 'UnableToProcessFittingsErrorBody';
-            this.isUnableToProcessFittingsError = true;
-            break;
+          titleKey = 'UnableToProcessFittingsErrorTitle';
+          bodyKey = 'UnableToProcessFittingsErrorBody';
+          this.isUnableToProcessFittingsError = true;
+          break;
         case GlobalConstants.CONDUITFILL_EXCEEDING_40PERCENT_CHECKING:
           this.popupDialogTitle = GlobalConstants.ConduitFillExceeds40PercentCheckingOrNotErrorTitle;
 
@@ -1129,6 +1120,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
             this.disapprovalButton = GlobalConstants.No;
             this.dialogTitle = GlobalConstants.DownloadMissingFamiliesTitle;
             this.dialogBody = GlobalConstants.DownloadMissingFamiliesBody;
+            this.downloadType = GlobalConstants.MissingFamiliesType;
             break;
           case DownloadFamiliesReturnCodes.NotDownload:
             this.areMissing = false;

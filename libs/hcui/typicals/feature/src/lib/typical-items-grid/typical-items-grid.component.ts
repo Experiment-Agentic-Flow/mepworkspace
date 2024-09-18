@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnDestroy, OnInit, ViewChild, EventEmitter, Output, SimpleChanges } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import {
@@ -47,6 +47,8 @@ import { featureScopeFactory } from '../transloco.scope';
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   @Input() items: EstimateLineItem[];
+  @Input() selectedWbsCategory: { id: string; name: string };
+  @Output() onItemRemoved: EventEmitter<string> = new EventEmitter<string>();
 
   gridOptions: MEPGridOptions;
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
@@ -57,6 +59,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   dataSource: DataSource;
   hasItems = true;
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
+  selectedWbsCategoryName: string;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -73,6 +76,14 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
       this.estimateWbsTrees = estimateTrees;
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.selectedWbsCategory.currentValue) {
+       const wbsCategoryName = changes.selectedWbsCategory.currentValue.name;
+       this.selectedWbsCategoryName = wbsCategoryName;
+       this.mepGrid.dxGrid.instance.refresh();
+    }
   }
 
   configureGrid() {
@@ -173,6 +184,12 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     const categoryColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
     const wbsColumn = this.typicalItemsColumnDefinition.wbsColumns.find((col) => col.name === cell.column.name);
 
+    if (cell.column.name?.toLowerCase() === this.selectedWbsCategoryName?.toLocaleLowerCase()) {
+      return {
+        isHidden: true
+      };
+    }
+    
     if (cell.column.name === wbsColumn?.name) {
       return {
         wbsNodes: activeCategoryNodes,
@@ -204,6 +221,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
 
     Promise.all(removePromises).then(() => {
       dataSource.reload();
+      this.onItemRemoved.emit(selectedRowKeys[0]);
     });
   }
 

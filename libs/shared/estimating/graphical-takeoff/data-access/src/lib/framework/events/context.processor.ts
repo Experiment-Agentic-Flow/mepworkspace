@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { FabricObjectWith, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricObjectWith, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
-import { MODES } from '../config/constants';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Selector from '../core/selector';
 
 export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
@@ -19,11 +19,12 @@ export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
 export class ContextProcessor {
   constructor(
     private activeCanvasService: ActiveCanvasService,
-    private annotationObjectInfo: AnnotationObjectInfo
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {}
 
   buildContextInfo(pointer: { x: number; y: number }) {
-    if (ActiveMode.mode.name === MODES.pan || ActiveMode.isPanning) {
+    if (this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan || ActiveMode.isPanning) {
       return null;
     }
 

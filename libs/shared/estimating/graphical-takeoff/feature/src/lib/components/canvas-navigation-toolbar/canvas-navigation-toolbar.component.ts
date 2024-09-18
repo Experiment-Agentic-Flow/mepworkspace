@@ -1,8 +1,7 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { Component, effect, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasCommand, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 import { ToolsService } from '../../services/tools.service';
 
 @Component({
@@ -30,8 +29,21 @@ export class CanvasNavigationToolbarComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private activeCanvasService: ActiveCanvasService, private toolsService: ToolsService) {
+  constructor(
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private toolsService: ToolsService
+  ) {
     this.navigationTools = this.toolsService.getNavigationTools();
+
+    effect(() => {
+      const canvasMode = this.sharedGraphicalTakeoffFacade.canvasMode();
+
+      this.navigationTools.forEach((navTool) => {
+        if (navTool.command === COMMAND.toggleMode) {
+          navTool.state = canvasMode === navTool.tool?.name;
+        }
+      });
+    });
   }
 
   ngOnDestroy(): void {
@@ -43,14 +55,6 @@ export class CanvasNavigationToolbarComponent implements OnInit, OnDestroy {
       const tools = ['canvasToolPan', 'canvasToolZoomIn', 'canvasToolZoomOut'];
       this.navigationTools = this.navigationTools.filter((el) => tools.includes(el?.id));
     }
-
-    this.activeCanvasService.annotationMode.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.navigationTools.forEach((tool) => {
-        if (tool.command === COMMAND.toggleMode) {
-          tool.state = value === tool.tool?.name;
-        }
-      });
-    });
   }
 
   onToolSelected($event) {
