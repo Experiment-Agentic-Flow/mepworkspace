@@ -46,7 +46,7 @@
             *ngIf="!isInQuickList(item.data)"
             (touchend)="addToQuickList(item.data)"
           >
-            <img src="/assets/images/quick-list-white.svg" class="chevron-icon"/>
+            <img src="/assets/images/quick-list-add-white.svg" class="chevron-icon"/>
           </dx-button>
           <ng-container *ngIf="isInQuickList(item.data)">
             <mep-counter-button [config]="getCounterConfig(item.data)" (counterChange)="handleCounterChange($event, item.data)"></mep-counter-button>
@@ -73,7 +73,7 @@
               (pointerdown)="addToQuickList(item.data)"
               (touchend)="addToQuickList(item.data)"
             >
-              <img src="/assets/images/quick-list-white.svg" class="chevron-icon"/>
+              <img src="/assets/images/quick-list-add-white.svg" class="chevron-icon"/>
             </dx-button>
             <ng-container *ngIf="isInQuickList(item.data)">
               <mep-counter-button [config]="getCounterConfig(item.data)" (counterChange)="handleCounterChange($event, item.data)"></mep-counter-button>
