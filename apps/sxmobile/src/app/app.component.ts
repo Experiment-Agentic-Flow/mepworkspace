@@ -1,7 +1,7 @@
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import { debounceTime, Subject, takeUntil } from 'rxjs';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { ProcurementProject, SearchMode } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import DevExpress from 'devextreme';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -25,7 +25,6 @@ export class AppComponent implements OnInit, OnDestroy {
   showSpinner: boolean;
   searchSubject$ = new Subject<string>();
   private searchQuery: string = '';
-  private searchMode: SearchMode;
 
   constructor(
     private router: Router,
@@ -34,7 +33,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private projectsService: ProjectsService,
     private renderer: Renderer2,
     private el: ElementRef,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
   ) {}
 
   get isQuickListRoute(): boolean {
@@ -118,29 +117,18 @@ export class AppComponent implements OnInit, OnDestroy {
         mergeMap((route) => route.data)
       )
       .subscribe((data) => {
-        this.searchMode = data['searchMode'];
+        this.navigationStateService.searchIconVisible = data['searchIconVisible'];
+        this.navigationStateService.projectsDropdownVisible = this.navigationStateService.projectsDropdownHiddenUrls.every((url) => this.router.url !== url);
+        this.navigationStateService.setNavSettingsIcons();
       });
   }
 
   private subscribeOnSearch() {
     this.searchSubject$.pipe(debounceTime(300)).subscribe((searchQuery) => {
       this.searchQuery = searchQuery;
-      switch (this.searchMode) {
-        case SearchMode.Projects:
-          // todo: handle search for current search mode
-          break;
-        case SearchMode.Lists:
-          // todo: handle search for current search mode
-          break;
-        case SearchMode.ListProducts:
-          // todo: handle search for current search mode
-          this.projectsFacade.refreshListProducts();
-          this.projectsFacade.setSearchQuery(this.searchQuery);
-          this.projectsFacade.startProductsLoad$.next(true);
-          break;
-        default:
-          break;
-      }
+      this.projectsFacade.refreshListProducts();
+      this.projectsFacade.setSearchQuery(this.searchQuery);
+      this.projectsFacade.startProductsLoad$.next(true);
     });
   }
 

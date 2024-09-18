@@ -28,7 +28,7 @@ export class NavigationStateService implements StateService {
     '/eula'
   ];
   searchVisible: boolean = false;
-  isEulaPage = false;
+  searchIconVisible: boolean = false;
   projectId$ = new BehaviorSubject<string>('');
   navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
   clickedIcon$ = new BehaviorSubject<string>('');
@@ -64,16 +64,6 @@ export class NavigationStateService implements StateService {
       switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
     this.headerText$ = of('');
-    this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe((event: NavigationEnd) => {
-        this.projectsDropdownVisible = this.projectsDropdownHiddenUrls.every((url) => this.router.url !== url);
-        this.isEulaPage = [this.projectsDropdownHiddenUrls[1], this.projectsDropdownHiddenUrls[2]].some(
-          (url) => this.router.url === url
-        );
-        this.searchVisible = false;
-        this.setNavSettingsIcons();
-      });
     this.breakpointObserver
       .observe(['(min-width: 768px)'])
       .subscribe((result: BreakpointState) => {
@@ -102,7 +92,7 @@ export class NavigationStateService implements StateService {
   }
 
   setNavSettingsIcons() {
-    this.navSettingsIcons$.next(this.projectsDropdownVisible ? [this.searchIcon, this.quickListIcon] : (this.isEulaPage ? [] : [this.searchIcon]));
+    this.navSettingsIcons$.next(this.projectsDropdownVisible ? (this.searchIconVisible ? [this.searchIcon, this.quickListIcon] : [this.quickListIcon]) : []);
   }
 
   getNavSettingsIcons() {
