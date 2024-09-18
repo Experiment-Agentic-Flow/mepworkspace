@@ -19,6 +19,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCanvasDrawingListDrawingScale = By.ClassName("scale-name");
     private By _byCanvasDrawingListDrawingStatus = By.ClassName("drawing-status");
     private By _byCanvasDrawingsList = By.Id("drawingsList");
+    private By _byCloseLeftHandPanelButton = By.Id("closeLeftCanvasPanelBtn");
     private By _byDisabledLeftHandNavigationToolBar = By.CssSelector("[class=\"side-bar toolbar-disabled vertical-center\"]");
     private By _byDrawingHasAnnotationsIcon = By.CssSelector("[src='assets/images/has_annotations.svg']");
     private By _byDuplicatedNamedViewWarning = By.CssSelector("[class=\"theme-input-error-message\"]");
@@ -34,7 +35,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byNamedViewsTextField = By.Id("view-name");
     private By _bySavedNamedViewRow = By.CssSelector("[class=\"view-container\"]");
     private By _bySavedNamedViewText = By.CssSelector("[class=\"name\"]");
-    private By _byCloseLeftHandPanelButton = By.Id("closeLeftCanvasPanelBtn");
 
     #endregion By Locators
 
@@ -43,6 +43,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickActualSizeButton() => ActionsHelper.Click(_byActualSizeButton);
 
     public void ClickCanvasDrawingsList() => ActionsHelper.Click(_byCanvasDrawingsList);
+
+    public void ClickCloseLeftHandSidePanelButton() => ActionsHelper.Click(_byCloseLeftHandPanelButton);
 
     public void ClickDeleteNamedViewButton(int index) => ActionsHelper.Click(_byNamedViewsDeleteButton, index: index);
 
@@ -54,8 +56,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickNamedViewsButton() => ActionsHelper.Click(_byNamedViewsButton);
 
-    public void ClickCloseLeftHandSidePanelButton() => ActionsHelper.Click(_byCloseLeftHandPanelButton);
-
     public void ClickNamedViewsSaveButton() => ActionsHelper.Click(_byNamedViewsSaveButton);
 
     public void ClickNamedViewsTextField() => ActionsHelper.Click(_byNamedViewsTextField);
@@ -65,6 +65,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickSecondaryDrawingWindowButton(int index) => ActionsHelper.Click(By.Id("detachedWindow" + index));
 
     public bool IsVisibleDrawingHasAnnotationsIcon() => ActionsHelper.IsElementVisible(_byDrawingHasAnnotationsIcon);
+
+    public void IsVisibleDuplicatedNamedViewWarning() => ActionsHelper.IsElementVisible(_byDuplicatedNamedViewWarning);
 
     public void MoveToNamedViewRow(int index) => ActionsHelper.MoveToElementByIndex(_bySavedNamedViewRow, index: index);
 
@@ -98,9 +100,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void SendKeysNamedViewsTextField(string namedView) => ActionsHelper.SendKeys(_byNamedViewsTextField, namedView);
 
+    public void WaitForVisibilityOfCloseLeftHandSidePanelButton() => ActionsHelper.IsElementDisplayed(_byCloseLeftHandPanelButton);
+
     public void WaitUntilInvisibilityOfDisabledLeftHandToolBar() => WaitHelper.WaitUntilElementIsInvisible(_byDisabledLeftHandNavigationToolBar);
 
     public void WaitUntilVisibilityOfLeftHandDrawingList() => WaitHelper.WaitUntilElementIsVisible(_byLeftHandDrawingsList);
+
+    public void WaitUntilVisibilityOfSavedNamedViewRow() => WaitHelper.WaitUntilElementIsVisible(_bySavedNamedViewRow);
 
     #endregion Methods
   }
