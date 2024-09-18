@@ -1,0 +1,27 @@
+@import '../../../../../../../../trimbleThemes/theme';
+
+.home-page-header {
+  height: 64px;
+  background: $col_trimble_brand_blue_dark;
+  color: $col_neutral_white;
+}
+
+.container-wrapper {
+  padding: 8px 64px 8px 64px;
+  align-items: center;
+}
+
+.buildable-logo {
+  cursor: pointer;
+}
+
+.list-icon {
+  margin-right: 24px;
+  cursor: pointer;
+}
+
+.sign-in {
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+  cursor: pointer;
+}
