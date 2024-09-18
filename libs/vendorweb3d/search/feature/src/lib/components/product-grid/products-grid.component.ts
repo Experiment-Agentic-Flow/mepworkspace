@@ -28,6 +28,7 @@ export class ProductsGridComponent implements OnInit, OnChanges {
   totalHeight = 0;
   startIndex = 0;
   endIndex = 0;
+  scrollPadding = 18;
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductTilePosition = ProductTilePosition;
@@ -80,9 +81,9 @@ export class ProductsGridComponent implements OnInit, OnChanges {
     }
   }
   loadNext(index: number) {
-    const isLoadNext =
-      index + 1 === this.startFrom + this.config.perPage &&
-      this.config.perPage > this.config.rows * this.config.columns;
+    const nextItems = this.items.length === this.config.perPage ? this.config.perPage : this.items.length;
+    const isLoadNext = index + 1 === nextItems && this.config.perPage > this.config.rows * this.config.columns;
+
     if (isLoadNext) {
       this.isLoading = true;
       this.loadProducts.emit(true);
@@ -90,8 +91,8 @@ export class ProductsGridComponent implements OnInit, OnChanges {
   }
 
   buildContainer() {
-    this.totalHeight += this.productListScrollService.getTotalHeight();
-    this.containerWidth = this.productListScrollService.getContainerWidth();
+    this.totalHeight = this.productListScrollService.getTotalHeight();
+    this.containerWidth = this.productListScrollService.getContainerWidth(this.scrollPadding);
     this.containerHeight = this.productListScrollService.getContainerHeight();
     this.setVirtualItems(this.startIndex, this.endIndex);
   }

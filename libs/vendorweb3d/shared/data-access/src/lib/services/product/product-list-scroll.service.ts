@@ -27,11 +27,11 @@ export class ProductListScrollService {
   getStartIndex(rangeStart: number) {
     return Math.floor(rangeStart / this.itemHeight) * this.columns;
   }
-  getContainerWidth() {
-    return this.itemWidth * this.columns + (this.columns - 1) * this.margin + 3;
+  getContainerWidth(scrollPadding: number) {
+    return this.itemWidth * this.columns + (this.columns - 1) * this.margin + 3 + scrollPadding;
   }
   getContainerHeight() {
-    return this.itemHeight * this.rows + (this.rows - 1) * this.margin;
+    return this.itemHeight * this.rows + (this.rows - 1);
   }
   getTotalHeight() {
     return (this.itemsLength / this.columns) * this.itemHeight;
