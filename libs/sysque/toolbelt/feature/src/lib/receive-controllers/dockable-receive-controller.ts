@@ -244,6 +244,10 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE, response);
   }
 
+  public SendSystemNameForGoToSystem(response: string): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSTEM_NAME_GO_TO_SYSTEM, response);
+  }
+
   public UnableToProcessFittingsError(): void {
     this.dockableMessagesService.setUnableToProcessFittingsError(true);
   }
