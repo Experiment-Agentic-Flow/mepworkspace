@@ -93,7 +93,7 @@ describe('AssemblyTakeoffService', () => {
       expect(request.request.method).toEqual('POST');
       expect(request.request.body).toEqual(expectedRequestModel);
 
-      const expectedResult = <any>{};
+      const expectedResult = <AssemblyPriceLabor>{};
       request.flush(expectedResult);
 
       expect(resultResponse).toBeDefined();
@@ -154,8 +154,8 @@ describe('AssemblyTakeoffService', () => {
       expect(request.request.method).toEqual('POST');
     });
 
-    [{inputValue: null, expected: 1}, {inputValue: 2, expected: 2}].forEach(testCase => {
-      it('should set discountMultiplier to user discountMultiplier if the value is not null', () => {
+    [{inputValue: null, expected: 1}, {inputValue: 2, expected: 2}, {inputValue: undefined, expected: 1}].forEach(testCase => {
+      it(`should set discountMultiplier to ${testCase.expected} if the value is ${testCase.inputValue}`, () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
         const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
         let resultResponse: AssemblyPriceLabor;
