@@ -34,6 +34,7 @@ import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimatin
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
+import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 
 describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;
@@ -264,8 +265,8 @@ describe('ContentProviderFactory ', () => {
       featureFlagsApi.featureTopazUserPricing$ = of(true);
 
       const subject = TestBed.inject(ContentProviderFactory);
-     
-      subject.libraryTakeoffProviders$.subscribe((configs) => {        
+
+      subject.libraryTakeoffProviders$.subscribe((configs) => {
         expect(configs).toEqual([trimbleLibraryContentProvider, mockItemLibraryContentProvider]);
         done();
       });
@@ -274,10 +275,42 @@ describe('ContentProviderFactory ', () => {
   });
 
   describe('contentProviders$', () => {
+
+    it('should return the trimbleLibraryContentProvider and  itemLibraryProvider as Providers when featureTopazUserPricing is true', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.featureTopazUserPricing$ = of(true);
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      featureFlagsApi.isUkLicenseFlag$ = of(true);
+      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
+
+      const trimbleLibraryContentProvider = TestBed.inject(TrimbleLibraryContentProvider);
+      trimbleLibraryContentProvider.providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
+
+      const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
+      itemLibraryContentProvider.providerKey = Catalog.ItemLibrary;
+
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      // Act
+      let allProviders;
+      subject.contentProviders$.subscribe((providers) => (allProviders = providers));
+
+      // Assert
+      expect(allProviders).toEqual([
+        trimbleLibraryContentProvider,
+        itemLibraryContentProvider,
+      ]);
+    });
+
     it('should return the discoveryUKElectrical, Item Library and workbenchAssemblies as Providers when the license is UK, featureTopazDiscoveryUK is available and the estimate industry is Electrical', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const licenseFacade = TestBed.inject(LicenseFacade);
       featureFlagsApi.isUkLicenseFlag$ = of(true);
+      featureFlagsApi.featureTopazUserPricing$ = of(false);
       licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const discoveryUKElectricalContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
@@ -311,6 +344,7 @@ describe('ContentProviderFactory ', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.isUkLicenseFlag$ = of(true);
+      featureFlagsApi.featureTopazUserPricing$ = of(false);
       licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const discoveryUKMechanicalContentProvider = TestBed.inject(DiscoveryUKMechanicalContentProvider);
@@ -348,6 +382,7 @@ describe('ContentProviderFactory ', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.isUkLicenseFlag$ = of(false);
+      featureFlagsApi.featureTopazUserPricing$ = of(false);
       licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
@@ -386,6 +421,7 @@ describe('ContentProviderFactory ', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.isUkLicenseFlag$ = of(false);
+      featureFlagsApi.featureTopazUserPricing$ = of(false);
       licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
@@ -418,7 +454,7 @@ describe('ContentProviderFactory ', () => {
     it('should return Discovery NA Mechanical provider and Item Library provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.isUkLicenseFlag$ = of(false);
-
+      featureFlagsApi.featureTopazUserPricing$ = of(false);
       const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
       discoveryNAMechanicalProvider.providerKey = Catalog.TopazComponent;
       const subject = TestBed.inject(ContentProviderFactory);
@@ -432,7 +468,7 @@ describe('ContentProviderFactory ', () => {
     it('should return Discovery NA Mechanical provider and New Item Library provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.isUkLicenseFlag$ = of(false);
-
+      featureFlagsApi.featureTopazUserPricing$ = of(false);
       const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
       discoveryNAMechanicalProvider.providerKey = Catalog.TopazComponent;
       mockItemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);

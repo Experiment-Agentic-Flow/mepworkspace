@@ -634,6 +634,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       case GlobalConstants.DOWNLOAD_MISSING_FAMILIES_SUCCESS:
         this.onCategoryChanged({ value: this.selectedCategory });
         break;
+      case GlobalConstants.SYSTEM_NAME_GO_TO_SYSTEM:
+         this.dockedState.selectedSystem = JSON.parse( event.newValue);
+         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+         this.cd.detectChanges();
+         break;
     }
   }
 
@@ -753,7 +758,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   /**
-   * This method updates the systems list in the state 
+   * This method updates the systems list in the state
    * @param isVisibilityChanged - if the visibility of the system was changed
    * @param systemSelected - the system selected
    */
@@ -794,7 +799,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     }
   }
-
 
   //#endregion
 
@@ -903,7 +907,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public onRightClick(e: MouseEvent): void {
     if (
       this.selectedItems.length > 0 &&
-      this.srcSelectedSystem !== this.dockedState.selectedSystem &&
       (e.target as Element).tagName.toLowerCase() !== 'img'
     ) {
       this.showRightClickMenu = true;
@@ -930,7 +933,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       .subscribe((data) => {
         this.selectedItems = data;
       });
-    if (!this.selectedItems.includes(e)) {
+    if (!this.selectedItems.some((item) => item.id === e.id && item.name === e.name && item.fittingType === e.fittingType)) {
       this.selectedItems.push(e);
     }
     this.srcSelectedSystem = this.dockedState.selectedSystem;

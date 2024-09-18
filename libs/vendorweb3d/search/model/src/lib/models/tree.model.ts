@@ -8,6 +8,7 @@ export interface TreeNode {
 
 export interface TreeViewNode {
   schedules: Schedule[] | null;
+  scheduleId: string;
   parentId: string;
   id: string;
   text: string;

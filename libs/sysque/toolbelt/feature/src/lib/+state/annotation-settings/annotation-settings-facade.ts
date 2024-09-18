@@ -6,6 +6,7 @@ import { select, Store } from '@ngrx/store';
 import {
   ApplyData,
   GetAnnotationSettingsFromXMLFile,
+  GetFittingsTagLocationPath,
   GetRevitInformation,
   GetTagLocationPath,
   IsCurrentSelectionValid,
@@ -16,6 +17,7 @@ import {
   selectRevitInformation,
   selectCurrentSelectionResult,
   selectTagLocationPath,
+  selectFittingsTagLocationPath,
 } from './annotation-settings-selector';
 import { Injectable } from '@angular/core';
 import { AnnotationSettingsService } from '../../../../../utils/src/lib/sysque-backend/annotation-settings.service';
@@ -86,6 +88,11 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
   public getTagLocationPath(): Observable<string> {
     this.store.dispatch(GetTagLocationPath());
     return this.store.select(selectTagLocationPath);
+  }
+
+  public getFittingsTagLocationPath(): Observable<string> {
+    this.store.dispatch(GetFittingsTagLocationPath());
+    return this.store.select(selectFittingsTagLocationPath);
   }
 
   public isCurrentSelectionValid(): Observable<CurrentSelectionResult> {

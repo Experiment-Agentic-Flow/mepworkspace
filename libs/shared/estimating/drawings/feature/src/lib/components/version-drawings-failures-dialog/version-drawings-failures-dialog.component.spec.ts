@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { VersionDrawingsFailuresDialogComponent   } from './version-drawings-failures-dialog.component';
+import { VersionDrawingsFailuresDialogComponent } from './version-drawings-failures-dialog.component';
 
 describe('VersionDrawingsFailuresDialogComponent  ', () => {
   let component: VersionDrawingsFailuresDialogComponent;
   let fixture: ComponentFixture<VersionDrawingsFailuresDialogComponent>;
- 
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [
-        VersionDrawingsFailuresDialogComponent,       
-      ],
+      declarations: [VersionDrawingsFailuresDialogComponent],
       imports: [
+        DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -20,7 +20,7 @@ describe('VersionDrawingsFailuresDialogComponent  ', () => {
           },
         }),
       ],
-      providers: [ ],
+      providers: [],
     }).compileComponents();
   });
 
