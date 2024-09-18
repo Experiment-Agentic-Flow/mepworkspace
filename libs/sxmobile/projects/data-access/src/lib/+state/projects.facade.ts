@@ -5,8 +5,13 @@ import { Actions, ofType } from '@ngrx/effects';
 import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
-import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { submitQuickList } from './projects.actions';
+import {
+  IndustryType,
+  PresetList,
+  ProcurementProject,
+  ProductItem,
+  PurchaseList,
+} from '@hcworkspace/sxmobile/projects/model';
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -17,8 +22,14 @@ export class SxmobileProjectsFacade {
   allPurchaseListItems$ = this.store.select(projectsQuery.getPurchaseListItems);
   allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
+  allListProducts$ = this.store.select(projectsQuery.getListProducts);
+  commodity$ = this.store.select(projectsQuery.getListProductsCommodity);
+  dropdownButtons$ = this.store.select(projectsQuery.getListDropdownButtons);
+  allListProductsItems$ = this.store.select(projectsQuery.getListProductsItems);
+  allListProductsTotalItems$ = this.store.select(projectsQuery.getListProductsTotalItems);
+  getListProductsItemsLength$ = this.store.select(projectsQuery.getListProductsItemsLength);
   selectedProject$ = this.store.select(projectsQuery.getSelectedProject);
-  selectedPurchaseList$ = this.store.select(projectsQuery.getSelectedPurchaseList);
+  selectedList$ = this.store.select(projectsQuery.getSelectedList);
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
   selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
@@ -80,11 +91,11 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.setSelectedProduct({ product }));
   }
 
-  setSelectedPurchaseList(purchaseList: PurchaseList): void {
-    this.store.dispatch(ProjectsActions.setSelectedPurchaseList({ purchaseList }));
+  setSelectedList(list: PurchaseList | PresetList): void {
+    this.store.dispatch(ProjectsActions.setSelectedList({ list }));
   }
 
-  changeSelectedIndustry(selectedPresetListsIndustry: string) {
+  changeSelectedIndustry(selectedPresetListsIndustry: IndustryType) {
     this.store.dispatch(ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry }));
   }
 
@@ -114,5 +125,17 @@ export class SxmobileProjectsFacade {
 
   submitQuickList(projectId: string) {
     this.store.dispatch(ProjectsActions.submitQuickList({ projectId }));
+  }
+
+  refreshListProducts() {
+    this.store.dispatch(ProjectsActions.refreshListProducts());
+  }
+
+  loadListProducts(searchQuery: string, pageNumber: number, pageSize: number) {
+    this.store.dispatch(ProjectsActions.loadListProducts({ searchQuery, pageNumber, pageSize }));
+  }
+
+  updateCustomQuickListItemName(projectId: string, productItem: ProductItem, name: string) {
+    this.store.dispatch(ProjectsActions.updateCustomQuickListItemName({ projectId, productItem, name }));
   }
 }

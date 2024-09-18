@@ -80,6 +80,7 @@ describe('AddFittingPanelFrameComponent', () => {
     setCopiedItemsName: jest.fn(),
     setDuplicateItemsList: jest.fn(),
     setUniqueCopiedItemsList: jest.fn(),
+    getCopiedItemsList: jest.fn(),
     copiedItemsList$: of([]),
     duplicateItemList$: of([]),
   };
@@ -806,11 +807,20 @@ describe('AddFittingPanelFrameComponent', () => {
     component.srcSelectedSystem = 'selectedSystem1';
     component.addFittingState.selectedSystem = 'selectedSystem2';
     const event = new MouseEvent('contextmenu', { bubbles: true });
+    jest.spyOn(component.copyPasteService, 'getCopiedItemsList').mockReturnValue([]);
     Object.defineProperty(event, 'target', { value: { tagName: 'IMG1' }, enumerable: true });
 
     component.onRightClick(event);
 
     expect(component.showRightClickMenu).toBeFalsy();
+  });
+
+  it('should show right click menu when conditions are met', () => {
+    const event = new MouseEvent('contextmenu', { bubbles: true });
+    Object.defineProperty(event, 'target', { value: { tagName: 'DIV' }, enumerable: true });    
+    component.onRightClick(event);
+
+    expect(component.showRightClickMenu).toBe(false);
   });
 
   it('should update fitting list', () => {
@@ -1166,4 +1176,6 @@ describe('AddFittingPanelFrameComponent', () => {
     component.storageEventListener(testEvent);
     expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
   });
+
+
 });

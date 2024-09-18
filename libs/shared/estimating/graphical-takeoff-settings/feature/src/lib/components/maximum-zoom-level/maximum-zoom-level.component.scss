@@ -13,39 +13,19 @@
   }
 }
 
-:host ::ng-deep #maximumZoomLevelContainer {
-  .dx-slider-bar {
-    margin-left: 0;
-    margin-right: 0;
+.maximum-zoom-slider-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 240px;
+
+  input#maximumZoomLevelSlider {
+    width: 100%;
   }
 
-  .dx-field {
-    & .dx-slider {
-      flex: 1;
-      margin-top: $spacing-02;
-    }
-
-    & > .dx-rangeslider {
-      flex: 1;
-    }
-  }
-
-  .dx-overlay-content.dx-popup-normal[role='tooltip'] {
-    background-color: transparent !important;
-    color: black !important;
-    transform: translate(-7px, -10px) !important;
-    box-shadow: none;
-
-    & .dx-popover-arrow {
-      display: none !important;
-    }
-    & .dx-popup-content {
-      font-size: $font-size-10 !important;
-      display: contents !important;
-    }
-  }
-
-  .dx-slider-label {
-    top: -27px;
+  .label-font {
+    font-size: $font-size-12;
+    font-weight: $font-weight-regular;
+    padding-left: $spacing-02;
   }
 }

@@ -256,11 +256,12 @@ describe('ItemLibraryGridColumnDefinition', () => {
       });
     });
 
-    it('should not set discount multiplier when unit price is changed', () => {
+    it('should set discount multiplier and assign unit price value same as net price when net price is changed and unit price is zero', () => {
       const newData = {} as any;
       column.setCellValue(newData, 80, { itemProps: { unitPrice: 0 } });
-      expect(newData.itemProps.discountMultiplier).toBeUndefined();
+      expect(newData.itemProps.discountMultiplier).toEqual(1)
       expect(newData.itemProps.netPrice).toEqual(80);
+      expect(newData.itemProps.unitPrice).toEqual(80);
     });
   });
 

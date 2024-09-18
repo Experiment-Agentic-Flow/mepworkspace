@@ -19,16 +19,14 @@
       <mep-filters></mep-filters>
       <div class="container">
         <mep-products-grid
-          [perPage]=productListConfig.perPage
-          [itemHeight]=productListConfig.itemHeight
-          [itemWidth]=productListConfig.itemWidth
-          [columns]=productListConfig.columns
-          [rows]=productListConfig.rows
-          [margin]=productListConfig.margin
+          [items]="items"
+          [startFrom]="startFrom"
+          [searchKey]=searchKey
+          [config]="productListConfig"
+          (loadProducts)="onLoadNextProducts()"
         ></mep-products-grid>
       </div>
     </div>
   </div>
 </div>
-
 
