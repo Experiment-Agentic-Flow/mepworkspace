@@ -230,6 +230,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
     switch (true) {
       case this.mobileView:
+        this.cardView = true;
         this.productsGrid.itemHeight = window.innerWidth + 85;
         this.productsGrid.itemWidth = window.innerWidth-48;
         this.productsGrid.columns = 1;
