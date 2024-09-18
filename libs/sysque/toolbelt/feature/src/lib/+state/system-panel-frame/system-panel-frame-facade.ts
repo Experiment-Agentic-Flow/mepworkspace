@@ -52,7 +52,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private dataInitializerService: DataInitializerService
   ) {}
 
-  getSysQueConnectOnState(): boolean {
+  public getSysQueConnectOnState(): boolean {
     return this.getLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON);
   }
 

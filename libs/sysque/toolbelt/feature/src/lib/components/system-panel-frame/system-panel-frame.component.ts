@@ -208,7 +208,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     }
   }
 
-  public onValueChanged(e: any): Promise<void> {
+  public onValueChanged(e: any): void {
     if (e.value === undefined || e.value === '' || !this.facade.checkIfCurrentWindowIsDockable()) {
       return;
     }
@@ -286,31 +286,31 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
   public checkIfMissingFamilies(): void {
     from(this.facade.checkIfUnreferencedFamilies(this.system))
-      .pipe(take(1))
-      .subscribe((result) => {
-        switch (result) {
-          case DownloadFamiliesReturnCodes.Download:
-            this.areMissing = true;
-            this.isError = false;
-            this.buttonOkOrYes = GlobalConstants.Yes;
-            this.isButtonNoDisabled = false;
-            this.dialogTitle = GlobalConstants.DownloadUnreferencedFamiliesTitle;
-            this.dialogBody = GlobalConstants.DownloadUnreferencedFamiliesBody;
-            break;
-          case DownloadFamiliesReturnCodes.NotDownload:
-            this.areMissing = false;
-            this.isError = false;
-            break;
-          case DownloadFamiliesReturnCodes.Error:
-            this.areMissing = false;
-            this.isError = true;
-            this.dialogTitle = GlobalConstants.TitleForUnableToDownloadUnreferencedamilies;
-            this.dialogBody = GlobalConstants.BodyForUnableToDownloadUnreferencedFamilies;
-            this.buttonOkOrYes = GlobalConstants.Dismiss;
-            this.isButtonNoDisabled = true;
-            break;
-        }
-      });
+    .pipe(take(1))
+    .subscribe((result) => {
+      switch (result) {
+        case DownloadFamiliesReturnCodes.Download:
+          this.areMissing = true;
+          this.isError = false;
+          this.buttonOkOrYes = GlobalConstants.Yes;
+          this.isButtonNoDisabled = false;
+          this.dialogTitle = GlobalConstants.DownloadUnreferencedFamiliesTitle;
+          this.dialogBody = GlobalConstants.DownloadUnreferencedFamiliesBody;
+          break;
+        case DownloadFamiliesReturnCodes.NotDownload:
+          this.areMissing = false;
+          this.isError = false;
+          break;
+        case DownloadFamiliesReturnCodes.Error:
+          this.areMissing = false;
+          this.isError = true;
+          this.dialogTitle = GlobalConstants.TitleForUnableToDownloadUnreferencedamilies;
+          this.dialogBody = GlobalConstants.BodyForUnableToDownloadUnreferencedFamilies;
+          this.buttonOkOrYes = GlobalConstants.Dismiss;
+          this.isButtonNoDisabled = true;
+          break;
+      }
+    });
   }
 
   public onYesClick(): void {
@@ -337,7 +337,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
             }
             this.isLoading = false;
           });
-      }, 1000);
+        }, 1000); 
     } else {
       this.isError = false;
     }
@@ -416,7 +416,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.isPanelSystem = await this.facade.getPanelType(this.dockedState.selectedSystem);
     if (this.isPanelSystem) {
       this.panelList$ = from(this.facade.notifyGetDockablePanelListAction());
-
       this.panelList$.pipe(take(1)).subscribe((data) => {
         this.panelsList = data;
         this.facade.updateLocalStorage(GlobalConstants.PANEL_LIST, this.panelsList);
