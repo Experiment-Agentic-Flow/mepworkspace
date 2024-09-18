@@ -640,7 +640,7 @@ describe('EstimateLineItemService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       
-      const estimateLineItem: EstimateLineItem = <any>{
+      const estimateLineItem = <EstimateLineItem>{
         assemblyCount: 12,
         assemblyLength: 35,
         children: [
@@ -648,6 +648,7 @@ describe('EstimateLineItemService', () => {
             discountMultiplier: 1,
             quantity: 2,
             unitPrice: 3,
+            netPrice: 3,
             laborTotal: 5,
             assemblyProperties: {
               itemFrequency: 1,
@@ -659,9 +660,10 @@ describe('EstimateLineItemService', () => {
             laborQuantity: 10,
           },
           {
-            discountMultiplier: 6,
+            discountMultiplier: null,
             quantity: 7,
-            unitPrice: 8,
+            unitPrice: null,
+            netPrice: null,
             laborTotal: 10,
             assemblyProperties: {
               itemFrequency: 1,
