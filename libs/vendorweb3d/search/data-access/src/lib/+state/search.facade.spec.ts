@@ -142,4 +142,17 @@ describe('SearchFacade', () => {
       );
     });
   });
+
+  describe('clearSearchResults', () => {
+    it('should dispatch an action to clear search results from state', () => {
+      const storeMock = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(Vendorweb3dSearchFacade);
+
+      subject.clearSearchResults();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(SearchActions.clearSearchResults());
+    });
+  });
+
 });
