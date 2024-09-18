@@ -109,6 +109,7 @@ export class SysqueGaugeComponent implements OnInit {
       if (systemName !== this.sysqueGaugeFacade.getSelectedSystemName()) {
        this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, systemName);      
       }
+      else {
       this.state = this.sysqueGaugeFacade.getSystemState();
       this.displayUnit = this.state.systemList[0].unitType;
       this.getExistingFittings();
@@ -120,6 +121,7 @@ export class SysqueGaugeComponent implements OnInit {
       });
       this.sysqueGaugeFacade.updateDockableState(this.state);
       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
+    }
       this.sysqueGaugeFacade.closeWindow();
     } catch (error) {
       console.error('An error occurred while applying the gauge value:', error);
