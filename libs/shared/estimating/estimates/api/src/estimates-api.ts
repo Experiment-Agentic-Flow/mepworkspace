@@ -12,4 +12,5 @@ export abstract class EstimatesApi {
   selectedEstimate$: Observable<Estimate>;
   selectedSubJob$: Observable<SubJob>;
   laborUnits$: Observable<LaborUnits>;
+  abstract editEstimate(estimate: Estimate);
 }

@@ -20,6 +20,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
 import { take, takeWhile } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-manage-job',
@@ -65,7 +66,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     private applicationSettingsApi: ApplicationSettingsApi,
     private stateService: StateService,
     private livecountJobsFacade: LivecountJobsFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    public estimatesApi: EstimatesApi
   ) {
     this.isAlive = true;
     this.jobForm = new FormGroup({
@@ -153,12 +155,27 @@ export class ManageJobComponent implements OnInit, OnDestroy {
 
       if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {
         this.livecountJobsFacade.manageJobWithNewProject(job);
-      } else {
+      }
+      else if(this.isNewJob == false){
+        this.mapFormFieldsToSelectedEstimate();
+        this.estimatesApi.editEstimate(this.selectedEstimate);
+      }
+      else if(this.isNewJob == true){
         this.stateService.createEstimate(job);
       }
+      
       this.isNoProjectSelected = false;
       this.close.emit(true);
     }
+  }
+
+  mapFormFieldsToSelectedEstimate() {
+      this.selectedEstimate.name = this.jobForm.controls.name.value;
+      this.selectedEstimate.projectId = this.selectedProjectId;
+      this.selectedEstimate.industry = this.currentIndustry.type;
+      this.selectedEstimate.version = 2;
+      this.selectedEstimate.status = this.selectedStatusId;
+      this.selectedEstimate.measurementSystem = this.jobForm.controls.measurementSystem.value;
   }
 
   whitespaceValidator(control: AbstractControl) {
