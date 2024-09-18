@@ -377,7 +377,6 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
     }
-    console.log("fitt",this.fittingList);
     this.dockedState.fittingList = this.fittingList;
     this.categoryFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.dockedState = this.categoryFacade.getDockedState(null);
@@ -444,26 +443,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         this.defaultCategory
       );
     }
-    console.log("fitt12",this.fittingList);
     this.dockedState.fittingList = this.fittingList;
     this.categoryFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.dockedState = this.categoryFacade.getDockedState(null);
 
     this.updateManageDest();
     this.cdr.detectChanges();
-  }
-
-  updateSysqueConnectState(): void {
-    let connState= this.categoryFacade.getLocalStorage("connectFitting") as SysqueElectricalState;
-
-    console.log("oldfitt",this.categoryFacade.getDockedState(null).fittingList);
-    this.fittingList = connState.fittingList;
-    console.log("newfitt",connState.fittingList);
-    this.dockedState.fittingList = connState.fittingList;
-    this.categoryFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-  
-    //this.cdr.detectChanges();
-  }
+  }  
 
   public caseNotAvailableDefault(itemName: string): void {
     this.isError = true;
@@ -686,9 +672,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public onCategoryChanged(e: any): void {
-    this.selectedCategory = e.value;
-    this.cdr.detectChanges();
-    console.log("4");
+    this.selectedCategory = e.value;   
     this.categoryChanged.emit(e);
   }
 
@@ -773,11 +757,5 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       famInfoItem.isFromEdit = false;
       this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
     }
-
-    // if(event.key==="connectFittingstate")
-    // {
-    //   if(event.newValue==="true")
-    //   this.updateSysqueConnectState();
-    // }
   }
 }

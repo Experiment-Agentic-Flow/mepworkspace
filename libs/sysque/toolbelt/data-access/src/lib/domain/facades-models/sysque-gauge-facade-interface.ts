@@ -33,12 +33,6 @@ export interface ISysQueGaugeFacade {
   getSystemState(): SysqueElectricalState;
 
   /**
-   * Updates the system state.
-   * @param state - The new SysqueElectricalState to update.
-   */
-  updateSystemState(state: SysqueElectricalState): void;
-
-  /**
    * Updates the value in local storage.
    * @param key - The key to update in local storage.
    * @param value - The new value to set.
@@ -63,8 +57,6 @@ export interface ISysQueGaugeFacade {
    getSelectedElementSystemName(): Promise<string>
 
    updateDockableState(state: SysqueElectricalState): void;
-
-   setSysqueConnectFittingVariables(dockState : SysqueElectricalState, width: number, height: number, diameter: string): void
 
    getSelectedSystemName(): string;
 }

@@ -207,7 +207,7 @@ describe('ElectricalSettingsFacade', () => {
 
       const actualResult = await expectedResultPromise; 
     
-      expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+      expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName, false]);
       expect(actualResult).toEqual(mockResult);
   });
 

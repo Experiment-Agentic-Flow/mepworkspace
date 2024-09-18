@@ -398,7 +398,7 @@ describe('AddFittingPanelFrameFacade', () => {
     backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(mockResult);
     const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockResolvedValue(mockResult);
     const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName, false]);
     expectedResult.subscribe((result) => {
       expect(result).toEqual(mockResult);
     });
