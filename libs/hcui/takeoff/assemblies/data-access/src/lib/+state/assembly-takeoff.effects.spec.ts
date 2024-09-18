@@ -731,6 +731,7 @@ describe('AssemblyTakeoffEffects', () => {
       );
       tick(100);
 
+      const item = emits[0].assembly.items[0];
       // Assert
       expect(emits[0]).toEqual(
         jasmine.objectContaining(
@@ -744,7 +745,7 @@ describe('AssemblyTakeoffEffects', () => {
               annotationGroupId: undefined,
               items: [
                 {
-                  assemblyItemId: emits[0].assembly.items[0].assemblyItemId,
+                  assemblyItemId: item.assemblyItemId,
                   catalog: undefined,
                   calculationBase: undefined,
                   catalogNumber: undefined,
@@ -771,6 +772,12 @@ describe('AssemblyTakeoffEffects', () => {
                   laborOrigin: undefined,
                   laborType: undefined,
                   laborValues: undefined,
+                  discountMultiplier: item.discountMultiplier,
+                  netPrice: item.netPrice,
+                  priceOrigin: item.priceOrigin,
+                  discountOrigin: item.discountOrigin,
+                  laborOrigin: item.laborOrigin,
+                  laborType: item.laborType,
                 },
               ],
               measureType: undefined,
