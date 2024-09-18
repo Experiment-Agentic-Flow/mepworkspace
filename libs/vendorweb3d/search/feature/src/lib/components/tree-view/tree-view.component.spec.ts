@@ -74,10 +74,10 @@ describe('TreeViewComponent', () => {
 
   it('should call selectSchedule on item click if schedules exist', () => {
     const event: Partial<ItemClickEvent> = {
-      itemData: { schedules: [{ id: 'schedule1' }], parentId: 'parent1' },
+      itemData: { schedules: [], scheduleId: 'test123', parentId: 'parent1' },
     };
     component.onItemClick(event as ItemClickEvent);
-    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('parent1', 'schedule1');
+    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('parent1', 'test123');
   });
 
   it('should not call selectSchedule on item click if no schedules exist', () => {
@@ -99,9 +99,9 @@ describe('TreeViewComponent', () => {
 
   it('should call loadScheduleByExistPath if initialPath is set', () => {
     const mockChildren = [
-      { id: '0', folders: [], schedules: [], parentId: '1', hasItems: true, text: 'test1' },
-      { id: '1', folders: [], schedules: [], parentId: '1', hasItems: true, text: 'test2' },
-      { id: '2', folders: [], schedules: [], parentId: '1', hasItems: true, text: 'test3' },
+      { id: '0', folders: [], schedules: [], parentId: '1', hasItems: true, text: 'test1', scheduleId: null },
+      { id: '1', folders: [], schedules: [], parentId: '1', hasItems: true, text: 'test2', scheduleId: null },
+      { id: '2', folders: [], schedules: [], parentId: '1', hasItems: true, text: 'test3', scheduleId: null },
     ];
     component['initialPath'] = ['0', '1', '2'];
     const loadScheduleByExistPathSpy = jest.spyOn(component as any, 'loadScheduleByExistPath');
