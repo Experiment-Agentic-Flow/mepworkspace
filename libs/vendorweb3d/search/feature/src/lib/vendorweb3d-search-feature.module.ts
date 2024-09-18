@@ -7,7 +7,7 @@ import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule, DxTreeViewModule } from 'devextreme-angular';
+import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule, DxTreeViewModule, DxPopupModule } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SearchComponent } from './containers/search/search.component';
@@ -19,6 +19,7 @@ import { ProductsGridComponent } from './components/product-grid/products-grid.c
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
 import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
+import { DownloadListViewComponent } from './components/download-list-view/download-list-view.component';
 
 export const searchRoutes: Route[] = [
   {
@@ -38,6 +39,7 @@ export const searchRoutes: Route[] = [
     DxScrollViewModule,
     DxSelectBoxModule,
     DxTreeViewModule,
+    DxPopupModule,
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,
@@ -47,7 +49,15 @@ export const searchRoutes: Route[] = [
     Vendorweb3dHomePageFeatureModule,
     Vendorweb3dSharedFeatureModule,
   ],
-  declarations: [SearchComponent, TreeViewComponent, FiltersComponent, TreeSwitcherComponent, GeneralPageHeaderComponent, ProductsGridComponent],
+  declarations: [
+    SearchComponent,
+    TreeViewComponent,
+    FiltersComponent,
+    TreeSwitcherComponent,
+    GeneralPageHeaderComponent,
+    ProductsGridComponent,
+    DownloadListViewComponent,
+  ],
   exports: [],
   providers: [
     {
