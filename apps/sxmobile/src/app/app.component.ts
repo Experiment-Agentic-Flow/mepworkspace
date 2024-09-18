@@ -9,6 +9,9 @@ import { ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 import { filter, map, mergeMap } from "rxjs/operators";
+import {
+  DeviceWidth
+} from "@hcworkspace/sxmobile/projects/feature";
 
 validateDevExtremeLicense();
 
@@ -25,6 +28,11 @@ export class AppComponent implements OnInit, OnDestroy {
   showSpinner: boolean;
   searchSubject$ = new Subject<string>();
   private searchQuery: string = '';
+  mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
+  private searchPlaceholderTxt: string = 'Search for item description within your list';
+  get searchPlaceholder() {
+    return this.mobileView ? `${this.searchPlaceholderTxt.substring(0, 20)}...` : this.searchPlaceholderTxt;
+  }
 
   constructor(
     private router: Router,
@@ -135,6 +143,11 @@ export class AppComponent implements OnInit, OnDestroy {
   @HostListener('document:keydown.enter', ['$event'])
   handleEnterKeyPress(event: KeyboardEvent) {
     this.onSearchIconClick();
+  }
+
+  @HostListener('window:resize', ['$event'])
+  onResize() {
+    this.mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
   }
 
   onSearchIconClick(searchVisible: boolean = true) {

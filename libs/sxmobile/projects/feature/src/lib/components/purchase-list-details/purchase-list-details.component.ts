@@ -11,7 +11,7 @@ import {
   SortOrder
 } from '@hcworkspace/sxmobile/projects/model';
 import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
-import { DeviceWidth } from '../../assets/constants/device-width.constants';
+import { DeviceWidth } from '@hcworkspace/sxmobile/projects/feature';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
 import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants';
 import { filter } from "rxjs/operators";
@@ -54,7 +54,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   innerWidth: number;
   toggleVisible = false;
   cardView = true;
-  mobileView = window.innerWidth < 534;
+  mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
   selectedProject: ProcurementProject;
   showSpinner: boolean = true;
   selectedList: PurchaseList | PresetList;
