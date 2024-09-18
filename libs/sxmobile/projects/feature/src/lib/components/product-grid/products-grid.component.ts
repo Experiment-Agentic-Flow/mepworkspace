@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import {
   ProductItem,
   ProductTilePosition,
@@ -15,7 +15,7 @@ import { ProductListScrollService } from "../../services/product-list-scroll.ser
   templateUrl: './products-grid.component.html',
   styleUrl: './products-grid.component.scss',
 })
-export class ProductsGridComponent implements OnInit {
+export class ProductsGridComponent {
   @Input() perPage: number;
   @Input() itemHeight: number;
   @Input() itemWidth: number;
@@ -50,11 +50,8 @@ export class ProductsGridComponent implements OnInit {
     private projectsFacade: SxmobileProjectsFacade
   ) {}
 
-  ngOnInit() {
+  setEndIndex() {
     this.endIndex = this.rows * this.columns;
-    this.loadItems('', this.currentPage, this.perPage);
-    this.subscribeOnProducts();
-    this.subscribeOnSearch();
   }
 
   onScroll(event: Event) {
@@ -132,16 +129,7 @@ export class ProductsGridComponent implements OnInit {
           return;
         }
         this.items.push(...listProducts);
-        this.isLoading = false;
-        this.productListScrollService.init(
-          this.itemHeight + this.margin,
-          this.itemWidth,
-          this.columns,
-          this.rows,
-          this.margin,
-          this.items.length
-        );
-        this.buildContainer();
+        this.init();
       });
   }
 
@@ -157,6 +145,19 @@ export class ProductsGridComponent implements OnInit {
         this.virtualItems = [];
         this.loadItems(this.searchQuery, this.currentPage, this.perPage);
       });
+  }
+
+  init() {
+    this.isLoading = false;
+    this.productListScrollService.init(
+      this.itemHeight + this.margin,
+      this.itemWidth,
+      this.columns,
+      this.rows,
+      this.margin,
+      this.items.length
+    );
+    this.buildContainer();
   }
 
   buildContainer() {
