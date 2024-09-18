@@ -116,6 +116,18 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     ).subscribe(length => {
       this.productsLength = length;
     });
+    this.projectsFacade.isLoadProductsLoadStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showSpinner = true;
+    });
+    this.projectsFacade.isLoadProductsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showSpinner = false;
+    });
+    this.projectsFacade.isLoadProductsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showSpinner = false;
+    });
+    this.projectsFacade.isRefreshListProductsTriggered$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showSpinner = false;
+    });
     this.projectsFacade.searchQuery$.pipe(
       filter(searchQuery => searchQuery !== undefined && searchQuery !== null),
       takeUntil(this.unsubscribe$)
@@ -140,7 +152,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   setBreadcrumbs() {
-    this.showSpinner = true;
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
       this.selectedProject = project;
 
@@ -161,7 +172,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
           path: `${this.selectedProject?.id}/${Urls.purchaseList}/${this.selectedList?.id}`,
         },
       ]);
-      this.showSpinner = false;
     });
   }
 

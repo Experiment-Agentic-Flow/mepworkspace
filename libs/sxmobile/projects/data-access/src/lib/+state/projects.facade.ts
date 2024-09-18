@@ -50,6 +50,10 @@ export class SxmobileProjectsFacade {
   isLoadProjectsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsFailure));
   searchQuery$ = this.store.select(projectsQuery.getSearchQuery)
   startProductsLoad$ = new Subject<boolean>();
+  isLoadProductsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadListProductsFailure));
+  isLoadProductsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadListProductsSuccess));
+  isLoadProductsLoadStarted$ = this.actions$.pipe(ofType(ProjectsActions.loadListProducts));
+  isRefreshListProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshListProducts));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
