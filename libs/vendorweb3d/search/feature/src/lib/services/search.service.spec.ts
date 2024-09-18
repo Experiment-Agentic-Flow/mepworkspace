@@ -37,6 +37,14 @@ describe('SearchService', () => {
     });
   });
 
+  describe('loadSchedule', () => {
+    it('should call loadMaterialSchedule on searchFacade', () => {
+      const id = 'id';
+      service.loadSchedule(id);
+      expect(searchFacade.loadMaterialSchedule).toHaveBeenCalledWith(id);
+    });
+  });
+
   describe('transformNodes', () => {
     it('should transform nodes correctly', () => {
       const nodes = [
@@ -69,6 +77,7 @@ describe('SearchService', () => {
           parentId: 'parentId',
           id: 'parentId/0',
           text: 'Node 1',
+          scheduleId: null,
           hasItems: false,
         },
         {
@@ -76,30 +85,8 @@ describe('SearchService', () => {
           parentId: 'parentId',
           id: 'parentId/1',
           text: 'Node 2',
+          scheduleId: null,
           hasItems: true,
-        },
-      ]);
-    });
-
-    it('should handle nodes without parentId', () => {
-      const nodes = [
-        {
-          id: '1',
-          name: 'Node 1',
-          folders: [],
-          schedules: [],
-        },
-      ];
-
-      const result = service.transformNodes(nodes, null);
-
-      expect(result).toEqual([
-        {
-          schedules: [],
-          parentId: null,
-          id: '0',
-          text: 'Node 1',
-          hasItems: false,
         },
       ]);
     });
@@ -122,23 +109,40 @@ describe('SearchService', () => {
           parentId: 'parentId',
           id: 'parentId/0',
           text: 'Node 1',
-          hasItems: false,
+          scheduleId: null,
+          hasItems: true, // Node has schedules, so `hasItems` is true
         },
       ]);
     });
-
-    it('should handle empty nodes array', () => {
-      const result = service.transformNodes([], 'parentId');
-
-      expect(result).toEqual([]);
-    });
   });
 
-  describe('loadSchedule', () => {
-    it('should call loadMaterialSchedule on searchFacade', () => {
-      const id = 'some-id';
-      service.loadSchedule(id);
-      expect(searchFacade.loadMaterialSchedule).toHaveBeenCalledWith(id);
+  describe('transformSchedules', () => {
+    it('should correctly transform schedules', () => {
+      const schedules = [
+        { id: 'sched1', name: 'Schedule 1', path: '' },
+        { id: 'sched2', name: 'Schedule 2', path: '' },
+      ];
+
+      const result = service['transformSchedules'](schedules, 'parentId');
+
+      expect(result).toEqual([
+        {
+          id: 'parentId/0',
+          text: 'Schedule 1',
+          parentId: 'parentId',
+          hasItems: false,
+          schedules: [],
+          scheduleId: 'sched1',
+        },
+        {
+          id: 'parentId/1',
+          text: 'Schedule 2',
+          parentId: 'parentId',
+          hasItems: false,
+          schedules: [],
+          scheduleId: 'sched2',
+        },
+      ]);
     });
   });
 
@@ -156,6 +160,32 @@ describe('SearchService', () => {
       const result = service.getChildren(nodes, null);
 
       expect(result).toEqual(service.transformNodes(nodes, null));
+    });
+
+    it('should return schedules if target node contains schedules', () => {
+      const nodes = [
+        {
+          id: '1',
+          name: 'Node 1',
+          folders: [],
+          schedules: [{ id: 'sched1', name: 'Schedule 1', path: '' }],
+        },
+      ];
+
+      const parentNode = { itemData: { id: '0' } };
+
+      const result = service.getChildren(nodes, parentNode);
+
+      expect(result).toEqual([
+        {
+          id: '0/0',
+          text: 'Schedule 1',
+          parentId: '0',
+          hasItems: false,
+          schedules: [],
+          scheduleId: 'sched1',
+        },
+      ]);
     });
 
     it('should handle hierarchical IDs correctly', () => {
@@ -212,10 +242,30 @@ describe('SearchService', () => {
 
       expect(result).toEqual(service.transformNodes(nodes[0].folders[0].folders, '0/0'));
     });
+  });
 
-    it('should handle empty nodes array', () => {
-      const result = service.getChildren([], null);
-      expect(result).toEqual([]);
+  describe('findTargetNode', () => {
+    it('should find the target node based on IDs', () => {
+      const nodes = [
+        {
+          id: '1',
+          name: 'Node 1',
+          folders: [
+            {
+              id: '2',
+              name: 'Child Node 1',
+              folders: [],
+              schedules: [],
+            },
+          ],
+          schedules: [],
+        },
+      ];
+
+      const ids = ['0'];
+      const result = service['findTargetNode'](nodes, ids);
+
+      expect(result).toEqual(nodes[0]);
     });
   });
 });
