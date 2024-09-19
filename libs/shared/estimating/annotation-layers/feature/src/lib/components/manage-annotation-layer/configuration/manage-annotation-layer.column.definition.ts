@@ -3,16 +3,16 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
-import { takeWhile } from 'rxjs/operators';
+import { takeUntil, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
+import { Subject } from 'rxjs';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class ManageAnnotationLayersGridColumnDefinition implements OnDestroy {
   isAlive = true;
   styles: Array<Style> = [];
   styleStore: CustomStore;
+  private readonly unsubscribe = new Subject<void>();
 
   get name(): MEPColumnOptions {
     return createColumnOptions({
@@ -41,7 +41,7 @@ export class ManageAnnotationLayersGridColumnDefinition implements OnDestroy {
   }
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
-    this.stateService.jobStyles$.pipe(takeWhile(() => this.isAlive)).subscribe((styles) => (this.styles = styles));
+    this.stateService.jobStyles$.pipe(takeUntil(this.unsubscribe)).subscribe((styles) => (this.styles = styles));
     this.initStore();
   }
 
@@ -54,6 +54,6 @@ export class ManageAnnotationLayersGridColumnDefinition implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.isAlive = false;
+    this.unsubscribe.next();
   }
 }
