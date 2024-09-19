@@ -25,6 +25,7 @@ export class QuickListComponent implements OnInit, OnDestroy {
   today = new Date().setHours(0, 0, 0, 0);
   isMobile: boolean = false;
   isTablet: boolean = false;
+  formattedAddresses: string[] = [];
 
   constructor(
     private location: Location,
@@ -61,7 +62,7 @@ export class QuickListComponent implements OnInit, OnDestroy {
   initForm(): void {
     this.form = this.fb.group({
       comment: new FormControl(null),
-      deliverTo: new FormControl({ value: '', disabled: true }),
+      deliverTo: new FormControl({ value: '', disabled: false }),
       needByDate: new FormControl(this.today),
     });
 
@@ -84,10 +85,16 @@ export class QuickListComponent implements OnInit, OnDestroy {
     this.projectFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
       this.showSpinner = true;
 
-      if (project?.formattedAddress) {
+      if (project?.formattedDeliveryAddresses?.length > 0) {
         this.selectedProject = project;
+        this.form.get('deliverTo')?.setValue(project?.formattedDeliveryAddresses[0]);
+        this.formattedAddresses = project?.formattedDeliveryAddresses;
 
-        this.form.get('deliverTo')?.setValue(project?.formattedAddress);
+        if (!project?.formattedDeliveryAddresses.length) {
+          this.form.get('deliverTo')?.disable();
+        } else {
+          this.form.get('deliverTo')?.enable();
+        }
         this.showSpinner = false;
       }
     });
@@ -139,7 +146,7 @@ export class QuickListComponent implements OnInit, OnDestroy {
 
   addCustomItemToQuickList(): void {
     const customItem = { ...CUSTOM_ITEM, id: new Date().getTime().toString() };
-    
+
     this.projectFacade.addToQuickList(this.selectedProject.id, customItem);
   }
 
