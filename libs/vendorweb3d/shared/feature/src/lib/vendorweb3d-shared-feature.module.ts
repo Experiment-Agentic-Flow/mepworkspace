@@ -4,12 +4,13 @@ import { ProductTileComponent } from './components/product-tile/product-tile.com
 import { DxButtonModule, DxDataGridModule, DxPopupModule } from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
-import { ProductPopupInfoComponent } from './components/product-popup/product-popup-info/product-popup-info.component';
-import { ProductPopupFilesComponent } from './components/product-popup/product-popup-files/product-popup-files.component';
-import { ProductPopupActionsComponent } from './components/product-popup/product-popup-actions/product-popup-actions.component';
-import { ProductPopupTitleComponent } from './components/product-popup/product-popup-title/product-popup-title.component';
+import { PopupFilesComponent } from './components/base-modal/popup-files/popup-files.component';
+import { PopupActionsComponent } from './components/base-modal/popup-actions/popup-actions.component';
+import { PopupTitleComponent } from './components/base-modal/popup-title/popup-title.component';
 import { SearchBarComponent } from './components/search-bar/search-bar.component';
 import { FormsModule } from '@angular/forms';
+import { BasePopupComponent } from './components/base-modal/base-popup.component';
+import { DownloadListPopupComponent } from './components/download-list-popup/download-list-popup.component';
 
 @NgModule({
   imports: [CommonModule, FormsModule, DxButtonModule, DxDataGridModule, DxPopupModule, DxiColumnModule, DxoSelectionModule],
@@ -17,11 +18,12 @@ import { FormsModule } from '@angular/forms';
     ProductTileComponent,
     SearchBarComponent,
     ProductPopupComponent,
-    ProductPopupInfoComponent,
-    ProductPopupFilesComponent,
-    ProductPopupActionsComponent,
-    ProductPopupTitleComponent,
+    PopupFilesComponent,
+    PopupActionsComponent,
+    PopupTitleComponent,
+    BasePopupComponent,
+    DownloadListPopupComponent
   ],
-  exports: [ProductTileComponent, SearchBarComponent, ProductPopupComponent],
+  exports: [ProductTileComponent, SearchBarComponent, ProductPopupComponent, BasePopupComponent, DownloadListPopupComponent],
 })
 export class Vendorweb3dSharedFeatureModule {}

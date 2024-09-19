@@ -5,6 +5,14 @@
   justify-content: space-between;
   align-items: center;
 
+  .description {
+    font-size: $font-size-18;
+    font-weight: $font-weight-semi-bold;
+    letter-spacing: 0.15px;
+    line-height: 27px;
+    color: $col_neutral_gray_10;
+  }
+
   .product-main-info {
     display: flex;
     align-items: center;
@@ -20,14 +28,6 @@
         color: $col_light_gray_1;
         letter-spacing: 0.15px;
         line-height: 24px;
-      }
-
-      .description {
-        font-size: $font-size-18;
-        font-weight: $font-weight-semi-bold;
-        letter-spacing: 0.15px;
-        line-height: 27px;
-        color: $col_neutral_gray_10;
       }
     }
   }
@@ -50,6 +50,39 @@
     .dx-button-has-icon .dx-icon {
       width: 32px;
       height: 32px;
+    }
+  }
+}
+
+.product-info {
+  display: flex;
+  justify-content: left;
+  gap: 32px;
+
+  .titles {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+
+    div {
+      font-size: $font-size-14;
+      font-weight: $font-weight-bold;
+      line-height: 24px;
+      letter-spacing: 0.15px;
+      color: $col_neutral_gray_10;
+    }
+  }
+  .values {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+
+    div {
+      font-size: $font-size-14;
+      font-weight: $font-weight-regular;
+      line-height: 24px;
+      letter-spacing: 0.15px;
+      color: $col_neutral_gray_10;
     }
   }
 }

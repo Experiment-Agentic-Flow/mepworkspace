@@ -19,7 +19,6 @@ import { ProductsGridComponent } from './components/product-grid/products-grid.c
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
 import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
-import { DownloadListViewComponent } from './components/download-list-view/download-list-view.component';
 
 export const searchRoutes: Route[] = [
   {
@@ -55,8 +54,7 @@ export const searchRoutes: Route[] = [
     FiltersComponent,
     TreeSwitcherComponent,
     GeneralPageHeaderComponent,
-    ProductsGridComponent,
-    DownloadListViewComponent,
+    ProductsGridComponent
   ],
   exports: [],
   providers: [
