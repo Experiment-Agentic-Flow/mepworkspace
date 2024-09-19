@@ -132,6 +132,7 @@ describe('NavigationStateService', () => {
     };
 
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+    subject.projectsDropdownVisible = true;
     subject.navSettingsIcons$.next( [search, quickList]);
 
     subject.getNavSettingsIcons().subscribe(result => {
@@ -194,6 +195,32 @@ describe('NavigationStateService', () => {
       service.iconClick(iconName);
 
       expect(clickedIconSpy).toHaveBeenCalledWith(iconName);
+    });
+  });
+
+  describe('icons', () => {
+    let service: NavigationStateService;
+
+    beforeEach(() => {
+      service = TestBed.inject(NavigationStateService);
+    });
+
+    it('should return the correct searchIcon object', () => {
+      const expectedSearchIcon = {
+        path: '../assets/images/search.svg',
+        name: 'search'
+      };
+
+      expect(service.searchIcon).toEqual(expectedSearchIcon);
+    });
+
+    it('should return the correct quickListIcon object', () => {
+      const expectedQuickListIcon = {
+        path: '../assets/images/quick-list-black.svg',
+        name: 'quick-list'
+      };
+
+      expect(service.quickListIcon).toEqual(expectedQuickListIcon);
     });
   });
 });
