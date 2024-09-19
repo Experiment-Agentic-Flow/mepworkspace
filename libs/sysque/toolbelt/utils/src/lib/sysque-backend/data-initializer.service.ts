@@ -52,7 +52,7 @@ export class DataInitializerService {
     return from<Promise<Item[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       category,
-      isSysQueConnect,
+      isSysQueConnect
     ]));
   }
 
