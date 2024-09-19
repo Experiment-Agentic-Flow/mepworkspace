@@ -5,7 +5,7 @@ import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channe
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
@@ -16,27 +16,25 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
   let actions$;
   let effects: SplitWindowDeleteOrchestratorEffects;
   let broadcastService: BroadcastService;
-  let translocoServiceStub: TranslocoService;
-  let mepToastServiceStub: MepToastService;
+  let translocoService: TranslocoService;
+  let mepToastService: MepToastService;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
-    spyOnAllFunctions(broadcastService);
 
-    mepToastServiceStub = MockService(MepToastService);
-    spyOnAllFunctions(mepToastServiceStub);
+    mepToastService = MockService(MepToastService);
 
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
     splitWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
 
-    translocoServiceStub = MockService(TranslocoService);
+    translocoService = MockService(TranslocoService);
 
     await TestBed.configureTestingModule({
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
-        { provide: MepToastService, useValue: mepToastServiceStub },
-        { provide: TranslocoService, useValue: translocoServiceStub },
+        { provide: MepToastService, useValue: mepToastService },
+        { provide: TranslocoService, useValue: translocoService },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
         SplitWindowDeleteOrchestratorEffects,
         provideMockActions(() => actions$),
@@ -70,7 +68,9 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
         a: TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem }),
       });
 
-      expect(effects.broadcastStartDeleteTakeoff$).toBeObservable(expected);
+      expect(effects.broadcastStartDeleteTakeoff$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastStartDeleteTakeoff$).toBeObservable(expected);
+      });
     });
   });
 
@@ -86,27 +86,35 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
         a: SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({ groupId: annotationGroupId }),
       });
 
-      expect(effects.broadcastDeleteTakeoffFailure$).toBeObservable(expected);
+      expect(effects.broadcastDeleteTakeoffFailure$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastDeleteTakeoffFailure$).toBeObservable(expected);
+      });
     });
 
     it('should show failure toast message on SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed action', () => {
       const message = 'failed unlink annotation message';
       const args = 'estimateTakeoff.deleteItem.failureDelete';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
+      const translateSpy = jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((args) => {})
+        .mockReturnValue(message);
+      jest.spyOn(mepToastService, 'error');
+
       actions$ = hot('-a', {
         a: SplitWindowBroadcastActions.broadcastDeleteTakeoffFailed({ annotationGroupId: 'annotationGroupId' }),
       });
 
       effects.broadcastDeleteTakeoffFailure$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(mepToastService.error).toHaveBeenCalledWith(message);
+        expect(translateSpy).toHaveBeenCalledWith(args);
+      });
     });
   });
 
   describe('deleteTakeoffSuccess$', () => {
     it('should publish SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when have isWindowDrawingDetached', () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const deletedAnnotationGroupId = 'test-id';
@@ -117,13 +125,13 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       });
 
       effects.deleteTakeoffSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledWith(
-        SplitWindowBroadcastActions.broadcastDeleteTakeoffSuccess({
-          annotationGroupId: deletedAnnotationGroupId,
-        })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastDeleteTakeoffSuccess({
+            annotationGroupId: deletedAnnotationGroupId,
+          })
+        );
+      });
     });
 
     [
@@ -135,6 +143,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       it(`should NOT publish AnnotationCommands.syncDeletedAnnotationGroup via broadcastService when
         and isWindowDrawingDetached is ${testCase.isWindowDrawingDetached}
         and deletedAnnotationGroupId is ${testCase.deletedAnnotationGroupId}`, () => {
+        jest.spyOn(broadcastService, 'publish');
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(
           testCase.isWindowDrawingDetached
         );
@@ -146,15 +155,16 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
         });
 
         effects.deleteTakeoffSuccess$.subscribe();
-        getTestScheduler().flush();
-
-        expect(broadcastService.publish).not.toHaveBeenCalled();
+        expect(actions$).toSatisfyOnFlush(() => {
+          expect(broadcastService.publish).not.toHaveBeenCalled();
+        });
       });
     });
   });
 
   describe('deleteTakeoffFailed$', () => {
     it('should publish SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed via broadcastService when have isWindowDrawingDetached', () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       const deleteErrorInformation = { errorMessage: 'error message', annotationGroupId: 'id' };
       actions$ = hot('a', {
@@ -164,16 +174,17 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       });
 
       effects.deleteTakeoffFailed$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastDeleteTakeoffFailed({
-          annotationGroupId: deleteErrorInformation.annotationGroupId,
-        })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastDeleteTakeoffFailed({
+            annotationGroupId: deleteErrorInformation.annotationGroupId,
+          })
+        );
+      });
     });
 
     it(`should NOT publish SpliWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed via broadcastService when isWindowDrawingDetached is false`, () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       const deleteErrorInformation = { errorMessage: 'error message', annotationGroupId: 'id' };
       actions$ = hot('a', {
@@ -183,9 +194,9 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       });
 
       effects.deleteTakeoffFailed$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 });

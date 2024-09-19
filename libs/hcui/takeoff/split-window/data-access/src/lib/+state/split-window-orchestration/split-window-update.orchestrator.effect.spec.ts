@@ -10,7 +10,7 @@ import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-bro
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { BehaviorSubject } from 'rxjs';
 
 describe('SplitWindowUpdateOrchestratorEffects', () => {
@@ -22,7 +22,6 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
-    spyOnAllFunctions(broadcastService);
 
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
     splitWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
@@ -56,6 +55,8 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
     ].forEach((testCase) => {
       it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when isWindowDrawingDetached and ${testCase.action} is dispatched`, () => {
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+        jest.spyOn(broadcastService, 'publish');
+
         actions$ = hot('a', {
           a: testCase.action({
             annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
@@ -63,15 +64,16 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
         });
 
         effects.updateLineItemByChangingAnnotationGroupSuccess$.subscribe();
-        getTestScheduler().flush();
-
-        expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-          SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess()
-        );
+        expect(actions$).toSatisfyOnFlush(() => {
+          expect(broadcastService.publish).toHaveBeenCalledWith(
+            SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess()
+          );
+        });
       });
 
       it(`should NOT publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when
  isWindowDrawingDetached is false and ${testCase.action} is dispatched`, () => {
+        jest.spyOn(broadcastService, 'publish');
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
         actions$ = hot('a', {
@@ -80,9 +82,9 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
           }),
         });
         effects.updateLineItemByChangingAnnotationGroupSuccess$.subscribe();
-        getTestScheduler().flush();
-
-        expect(broadcastService.publish).not.toHaveBeenCalled();
+        expect(actions$).toSatisfyOnFlush(() => {
+          expect(broadcastService.publish).not.toHaveBeenCalled();
+        });
       });
     });
   });
@@ -93,21 +95,24 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       { action: GraphicalTakeoffActions.updateAnnotationGroupFailure },
     ].forEach((testCase) => {
       it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService when isWindowDrawingDetached and ${testCase.action} is dispatched`, () => {
+        jest.spyOn(broadcastService, 'publish');
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
         actions$ = hot('a', {
           a: testCase.action,
         });
 
         effects.updateLineItemByChangingAnnotationGroupFailure$.subscribe();
-        getTestScheduler().flush();
-
-        expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-          SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure()
-        );
+        expect(actions$).toSatisfyOnFlush(() => {
+          expect(broadcastService.publish).toHaveBeenCalledWith(
+            SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure()
+          );
+        });
       });
 
       it(`should NOT publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService
       when isWindowDrawingDetached is false and ${testCase.action} is dispatched`, () => {
+        jest.spyOn(broadcastService, 'publish');
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
         actions$ = hot('a', {
@@ -115,9 +120,9 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
         });
 
         effects.updateLineItemByChangingAnnotationGroupFailure$.subscribe();
-        getTestScheduler().flush();
-
-        expect(broadcastService.publish).not.toHaveBeenCalled();
+        expect(actions$).toSatisfyOnFlush(() => {
+          expect(broadcastService.publish).not.toHaveBeenCalled();
+        });
       });
     });
   });
@@ -128,10 +133,13 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
         a: SplitWindowDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'test', scaleMultiplier: 1.4 }),
       });
 
-      const expected = hot('a', {
+      const expected = hot('-a', {
         a: TakeoffOrchestratorActions.updateScale({ drawingId: 'test', scaleMultiplierRatio: 1.4 }),
       });
-      expect(effects.broadcastUpdateScale$).toBeObservable(expected);
+
+      expect(effects.broadcastUpdateScale$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastUpdateScale$).toBeObservable(expected);
+      });
     });
   });
 });

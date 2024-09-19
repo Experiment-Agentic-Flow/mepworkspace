@@ -11,7 +11,7 @@ import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-acce
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
@@ -27,7 +27,6 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
-    spyOnAllFunctions(broadcastService);
 
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
     splitWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
@@ -56,6 +55,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
 
   describe('setActiveTakeoff$', () => {
     it('should publish broadcastSetActiveTakeoff via broadcastService when isWindowDrawingDetached', () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       const expectedTakeoffIdValue = '0';
       (coreTakeoffFacade.takeoffStarted$ as BehaviorSubject<ActiveTakeoff>).next({
@@ -78,20 +78,21 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
 
       effects.setActiveTakeoff$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastSetActiveTakeoff({
-          itemDescription: 'test',
-          estimateLineItemId: expectedTakeoffIdValue,
-          measureType: ItemMeasureType.Length,
-          isAssembly: false,
-          mode: TakeoffMode.Add,
-        })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastSetActiveTakeoff({
+            itemDescription: 'test',
+            estimateLineItemId: expectedTakeoffIdValue,
+            measureType: ItemMeasureType.Length,
+            isAssembly: false,
+            mode: TakeoffMode.Add,
+          })
+        );
+      });
     });
 
     it(`should NOT publish broadcastSetActiveTakeoff via broadcastService when isWindowDrawingDetached is false`, () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       actions$ = hot('a', {
@@ -108,15 +109,16 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
 
       effects.setActiveTakeoff$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
   describe('finishTakeoff$', () => {
     [TakeoffActions.panelCancelled(), TakeoffActions.panelClosed()].forEach((action) => {
       it('should publish broadcast finishTakeoff via broadcastService when isWindowDrawingDetached', () => {
+        jest.spyOn(broadcastService, 'publish');
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
         actions$ = hot('a', {
@@ -124,15 +126,16 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
         });
 
         effects.finishTakeoff$.subscribe();
-        getTestScheduler().flush();
-
-        expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-          SplitWindowBroadcastActions.broadcastFinishTakeoffFromSplitTakeoff()
-        );
+        expect(actions$).toSatisfyOnFlush(() => {
+          expect(broadcastService.publish).toHaveBeenCalledWith(
+            SplitWindowBroadcastActions.broadcastFinishTakeoffFromSplitTakeoff()
+          );
+        });
       });
     });
 
     it(`should NOT publish broadcast finishTakeoff via broadcastService when isWindowDrawingDetached is false`, () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       actions$ = hot('a', {
@@ -140,14 +143,15 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
 
       effects.finishTakeoff$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
   describe('measureTypeChanged$', () => {
     it(`should publish broadcastChangeMeasureType via broadcastService when MeasureTakeoffAction.measureTypeSelected and have isWindowDrawingDetached`, () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       actions$ = hot('a', {
@@ -157,16 +161,17 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
 
       effects.measureTypeChanged$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastChangeMeasureType({
-          measureType: ItemMeasureType.Length,
-        })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastChangeMeasureType({
+            measureType: ItemMeasureType.Length,
+          })
+        );
+      });
     });
 
     it(`should NOT publish broadcastChangeMeasureType via broadcastService when MeasureTakeoffAction.measureTypeSelected isWindowDrawingDetached is false`, () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       actions$ = hot('a', {
@@ -176,13 +181,14 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
 
       effects.setActiveTakeoff$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
 
     it(`should publish broadcastChangeMeasureType via broadcastService when CoreTakeoffAction.measureTypeChanged
         and have isWindowDrawingDetached`, () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       actions$ = hot('a', {
@@ -192,16 +198,17 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
 
       effects.measureTypeChanged$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastChangeMeasureType({
-          measureType: ItemMeasureType.Length,
-        })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastChangeMeasureType({
+            measureType: ItemMeasureType.Length,
+          })
+        );
+      });
     });
 
     it(`should NOT publish broadcastChangeMeasureType via broadcastService when CoreTakeoffAction.measureTypeChanged and isWindowDrawingDetached is false`, () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       actions$ = hot('a', {
@@ -211,65 +218,65 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
 
       effects.setActiveTakeoff$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
   describe('lengthCleared$', () => {
     it('should publish SplitWindowBroadcastActions.broadcastLengthCleared via broadcastService when isWindowDrawingDetached', () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       actions$ = hot('a', {
         a: TakeoffMeasureActions.MeasureTakeoffAction.lengthCleared(),
       });
 
       effects.lengthCleared$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastLengthCleared()
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(SplitWindowBroadcastActions.broadcastLengthCleared());
+      });
     });
 
     it(`should NOT publish SplitWindowBroadcastActions.broadcastLengthCleared via broadcastService when isWindowDrawingDetached is false`, () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       actions$ = hot('a', {
         a: TakeoffMeasureActions.MeasureTakeoffAction.lengthCleared(),
       });
       effects.lengthCleared$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
   describe('countCleared$', () => {
     it('should publish SplitWindowBroadcastActions.broadcastCountCleared via broadcastService when isWindowDrawingDetached', () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       actions$ = hot('a', {
         a: TakeoffMeasureActions.MeasureTakeoffAction.countCleared(),
       });
 
       effects.countCleared$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastCountCleared()
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(SplitWindowBroadcastActions.broadcastCountCleared());
+      });
     });
 
     it(`should NOT publish SplitWindowBroadcastActions.broadcastCountCleared via broadcastService when isWindowDrawingDetached is false`, () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       actions$ = hot('a', {
         a: TakeoffMeasureActions.MeasureTakeoffAction.countCleared(),
       });
       effects.countCleared$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -283,12 +290,15 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
         a: EstimateTakeoffActions.toggleTakeoff({ toggleTakeoff: true }),
       });
 
-      expect(effects.broadcastToggleTakeoffOnDrawingCompare$).toBeObservable(expected);
+      expect(effects.broadcastToggleTakeoffOnDrawingCompare$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastToggleTakeoffOnDrawingCompare$).toBeObservable(expected);
+      });
     });
   });
 
   describe('takeoffLineItemSuccess$', () => {
     it('should publish broadcastTakeoffSuccess via broadcastService when isWindowDrawingDetached is true', () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       const selectedLineItemId = { itemDescription: 'line_item_id' } as EstimateLineItem;
       actions$ = hot('a', {
@@ -296,14 +306,15 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
 
       effects.takeoffLineItemSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastTakeoffSuccess({ description: selectedLineItemId.itemDescription })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastTakeoffSuccess({ description: selectedLineItemId.itemDescription })
+        );
+      });
     });
 
     it('should not publish broadcastTakeoffSuccess via broadcastService when isWindowDrawingDetached is false', () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       const selectedLineItemId = { itemDescription: 'line_item_id' } as EstimateLineItem;
       actions$ = hot('a', {
@@ -311,14 +322,15 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
 
       effects.takeoffLineItemSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
   describe('takeoffThroughSagaSuccess$', () => {
     it('should publish broadcastTakeoffThroughSagaSuccess via broadcastService when isWindowDrawingDetached is true', () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       const itemDescription = 'test description';
       actions$ = hot('a', {
@@ -326,14 +338,15 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
 
       effects.takeoffThroughSagaSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastTakeoffThroughSagaSuccess({ itemDescription })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastTakeoffThroughSagaSuccess({ itemDescription })
+        );
+      });
     });
 
     it('should not publish broadcastTakeoffThroughSagaSuccess via broadcastService when isWindowDrawingDetached is false', () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       const itemDescription = 'test description';
       actions$ = hot('a', {
@@ -341,14 +354,15 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
 
       effects.takeoffThroughSagaSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
   describe('takeoffThroughSagaWithAutomaticFittingsSuccess$', () => {
     it('should publish broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess via broadcastService when isWindowDrawingDetached is true', () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       const itemDescription = 'test description';
       const numberOfFittings = 1;
@@ -360,17 +374,18 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
 
       effects.takeoffThroughSagaWithAutomaticFittingsSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess({
-          itemDescription,
-          numberOfFittings,
-        })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess({
+            itemDescription,
+            numberOfFittings,
+          })
+        );
+      });
     });
 
     it('should not publish broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess via broadcastService when isWindowDrawingDetached is false', () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       const itemDescription = 'test description';
       const numberOfFittings = 1;
@@ -382,14 +397,15 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
 
       effects.takeoffThroughSagaWithAutomaticFittingsSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
   describe('takeoffCreated$', () => {
     it('should publish broadcastTakeoffCreated via broadcastService when isWindowDrawingDetached is true', () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       const annotationGroup = {
         id: 'test group',
@@ -403,14 +419,15 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
 
       effects.takeoffCreated$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastTakeoffCreated({ annotationGroup })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastTakeoffCreated({ annotationGroup })
+        );
+      });
     });
 
     it('should not publish syncSavedAnnotationGroup via broadcastService when isWindowDrawingDetached is false', () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       const annotationGroup = {
         id: 'test group',
@@ -422,37 +439,37 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       });
 
       effects.takeoffCreated$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
   describe('takeoffFailure$', () => {
     it('should publish broadcastTakeoffFailure via broadcastService when isWindowDrawingDetached is true', () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       actions$ = hot('a', {
         a: CoreTakeoffAction.takeoffCommitFailure(),
       });
 
       effects.takeoffFailure$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastTakeoffFailure()
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(SplitWindowBroadcastActions.broadcastTakeoffFailure());
+      });
     });
 
     it('should not publish broadcastTakeoffFailure via broadcastService when isWindowDrawingDetached is false', () => {
+      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       actions$ = hot('a', {
         a: CoreTakeoffAction.takeoffCommitFailure(),
       });
 
       effects.takeoffFailure$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 });

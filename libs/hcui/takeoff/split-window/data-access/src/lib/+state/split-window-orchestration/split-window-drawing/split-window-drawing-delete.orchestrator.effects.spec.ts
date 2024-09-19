@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { SplitWindowDrawingDeleteOrchestratorEffects } from './split-window-drawing-delete.orchestrator.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { SplitWindowActions } from '../../split-window-drawing.actions';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 
@@ -28,7 +28,9 @@ describe('SplitWindowDrawingDeleteOrchestratorEffects', () => {
         a: SplitWindowActions.deleteTakeoffCompleted(),
       });
 
-      expect(effects.annotationGroupDeleted$).toBeObservable(expected);
+      expect(effects.annotationGroupDeleted$).toSatisfyOnFlush(() => {
+        expect(effects.annotationGroupDeleted$).toBeObservable(expected);
+      });
     });
   });
 
@@ -44,7 +46,9 @@ describe('SplitWindowDrawingDeleteOrchestratorEffects', () => {
         a: AnnotationCommands.syncDeletedAnnotationGroup('annotationGroupId1'),
       });
 
-      expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(expected);
+      expect(effects.broadcastDeleteTakeoffSuccess$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(expected);
+      });
     });
   });
 });
