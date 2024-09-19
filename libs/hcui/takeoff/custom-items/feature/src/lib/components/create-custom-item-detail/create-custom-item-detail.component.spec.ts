@@ -1,14 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
+import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { MEPFormTemplateDirective, TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import {
   CreateCustomItemDetailFacade,
   CustomItemValidationService,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { TakeoffMeasureComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import {
   ItemCatalogNumberComponent,
   ItemDescriptionComponent,
@@ -16,20 +16,13 @@ import {
   ItemSizeComponent,
   ItemTypeComponent,
 } from '@hcworkspace/shared/estimating/user-interface/content';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CreateCustomItemDetailComponent } from './create-custom-item-detail.component';
-
-function spyOnAllFunctions(obj: any) {
-  for (const key in obj) {
-    if (typeof obj[key] === 'function') {
-      jest.spyOn(obj, key);
-    }
-  }
-}
 
 describe('CreateCustomItemDetailComponent', () => {
   let component: CreateCustomItemDetailComponent;

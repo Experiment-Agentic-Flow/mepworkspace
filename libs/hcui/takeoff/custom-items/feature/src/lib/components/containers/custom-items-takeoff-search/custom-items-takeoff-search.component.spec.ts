@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { CustomItemsTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -9,14 +10,6 @@ import { CreateCustomItemPanelComponent } from '../../create-custom-item-panel/c
 import { CustomItemGridComponent } from '../../custom-item-grid/custom-item-grid.component';
 import { CustomItemsTakeoffPanelComponent } from '../../custom-items-takeoff-panel/custom-items-takeoff-panel.component';
 import { CustomItemsTakeoffSearchComponent } from './custom-items-takeoff-search.component';
-
-function spyOnAllFunctions(obj: any) {
-  for (const key in obj) {
-    if (typeof obj[key] === 'function') {
-      jest.spyOn(obj, key);
-    }
-  }
-}
 
 describe('CustomItemsTakeoffSearchComponent', () => {
   let component: CustomItemsTakeoffSearchComponent;
