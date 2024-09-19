@@ -40,6 +40,7 @@ export class ProductsGridComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.items) {
+      this.endIndex = this.endIndex !== 0 ? this.endIndex : this.config.rows * this.config.columns;
       this.isLoading = false;
       this.productListScrollService.init(this.config, this.items.length);
       this.buildContainer();
