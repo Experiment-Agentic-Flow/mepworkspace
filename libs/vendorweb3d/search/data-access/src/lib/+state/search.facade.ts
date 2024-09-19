@@ -12,6 +12,7 @@ export class Vendorweb3dSearchFacade {
   toggleTreeView$ = this.store.select(searchQuery.getToggleTreeView);
   selectSchedule$ = this.store.select(searchQuery.getSelectSchedule);
   searchBreadcrumbs$ = this.store.select(searchQuery.getSearchBreadcrumbs);
+  allProducts$ = this.store.select(searchQuery.getAllProducts);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -48,5 +49,13 @@ export class Vendorweb3dSearchFacade {
 
   searchBreadcrumbsChanged(index: number) {
     this.store.dispatch(SearchActions.searchBreadcrumbsChanged({ index }));
+  }
+
+  loadProducts(searchWords: string, startIndex: number, recordCount: number) {
+    this.store.dispatch(SearchActions.loadProducts({ searchWords, startIndex, recordCount }));
+  }
+
+  clearSearchResults() {
+    this.store.dispatch(SearchActions.clearSearchResults());
   }
 }

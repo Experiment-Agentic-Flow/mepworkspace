@@ -50,9 +50,9 @@ export class SearchService {
     }
   }
 
-  getItems(startIndex: number, recordCount: number) {
+  getItems(searchWords: string, startIndex: number, recordCount: number) {
     const url = `${this.baseUri}/v1/fittingdata/query`;
-    const payload = { searchWords: 'valve', startIndex: startIndex, recordCount: recordCount };
+    const payload = { searchWords: searchWords, startIndex: startIndex, recordCount: recordCount };
 
     return this.httpClient.post<any>(url, payload, { headers: this.createHeaders(IMAGES_FOLDER.SYSQUE) });
   }

@@ -1,6 +1,7 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { createAction, props } from '@ngrx/store';
 import {
+  IndustryType,
   Paginated,
   PresetList,
   ProcurementProject,
@@ -35,6 +36,7 @@ export const loadProjectsFailure = createAction('[Projects] Load Projects Failur
 export const resetProjects = createAction('[Projects] Reset Projects');
 export const refreshPresetLists = createAction('[Projects] Refresh Preset Lists');
 export const refreshPurchaseLists = createAction('[Projects] Refresh Purchase Lists');
+export const refreshListProducts = createAction('[Projects] Refresh List Products');
 
 export const loadPresetLists = createAction(
   '[Projects] Load Preset Lists',
@@ -71,44 +73,46 @@ export const setSelectedProject = createAction(
   props<{ project: ProcurementProject }>()
 );
 
-export const setSelectedProduct = createAction(
-  '[Projects] Set Selected Product',
-  props<{ product: ProductItem }>()
-);
+export const setSelectedProduct = createAction('[Projects] Set Selected Product', props<{ product: ProductItem }>());
 
-export const setSelectedPurchaseList = createAction(
-  '[Projects] Set Selected Purchase List',
-  props<{ purchaseList: PurchaseList }>()
+export const setSelectedList = createAction(
+  '[Projects] Set Selected Purchase or Preset List',
+  props<{ list: PurchaseList | PresetList }>()
 );
 
 export const changeSelectedIndustry = createAction(
   '[Projects] Change Selected Industry',
-  props<{ selectedPresetListsIndustry: string }>()
+  props<{ selectedPresetListsIndustry: IndustryType }>()
 );
 
 export const addToQuickList = createAction(
   '[Projects] Add to quick list',
-  props<{ projectId: string, productItem: ProductItem }>()
+  props<{ projectId: string; productItem: ProductItem }>()
+);
+
+export const updateCustomQuickListItemName = createAction(
+  '[Projects] Update custom item name',
+  props<{ projectId: string; productItem: ProductItem; name: string }>()
 );
 
 export const removeFromQuickList = createAction(
   '[Projects] Remove from quick list',
-  props<{ projectId: string, productId: string }>()
+  props<{ projectId: string; productId: string }>()
 );
 
 export const changeProductQuantity = createAction(
   '[Projects] Change product quantity in quick list',
-  props<{ projectId: string, productId: string, quantity: number }>()
+  props<{ projectId: string; productId: string; quantity: number }>()
 );
 
 export const addQuickListItemComment = createAction(
   '[Projects] Add quick list item comment',
-  props<{ projectId: string, productItem: ProductItem, comment: string }>()
+  props<{ projectId: string; productItem: ProductItem; comment: string }>()
 );
 
 export const updateQuickListComment = createAction(
   '[Projects] Update quick list comment',
-  props<{ projectId: string, comment: string }>()
+  props<{ projectId: string; comment: string }>()
 );
 
 export const updateQuickListDate = createAction(
@@ -117,3 +121,20 @@ export const updateQuickListDate = createAction(
 );
 
 export const submitQuickList = createAction('[Projects] Submit Quick List', props<{ projectId: string }>());
+
+export const loadListProducts = createAction(
+  '[Projects] Load List Products',
+  props<{ searchQuery: string; pageNumber: number; pageSize: number }>()
+);
+
+export const loadListProductsSuccess = createAction(
+  '[Projects] Load List Products Success',
+  props<{ listProducts: Paginated<ProductItem> }>()
+);
+
+export const loadListProductsFailure = createAction(
+  '[Projects] Load List Products Failure',
+  props<{
+    errorMessage: any;
+  }>()
+);

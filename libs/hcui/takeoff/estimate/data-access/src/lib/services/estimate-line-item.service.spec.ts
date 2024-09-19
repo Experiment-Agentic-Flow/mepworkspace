@@ -20,6 +20,7 @@ import { AssemblyCalculationService } from './assembly-calculation.service';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { StateService } from '../application-services/state.service';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 describe('EstimateLineItemService', () => {
   const accessTokenValue = 'accessToken';
@@ -640,15 +641,17 @@ describe('EstimateLineItemService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
       
-      const estimateLineItem: EstimateLineItem = <any>{
+      const estimateLineItem = <EstimateLineItem>{
         assemblyCount: 12,
         assemblyLength: 35,
         children: [
           {
-            discountMultiplier: 1,
-            quantity: 2,
+            discountMultiplier: 2,
+            quantity: undefined,
             unitPrice: 3,
+            netPrice: 3,
             laborTotal: 5,
+            labor: 2,
             assemblyProperties: {
               itemFrequency: 1,
               itemQuantity: 2, 
@@ -659,10 +662,12 @@ describe('EstimateLineItemService', () => {
             laborQuantity: 10,
           },
           {
-            discountMultiplier: 6,
-            quantity: 7,
-            unitPrice: 8,
+            discountMultiplier: null,
+            quantity: undefined,
+            unitPrice: null,
+            netPrice: null,
             laborTotal: 10,
+            labor: 2,
             assemblyProperties: {
               itemFrequency: 1,
               itemQuantity: 2, 
@@ -672,6 +677,22 @@ describe('EstimateLineItemService', () => {
             priceQuantity: 10,
             laborQuantity: 100,
           },
+          {
+            discountMultiplier: undefined,
+            quantity: undefined,
+            unitPrice: undefined,
+            netPrice: undefined,
+            laborTotal: 3,
+            labor: 2,
+            assemblyProperties: {
+              itemFrequency: 1,
+              itemQuantity: 2, 
+              calculationBase: CalculationBaseType.Count,
+            },
+            measureType: ItemMeasureType.Length,
+            priceQuantity: 10,
+            laborQuantity: 100,
+          }
         ],
       };
       let resultResponse: any;
@@ -683,13 +704,67 @@ describe('EstimateLineItemService', () => {
       const request = httpTestingController.expectOne(
         `${estimateLineItemURI}/v2/assemblylineitem/calculate-pricelabor`
       );
-      const expectedResult = <any>{};
+
+      const expectedRequestModel = {
+        assemblyCount: 12,
+        assemblyLength: 35,
+        assemblyContents: [
+          {
+            discountMultiplier: 2,
+            quantity: undefined,
+            unitPrice: 3,
+            netPrice: 3,
+            labor: 2,
+            assemblyProperties: {
+              itemFrequency: 1,
+              itemQuantity: 2, 
+              calculationBase: CalculationBaseType.Count,
+            },
+            measureType: ItemMeasureType.Count,
+            priceQuantity: 100,
+            laborQuantity: 10,
+          },
+          {
+            discountMultiplier: 1,
+            quantity: undefined,
+            unitPrice: 0,
+            netPrice: 0,
+            labor: 2,
+            assemblyProperties: {
+              itemFrequency: 1,
+              itemQuantity: 2, 
+              calculationBase: CalculationBaseType.Count,
+            },
+            measureType: ItemMeasureType.Length,
+            priceQuantity: 10,
+            laborQuantity: 100,
+          },
+          {
+            discountMultiplier: 1,
+            quantity: undefined,
+            unitPrice: 0,
+            netPrice: 0,
+            labor: 2,
+            assemblyProperties: {
+              itemFrequency: 1,
+              itemQuantity: 2, 
+              calculationBase: CalculationBaseType.Count,
+            },
+            measureType: ItemMeasureType.Length,
+            priceQuantity: 10,
+            laborQuantity: 100,
+          }
+        ]
+      };
+
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toEqual(expectedRequestModel);
+      expect(calculateTotalSpy).toHaveBeenCalledTimes(estimateLineItem.children.length);
+
+      const expectedResult = <AssemblyPriceLabor>{};
       request.flush(expectedResult);
 
       expect(resultResponse).toBeDefined();
-
-      expect(request.request.method).toEqual('POST');
-      expect(calculateTotalSpy).toHaveBeenCalledTimes(estimateLineItem.children.length);
     });
   });
 

@@ -4,11 +4,16 @@ import * as SearchActions from './search.actions';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { MaterialSchedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import {
+  MOCK_PRODUCTS,
+  PRODUCTS_EMPTY_STATE,
+  MOCK_START_INDEX,
+  MOCK_RECORD_COUNT,
+  MOCK_SEARCH_KEY
+} from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('Search Reducer', () => {
-  const mockBreadcrumbs: Breadcrumb[] = [
-    { id: 'homePage', name: 'Home Page', path: '/homePage' }
-  ];
+  const mockBreadcrumbs: Breadcrumb[] = [{ id: 'homePage', name: 'Home Page', path: '/homePage' }];
 
   const mockTreeDataResponse: TreeNode[] = [
     {
@@ -63,6 +68,7 @@ describe('Search Reducer', () => {
         selectedSchedule: { path: '', id: '' },
         toggleTreeView: true,
         searchBreadcrumbs: [],
+        products: PRODUCTS_EMPTY_STATE,
       },
       action
     );
@@ -228,6 +234,80 @@ describe('Search Reducer', () => {
       const result = searchReducer(originalState, action);
 
       expect(result.toggleTreeView).toEqual(initialState.toggleTreeView);
+    });
+  });
+
+  describe('Load Products Success', () => {
+    it('should update the state with the loaded products', () => {
+      const action = SearchActions.loadProductsSuccess({
+        products: MOCK_PRODUCTS,
+        startIndex: MOCK_START_INDEX,
+        recordCount: MOCK_RECORD_COUNT,
+        searchWords: MOCK_SEARCH_KEY,
+      });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.products.items).toEqual(MOCK_PRODUCTS);
+    });
+
+    it('should handle empty array value', () => {
+      const action = SearchActions.loadProductsSuccess({
+        products: [],
+        startIndex: MOCK_START_INDEX,
+        recordCount: MOCK_RECORD_COUNT,
+        searchWords: MOCK_SEARCH_KEY,
+      });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.products.items).toEqual([]);
+    });
+  });
+
+  describe('Load Products', () => {
+    it('should update the state with the load products', () => {
+      const action = SearchActions.loadProducts({
+        startIndex: MOCK_START_INDEX,
+        recordCount: MOCK_RECORD_COUNT,
+        searchWords: MOCK_SEARCH_KEY,
+      });
+
+      const newState = searchReducer(initialState, action);
+
+      expect(newState.products.loading).toBeTruthy();
+    });
+
+    it('should handle empty array value', () => {
+      const action = SearchActions.loadProductsSuccess({
+        products: [],
+        startIndex: MOCK_START_INDEX,
+        recordCount: MOCK_RECORD_COUNT,
+        searchWords: MOCK_SEARCH_KEY,
+      });
+
+      const newState = searchReducer(initialState, action);
+
+      expect(newState.products.items).toEqual([]);
+    });
+  });
+
+  describe('Clear Search Results', () => {
+    it('should clear search results when clearSearchResults action was called', () => {
+      const action = SearchActions.clearSearchResults();
+
+      const originalState = {
+        ...initialState,
+        products: {
+          items: [1,2] as any,
+          searchWords: 'test',
+          startIndex: 10,
+          recordCount: 100,
+          loading: false
+        }
+      };
+
+      const result = searchReducer(originalState, action);
+
+      expect(result.products).toEqual(initialState.products);
     });
   });
 });

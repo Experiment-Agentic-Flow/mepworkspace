@@ -36,11 +36,21 @@ export class Storage implements Action {
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
     const keys = [
-      MEP_AUTHENTICATE_FEATURE_KEY,
-      LICENSE_FEATURE_KEY,
-      APPLICATION_SETTINGS_FEATURE_KEY,
-      NAVIGATION_FEATURE_KEY,
-      SEARCH_FEATURE_KEY
+      {
+        MEP_AUTHENTICATE_FEATURE_KEY,
+        LICENSE_FEATURE_KEY,
+        APPLICATION_SETTINGS_FEATURE_KEY,
+        NAVIGATION_FEATURE_KEY
+      },
+      {
+        [SEARCH_FEATURE_KEY]: [
+          'schedule',
+          'selectedSchedule',
+          'toggleTreeView',
+          'searchBreadcrumbs',
+          'products'
+        ]
+      }
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
@@ -62,7 +72,6 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       keys,
       rehydrate: true,
       removeOnUndefined: true,
-      syncCondition: (nextState) => keys.some((key) => nextState[key] !== state[key]),
     })(reducer)(state, action);
   };
 }

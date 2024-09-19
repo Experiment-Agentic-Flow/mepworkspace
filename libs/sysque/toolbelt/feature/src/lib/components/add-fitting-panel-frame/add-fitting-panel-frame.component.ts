@@ -263,7 +263,6 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public onRightClick(e: MouseEvent): void {
     if (
       this.selectedItems.length > 0 &&
-      this.srcSelectedSystem !== this.addFittingState.selectedSystem &&
       (e.target as Element).tagName.toLowerCase() !== 'img'
     ) {
       this.showRightClickMenu = true;

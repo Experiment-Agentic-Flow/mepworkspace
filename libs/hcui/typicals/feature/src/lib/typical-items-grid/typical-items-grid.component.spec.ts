@@ -246,6 +246,7 @@ describe('TypicalItemsGridComponent', () => {
         hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
 
         initComponent();
+        component.selectedWbsCategoryName = '';
         component.wbsTreeActiveNodesDictionary[testCase.name] = wbsNodes;
 
         fixture.detectChanges();
@@ -279,6 +280,7 @@ describe('TypicalItemsGridComponent', () => {
       hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
 
       initComponent();
+      component.selectedWbsCategoryName = '';
       component.wbsTreeActiveNodesDictionary[treeName] = null;
 
       fixture.detectChanges();
@@ -287,6 +289,53 @@ describe('TypicalItemsGridComponent', () => {
 
       expect(result).toEqual({ wbsNodes: [], color: color });
     });
+
+    it('loadWbsLookUpData() should set isHidden property to true and return it when a wbsCategory is selected', () => {
+      const wbsNodes: WbsNode[] = [
+        <WbsNode>{
+          forestId: 'testForestId',
+          treeId: 'id3',
+          nodeName: 'Area 7',
+        },
+      ];
+
+      const estimateWbsTrees: WorkBreakdownTree[] = [
+        <WorkBreakdownTree>{
+          id: 'id3',
+          name: 'WorkBreakdown3',
+          color: 'blue',
+        },
+      ];
+
+      const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
+      columnDefinitions.wbsColumns = [{ dataField: 'workBreakdown3' }];
+      columnDefinitions.length = { dataField: 'length' };
+      columnDefinitions.count = { dataField: 'count' };
+
+      const hcuiEstimateApi = TestBed.inject(HcuiEstimatesApi);
+      hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
+
+      initComponent();
+
+      component.ngOnChanges({
+        selectedWbsCategory: {
+          currentValue: {
+            id: '1',
+            name: 'WorkBreakdown3',
+          },
+          isFirstChange: () => true,
+          firstChange: true,
+          previousValue: null,
+        },
+      });
+      component.wbsTreeActiveNodesDictionary['WorkBreakdown3'] = wbsNodes;
+
+      fixture.detectChanges();
+
+      const result = component.loadWbsLookUpData({ column: { name: 'workBreakdown3', dataField: 'WorkBreakdown3' } });
+
+      expect(result).toEqual({ isHidden: true });
+    })
   });
 
   it('should set specific configuration to the grid', () => {
