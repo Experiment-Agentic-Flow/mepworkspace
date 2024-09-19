@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PurchaseListDetailsComponent } from './purchase-list-details.component';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
@@ -8,6 +8,7 @@ import {
   FacetsItem,
   IndustryType,
   PurchaseList,
+  SortOrder,
 } from "@hcworkspace/sxmobile/projects/model";
 import { ProductsGridComponent } from "../product-grid/products-grid.component";
 
@@ -208,5 +209,107 @@ describe('PurchaseListDetailsComponent', () => {
       expect(projectsFacadeStub.setCommodityActive).toHaveBeenCalledWith(button.value, !button.active);
       expect(loadProductsDataSpy).toHaveBeenCalled();
     });
+  });
+
+  it('should update productsLength when getListProductsItemsLength$ emits a value', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const length = 5;
+
+    projectsFacade.getListProductsItemsLength$ = of(length)
+    component.ngOnInit();
+    tick();
+
+    expect(component.productsLength).toEqual(length);
+  }));
+
+  it('should set showSpinner to true when isLoadProductsLoadStarted$ emits', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+    projectsFacade.isLoadProductsLoadStarted$ = of(true) as any;
+    component.ngOnInit();
+    tick();
+
+    expect(component.showSpinner).toBeTruthy();
+  }));
+
+  it('should set showSpinner to true when isLoadProductsLoadStarted$ emits', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+    projectsFacade.isLoadProductsSuccess$ = of(true) as any;
+    component.ngOnInit();
+    tick();
+
+    expect(component.showSpinner).toBeFalsy();
+  }));
+
+  it('should set showSpinner to false when isLoadProductsFailure$ emits', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+    projectsFacade.isLoadProductsFailure$ = of(true) as any;
+    component.ngOnInit();
+    tick();
+
+    expect(component.showSpinner).toBeFalsy();
+  }));
+
+  it('should set showSpinner to false when isRefreshListProductsTriggered$ emits', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+    projectsFacade.isRefreshListProductsTriggered$ = of(true) as any;
+    component.ngOnInit();
+    tick();
+
+    expect(component.showSpinner).toBeFalsy();
+  }));
+
+  it('should update searchQuery when searchQuery$ emits a value', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const searchQuery = 'test';
+    projectsFacade.searchQuery$ = of(searchQuery) as any;
+    component.ngOnInit();
+    tick();
+
+    expect((component as any).searchQuery).toEqual(searchQuery);
+  }));
+
+  it('should update selectedSortOrder when selectedSortOrder$ emits a value', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const sortOrder = SortOrder.ASC;
+    projectsFacade.selectedSortOrder$ = of(sortOrder) as any;
+    component.ngOnInit();
+    tick();
+
+    expect((component as any).selectedSortOrder).toEqual(sortOrder);
+  }));
+
+
+  it('should call changeSelectedSortOrder and loadProductsData when sortDirectionChanged is called', () => {
+    const sortOrder: SortOrder = SortOrder.ASC;
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const changeSelectedSortOrderSpy = jest.spyOn(projectsFacade, 'changeSelectedSortOrder');
+    const loadProductsDataSpy = jest.spyOn(component, 'loadProductsData');
+
+    component.sortDirectionChanged(sortOrder);
+
+    expect(changeSelectedSortOrderSpy).toHaveBeenCalledWith(sortOrder);
+    expect(loadProductsDataSpy).toHaveBeenCalled();
+  });
+
+  it('should call applyDropdownFilter and loadProductsData when handledDropdownBtnClick is called', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const applyDropdownFilterSpy = jest.spyOn(projectsFacade, 'applyDropdownFilter');
+    const loadProductsDataSpy = jest.spyOn(component, 'loadProductsData');
+    const facetsItem: FacetsItem = {
+      count: 2,
+      name: 'Wire, Cord & Cable',
+      value: 'Wire, Cord & Cable',
+      id: 0,
+      active: false,
+    };
+
+    component.handledDropdownBtnClick(facetsItem, 'dropdownId');
+
+    expect(applyDropdownFilterSpy).toHaveBeenCalledWith(facetsItem, 'dropdownId');
+    expect(loadProductsDataSpy).toHaveBeenCalled();
   });
 });
