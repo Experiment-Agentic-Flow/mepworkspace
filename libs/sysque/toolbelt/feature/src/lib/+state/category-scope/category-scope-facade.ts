@@ -116,7 +116,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       categoryName,
-      false,
+      false
     ]);
   }
 

@@ -21,7 +21,7 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
   constructor(
     private gaugeService: SysQueGaugeService,
     private localStorageService: LocalStorageService,
-    private stateMangerSvc: SystemStateManager
+    private stateMangerService: SystemStateManager
   ) {}
 
   public getSelectedSystemName(): string {
@@ -29,7 +29,7 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
   } 
 
   public updateDockableState(state: SysqueElectricalState): void {
-    this.stateMangerSvc.setDockedState(state);
+    this.stateMangerService.setDockedState(state);
   }
 
   /**

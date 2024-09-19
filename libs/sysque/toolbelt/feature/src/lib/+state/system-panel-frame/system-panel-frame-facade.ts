@@ -164,7 +164,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
       this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
         systemName,
         categoryName,
-        false,
+        false
       ])
     );
   }
