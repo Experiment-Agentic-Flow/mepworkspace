@@ -101,7 +101,6 @@ import {
   LinkType,
   MultiPageRunInfo,
   TOOL_CATEGORY,
-  TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
@@ -172,12 +171,26 @@ describe('MainGraphicalTakeoffComponent', () => {
       getFeatureFlagStatus: () => of(false),
     });
 
-    toolsProvider = new ToolsProvider(
-      <any>{
-        translate: (key: string) => key,
-      },
-      <any>{}
-    );
+    toolsProvider = MockService(ToolsProvider, {
+      customSymbolPoint: { id: 'custom-symbol-point' } as CanvasCommand,
+      actualSize: { id: 'actual-size' } as CanvasCommand,
+      autoCount: { id: 'auto-count' } as CanvasCommand,
+      autoCountSearch: { id: 'autocount-search', tool: { source: 'autocount-search' } } as CanvasCommand,
+      fitToWindow: { id: 'fit-to-window' } as CanvasCommand,
+      polar: { id: 'polar' } as CanvasCommand,
+      drawingCompare: { id: 'canvasDrawingCompare' } as CanvasCommand,
+      linkedViewAnnotation: {
+        id: 'linked-view-annotation',
+        tool: { name: AnnotationGroupType.linkedView },
+      } as CanvasCommand,
+      lengthTakeoffAnnotation: { id: 'length-takeoff-annotation' } as CanvasCommand,
+      manualCountTakeoffAnnotation: {
+        id: 'manual-count-takeoff-annotation',
+        command: COMMAND.manualRenameCurrentDrawing,
+      } as CanvasCommand,
+      autoRenameDrawing: { id: 'auto-rename-drawing' } as CanvasCommand,
+      renameCurrentDrawing: { id: 'rename-current-drawing', command: COMMAND.renameCurrentDrawing } as CanvasCommand,
+    });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       selectAnnotationsByTakeoffIds: jest.fn(),
@@ -210,6 +223,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     autocountApi = MockService(AutocountApi, {
       updateSelectedMatches: jest.fn(),
+      drawPrimarySearch: jest.fn(),
     });
 
     annotationSerializer = MockService(AnnotationSerializer);
@@ -466,35 +480,35 @@ describe('MainGraphicalTakeoffComponent', () => {
       ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: AnnotationLayersApi, useValue: annotationLayersApi },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
-        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: AutocountApi, useValue: autocountApi },
+        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: AutoRenameApi, useValue: autoRenameApi },
         { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
+        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: DrawingViewsApi, useValue: drawingViewsApi },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: ExportService, useValue: exportService },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: MepToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: ScalesService, useValue: scalesService },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
         { provide: ToolsProvider, useValue: toolsProvider },
-        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: AnnotationLayersApi, useValue: annotationLayersApi },
-        { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: AuthenticateApi, useValue: authenticateApi },
-        { provide: DrawingsApi, useValue: drawingsApi },
-        { provide: AnnotationsApi, useValue: annotationsApi },
-        { provide: AutocountApi, useValue: autocountApi },
-        { provide: DrawingViewsApi, useValue: drawingViewsApi },
-        { provide: DrawingCompareApi, useValue: drawingCompareApi },
-        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
       ],
     }).compileComponents();
   });
@@ -1600,7 +1614,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
             createComponent().onToolSelected(toolsProvider.autoCountSearch);
 
-            expect(autocountFacade.drawPrimarySearch).toHaveBeenCalled();
+            expect(autocountApi.drawPrimarySearch).toHaveBeenCalled();
           });
 
           it('should close the autocount context if tool is already active', () => {
@@ -4011,14 +4025,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(component.processCommand).toHaveBeenCalledWith({
         id: 'canvasDrawingCompare',
-        type: TOOL_TYPE.custom,
-        command: COMMAND.drawingCompare,
-        category: TOOL_CATEGORY.drawing,
-        executeImmediately: true,
-        name: 'canvas.drawingCompare',
-        svgIcon: '/assets/estimation/images/drawing_compare.svg',
-        enabled: true,
-        state: false,
         commandArgs: false,
       });
       expect(component.isDrawingComparePanelOpen).toBe(false);

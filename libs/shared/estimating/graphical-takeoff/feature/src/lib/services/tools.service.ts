@@ -166,7 +166,6 @@ export class ToolsService {
     tools.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
     tools.push(this.toolsProvider.togglePolarOverride);
     tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
-    !detached && tools.push(this.toolsProvider.autoCountSearch);
     tools.push(this.toolsProvider.addToRun);
 
     if (this.enableAddersAndElevations) {
