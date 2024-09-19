@@ -90,11 +90,11 @@ export class AppComponent implements OnInit, OnDestroy {
         this.onSearchIconClick();
       }
     });
-    this.handleSearchMode();
+    this.handleSearchIconVisibility();
     this.subscribeOnSearch();
   }
 
-  handleSearchMode() {
+  handleSearchIconVisibility() {
     this.router.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),
