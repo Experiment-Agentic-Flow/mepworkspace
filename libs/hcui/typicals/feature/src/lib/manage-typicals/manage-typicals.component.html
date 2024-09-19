@@ -61,7 +61,7 @@
           </label>
         </div>
         <mep-work-breakdown-quantity-grid (onCategoryChanged)="onCategoryChanged($event)" (onWbsTagListUpdated)="onWbsTagListUpdated($event)"></mep-work-breakdown-quantity-grid>
-        <mep-typical-items-grid [items]="selectedEstimateLineItems$ | async" (onItemRemoved)="onItemRemoved($event)"></mep-typical-items-grid>
+        <mep-typical-items-grid [items]="selectedEstimateLineItems$ | async" [selectedWbsCategory]="selectedWbsCategory" (onItemRemoved)="onItemRemoved($event)"></mep-typical-items-grid>
       </form>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">

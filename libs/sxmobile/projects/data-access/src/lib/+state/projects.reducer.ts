@@ -4,6 +4,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import {
   IndustryType,
   Paginated,
+  PaginatedProducts,
   PresetList,
   ProcurementProject,
   ProductItem,
@@ -11,7 +12,6 @@ import {
   QuantityUom,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
-import { PaginatedProducts } from "@hcworkspace/sxmobile/projects/model";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -274,15 +274,15 @@ export const projectsReducer = createReducer(
     if (existingList.length) {
       existingList = {
         ...existingList[0],
-        comment
-      }
+        comment,
+      };
     }
 
     return {
       ...state,
       quickLists: {
         ...updatedQuickLists,
-        [projectId]: existingList
+        [projectId]: existingList,
       },
     };
   }),
@@ -294,15 +294,15 @@ export const projectsReducer = createReducer(
     if (existingList.length) {
       existingList = {
         ...existingList[0],
-        date
-      }
+        date,
+      };
     }
 
     return {
       ...state,
       quickLists: {
         ...updatedQuickLists,
-        [projectId]: existingList
+        [projectId]: existingList,
       },
     };
   }),
@@ -324,8 +324,33 @@ export const projectsReducer = createReducer(
       items: [...state.listProducts?.items, ...(action.listProducts?.items ?? [])],
     },
   })),
+
   on(projectsActions.refreshListProducts, (state) => ({
     ...state,
     listProducts: initialState.listProducts,
   })),
+
+  on(projectsActions.updateCustomQuickListItemName, (state, { projectId, productItem, name }) => {
+    const updatedQuickLists = state.quickLists;
+    const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
+    const index = existingList.findIndex((item) => item.id === productItem.id);
+
+    if (index !== -1) {
+      existingList[index] = {
+        ...existingList[index],
+        productName: name,
+      };
+    }
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: {
+          ...updatedQuickLists[projectId],
+          items: existingList,
+        },
+      },
+    };
+  })
 );

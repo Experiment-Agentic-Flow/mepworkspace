@@ -1,6 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductTileComponent } from './product-tile.component';
-import { ProductTilePosition, ProductTileType, VirtualProduct } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  PRODUCT_CORE,
+  ProductTilePosition,
+  ProductTileType,
+  VirtualProduct,
+} from '@hcworkspace/vendorweb3d/shared/model';
+import { DxButtonModule } from 'devextreme-angular';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 const MOCK_ITEM: VirtualProduct = {
   data: {
@@ -16,17 +23,26 @@ const MOCKED_TYPE = ProductTileType.Search;
 const MOCKED_ITEM_HEIGHT = 100;
 const MOCKED_POSITION = ProductTilePosition.Absolute;
 
-describe('ProductItemComponent', () => {
+describe('ProductTileComponent', () => {
   let component: ProductTileComponent;
   let fixture: ComponentFixture<ProductTileComponent>;
+  let popupControlService: PopupControlService;
 
   beforeEach(async () => {
+    const popupControlServiceMock = {
+      switchPopup: jest.fn(),
+      setData: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       declarations: [ProductTileComponent],
+      imports: [DxButtonModule],
+      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductTileComponent);
     component = fixture.componentInstance;
+    popupControlService = TestBed.inject(PopupControlService);
     component.item = MOCK_ITEM;
     component.type = MOCKED_TYPE;
     component.itemHeight = MOCKED_ITEM_HEIGHT;
@@ -36,6 +52,14 @@ describe('ProductItemComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call switchPopup and setData on displayPopup', () => {
+    const mockData = { data: PRODUCT_CORE };
+    component.item = mockData;
+    component.displayPopup();
+    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true);
+    expect(popupControlService.setData).toHaveBeenCalledWith(mockData.data);
   });
 
   it('should set item property', () => {
