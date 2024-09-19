@@ -1,3 +1,5 @@
+@import 'trimbleThemes/theme.scss';
+
 .search-view-container {
   display: flex;
 }
@@ -20,7 +22,7 @@
 }
 
 mep-tree-switcher {
-  flex-shrink: 0; 
+  flex-shrink: 0;
 }
 
 :host {
@@ -30,4 +32,10 @@ mep-tree-switcher {
     overflow-x: auto;
     background-color: transparent;
   }
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: $font-weight-regular;
+  color: $col_neutral_gray_10;
 }
