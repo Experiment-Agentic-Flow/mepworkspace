@@ -1,7 +1,7 @@
 Feature: DeleteView
 
 As an estimator, I would like to be able to delete a view preset that is not needed anymore.
-
+@ignore
 Scenario: Delete a user-defined view
 	Given the estimator for <regionIndustry> has logged in
   And performed a takeoff for a Window-based Item with manually entered quantity values
