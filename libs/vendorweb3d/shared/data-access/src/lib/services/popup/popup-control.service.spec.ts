@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { PopupControlService } from './popup-control.service';
-import { PRODUCT_CORE, ProductCore } from '@hcworkspace/vendorweb3d/shared/model';
+import { PRODUCT_CORE, ProductCore, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('PopupControlService', () => {
   let service: PopupControlService;
@@ -14,21 +14,39 @@ describe('PopupControlService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should have initial showPopup value as false', () => {
-    service.showPopup.subscribe((value) => {
+  it('should have initial values as false for all popups', () => {
+    service.showProductPopup.subscribe((value) => {
+      expect(value).toBe(false);
+    });
+
+    service.showDownloadHistoryPopup.subscribe((value) => {
+      expect(value).toBe(false);
+    });
+
+    service.showDownloadListPopup.subscribe((value) => {
       expect(value).toBe(false);
     });
   });
 
-  it('should switch showPopup value', () => {
-    service.switchPopup(true);
-    service.showPopup.subscribe((value) => {
+  it('should switch the correct popup based on popupType', () => {
+    service.switchPopup(true, PopupType.Product);
+    service.showProductPopup.subscribe((value) => {
       expect(value).toBe(true);
     });
 
-    service.switchPopup(false);
-    service.showPopup.subscribe((value) => {
+    service.switchPopup(false, PopupType.Product);
+    service.showProductPopup.subscribe((value) => {
       expect(value).toBe(false);
+    });
+
+    service.switchPopup(true, PopupType.DownloadList);
+    service.showDownloadListPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
+
+    service.switchPopup(true, PopupType.DownloadHistory);
+    service.showDownloadHistoryPopup.subscribe((value) => {
+      expect(value).toBe(true);
     });
   });
 
