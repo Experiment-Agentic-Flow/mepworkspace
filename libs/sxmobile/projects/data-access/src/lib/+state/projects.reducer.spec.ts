@@ -8,7 +8,8 @@ import {
   PresetList,
   ProcurementProject,
   PurchaseList,
-  QuantityUom
+  QuantityUom,
+  SortOrder
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
 
@@ -172,6 +173,16 @@ describe('Projects Reducer', () => {
           pageNumber: null,
           pageSize: null,
         },
+        selectedSortOrder: SortOrder.ASC,
+        searchQuery: null,
+        commodityFilters: [],
+        materialFilters: [],
+        sizeFilters: [],
+        facets: {
+          commodity: [],
+          material: [],
+          size: [],
+        }
       },
       action
     );
