@@ -14,7 +14,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
-import { spyOnAllFunctions } from '@hcworkspace/shared/utilities/test-helper';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { SplitWindowTakeoffAutomaticFittingsOrchestratorEffects } from './split-window-takeoff-automatic-fittings.orchestrator.effects';
 

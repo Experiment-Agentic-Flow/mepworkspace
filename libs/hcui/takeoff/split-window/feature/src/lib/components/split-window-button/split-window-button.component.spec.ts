@@ -6,6 +6,7 @@ import { MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowButtonComponent } from './split-window-button.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('SplitWindowButtonComponent', () => {
   let component: SplitWindowButtonComponent;
@@ -51,7 +52,7 @@ describe('SplitWindowButtonComponent', () => {
 
       initComponent();
 
-      expect(component.isPrimaryDrawingDetached).toBeTrue();
+      expect(component.isPrimaryDrawingDetached).toEqual(true);
     });
   });
 
