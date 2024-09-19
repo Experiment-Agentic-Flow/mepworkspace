@@ -102,4 +102,10 @@ export class SxmobileProjectsService {
       { observe: 'response' }
     );
   }
+
+  getProjectById(projectId: string): Observable<HttpResponse<ProcurementProject>> {
+    return this.httpClient.get<ProcurementProject>(`${this.baseUri}/projects/${projectId}`, {
+      observe: 'response',
+    });
+  }
 }
