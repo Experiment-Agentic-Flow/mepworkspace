@@ -3,9 +3,10 @@ import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffBroadcastActions from '@hcworkspace/takeoff/estimate/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
+import { spyOnAllFunctions } from '@hcworkspace/shared/utilities/test-helper';
 import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { SplitWindowAuditTrailOrchestratorEffects } from './split-window-audit-trail.orchestrator.effects';
 
@@ -47,11 +48,11 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
       });
 
       effects.broadcastRefreshAudiTrailGrid$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledWith(
-        EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid()
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid()
+        );
+      });
     });
 
     it('should NOT publish EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid via broadcastService on annotationClonedAndUnlinked action and when isWindowDrawingDetached is false', () => {
@@ -60,9 +61,9 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
       });
 
       effects.broadcastRefreshAudiTrailGrid$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 });

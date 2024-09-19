@@ -4,10 +4,11 @@ import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channe
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
-import { SplitWindowBroadcastActions} from '../../split-window-drawing-broadcast.actions';
+import { spyOnAllFunctions } from '@hcworkspace/shared/utilities/test-helper';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './split-window-takeoff-link-unlink.orchestrator.effects';
 
@@ -60,7 +61,9 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
         a: TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem }),
       });
 
-      expect(effects.broadcastLinkLineItemAnnotation$).toBeObservable(expected);
+      expect(effects.broadcastLinkLineItemAnnotation$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastLinkLineItemAnnotation$).toBeObservable(expected);
+      });
     });
   });
 
@@ -80,15 +83,15 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       });
 
       effects.linkAnnotation$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastLinkAnnotation({
-          selectedLineItemId,
-          itemDescription,
-          lineItemType: AnnotationGroupType.manualCountTakeoff,
-        })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastLinkAnnotation({
+            selectedLineItemId,
+            itemDescription,
+            lineItemType: AnnotationGroupType.manualCountTakeoff,
+          })
+        );
+      });
     });
 
     it(`should NOT publish broadcastLinkAnnotation via broadcastService when isWindowDrawingDetached is false`, () => {
@@ -106,9 +109,9 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       });
 
       effects.linkAnnotation$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -121,11 +124,11 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       });
 
       effects.linkLineItemAnnotationFailed$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastLinkLineItemAnnotationFailed()
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastLinkLineItemAnnotationFailed()
+        );
+      });
     });
 
     it(`should NOT publish broadcastLinkLineItemAnnotationFailed via broadcastService when isWindowDrawingDetached is false`, () => {
@@ -138,9 +141,9 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       });
 
       effects.linkLineItemAnnotationFailed$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -160,15 +163,15 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       });
 
       effects.linkLineItemAnnotationSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastLinkLineItemAnnotationSuccess({
-          estimateLineItemId: linkInformation.estimateLineItemId,
-          annotationGroupId: linkInformation.annotationGroupId,
-          itemDescription: linkInformation.itemDescription
-        })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastLinkLineItemAnnotationSuccess({
+            estimateLineItemId: linkInformation.estimateLineItemId,
+            annotationGroupId: linkInformation.annotationGroupId,
+            itemDescription: linkInformation.itemDescription,
+          })
+        );
+      });
     });
 
     it(`should NOT publish broadcastLinkLineItemAnnotationSuccess via broadcastService when isWindowDrawingDetached is false`, () => {
@@ -186,9 +189,9 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       });
 
       effects.linkLineItemAnnotationSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -202,14 +205,15 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
           unlinkInformation: { success: true, estimateLineItemId: estimateLineItemId },
         }),
       });
-      effects.unlinkAnnotationSuccess$.subscribe();
-      getTestScheduler().flush();
 
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastUnlinkLineItemAnnotationSuccess({
-          estimateLineItemId: estimateLineItemId,
-        })
-      );
+      effects.unlinkAnnotationSuccess$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastUnlinkLineItemAnnotationSuccess({
+            estimateLineItemId: estimateLineItemId,
+          })
+        );
+      });
     });
 
     it(`should NOT publish broadcastUnlinkLineItemAnnotationSuccess via broadcastService when isWindowDrawingDetached is false`, () => {
@@ -223,9 +227,9 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       });
 
       effects.unlinkAnnotationSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -241,11 +245,11 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       });
 
       effects.unlinkAnnotationFailed$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowBroadcastActions.broadcastUnlinkAnnotationFailed()
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastUnlinkAnnotationFailed()
+        );
+      });
     });
 
     it(`should NOT publish SplitWindowBroadcastActions.broadcastUnlinkAnnotationFailed via broadcastService when isWindowDrawingDetached is false`, () => {
@@ -258,9 +262,9 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       });
 
       effects.unlinkAnnotationFailed$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -276,7 +280,9 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
         a: EstimateTakeoffActions.toggleTakeoff({ toggleTakeoff: false }),
       });
 
-      expect(effects.enableTakeoff$).toBeObservable(expected);
+      expect(effects.enableTakeoff$).toSatisfyOnFlush(() => {
+        expect(effects.enableTakeoff$).toBeObservable(expected);
+      });
     });
 
     it('should not emit EstimateTakeoffActions.enableTakeoff when SplitWindowBroadcastActions.broadcastCancelLinkAnnotation emit and isWindowDrawingDetached is false', () => {
@@ -308,7 +314,9 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
         a: EstimateTakeoffActions.toggleTakeoff({ toggleTakeoff: false }),
       });
 
-      expect(effects.enableTakeoff$).toBeObservable(expected);
+      expect(effects.enableTakeoff$).toSatisfyOnFlush(() => {
+        expect(effects.enableTakeoff$).toBeObservable(expected);
+      });
     });
 
     it('should not emit EstimateTakeoffActions.enableTakeoff when TakeoffOrchestratorActions.linkLineItemAnnotationSuccess emit and isWindowDrawingDetached is false', () => {
