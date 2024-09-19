@@ -99,7 +99,8 @@ describe('ProductsGridComponent', () => {
   });
 
   it('should load next items', () => {
-    const expectedIndex = 49;
+    component.items = MOCK_PRODUCTS;
+    const expectedIndex = 59;
     component.startFrom = START_INDEX;
     component.config = { perPage: PER_PAGE, rows: ROWS, columns: COLUMNS } as ProductListConfig;
     jest.spyOn(component.loadProducts, 'emit');
@@ -113,5 +114,14 @@ describe('ProductsGridComponent', () => {
     expect(component.totalHeight).toBe(TOTAL_HEIGHT);
     expect(component.containerWidth).toBe(CONTAINER_WIDTH);
     expect(component.containerHeight).toBe(CONTAINER_HEIGHT);
+  });
+
+  it('should call setVirtualItems if endIndex - config.columns < items.length', () => {
+    component.config = { rows: ROWS, columns: COLUMNS, perPage: PER_PAGE } as ProductListConfig;
+    component.items = MOCK_PRODUCTS;
+    component.endIndex = END_INDEX;
+    const setVirtualItemsSpy = jest.spyOn(component, 'setVirtualItems');
+    component.onScroll({ target: { scrollTop: 100 } } as unknown as Event);
+    expect(setVirtualItemsSpy).toHaveBeenCalledWith(component.startIndex, component.endIndex);
   });
 });

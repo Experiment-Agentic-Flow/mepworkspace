@@ -138,4 +138,8 @@ export class SxmobileProjectsFacade {
   updateCustomQuickListItemName(projectId: string, productItem: ProductItem, name: string) {
     this.store.dispatch(ProjectsActions.updateCustomQuickListItemName({ projectId, productItem, name }));
   }
+
+  getProjectById(projectId: string) {
+    this.store.dispatch(ProjectsActions.loadProjectById({ projectId }));
+  }
 }
