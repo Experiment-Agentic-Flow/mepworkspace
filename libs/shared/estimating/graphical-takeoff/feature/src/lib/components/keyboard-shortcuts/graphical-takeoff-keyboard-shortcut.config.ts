@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -60,7 +61,16 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('takeoff.footer.setActiveStyle'),
   };
 
+  private readonly autoCountSearch: KeyboardShortcutData = {
+    callback: () => {
+      this.autocountApi.drawPrimarySearch();
+    },
+    combo$: this.combos$.pipe(map((combos) => combos.search)),
+    description: this.translocoService.translate('takeoff.footer.autoCountSearch'),
+  };
+
   constructor(
+    private autocountApi: AutocountApi,
     private drawingsApi: DrawingsApi,
     private stateService: StateService,
     private translocoService: TranslocoService,
@@ -79,6 +89,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     !options.detachedMode && keyboardShortcuts.push(this.nextSelectedDrawing);
     !options.detachedMode && keyboardShortcuts.push(this.openLayerSelector);
     !options.detachedMode && keyboardShortcuts.push(this.openStyleSelector);
+    !options.detachedMode && keyboardShortcuts.push(this.autoCountSearch);
 
     return keyboardShortcuts;
   }

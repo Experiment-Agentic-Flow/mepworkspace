@@ -56,7 +56,10 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isScaleNotSetOrIso = true;
   isOpenAddImage = false;
 
-  keyboardShortcutsDataSource: KeyboardShortcutData[] = [];
+  /** Keyboard shortcuts which don't have an equivalent toolbar button */
+  keyboardShortcutsDataSource: KeyboardShortcutData[] = this.keyboardShortcutConfig.getKeyboardShortcuts({
+    detachedMode: true,
+  });
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -71,8 +74,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
-
-    this.keyboardShortcutsDataSource = this.keyboardShortcutConfig.getKeyboardShortcuts({ detachedMode: true });
   }
 
   ngOnInit() {

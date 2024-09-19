@@ -1,4 +1,5 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -8,12 +9,17 @@ import { StateService } from '../../application-services/state.service';
 import { GraphicalTakeoffKeyboardShortcutConfig } from './graphical-takeoff-keyboard-shortcut.config';
 
 describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
+  let autocountApi: AutocountApi;
   let drawingsApi: DrawingsApi;
   let stateService: StateService;
   let translocoService: TranslocoService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
+    autocountApi = MockService(AutocountApi, {
+      drawPrimarySearch: jasmine.createSpy('autocountApi.drawPrimarySearch'),
+    });
+
     drawingsApi = MockService(DrawingsApi, {
       selectPreviousDrawing: jasmine.createSpy('drawingApi.selectPreviousDrawing'),
       selectNextDrawing: jasmine.createSpy('drawingApi.selectNextDrawing'),
@@ -34,6 +40,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
     TestBed.configureTestingModule({
       providers: [
         GraphicalTakeoffKeyboardShortcutConfig,
+        { provide: AutocountApi, useValue: autocountApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
@@ -55,6 +62,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       nextSelectedDrawing: 'ctrl+shift+down',
       setActiveLayer: 'ctrl+shift+l',
       setActiveStyle: 'ctrl+shift+s',
+      autocountSearch: 'ctrl+shift+f',
     };
     stateService.keyboardShortcuts$ = of({
       previousDrawing: keys.previousDrawing,
@@ -63,11 +71,12 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       nextSelectedDrawing: keys.nextSelectedDrawing,
       setActiveLayer: keys.setActiveLayer,
       setActiveStyle: keys.setActiveStyle,
+      search: keys.autocountSearch,
     });
     const config = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
     const keyboardShortcuts = config.getKeyboardShortcuts();
 
-    expect(keyboardShortcuts.length).toBe(6);
+    expect(keyboardShortcuts.length).toBe(7);
 
     expect(keyboardShortcuts[0].description).toBe('takeoff.footer.previousDrawing');
     expect(keyboardShortcuts[1].description).toBe('takeoff.footer.nextDrawing');
@@ -75,6 +84,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
     expect(keyboardShortcuts[3].description).toBe('takeoff.footer.nextSelectedDrawing');
     expect(keyboardShortcuts[4].description).toBe('takeoff.footer.setActiveLayer');
     expect(keyboardShortcuts[5].description).toBe('takeoff.footer.setActiveStyle');
+    expect(keyboardShortcuts[6].description).toBe('takeoff.footer.autoCountSearch');
 
     keyboardShortcuts.forEach((keyboardShortcut) => {
       keyboardShortcut.callback();
@@ -86,6 +96,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
     expect(drawingsApi.selectNextSelectedDrawing).toHaveBeenCalled();
     expect(sharedGraphicalTakeoffFacade.openLayerSelector).toHaveBeenCalled();
     expect(sharedGraphicalTakeoffFacade.openStyleSelector).toHaveBeenCalled();
+    expect(autocountApi.drawPrimarySearch).toHaveBeenCalled();
 
     keyboardShortcuts.forEach((keyboardShortcut, index) => {
       firstValueFrom(keyboardShortcut.combo$).then((comboValue) => {
@@ -95,7 +106,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       tick();
     });
 
-    expect(translocoService.translate).toHaveBeenCalledTimes(6);
+    expect(translocoService.translate).toHaveBeenCalledTimes(7);
 
     expect(translocoService.translate).toHaveBeenCalledWith('takeoff.footer.previousDrawing');
     expect(translocoService.translate).toHaveBeenCalledWith('takeoff.footer.nextDrawing');
@@ -103,6 +114,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
     expect(translocoService.translate).toHaveBeenCalledWith('takeoff.footer.nextSelectedDrawing');
     expect(translocoService.translate).toHaveBeenCalledWith('takeoff.footer.setActiveLayer');
     expect(translocoService.translate).toHaveBeenCalledWith('takeoff.footer.setActiveStyle');
+    expect(translocoService.translate).toHaveBeenCalledWith('takeoff.footer.autoCountSearch');
   }));
 
   it('should provide the keyboard shortcuts for secondary window', () => {

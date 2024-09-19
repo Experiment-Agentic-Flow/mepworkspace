@@ -360,7 +360,6 @@ describe('ToolsService', () => {
         toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
         toolsProvider.togglePolarOverride,
         toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
-        toolsProvider.autoCountSearch,
         toolsProvider.addToRun,
         toolsProvider.toggleAddersAndElevations,
       ]);

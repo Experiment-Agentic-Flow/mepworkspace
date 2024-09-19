@@ -335,6 +335,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isOpenAddImage = false;
 
+  /** Keyboard shortcuts which don't have an equivalent toolbar button */
   keyboardShortcutsDataSource: KeyboardShortcutData[] = this.keyboardShortcutConfig.getKeyboardShortcuts({
     detachedMode: false,
   });
@@ -786,7 +787,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       } else {
         // If a new primary search was initiated with the keyboard shortcut we still go via the autocount facade to set
         // the appropriate context. The actual tool will be activated as a result of the context change.
-        this.autocountFacade.drawPrimarySearch();
+        this.autocountApi.drawPrimarySearch();
       }
       return;
     }
