@@ -68,4 +68,8 @@ export class ProjectsService {
       });
     });
   }
+
+  getProjectById(projectId: string) {
+    this.projectsFacade.getProjectById(projectId);
+  }
 }
