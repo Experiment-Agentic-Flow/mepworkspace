@@ -89,8 +89,8 @@ export class QuickListComponent implements OnInit, OnDestroy {
         this.selectedProject = project;
         this.form.get('deliverTo')?.setValue(project?.formattedDeliveryAddresses[0]);
         this.formattedAddresses = project?.formattedDeliveryAddresses;
-
-        if (!project?.formattedDeliveryAddresses.length) {
+        
+        if (project?.formattedDeliveryAddresses.length <= 1) {
           this.form.get('deliverTo')?.disable();
         } else {
           this.form.get('deliverTo')?.enable();
