@@ -19,6 +19,7 @@ describe('ConvertOptionsFacade', () => {
 
   backendService = {} as BackendService;
   backendService.messageHandler = {} as any;
+  backendService.changeDialogHeight = jest.fn();
 
   localStorageService = {} as LocalStorageService;
 
@@ -43,84 +44,85 @@ describe('ConvertOptionsFacade', () => {
   it('should call changeDialogSizes', () => {
     // Arrange
     const height = 50;
-    backendService.messageHandler.sendRequest = jest.fn();
+    const sendRequestSpy = jest.spyOn(backendService, 'changeDialogHeight');
 
     // Act
-    facade.changeDialogSizes(height);
+    facade.changeHeight(height);
 
     // Assert
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.ChangeDialogDimensions, [height]);
+    expect(sendRequestSpy).toHaveBeenCalled();
   });
 
   it('should call save data', () => {
     // Arrange
     const convertSystemInfo = new ConvertSystemInfo();
-    backendService.messageHandler.sendRequest = jest.fn();
+    backendService.messageHandler.sendRequestAsync = jest.fn();
 
     // Act
     facade.saveData(convertSystemInfo);
 
     // Assert
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.ApplyBtnClick, [convertSystemInfo]);
+    expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.ApplyBtnClick, [convertSystemInfo]);
   });
 
   it('should call update retain value', () => {
     // Arrange
     const value = true;
-    backendService.messageHandler.sendRequest = jest.fn();
+    backendService.messageHandler.sendRequestAsync = jest.fn();
 
     // Act
     facade.updateRetianvalue(value);
 
     // Assert
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.UpdateRetainValue, [value]);
+    expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.UpdateRetainValue, [value]);
   });
 
   it('should call update ignore value', () => {
     // Arrange
     const value = true;
-    backendService.messageHandler.sendRequest = jest.fn();
+    backendService.messageHandler.sendRequestAsync = jest.fn();
 
     // Act
     facade.updateIsIgnoreValue(value);
 
     // Assert
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.UpdateIsIgnoreValue, [value]);
+    expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.UpdateIsIgnoreValue, [value]);
   });
 
   it('should get initial data', () => {
     // Arrange
     const convertSystemInfo = new ConvertSystemInfo();
-    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(convertSystemInfo);
+    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(Promise.resolve(convertSystemInfo));
 
     // Act
-    const result = facade.getInitialData();
-
-    // Assert
-    expect(result).toEqual(convertSystemInfo);
+    facade.getInitialData().subscribe((result) => {
+      // Assert
+      expect(result).toEqual(convertSystemInfo);
+    })
   });
 
   it('should call close window', () => {
     // Arrange
-    backendService.messageHandler.sendRequest = jest.fn();
+    backendService.messageHandler.sendRequestAsync = jest.fn();
 
     // Act
     facade.closeWindow();
 
     // Assert
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CloseBtnClick);
+    expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.CloseBtnClick);
   });
 
   it('should validate selection', () => {
     // Arrange
     const convertOptionState = new ConvertOptionState();
-    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(ConvertOptionReturnCodes.Success);
+    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(Promise.resolve(ConvertOptionReturnCodes.Success));
 
+    
     // Act
-    const result = facade.validateSelection(convertOptionState);
-
-    // Assert
-    expect(result).toEqual(ConvertOptionReturnCodes.Success);
+    facade.validateSelection(convertOptionState).subscribe((result) => {
+      // Assert
+      expect(result).toEqual(ConvertOptionReturnCodes.Success);
+    })
   });
 
   it('should call registerControllers of ReceiveMessageHandler when registerControllers is called', () => {

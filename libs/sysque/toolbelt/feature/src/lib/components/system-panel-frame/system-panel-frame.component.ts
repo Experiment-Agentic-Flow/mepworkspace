@@ -750,21 +750,24 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   /**
-   * This method updates the systems list in the state 
+   * This method updates the systems list in the state
    * @param isVisibilityChanged - if the visibility of the system was changed
    * @param systemSelected - the system selected
    */
   private updateSystemsList(isVisibilityChanged: boolean, selectedSystem?: string): void {
-    this.facade.getSystems().pipe(take(1)).subscribe((systems) => {
-      this.setProperties(systems);
+    this.facade
+      .getSystems()
+      .pipe(take(1))
+      .subscribe((systems) => {
+        this.setProperties(systems);
 
-      // If the changes includes the system visibility, then refresh the values
-      if(isVisibilityChanged){
-        this.checkSystemVisibility(selectedSystem);
-      }
-      
-      this.cd.detectChanges();
-    });
+        // If the changes includes the system visibility, then refresh the values
+        if (isVisibilityChanged) {
+          this.checkSystemVisibility(selectedSystem);
+        }
+
+        this.cd.detectChanges();
+      });
   }
 
   /**
@@ -776,7 +779,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
     // If the system is not visible, then clear the fittings and categories
     // Otherwise, update the fittings and categories
-    if(system){
+    if (system) {
       this.onValueChanged({ value: systemSelected, event: 'System Manager operations' });
     } else {
       this.system = '';
@@ -791,7 +794,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     }
   }
-
 
   //#endregion
 

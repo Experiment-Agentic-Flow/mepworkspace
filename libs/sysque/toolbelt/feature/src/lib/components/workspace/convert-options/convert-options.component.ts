@@ -3,7 +3,7 @@
  */
 
 import { CONVERT_OPTIONS_FACADE_TOKEN, IConvertOptionsFacade } from '../../../../../../data-access/src/lib/domain/facades-models/convert-options-facade-interface';
-import { Component, EventEmitter, Input, Output, OnInit, Inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, Inject, ChangeDetectorRef } from '@angular/core';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ConvertSystemInfo } from '../../../models/convert-system-info';
 import { ConvertOptionReturnCodes } from '../../../models/place-coupling-return-codes';
@@ -14,6 +14,7 @@ import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-n
 import { ConvertOptionState } from '../../../models/convert-option-state';
 import { ActivatedRoute } from '@angular/router';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'sysque-convert-options',
@@ -31,6 +32,7 @@ export class ConvertOptionsComponent implements OnInit {
   public showClose = false;
   public btnContent = '';
   public systemName = '';
+  public categoryName = '';
   public convertSystemInfo = new ConvertSystemInfo();
   public dockedState = new SysqueElectricalState();
   public convertOptionState = new ConvertOptionState();
@@ -42,6 +44,7 @@ export class ConvertOptionsComponent implements OnInit {
     GlobalConstants.ConduitIdNumberAndFilter,
     GlobalConstants.ValuesOfSharedProjectParameters,
   ];
+  public showAlignmentOptions = false;
 
   //#region HTML properties
 
@@ -59,9 +62,14 @@ export class ConvertOptionsComponent implements OnInit {
 
   //#endregion
 
+  private alignmentOptionHeight = 750;
+  private noAlignmentOptionHeight = 590; 
+
   constructor(
     @Inject(CONVERT_OPTIONS_FACADE_TOKEN) public facade: IConvertOptionsFacade,
-    private route: ActivatedRoute, private acrylicSurfaceService: AcrylicSurfaceService
+    private route: ActivatedRoute,
+    private cd: ChangeDetectorRef,
+    private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
   //#region Public methods
@@ -81,6 +89,8 @@ export class ConvertOptionsComponent implements OnInit {
     this.getButtonContent();
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.systemName = this.dockedState?.selectedSystem ?? '';
+    this.categoryName = this.dockedState?.categoryList[0].tabName ?? '';
+    this.setWindowWithOrWithoutAlignmentOptions();
     this.validateSelection();
     this.showAlert();
   }
@@ -229,20 +239,21 @@ export class ConvertOptionsComponent implements OnInit {
    * Initialize the data
    */
   public initializeData(): void {
-    const response = this.facade.getInitialData();
-    if (response != null) {
-      this.convertSystemInfo.systemName = response.systemName;
-      this.convertSystemInfo.isIgnoreChecked = response.isIgnoreChecked;
-      this.convertSystemInfo.isRetainChecked = response.isRetainChecked;
-      this.convertSystemInfo.showLabel = response.showLabel;
-      this.convertSystemInfo.isCouplingAlignment = response.isCouplingAlignment;
-      this.selectedAlignment = this.convertSystemInfo.isCouplingAlignment ? GlobalConstants.AlignedCouplingButton : GlobalConstants.OptimizedCouplingButton;
-    }
-    if (!this.convertSystemInfo.showLabel) {
-      this.itemList = this.itemList.filter((x) => x != GlobalConstants.ConduitIdNumberAndFilter);
-      this.facade.changeDialogSizes(this.height + 10);
-      this.height = this.height - 45;
-    }
+    this.facade.getInitialData().pipe(take(1)).subscribe((response) => {
+      if (response != null) {
+        this.convertSystemInfo.systemName = response.systemName;
+        this.convertSystemInfo.isIgnoreChecked = response.isIgnoreChecked;
+        this.convertSystemInfo.isRetainChecked = response.isRetainChecked;
+        this.convertSystemInfo.showLabel = response.showLabel;
+        this.convertSystemInfo.isCouplingAlignment = response.isCouplingAlignment;
+        this.selectedAlignment = this.convertSystemInfo.isCouplingAlignment ? GlobalConstants.AlignedCouplingButton : GlobalConstants.OptimizedCouplingButton;
+      }
+      if (!this.convertSystemInfo.showLabel) {
+        this.itemList = this.itemList.filter((x) => x != GlobalConstants.ConduitIdNumberAndFilter);
+        this.facade.changeHeight(this.noAlignmentOptionHeight - 35);
+        this.height = this.height - 45;
+      }
+    });
   }
 
   /**
@@ -284,10 +295,22 @@ export class ConvertOptionsComponent implements OnInit {
     this.facade.updateLocalStorage(GlobalConstants.PLACE_COUPLING_RESPONSE, '');
     this.facade.updateLocalStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateLocalStorage(GlobalConstants.MSG_CONTENT, '');
-    const response = this.facade.validateSelection(this.convertOptionState);
-    if (response != null) {
-      this.updateResponse(response);
+    this.facade.validateSelection(this.convertOptionState).pipe(take(1)).subscribe((response) => {
+      if (response != null) {
+        this.updateResponse(response);
+      }
+    });
+  }
+
+  private setWindowWithOrWithoutAlignmentOptions(): void {
+    if (this.categoryName === GlobalConstants.FieldFabConduit) {
+      this.showAlignmentOptions = true;
+      this.facade.changeHeight(this.alignmentOptionHeight);
+    } else {
+      this.showAlignmentOptions = false;
+      this.facade.changeHeight(this.noAlignmentOptionHeight);
     }
+    this.cd.detectChanges();
   }
 
   //#endregion

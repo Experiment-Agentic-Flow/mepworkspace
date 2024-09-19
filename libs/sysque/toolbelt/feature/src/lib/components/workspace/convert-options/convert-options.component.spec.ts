@@ -31,7 +31,7 @@ describe('ConvertOptionsComponent', () => {
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
 
   facade = {} as IConvertOptionsFacade;
-  facade.changeDialogSizes = jest.fn();
+  facade.changeHeight = jest.fn();
   facade.saveData = jest.fn();
   facade.updateRetianvalue = jest.fn();
   facade.updateIsIgnoreValue = jest.fn();
@@ -146,7 +146,7 @@ describe('ConvertOptionsComponent', () => {
 
     component.dockedState.selectedSystem = 'Test System';
 
-    jest.spyOn(facade, 'getInitialData').mockReturnValue(convertSystemInfo);
+    jest.spyOn(facade, 'getInitialData').mockReturnValue(of(convertSystemInfo));
     const setItemSpy = jest.spyOn(facade, 'updateLocalStorage');
     component.facade.updateLocalStorage(GlobalConstants.CONVERT_SYSTEM_RESPONSE, '');
 
