@@ -6,6 +6,7 @@ import { Vendorweb3dSearchFacade } from './search.facade';
 import * as SearchActions from './search.actions';
 import { SearchPartialState } from './search.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { MOCK_RECORD_COUNT, MOCK_SEARCH_KEY, MOCK_START_INDEX } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('SearchFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -88,9 +89,7 @@ describe('SearchFacade', () => {
 
     it('should dispatch an action to set empty search breadcrumbs', () => {
       searchFacade.setSearchBreadcrumbs([]);
-      expect(store.dispatch).toHaveBeenCalledWith(
-        SearchActions.setSearchBreadcrumbs({ searchBreadcrumbs: [] })
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setSearchBreadcrumbs({ searchBreadcrumbs: [] }));
     });
   });
 
@@ -108,9 +107,7 @@ describe('SearchFacade', () => {
 
     it('should dispatch an action to add a null breadcrumb', () => {
       searchFacade.addNewBreadcrumb(null as any);
-      expect(store.dispatch).toHaveBeenCalledWith(
-        SearchActions.addNewBreadcrumb({ searchBreadcrumb: null as any })
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.addNewBreadcrumb({ searchBreadcrumb: null as any }));
     });
   });
 
@@ -130,4 +127,32 @@ describe('SearchFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.searchBreadcrumbsChanged({ index: -1 }));
     });
   });
+
+  describe('loadProducts', () => {
+    it('loadProducts should dispatch a loadProducts action', () => {
+      const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+      searchFacade.loadProducts(MOCK_SEARCH_KEY, MOCK_START_INDEX, MOCK_RECORD_COUNT);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        SearchActions.loadProducts({
+          searchWords: MOCK_SEARCH_KEY,
+          recordCount: MOCK_RECORD_COUNT,
+          startIndex: MOCK_START_INDEX,
+        })
+      );
+    });
+  });
+
+  describe('clearSearchResults', () => {
+    it('should dispatch an action to clear search results from state', () => {
+      const storeMock = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(Vendorweb3dSearchFacade);
+
+      subject.clearSearchResults();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(SearchActions.clearSearchResults());
+    });
+  });
+
 });

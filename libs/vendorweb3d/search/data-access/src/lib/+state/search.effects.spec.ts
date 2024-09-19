@@ -9,6 +9,12 @@ import { BUILDING_DATA_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
 import * as SearchActions from './search.actions';
 
 import { MaterialSchedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import {
+  MOCK_PRODUCTS,
+  MOCK_RECORD_COUNT,
+  MOCK_SEARCH_KEY,
+  MOCK_START_INDEX,
+} from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('SearchEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -63,10 +69,13 @@ describe('SearchEffects', () => {
 
     const serviceStub: SearchService = <any>{
       getTree() {
-        return of([]);
+        return of({});
       },
       getScheduleDataById() {
         return of({});
+      },
+      getItems() {
+        return of([]);
       },
     };
 
@@ -181,6 +190,68 @@ describe('SearchEffects', () => {
 
       expect(service.getScheduleDataById).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SearchActions.loadMaterialScheduleSuccess({ schedule: {} as MaterialSchedule }));
+    });
+  });
+
+  describe('loadProducts$', () => {
+    it('should fetch all products for the user and dispatch loadProductsSuccess', () => {
+      jest.spyOn(service, 'getItems').mockReturnValue(of({ data: { documents: MOCK_PRODUCTS } }));
+      let result;
+      effects.loadProducts$.subscribe((action) => (result = action));
+
+      actions$.next(
+        SearchActions.loadProducts({
+          searchWords: MOCK_SEARCH_KEY,
+          recordCount: MOCK_RECORD_COUNT,
+          startIndex: MOCK_START_INDEX,
+        })
+      );
+      expect(service.getItems).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SearchActions.loadProductsSuccess({
+        products: MOCK_PRODUCTS,
+        searchWords: MOCK_SEARCH_KEY,
+        recordCount: MOCK_RECORD_COUNT,
+        startIndex: MOCK_START_INDEX,
+      }));
+    });
+
+    it('should dispatch loadProductsFailure action when error is thrown from getTree on the service ', () => {
+      jest.spyOn(service, 'getItems').mockReturnValue(throwError('error'));
+      let result;
+      effects.loadProducts$.subscribe((action) => (result = action));
+
+      actions$.next(
+        SearchActions.loadProducts({
+          searchWords: MOCK_SEARCH_KEY,
+          recordCount: MOCK_RECORD_COUNT,
+          startIndex: MOCK_START_INDEX,
+        })
+      );
+
+      expect(service.getItems).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SearchActions.loadProductsFailure({ errorMessage: 'error' }));
+    });
+
+    it('should handle empty products and dispatch loadProductsSuccess', () => {
+      jest.spyOn(service, 'getItems').mockReturnValue(of({ data: { documents: [] } }));
+      let result;
+      effects.loadProducts$.subscribe((action) => (result = action));
+
+      actions$.next(
+        SearchActions.loadProducts({
+          searchWords: MOCK_SEARCH_KEY,
+          recordCount: MOCK_RECORD_COUNT,
+          startIndex: MOCK_START_INDEX,
+        })
+      );
+
+      expect(service.getItems).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(SearchActions.loadProductsSuccess({
+        products: [],
+        searchWords: MOCK_SEARCH_KEY,
+        recordCount: MOCK_RECORD_COUNT,
+        startIndex: MOCK_START_INDEX,
+      }));
     });
   });
 });

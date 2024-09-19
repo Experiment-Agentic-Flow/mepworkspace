@@ -2,16 +2,17 @@
   <div id="autoCountOptions">
     <div id="searchConfidence">
       <label id="confidenceLabel"> {{ t('confidenceLabel') }} </label>
-      <dx-slider
-        id="searchConfidenceSlider"
-        [(min)]="currentSearchConfidence"
-        [max]="100"
-        [(value)]="currentConfidence"
-        [rtlEnabled]="false"
-        (onValueChanged)="onChangedSearchConfidence($event.value)"
-      >
-        <dxo-tooltip [enabled]="true" [format]="formatConfidence" showMode="always" position="top"></dxo-tooltip>
-      </dx-slider>
+      <div class="confidence-slider-container">
+        <input
+          type="range"
+          class="theme-input p-0"
+          [(min)]="currentSearchConfidence"
+          [max]="100"
+          [(ngModel)]="currentConfidence"
+          (change)="onChangedSearchConfidence($event.target.value)"
+        />
+        <div class="label-font">{{ currentConfidence }}%</div>
+      </div>
     </div>
 
     <div id="autoCountLayer">
@@ -22,7 +23,7 @@
         [dropdownPosition]="'top'"
       ></mep-layer-selector>
     </div>
-    
+
     <div id="autoCountStyle">
       <label id="styleLabel">{{ t('styleLabel') }}</label>
       <mep-style-selector
@@ -34,12 +35,7 @@
   </div>
 
   <div id="autoCountSearchResultButtons">
-    <button
-      id="autoCountSearchResultCloseButton"
-      type="button"
-      class="theme-button-outline"
-      (click)="onClose()"
-    >
+    <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-outline" (click)="onClose()">
       {{ t('closeButton') }}
     </button>
     <button

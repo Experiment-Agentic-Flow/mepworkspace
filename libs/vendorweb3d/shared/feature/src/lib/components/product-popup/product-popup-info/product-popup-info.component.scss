@@ -1,0 +1,35 @@
+@import 'trimbleThemes/theme.scss';
+
+.product-info {
+  display: flex;
+  justify-content: left;
+  gap: 32px;
+  padding: 0 16px 16px 16px;
+
+  .titles {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+
+    div {
+      font-size: $font-size-14;
+      font-weight: $font-weight-bold;
+      line-height: 24px;
+      letter-spacing: 0.15px;
+      color: $col_neutral_gray_10;
+    }
+  }
+  .values {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+
+    div {
+      font-size: $font-size-14;
+      font-weight: $font-weight-regular;
+      line-height: 24px;
+      letter-spacing: 0.15px;
+      color: $col_neutral_gray_10;
+    }
+  }
+}
