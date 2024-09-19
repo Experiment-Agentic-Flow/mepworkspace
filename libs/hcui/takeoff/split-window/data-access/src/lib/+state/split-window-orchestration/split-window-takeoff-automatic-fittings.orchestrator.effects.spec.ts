@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import {
   AutomaticFittingsActions,
   AutomaticFittingsBroadcastActions,
@@ -12,9 +11,11 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
+import { spyOnAllFunctions } from '@hcworkspace/shared/utilities/test-helper';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { SplitWindowTakeoffAutomaticFittingsOrchestratorEffects } from './split-window-takeoff-automatic-fittings.orchestrator.effects';
 
 describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
@@ -55,11 +56,11 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
       });
 
       effects.generateFittingsToggleInit$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggleInit()
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggleInit()
+        );
+      });
     });
 
     it('should NOT publish AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggleInit through broadcastService when isWindowDrawingDetached is false', () => {
@@ -69,9 +70,9 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
       });
 
       effects.generateFittingsToggleInit$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -83,11 +84,11 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
       });
 
       effects.generateFittingsToggled$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggled()
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggled()
+        );
+      });
     });
 
     it('should NOT publish AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggled through broadcastService when isWindowDrawingDetached is false', () => {
@@ -97,9 +98,9 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
       });
 
       effects.generateFittingsToggled$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -115,15 +116,15 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
       });
 
       effects.addConnector$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AutomaticFittingsBroadcastActions.broadcastAddConnector({
-          connector: <LengthTakeoffCircleAnnotation>{ id: '1' },
-          lineSegment: <LengthTakeoffLineAnnotation>{ id: '9' },
-          groupInformation: undefined,
-        })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          AutomaticFittingsBroadcastActions.broadcastAddConnector({
+            connector: <LengthTakeoffCircleAnnotation>{ id: '1' },
+            lineSegment: <LengthTakeoffLineAnnotation>{ id: '9' },
+            groupInformation: undefined,
+          })
+        );
+      });
     });
 
     it('should NOT publish AutomaticFittingsBroadcastActions.broadcastAddConnector through broadcastService when isWindowDrawingDetached is false', () => {
@@ -137,9 +138,9 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
       });
 
       effects.addConnector$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -151,11 +152,11 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
       });
 
       effects.removeLastConnector$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AutomaticFittingsBroadcastActions.broadcastRemoveLastConnector()
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          AutomaticFittingsBroadcastActions.broadcastRemoveLastConnector()
+        );
+      });
     });
 
     it('should NOT publish AutomaticFittingsBroadcastActions.broadcastRemoveLastConnector through broadcastService when isWindowDrawingDetached is false', () => {
@@ -165,9 +166,9 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
       });
 
       effects.removeLastConnector$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -179,11 +180,11 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
       });
 
       effects.clearSolutions$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AutomaticFittingsBroadcastActions.broadcastClearSolutions()
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          AutomaticFittingsBroadcastActions.broadcastClearSolutions()
+        );
+      });
     });
 
     it('should NOT publish AutomaticFittingsBroadcastActions.broadcastClearSolutions through broadcastService when isWindowDrawingDetached is false', () => {
@@ -193,9 +194,9 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
       });
 
       effects.clearSolutions$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).not.toHaveBeenCalled();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
     });
   });
 });
