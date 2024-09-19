@@ -6,15 +6,16 @@ import { InjectionToken } from '@angular/core';
 import { ConvertSystemInfo } from '../../../../../feature/src/lib/models/convert-system-info';
 import { ConvertOptionReturnCodes } from '../../../../../feature/src/lib/models/place-coupling-return-codes';
 import { ConvertOptionState } from '../../../../../feature/src/lib/models/convert-option-state';
+import { Observable } from 'rxjs';
 
 export interface IConvertOptionsFacade {
-    changeDialogSizes(height: number): void;
+    changeHeight(height: number): void;
     saveData(convertSystemInfo: ConvertSystemInfo): void;
     updateRetianvalue(value: boolean): void;
     updateIsIgnoreValue(value: boolean): void;
-    getInitialData(): ConvertSystemInfo;
+    getInitialData(): Observable<ConvertSystemInfo>;
     closeWindow(): void;
-    validateSelection(convertOptionState: ConvertOptionState): ConvertOptionReturnCodes;
+    validateSelection(convertOptionState: ConvertOptionState): Observable<ConvertOptionReturnCodes>;
     registerControllers(): void;
     updateLocalStorage(key: string, value: any): void;
     getLocalStorage(key: string): any;
