@@ -30,7 +30,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byLeftHandDrawingsList = By.Id("drawing-list-panel");
     private By _byNamedViewDrawingName = By.Id("viewDrawingName");
     private By _byNamedViewsButton = By.Id("views");
-    private By _byNamedViewsDeleteButton = By.CssSelector("[class=\"ticons ticons-trash_outline\"]");
+    private By _byNamedViewsDeleteButton = By.CssSelector(".view-container .ticons.ticons-trash_outline");
     private By _byNamedViewsSaveButton = By.Id("btnSaveView");
     private By _byNamedViewsTextField = By.Id("view-name");
     private By _bySavedNamedViewRow = By.CssSelector("[class=\"view-container\"]");
