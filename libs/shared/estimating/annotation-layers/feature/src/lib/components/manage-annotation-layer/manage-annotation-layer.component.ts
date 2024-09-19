@@ -36,7 +36,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   selectionChangedRaised = false;
   layer: LayerNode;
-  private readonly unsubscribe = new Subject<void>();
+  unsubscribe = new Subject<void>();
 
   constructor(
     private translocoService: TranslocoService,
