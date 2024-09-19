@@ -1,4 +1,4 @@
-import { flush, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
@@ -10,12 +10,13 @@ import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable } from 'rxjs';
+import { spyOnAllFunctions } from '../../test-helper';
 import * as SplitWindowDrawingBroadcastActions from './split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingBroadcastEffects } from './split-window-drawing-broadcast.effects';
 import * as SplitWindowDrawingActions from './split-window-drawing.actions';
-import { hot } from 'jest-marbles';
 
 describe('SplitWindowDrawingBroadcastEffects', () => {
   let actions$: Observable<Action>;
@@ -26,10 +27,13 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
 
   beforeEach(() => {
     broadcastService = MockService(BroadcastService);
+    spyOnAllFunctions(broadcastService);
 
     mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
 
     translocoService = MockService(TranslocoService);
+    spyOnAllFunctions(translocoService);
 
     TestBed.configureTestingModule({
       providers: [
@@ -55,7 +59,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('combineWindowDrawing$', () => {
     it('should publish broadcastCombineWindowDrawing action when combineWindowDrawing action has been dispatched', () => {
       const action = SplitWindowDrawingActions.combineWindowDrawing();
-      jest.spyOn(broadcastService, 'publish');
       actions$ = hot('-a', { a: action });
 
       effects.combineWindowDrawing$.subscribe();
@@ -80,7 +83,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         annotationSourceName: 'recepticle',
       };
       const action = SplitWindowDrawingActions.linkLineItemAnnotation({ linkItem });
-      jest.spyOn(broadcastService, 'publish');
 
       actions$ = hot('-a', { a: action });
 
@@ -101,7 +103,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         .spyOn(translocoService, 'translate')
         .mockImplementation((args) => {})
         .mockReturnValue(message);
-      jest.spyOn(mepToastService, 'error');
 
       const action = SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed();
       actions$ = hot('-a', { a: action });
@@ -122,7 +123,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         .spyOn(translocoService, 'translate')
         .mockImplementation((args) => {})
         .mockReturnValue(message);
-      jest.spyOn(mepToastService, 'error');
 
       actions$ = hot('-a', { a: SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed() });
 
@@ -137,7 +137,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('broadcastUpdateScale$ $', () => {
     it('should publish broadcastUpdateScale action when updateScale action has been dispatched', () => {
       const action = SplitWindowDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 });
-      jest.spyOn(broadcastService, 'publish');
 
       actions$ = hot('-a', { a: action });
 
@@ -157,7 +156,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         annotationGroupId: 'annotationGroupId',
         estimateId: 'estimateId',
       });
-      jest.spyOn(broadcastService, 'publish');
 
       actions$ = hot('-a', { a: action });
 
@@ -180,7 +178,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         itemIds: [],
         annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
       });
-      jest.spyOn(broadcastService, 'publish');
 
       actions$ = hot('-a', { a: action });
 
@@ -204,7 +201,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         .spyOn(translocoService, 'translate')
         .mockImplementation((args) => {})
         .mockReturnValue(message);
-      jest.spyOn(mepToastService, 'success');
 
       actions$ = hot('-a', {
         a: SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess(),
@@ -226,7 +222,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         .spyOn(translocoService, 'translate')
         .mockImplementation((args) => {})
         .mockReturnValue(message);
-      jest.spyOn(mepToastService, 'error');
 
       actions$ = hot('-a', {
         a: SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure(),
@@ -251,7 +246,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       const action = SplitWindowDrawingActions.setCurrentAnnotationGroup({
         currentAnnotation: annotation,
       });
-      jest.spyOn(broadcastService, 'publish');
 
       actions$ = hot('-a', { a: action });
 
@@ -268,7 +262,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
 
   describe('broadcastCancelTakeoff$', () => {
     it('should publish broadcastCancelTakeoffFromSplitDrawing action when cancelTakeoff action has been dispatched', () => {
-      jest.spyOn(broadcastService, 'publish');
       actions$ = hot('-a', { a: SplitWindowDrawingActions.cancelTakeoff() });
 
       effects.broadcastCancelTakeoff$.subscribe();
@@ -283,7 +276,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('broadcastCancelLinkAnnotation$', () => {
     it('should publish broadcastCancelLinkAnnotation action when cancelLinkAnnotation action has been dispatched', () => {
       const action = SplitWindowDrawingActions.cancelLinkAnnotation();
-      jest.spyOn(broadcastService, 'publish');
       actions$ = hot('-a', { a: action });
 
       effects.broadcastCancelLinkAnnotation$.subscribe();
@@ -298,7 +290,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('broadcastToggleTakeoffToolbar$', () => {
     it('should publish broadcastToggleTakeoffToolbar action when toggleTakeoffOnDrawingCompare action has been dispatched', () => {
       const action = SplitWindowDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff: true });
-      jest.spyOn(broadcastService, 'publish');
 
       actions$ = hot('-a', { a: action });
 
@@ -313,8 +304,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
 
   describe('broadcastCommitTakeoff$', () => {
     it('should publish broadcastCommitTakeoffFromSplitDrawing action when commitTakeoff action has been dispatched', () => {
-      jest.spyOn(broadcastService, 'publish');
-
       actions$ = hot('-a', { a: SplitWindowDrawingActions.commitTakeoff() });
 
       effects.broadcastCommitTakeoff$.subscribe();
@@ -332,7 +321,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       const args = 'takeoffSplitWindowDataAccess.takeoff.takeoffSuccess';
       const description = 'expected description';
       const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
-      jest.spyOn(mepToastService, 'success');
 
       actions$ = hot('-a', { a: SplitWindowDrawingBroadcastActions.broadcastTakeoffSuccess({ description }) });
 
@@ -350,7 +338,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       const args = 'takeoffSplitWindowDataAccess.takeoff.takeoffSuccess';
       const itemDescription = 'line item description';
       const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
-      jest.spyOn(mepToastService, 'success');
 
       actions$ = hot('-a', {
         a: SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({ itemDescription }),
@@ -371,7 +358,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       const itemDescription = 'line item with fittings description';
       const numberOfFittings = 1;
       const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
-      jest.spyOn(mepToastService, 'success');
 
       actions$ = hot('-a', {
         a: SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess({
@@ -392,7 +378,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     it('should show success toast message on SplitWindowDrawingBroadcastActions.broadcastTakeoffFailure action', () => {
       const message = 'Takeoff failed';
       const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
-      jest.spyOn(mepToastService, 'error');
       actions$ = hot('-a', { a: SplitWindowDrawingBroadcastActions.broadcastTakeoffFailure() });
 
       effects.broadcastTakeoffFailure$.subscribe();
@@ -426,7 +411,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       ] as AnnotationGroupSaveObject[];
 
       const action = SplitWindowDrawingActions.saveAnnotationGroups(data);
-      jest.spyOn(broadcastService, 'publish');
 
       actions$ = hot('-a', { a: action });
 
@@ -441,7 +425,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('broadcastIsWindowDrawingLoaded$', () => {
     [true, false].forEach((testCase) => {
       it(`should publish SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingLoaded with ${testCase} when setIsWindowDrawingLoaded is dispached`, () => {
-        jest.spyOn(broadcastService, 'publish');
 
         actions$ = hot('a', {
           a: SplitWindowDrawingActions.setIsWindowDrawingLoaded({ isWindowDrawingLoaded: testCase }),
@@ -459,8 +442,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
 
   describe('isWindowDrawingDisabled$', () => {
     [true, false].forEach((testCase) => {
-      it(`should publish SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingDisabled with ${testCase} when isWindowDrawingDisabled is dispached`, () => {
-        jest.spyOn(broadcastService, 'publish');
+      it(`should publish SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingDisabled with ${testCase} when isWindowDrawingDisabled is dispached`, () => { 
         actions$ = hot('a', {
           a: SplitWindowDrawingActions.setIsWindowDrawingDisabled({ isWindowDrawingDisabled: testCase }),
         });
@@ -480,7 +462,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('selectAnnotationByEstimateLineItemId$', () => {
     it('should publish broadcastSelectAnnotationByEstimateLineItemId via broadcastService', () => {
       const selectedLineItemId = 'line_item_id';
-      jest.spyOn(broadcastService, 'publish');
 
       actions$ = hot('a', {
         a: SplitWindowDrawingActions.selectAnnotationByEstimateLineItemId({ selectedLineItemId: selectedLineItemId }),

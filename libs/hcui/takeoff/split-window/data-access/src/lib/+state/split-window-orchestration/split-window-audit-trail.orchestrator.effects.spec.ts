@@ -6,6 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
+import { spyOnAllFunctions } from '../../../test-helper';
 import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { SplitWindowAuditTrailOrchestratorEffects } from './split-window-audit-trail.orchestrator.effects';
 
@@ -17,6 +18,7 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
+    spyOnAllFunctions(broadcastService);
 
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
     splitWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
@@ -39,7 +41,6 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
 
   describe('broadcastRefreshAudiTrailGrid$', () => {
     it('should publish EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid via broadcastService on annotationClonedAndUnlinked action and when isWindowDrawingDetached is true', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       actions$ = hot('a', {
@@ -55,7 +56,6 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
     });
 
     it('should NOT publish EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid via broadcastService on annotationClonedAndUnlinked action and when isWindowDrawingDetached is false', () => {
-      jest.spyOn(broadcastService, 'publish');
       actions$ = hot('a', {
         a: AnnotationEvents.annotationClonedAndUnlinked(),
       });

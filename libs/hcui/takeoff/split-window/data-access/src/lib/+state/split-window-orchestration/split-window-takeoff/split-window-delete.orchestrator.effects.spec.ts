@@ -8,6 +8,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
+import { spyOnAllFunctions } from '../../../../test-helper';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import { SplitWindowDeleteOrchestratorEffects } from './split-window-delete.orchestrator.effects';
@@ -22,8 +23,10 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
+    spyOnAllFunctions(broadcastService);
 
     mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
 
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
     splitWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
@@ -98,7 +101,6 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
         .spyOn(translocoService, 'translate')
         .mockImplementation((args) => {})
         .mockReturnValue(message);
-      jest.spyOn(mepToastService, 'error');
 
       actions$ = hot('-a', {
         a: SplitWindowBroadcastActions.broadcastDeleteTakeoffFailed({ annotationGroupId: 'annotationGroupId' }),
@@ -114,7 +116,6 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
 
   describe('deleteTakeoffSuccess$', () => {
     it('should publish SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when have isWindowDrawingDetached', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const deletedAnnotationGroupId = 'test-id';
@@ -143,7 +144,6 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       it(`should NOT publish AnnotationCommands.syncDeletedAnnotationGroup via broadcastService when
         and isWindowDrawingDetached is ${testCase.isWindowDrawingDetached}
         and deletedAnnotationGroupId is ${testCase.deletedAnnotationGroupId}`, () => {
-        jest.spyOn(broadcastService, 'publish');
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(
           testCase.isWindowDrawingDetached
         );
@@ -164,7 +164,6 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
 
   describe('deleteTakeoffFailed$', () => {
     it('should publish SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed via broadcastService when have isWindowDrawingDetached', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       const deleteErrorInformation = { errorMessage: 'error message', annotationGroupId: 'id' };
       actions$ = hot('a', {
@@ -184,7 +183,6 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
     });
 
     it(`should NOT publish SpliWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed via broadcastService when isWindowDrawingDetached is false`, () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       const deleteErrorInformation = { errorMessage: 'error message', annotationGroupId: 'id' };
       actions$ = hot('a', {
