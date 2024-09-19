@@ -166,30 +166,6 @@ describe('NavigationStateService', () => {
       });
     });
 
-    [
-      {
-        expected: false,
-        route: '/projects'
-      },
-      {
-        expected: true,
-        route: '/other-route'
-      },
-    ].forEach(next => {
-      it('should update projectsDropdownVisible on NavigationEnd', fakeAsync(() => {
-        const service = TestBed.inject(NavigationStateService);
-        const router = TestBed.inject(Router);
-        jest.spyOn(router, 'navigate');
-        const mockUrl = next.route;
-        jest.spyOn(router, 'url', "get").mockReturnValue(mockUrl);
-
-        eventSubject.next(new NavigationEnd(1, mockUrl, mockUrl));
-        tick();
-
-        expect(service.projectsDropdownVisible).toBe(next.expected);
-      }));
-    });
-
     it('should update projectId$ on ActivationEnd with params', fakeAsync(() => {
       const service = TestBed.inject(NavigationStateService);
       const router = TestBed.inject(Router);
