@@ -145,9 +145,16 @@ describe('Search Actions', () => {
 
   it('should create loadProductsSuccess action with payload', () => {
     const products = MOCK_PRODUCTS;
-    const action = SearchActions.loadProductsSuccess({ products });
+    const searchWords = MOCK_SEARCH_KEY;
+    const recordCount = MOCK_RECORD_COUNT;
+    const startIndex = MOCK_START_INDEX;
+    const action = SearchActions.loadProductsSuccess({ products, searchWords, recordCount, startIndex });
+
     expect(action.type).toBe('[Search] Load Products Success');
     expect(action.products).toEqual(products);
+    expect(action.searchWords).toEqual(searchWords);
+    expect(action.recordCount).toEqual(recordCount);
+    expect(action.startIndex).toEqual(startIndex);
   });
 
   it('should create loadProductsFailure action with payload', () => {
@@ -155,5 +162,11 @@ describe('Search Actions', () => {
     const action = SearchActions.loadProductsFailure({ errorMessage });
     expect(action.type).toBe('[Search] Load Products Failure');
     expect(action.errorMessage).toBe(errorMessage);
+  });
+
+  it('should create clearSearchResults action', () => {
+    const action = SearchActions.clearSearchResults();
+
+    expect(action.type).toBe('[Search] Clear Search Results');
   });
 });

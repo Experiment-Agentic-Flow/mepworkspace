@@ -82,8 +82,8 @@ export class TreeViewComponent implements OnInit {
   }
 
   onItemClick(event: ItemClickEvent): void {
-    if (event.itemData.schedules) {
-      this.searchFacade.selectSchedule(event.itemData.parentId as string, event.itemData.schedules[0].id as string);
+    if (event.itemData.scheduleId) {
+      this.searchFacade.selectSchedule(event.itemData.parentId as string, event.itemData.scheduleId as string);
     }
   }
 

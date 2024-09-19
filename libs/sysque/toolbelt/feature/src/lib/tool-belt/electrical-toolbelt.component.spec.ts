@@ -244,12 +244,12 @@ describe('ElectricalToolbeltComponent', () => {
     expect(component.isItemDisabled(item)).toBe(false);
   });
 
-  it('should not disable item if it is not in the specified list', () => {
+  it('should disable item if selection does not exist', () => {
     const item: MenuItem = {
       itemName: 'Go To System',
       itemIcon: '',
     };
-    expect(component.isItemDisabled(item)).toBe(false);
+    expect(component.isItemDisabled(item)).toBe(true);
   });
 
   it('should show acrylic surface for item names not in the list', () => {
