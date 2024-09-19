@@ -18,11 +18,19 @@
       </div>
     </div>
     <div>
-      <h1>All Products</h1>
+      <div class="page-title">
+        <ng-container *ngIf="searchKey && !areProductsLoading">
+          Search Results for "{{ searchKey }}"
+        </ng-container>
+
+        <ng-container *ngIf="!searchKey && !areProductsLoading">
+          All Products
+        </ng-container>
+      </div>
       <mep-filters></mep-filters>
       <ng-container>
         <ng-container *ngIf="!this.items.length && !areProductsLoading">
-          No results found
+          <mep-no-results></mep-no-results>
         </ng-container>
 
         <mep-products-grid
