@@ -122,6 +122,8 @@ export class GlobalConstants {
   public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
   public static PANEL_DATA_VALIDATION_RESPONSE = 'applyPanelDataValidationResponse';
   public static SYSTEM_NAME_GO_TO_SYSTEM = 'sendSystemNameForGoToSystem';
+  public static UPDATE_PROJECT_LIST = 'updateProjectList';
+  public static UPDATE_PANEL_LIST = 'updatePanelList';
 
   //#region Annotation Settings data
 

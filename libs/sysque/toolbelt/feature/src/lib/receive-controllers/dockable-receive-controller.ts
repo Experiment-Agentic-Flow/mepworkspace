@@ -251,4 +251,12 @@ export class DockableReceiveController {
   public UnableToProcessFittingsError(): void {
     this.dockableMessagesService.setUnableToProcessFittingsError(true);
   }
+
+  public UpdateProjectList(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_PROJECT_LIST, true);
+  }
+
+  public UpdatePanelList(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_PANEL_LIST, true);
+  }
 }
