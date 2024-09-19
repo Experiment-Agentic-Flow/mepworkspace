@@ -35,6 +35,10 @@
   border-bottom-width: 1px;
 }
 
+:host ::ng-deep #takeoffLaborGrid .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
+  border-bottom-width: 1px;
+}
+
 :host #priceLaborPanel ::ng-deep .dx-invalid-message > .dx-overlay-content {
   background-color: $col_red;
   border-radius: 0;
