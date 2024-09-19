@@ -7,7 +7,7 @@ import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access
 const MOCK_ITEM: VirtualProduct = {
   data: {
     _id: 1,
-    materialName: 'Material 1',
+    longDescription: 'Material 1',
     manufacturerName: 'Manufacturer 1',
     productLine: 'Line 1',
     base64Image: 'Image 1',

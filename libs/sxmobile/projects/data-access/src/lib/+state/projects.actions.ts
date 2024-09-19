@@ -138,3 +138,17 @@ export const loadListProductsFailure = createAction(
     errorMessage: any;
   }>()
 );
+
+export const loadProjectById = createAction('[Projects] Load Project By Id', props<{ projectId: string }>());
+
+export const loadProjectByIdSuccess = createAction(
+  '[Projects] Load Project By Id Success',
+  props<{ project: ProcurementProject }>()
+);
+
+export const loadProjectByIdFailure = createAction(
+  '[Projects] Load Project By Id Failure',
+  props<{
+    errorMessage: any;
+  }>()
+);

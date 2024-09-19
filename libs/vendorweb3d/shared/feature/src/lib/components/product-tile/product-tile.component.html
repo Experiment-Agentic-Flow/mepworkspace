@@ -3,34 +3,34 @@
      [style.transform]="'translateY(' + item.offsetTop + 'px)'"
      [style.left.px]="item.offsetLeft"
      [style.position]="position"
+     (click)="displayPopup()"
 >
   <div class="inner-container" [style.height.px]="itemHeight">
-    <div class="product-image">
-      <ng-container *ngIf="type === ProductTileType.Search; else regularImage">
-        <img [src]="'data:image/png;base64,' + item.data.base64Image" alt="Product Image" />
-      </ng-container>
+    <div class="product-main-data">
+      <div class="product-info">
+        <div class="manufacturers">{{item.data.manufacturerName}}</div>
+        <div class="description">{{item.data.longDescription}}</div>
+      </div>
+      <div class="product-image">
+        <ng-container *ngIf="type === ProductTileType.Search; else regularImage">
+          <img [src]="'data:image/png;base64,' + item.data.base64Image" alt="Product Image" />
+        </ng-container>
 
-      <ng-template #regularImage>
-        <img [src]="item.data.base64Image" alt="Product Image" />
-      </ng-template>
-    </div>
-    <div class="description">
-      <div class="title">
-        <p>{{item.data.materialName}}</p>
-      </div>
-      <div class="second-title">
-        <p>Manufacturer: {{item.data.manufacturerName}}</p>
-        <p>Product Line: {{item.data.productLine}}</p>
+        <ng-template #regularImage>
+          <img [src]="item.data.base64Image" alt="Product Image" />
+        </ng-template>
       </div>
     </div>
-    <div class="review">
-      <dx-button
-        icon="/assets/images/icons/icon_right.svg"
-        class="btn"
-        text="Review"
-        type="underline"
-        (click)="displayPopup()"
-      ></dx-button>
+    <div class="product-line">
+      <span>Product Line:</span> {{item.data.productLine}}
+    </div>
+
+    <div class="footer">
+      <div><img [src]="'/assets/images/icons/ferguson-badge.svg'" alt="Product Image" /></div>
+      <div class="review">
+        <div>Review</div>
+        <div><img [src]="'/assets/images/icons/icon_right.svg'" alt="Product Image" /></div>
+      </div>
     </div>
   </div>
 </div>
