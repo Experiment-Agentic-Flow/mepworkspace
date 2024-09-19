@@ -155,7 +155,7 @@ export const projectsReducer = createReducer(
   }),
   on(projectsActions.setSelectedProject, (state, { project }) => ({
     ...state,
-    selectedProject: project,
+    selectedProject: { ...state?.selectedProject, ...project },
   })),
   on(projectsActions.setSelectedList, (state, { list }) => ({
     ...state,
@@ -352,5 +352,9 @@ export const projectsReducer = createReducer(
         },
       },
     };
-  })
+  }),
+  on(projectsActions.loadProjectByIdSuccess, (state, { project }) => ({
+    ...state,
+    selectedProject: { ...state?.selectedProject, ...project },
+  }))
 );

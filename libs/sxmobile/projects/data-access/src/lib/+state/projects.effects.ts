@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { SxmobileProjectsFacade } from './projects.facade';
 import * as ProjectsActions from './projects.actions';
-import { catchError, concatMap, map, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SxmobileProjectsService } from '../services/projects.service';
 import {
@@ -10,7 +10,7 @@ import {
   PresetList,
   ProcurementProject,
   ProductItem,
-  PurchaseList
+  PurchaseList,
 } from '@hcworkspace/sxmobile/projects/model';
 
 const mockProjectsResponse = {
@@ -129,21 +129,43 @@ export class SxmobileProjectsEffects {
   loadProducts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.loadListProducts),
-      withLatestFrom(
-        this.projectsFacade.selectedList$,
-        this.projectsFacade.selectedPresetListsIndustry$
-      ),
+      withLatestFrom(this.projectsFacade.selectedList$, this.projectsFacade.selectedPresetListsIndustry$),
       concatMap(([action, selectedList, industry]) => {
-        return this.projectsService.getProducts(action.searchQuery, selectedList.id, action.pageNumber, action.pageSize, industry).pipe(
+        return this.projectsService
+          .getProducts(action.searchQuery, selectedList.id, action.pageNumber, action.pageSize, industry)
+          .pipe(
+            map((response) => {
+              if (response.status === 204) {
+                return ProjectsActions.loadListProductsSuccess({ listProducts: mockProductsResponse });
+              }
+              return ProjectsActions.loadListProductsSuccess({ listProducts: response.body as any });
+            }),
+            catchError((error) => {
+              return of(
+                ProjectsActions.loadListProductsFailure({
+                  errorMessage: error,
+                })
+              );
+            })
+          );
+      })
+    )
+  );
+
+  loadProjectById$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.loadProjectById),
+      switchMap(({ projectId }) => {
+        return this.projectsService.getProjectById(projectId).pipe(
           map((response) => {
             if (response.status === 204) {
-              return ProjectsActions.loadListProductsSuccess({ listProducts: mockProductsResponse });
+              return ProjectsActions.loadProjectByIdSuccess({ project: response.body as any });
             }
-            return ProjectsActions.loadListProductsSuccess({ listProducts: response.body as any });
+            return ProjectsActions.loadProjectByIdSuccess({ project: response.body as any });
           }),
           catchError((error) => {
             return of(
-              ProjectsActions.loadListProductsFailure({
+              ProjectsActions.loadProjectByIdFailure({
                 errorMessage: error,
               })
             );
