@@ -12,7 +12,7 @@ export class ManageAnnotationLayersGridColumnDefinition implements OnDestroy {
   isAlive = true;
   styles: Array<Style> = [];
   styleStore: CustomStore;
-  private readonly unsubscribe = new Subject<void>();
+  unsubscribe = new Subject<void>();
 
   get name(): MEPColumnOptions {
     return createColumnOptions({
