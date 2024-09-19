@@ -86,15 +86,15 @@ describe('ImportItemsFacade', () => {
     });
   });
 
-  describe('fileImportCancelled', () => {
-    it('should dispatch the file import cancelled action', () => {
+  describe('importCancelRequested', () => {
+    it('should dispatch the file import cancel action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(ImportItemsFacade);
       subject.fileImportCancelled();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.fileImportCancelled());
+      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.importCancelRequested());
     });
   });
 

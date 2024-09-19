@@ -1,0 +1,95 @@
+@import 'trimbleThemes/theme.scss';
+
+.item {
+  .inner-container {
+    border: 1px solid $col_neutral_gray_0;
+    border-radius: 8px;
+    width: 276px;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    padding-left: 16px;
+    cursor: pointer;
+
+    &:hover {
+      -webkit-box-shadow: 1px 1px 3px 2px #D4D4D4;
+      box-shadow: 1px 1px 3px 2px #D4D4D4;
+    }
+
+    .product-main-data {
+      display: flex;
+      justify-content: space-between;
+
+      .product-info {
+        display: flex;
+        flex-direction: column;
+        padding-top: 16px;
+        height: 86px;
+
+        .manufacturers {
+          font-size: $font-size-12;
+          font-weight: $font-weight-bold;
+          line-height: 18px;
+          letter-spacing: 0.15px;
+          color: $col_light_gray_3;
+        }
+
+        .description {
+          font-size: $font-size-14;
+          font-weight: $font-weight-bold;
+          line-height: 24px;
+          letter-spacing: 0.15px;
+          color: $col_neutral_gray_10;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+
+      .product-image {
+        img {
+          width: 80px;
+          height: 80px;
+        }
+      }
+    }
+    .product-line {
+      height: 30px;
+      font-size: $font-size-12;
+      font-weight: $font-weight-regular;
+      line-height: 18px;
+      letter-spacing: 0.15px;
+      color: $col_neutral_gray_10;
+      padding-bottom: 8px;
+      padding-right: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      span {
+        font-weight: $font-weight-bold;
+      }
+    }
+
+    .footer {
+      border-top: 1px solid $col_neutral_gray_0;
+      padding: 8px 8px 8px 0;
+      height: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .review {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: end;
+        font-size: $font-size-14;
+        font-weight: $font-weight-semi-bold;
+        line-height: 24px;
+        letter-spacing: 0.15px;
+        color: $col_neutral_gray_10;
+      }
+    }
+
+
+  }
+}

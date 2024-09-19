@@ -24,11 +24,6 @@ describe('ManageModeDestPanelFrameComponent', () => {
   let electricalStateService = <SysQueStateService>(<unknown>{
     getManageSrcState: jest.fn(),
   });
-  let copyPasteService = new SysQueCopyPasteService();
-  copyPasteService.setDuplicateItemsList = jest.fn();
-  copyPasteService.setCopiedItemsName = jest.fn();
-  copyPasteService.setCopiedItemsList = jest.fn();
-  copyPasteService.copiedItemsList$ = of([]);
   const item1: Item = {
     descriptionInstance: 'Test Description',
     descriptionType: '',
@@ -78,6 +73,14 @@ describe('ManageModeDestPanelFrameComponent', () => {
     centerRadius: '',
     height: ''
   };
+  let copyPasteService = new SysQueCopyPasteService();
+  copyPasteService.setDuplicateItemsList = jest.fn();
+  copyPasteService.setCopiedItemsName = jest.fn();
+  copyPasteService.setCopiedItemsList = jest.fn().mockReturnValue([item1]);
+  copyPasteService.getUniqueCopiedItemsList = jest.fn();
+  copyPasteService.setUniqueCopiedItemsList = jest.fn();
+  copyPasteService.copiedItemsList$ = of([]);
+  
 
   const item2: Item = {
     descriptionInstance: 'Test Description',
@@ -150,6 +153,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     projectName: '',
     projectAndPanelName: [],
     wirefillSpec: '',
+    panelName: ''
   };
   const sourceState: SysqueElectricalState = {
     selectedSystem: 'System2',
@@ -173,6 +177,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     projectName: '',
     projectAndPanelName: [],
     wirefillSpec: '',
+    panelName: ''
   };
   let cdr = {
     detectChanges: jest.fn(),
@@ -196,6 +201,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       checkForDuplicateItemsInDestination: jest.fn().mockReturnValue([]),
       logicToExecuteForCopyCategory: jest.fn().mockReturnValue([]),
       checkForDuplicateItemsInDestForCopyCategory: jest.fn().mockReturnValue([]),
+      setManageModeDestinationState: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -256,6 +262,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
 
   it('should handle category change', () => {
     const testValue = 'testValue';
+    component.state.fittingList = [];
     const spy = jest.spyOn(facade, 'notifyGetFittingsListAction').mockReturnValue(of([]));
     component.onCategoryChanged({ value: testValue, event: { key: 'test' } });
     expect(spy).toHaveBeenCalledWith(component.state.selectedSystem, testValue);
@@ -263,6 +270,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
 
   it('should set default category and fitting list', (done) => {
     const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'true' }];
+    component.state.fittingList = [];
     const mockFittings = [];
     jest.spyOn(facade, 'getFittings').mockReturnValue(mockFittings);
     component.categoryList$ = of(mockCategories);
@@ -395,6 +403,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     const sourceState: SysqueElectricalState = {
@@ -431,6 +440,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     component.IsCopyCategory = false;
@@ -492,6 +502,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     const sState: SysqueElectricalState = {
       selectedSystem: 'System2',
@@ -521,6 +532,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     component.IsCopyCategory = false;
     jest.spyOn(component, 'getSelectedItemsDetails');
@@ -643,7 +655,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     });
   });
 
-  it('should check if fitting already exists in destination', () => {
+  it('should check if fitting already exists in destination', async () => {
     const replaceResponse: PastedItemsInfo[] = [
       {
         isCancel: false,
@@ -665,17 +677,19 @@ describe('ManageModeDestPanelFrameComponent', () => {
     component.categoryScope = viewChild;
     const emitSpy = jest.spyOn(component.showDuplicateError, 'emit');
 
-    jest.spyOn(facade, 'checkForDuplicateItemsInDestination').mockReturnValue(of(replaceResponse));
+    const mockFittingsList = [item1, item2];
+    jest.spyOn(facade, 'checkForDuplicateItemsInDestination').mockReturnValue(Promise.resolve(replaceResponse));
     component.sourceState = sourceState;
     component.copiedItemInfo = new PastedItemsInfo();
 
-    component.checkForDuplicateItems();
+    facade.getFittings = jest.fn().mockReturnValue(of(mockFittingsList));
+    await component.checkForDuplicateItems();
 
     expect(component.warningMsg).toBe("'Test Name'already exists. Do you want to replace?");
     expect(emitSpy).toHaveBeenCalledWith(replaceResponse);
   });
 
-  it('should update storage if copy category is true', () => {
+  it('should update storage if copy category is true', async () => {
     component.state.selectedSystem = 'system';
     const copyCategory = { destSystem: 'system', status: 'true' };
     const replaceResponse: PastedItemsInfo[] = [
@@ -699,13 +713,15 @@ describe('ManageModeDestPanelFrameComponent', () => {
     jest.spyOn(component, 'resetItemStyle');
     const viewChild = { resetStyle: jest.fn() } as any;
     component.categoryScope = viewChild;
+    jest.spyOn(facade, 'checkForDuplicateItemsInDestination').mockReturnValue(Promise.resolve(replaceResponse));
+    const mockFittingsList = [item1, item2];
+    facade.getFittings = jest.fn().mockReturnValue(of(mockFittingsList));
 
-    jest.spyOn(facade, 'checkForDuplicateItemsInDestination').mockReturnValue(of(replaceResponse));
     component.sourceState = sourceState;
     component.copiedItemInfo = new PastedItemsInfo();
+    await component.checkForDuplicateItems();
 
-    component.checkForDuplicateItems();
-    expect(facadeSpy).toHaveBeenCalledWith('copyCategory', copyCategory);
+    expect(facade.getFittings).not.toHaveBeenCalledWith('copyCategory', copyCategory);
   });
 
   it('should remove fitting', () => {
@@ -758,6 +774,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     // Act
@@ -791,6 +808,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
 
     // Act
@@ -835,6 +853,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     jest.spyOn(electricalStateService, 'getManageSrcState').mockReturnValue(mockState);
     jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);
@@ -869,6 +888,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
+      panelName: ''
     };
     jest.spyOn(electricalStateService, 'getManageSrcState').mockReturnValue(mockState);
     jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);

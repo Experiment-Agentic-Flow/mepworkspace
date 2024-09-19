@@ -17,7 +17,7 @@ import {
   QuantityUom,
   SortOrder
 } from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
+import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 import { MOCK_FACETS } from "../../../../feature/src/lib/assets/constants/mock-facets.constants";
 
 describe('Projects Reducer', () => {
@@ -516,8 +516,8 @@ describe('Projects Reducer', () => {
         const result = projectsReducer(initialState, action);
         const expectedQuickList = {
           [mockProjectId]: {
-            items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }]
-          }
+            items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }],
+          },
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -529,15 +529,15 @@ describe('Projects Reducer', () => {
           productItem: {
             ...mockProductItem,
             quantity: 500,
-            quantityUom: QuantityUom.FT
+            quantityUom: QuantityUom.FT,
           },
         });
 
         const result = projectsReducer(initialState, action);
         const expectedQuickList = {
           [mockProjectId]: {
-            items: [{ ...mockProductItem, quantity: 500, quantityUom: QuantityUom.FT }]
-          }
+            items: [{ ...mockProductItem, quantity: 500, quantityUom: QuantityUom.FT }],
+          },
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -548,8 +548,8 @@ describe('Projects Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }]
-            }
+              items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }],
+            },
           },
         };
 
@@ -562,7 +562,14 @@ describe('Projects Reducer', () => {
         const result = projectsReducer(state, action);
         const expectedQuickList = {
           [mockProjectId]: {
-            items: [{ ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }, { ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA }]
+            items: [
+              { ...mockProductItem, quantity: 100, quantityUom: QuantityUom.EA },
+              {
+                ...mockProductItem,
+                quantity: 100,
+                quantityUom: QuantityUom.EA,
+              },
+            ],
           },
         };
 
@@ -576,8 +583,8 @@ describe('Projects Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, quantity: 1 }]
-            }
+              items: [{ ...mockProductItem, quantity: 1 }],
+            },
           },
         };
 
@@ -597,8 +604,8 @@ describe('Projects Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, quantity: 1 }]
-            }
+              items: [{ ...mockProductItem, quantity: 1 }],
+            },
           },
         };
 
@@ -620,8 +627,8 @@ describe('Projects Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, quantity: 1 }]
-            }
+              items: [{ ...mockProductItem, quantity: 1 }],
+            },
           },
         };
 
@@ -635,8 +642,8 @@ describe('Projects Reducer', () => {
         const result = projectsReducer(initialStateWithProduct, action);
         const expectedQuickList = {
           [mockProjectId]: {
-            items: [{ ...mockProductItem, quantity: newQuantity }]
-          }
+            items: [{ ...mockProductItem, quantity: newQuantity }],
+          },
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -647,8 +654,8 @@ describe('Projects Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, quantity: 1 }]
-            }
+              items: [{ ...mockProductItem, quantity: 1 }],
+            },
           },
         };
 
@@ -672,8 +679,8 @@ describe('Projects Reducer', () => {
           ...initialState,
           quickLists: {
             [mockProjectId]: {
-              items: [{ ...mockProductItem, comment: "comment" }]
-            }
+              items: [{ ...mockProductItem, comment: 'comment' }],
+            },
           },
         };
 
@@ -686,8 +693,8 @@ describe('Projects Reducer', () => {
         const result = projectsReducer(initialStateWithProduct, action);
         const expectedQuickList = {
           [mockProjectId]: {
-            items: [{ ...mockProductItem, comment: 'comment' }]
-          }
+            items: [{ ...mockProductItem, comment: 'comment' }],
+          },
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -702,7 +709,7 @@ describe('Projects Reducer', () => {
             [mockProjectId]: {
               items: [{ ...mockProductItem }],
               comment: 'comment',
-            }
+            },
           },
         };
 
@@ -716,7 +723,7 @@ describe('Projects Reducer', () => {
           [mockProjectId]: {
             items: [{ ...mockProductItem }],
             comment: 'comment',
-          }
+          },
         };
 
         expect(result.quickLists).toEqual(expectedQuickList);
@@ -753,7 +760,7 @@ describe('Projects Reducer', () => {
             [mockProjectId]: {
               items: [],
               date: null,
-            }
+            },
           },
         };
 
@@ -768,7 +775,7 @@ describe('Projects Reducer', () => {
           [mockProjectId]: {
             items: [],
             date: timestamp,
-          }
+          },
         };
 
         expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
@@ -783,7 +790,7 @@ describe('Projects Reducer', () => {
             [mockProjectId]: {
               items: [{ ...mockProductItem }],
               date: null,
-            }
+            },
           },
         };
 
@@ -798,7 +805,7 @@ describe('Projects Reducer', () => {
           [mockProjectId]: {
             items: [{ ...mockProductItem }],
             date: timestamp,
-          }
+          },
         };
 
         expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
@@ -819,7 +826,7 @@ describe('Projects Reducer', () => {
 
         const result = projectsReducer(initialStateWithoutProject, action);
 
-        const expectedQuickList = []
+        const expectedQuickList = [];
 
         expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList);
       });
@@ -828,20 +835,19 @@ describe('Projects Reducer', () => {
 
   describe('submitQuickList', () => {
     it('should handle case where quickLists is undefined and add a new date entry', () => {
-      const mockProjectId = '1'
+      const mockProjectId = '1';
       const initialStateWithoutQuickLists = {
         ...initialState,
         quickLists: {
           [mockProjectId]: {
             items: [{ ...mockProductItem }],
           },
-        }}
-
+        },
+      };
 
       const action = ProjectsActions.submitQuickList({
         projectId: mockProjectId,
       });
-
 
       const result = projectsReducer(initialStateWithoutQuickLists, action);
 
@@ -888,6 +894,36 @@ describe('Projects Reducer', () => {
       );
 
       expect(result.listProducts).toEqual(initialState.listProducts);
+    });
+  });
+
+  describe('updateCustomQuickListItemName', () => {
+    const mockProjectId = '1';
+
+    it('should add a comment of the product', () => {
+      const initialStateWithProduct = {
+        ...initialState,
+        quickLists: {
+          [mockProjectId]: {
+            items: [{ ...CUSTOM_ITEM }],
+          },
+        },
+      };
+
+      const action = ProjectsActions.updateCustomQuickListItemName({
+        projectId: mockProjectId,
+        productItem: CUSTOM_ITEM,
+        name: 'name',
+      });
+
+      const result = projectsReducer(initialStateWithProduct, action);
+      const expectedQuickList = {
+        [mockProjectId]: {
+          items: [{ ...CUSTOM_ITEM, productName: 'name' }],
+        },
+      };
+
+      expect(result.quickLists).toEqual(expectedQuickList);
     });
   });
 

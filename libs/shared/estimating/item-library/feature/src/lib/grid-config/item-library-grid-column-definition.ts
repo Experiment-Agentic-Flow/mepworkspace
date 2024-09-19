@@ -50,6 +50,10 @@ export class ItemLibraryGridColumnDefinition {
                 }
               );
             }
+            else {
+              newData.itemProps.discountMultiplier = 1;
+              newData.itemProps.unitPrice = value;
+            }
           },
         })
       );

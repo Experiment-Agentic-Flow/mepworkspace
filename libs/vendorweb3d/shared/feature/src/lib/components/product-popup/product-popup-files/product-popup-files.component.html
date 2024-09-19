@@ -1,0 +1,49 @@
+<div class="grid-container">
+  <p>Files ({{files.length}})</p>
+  <div id="grid" class="grid-table">
+    <dx-data-grid
+      id="product-grid-container"
+      [dataSource]="files"
+      keyExpr="id"
+      [showBorders]="false"
+    >
+      <dxo-selection
+        [selectAllMode]="'allPages'"
+        [showCheckBoxesMode]="'always'"
+        mode="multiple"
+      ></dxo-selection>
+      <dxi-column
+        [allowEditing]="false"
+        dataField="fileName"
+        cellTemplate="fileName"
+        caption="Name"
+        [width]="360"
+      >
+        <div *dxTemplate="let mkc of 'fileName'">
+          <div class="product-data-row">
+            <img [src]="'/assets/images/icons/product-image-small.svg'" alt="Product Image" />
+            <div>{{mkc.data.fileName}}</div>
+          </div>
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        dataField="fileType"
+        caption="File type"
+        cellTemplate="fileType"
+        alignment="center"
+        [width]="65"
+      >
+        <div *dxTemplate="let mkc of 'fileType'">
+          <img [src]="'/assets/images/icons/file-type.svg'" alt="File Type" />
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        dataField="size"
+        alignment="right"
+        [width]="70"
+      ></dxi-column>
+    </dx-data-grid>
+  </div>
+</div>

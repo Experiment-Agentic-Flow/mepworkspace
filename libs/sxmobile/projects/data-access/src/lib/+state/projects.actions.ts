@@ -75,10 +75,7 @@ export const setSelectedProject = createAction(
   props<{ project: ProcurementProject }>()
 );
 
-export const setSelectedProduct = createAction(
-  '[Projects] Set Selected Product',
-  props<{ product: ProductItem }>()
-);
+export const setSelectedProduct = createAction('[Projects] Set Selected Product', props<{ product: ProductItem }>());
 
 export const setSelectedList = createAction(
   '[Projects] Set Selected Purchase or Preset List',
@@ -112,27 +109,32 @@ export const applyDropdownFilter = createAction(
 
 export const addToQuickList = createAction(
   '[Projects] Add to quick list',
-  props<{ projectId: string, productItem: ProductItem }>()
+  props<{ projectId: string; productItem: ProductItem }>()
+);
+
+export const updateCustomQuickListItemName = createAction(
+  '[Projects] Update custom item name',
+  props<{ projectId: string; productItem: ProductItem; name: string }>()
 );
 
 export const removeFromQuickList = createAction(
   '[Projects] Remove from quick list',
-  props<{ projectId: string, productId: string }>()
+  props<{ projectId: string; productId: string }>()
 );
 
 export const changeProductQuantity = createAction(
   '[Projects] Change product quantity in quick list',
-  props<{ projectId: string, productId: string, quantity: number }>()
+  props<{ projectId: string; productId: string; quantity: number }>()
 );
 
 export const addQuickListItemComment = createAction(
   '[Projects] Add quick list item comment',
-  props<{ projectId: string, productItem: ProductItem, comment: string }>()
+  props<{ projectId: string; productItem: ProductItem; comment: string }>()
 );
 
 export const updateQuickListComment = createAction(
   '[Projects] Update quick list comment',
-  props<{ projectId: string, comment: string }>()
+  props<{ projectId: string; comment: string }>()
 );
 
 export const updateQuickListDate = createAction(
@@ -144,7 +146,7 @@ export const submitQuickList = createAction('[Projects] Submit Quick List', prop
 
 export const loadListProducts = createAction(
   '[Projects] Load List Products',
-  props<{ searchQuery: string, pageNumber: number; pageSize: number }>()
+  props<{ searchQuery: string; pageNumber: number; pageSize: number }>()
 );
 
 export const loadListProductsSuccess = createAction(
@@ -152,6 +154,25 @@ export const loadListProductsSuccess = createAction(
   props<{ listProducts: Paginated<ProductItem> }>()
 );
 
-export const loadListProductsFailure = createAction('[Projects] Load List Products Failure', props<{ errorMessage: any }>());
+export const loadListProductsFailure = createAction(
+  '[Projects] Load List Products Failure',
+  props<{
+    errorMessage: any;
+  }>()
+);
+
+export const loadProjectById = createAction('[Projects] Load Project By Id', props<{ projectId: string }>());
+
+export const loadProjectByIdSuccess = createAction(
+  '[Projects] Load Project By Id Success',
+  props<{ project: ProcurementProject }>()
+);
+
+export const loadProjectByIdFailure = createAction(
+  '[Projects] Load Project By Id Failure',
+  props<{
+    errorMessage: any;
+  }>()
+);
 
 export const setupProductsFacets = createAction('[Projects] Setup products facets');

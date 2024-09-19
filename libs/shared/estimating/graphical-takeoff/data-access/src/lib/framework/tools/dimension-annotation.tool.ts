@@ -8,6 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
@@ -43,9 +44,10 @@ export class DimensionAnnotationTool extends AnnotationTool {
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
     private workspaceUtil: WorkspaceUtil,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities);
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   onMouseUp(event) {

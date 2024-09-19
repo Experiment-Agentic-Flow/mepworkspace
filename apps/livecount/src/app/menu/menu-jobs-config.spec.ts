@@ -198,8 +198,8 @@ describe('MenuJobsConfig', () => {
     expect(emissions[0].menuTop[0].id).toEqual('menuAllJobs');
     expect(emissions[0].menuTop[1].id).toEqual('menuJobs');
     expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[4].id).toEqual('menuModels');
+    expect(emissions[0].menuTop[3].id).toEqual('menuModels');
+    expect(emissions[0].menuTop[4].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[5].id).toEqual('menuQuantityTakeoff');
   });
 

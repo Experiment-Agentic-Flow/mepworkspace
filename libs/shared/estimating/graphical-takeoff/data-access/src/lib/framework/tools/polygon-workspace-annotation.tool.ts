@@ -4,11 +4,11 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { FabricPolygonWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { CancelRunCallBackData } from '../core/callback.data';
 import { LocalizationUtilities } from '../core/localization-utilities';
@@ -30,11 +30,12 @@ export class PolygonWorkspaceAnnotationTool extends WorkspaceAnnotationTool {
   private runStarted = false;
 
   constructor(
+    private localizationUtilities: LocalizationUtilities,
     private workspaceUtil: WorkspaceUtil,
-    utilities: Utilities,
-    private localizationUtilities: LocalizationUtilities
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    utilities: Utilities
   ) {
-    super(utilities);
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   isActive(): boolean {
@@ -42,7 +43,7 @@ export class PolygonWorkspaceAnnotationTool extends WorkspaceAnnotationTool {
   }
 
   onMouseUp(event) {
-    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
+    if (event.e.button !== 0) {
       return;
     }
 

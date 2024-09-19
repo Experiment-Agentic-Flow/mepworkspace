@@ -14,8 +14,6 @@ import {
   GetResultInformationFromTreeViewFolderSuccess,
   GetTreeViewRootDirectory,
   GetTreeViewRootDirectorySucces,
-  UpdateTreeViewNodeOnExpansionChanged,
-  UpdateTreeViewNodeOnExpansionChangedSuccess,
 } from './fitting-tree-view-actions';
 import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { initialFittingTreeViewState } from './fitting-tree-view-reducer';
@@ -70,30 +68,6 @@ describe('ToolbeltEffects', () => {
     ] as FittingTreeView[])
   );
 
-  backendService.updateTreeViewNodeOnExpansionChanged = jest.fn(() =>
-    of({
-      id: '1',
-      text: 'label1',
-      expanded: false,
-      isFolder: true,
-      scheduleID: null,
-      fittingEntryID: 1,
-      manufacturerName: 'manufacturer1',
-      items: [
-        {
-          id: '1_1',
-          text: 'label1_1',
-          expanded: false,
-          isFolder: false,
-          scheduleID: '123',
-          fittingEntryID: 1,
-          manufacturerName: 'manufacturer1',
-          items: [],
-        },
-      ],
-    } as FittingTreeView)
-  );
-
   curateSearchService.getResultInformationFromTreeViewFolderItems = jest.fn(async () => []);
 
   beforeEach(() => {
@@ -135,16 +109,5 @@ describe('ToolbeltEffects', () => {
       expect(res).toEqual(GetTreeViewRootDirectorySucces({ response: res.response }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
-  });
-
-  it('should getTreeViewRootDirectory', () => {
-    actions$ = of(UpdateTreeViewNodeOnExpansionChanged);
-    const spy = jest.spyOn(backendService, 'updateTreeViewNodeOnExpansionChanged');
-    effects.updateTreeViewNodeOnExpansionChanged$.subscribe((res) => {
-      expect(res).toEqual(
-        UpdateTreeViewNodeOnExpansionChangedSuccess({ updatedTreeViewItem: res.updatedTreeViewItem })
-      );
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
+  }); 
 });

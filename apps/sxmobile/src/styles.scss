@@ -187,3 +187,17 @@ body {
     padding: 0 10px;
   }
 }
+
+ng-select#deliverTo {
+  .ng-select-container.ng-has-value {
+
+    &:before {
+      content: "";
+      width: 20px;
+      height: 20px;
+      margin-left: 10px;
+      background-image: url('./assets/icons/sxmobile-icon-marker.svg');
+      opacity: 0.5;
+    }
+  }
+}

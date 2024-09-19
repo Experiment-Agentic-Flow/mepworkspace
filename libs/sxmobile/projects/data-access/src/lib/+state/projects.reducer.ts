@@ -6,6 +6,7 @@ import {
   FacetsItem,
   IndustryType,
   Paginated,
+  PaginatedProducts,
   PresetList,
   ProcurementProject,
   ProductItem,
@@ -13,7 +14,6 @@ import {
   QuantityUom,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
-import { PaginatedProducts } from "@hcworkspace/sxmobile/projects/model";
 import { SortOrder } from "@hcworkspace/sxmobile/projects/model";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
@@ -183,7 +183,7 @@ export const projectsReducer = createReducer(
   }),
   on(projectsActions.setSelectedProject, (state, { project }) => ({
     ...state,
-    selectedProject: project,
+    selectedProject: { ...state?.selectedProject, ...project },
   })),
   on(projectsActions.setSelectedList, (state, { list }) => ({
     ...state,
@@ -241,6 +241,7 @@ export const projectsReducer = createReducer(
       quickLists: {
         ...updatedQuickLists,
         [projectId]: {
+          ...updatedQuickLists[projectId],
           items: existingList,
         },
       },
@@ -259,9 +260,7 @@ export const projectsReducer = createReducer(
       const { [projectId]: omittedProperty, ...remainingQuickLists }: { [key: string]: {} } = updatedQuickLists;
       return {
         ...state,
-        quickLists: {
-          ...remainingQuickLists,
-        },
+        quickLists: remainingQuickLists,
       };
     }
 
@@ -270,6 +269,7 @@ export const projectsReducer = createReducer(
       quickLists: {
         ...updatedQuickLists,
         [projectId]: {
+          ...updatedQuickLists[projectId],
           items: existingList,
         },
       },
@@ -293,6 +293,7 @@ export const projectsReducer = createReducer(
       quickLists: {
         ...updatedQuickLists,
         [projectId]: {
+          ...updatedQuickLists[projectId],
           items: existingList,
         },
       },
@@ -316,11 +317,13 @@ export const projectsReducer = createReducer(
       quickLists: {
         ...updatedQuickLists,
         [projectId]: {
+          ...updatedQuickLists[projectId],
           items: existingList,
         },
       },
     };
   }),
+
   on(projectsActions.updateQuickListComment, (state, { projectId, comment }) => {
     const updatedQuickLists = state.quickLists;
     let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
@@ -328,15 +331,15 @@ export const projectsReducer = createReducer(
     if (existingList.length) {
       existingList = {
         ...existingList[0],
-        comment
-      }
+        comment,
+      };
     }
 
     return {
       ...state,
       quickLists: {
         ...updatedQuickLists,
-        [projectId]: existingList
+        [projectId]: existingList,
       },
     };
   }),
@@ -348,15 +351,15 @@ export const projectsReducer = createReducer(
     if (existingList.length) {
       existingList = {
         ...existingList[0],
-        date
-      }
+        date,
+      };
     }
 
     return {
       ...state,
       quickLists: {
         ...updatedQuickLists,
-        [projectId]: existingList
+        [projectId]: existingList,
       },
     };
   }),
@@ -378,9 +381,38 @@ export const projectsReducer = createReducer(
       items: [...state.listProducts?.items, ...(action.listProducts?.items ?? [])],
     },
   })),
+
   on(projectsActions.refreshListProducts, (state) => ({
     ...state,
     listProducts: initialState.listProducts,
+  })),
+
+  on(projectsActions.updateCustomQuickListItemName, (state, { projectId, productItem, name }) => {
+    const updatedQuickLists = state.quickLists;
+    const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
+    const index = existingList.findIndex((item) => item.id === productItem.id);
+
+    if (index !== -1) {
+      existingList[index] = {
+        ...existingList[index],
+        productName: name,
+      };
+    }
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: {
+          ...updatedQuickLists[projectId],
+          items: existingList,
+        },
+      },
+    };
+  }),
+  on(projectsActions.loadProjectByIdSuccess, (state, { project }) => ({
+    ...state,
+    selectedProject: { ...state?.selectedProject, ...project },
   })),
   on(projectsActions.setupProductsFacets, (state, action) => {
     const facets = state?.listProducts?.facets;

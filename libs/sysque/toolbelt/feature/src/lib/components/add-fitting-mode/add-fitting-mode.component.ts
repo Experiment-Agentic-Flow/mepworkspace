@@ -78,7 +78,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     if (event.newValue === '') {
       return;
     }
-    
+
     if (event.key === GlobalConstants.ADD_TO_SYSTEM_ALERT) {
       this.warningMessage = JSON.parse(event.newValue);
     }
@@ -98,6 +98,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   }
 
   public onDoneClick(): void {
+    this.facade.updateLocalStorage(GlobalConstants.DockableKey, true);
     this.notifyDoneClick.emit();
   }
 
@@ -135,10 +136,21 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     if (this.duplicateItemList.length > 0) {
       this.copyPasteService.setDuplicateItemsList(this.duplicateItemList);
       this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, true);
+
+      const item = this.copyPasteService.getUniqueCopiedItemsList();
+      if (item.length > 0) {
+        item.forEach((item) => {
+          this.duplicateItemList.push(item);
+        });
+      }
+
+      this.facade.executePasteItemsAction(this.duplicateItemList);
     }
     this.duplicateItemList = null;
     this.duplicateListIndex = 0;
     this.replaceAll = false;
+    this.child.updateStatus();
+    this.cdr.detectChanges();
   }
 
   public getAlertInfo(): void {
@@ -196,14 +208,14 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
 
   //#endregion
 
-  onShowInEnclosingFolder(item: Item): void {
+  async onShowInEnclosingFolder(item: Item): Promise<void> {
     this.switchTab();
     this.subscription = this.getTreeViewInstance();
     let parentItem = this.getParentFolder(item);
     if (!parentItem) {
       return;
     }
-    this.expandItem(parentItem);
+    await this.expandItem(parentItem);
     const itemName = item.itemPath.split('\\').pop().toLocaleLowerCase();
     const selectedItem = this.selectItemBasedOnName(parentItem, itemName);
     this.fittingTreeView.showInEnclosingFolder(selectedItem);
@@ -225,13 +237,13 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     return parentItem;
   }
 
-  private expandItem(item: FittingTreeView): void {
-    this.fittingTreeView.expandItem(item);
+  private async expandItem(item: FittingTreeView): Promise<void> {
+    await this.fittingTreeView.expandItem(item);
     this.fittingTreeView.treeView.instance.option('items', this.fittingTreeView.dataSource);
   }
 
   private selectItemBasedOnName(item: FittingTreeView, name: string): FittingTreeView {
-    const selectedItem = item.items.find((x) => x.text.toLocaleLowerCase() === name);
+    const selectedItem = item.items.find((x) => x?.text?.toLocaleLowerCase() === name);
     this.fittingTreeView.onItemClick(selectedItem);
     this.fittingTreeView.treeView.instance.selectItem(selectedItem);
     return selectedItem;

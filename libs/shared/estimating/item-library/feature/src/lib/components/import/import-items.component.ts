@@ -54,7 +54,7 @@ export class ImportItemsComponent {
     );
   }
 
-  uploadFile(event) {
+  onFileUploadValueChanged(event) {
     if (event.value.length === 0) return;
 
     this.invalidFileFormat = event.value[0].type !== 'application/json';
@@ -63,17 +63,24 @@ export class ImportItemsComponent {
     this.importItemFacade.startImport(event.value[0]);
   }
 
-  cancelImport() {
+  onCancelClicked() {
     this.invalidFileFormat = false;
     this.importItemFacade.fileImportCancelled();
     this.cancelClicked.emit();
   }
 
-  cancelFileUpload() {
-    this.importItemFacade.fileUploadCancelled();
+  onDeleteClicked() {
+    if(this.isFileProcessing())
+    {
+      this.importItemFacade.fileImportCancelled();
+    }
+    else {
+      this.importItemFacade.fileUploadCancelled();
+    }
+    
   }
 
-  retryImport() {
+  onRetryClicked() {
     this.importItemFacade.retryImport();
   }
 
