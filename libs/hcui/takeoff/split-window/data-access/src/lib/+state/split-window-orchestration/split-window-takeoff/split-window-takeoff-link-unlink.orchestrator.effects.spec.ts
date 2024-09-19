@@ -4,12 +4,13 @@ import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channe
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
+import { spyOnAllFunctions } from '../../../../test-helper';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './split-window-takeoff-link-unlink.orchestrator.effects';
-import { hot } from 'jest-marbles';
 
 describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   let actions$;
@@ -19,6 +20,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
+    spyOnAllFunctions(broadcastService);
 
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
     splitWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
@@ -67,7 +69,6 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
 
   describe('linkAnnotation$', () => {
     it('should publish broadcastLinkAnnotation via broadcastService when isWindowDrawingDetached', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const selectedLineItemId = '1';
@@ -94,7 +95,6 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
     });
 
     it(`should NOT publish broadcastLinkAnnotation via broadcastService when isWindowDrawingDetached is false`, () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       const selectedLineItemId = '1';
@@ -117,7 +117,6 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
 
   describe('linkLineItemAnnotationFailed$', () => {
     it('should publish broadcastLinkLineItemAnnotationFailed via broadcastService when have featureSplitWindowDrawing', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       actions$ = hot('a', {
@@ -133,7 +132,6 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
     });
 
     it(`should NOT publish broadcastLinkLineItemAnnotationFailed via broadcastService when isWindowDrawingDetached is false`, () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       actions$ = hot('a', {
@@ -151,7 +149,6 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
 
   describe('linkLineItemAnnotationSuccess$', () => {
     it('should publish broadcastLinkLineItemAnnotationSuccess via broadcastService when isWindowDrawingDetached', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const linkInformation = {
@@ -178,7 +175,6 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
     });
 
     it(`should NOT publish broadcastLinkLineItemAnnotationSuccess via broadcastService when isWindowDrawingDetached is false`, () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       const linkInformation = {
@@ -201,7 +197,6 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
 
   describe('unlinkAnnotationSuccess$', () => {
     it('should publish broadcastUnlinkLineItemAnnotationSuccess via broadcastService when isWindowDrawingDetached', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const estimateLineItemId = 'estimateLineItemId';
@@ -222,7 +217,6 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
     });
 
     it(`should NOT publish broadcastUnlinkLineItemAnnotationSuccess via broadcastService when isWindowDrawingDetached is false`, () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       const estimateLineItemId = 'estimateLineItemId';
@@ -241,7 +235,6 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
 
   describe('unlinkAnnotationFailed$', () => {
     it('should publish SplitWindowBroadcastActions.broadcastUnlinkAnnotationFailed via broadcastService when the isWindowDrawingDetached', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const unlinkErrorInformation = { errorMessage: 'error message' };
@@ -260,7 +253,6 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
     });
 
     it(`should NOT publish SplitWindowBroadcastActions.broadcastUnlinkAnnotationFailed via broadcastService when isWindowDrawingDetached is false`, () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       const unlinkErrorInformation = { errorMessage: 'error message' };
       actions$ = hot('a', {

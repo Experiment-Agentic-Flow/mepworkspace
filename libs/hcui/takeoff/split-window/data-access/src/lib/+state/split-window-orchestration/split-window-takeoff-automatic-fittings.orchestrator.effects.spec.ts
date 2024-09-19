@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import {
   AutomaticFittingsActions,
   AutomaticFittingsBroadcastActions,
@@ -15,6 +14,8 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
+import { spyOnAllFunctions } from '../../../test-helper';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { SplitWindowTakeoffAutomaticFittingsOrchestratorEffects } from './split-window-takeoff-automatic-fittings.orchestrator.effects';
 
 describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
@@ -25,6 +26,7 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
+    spyOnAllFunctions(broadcastService);
 
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
     splitWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
@@ -48,7 +50,6 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
 
   describe('generateFittingsToggleInit$', () => {
     it('should publish AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggleInit through broadcastService when isWindowDrawingDetached is true', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       actions$ = hot('a', {
         a: AutomaticFittingsToggleActions.generateFittingsToggleInit(),
@@ -63,7 +64,6 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
     });
 
     it('should NOT publish AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggleInit through broadcastService when isWindowDrawingDetached is false', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       actions$ = hot('a', {
         a: AutomaticFittingsToggleActions.generateFittingsToggleInit(),
@@ -78,7 +78,6 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
 
   describe('generateFittingsToggled$', () => {
     it('should publish AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggled through broadcastService when isWindowDrawingDetached is true', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       actions$ = hot('a', {
         a: AutomaticFittingsToggleActions.generateFittingsToggled(),
@@ -93,7 +92,6 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
     });
 
     it('should NOT publish AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggled through broadcastService when isWindowDrawingDetached is false', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       actions$ = hot('a', {
         a: AutomaticFittingsToggleActions.generateFittingsToggled(),
@@ -108,7 +106,6 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
 
   describe('addConnector$', () => {
     it('should publish AutomaticFittingsBroadcastActions.broadcastAddConnector through broadcastService when isWindowDrawingDetached is true', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       actions$ = hot('a', {
         a: AutomaticFittingsActions.addConnector({
@@ -131,7 +128,6 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
     });
 
     it('should NOT publish AutomaticFittingsBroadcastActions.broadcastAddConnector through broadcastService when isWindowDrawingDetached is false', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       actions$ = hot('a', {
         a: AutomaticFittingsActions.addConnector({
@@ -150,7 +146,6 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
 
   describe('removeLastConnector$', () => {
     it('should publish AutomaticFittingsBroadcastActions.broadcastRemoveLastConnector through broadcastService when isWindowDrawingDetached is true', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       actions$ = hot('a', {
         a: AutomaticFittingsActions.removeLastConnector(),
@@ -165,7 +160,6 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
     });
 
     it('should NOT publish AutomaticFittingsBroadcastActions.broadcastRemoveLastConnector through broadcastService when isWindowDrawingDetached is false', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       actions$ = hot('a', {
         a: AutomaticFittingsActions.removeLastConnector(),
@@ -180,7 +174,6 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
 
   describe('clearSolutions$', () => {
     it('should publish AutomaticFittingsBroadcastActions.broadcastClearSolutions through broadcastService when isWindowDrawingDetached is true', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       actions$ = hot('a', {
         a: AutomaticFittingsActions.clearSolutions(),
@@ -195,7 +188,6 @@ describe('SplitWindowTakeoffAutomaticFittingsOrchestratorEffects', () => {
     });
 
     it('should NOT publish AutomaticFittingsBroadcastActions.broadcastClearSolutions through broadcastService when isWindowDrawingDetached is false', () => {
-      jest.spyOn(broadcastService, 'publish');
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       actions$ = hot('a', {
         a: AutomaticFittingsActions.clearSolutions(),

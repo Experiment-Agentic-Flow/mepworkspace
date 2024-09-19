@@ -1,17 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { MockService } from 'ng-mocks';
-import { SplitWindowUpdateOrchestratorEffects } from './split-window-update.orchestrator.effect';
-import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
-import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
-import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
+import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
+import { spyOnAllFunctions } from '../../../test-helper';
+import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
+import { SplitWindowUpdateOrchestratorEffects } from './split-window-update.orchestrator.effect';
 
 describe('SplitWindowUpdateOrchestratorEffects', () => {
   let actions$;
@@ -22,6 +23,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
+    spyOnAllFunctions(broadcastService);
 
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
     splitWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
@@ -55,7 +57,6 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
     ].forEach((testCase) => {
       it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when isWindowDrawingDetached and ${testCase.action} is dispatched`, () => {
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
-        jest.spyOn(broadcastService, 'publish');
 
         actions$ = hot('a', {
           a: testCase.action({
@@ -73,7 +74,6 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
 
       it(`should NOT publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when
  isWindowDrawingDetached is false and ${testCase.action} is dispatched`, () => {
-        jest.spyOn(broadcastService, 'publish');
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
         actions$ = hot('a', {
@@ -95,7 +95,6 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       { action: GraphicalTakeoffActions.updateAnnotationGroupFailure },
     ].forEach((testCase) => {
       it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService when isWindowDrawingDetached and ${testCase.action} is dispatched`, () => {
-        jest.spyOn(broadcastService, 'publish');
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
         actions$ = hot('a', {
@@ -112,7 +111,6 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
 
       it(`should NOT publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService
       when isWindowDrawingDetached is false and ${testCase.action} is dispatched`, () => {
-        jest.spyOn(broadcastService, 'publish');
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
         actions$ = hot('a', {
