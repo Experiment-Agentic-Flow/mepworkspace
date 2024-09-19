@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'mep-saved-overlays',
   templateUrl: './saved-overlays.component.html',
   styleUrls: ['./saved-overlays.component.scss'],
+  providers: [SavedOverlaysService]
 })
 export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   @Input() overlaysForDrawing: DrawingOverlay[];
