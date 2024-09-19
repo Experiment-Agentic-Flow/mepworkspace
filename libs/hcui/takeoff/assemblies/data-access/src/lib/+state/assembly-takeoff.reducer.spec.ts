@@ -92,12 +92,6 @@ describe('AssemblyTakeoffReducer ', () => {
     });
 
     [
-      { measureType: ItemMeasureType.Count, calculationBase: null, expectedCalculationBase: CalculationBaseType.Count },
-      {
-        measureType: ItemMeasureType.Length,
-        calculationBase: null,
-        expectedCalculationBase: CalculationBaseType.Length,
-      },
       {
         measureType: ItemMeasureType.Count,
         calculationBase: CalculationBaseType.Count,
@@ -1815,6 +1809,7 @@ describe('AssemblyTakeoffReducer ', () => {
         AssemblyItemsAction.assemblyItemDetailsLoaded({
           item: <any>{
             catalog: '',
+            calculationBase: CalculationBaseType.Length,
             catalogNumber: '',
             laborHours: 0,
             laborQuantity: 6,
