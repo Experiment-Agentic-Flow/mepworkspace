@@ -6,11 +6,11 @@ import {
   Paginated,
   PresetList,
   ProcurementProject,
-  PurchaseList
+  Property,
+  PurchaseList,
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { Observable } from 'rxjs';
-import { Property } from "@hcworkspace/sxmobile/projects/model";
 
 @Injectable({
   providedIn: 'root',
@@ -56,20 +56,24 @@ export class SxmobileProjectsService {
     if (searchQuery) {
       filters.push({
         property: Property.D,
-        values: [searchQuery]
+        values: [searchQuery],
       });
     }
 
     const payload: ListSearchRequest = {
       industryType,
       filters,
-      returnFacets: true
+      returnFacets: true,
     };
 
-    return this.httpClient.post(
-      `${this.baseUri}/lists/${listId}/searches?${searchParams.toString()}`,
-      payload,
-      { observe: 'response' }
-    );
+    return this.httpClient.post(`${this.baseUri}/lists/${listId}/searches?${searchParams.toString()}`, payload, {
+      observe: 'response',
+    });
+  }
+
+  getProjectById(projectId: string): Observable<HttpResponse<ProcurementProject>> {
+    return this.httpClient.get<ProcurementProject>(`${this.baseUri}/projects/${projectId}`, {
+      observe: 'response',
+    });
   }
 }
