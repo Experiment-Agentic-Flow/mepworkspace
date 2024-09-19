@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
 import { debounceTime, Subject, takeUntil } from 'rxjs';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
@@ -8,10 +8,8 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
 import { ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
-import { filter, map, mergeMap } from "rxjs/operators";
-import {
-  DeviceWidth
-} from "@hcworkspace/sxmobile/projects/feature";
+import { filter, map, mergeMap } from 'rxjs/operators';
+import { DeviceWidth } from '@hcworkspace/sxmobile/projects/feature';
 
 validateDevExtremeLicense();
 
@@ -21,18 +19,23 @@ validateDevExtremeLicense();
   styleUrl: './app.component.scss',
 })
 export class AppComponent implements OnInit, OnDestroy {
+  private unsubscribe$ = new Subject<void>();
+  private searchSubject$ = new Subject<string>();
+  private searchQuery: string = '';
+  private mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
+  private searchPlaceholderTxt: string = 'Search for item description within your list';
+
   tabletView = false;
-  private unsubscribe = new Subject<void>();
   selectedProjectId: string;
   allUserProjectsItems: ProcurementProject[];
   showSpinner: boolean;
-  searchSubject$ = new Subject<string>();
-  private searchQuery: string = '';
-  mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
-  private searchPlaceholderTxt: string = 'Search for item description within your list';
+  searchVisible: boolean = false;
+
   get searchPlaceholder() {
     return this.mobileView ? `${this.searchPlaceholderTxt.substring(0, 20)}...` : this.searchPlaceholderTxt;
   }
+
+  @ViewChild('searchBox') searchBox: ElementRef;
 
   constructor(
     private router: Router,
@@ -41,19 +44,11 @@ export class AppComponent implements OnInit, OnDestroy {
     private projectsService: ProjectsService,
     private renderer: Renderer2,
     private el: ElementRef,
-    private activatedRoute: ActivatedRoute,
+    private activatedRoute: ActivatedRoute
   ) {}
 
   get isQuickListRoute(): boolean {
     return this.router.url === `/projects/${this.selectedProjectId}/quick-list`;
-  }
-
-  get searchVisible(): boolean {
-    return this.navigationStateService.searchVisible;
-  }
-
-  set searchVisible(value: boolean) {
-    this.navigationStateService.searchVisible = value;
   }
 
   ngOnInit() {
@@ -71,7 +66,7 @@ export class AppComponent implements OnInit, OnDestroy {
     });
 
     this.projectsFacade.allUserProjectsItems$
-      .pipe(takeUntil(this.unsubscribe))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((projects: ProcurementProject[]) => {
         this.allUserProjectsItems = [...projects];
 
@@ -80,16 +75,12 @@ export class AppComponent implements OnInit, OnDestroy {
         this.showSpinner = false;
       });
 
-    this.projectsFacade.getQuickListItemCount$
-      .pipe(
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe(itemCount => {
-        const iconElement = this.el.nativeElement.querySelector('#quick-list');
-        if (iconElement) {
-          this.updateBadge(iconElement, itemCount);
-        }
-      });
+    this.projectsFacade.getQuickListItemCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemCount) => {
+      const iconElement = this.el.nativeElement.querySelector('#quick-list');
+      if (iconElement) {
+        this.updateBadge(iconElement, itemCount);
+      }
+    });
 
     this.navigationStateService.clickedIcon$.subscribe((iconName) => {
       if (iconName === 'quick-list' && !this.isQuickListRoute) {
@@ -126,7 +117,8 @@ export class AppComponent implements OnInit, OnDestroy {
       )
       .subscribe((data) => {
         this.navigationStateService.searchIconVisible = data['searchIconVisible'];
-        this.navigationStateService.projectsDropdownVisible = this.navigationStateService.projectsDropdownHiddenUrls.every((url) => this.router.url !== url);
+        this.navigationStateService.projectsDropdownVisible =
+          this.navigationStateService.projectsDropdownHiddenUrls.every((url) => this.router.url !== url);
         this.navigationStateService.setNavSettingsIcons();
       });
   }
@@ -157,6 +149,11 @@ export class AppComponent implements OnInit, OnDestroy {
     this.renderer.setStyle(projectsDropdown, 'display', searchVisible ? 'none' : 'block');
 
     this.searchVisible = searchVisible;
+    if (this.searchVisible) {
+      setTimeout(() => {
+        this.searchBox.nativeElement.focus();
+      });
+    }
   }
 
   onSearch($event) {
@@ -167,7 +164,7 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.searchQuery !== '') {
       this.searchSubject$.next('');
     }
-    this.onSearchIconClick( false);
+    this.onSearchIconClick(false);
   }
 
   private updateBadge(iconElement: HTMLElement, itemCount: number): void {
@@ -193,7 +190,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   changeProject(e: ValueChangedEvent) {
-    if(!this.isQuickListRoute) {
+    if (!this.isQuickListRoute) {
       this.router.navigate([`/projects/${e.value}`]);
     } else {
       this.router.navigate([`/projects/${e.value}/quick-list`]);
@@ -214,6 +211,6 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe.next();
+    this.unsubscribe$.next();
   }
 }
