@@ -20,7 +20,7 @@
     <div>
       <h1>All Products</h1>
       <mep-filters></mep-filters>
-      <div class="container">
+      <ng-container>
         <ng-container *ngIf="!this.items.length && !areProductsLoading">
           No results found
         </ng-container>
@@ -32,7 +32,7 @@
           [config]="productListConfig"
           (loadProducts)="onLoadNextProducts()"
         ></mep-products-grid>
-      </div>
+      </ng-container>
     </div>
   </div>
 </div>

@@ -13,7 +13,7 @@ export interface Product extends ProductCore {
   fittingUnitsName: string;
   installType: string;
   installTypeID: number;
-  longDescription: string;
+  materialName: string;
   manufacturerAbbreviation: string;
   manufacturerID: number;
   manufProductLineID: number;
