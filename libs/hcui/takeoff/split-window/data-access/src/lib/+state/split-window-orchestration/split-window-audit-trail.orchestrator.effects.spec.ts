@@ -6,7 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
-import { spyOnAllFunctions } from '../../../test-helper';
+import { spyOnAllFunctions } from '@hcworkspace/shared/utilities/test-helper';
 import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { SplitWindowAuditTrailOrchestratorEffects } from './split-window-audit-trail.orchestrator.effects';
 
