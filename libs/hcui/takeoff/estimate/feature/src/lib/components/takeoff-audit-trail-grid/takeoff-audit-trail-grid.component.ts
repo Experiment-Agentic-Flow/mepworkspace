@@ -566,8 +566,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
 
+    var event = window.event as KeyboardEvent;
+    const shift = event.shiftKey ? true : false;
+
     const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
-    if (selectedLineItem && e.selectedRowsData.length === 1) {
+    // checked the shift key because in case of multiple selection if Shift key is used,
+    // we don't want to emit the selectedItemId which will display a Takeoff successfully updated message
+    if (selectedLineItem && e.selectedRowsData.length === 1 && !shift) {
       this.selectedItemId.emit(selectedLineItem.id);
     }
   }
