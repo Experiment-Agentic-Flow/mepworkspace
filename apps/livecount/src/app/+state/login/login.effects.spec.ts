@@ -27,11 +27,13 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ROUTE_PATHS } from './../../app.constants';
 import { LoginEffects } from './login.effects';
-import {FeatureFlagsActions} from '@hcworkspace/shared/feature-flags/data-access';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
   let customerFacade: CustomerFacade;
+  let featureFlagApi: FeatureFlagsApi;
 
   const drawingFacadeStub: DrawingsFacade = <any>{
     selectedDrawing$: of(),
@@ -48,6 +50,10 @@ describe('LoginEffects', () => {
       selectedEstimate$: of({}),
     } as EstimatesFacade;
 
+    featureFlagApi = <any>{
+      featureFlagData$: EMPTY,
+    };
+
     TestBed.configureTestingModule({
       providers: [
         LoginEffects,
@@ -55,6 +61,8 @@ describe('LoginEffects', () => {
         { provide: CustomerFacade, useValue: customerFacade },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagApi },
+
         provideMockActions(() => actions$),
       ],
     });
@@ -152,9 +160,26 @@ describe('LoginEffects', () => {
     );
   });
 
-  it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route on "${
+  it(`should navigate to "${ROUTE_PATHS.MODELS}" route when has access to LC_3dQuantityTakeoff FF and on "${
     EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type
   }"`, (done) => {
+    featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: true });
+
+    actions$ = of({ type: EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+
+    const effects = TestBed.inject(LoginEffects);
+
+    effects.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
+      expect(routerStub.navigate).toHaveBeenCalledWith([ROUTE_PATHS.MODELS], { state: { waitForResolver: false } });
+      done();
+    });
+  });
+
+  it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route when not has access to LC_3dQuantityTakeoff FF and on "${
+    EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type
+  }"`, (done) => {
+    featureFlagApi.featureFlagData$ = of(<any>{ LC_3dQuantityTakeoff: false });
+
     actions$ = of({ type: EstimateActions.selectEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
 
     const effects = TestBed.inject(LoginEffects);

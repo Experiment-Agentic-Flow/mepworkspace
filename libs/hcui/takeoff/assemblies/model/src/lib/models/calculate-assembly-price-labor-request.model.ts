@@ -14,6 +14,7 @@ export interface CalculateAssemblyPriceLaborRequest {
       discountMultiplier: number;
       quantity: number;
       unitPrice: number;
+      netPrice: number;
       priceLaborUnit: number;
       labor: number;
       measureType?: ItemMeasureType;

@@ -79,6 +79,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public destSelectedCategory: string;
   public tempCategories: TabDescription[] = [];
   public tempSystemList: SystemInfo[] = [];
+  public copiedItems: Item[] = [];
   private readonly closed$ = new Subject<void>();
 
   constructor(
@@ -90,6 +91,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
   public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
+    this.facade.updateLocalStorage(GlobalConstants.DockableKey, false);
 
     // Set initial state for sysqueStateService
     this.sysqueStateService.setElectricalState(this.facade.getDockedState());
@@ -97,6 +99,13 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     // Subscribe to electricalState changes
     this.sysqueStateService.electricalState$.pipe(takeUntil(this.closed$)).subscribe((state) => {
       this.addFittingState = state;
+
+      if (Array.isArray(this.addFittingState.fittingList)) {
+        this.addFittingState.fittingList.forEach((item) => {
+          item.isCopyState = false;
+        });
+      }
+
       this.updateData();
       this.tempSystemList = this.addFittingState.systemList;
     });
@@ -117,6 +126,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.system = this.addFittingState.selectedSystem;
     this.selectedCategory = this.addFittingState.selectedCategory;
     this.fittingList = this.addFittingState.fittingList;
+    
 
     const isSystemEmpty = this.system === '';
     const isCategoryElectrical = this.electricalCategoryNames.includes(this.selectedCategory.toLocaleLowerCase());
@@ -183,6 +193,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.copyPasteService.setCopiedItemsName([]);
     this.copyPasteService.setCopiedItemsList([]);
     this.copyPasteService.setDuplicateItemsList([]);
+    this.copyPasteService.setUniqueCopiedItemsList([]);
   }
 
   public setDefaultCategoryAndFittingList(): void {
@@ -252,10 +263,12 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public onRightClick(e: MouseEvent): void {
     if (
       this.selectedItems.length > 0 &&
-      this.srcSelectedSystem !== this.addFittingState.selectedSystem &&
       (e.target as Element).tagName.toLowerCase() !== 'img'
     ) {
       this.showRightClickMenu = true;
+      this.copyPasteService.copiedItemsList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+        this.copiedItems.push(...data);
+      });
       e.preventDefault();
     } else {
       this.showRightClickMenu = false;
@@ -303,8 +316,8 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public validatePasteScenario(): boolean {
-    const ifDestCategoryIsCustomContent = this.checkIfCustomContent(this.destSelectedSystem);
-    const ifSrcCategoryIsCustomContent = this.checkIfCustomContent(this.srcSelectedSystem);
+    const ifDestCategoryIsCustomContent = this.checkIfCustomContent(this.destSelectedCategory);
+    const ifSrcCategoryIsCustomContent = this.checkIfCustomContent(this.srcSelectedCategory);
     if (this.destSelectedSystem === this.srcSelectedSystem) {
       this.warningMsg = GlobalConstants.BothSelectedSystemSame;
       return false;
@@ -350,20 +363,21 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     return selectedCategory ? selectedCategory.isCustomContent.toLowerCase() : '';
   }
 
-  public checkForDuplicateItems(): void {
-    this.facade
-      .checkForDuplicateItems(this.copiedItemList)
-      .pipe(take(1))
-      .subscribe((response) => {
-        let filteredList = response.filter((item) => item.isDuplicate);
-        if (response.length > 0 && filteredList.length > 0) {
-          this.onPasteEventLogic(response.filter((item) => !item.isDuplicate));
-          this.warningMsg = "'" + this.addFittingState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
-          this.showDuplicateError.emit(filteredList);
-        } else {
-          this.onPasteEventLogic(this.copiedItemList);
-        }
-      });
+  public async checkForDuplicateItems(): Promise<void> {
+    let duplicateItemLists: PastedItemsInfo[] = [];
+    let filteredList: PastedItemsInfo[] = [];
+    let uniqueItemList: PastedItemsInfo[] = [];
+    duplicateItemLists = await this.facade.checkForDuplicateItems(this.copiedItemList);
+    if (duplicateItemLists.length > 0) {
+      filteredList = duplicateItemLists?.filter((item) => item.isDuplicate);
+      uniqueItemList = duplicateItemLists?.filter((item) => item.isDuplicate === false);
+      this.copyPasteService.setUniqueCopiedItemsList(uniqueItemList);
+    }
+    if (filteredList.length > 0) {
+      this.showDuplicateError.emit(filteredList);
+    } else {
+      this.onPasteEventLogic(this.copiedItemList);
+    }
   }
 
   public onPasteEventLogic(copiedItems: PastedItemsInfo[]): void {
@@ -376,6 +390,11 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public updateStatus(): void {
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.categoryList$ = of(this.addFittingState.categoryList);
+    this.fittingList$ = this.facade.getFittings(this.addFittingState.selectedSystem, this.addFittingState.selectedCategory);
+    this.fittingList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
+      this.fittingList = response;
+      this.sysqueStateService.updateProperty('fittingList', this.fittingList);
+    });
     this.selectedItems = [];
     this.onCategoryChanged({
       value: this.addFittingState.selectedCategory,
@@ -507,7 +526,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public doneClicked(): void {
     this.facade.saveChanges(GlobalConstants.Fitting2Docked);
     this.facade.resetManageState();
-    this.facade.resetFittingModeState();
+    this.facade.resetFittingModeState();  
     this.cdr.detectChanges();
   }
 
@@ -520,10 +539,12 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
     switch (event.key) {
       case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
-        const data = JSON.parse(event.newValue);
-        this.sysqueStateService.setElectricalState(data);
-        this.fittingList$ = of(this.addFittingState.fittingList);
-        this.cdr.detectChanges();
+        if (!localStorage.getItem('ManageModeOperations')) {
+          const data = JSON.parse(event.newValue);
+          this.sysqueStateService.setElectricalState(data);
+          this.fittingList$ = of(this.addFittingState.fittingList);
+          this.cdr.detectChanges();
+        }
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
@@ -540,13 +561,6 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
           this.storageEventRenameSystem();
         }
         break;
-      case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
-      case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
-      case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.storageEventDuplicateImportReorderedSystem();
-        }
-        break;
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
@@ -558,7 +572,10 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
         }
         break;
       case GlobalConstants.CanExecutePasteLogic:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+        if (
+          event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          !localStorage.getItem('ManageModeOperations')
+        ) {
           this.copyPasteService.duplicateItemList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
             this.copiedItemList = data;
           });
@@ -679,29 +696,6 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.onValueChanged({
       value: this.addFittingState.selectedSystem,
       event: 'delete',
-    });
-  }
-
-  /**
-   * Handle the events for Duplicate System, Import Systems and Reordered Systems
-   */
-  private storageEventDuplicateImportReorderedSystem(): void {
-    this.addFittingState = this.sysqueStateService.getElectricalState();
-    const systemSelected = this.addFittingState.selectedSystem;
-
-    this.updateSystemsList();
-
-    this.addFittingState.selectedSystem = systemSelected;
-  }
-
-  /**
-   * This method updates the systems list in the state
-   */
-  private updateSystemsList(): void {
-    this.facade.updateSystemList();
-    this.systemInfo$ = this.facade.selectSystems();
-    this.systemInfo$.subscribe((response) => {
-      this.addFittingState.systemList = response;
     });
   }
 

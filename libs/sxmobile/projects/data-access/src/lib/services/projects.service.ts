@@ -6,12 +6,12 @@ import {
   Paginated,
   PresetList,
   ProcurementProject,
+  Property,
   PurchaseList,
   SortOrder
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { Observable } from 'rxjs';
-import { Property } from "@hcworkspace/sxmobile/projects/model";
 
 @Injectable({
   providedIn: 'root',

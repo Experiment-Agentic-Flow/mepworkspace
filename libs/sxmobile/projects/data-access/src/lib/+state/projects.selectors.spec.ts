@@ -5,11 +5,11 @@ import {
   Paginated,
   PresetList,
   ProcurementProject,
-  Property,
   PurchaseList,
+  Property,
   SortOrder
 } from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
+import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 import { MOCK_FACETS } from "../../../../feature/src/lib/assets/constants/mock-facets.constants";
 
 describe('Projects Selectors', () => {
@@ -263,8 +263,8 @@ describe('Projects Selectors', () => {
   it('getQuickListItemCount should return the Quick List Item Count', () => {
     const quickLists = {
       '1': {
-        items: MOCK_PURCHASE_LIST_ITEMS
-      }
+        items: MOCK_PURCHASE_LIST_ITEMS,
+      },
     };
     const state = {
       projects: {
@@ -292,7 +292,7 @@ describe('Projects Selectors', () => {
     const state = {
       projects: {
         ...storeState.projects,
-        selectedProject: undefined
+        selectedProject: undefined,
       },
     };
     const result = projectsQuery.getQuickListItemCount(state);

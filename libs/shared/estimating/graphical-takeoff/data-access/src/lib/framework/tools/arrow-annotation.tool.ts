@@ -9,6 +9,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { CancelRunCallBackData } from '../core/callback.data';
@@ -33,9 +34,10 @@ export class ArrowAnnotationTool extends AnnotationTool {
     private connection: Connection,
     private dataSerializer: DataSerializer,
     private objectFactory: ObjectFactory,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities);
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   isActive(): boolean {

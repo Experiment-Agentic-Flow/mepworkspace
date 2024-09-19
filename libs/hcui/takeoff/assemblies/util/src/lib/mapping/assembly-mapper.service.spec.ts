@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { AssemblyMapperService } from './assembly-mapper.service';
 import {
   AssemblyType,
   CalculationBaseType,
@@ -7,8 +8,8 @@ import {
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
-import { AssemblyMapperService } from './assembly-mapper.service';
+import { DiscountOrigin, EstimateLineItem, LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('AssemblyMapperService', () => {
   beforeEach(() => {
@@ -53,6 +54,7 @@ describe('AssemblyMapperService', () => {
       discountMultiplier: 1,
       netPrice: 0,
       priceOrigin: undefined,
+      discountOrigin: undefined,
       laborOrigin: undefined,
       laborType: undefined,
     } as ContentItem;
@@ -70,7 +72,7 @@ describe('AssemblyMapperService', () => {
       laborTotal: 0,
       manufacturer: 'manufacturer',
       material: 'material',
-      netPrice: 0,
+      netPrice: 100,
       origin: Origin.Manual,
       priceTotal: 0,
       sizeString: 'size-string',
@@ -92,6 +94,8 @@ describe('AssemblyMapperService', () => {
       size: 'item-size',
       unitPrice: 123,
       laborValues: {},
+      laborOrigin: LaborOrigin.CompanyDefined,
+      laborType: LaborUnits.TrimbleLabor,
     } as EstimateLineItem;
 
     return item;
@@ -193,6 +197,7 @@ describe('AssemblyMapperService', () => {
       discountMultiplier: assemblyItemContent.discountMultiplier,
       netPrice: assemblyItemContent.netPrice,
       priceOrigin: assemblyItemContent.priceOrigin,
+      discountOrigin: assemblyItemContent.discountOrigin,
       laborOrigin: assemblyItemContent.laborOrigin,
       laborType: assemblyItemContent.laborType,
     });
@@ -242,6 +247,8 @@ describe('AssemblyMapperService', () => {
           itemQuantity: 2,
           calculationBase: CalculationBaseType.Length,
         },
+        priceOrigin: PriceOrigin.CompanyDefined,
+        discountMultiplier: 0.5,
         quantity: 14,
       },
       {
@@ -250,6 +257,8 @@ describe('AssemblyMapperService', () => {
           itemFrequency: 5,
           itemQuantity: 4,
         },
+        discountOrigin: DiscountOrigin.CompanyDefined,
+        discountMultiplier: 1,
         quantity: 19,
       },
     ];
@@ -296,6 +305,12 @@ describe('AssemblyMapperService', () => {
           size: assembly.sizeString,
           totalQuantity: 14,
           unitPrice: assembly.unitPrice,
+          netPrice: assembly.netPrice,
+          priceOrigin: PriceOrigin.CompanyDefined,
+          discountOrigin: undefined,
+          discountMultiplier: 0.5,
+          laborOrigin: assembly.laborOrigin,
+          laborType: assembly.laborType,
           laborValues: {},
         } as AssemblyItem,
         {
@@ -319,6 +334,12 @@ describe('AssemblyMapperService', () => {
           size: assembly.sizeString,
           totalQuantity: 19,
           unitPrice: assembly.unitPrice,
+          netPrice: assembly.netPrice,
+          discountOrigin: DiscountOrigin.CompanyDefined,
+          priceOrigin: undefined,
+          discountMultiplier: 1,
+          laborOrigin: assembly.laborOrigin,
+          laborType: assembly.laborType,
           laborValues: {},
         } as AssemblyItem,
       ],

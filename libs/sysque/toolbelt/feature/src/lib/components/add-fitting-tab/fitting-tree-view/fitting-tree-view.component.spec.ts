@@ -206,7 +206,7 @@ describe('FittingTreeViewComponent', () => {
     });
   });
 
-  it('should return item on expandItem', () => {
+  it('should return item on expandItem', async () => {
     const item = {
       id: '1',
       scheduleID: 'test',
@@ -216,8 +216,8 @@ describe('FittingTreeViewComponent', () => {
         expanded: true
       }]
     } as FittingTreeView;
-    jest.spyOn(facade, 'updateTreeViewNodeOnExpansionChanged').mockReturnValue(of(item));
-    const result = component.expandItem(item);
+    jest.spyOn(facade, 'updateTreeViewNodeOnExpansionChanged').mockReturnValue(Promise.resolve(item));
+    const result = await component.expandItem(item);
     expect(result).toEqual(item);
   });
 

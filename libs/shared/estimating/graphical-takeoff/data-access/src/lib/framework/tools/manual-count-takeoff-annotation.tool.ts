@@ -10,6 +10,7 @@ import { last } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
@@ -43,9 +44,10 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
     private dataSerializer: DataSerializer,
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities);
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   onMouseUp(event) {

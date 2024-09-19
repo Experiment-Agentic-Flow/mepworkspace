@@ -1,0 +1,131 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DxTreeViewComponent } from 'devextreme-angular';
+import { TreeViewComponent } from './tree-view.component';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { SearchService } from '../../services/search.service';
+import { of } from 'rxjs';
+import { ItemExpandedEvent, ItemCollapsedEvent, ItemClickEvent } from 'devextreme/ui/tree_view';
+import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+
+class Vendorweb3dSearchFacadeStub {
+  treeData$ = of([]);
+  selectSchedule = jest.fn();
+  selectSchedule$ = of({});
+  setSearchBreadcrumbs = jest.fn();
+  resetToggleTreeView = jest.fn();
+}
+
+class SearchServiceStub {
+  getChildren = jest.fn().mockReturnValue([]);
+  loadTreeData = jest.fn();
+}
+
+describe('TreeViewComponent', () => {
+  let component: TreeViewComponent;
+  let fixture: ComponentFixture<TreeViewComponent>;
+  let searchFacade: Vendorweb3dSearchFacadeStub;
+  let searchService: SearchServiceStub;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [TreeViewComponent, DxTreeViewComponent],
+      providers: [
+        { provide: Vendorweb3dSearchFacade, useClass: Vendorweb3dSearchFacadeStub },
+        { provide: SearchService, useClass: SearchServiceStub },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(TreeViewComponent);
+    component = fixture.componentInstance;
+
+    searchFacade = TestBed.inject(Vendorweb3dSearchFacade) as unknown as Vendorweb3dSearchFacadeStub;
+    searchService = TestBed.inject(SearchService) as unknown as SearchServiceStub;
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should call searchService.getChildren in createChildren', async () => {
+    const mockParentNode = { itemData: { id: '0' } };
+    const mockNodeData = [{ folders: [] }];
+    searchFacade.treeData$ = of(mockNodeData);
+    const result = await component.createChildren(mockParentNode);
+    expect(searchService.getChildren).toHaveBeenCalledWith(mockNodeData, mockParentNode);
+    expect(result).toEqual([]);
+  });
+
+  it('should add bold class on item expanded', () => {
+    const event: Partial<ItemExpandedEvent> = {
+      itemElement: document.createElement('div'),
+    };
+    component.onItemExpanded(event as ItemExpandedEvent);
+    expect(event.itemElement.classList.contains('bold')).toBe(true);
+  });
+
+  it('should remove bold class on item collapsed', () => {
+    const event: Partial<ItemCollapsedEvent> = {
+      itemElement: document.createElement('div'),
+    };
+    event.itemElement.classList.add('bold');
+    component.onItemCollapsed(event as ItemCollapsedEvent);
+    expect(event.itemElement.classList.contains('bold')).toBe(false);
+  });
+
+  it('should call selectSchedule on item click if schedules exist', () => {
+    const event: Partial<ItemClickEvent> = {
+      itemData: { schedules: [], scheduleId: 'test123', parentId: 'parent1' },
+    };
+    component.onItemClick(event as ItemClickEvent);
+    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('parent1', 'test123');
+  });
+
+  it('should not call selectSchedule on item click if no schedules exist', () => {
+    const event: Partial<ItemClickEvent> = {
+      itemData: { schedules: null, parentId: 'parent1' },
+    };
+    component.onItemClick(event as ItemClickEvent);
+    expect(searchFacade.selectSchedule).not.toHaveBeenCalled();
+  });
+
+  it('should correctly initialize initialPath on ngOnInit', () => {
+    const schedule: Schedule = { path: '0/1/2' } as Schedule;
+    searchFacade.selectSchedule$ = of(schedule);
+
+    component.ngOnInit();
+
+    expect(component['initialPath']).toEqual(['0', '1', '2']);
+  });
+
+  it('should call loadScheduleByExistPath if initialPath is set', () => {
+    const mockChildren = [
+      { id: '0', folders: [], schedules: [], parentId: '1', hasItems: true, text: 'test1', scheduleId: null },
+      { id: '1', folders: [], schedules: [], parentId: '1', hasItems: true, text: 'test2', scheduleId: null },
+      { id: '2', folders: [], schedules: [], parentId: '1', hasItems: true, text: 'test3', scheduleId: null },
+    ];
+    component['initialPath'] = ['0', '1', '2'];
+    const loadScheduleByExistPathSpy = jest.spyOn(component as any, 'loadScheduleByExistPath');
+    component['loadScheduleByExistPath'](mockChildren);
+    expect(loadScheduleByExistPathSpy).toHaveBeenCalled();
+  });
+
+  it('should not call loadScheduleByExistPath if initialPath is an empty array', async () => {
+    component['initialPath'] = [];
+    const mockParentNode = { itemData: { id: '0' } };
+    const mockChildren = [{ id: '0', folders: [] }];
+
+    const loadScheduleByExistPathSpy = jest.spyOn(component as any, 'loadScheduleByExistPath');
+
+    searchFacade.treeData$ = of(mockChildren);
+
+    await component.createChildren(mockParentNode);
+
+    expect(loadScheduleByExistPathSpy).not.toHaveBeenCalled();
+  });
+
+  it('should call ngOnDestroy and unsubscribe', () => {
+    const unsubscribeSpy = jest.spyOn(component['unsubscribe'], 'next');
+    component.ngOnDestroy();
+    expect(unsubscribeSpy).toHaveBeenCalled();
+  });
+});

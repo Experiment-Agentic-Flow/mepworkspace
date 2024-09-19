@@ -35,6 +35,7 @@ describe('ConduitSettingsItemNumberTagComponent', () => {
     setTagPathValueToStorage: jest.fn(),
     setFittingTagPathValueToStorage: jest.fn(),
     getTagLocationPath: jest.fn().mockReturnValue(of('test')),
+    getFittingsTagLocationPath: jest.fn().mockReturnValue(of('test')),
     getTagsStateFromStorageByTabName: jest.fn(),
     loadImageByTabAndState: jest.fn()
   };
