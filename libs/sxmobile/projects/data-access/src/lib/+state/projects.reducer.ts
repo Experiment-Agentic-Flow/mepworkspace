@@ -94,7 +94,7 @@ export const initialState: SxmobileProjectsState = {
   }
 };
 
-const mapFacets = (facets: FacetsItem[], active: boolean) =>
+export const mapFacets = (facets: FacetsItem[], active: boolean) =>
   facets
     ?.filter((item: FacetsItem) => item.name)
     .map((item: FacetsItem, index: number) => ({

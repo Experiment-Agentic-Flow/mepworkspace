@@ -1,8 +1,14 @@
-import { initialState, projectsReducer, SxmobileProjectsState } from '@hcworkspace/sxmobile/projects/data-access';
+import {
+  initialState,
+  mapFacets,
+  projectsReducer,
+  SxmobileProjectsState
+} from '@hcworkspace/sxmobile/projects/data-access';
 import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import {
+  FacetsItem,
   IndustryType,
   Paginated,
   PresetList,
@@ -12,6 +18,7 @@ import {
   SortOrder
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
+import { MOCK_FACETS } from "../../../../feature/src/lib/assets/constants/mock-facets.constants";
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [
@@ -881,6 +888,114 @@ describe('Projects Reducer', () => {
       );
 
       expect(result.listProducts).toEqual(initialState.listProducts);
+    });
+  });
+
+  describe('mapFacets', () => {
+    it('should map facets and add id and active properties', () => {
+      const result = mapFacets(MOCK_FACETS.commodity, false);
+
+      expect(result).toEqual(
+        MOCK_FACETS.commodity.map((item, i) => ({
+          ...item,
+          id: i,
+          active: false,
+        }))
+      );
+    });
+
+    it('should filter out facets without a name', () => {
+      const result = mapFacets(MOCK_FACETS.material, true);
+
+      expect(result).toEqual(
+        MOCK_FACETS.material.filter((item: FacetsItem) => item.name).map((item, i) => ({
+          ...item,
+          id: i,
+          active: true,
+        }))
+      );
+      expect(result.length).toBe(5);
+    });
+  });
+
+  describe('changeSelectedSortOrder', () => {
+    it('should update the selected sort order', () => {
+      const selectedSortOrder = SortOrder.DESC;
+      const action = ProjectsActions.changeSelectedSortOrder({ selectedSortOrder });
+      const state = projectsReducer(initialState, action);
+
+      expect(state.selectedSortOrder).toBe(SortOrder.DESC);
+    });
+  });
+
+  describe('setSearchQuery', () => {
+    it('should update the search query', () => {
+      const searchQuery = 'Test Query';
+      const action = ProjectsActions.setSearchQuery({ searchQuery });
+      const state = projectsReducer(initialState, action);
+
+      expect(state.searchQuery).toBe(searchQuery);
+    });
+  });
+
+  describe('setCommodityActive', () => {
+    it('should update the active state of a commodity filter', () => {
+      const initialFacets = {
+        ...initialState.facets,
+        commodity: [{ ...MOCK_FACETS.commodity[0], active: false }]
+      };
+      const action = ProjectsActions.setCommodityActive({ commodityFilter: MOCK_FACETS.commodity[0].value, active: true });
+      const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
+
+      expect(state.facets.commodity[0].active).toBe(true);
+    });
+  });
+
+  describe('applyDropdownFilter', () => {
+    it('should update the active state of a facet in a dropdown', () => {
+      const initialFacets = {
+        ...initialState.facets,
+        material: [{ ...MOCK_FACETS.material[0], active: false }]
+      };
+      const action = ProjectsActions.applyDropdownFilter({
+        item: { ...MOCK_FACETS.material[0], active: true },
+        dropdownId: 'material'
+      });
+      const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
+
+      expect(state.facets.material[0].active).toBe(true);
+    });
+  });
+
+
+  describe('setupProductsFacets', () => {
+
+    it('should map facets correctly when facets are available', () => {
+      const facets = MOCK_FACETS;
+
+      const action = ProjectsActions.setupProductsFacets();
+      const stateWithFacets = {
+        ...initialState,
+        listProducts: {
+          ...initialState.listProducts,
+          facets
+        }
+      };
+
+      const state = projectsReducer(stateWithFacets, action);
+
+      expect(state.facets).toEqual({
+        commodity: mapFacets(MOCK_FACETS.commodity, false),
+        material: mapFacets(MOCK_FACETS.material, true),
+        size: mapFacets(MOCK_FACETS.size, true)
+      });
+    });
+
+    it('should return the state unchanged if facets are not available', () => {
+      const action = ProjectsActions.setupProductsFacets();
+      const state = projectsReducer(initialState, action);
+
+      expect(state).toBe(initialState);
     });
   });
 });
