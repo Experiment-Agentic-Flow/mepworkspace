@@ -4,11 +4,11 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
-import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
-import { ActivationEnd, NavigationEnd, Params, Router } from '@angular/router';
+import { ActivationEnd, Params, Router } from '@angular/router';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -27,7 +27,6 @@ export class NavigationStateService implements StateService {
     '/eula/download',
     '/eula'
   ];
-  searchVisible: boolean = false;
   searchIconVisible: boolean = false;
   projectId$ = new BehaviorSubject<string>('');
   navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
