@@ -39,8 +39,8 @@ import {
   patchSearchSuccess,
   pendingMissedSymbolsChanged,
   rerunSearch,
+  reviewInGrid,
   reviewOnDrawing,
-  reviewSymbolsInGrid,
   runAIForSelectedDrawingsSuccess,
   setSelectedSearchId,
   setTranslationLoaded,
@@ -1036,23 +1036,42 @@ describe('Autocount Reducer', () => {
     it('should set context to ReviewingOnDrawing', () => {
       const state = {
         activeContext: { type: AutocountContextType.ReviewingInGrid },
+        lastReviewContextType: AutocountContextType.ReviewingInGrid,
       } as AutocountState;
 
       const result = autocountReducer(state, reviewOnDrawing());
 
       expect(result.activeContext.type).toEqual(AutocountContextType.ReviewingOnDrawing);
+      expect(result.lastReviewContextType).toEqual(AutocountContextType.ReviewingOnDrawing);
     });
   });
 
-  describe('on reviewSymbolsInGrid', () => {
+  describe('on reviewInGrid', () => {
     it('should set context to ReviewingInGrid', () => {
       const state = {
         activeContext: { type: AutocountContextType.ReviewingOnDrawing },
+        lastReviewContextType: AutocountContextType.ReviewingOnDrawing,
       } as AutocountState;
 
-      const result = autocountReducer(state, reviewSymbolsInGrid());
+      const result = autocountReducer(state, reviewInGrid());
 
       expect(result.activeContext.type).toEqual(AutocountContextType.ReviewingInGrid);
+      expect(result.lastReviewContextType).toEqual(AutocountContextType.ReviewingInGrid);
+    });
+  });
+
+  describe('on review', () => {
+    [AutocountContextType.ReviewingInGrid, AutocountContextType.ReviewingOnDrawing].forEach((lastReviewContextType) => {
+      it('should set context to last review context type', () => {
+        const state = {
+          activeContext: { type: AutocountContextType.ListingResults },
+          lastReviewContextType: lastReviewContextType,
+        } as AutocountState;
+
+        const result = autocountReducer(state, reviewInGrid());
+
+        expect(result.activeContext.type).toEqual(lastReviewContextType);
+      });
     });
   });
 
