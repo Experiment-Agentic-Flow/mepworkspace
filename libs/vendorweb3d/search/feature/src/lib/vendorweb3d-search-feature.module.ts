@@ -19,6 +19,7 @@ import { ProductsGridComponent } from './components/product-grid/products-grid.c
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
 import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
+import { NoResultsComponent } from './components/no-results/no-results.component';
 
 export const searchRoutes: Route[] = [
   {
@@ -47,7 +48,15 @@ export const searchRoutes: Route[] = [
     Vendorweb3dHomePageFeatureModule,
     Vendorweb3dSharedFeatureModule,
   ],
-  declarations: [SearchComponent, TreeViewComponent, FiltersComponent, TreeSwitcherComponent, GeneralPageHeaderComponent, ProductsGridComponent],
+  declarations: [
+    SearchComponent,
+    TreeViewComponent,
+    FiltersComponent,
+    TreeSwitcherComponent,
+    GeneralPageHeaderComponent,
+    ProductsGridComponent,
+    NoResultsComponent
+  ],
   exports: [],
   providers: [
     {

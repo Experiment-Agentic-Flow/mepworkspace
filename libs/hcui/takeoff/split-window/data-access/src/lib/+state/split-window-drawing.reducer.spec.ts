@@ -3,10 +3,11 @@ import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import * as WindowDrawingBroadcastActions from './split-window-drawing-broadcast.actions';
 import * as WindowDrawingActions from './split-window-drawing.actions';
 import { initialState, windowDrawingReducer } from './split-window-drawing.reducer';
+import { Action } from '@ngrx/store';
 
 describe('WindowDrawingReducer', () => {
   it('should return the initial state', () => {
-    const action = {} as any;
+    const action = {} as Action;
     const state = windowDrawingReducer(undefined, action);
 
     expect(state).toBe(initialState);
