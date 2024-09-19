@@ -9,11 +9,19 @@ import { CustomItemsTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/custom
 import {
   ItemCatalogNumberComponent,
   ItemDescriptionComponent,
+  ItemSizeComponent,
 } from '@hcworkspace/shared/estimating/user-interface/content';
-import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { CustomItemsTakeoffDetailComponent } from './custom-items-takeoff-detail.component';
+
+function spyOnAllFunctions(obj: any) {
+  for (const key in obj) {
+    if (typeof obj[key] === 'function') {
+      jest.spyOn(obj, key);
+    }
+  }
+}
 
 describe('CustomItemsTakeoffDetailComponent', () => {
   let component: CustomItemsTakeoffDetailComponent;

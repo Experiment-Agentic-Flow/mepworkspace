@@ -10,6 +10,14 @@ import { CustomItemGridComponent } from '../../custom-item-grid/custom-item-grid
 import { CustomItemsTakeoffPanelComponent } from '../../custom-items-takeoff-panel/custom-items-takeoff-panel.component';
 import { CustomItemsTakeoffSearchComponent } from './custom-items-takeoff-search.component';
 
+function spyOnAllFunctions(obj: any) {
+  for (const key in obj) {
+    if (typeof obj[key] === 'function') {
+      jest.spyOn(obj, key);
+    }
+  }
+}
+
 describe('CustomItemsTakeoffSearchComponent', () => {
   let component: CustomItemsTakeoffSearchComponent;
   let fixture: ComponentFixture<CustomItemsTakeoffSearchComponent>;
@@ -94,7 +102,8 @@ describe('CustomItemsTakeoffSearchComponent', () => {
 
       component.onReplaceSelectedItem(item);
 
-      expect(customItemsTakeoffSearchFacade.initiateReplaceItem).toHaveBeenCalledOnceWith(item);
+      expect(customItemsTakeoffSearchFacade.initiateReplaceItem).toHaveBeenCalledWith(item);
+      expect(customItemsTakeoffSearchFacade.initiateReplaceItem).toHaveBeenCalledTimes(1);
     });
 
     it('should reaplce the id array with a single string id and call initiateReplaceItem from customItemsTakeoffFacade', () => {
@@ -102,7 +111,8 @@ describe('CustomItemsTakeoffSearchComponent', () => {
 
       component.onReplaceSelectedItem(item);
 
-      expect(customItemsTakeoffSearchFacade.initiateReplaceItem).toHaveBeenCalledOnceWith({ ...item, id: 'id' });
+      expect(customItemsTakeoffSearchFacade.initiateReplaceItem).toHaveBeenCalledWith({ ...item, id: 'id' });
+      expect(customItemsTakeoffSearchFacade.initiateReplaceItem).toHaveBeenCalledTimes(1);
     });
   });
 
