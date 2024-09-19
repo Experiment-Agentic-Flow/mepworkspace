@@ -49,7 +49,12 @@ export class Vendorweb3dSearchEffects {
       concatMap((action) => {
         return this.searchService.getItems(action.searchWords, action.startIndex, action.recordCount).pipe(
           map((response) => {
-            return SearchActions.loadProductsSuccess({ products: response.data.documents });
+            return SearchActions.loadProductsSuccess({
+              products: response.data.documents,
+              searchWords: action.searchWords,
+              startIndex: action.startIndex,
+              recordCount: action.recordCount,
+            });
           }),
           catchError((error) => {
             return of(

@@ -207,7 +207,12 @@ describe('SearchEffects', () => {
         })
       );
       expect(service.getItems).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.loadProductsSuccess({ products: MOCK_PRODUCTS }));
+      expect(result).toEqual(SearchActions.loadProductsSuccess({
+        products: MOCK_PRODUCTS,
+        searchWords: MOCK_SEARCH_KEY,
+        recordCount: MOCK_RECORD_COUNT,
+        startIndex: MOCK_START_INDEX,
+      }));
     });
 
     it('should dispatch loadProductsFailure action when error is thrown from getTree on the service ', () => {
@@ -241,7 +246,12 @@ describe('SearchEffects', () => {
       );
 
       expect(service.getItems).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.loadProductsSuccess({ products: [] }));
+      expect(result).toEqual(SearchActions.loadProductsSuccess({
+        products: [],
+        searchWords: MOCK_SEARCH_KEY,
+        recordCount: MOCK_RECORD_COUNT,
+        startIndex: MOCK_START_INDEX,
+      }));
     });
   });
 });

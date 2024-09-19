@@ -83,6 +83,7 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
 import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
+import { SharedEstimatingItemLibraryDataAccessModule } from '@hcworkspace/shared/estimating/item-library/data-access';
 
 if (environment.production) {
   enableProdMode();
@@ -135,6 +136,7 @@ bootstrapApplication(AppComponent, {
       SharedContentListManagementFeatureModule,
       SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
       SharedPlatformGainsightUtilModule,
+      SharedEstimatingItemLibraryDataAccessModule,      
       SharedAssembliesDataAccessModule,
       SharedContentProviderTopazDiscoveryDataAccessModule,
       CtuiContentProvidersFeatureModule,
@@ -142,7 +144,7 @@ bootstrapApplication(AppComponent, {
       SharedEstimatingContentProviderTopazComponentFeatureModule,
       SharedEstimatingUtilitiesRegionsIndustriesModule,
       SharedLegacyUtilsCommonModule,
-      SharedEstimatesDataAccessModule
+      SharedEstimatesDataAccessModule,      
     ),
     {
       provide: ENVIRONMENT_TYPE,
@@ -177,7 +179,7 @@ bootstrapApplication(AppComponent, {
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
-    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
+    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },    
     { provide: CONTENT_LIST_ITEM_RESOLVER, useValue:{} }
   ],
 }).catch((err) => console.error(err));
