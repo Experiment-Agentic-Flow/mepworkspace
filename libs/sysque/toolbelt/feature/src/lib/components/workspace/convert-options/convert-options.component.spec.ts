@@ -30,22 +30,44 @@ describe('ConvertOptionsComponent', () => {
   let mockActivatedRoute;
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
 
+  const state: SysqueElectricalState = {
+    systemList: [],
+    categoryList: [
+      { tabName: 'FieldFabConduit', tabType: 'FieldFabConduit', isCustomContent: 'false' }
+    ],
+    fittingList: [],
+    selectedCategory: '',
+    selectedSystem: '',
+    checkBoxConfigs: [],
+    isHangerNeeded: false,
+    isCableTrayClearanceNeeded: false,
+    showCategoryList: false,
+    showAddFittingBtn: false,
+    onlyFittingProcess: false,
+    processingEnabled: undefined,
+    showNonStandard: undefined,
+    cableTrayNumberText: [],
+    projectName: '',
+    projectAndPanelName: [],
+    wirefillSpec: ''
+  }
+
   facade = {} as IConvertOptionsFacade;
   facade.changeHeight = jest.fn();
   facade.saveData = jest.fn();
   facade.updateRetianvalue = jest.fn();
   facade.updateIsIgnoreValue = jest.fn();
-  facade.getInitialData = jest.fn().mockReturnValue(new ConvertSystemInfo());
+  facade.getInitialData = jest.fn().mockReturnValue(of(new ConvertSystemInfo()));
   facade.closeWindow = jest.fn();
-  facade.validateSelection = jest.fn().mockReturnValue(ConvertOptionReturnCodes.Success);
+  facade.validateSelection = jest.fn().mockReturnValue(of(ConvertOptionReturnCodes.Success));
   facade.registerControllers = jest.fn();
   facade.updateLocalStorage = jest.fn();
-  facade.getLocalStorage = jest.fn().mockReturnValue('test');
 
   beforeEach(async () => {
     mockActivatedRoute = {
       data: of({}),
     };
+    facade.getLocalStorage = jest.fn().mockReturnValue(state);
     
     acrylicSurfaceService = {
       hide: jest.fn(),
@@ -71,7 +93,10 @@ describe('ConvertOptionsComponent', () => {
     fixture = TestBed.createComponent(ConvertOptionsComponent);
     component = fixture.componentInstance;
     const data = new ConvertOptions();
-    component.dockedState == new SysqueElectricalState();
+    component.dockedState = new SysqueElectricalState();
+    component.dockedState.categoryList = [
+      { tabName: 'FieldFabConduit', tabType: 'FieldFabConduit', isCustomContent: 'false' }
+    ];
     component.convertOptionState = new ConvertOptionState();
     data.systemName = 'My System';
     fixture.detectChanges();
