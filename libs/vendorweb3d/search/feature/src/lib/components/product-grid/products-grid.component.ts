@@ -17,6 +17,7 @@ import {
   VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 @Component({
   selector: 'mep-products-grid',
@@ -54,7 +55,7 @@ export class ProductsGridComponent implements OnInit, OnChanges {
     if (changes.columns) {
       this.initGrid();
       if (this.productContainer) {
-        this.productContainer.nativeElement.scrollTo(0, 0);
+        this.rebuildGridPositions();
       }
     }
 
@@ -106,7 +107,8 @@ export class ProductsGridComponent implements OnInit, OnChanges {
   }
   loadNext(index: number) {
     const nextItems = this.items.length === this.config.perPage ? this.config.perPage : this.items.length;
-    const isLoadNext = index + 1 === nextItems && this.config.perPage > this.config.rows * this.columns;
+    const isLoadNext = index + 1 === nextItems && this.config.perPage === this.items.length;
+
     if (isLoadNext) {
       this.isLoading = true;
       this.loadProducts.emit(true);
@@ -118,5 +120,17 @@ export class ProductsGridComponent implements OnInit, OnChanges {
     this.containerWidth = this.productListScrollService.getContainerWidth(this.scrollPadding);
     this.containerHeight = this.productListScrollService.getContainerHeight();
     this.setVirtualItems(this.startIndex, this.endIndex);
+  }
+
+  rebuildGridPositions() {
+    const currentScrollPosition = this.productContainer.nativeElement.scrollTop;
+    const blockDifference = this.endIndex / GRID_COLUMN_COUNT_THREE - Math.ceil(this.endIndex / GRID_COLUMN_COUNT_FOUR);
+
+    if (this.columns === GRID_COLUMN_COUNT_FOUR) {
+      this.productContainer.nativeElement.scrollTo(0, currentScrollPosition - this.config.itemHeight * blockDifference);
+    }
+    if (this.columns === GRID_COLUMN_COUNT_THREE) {
+      this.productContainer.nativeElement.scrollTo(0, currentScrollPosition + this.config.itemHeight * blockDifference);
+    }
   }
 }
