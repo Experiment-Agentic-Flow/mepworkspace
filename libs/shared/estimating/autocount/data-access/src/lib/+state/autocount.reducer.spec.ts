@@ -39,6 +39,7 @@ import {
   patchSearchSuccess,
   pendingMissedSymbolsChanged,
   rerunSearch,
+  review,
   reviewInGrid,
   reviewOnDrawing,
   runAIForSelectedDrawingsSuccess,
@@ -1068,7 +1069,7 @@ describe('Autocount Reducer', () => {
           lastReviewContextType: lastReviewContextType,
         } as AutocountState;
 
-        const result = autocountReducer(state, reviewInGrid());
+        const result = autocountReducer(state, review());
 
         expect(result.activeContext.type).toEqual(lastReviewContextType);
       });
