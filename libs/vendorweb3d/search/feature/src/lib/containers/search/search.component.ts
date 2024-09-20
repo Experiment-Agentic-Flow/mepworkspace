@@ -19,10 +19,10 @@ export class SearchComponent implements OnInit {
 
   productListConfig: ProductListConfig = {
     perPage: 60,
-    itemHeight: 354,
-    itemWidth: 275,
+    itemHeight: 164,
+    itemWidth: 276,
     columns: 3,
-    rows: 2,
+    rows: 3,
     margin: 16,
   };
   startFrom = 0;
@@ -69,7 +69,7 @@ export class SearchComponent implements OnInit {
       {
         id: 'homePage',
         name: 'Home Page',
-        path: '/homePage',
+        path: '/homepage',
       },
       {
         id: 'categories',
@@ -89,7 +89,7 @@ export class SearchComponent implements OnInit {
   }
 
   loadItems() {
-    this.areProductsLoading = true
+    this.areProductsLoading = true;
 
     this.searchFacade.loadProducts(this.searchKey, this.startFrom, this.productListConfig.perPage);
   }

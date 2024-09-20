@@ -1,0 +1,14 @@
+<mep-base-popup [visible]="showPopup$ | async">
+  <div popup-title>
+    <mep-popup-title
+      (closePopup)="handlePopupHiding()"
+      [product]="product$ | async"
+      [titleType]="popupTitleType"
+    ></mep-popup-title>
+  </div>
+
+  <div popup-body>
+    <mep-popup-files [files]="files"></mep-popup-files>
+    <mep-popup-actions [buttonConfig]="buttonConfig"></mep-popup-actions>
+  </div>
+</mep-base-popup>

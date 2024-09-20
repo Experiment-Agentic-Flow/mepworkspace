@@ -15,6 +15,7 @@ import { TopBarElements } from '@hcworkspace/shared/application/navigation/model
 import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AccessDeniedComponent } from '@hcworkspace/shared/application/error/feature';
+import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
 
 export const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.ASSEMBLIES, pathMatch: 'full' },
@@ -63,8 +64,9 @@ export const routes: Routes = [
       } as TopBarElements,
       isSidebarShown: false,
       assembliesGuard: { redirectTo: 'accessDenied/unableAccess' },
-      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },      
     },
+    resolve: { TrimbleContentExplorerResolver },
   },
   {
     path: 'customers',

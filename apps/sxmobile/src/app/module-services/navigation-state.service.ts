@@ -4,11 +4,11 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
-import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
-import { ActivationEnd, NavigationEnd, Params, Router } from '@angular/router';
+import { ActivationEnd, Params, Router } from '@angular/router';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -27,8 +27,7 @@ export class NavigationStateService implements StateService {
     '/eula/download',
     '/eula'
   ];
-  searchVisible: boolean = false;
-  isEulaPage = false;
+  searchIconVisible: boolean = false;
   projectId$ = new BehaviorSubject<string>('');
   navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
   clickedIcon$ = new BehaviorSubject<string>('');
@@ -64,16 +63,6 @@ export class NavigationStateService implements StateService {
       switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
     this.headerText$ = of('');
-    this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe((event: NavigationEnd) => {
-        this.projectsDropdownVisible = this.projectsDropdownHiddenUrls.every((url) => this.router.url !== url);
-        this.isEulaPage = [this.projectsDropdownHiddenUrls[1], this.projectsDropdownHiddenUrls[2]].some(
-          (url) => this.router.url === url
-        );
-        this.searchVisible = false;
-        this.setNavSettingsIcons();
-      });
     this.breakpointObserver
       .observe(['(min-width: 768px)'])
       .subscribe((result: BreakpointState) => {
@@ -102,7 +91,7 @@ export class NavigationStateService implements StateService {
   }
 
   setNavSettingsIcons() {
-    this.navSettingsIcons$.next(this.projectsDropdownVisible ? [this.searchIcon, this.quickListIcon] : (this.isEulaPage ? [] : [this.searchIcon]));
+    this.navSettingsIcons$.next(this.projectsDropdownVisible ? (this.searchIconVisible ? [this.searchIcon, this.quickListIcon] : [this.quickListIcon]) : []);
   }
 
   getNavSettingsIcons() {

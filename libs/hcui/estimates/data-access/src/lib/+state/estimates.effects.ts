@@ -1,29 +1,30 @@
 import { Inject, Injectable } from '@angular/core';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { EstimateDataService, EstimatesEffects } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {
   HubAction,
-  switchMapHubToAction,
-  signalrHubUnstarted,
-  startSignalRHub,
   createSignalRHub,
-  stopSignalRHub,
   signalrConnected,
   signalrDisconnected,
   signalrError,
+  signalrHubUnstarted,
+  startSignalRHub,
+  stopSignalRHub,
+  switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mapTo, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -39,26 +40,28 @@ export const ngrxSignalr = {
 @Injectable()
 export class HcuiEstimatesEffects extends EstimatesEffects {
   constructor(
+    protected actions$: Actions,
+    protected actionsHub$: Actions<HubAction>,
+    protected annotationsApi: AnnotationsApi,
+    protected aptrinsicService: AptrinsicService,
+    protected authenticateApi: AuthenticateApi,
     protected estimateDataService: EstimateDataService,
     protected estimatesFacade: HcuiEstimatesFacade,
+    protected featureFlagsApi: FeatureFlagsApi,
     protected projectsFacade: ProjectsFacade,
-    protected authenticateApi: AuthenticateApi,
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
-    protected actions$: Actions,
-    protected featureFlagsApi: FeatureFlagsApi,
-    protected aptrinsicService: AptrinsicService,
-    protected actionsHub$: Actions<HubAction>,
     @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub
   ) {
     super(
+      actions$,
+      annotationsApi,
+      aptrinsicService,
       estimateDataService,
       estimatesFacade,
       projectsFacade,
       toastService,
-      translocoService,
-      actions$,
-      aptrinsicService
+      translocoService
     );
   }
 
@@ -214,7 +217,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
 
           return [
             ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected
-            HcuiEstimateActions.clearEstimateToCreate()
+            HcuiEstimateActions.clearEstimateToCreate(),
           ];
         }
         return EMPTY;
