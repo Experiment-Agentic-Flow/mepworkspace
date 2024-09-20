@@ -11,7 +11,6 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { sysqueFamilyPartTypeList } from '../../../../../../data-access/src/lib/domain/data/sysque-family-part-type-list';
-import { catchError } from 'rxjs';
 
 @Component({
   selector: 'sysque-gauge-component',
@@ -25,7 +24,7 @@ import { catchError } from 'rxjs';
  */
 export class SysqueGaugeComponent implements OnInit {
   public state: SysqueElectricalState = new SysqueElectricalState();
-  public previousState: SysqueElectricalState = new SysqueElectricalState();
+  public selectedSystem: string;
   public rotationValue = 0;
   public diameter: string;
   public displayUnit: string;
@@ -41,7 +40,7 @@ export class SysqueGaugeComponent implements OnInit {
    */
   public ngOnInit(): void {
     this.sysqueGaugeFacade.initializeSysQueGauge();
-
+    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, ''); 
     this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
   }
 
@@ -106,40 +105,27 @@ export class SysqueGaugeComponent implements OnInit {
   public async applyGaugeValue(): Promise<void> {
     try {
       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
+      const systemName = await this.sysqueGaugeFacade.getSelectedElementSystemName();
+      if (systemName !== this.sysqueGaugeFacade.getSelectedSystemName()) {
+       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME, systemName);      
+      }
+      else {
       this.state = this.sysqueGaugeFacade.getSystemState();
       this.displayUnit = this.state.systemList[0].unitType;
-      this.getExistingFittings();
 
       await this.getDiameterAndSizeCheck();
       this.state.fittingList.forEach((item) => {
         const sizeList: string[] = item.sizeRange.split(',');
         this.enableDisableSysQueConnect(item, sizeList);
       });
-      this.sysqueGaugeFacade.updateSystemState(this.state);
+      this.sysqueGaugeFacade.updateDockableState(this.state);
       this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
+    }
       this.sysqueGaugeFacade.closeWindow();
     } catch (error) {
       console.error('An error occurred while applying the gauge value:', error);
     }
-  }
-
-  /**
-   * Retrieves the existing fittings from the SysQue Gauge Facade.
-   * If the existing dockable state is not null and the selected system matches the current state's selected system,
-   * the fitting list is updated with the existing dockable state's fitting list.
-   * Otherwise, the current state is updated in the local storage using the SysQue Gauge Facade.
-   */
-  private getExistingFittings(): void {
-    if (
-      this.sysqueGaugeFacade.getExistingDockableState() !== null &&
-      this.sysqueGaugeFacade.getExistingDockableState().selectedSystem === this.state.selectedSystem
-    ) {
-      this.state.fittingList = this.sysqueGaugeFacade.getExistingDockableState().fittingList;
-    }
-
-    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.EXISTING_DOCK_STATE, this.state);
-
-  }
+  }  
 
   /**
    * Converts the diameter to a string representation based on the display unit.

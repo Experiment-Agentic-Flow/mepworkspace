@@ -8,6 +8,7 @@ import { SysQueGaugeService } from '../../../../../utils/src/lib/sysque-backend/
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
 
 @Injectable({
   providedIn: 'root',
@@ -19,16 +20,17 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 export class SysQueGaugeFacade implements ISysQueGaugeFacade {
   constructor(
     private gaugeService: SysQueGaugeService,
-    private localStorageService: LocalStorageService
-  ) {}
+    private localStorageService: LocalStorageService,
+    private stateMangerService: SystemStateManager
+  ) {}  
 
-  /**
-   * Retrieves the existing dockable state from the local storage.
-   * @returns The existing dockable state.
-   */
-  public getExistingDockableState(): SysqueElectricalState {
-   return this.localStorageService.getStorage(GlobalConstants.EXISTING_DOCK_STATE);
-  }
+  public getSelectedSystemName(): string {
+    return this.localStorageService.getStorage(GlobalConstants.SELECTED_SYSTEM_NAME);
+  } 
+
+  public updateDockableState(state: SysqueElectricalState): void {
+    this.stateMangerService.setDockedState(state);
+  }  
 
   /**
    * Retrieves the SysQue connect fitting variables.
@@ -45,16 +47,8 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
    * @param value - The value to be stored.
    */
   public updateLocalStorage(key: string, value: any): void {
-    this.localStorageService.updateStorage(key, value);
-  }
-
-  /**
-   * Updates the system state in the local storage.
-   * @param state - The new system state.
-   */
-  public updateSystemState(state: SysqueElectricalState): void {
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
-  }
+    this.localStorageService.updateDispatchLocalStorage(key, value);
+  }  
 
   /**
    * Retrieves the current system state from the local storage.
@@ -84,5 +78,14 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
    */
   public closeWindow(): void {
     this.gaugeService.closeWindow();
+  }
+
+  /**
+   * Retrieves the system name of the selected element.
+   *
+   * @returns A promise that resolves to a string representing the system name of the selected element.
+   */
+  public getSelectedElementSystemName(): Promise<string> {
+    return this.gaugeService.getSelectedElementSystemName();
   }
 }

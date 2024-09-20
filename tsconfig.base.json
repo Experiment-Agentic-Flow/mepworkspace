@@ -593,6 +593,7 @@
       "@hcworkspace/shared/testing/devextreme/test-double/util": [
         "libs/shared/testing/devextreme/test-double/util/src/index.ts"
       ],
+      "@hcworkspace/shared/testing/utilities/test-helper": ["libs/shared/testing/utilities/test-helper.ts"],
       "@hcworkspace/shared/user-interface/auto-select": ["libs/shared/user-interface/auto-select/src/index.ts"],
       "@hcworkspace/shared/user-interface/directives": ["libs/shared/user-interface/directives/src/index.ts"],
       "@hcworkspace/shared/user-interface/icons": ["libs/shared/user-interface/icons/index.ts"],

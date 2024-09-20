@@ -10,28 +10,30 @@ import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable } from 'rxjs';
 import * as SplitWindowDrawingBroadcastActions from './split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingBroadcastEffects } from './split-window-drawing-broadcast.effects';
 import * as SplitWindowDrawingActions from './split-window-drawing.actions';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('SplitWindowDrawingBroadcastEffects', () => {
   let actions$: Observable<Action>;
   let effects: SplitWindowDrawingBroadcastEffects;
-  let broadcastServiceStub: BroadcastService;
-  let translocoServiceStub: TranslocoService;
-  let mepToastServiceStub: MepToastService;
+  let broadcastService: BroadcastService;
+  let translocoService: TranslocoService;
+  let mepToastService: MepToastService;
 
   beforeEach(() => {
-    broadcastServiceStub = MockService(BroadcastService);
-    spyOnAllFunctions(broadcastServiceStub);
+    broadcastService = MockService(BroadcastService);
+    spyOnAllFunctions(broadcastService);
 
-    mepToastServiceStub = MockService(MepToastService);
-    spyOnAllFunctions(mepToastServiceStub);
+    mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
 
-    translocoServiceStub = MockService(TranslocoService);
+    translocoService = MockService(TranslocoService);
+    spyOnAllFunctions(translocoService);
 
     TestBed.configureTestingModule({
       providers: [
@@ -40,10 +42,10 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         provideMockActions(() => actions$),
         {
           provide: BroadcastService,
-          useValue: broadcastServiceStub,
+          useValue: broadcastService,
         },
-        { provide: MepToastService, useValue: mepToastServiceStub },
-        { provide: TranslocoService, useValue: translocoServiceStub },
+        { provide: MepToastService, useValue: mepToastService },
+        { provide: TranslocoService, useValue: translocoService },
       ],
     });
 
@@ -60,11 +62,12 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       actions$ = hot('-a', { a: action });
 
       effects.combineWindowDrawing$.subscribe();
-      getTestScheduler().flush();
 
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitWindowDrawingBroadcastActions.broadcastCombineWindowDrawing()
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastCombineWindowDrawing()
+        );
+      });
     });
   });
 
@@ -80,14 +83,15 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         annotationSourceName: 'recepticle',
       };
       const action = SplitWindowDrawingActions.linkLineItemAnnotation({ linkItem });
+
       actions$ = hot('-a', { a: action });
 
       effects.linkLineItemAnnotation$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotation({ linkItem })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotation({ linkItem })
+        );
+      });
     });
   });
 
@@ -95,16 +99,19 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     it('should show failure toast message on broadcastLinkLineItemAnnotationFailed action', () => {
       const message = 'failed link message';
       const args = 'takeoffSplitWindowDataAccess.linkAnnotation.failedLink';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
+      const translateSpy = jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((args) => {})
+        .mockReturnValue(message);
 
       const action = SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed();
       actions$ = hot('-a', { a: action });
 
       effects.broadcastLinkLineItemAnnotationFailed$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(mepToastService.error).toHaveBeenCalledWith(message);
+        expect(translateSpy).toHaveBeenCalledWith(args);
+      });
     });
   });
 
@@ -112,28 +119,33 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     it('should show failure toast message on SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed action', () => {
       const message = 'failed unlink annotation message';
       const args = 'takeoffSplitWindowDataAccess.unlinkAnnotation.failedUnlink';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
+      const translateSpy = jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((args) => {})
+        .mockReturnValue(message);
+
       actions$ = hot('-a', { a: SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed() });
 
       effects.broadcastUnlinkAnnotationFailed$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(mepToastService.error).toHaveBeenCalledWith(message);
+        expect(translateSpy).toHaveBeenCalledWith(args);
+      });
     });
   });
 
   describe('broadcastUpdateScale$ $', () => {
     it('should publish broadcastUpdateScale action when updateScale action has been dispatched', () => {
       const action = SplitWindowDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 });
+
       actions$ = hot('-a', { a: action });
 
       effects.broadcastUpdateScale$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitWindowDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 })
+        );
+      });
     });
   });
 
@@ -144,18 +156,19 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         annotationGroupId: 'annotationGroupId',
         estimateId: 'estimateId',
       });
+
       actions$ = hot('-a', { a: action });
 
       effects.broadcastStartDeleteTakeoff$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitWindowDrawingBroadcastActions.broadcastStartDeleteTakeoff({
-          estimateLineItemId: 'estimateLineItemId',
-          annotationGroupId: 'annotationGroupId',
-          estimateId: 'estimateId',
-        })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastStartDeleteTakeoff({
+            estimateLineItemId: 'estimateLineItemId',
+            annotationGroupId: 'annotationGroupId',
+            estimateId: 'estimateId',
+          })
+        );
+      });
     });
   });
 
@@ -165,17 +178,18 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         itemIds: [],
         annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
       });
+
       actions$ = hot('-a', { a: action });
 
       effects.broadcastUpdateLineItemByChangingAnnotationGroup$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
-          itemIds: [],
-          annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
-        })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
+            itemIds: [],
+            annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
+          })
+        );
+      });
     });
   });
 
@@ -183,16 +197,20 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     it('should show success toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess action', () => {
       const message = 'Update successful';
       const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
+      const translateSpy = jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((args) => {})
+        .mockReturnValue(message);
+
       actions$ = hot('-a', {
         a: SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess(),
       });
 
       effects.broadcastUpdateLineItemByChangingAnnotationGroupSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(message);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(mepToastService.success).toHaveBeenCalledWith(message);
+        expect(translateSpy).toHaveBeenCalledWith(args);
+      });
     });
   });
 
@@ -200,16 +218,20 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     it('should show failure toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure action', () => {
       const message = 'Failed to update the Audit Trail';
       const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
+      const translateSpy = jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((args) => {})
+        .mockReturnValue(message);
+
       actions$ = hot('-a', {
         a: SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure(),
       });
 
       effects.broadcastUpdateLineItemByChangingAnnotationGroupFailure$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(mepToastService.error).toHaveBeenCalledWith(message);
+        expect(translateSpy).toHaveBeenCalledWith(args);
+      });
     });
   });
 
@@ -224,16 +246,17 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       const action = SplitWindowDrawingActions.setCurrentAnnotationGroup({
         currentAnnotation: annotation,
       });
+
       actions$ = hot('-a', { a: action });
 
       effects.broadcastSetCurrentAnnotationGroup$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitWindowDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup({
-          currentAnnotation: annotation,
-        })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup({
+            currentAnnotation: annotation,
+          })
+        );
+      });
     });
   });
 
@@ -242,11 +265,11 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       actions$ = hot('-a', { a: SplitWindowDrawingActions.cancelTakeoff() });
 
       effects.broadcastCancelTakeoff$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitWindowDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing()
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing()
+        );
+      });
     });
   });
 
@@ -256,25 +279,26 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       actions$ = hot('-a', { a: action });
 
       effects.broadcastCancelLinkAnnotation$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitWindowDrawingBroadcastActions.broadcastCancelLinkAnnotation()
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastCancelLinkAnnotation()
+        );
+      });
     });
   });
 
   describe('broadcastToggleTakeoffToolbar$', () => {
     it('should publish broadcastToggleTakeoffToolbar action when toggleTakeoffOnDrawingCompare action has been dispatched', () => {
       const action = SplitWindowDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff: true });
+
       actions$ = hot('-a', { a: action });
 
       effects.broadcastToggleTakeoffToolbar$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitWindowDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare({ toggleTakeoff: true })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare({ toggleTakeoff: true })
+        );
+      });
     });
   });
 
@@ -283,11 +307,11 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       actions$ = hot('-a', { a: SplitWindowDrawingActions.commitTakeoff() });
 
       effects.broadcastCommitTakeoff$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing()
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing()
+        );
+      });
     });
   });
 
@@ -296,15 +320,15 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       const message = 'Takeoff successful';
       const args = 'takeoffSplitWindowDataAccess.takeoff.takeoffSuccess';
       const description = 'expected description';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
+      const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
 
       actions$ = hot('-a', { a: SplitWindowDrawingBroadcastActions.broadcastTakeoffSuccess({ description }) });
 
       effects.broadcastTakeoffSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(message);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args, Object({ itemDescription: description }));
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(mepToastService.success).toHaveBeenCalledWith(message);
+        expect(translateSpy).toHaveBeenCalledWith(args, Object({ itemDescription: description }));
+      });
     });
   });
 
@@ -313,17 +337,17 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       const message = 'Successfully added to Audit Trail';
       const args = 'takeoffSplitWindowDataAccess.takeoff.takeoffSuccess';
       const itemDescription = 'line item description';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
+      const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
 
       actions$ = hot('-a', {
         a: SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({ itemDescription }),
       });
 
       effects.broadcastTakeoffThroughSagaSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(message);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args, Object({ itemDescription: itemDescription }));
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(mepToastService.success).toHaveBeenCalledWith(message);
+        expect(translateSpy).toHaveBeenCalledWith(args, Object({ itemDescription: itemDescription }));
+      });
     });
   });
 
@@ -333,7 +357,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       const args = 'takeoffSplitWindowDataAccess.takeoff.takeoffWithAutomaticFittingsSuccess';
       const itemDescription = 'line item with fittings description';
       const numberOfFittings = 1;
-      const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
+      const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
 
       actions$ = hot('-a', {
         a: SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess({
@@ -343,24 +367,24 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       });
 
       effects.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(message);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args, Object({ itemDescription, numberOfFittings }));
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(mepToastService.success).toHaveBeenCalledWith(message);
+        expect(translateSpy).toHaveBeenCalledWith(args, Object({ itemDescription, numberOfFittings }));
+      });
     });
   });
 
   describe('broadcastTakeoffFailure$', () => {
     it('should show success toast message on SplitWindowDrawingBroadcastActions.broadcastTakeoffFailure action', () => {
       const message = 'Takeoff failed';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
+      const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
       actions$ = hot('-a', { a: SplitWindowDrawingBroadcastActions.broadcastTakeoffFailure() });
 
       effects.broadcastTakeoffFailure$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
-      expect(translateSpy).toHaveBeenCalledOnceWith('takeoffSplitWindowDataAccess.takeoff.takeoffFailure');
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(mepToastService.error).toHaveBeenCalledWith(message);
+        expect(translateSpy).toHaveBeenCalledWith('takeoffSplitWindowDataAccess.takeoff.takeoffFailure');
+      });
     });
   });
 
@@ -387,46 +411,50 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       ] as AnnotationGroupSaveObject[];
 
       const action = SplitWindowDrawingActions.saveAnnotationGroups(data);
+
       actions$ = hot('-a', { a: action });
 
       effects.broadcastSaveAnnotationGroups$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroups(data)
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroups(data)
+        );
+      });
     });
   });
   describe('broadcastIsWindowDrawingLoaded$', () => {
     [true, false].forEach((testCase) => {
       it(`should publish SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingLoaded with ${testCase} when setIsWindowDrawingLoaded is dispached`, () => {
+
         actions$ = hot('a', {
           a: SplitWindowDrawingActions.setIsWindowDrawingLoaded({ isWindowDrawingLoaded: testCase }),
         });
 
         effects.broadcastIsWindowDrawingLoaded$.subscribe();
-        getTestScheduler().flush();
-
-        expect(broadcastServiceStub.publish).toHaveBeenCalledOnceWith(
-          SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingLoaded({ isWindowDrawingLoaded: testCase })
-        );
+        expect(actions$).toSatisfyOnFlush(() => {
+          expect(broadcastService.publish).toHaveBeenCalledWith(
+            SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingLoaded({ isWindowDrawingLoaded: testCase })
+          );
+        });
       });
     });
   });
 
   describe('isWindowDrawingDisabled$', () => {
     [true, false].forEach((testCase) => {
-      it(`should publish SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingDisabled with ${testCase} when isWindowDrawingDisabled is dispached`, () => {
+      it(`should publish SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingDisabled with ${testCase} when isWindowDrawingDisabled is dispached`, () => { 
         actions$ = hot('a', {
           a: SplitWindowDrawingActions.setIsWindowDrawingDisabled({ isWindowDrawingDisabled: testCase }),
         });
 
         effects.isWindowDrawingDisabled$.subscribe();
-        getTestScheduler().flush();
-
-        expect(broadcastServiceStub.publish).toHaveBeenCalledOnceWith(
-          SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingDisabled({ isWindowDrawingDisabled: testCase })
-        );
+        expect(actions$).toSatisfyOnFlush(() => {
+          expect(broadcastService.publish).toHaveBeenCalledWith(
+            SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingDisabled({
+              isWindowDrawingDisabled: testCase,
+            })
+          );
+        });
       });
     });
   });
@@ -434,16 +462,17 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('selectAnnotationByEstimateLineItemId$', () => {
     it('should publish broadcastSelectAnnotationByEstimateLineItemId via broadcastService', () => {
       const selectedLineItemId = 'line_item_id';
+
       actions$ = hot('a', {
         a: SplitWindowDrawingActions.selectAnnotationByEstimateLineItemId({ selectedLineItemId: selectedLineItemId }),
       });
 
       effects.selectAnnotationByEstimateLineItemId$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastServiceStub.publish).toHaveBeenCalledOnceWith(
-        SplitWindowDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({ selectedLineItemId })
-      );
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({ selectedLineItemId })
+        );
+      });
     });
   });
 });

@@ -1,0 +1,13 @@
+@import 'trimbleThemes/theme.scss';
+
+.no-results-icon {
+  text-align: center;
+}
+
+.no-results-message {
+  color: $col_neutral_gray_6;
+  font-weight: $font-weight-regular;
+  font-family: $sans-serif;
+  font-size: $font-size-14;
+  text-align: center;
+}

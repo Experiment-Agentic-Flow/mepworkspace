@@ -122,6 +122,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       return;
     }
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    if (
+      this.categoryFacade.getSysqueConnectState() &&
+      this.dockedState.selectedCategory !== GlobalConstants.Conduit &&
+      this.dockedState.selectedCategory !== GlobalConstants.CableTray
+    ) {
+      return;
+    }
     const circuitsLabels = (this.dockedState.checkBoxConfigs || []).filter(config => config && 
       config.order !== undefined && config.label !== undefined).sort((a, b) => a.order - b.order).map(config => config.label).join('_');
 
@@ -466,7 +473,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
     this.updateManageDest();
     this.cdr.detectChanges();
-  }
+  }  
 
   public caseNotAvailableDefault(itemName: string): void {
     this.isError = true;
@@ -689,7 +696,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public onCategoryChanged(e: any): void {
-    this.selectedCategory = e.value;
+    this.selectedCategory = e.value;   
     this.categoryChanged.emit(e);
   }
 
