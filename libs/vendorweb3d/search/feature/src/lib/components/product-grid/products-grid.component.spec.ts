@@ -2,11 +2,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductsGridComponent } from './products-grid.component';
 import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { MOCK_PRODUCTS, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
+import { GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import { ElementRef, SimpleChanges } from '@angular/core';
 
 const PER_PAGE = 50;
 const ITEM_HEIGHT = 200;
 const ITEM_WIDTH = 100;
-const COLUMNS = 4;
+const COLUMNS = 3;
 const ROWS = 2;
 const MARGIN = 10;
 const SCROLL_TOP = 50;
@@ -48,12 +50,26 @@ describe('ProductsGridComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ProductsGridComponent],
-      providers: [ProductListScrollService],
+      providers: [
+        ProductListScrollService,
+        {
+          provide: ElementRef,
+          useValue: {
+            nativeElement: {
+              scrollTop: 0,
+              scrollTo: jest.fn(),
+            },
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductsGridComponent);
     component = fixture.componentInstance;
     component.config = mockedConfig;
+    component.columns = COLUMNS;
+    component.items = MOCK_PRODUCTS;
+    component.productContainer = TestBed.inject(ElementRef);
     productListScrollService = TestBed.inject(ProductListScrollService);
     jest.spyOn(productListScrollService, 'init').mockImplementation(() => {});
     jest.spyOn(productListScrollService, 'getStartIndex').mockReturnValue(START_INDEX);
@@ -98,17 +114,6 @@ describe('ProductsGridComponent', () => {
     expect(component.virtualItems.length).toBe(END_INDEX - START_INDEX);
   });
 
-  it('should load next items', () => {
-    component.items = MOCK_PRODUCTS;
-    const expectedIndex = 59;
-    component.startFrom = START_INDEX;
-    component.config = { perPage: PER_PAGE, rows: ROWS } as ProductListConfig;
-    jest.spyOn(component.loadProducts, 'emit');
-
-    component.loadNext(expectedIndex);
-    expect(component.isLoading).toBe(true);
-  });
-
   it('should build container', () => {
     component.buildContainer();
     expect(component.totalHeight).toBe(TOTAL_HEIGHT);
@@ -123,5 +128,113 @@ describe('ProductsGridComponent', () => {
     const setVirtualItemsSpy = jest.spyOn(component, 'setVirtualItems');
     component.onScroll({ target: { scrollTop: 100 } } as unknown as Event);
     expect(setVirtualItemsSpy).toHaveBeenCalledWith(component.startIndex, component.endIndex);
+  });
+
+  it('should scroll correctly for GRID_COLUMN_COUNT_FOUR', () => {
+    component.columns = GRID_COLUMN_COUNT_FOUR;
+    component.endIndex = 12;
+    component.productContainer.nativeElement.scrollTop = 200;
+    const blockDifference =
+      component.endIndex / GRID_COLUMN_COUNT_THREE - Math.ceil(component.endIndex / GRID_COLUMN_COUNT_FOUR);
+    const expectedScrollPosition = 200 - component.config.itemHeight * blockDifference;
+    component.rebuildGridPositions();
+    expect(component.productContainer.nativeElement.scrollTo).toHaveBeenCalledWith(0, expectedScrollPosition);
+  });
+
+  it('should scroll correctly for GRID_COLUMN_COUNT_THREE', () => {
+    component.columns = GRID_COLUMN_COUNT_THREE;
+    component.endIndex = 12;
+    component.productContainer.nativeElement.scrollTop = 200;
+    const blockDifference =
+      component.endIndex / GRID_COLUMN_COUNT_THREE - Math.ceil(component.endIndex / GRID_COLUMN_COUNT_FOUR);
+    const expectedScrollPosition = 200 + component.config.itemHeight * blockDifference;
+    component.rebuildGridPositions();
+    expect(component.productContainer.nativeElement.scrollTo).toHaveBeenCalledWith(0, expectedScrollPosition);
+  });
+
+  it('should handle edge case when endIndex is zero', () => {
+    component.columns = GRID_COLUMN_COUNT_FOUR;
+    component.endIndex = 0;
+    component.productContainer.nativeElement.scrollTop = 200;
+    component.rebuildGridPositions();
+    expect(component.productContainer.nativeElement.scrollTo).toHaveBeenCalledWith(0, 200);
+  });
+
+  it('should call rebuildGridPositions when columns change', () => {
+    const changes: SimpleChanges = {
+      columns: {
+        currentValue: GRID_COLUMN_COUNT_FOUR,
+        previousValue: GRID_COLUMN_COUNT_THREE,
+        firstChange: false,
+        isFirstChange: () => false,
+      },
+    };
+
+    jest.spyOn(component, 'rebuildGridPositions');
+    component.ngOnChanges(changes);
+    expect(component.rebuildGridPositions).toHaveBeenCalled();
+  });
+
+  it('should not call rebuildGridPositions when columns do not change', () => {
+    const changes: SimpleChanges = {
+      items: {
+        currentValue: [],
+        previousValue: [],
+        firstChange: false,
+        isFirstChange: () => false,
+      },
+    };
+    jest.spyOn(component, 'rebuildGridPositions');
+    component.ngOnChanges(changes);
+    expect(component.rebuildGridPositions).not.toHaveBeenCalled();
+  });
+
+  it('should initialize grid and set endIndex when items change', () => {
+    const changes: SimpleChanges = {
+      items: {
+        currentValue: [{ id: 1 }, { id: 2 }] as any,
+        previousValue: [],
+        firstChange: false,
+        isFirstChange: () => false,
+      },
+    };
+    jest.spyOn(component, 'initGrid');
+    component.ngOnChanges(changes);
+    expect(component.initGrid).toHaveBeenCalled();
+    expect(component.endIndex).toBe(component.config.rows * component.columns);
+  });
+
+  it('should set isLoading to true and emit loadProducts when isLoadNext is true', () => {
+    const loadProductsSpy = jest.spyOn(component.loadProducts, 'emit');
+    component.items = MOCK_PRODUCTS.slice(0, 10);
+    component.config.perPage = 10;
+    component.loadNext(9);
+    expect(component.isLoading).toBe(true);
+    expect(loadProductsSpy).toHaveBeenCalledWith(true);
+  });
+
+  it('should not set isLoading to true or emit loadProducts when isLoadNext is false', () => {
+    const loadProductsSpy = jest.spyOn(component.loadProducts, 'emit');
+    component.loadNext(8);
+    expect(component.isLoading).toBe(false);
+    expect(loadProductsSpy).not.toHaveBeenCalled();
+  });
+
+  it('should handle case when items length is not equal to perPage', () => {
+    component.items = MOCK_PRODUCTS.slice(0, 5);
+    const loadProductsSpy = jest.spyOn(component.loadProducts, 'emit');
+
+    component.loadNext(4);
+
+    expect(component.isLoading).toBe(false);
+    expect(loadProductsSpy).not.toHaveBeenCalled();
+  });
+
+  it('should handle case when items length is equal to perPage but index is not at the end', () => {
+    component.items = MOCK_PRODUCTS.slice(0, 10);
+    const loadProductsSpy = jest.spyOn(component.loadProducts, 'emit');
+    component.loadNext(5);
+    expect(component.isLoading).toBe(false);
+    expect(loadProductsSpy).not.toHaveBeenCalled();
   });
 });
