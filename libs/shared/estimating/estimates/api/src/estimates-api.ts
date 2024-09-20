@@ -14,5 +14,4 @@ export abstract class EstimatesApi {
   laborUnits$: Observable<LaborUnits>;
   abstract editEstimate(estimate: Estimate);
   abstract clearSelectedEstimate();
-  // abstract selectEstimate(estimateId: string);
 }

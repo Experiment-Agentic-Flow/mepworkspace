@@ -14,11 +14,9 @@ export class HcuiEstimatesApiService implements HcuiEstimatesApi, OnDestroy {
   readonly estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
   readonly currencySymbol$: Observable<string>;
   readonly selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
-  isOnManageEstimate$: Observable<boolean>;
 
   constructor(private hcuiEstimatesFacade: HcuiEstimatesFacade) {
     this.estimateWbsTreeList$ = this.hcuiEstimatesFacade.wbsTreeList$;
-    this.isOnManageEstimate$ = this.hcuiEstimatesFacade.isOnManageEstimate$;
     this.currencySymbol$ = this.hcuiEstimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
       filter((data) => !!data),
@@ -27,10 +25,6 @@ export class HcuiEstimatesApiService implements HcuiEstimatesApi, OnDestroy {
       })
     );
     this.selectedEstimatePhysicalDrawings$ = this.hcuiEstimatesFacade.selectedEstimatePhysicalDrawings$;
-  }
-
-  setIsOnManageEstimate(isOnManageEstimate: boolean) {
-    this.hcuiEstimatesFacade.setIsOnManageEstimate(isOnManageEstimate);
   }
 
   ngOnDestroy() {
