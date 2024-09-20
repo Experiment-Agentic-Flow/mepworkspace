@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { Subject, takeUntil } from 'rxjs';
+import { PopupActionsConfig, PopupType, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { Observable } from 'rxjs';
 import { files } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
@@ -10,11 +10,16 @@ import { files } from '@hcworkspace/vendorweb3d/shared/model';
   styleUrl: './product-popup.component.scss',
 })
 export class ProductPopupComponent implements OnInit {
-  private unsubscribe$ = new Subject<void>();
-  showPopup: boolean;
-  product: ProductCore;
+  showPopup$: Observable<boolean>;
+  product$: Observable<ProductCore>;
   files: ProductFile[] = files;
-  constructor(private popupControlService: PopupControlService) {}
+  buttonConfig: PopupActionsConfig = {
+    icon: '/assets/images/icons/list-alt-add-24.svg',
+    text: 'Add to Download List',
+  };
+  popupTitleType: string = PopupType.Product;
+
+  constructor(private PopupControlService: PopupControlService) {}
 
   ngOnInit() {
     this.initPopup();
@@ -22,23 +27,15 @@ export class ProductPopupComponent implements OnInit {
   }
 
   private initPopup() {
-    this.popupControlService.showPopup.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.showPopup = value;
-    });
+    this.showPopup$ = this.PopupControlService.showProductPopup;
   }
 
   private initProduct() {
-    this.popupControlService.data.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.product = value;
-    });
+    this.product$ = this.PopupControlService.data;
   }
 
   handlePopupHiding() {
-    this.popupControlService.switchPopup(false);
-    this.popupControlService.setData(null);
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
+    this.PopupControlService.switchPopup(false, PopupType.Product);
+    this.PopupControlService.setData(null);
   }
 }
