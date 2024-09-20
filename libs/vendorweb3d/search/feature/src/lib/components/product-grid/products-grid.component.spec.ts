@@ -137,7 +137,7 @@ describe('ProductsGridComponent', () => {
     const blockDifference =
       component.endIndex / GRID_COLUMN_COUNT_THREE - Math.ceil(component.endIndex / GRID_COLUMN_COUNT_FOUR);
     const expectedScrollPosition = 200 - component.config.itemHeight * blockDifference;
-    component.rebuildGridPositions();
+    component.recalculateGridPositions();
     expect(component.productContainer.nativeElement.scrollTo).toHaveBeenCalledWith(0, expectedScrollPosition);
   });
 
@@ -148,7 +148,7 @@ describe('ProductsGridComponent', () => {
     const blockDifference =
       component.endIndex / GRID_COLUMN_COUNT_THREE - Math.ceil(component.endIndex / GRID_COLUMN_COUNT_FOUR);
     const expectedScrollPosition = 200 + component.config.itemHeight * blockDifference;
-    component.rebuildGridPositions();
+    component.recalculateGridPositions();
     expect(component.productContainer.nativeElement.scrollTo).toHaveBeenCalledWith(0, expectedScrollPosition);
   });
 
@@ -156,7 +156,7 @@ describe('ProductsGridComponent', () => {
     component.columns = GRID_COLUMN_COUNT_FOUR;
     component.endIndex = 0;
     component.productContainer.nativeElement.scrollTop = 200;
-    component.rebuildGridPositions();
+    component.recalculateGridPositions();
     expect(component.productContainer.nativeElement.scrollTo).toHaveBeenCalledWith(0, 200);
   });
 
@@ -170,9 +170,9 @@ describe('ProductsGridComponent', () => {
       },
     };
 
-    jest.spyOn(component, 'rebuildGridPositions');
+    jest.spyOn(component, 'recalculateGridPositions');
     component.ngOnChanges(changes);
-    expect(component.rebuildGridPositions).toHaveBeenCalled();
+    expect(component.recalculateGridPositions).toHaveBeenCalled();
   });
 
   it('should not call rebuildGridPositions when columns do not change', () => {
@@ -184,9 +184,9 @@ describe('ProductsGridComponent', () => {
         isFirstChange: () => false,
       },
     };
-    jest.spyOn(component, 'rebuildGridPositions');
+    jest.spyOn(component, 'recalculateGridPositions');
     component.ngOnChanges(changes);
-    expect(component.rebuildGridPositions).not.toHaveBeenCalled();
+    expect(component.recalculateGridPositions).not.toHaveBeenCalled();
   });
 
   it('should initialize grid and set endIndex when items change', () => {
@@ -236,5 +236,43 @@ describe('ProductsGridComponent', () => {
     component.loadNext(5);
     expect(component.isLoading).toBe(false);
     expect(loadProductsSpy).not.toHaveBeenCalled();
+  });
+
+  it('should set endIndex correctly when columns change to GRID_COLUMN_COUNT_FOUR', () => {
+    const expectedValue = 10;
+    component.columns = GRID_COLUMN_COUNT_FOUR;
+    component.endIndex = expectedValue;
+
+    component.recalculateGridIndex(GRID_COLUMN_COUNT_THREE);
+
+    expect(component.endIndex).toBe(expectedValue);
+  });
+
+  it('should set endIndex correctly when columns change to GRID_COLUMN_COUNT_THREE from GRID_COLUMN_COUNT_FOUR', () => {
+    const expectedValue = 20;
+    component.columns = GRID_COLUMN_COUNT_THREE;
+    component.endIndex = expectedValue;
+
+    component.recalculateGridIndex(GRID_COLUMN_COUNT_FOUR);
+
+    expect(component.endIndex).toBe(expectedValue);
+  });
+
+  it('should not change endIndex when columns change to GRID_COLUMN_COUNT_THREE from GRID_COLUMN_COUNT_FOUR and endIndex is greater', () => {
+    component.columns = GRID_COLUMN_COUNT_THREE;
+    component.endIndex = 30;
+
+    component.recalculateGridIndex(GRID_COLUMN_COUNT_FOUR);
+
+    expect(component.endIndex).toBe(30);
+  });
+
+  it('should not change endIndex when columns change to GRID_COLUMN_COUNT_FOUR and endIndex is already correct', () => {
+    component.columns = GRID_COLUMN_COUNT_FOUR;
+    component.endIndex = component.config.rows * component.columns;
+
+    component.recalculateGridIndex(GRID_COLUMN_COUNT_THREE);
+
+    expect(component.endIndex).toBe(component.config.rows * component.columns);
   });
 });
