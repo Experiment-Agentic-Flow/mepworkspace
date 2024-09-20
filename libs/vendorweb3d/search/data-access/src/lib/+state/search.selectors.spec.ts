@@ -59,7 +59,6 @@ describe('Search Selectors', () => {
         selectedSchedule: mockSelectedSchedule,
         schedule,
         toggleTreeView: true,
-        searchBreadcrumbs: [],
         products: PRODUCTS_OBJECT,
       },
     };
@@ -72,7 +71,6 @@ describe('Search Selectors', () => {
         schedule,
         selectedSchedule: mockSelectedSchedule,
         toggleTreeView: true,
-        searchBreadcrumbs: [],
         products: PRODUCTS_EMPTY_STATE,
       };
       const state = {
@@ -82,42 +80,6 @@ describe('Search Selectors', () => {
       const result = getSearchState(state);
 
       expect(result).toBe(mockSearchState);
-    });
-  });
-
-  describe('getSearchBreadcrumbs', () => {
-    it('should return search breadcrumbs', () => {
-      storeState = {
-        search: {
-          ...storeState.search,
-          searchBreadcrumbs: [{ name: 'search', path: '/search' }],
-        },
-      };
-      const result = searchQuery.getSearchBreadcrumbs(storeState);
-
-      expect(result).toEqual([{ name: 'search', path: '/search' }]);
-    });
-
-    it('should handle empty breadcrumbs', () => {
-      storeState = {
-        search: {
-          ...storeState.search,
-          searchBreadcrumbs: [],
-        },
-      };
-      const result = searchQuery.getSearchBreadcrumbs(storeState);
-      expect(result).toEqual([]);
-    });
-
-    it('should handle undefined searchBreadcrumbs', () => {
-      storeState = {
-        search: {
-          ...storeState.search,
-          searchBreadcrumbs: undefined,
-        },
-      };
-      const result = searchQuery.getSearchBreadcrumbs(storeState);
-      expect(result).toEqual(undefined);
     });
   });
 
