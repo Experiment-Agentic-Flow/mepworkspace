@@ -10,4 +10,7 @@ export abstract class HcuiEstimatesApi {
     estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
     currencySymbol$: Observable<string>;
     selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
+    abstract setIsOnManageEstimate(isOnManageEstimate: boolean);
+    isOnManageEstimate$: Observable<boolean>;
+
 }

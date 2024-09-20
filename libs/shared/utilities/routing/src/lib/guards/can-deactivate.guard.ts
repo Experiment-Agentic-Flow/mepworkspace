@@ -16,6 +16,10 @@ export class CanDeactivateGuard  {
     currentState: RouterStateSnapshot,
     nextState?: RouterStateSnapshot
   ): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
-    return component.canDeactivate ? component.canDeactivate() : true;
+
+   if(!component){
+      return false;
+   }
+    return component.canDeactivate ? component.canDeactivate() : false;
   }
 }
