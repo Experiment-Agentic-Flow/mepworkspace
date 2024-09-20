@@ -43,8 +43,4 @@ export class EstimatesApiService implements EstimatesApi {
     this.estimatefacade.clearSelectedEstimate();
   }
 
-  // selectEstimate(estimateId: string){
-  //   this.estimatefacade.selectEstimate(estimateId);
-  // }
-
 }
