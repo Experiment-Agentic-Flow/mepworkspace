@@ -11,25 +11,39 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 })
 export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestroy {
   @ViewChild('editIconEl') editIconEl!: ElementRef;
+  @ViewChild('editNameInput') editNameInput!: ElementRef;
 
   @Input() selectedProject: ProcurementProject;
   private _productItem: ProductItem;
   isEditing = false;
+  isEditingName = false;
+  unsubscribe$ = new Subject<void>();
+  isCommentFieldVisible: boolean;
+  comment: string = '';
+  productName: string = '';
 
   @Input()
   set productItem(item: ProductItem) {
-    this._productItem = item;
+    this._productItem = { ...item, comment: item?.comment || '' };
     this.comment = item?.comment?.trim();
+    this.productName = item?.productName;
     this.isCommentFieldVisible = item?.comment?.trim().length > 0;
+
+    if (item?.isCustom && !item?.productName) {
+      this.startEditName();
+    }
   }
 
   get productItem(): ProductItem {
     return this._productItem;
   }
 
-  unsubscribe$ = new Subject<void>();
-  isCommentFieldVisible: boolean;
-  comment: string = '';
+  get isNameInEditMode(): boolean {
+    return (
+      (this.productItem.isCustom && !this.productItem?.productName?.length) ||
+      (this.productItem.isCustom && this.isEditingName)
+    );
+  }
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
@@ -74,7 +88,7 @@ export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestr
   }
 
   onFocusOut(): void {
-    if (!this.comment.length && this.productItem.comment.length) {
+    if (!this.comment?.length && this.productItem?.comment?.length) {
       this.projectsFacade.addQuickListItemComment(this.selectedProject?.id, this.productItem, '');
       this.isEditing = !this.isEditing;
 
@@ -104,5 +118,33 @@ export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestr
     }
     const { quantity, quantityUom } = this.productItem;
     return { counter: quantity, uom: quantityUom, step: 100 };
+  }
+
+  onCustomNameFocusOut(): void {
+    if (!this.productName?.trim().length && this.isNameInEditMode && this.productItem.productName.trim()?.length) {
+      this.productName = this.productItem?.productName;
+      this.isEditingName = false;
+
+      return;
+    }
+
+    if (!this.productName?.trim().length) {
+      this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.productItem.id);
+    } else {
+      this.projectsFacade.updateCustomQuickListItemName(this.selectedProject?.id, this.productItem, this.productName);
+    }
+  }
+
+  onCustomNameChange(name: string): void {
+    this.productName = this.productName.trim();
+  }
+
+  startEditName(): void {
+    this.isEditingName = true;
+
+    // Wait for the next change detection cycle to set focus
+    setTimeout(() => {
+      this.editNameInput?.nativeElement.focus();
+    }, 100);
   }
 }

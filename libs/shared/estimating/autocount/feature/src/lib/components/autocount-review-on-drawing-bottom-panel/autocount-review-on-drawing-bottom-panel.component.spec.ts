@@ -176,13 +176,13 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
     });
   });
 
-  describe('onReviewSymbolsInGrid', () => {
-    it('should call reviewSymbolsInGrid from autocountFacade', () => {
+  describe('onReviewInGrid', () => {
+    it('should call reviewInGrid from autocountFacade', () => {
       createComponent();
 
-      component.onReviewSymbolsInGrid();
+      component.onReviewInGrid();
 
-      expect(autocountFacade.reviewSymbolsInGrid).toHaveBeenCalled();
+      expect(autocountFacade.reviewInGrid).toHaveBeenCalled();
     });
   });
 

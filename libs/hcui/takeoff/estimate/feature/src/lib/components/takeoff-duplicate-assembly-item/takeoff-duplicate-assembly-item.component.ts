@@ -140,7 +140,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
         //which will be used when the price and labor are calculated before changing them
         if (assembly.assemblyType != null) {
           components.forEach((lineItem) => {
-            const calculationBase = this.assemblyCalculationService.getCalculationBase(lineItem);
+            const calculationBase = lineItem.assemblyProperties.calculationBase;
             if (calculationBase === CalculationBaseType.Length) {
               lineItem.quantity = lineItem.quantity / assembly.assemblyLength;
             } else if (calculationBase === CalculationBaseType.Absolute ) {

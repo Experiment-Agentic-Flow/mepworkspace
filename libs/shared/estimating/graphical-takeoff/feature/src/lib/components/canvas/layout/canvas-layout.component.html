@@ -5,6 +5,7 @@
         <h3>{{ leftPanelTitle }}</h3>
         <i
           *ngIf="leftPanelClose.observers.length > 0"
+          id="closeLeftCanvasPanelBtn"
           class="modus-icons"
           role="button"
           (click)="onLeftPanelCloseClick()"

@@ -65,8 +65,7 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyItems: action.assembly.items.map((item) => {
       let totalQuantity = item.totalQuantity ?? 0;
 
-      const calculationBase = getCalculationBase(item);
-      if (calculationBase === CalculationBaseType.Count) {
+      if (item.calculationBase === CalculationBaseType.Count) {
         if (typeof action.assembly.count === 'number' && !Number.isNaN(action.assembly.count)) {
           totalQuantity = (item.quantity * action.assembly.count) / item.frequency;
         } else {
@@ -74,7 +73,7 @@ export const assemblyTakeoffReducer = createReducer(
         }
       }
 
-      if (calculationBase === CalculationBaseType.Length) {
+      if (item.calculationBase === CalculationBaseType.Length) {
         if (typeof action.assembly.length === 'number' && !Number.isNaN(action.assembly.length)) {
           totalQuantity = (item.quantity * action.assembly.length) / item.frequency;
         } else {
@@ -82,13 +81,12 @@ export const assemblyTakeoffReducer = createReducer(
         }
       }
 
-      if (calculationBase === CalculationBaseType.Absolute) {
+      if (item.calculationBase === CalculationBaseType.Absolute) {
         totalQuantity = item.quantity;
       }
 
       return {
         ...item,
-        calculationBase: calculationBase,
         totalQuantity: totalQuantity,
         priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
         laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
@@ -232,7 +230,6 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyItemsAction.assemblyItemDetailsLoaded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
 
-    action.item.calculationBase = getCalculationBase(action.item);
     alignCalculationBase(
       action.item,
       state.assemblyType,
@@ -276,7 +273,6 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyItemsAction.assemblyCustomItemAdded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
 
-    action.item.calculationBase = getCalculationBase(action.item);
     alignCalculationBase(
       action.item,
       state.assemblyType,
@@ -353,17 +349,3 @@ const alignCalculationBase = (
   }
 };
 
-// TODO HON-27771 review implementation and usage after
-const getCalculationBase = (assemblyItem: AssemblyItem): CalculationBaseType => {
-  //Fallback to Count
-  let calculationBase = CalculationBaseType.Count;
-  if (assemblyItem.calculationBase) {
-    calculationBase = assemblyItem.calculationBase;
-  } else {
-    if (assemblyItem.measureType === ItemMeasureType.Length) {
-      calculationBase = CalculationBaseType.Length;
-    }
-  }
-
-  return calculationBase;
-};
