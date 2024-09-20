@@ -27,22 +27,6 @@
   padding-left: 8px;
 }
 
-:host ::ng-deep #mepGrid .dx-datagrid-headers .dx-datagrid-content {
-  margin-bottom: 0;
-}
-
-:host ::ng-deep #mepGrid .dx-datagrid .dx-gridbase-container .dx-datagrid-borders .dx-datagrid-rowsview {
-  border-top: 0;
-}
-
-:host ::ng-deep #mepGrid .dx-datagrid-rowsview .dx-datagrid-content {
-  margin-top: -1px;
-}
-
-:host ::ng-deep .dx-datagrid-headers .dx-bordered-top-view {
-  margin-top: -1px;
-}
-
 :host ::ng-deep #mepGrid .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
   border-bottom-width: 1px;
 }

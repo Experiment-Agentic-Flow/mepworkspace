@@ -36,7 +36,11 @@
 :host ::ng-deep #assemblyDetailsGridContainer {
   .dx-datagrid {
     .dx-datagrid-rowsview {
-      border: none;
+        //Enforce second bottom border after DevExtreme 24.1 upgrade
+        border-top: 1px solid #B7B9C3;
+        border-right: none;
+        border-bottom: none;
+        border-left: none;
     }
   }
   .dx-toolbar .dx-toolbar-items-container {
