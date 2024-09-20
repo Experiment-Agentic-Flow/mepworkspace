@@ -4,6 +4,7 @@ import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.mode
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 export const SEARCH_FEATURE_KEY = 'search';
 
@@ -40,7 +41,7 @@ export const initialState: Vendorweb3dSearchState = {
     recordCount: null,
     loading: false,
   },
-  gridColumnCount: 3,
+  gridColumnCount: GRID_COLUMN_COUNT_THREE,
 };
 
 export const searchReducer = createReducer(
