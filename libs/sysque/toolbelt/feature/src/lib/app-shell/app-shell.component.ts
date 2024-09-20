@@ -489,12 +489,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
       }
       const response: SysQueGaugeReturnCodes = JSON.parse(event.newValue);
       if (response === SysQueGaugeReturnCodes.ResetAll) {
-        this.facade.updateLocalStorage(GlobalConstants.EXISTING_DOCK_STATE, null);
-        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
+       this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
+       this.facade.updateLocalStorage(GlobalConstants.RELOAD_FITTINGS, true);
         this.cd.detectChanges();
       }
       if (response === SysQueGaugeReturnCodes.Reset) {
-        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
+        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);      
       }
       if (response === SysQueGaugeReturnCodes.FaceBased) {
         this.getFaceBasedAlertInfo();

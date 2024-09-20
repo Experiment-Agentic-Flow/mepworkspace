@@ -122,8 +122,11 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       return;
     }
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-
-    if (this.categoryFacade.getLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON) && this.dockedState.selectedCategory === GlobalConstants.FieldFabConduit) {
+    if (
+      this.categoryFacade.getSysqueConnectState() &&
+      this.dockedState.selectedCategory !== GlobalConstants.Conduit &&
+      this.dockedState.selectedCategory !== GlobalConstants.CableTray
+    ) {
       return;
     }
     const circuitsLabels = (this.dockedState.checkBoxConfigs || []).filter(config => config && 
