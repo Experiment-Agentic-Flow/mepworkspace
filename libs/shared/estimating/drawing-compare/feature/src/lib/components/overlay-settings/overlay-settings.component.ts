@@ -60,8 +60,7 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
 
   unsubscribe$ = new Subject<void>();
 
-  constructor(
-    private overlaySettingsService: OverlaySettingsService) {}
+  constructor(private overlaySettingsService: OverlaySettingsService) {}
   
   ngOnChanges(changes: SimpleChanges) {
     this.loadEntries();

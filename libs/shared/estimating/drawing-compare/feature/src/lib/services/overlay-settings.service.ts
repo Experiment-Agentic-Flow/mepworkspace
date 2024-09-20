@@ -1,40 +1,25 @@
 import { Injectable } from '@angular/core';
-import { ActiveCanvas } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Injectable()
 export class OverlaySettingsService {
   
-  constructor() {}
+  constructor(private canvasManager: CanvasManager) {}
 
   hideImage(isOverlayImage: boolean) {
-    this.changeImageOpacity(isOverlayImage, 0);
+    this.canvasManager.hideImage(isOverlayImage);
   }
 
   showImage(isOverlayImage: boolean, withOpacity: number) {
-    this.changeImageOpacity(isOverlayImage, withOpacity);
+    this.canvasManager.showImage(isOverlayImage, withOpacity);
   }
 
   changeImageOpacity(isOverlayImage: boolean, opacity: number) {
-    const image = (
-      isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage : ActiveCanvas.backgroundCanvas.backgroundImage
-    ) as fabric.Image;
-    if (image) {
-      image.opacity = opacity;
-    }
-
-    ActiveCanvas.requestRenderAll();
+    this.canvasManager.changeImageOpacity(isOverlayImage, opacity);
   }
 
   changeImageColor(isOverlayImage: boolean, color: string) {
-    const image = (
-      isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage : ActiveCanvas.backgroundCanvas.backgroundImage
-    ) as fabric.Image;
-
-    if (image) {
-      ActiveCanvas.applyColorToImage(image, color);
-    }
-
-    ActiveCanvas.requestRenderAll();
+    this.canvasManager.changeImageColor(isOverlayImage, color);
   }
 
 }
