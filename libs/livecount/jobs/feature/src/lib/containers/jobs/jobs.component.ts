@@ -9,9 +9,7 @@ import { JobsPageConfig } from './configuration/jobs-page-config';
 import { ActivatedRoute } from '@angular/router';
 import { JobsPageConfigFactory } from './configuration/jobs-page-config-factory';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { combineLatest, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
 import { cloneDeep } from 'lodash';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 
@@ -41,8 +39,13 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   hideEditEstimateButton = false;
   isNewJob: boolean;
   isOnManageEstimate = false;
+  private isEditJobOn$ = new BehaviorSubject<boolean>(false);
 
-  constructor(private jobsPageConfig: JobsPageConfig, private stateService: StateService, public estimatesApi: EstimatesApi, private hcuiEstimatesApi:HcuiEstimatesApi, private estimatesFacade: HcuiEstimatesFacade) {
+  constructor(
+    private jobsPageConfig: JobsPageConfig,
+    private stateService: StateService,
+    public estimatesApi: EstimatesApi,
+  ) {
     this.gridOptions = this.jobsPageConfig.gridOptions;
     this.showAllJobs = this.jobsPageConfig.showAllJobs;
 
@@ -74,18 +77,15 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   }
 
   ngOnInit(): void {
-    // this.estimatesFacade.isOnManageEstimate$.pipe(filter((isOnManageEstimate) => !!isOnManageEstimate)).subscribe((isOnManageEstimate) => {
-    //   this.isOnManageEstimate = isOnManageEstimate;
-    // });
-
-    combineLatest([this.estimatesApi.selectedEstimate$, this.hcuiEstimatesApi.isOnManageEstimate$])
+    combineLatest([this.estimatesApi.selectedEstimate$,this.isEditJobOn$])
       .pipe(
-        filter(([selectedEstimate, isOnManageEstimate]) => !!selectedEstimate && isOnManageEstimate),
+        filter(([selectedEstimate,isEditJobClicked]) => !!selectedEstimate && isEditJobClicked),
         takeUntilDestroyed(this.destroy)
       )
-      .subscribe(([estimate, isOnManageEstimate]) => {
+      .subscribe(([estimate]) => {
         const selectedEstimate = cloneDeep(estimate);
         this.selectedEstimate = selectedEstimate;
+        this.isCreateJobPopUpVisible = true;
       });
   }
 
@@ -98,7 +98,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
     this.isNewJob = false;
     this.isCreateJobPopUpVisible = false;
     this.estimatesApi.clearSelectedEstimate();
-    this.hcuiEstimatesApi.setIsOnManageEstimate(false);
+    this.isEditJobOn$.next(false);
   }
 
   onCopyEstimate(estimate: Estimate) {
@@ -118,15 +118,11 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   }
 
   onEditEstimate(estimate: Estimate) {
-    this.isCreateJobPopUpVisible = true;
-    this.selectedEstimate = estimate;
-    this.hcuiEstimatesApi.setIsOnManageEstimate(true);
     this.stateService.selectEstimate(estimate.id);
+    this.isEditJobOn$.next(true);
   }
 
   canDeactivate(): boolean | Observable<boolean> {
     return !this.isOnManageEstimate;
   }
-
-  
 }
