@@ -90,7 +90,6 @@ const routes: Routes = [
     path: ROUTE_PATHS.JOBS,
     children: [...jobsRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard],
-    canDeactivate: [CanDeactivateGuard],
     data: {
       projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
       menuType: menuType.projects,
