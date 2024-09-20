@@ -26,16 +26,21 @@ export const projectsEffectsInit = createAction('[Search] Init');
 
 export const loadProducts = createAction(
   '[Search] Load Products',
-  props<{ searchWords: string; startIndex: number; recordCount: number }>(),
+  props<{ searchWords: string; startIndex: number; recordCount: number }>()
 );
 
-export const loadProductsSuccess = createAction('[Search] Load Products Success', props<{
-  products: Product[],
-  searchWords: string,
-  startIndex: number,
-  recordCount: number
-}>());
+export const loadProductsSuccess = createAction(
+  '[Search] Load Products Success',
+  props<{
+    products: Product[];
+    searchWords: string;
+    startIndex: number;
+    recordCount: number;
+  }>()
+);
 
 export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());
 
 export const clearSearchResults = createAction('[Search] Clear Search Results');
+
+export const setGridColumnCount = createAction('[Search] Grid Column Count', props<{ count: number }>());

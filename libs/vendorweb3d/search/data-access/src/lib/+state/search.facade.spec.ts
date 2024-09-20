@@ -7,6 +7,7 @@ import * as SearchActions from './search.actions';
 import { SearchPartialState } from './search.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MOCK_RECORD_COUNT, MOCK_SEARCH_KEY, MOCK_START_INDEX } from '@hcworkspace/vendorweb3d/shared/model';
+import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -102,4 +103,22 @@ describe('SearchFacade', () => {
     });
   });
 
+  describe('setGridColumnCount', () => {
+    it('should dispatch an action to set grid column count', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+
+      const subject = TestBed.inject(Vendorweb3dSearchFacade);
+      subject.setGridColumnCount(GRID_COLUMN_COUNT_THREE);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SearchActions.setGridColumnCount({ count: GRID_COLUMN_COUNT_THREE })
+      );
+    });
+
+    it('should dispatch an action to set null grid column count', () => {
+      searchFacade.setGridColumnCount(null);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setGridColumnCount({ count: null }));
+    });
+  });
 });
