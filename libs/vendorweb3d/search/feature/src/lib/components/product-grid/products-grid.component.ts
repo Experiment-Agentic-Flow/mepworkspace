@@ -1,4 +1,14 @@
-import { Component, Input, OnChanges, OnInit, Output, SimpleChanges, EventEmitter } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  SimpleChanges,
+  EventEmitter,
+  ViewChild,
+  ElementRef,
+} from '@angular/core';
 import {
   ProductCore,
   ProductListConfig,
@@ -15,6 +25,7 @@ import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/data-a
 })
 export class ProductsGridComponent implements OnInit, OnChanges {
   @Input() items: ProductCore[] = [];
+  @Input() columns: number;
   @Input() startFrom: number;
   @Input() searchKey: string;
   @Input() config: ProductListConfig;
@@ -29,22 +40,34 @@ export class ProductsGridComponent implements OnInit, OnChanges {
   startIndex = 0;
   endIndex = 0;
   scrollPadding = 18;
+  @ViewChild('productContainer') productContainer: ElementRef;
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductTilePosition = ProductTilePosition;
   constructor(private productListScrollService: ProductListScrollService) {}
 
   ngOnInit() {
-    this.endIndex = this.config.rows * this.config.columns;
+    this.endIndex = this.config.rows * this.columns;
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.items) {
-      this.endIndex = this.endIndex !== 0 ? this.endIndex : this.config.rows * this.config.columns;
-      this.isLoading = false;
-      this.productListScrollService.init(this.config, this.items.length);
-      this.buildContainer();
+    if (changes.columns) {
+      this.initGrid();
+      if (this.productContainer) {
+        this.productContainer.nativeElement.scrollTo(0, 0);
+      }
     }
+
+    if (changes.items) {
+      this.endIndex = this.endIndex !== 0 ? this.endIndex : this.config.rows * this.columns;
+      this.initGrid();
+    }
+  }
+
+  initGrid() {
+    this.isLoading = false;
+    this.productListScrollService.init(this.config, this.items.length, this.columns);
+    this.buildContainer();
   }
 
   onScroll(event: Event) {
@@ -57,7 +80,7 @@ export class ProductsGridComponent implements OnInit, OnChanges {
       this.startIndex = this.productListScrollService.getStartIndex(rangeStart);
       this.endIndex = this.productListScrollService.getEndIndex(rangeEnd);
 
-      if (this.endIndex - this.config.columns < this.items.length) {
+      if (this.endIndex - this.columns < this.items.length) {
         this.setVirtualItems(this.startIndex, this.endIndex);
       }
     }
@@ -83,8 +106,7 @@ export class ProductsGridComponent implements OnInit, OnChanges {
   }
   loadNext(index: number) {
     const nextItems = this.items.length === this.config.perPage ? this.config.perPage : this.items.length;
-    const isLoadNext = index + 1 === nextItems && this.config.perPage > this.config.rows * this.config.columns;
-
+    const isLoadNext = index + 1 === nextItems && this.config.perPage > this.config.rows * this.columns;
     if (isLoadNext) {
       this.isLoading = true;
       this.loadProducts.emit(true);

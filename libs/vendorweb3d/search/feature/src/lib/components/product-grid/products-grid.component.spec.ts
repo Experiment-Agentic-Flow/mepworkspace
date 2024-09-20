@@ -72,7 +72,7 @@ describe('ProductsGridComponent', () => {
   });
 
   it('should initialize endIndex on ngOnInit', () => {
-    component.config = { rows: ROWS, columns: COLUMNS } as ProductListConfig;
+    component.config = { rows: ROWS } as ProductListConfig;
     component.ngOnInit();
     expect(component.endIndex).toBe(ROWS * COLUMNS);
   });
@@ -102,7 +102,7 @@ describe('ProductsGridComponent', () => {
     component.items = MOCK_PRODUCTS;
     const expectedIndex = 59;
     component.startFrom = START_INDEX;
-    component.config = { perPage: PER_PAGE, rows: ROWS, columns: COLUMNS } as ProductListConfig;
+    component.config = { perPage: PER_PAGE, rows: ROWS } as ProductListConfig;
     jest.spyOn(component.loadProducts, 'emit');
 
     component.loadNext(expectedIndex);
@@ -117,7 +117,7 @@ describe('ProductsGridComponent', () => {
   });
 
   it('should call setVirtualItems if endIndex - config.columns < items.length', () => {
-    component.config = { rows: ROWS, columns: COLUMNS, perPage: PER_PAGE } as ProductListConfig;
+    component.config = { rows: ROWS, perPage: PER_PAGE } as ProductListConfig;
     component.items = MOCK_PRODUCTS;
     component.endIndex = END_INDEX;
     const setVirtualItemsSpy = jest.spyOn(component, 'setVirtualItems');

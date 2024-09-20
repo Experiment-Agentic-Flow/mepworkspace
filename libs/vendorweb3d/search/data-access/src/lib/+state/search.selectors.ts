@@ -9,11 +9,13 @@ const getToggleTreeView = createSelector(getSearchState, (state) => state.toggle
 const getSelectSchedule = createSelector(getSearchState, (state) => state.selectedSchedule);
 const getSearchBreadcrumbs = createSelector(getSearchState, (state: Vendorweb3dSearchState) => state.searchBreadcrumbs);
 const getAllProducts = createSelector(getSearchState, (state) => state.products);
+const getGridColumnCount = createSelector(getSearchState, (state) => state.gridColumnCount);
 
 export const searchQuery = {
   getSearchBreadcrumbs,
   getTreeData,
   getToggleTreeView,
   getSelectSchedule,
-  getAllProducts
+  getAllProducts,
+  getGridColumnCount,
 };
