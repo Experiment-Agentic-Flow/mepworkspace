@@ -1905,4 +1905,16 @@ describe('SystemPanelFrameComponent', () => {
     // Assert
     expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'Category1' });
   });
+  
+  it('should handle RELOAD_FITTINGS event', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.RELOAD_FITTINGS,
+      newValue: 'true',
+    });
+
+    component.storageEventListener(event);
+
+    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.system, component.selectedCategory, false);
+  });
+
 });

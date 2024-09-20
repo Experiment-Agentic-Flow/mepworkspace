@@ -142,37 +142,7 @@ describe('SysQueGaugeFacade', () => {
     expect(gaugeService.getSysQueConnectFittingVariables).toHaveBeenCalled();
     expect(result).toEqual(expectedVariables);
   });
-
-  it('should retrieve the existing dockable state from local storage', () => {
-    const expectedState: SysqueElectricalState = {
-      selectedSystem: 'system',
-      selectedCategory: 'category',
-      onlyFittingProcess: false,
-      isHangerNeeded: false,
-      systemList: [],
-      categoryList: [],
-      fittingList: [],
-      checkBoxConfigs: [],
-      isCableTrayClearanceNeeded: false,
-      showCategoryList: false,
-      showAddFittingBtn: false,
-      processingEnabled: undefined,
-      showNonStandard: undefined,
-      cableTrayNumberText: [],
-      projectName: '',
-      projectAndPanelName: [],
-      wirefillSpec: '',
-      panelName: ''
-    };
   
-    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedState);
-  
-    const result = facade.getExistingDockableState();
-  
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.EXISTING_DOCK_STATE);
-    expect(result).toEqual(expectedState);
-  });
-
   it('should get selected system name', () => {
     const expectedSystemName = 'testSystemName';
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedSystemName);

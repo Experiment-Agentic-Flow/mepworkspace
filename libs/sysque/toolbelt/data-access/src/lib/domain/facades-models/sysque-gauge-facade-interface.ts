@@ -43,13 +43,7 @@ export interface ISysQueGaugeFacade {
    * Closes the window.
    */
   closeWindow(): void;
-
-  /**
-   * Retrieves the existing dockable state.
-   * @returns The existing SysqueElectricalState.
-   */
-  getExistingDockableState(): SysqueElectricalState;
-
+  
    /**
    * Retrieves the system name of the selected element.
    * @returns The selected element system name.

@@ -115,7 +115,6 @@ export class GlobalConstants {
   public static IS_DIRECT_TAKEOFF_ENABLED = 'isDirectTakeOffEnabled';
   public static SYSQUE_CONNECT_RESULT = 'sysQueConnectResult';
   public static SHOW_ACRYLIC_SURFACE = 'showAcrylicSurface';
-  public static EXISTING_DOCK_STATE = 'existingDockState';
   public static DOWNLOAD_MISSING_FAMILIES = 'downloadMissingFamilies';
   public static UPDATE_FAMILIES = 'updateFamilies';
   public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
@@ -125,6 +124,7 @@ export class GlobalConstants {
   public static UPDATE_PROJECT_LIST = 'updateProjectList';
   public static UPDATE_PANEL_LIST = 'updatePanelList';
   public static SYSQUE_CONNECT_SYSTEM_NAME = 'sysQueConnectSystem';
+  public static RELOAD_FITTINGS = 'reloadFittings';
 
   //#region Annotation Settings data
 
