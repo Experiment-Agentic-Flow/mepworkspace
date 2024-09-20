@@ -9,8 +9,9 @@ import {
   PRODUCTS_EMPTY_STATE,
   MOCK_START_INDEX,
   MOCK_RECORD_COUNT,
-  MOCK_SEARCH_KEY
+  MOCK_SEARCH_KEY,
 } from '@hcworkspace/vendorweb3d/shared/model';
+import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Reducer', () => {
   const mockBreadcrumbs: Breadcrumb[] = [{ id: 'homePage', name: 'Home Page', path: '/homepage' }];
@@ -69,6 +70,7 @@ describe('Search Reducer', () => {
         toggleTreeView: true,
         searchBreadcrumbs: [],
         products: PRODUCTS_EMPTY_STATE,
+        gridColumnCount: GRID_COLUMN_COUNT_THREE,
       },
       action
     );
@@ -297,17 +299,35 @@ describe('Search Reducer', () => {
       const originalState = {
         ...initialState,
         products: {
-          items: [1,2] as any,
+          items: [1, 2] as any,
           searchWords: 'test',
           startIndex: 10,
           recordCount: 100,
-          loading: false
-        }
+          loading: false,
+        },
       };
 
       const result = searchReducer(originalState, action);
 
       expect(result.products).toEqual(initialState.products);
+    });
+  });
+
+  describe('Set GridColumnCount', () => {
+    it('should set column count', () => {
+      const action = SearchActions.setGridColumnCount({
+        count: GRID_COLUMN_COUNT_THREE,
+      });
+
+      const result = searchReducer(initialState, action);
+
+      expect(result.gridColumnCount).toEqual(GRID_COLUMN_COUNT_THREE);
+    });
+
+    it('should set null column count', () => {
+      const action = SearchActions.setGridColumnCount({ count: null });
+      const result = searchReducer(initialState, action);
+      expect(result.gridColumnCount).toBeNull();
     });
   });
 });
