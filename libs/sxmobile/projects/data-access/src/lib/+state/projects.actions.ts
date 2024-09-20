@@ -1,12 +1,14 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { createAction, props } from '@ngrx/store';
 import {
+  FacetsItem,
   IndustryType,
   Paginated,
   PresetList,
   ProcurementProject,
   ProductItem,
   PurchaseList,
+  SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 
 export const setProjectsBreadcrumbs = createAction(
@@ -85,6 +87,26 @@ export const changeSelectedIndustry = createAction(
   props<{ selectedPresetListsIndustry: IndustryType }>()
 );
 
+export const changeSelectedSortOrder = createAction(
+  '[Projects] Change Selected Sort Order',
+  props<{ selectedSortOrder: SortOrder }>()
+);
+
+export const setSearchQuery = createAction(
+  '[Projects] Set search query',
+  props<{ searchQuery: string }>()
+);
+
+export const setCommodityActive = createAction(
+  '[Projects] Set commodity active',
+  props<{ commodityFilter: string, active: boolean }>()
+);
+
+export const applyDropdownFilter = createAction(
+  '[Projects] Apply dropdown filter',
+  props<{ item: FacetsItem, dropdownId: string }>()
+);
+
 export const addToQuickList = createAction(
   '[Projects] Add to quick list',
   props<{ projectId: string; productItem: ProductItem }>()
@@ -152,3 +174,5 @@ export const loadProjectByIdFailure = createAction(
     errorMessage: any;
   }>()
 );
+
+export const setupProductsFacets = createAction('[Projects] Setup products facets');
