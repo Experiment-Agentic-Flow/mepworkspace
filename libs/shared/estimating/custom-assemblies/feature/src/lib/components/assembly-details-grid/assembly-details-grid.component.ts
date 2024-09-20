@@ -132,7 +132,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onEditingStart = this.onEditingStart.bind(this);
 
     this.gridOptions.extensionMethods = createExtensionMethods({
-      showCellNotification: this.showSanitizedDataCellNotification,
+      showCellNotification: this.showCellNotification,
     });
 
     this.gridConfig.columnDefinitions.registerBaseValuesCallback(this.onLookupBaseValues.bind(this));
@@ -227,8 +227,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Need to show user the data has been modified during import process
-  private showSanitizedDataCellNotification = (cell: { data?: AssemblyItemUi; column?: Column }) => {
+  private showCellNotification = (cell: { data?: AssemblyItemUi; column?: Column }) => {
     if (Object.keys(cell.data.sanitizedProps || {}).length > 0) {
       const propertyName = cell.column.dataField;
 
