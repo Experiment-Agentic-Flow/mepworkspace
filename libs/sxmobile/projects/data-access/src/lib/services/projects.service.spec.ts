@@ -6,6 +6,7 @@ import { SxmobileProjectsDataAccessModule } from '@hcworkspace/sxmobile/projects
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import { HttpResponse } from '@angular/common/http';
+import { IndustryType, Property, SortOrder } from "@hcworkspace/sxmobile/projects/model";
 
 describe('ProjectsService', () => {
   let httpMock: HttpTestingController;
@@ -100,5 +101,103 @@ describe('ProjectsService', () => {
     expect(req.request.method).toBe('GET');
 
     req.flush(mockResponse);
+  });
+
+  describe('getProducts', () => {
+    let service: SxmobileProjectsService;
+    let httpMock: HttpTestingController;
+    let mobileProcurementURI: string;
+
+    beforeEach(() => {
+      service = TestBed.inject(SxmobileProjectsService);
+      httpMock = TestBed.inject(HttpTestingController);
+      mobileProcurementURI = TestBed.inject(MOBILE_PROCUREMENT_BASE_URI)
+    });
+
+    afterEach(() => {
+      httpMock.verify();
+    });
+
+    it('should make a POST request to search products with filters', () => {
+      const mockListId = '123';
+      const mockSearchQuery = 'test';
+      const mockPageNumber = 1;
+      const mockPageSize = 10;
+      const mockIndustryType = IndustryType.M;
+      const mockSortOrder = SortOrder.ASC;
+      const mockCommodityFilters = ['commodity1'];
+      const mockMaterialFilters = ['material1'];
+      const mockSizeFilters = ['size1'];
+
+      service
+        .getProducts(
+          mockSearchQuery,
+          mockListId,
+          mockPageNumber,
+          mockPageSize,
+          mockIndustryType,
+          mockSortOrder,
+          mockCommodityFilters,
+          mockMaterialFilters,
+          mockSizeFilters
+        )
+        .subscribe();
+
+      const req = httpMock.expectOne(
+        `${mobileProcurementURI}/lists/${mockListId}/searches?PageNumber=${mockPageNumber}&PageSize=${mockPageSize}`
+      );
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({
+        industryType: mockIndustryType,
+        filters: [
+          { property: Property.D, values: [mockSearchQuery] },
+          { property: Property.C, values: mockCommodityFilters },
+          { property: Property.M, values: mockMaterialFilters },
+          { property: Property.S, values: mockSizeFilters },
+        ],
+        sortOrder: mockSortOrder,
+        returnFacets: true,
+      });
+
+      req.flush({});
+    });
+
+    it('should send correct request without optional filters if they are empty', () => {
+      const mockListId = '123';
+      const mockSearchQuery = '';
+      const mockPageNumber = 1;
+      const mockPageSize = 10;
+      const mockIndustryType = IndustryType.P;
+      const mockSortOrder = SortOrder.DESC;
+
+      service
+        .getProducts(
+          mockSearchQuery,
+          mockListId,
+          mockPageNumber,
+          mockPageSize,
+          mockIndustryType,
+          mockSortOrder,
+          [],
+          [],
+          []
+        )
+        .subscribe();
+
+      const req = httpMock.expectOne(
+        `${mobileProcurementURI}/lists/${mockListId}/searches?PageNumber=${mockPageNumber}&PageSize=${mockPageSize}`
+      );
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({
+        industryType: mockIndustryType,
+        filters: [],
+        sortOrder: mockSortOrder,
+        returnFacets: true,
+      });
+
+      req.flush({});
+    });
   });
 });

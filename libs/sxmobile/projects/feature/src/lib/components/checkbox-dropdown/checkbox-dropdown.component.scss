@@ -1,8 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
-:host ::ng-deep .dx-state-active {
-  background-color: $col_trimble_blue !important;
-  color: $col_white !important;
+.mobile-btn-outlined {
+  text-transform: capitalize;
 }
 
 .toggle-dropdown {
@@ -26,11 +25,13 @@
 .checkbox-dropdown-items-wrapper {
   background-color: $col_neutral_white;
   margin-top: 8px;
-  width: 294px;
+  width: fit-content;
   border-radius: 4px;
   border: 1px solid $col_neutral_gray_6;
   position: absolute;
   overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 9999;
 
   .checkbox-dropdown-item {
     height: 48px;

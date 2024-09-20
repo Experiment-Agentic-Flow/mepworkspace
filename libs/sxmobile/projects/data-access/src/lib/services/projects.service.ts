@@ -8,6 +8,7 @@ import {
   ProcurementProject,
   Property,
   PurchaseList,
+  SortOrder
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { Observable } from 'rxjs';
@@ -48,27 +49,58 @@ export class SxmobileProjectsService {
     });
   }
 
-  getProducts(searchQuery: string, listId: string, pageNumber: number, pageSize: number, industryType: IndustryType) {
-    const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
+  getProducts(
+    searchQuery: string,
+    listId: string,
+    pageNumber: number,
+    pageSize: number,
+    industryType: IndustryType,
+    sortOrder: SortOrder,
+    commodityFilters: string[],
+    materialFilters: string[],
+    sizeFilters: string[]
+  ) {
+    const paramsObj: any = {PageNumber: pageNumber.toString(), PageSize: pageSize.toString()};
     const searchParams = new URLSearchParams(paramsObj);
 
     const filters = [];
     if (searchQuery) {
       filters.push({
         property: Property.D,
-        values: [searchQuery],
+        values: [searchQuery]
+      });
+    }
+    if (commodityFilters?.length) {
+      filters.push({
+        property: Property.C,
+        values: commodityFilters
+      });
+    }
+    if (materialFilters?.length) {
+      filters.push({
+        property: Property.M,
+        values: materialFilters
+      });
+    }
+    if (sizeFilters?.length) {
+      filters.push({
+        property: Property.S,
+        values: sizeFilters
       });
     }
 
     const payload: ListSearchRequest = {
       industryType,
       filters,
-      returnFacets: true,
+      sortOrder,
+      returnFacets: true
     };
 
-    return this.httpClient.post(`${this.baseUri}/lists/${listId}/searches?${searchParams.toString()}`, payload, {
-      observe: 'response',
-    });
+    return this.httpClient.post(
+      `${this.baseUri}/lists/${listId}/searches?${searchParams.toString()}`,
+      payload,
+      { observe: 'response' }
+    );
   }
 
   getProjectById(projectId: string): Observable<HttpResponse<ProcurementProject>> {

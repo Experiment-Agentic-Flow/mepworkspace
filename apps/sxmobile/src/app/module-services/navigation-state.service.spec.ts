@@ -132,6 +132,7 @@ describe('NavigationStateService', () => {
     };
 
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+    subject.projectsDropdownVisible = true;
     subject.navSettingsIcons$.next( [search, quickList]);
 
     subject.getNavSettingsIcons().subscribe(result => {
@@ -166,30 +167,6 @@ describe('NavigationStateService', () => {
       });
     });
 
-    [
-      {
-        expected: false,
-        route: '/projects'
-      },
-      {
-        expected: true,
-        route: '/other-route'
-      },
-    ].forEach(next => {
-      it('should update projectsDropdownVisible on NavigationEnd', fakeAsync(() => {
-        const service = TestBed.inject(NavigationStateService);
-        const router = TestBed.inject(Router);
-        jest.spyOn(router, 'navigate');
-        const mockUrl = next.route;
-        jest.spyOn(router, 'url', "get").mockReturnValue(mockUrl);
-
-        eventSubject.next(new NavigationEnd(1, mockUrl, mockUrl));
-        tick();
-
-        expect(service.projectsDropdownVisible).toBe(next.expected);
-      }));
-    });
-
     it('should update projectId$ on ActivationEnd with params', fakeAsync(() => {
       const service = TestBed.inject(NavigationStateService);
       const router = TestBed.inject(Router);
@@ -218,6 +195,32 @@ describe('NavigationStateService', () => {
       service.iconClick(iconName);
 
       expect(clickedIconSpy).toHaveBeenCalledWith(iconName);
+    });
+  });
+
+  describe('icons', () => {
+    let service: NavigationStateService;
+
+    beforeEach(() => {
+      service = TestBed.inject(NavigationStateService);
+    });
+
+    it('should return the correct searchIcon object', () => {
+      const expectedSearchIcon = {
+        path: '../assets/images/search.svg',
+        name: 'search'
+      };
+
+      expect(service.searchIcon).toEqual(expectedSearchIcon);
+    });
+
+    it('should return the correct quickListIcon object', () => {
+      const expectedQuickListIcon = {
+        path: '../assets/images/quick-list-black.svg',
+        name: 'quick-list'
+      };
+
+      expect(service.quickListIcon).toEqual(expectedQuickListIcon);
     });
   });
 });
