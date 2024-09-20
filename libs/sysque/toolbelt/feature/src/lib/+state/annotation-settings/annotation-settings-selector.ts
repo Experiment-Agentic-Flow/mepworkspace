@@ -13,4 +13,6 @@ export const selectRevitInformation = createSelector( selectAnnotationSettingsSt
 
 export const selectTagLocationPath = createSelector( selectAnnotationSettingsState, (state) => state.tagLocationPath);
 
+export const selectFittingsTagLocationPath = createSelector( selectAnnotationSettingsState, (state) => state.fittingsTagLocationPath);
+
 export const selectCurrentSelectionResult = createSelector( selectAnnotationSettingsState, (state) => state.currentSelectionResult);

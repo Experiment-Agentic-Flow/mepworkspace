@@ -12,10 +12,11 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/tr
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   DxButtonModule,
-  DxCheckBoxModule, DxDateBoxModule,
+  DxCheckBoxModule,
+  DxDateBoxModule,
   DxScrollViewModule,
   DxSelectBoxModule,
-  DxTooltipModule
+  DxTooltipModule,
 } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -37,6 +38,9 @@ import { ProductDetailsComponent } from './components/product-details/product-de
 import { NgSelectModule } from '@ng-select/ng-select';
 import { QuickListComponent } from './containers/quick-list/quick-list.component';
 import { QuickListItemComponent } from './components/quick-list-item/quick-list-item.component';
+import { ProductsGridComponent } from './components/product-grid/products-grid.component';
+import { ProductTileComponent } from './components/product-tile/product-tile.component';
+import { QuickListProjectResolverService } from './services/quick-list-project-resolver.service';
 
 export const projectRoutes: Route[] = [
   {
@@ -54,6 +58,9 @@ export const projectRoutes: Route[] = [
     path: ':projectId/purchaselist/:listId',
     pathMatch: 'full',
     component: PurchaseListDetailsComponent,
+    data: {
+      searchIconVisible: true
+    }
   },
   {
     path: ':projectId/purchaselist/:listId/:productId',
@@ -64,8 +71,10 @@ export const projectRoutes: Route[] = [
     path: ':projectId/quick-list',
     pathMatch: 'full',
     component: QuickListComponent,
+    resolve: { data: QuickListProjectResolverService },
   },
 ];
+
 @NgModule({
   imports: [
     CommonModule,
@@ -103,6 +112,8 @@ export const projectRoutes: Route[] = [
     ProductDetailsComponent,
     QuickListComponent,
     QuickListItemComponent,
+    ProductsGridComponent,
+    ProductTileComponent,
   ],
   exports: [
     ProjectsComponent,

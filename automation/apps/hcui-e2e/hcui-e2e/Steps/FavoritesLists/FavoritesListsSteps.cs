@@ -1,6 +1,7 @@
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.favoritesHelper;
 using hcui_e2e.Pages.FavoritesLists;
+using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
 using Newtonsoft.Json;
@@ -16,6 +17,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
   public class FavoritesListsSteps
   {
     private CommonHelper _commonHelper;
+    private ItemLibraryPage _itemLibraryPage;
     private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private List<EstimateLineItemData> estimateLineItems = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
     private List<EstimateLineItemData> itemLibraryList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
@@ -29,12 +31,13 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     private string secondFavoriteListName = favoritesData[2].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 
     public FavoritesListsSteps(
-      CommonHelper commonHelper, FavoritesListsPage newFavoritesPage,
-      FavoritesHelper favoritesHelper,
+      CommonHelper commonHelper, ItemLibraryPage itemLibraryPage,
+      FavoritesListsPage newFavoritesPage, FavoritesHelper favoritesHelper,
       Spinners spinner
       )
     {
       _commonHelper = commonHelper;
+      _itemLibraryPage = itemLibraryPage;
       _favoritesHelper = favoritesHelper;
       _newFavoritesPage = newFavoritesPage;
       _spinner = spinner;
@@ -129,6 +132,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     [When(@"the estimator creates a new list")]
     public void WhenTheEstimatorCreatesANewList()
     {
+      _itemLibraryPage.ClickCustomLibraryTab();
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
     }

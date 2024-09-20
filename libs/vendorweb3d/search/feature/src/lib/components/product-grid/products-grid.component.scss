@@ -3,18 +3,24 @@
 .main {
   position: relative;
   .product-container {
-    overflow: auto;
+    overflow-y: auto;
     position: relative;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
     margin: 20px 0;
+    padding-right: 10px;
+
+    &::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: $col_neutral_gray_2;
+      border-radius: 8px;
+    }
 
     &.disable {
       opacity: 50%;
+      overflow: hidden;
     }
   }
 
-  .product-container::-webkit-scrollbar {
-    display: none;
-  }
 }
