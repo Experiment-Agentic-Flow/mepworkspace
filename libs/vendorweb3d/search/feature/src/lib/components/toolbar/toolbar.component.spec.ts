@@ -2,10 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ToolbarComponent } from './toolbar.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MockService } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Router } from '@angular/router';
-import { of } from 'rxjs';
 
 describe('ToolbarComponent', () => {
   let component: ToolbarComponent;
@@ -57,15 +55,15 @@ describe('ToolbarComponent', () => {
   });
 
   it('should toggle isToggled state on toggleButton', () => {
-    expect(component.isToggled).toBe(true); // Initial state
+    expect(component.isToggled).toBe(true);
 
     component.toggleButton();
 
-    expect(component.isToggled).toBe(false); // After first toggle
+    expect(component.isToggled).toBe(false);
 
     component.toggleButton();
 
-    expect(component.isToggled).toBe(true); // After second toggle
+    expect(component.isToggled).toBe(true);
   });
 
   it('should navigate to home page', () => {
