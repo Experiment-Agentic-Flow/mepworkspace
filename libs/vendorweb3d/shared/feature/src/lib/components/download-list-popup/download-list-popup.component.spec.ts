@@ -4,10 +4,10 @@ import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access
 import { BehaviorSubject } from 'rxjs';
 import { DxButtonModule, DxDataGridModule, DxPopupModule } from 'devextreme-angular';
 import { PopupActionsConfig, PopupType, files } from '@hcworkspace/vendorweb3d/shared/model';
-import { BasePopupComponent } from '../base-modal/base-popup.component';
-import { PopupFilesComponent } from '../base-modal/popup-files/popup-files.component';
-import { PopupTitleComponent } from '../base-modal/popup-title/popup-title.component';
-import { PopupActionsComponent } from '../base-modal/popup-actions/popup-actions.component';
+import { BasePopupComponent } from '../base-popup/base-popup.component';
+import { PopupFilesComponent } from '../popup-files/popup-files.component';
+import { PopupTitleComponent } from '../popup-title/popup-title.component';
+import { PopupActionsComponent } from '../popup-actions/popup-actions.component';
 
 describe('DownloadListPopupComponent', () => {
   let component: DownloadListPopupComponent;

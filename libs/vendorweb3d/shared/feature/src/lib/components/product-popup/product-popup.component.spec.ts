@@ -4,10 +4,10 @@ import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access
 import { BehaviorSubject } from 'rxjs';
 import { PRODUCT_CORE, ProductCore } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxButtonModule, DxDataGridModule, DxPopupModule } from 'devextreme-angular';
-import { PopupActionsComponent } from '../base-modal/popup-actions/popup-actions.component';
-import { PopupTitleComponent } from '../base-modal/popup-title/popup-title.component';
-import { PopupFilesComponent } from '../base-modal/popup-files/popup-files.component';
-import { BasePopupComponent } from '../base-modal/base-popup.component';
+import { PopupActionsComponent } from '../popup-actions/popup-actions.component';
+import { PopupTitleComponent } from '../popup-title/popup-title.component';
+import { PopupFilesComponent } from '../popup-files/popup-files.component';
+import { BasePopupComponent } from '../base-popup/base-popup.component';
 
 describe('ProductPopupComponent', () => {
   let component: ProductPopupComponent;
