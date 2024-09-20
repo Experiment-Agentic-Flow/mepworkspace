@@ -116,7 +116,7 @@ describe('CanvasBackgroundManager', () => {
             // it should load pdf
             expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
             // but it should NOT render pdf because png is preferred
-            expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalledWith(pdfImage, undefined);
+            expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalledWith('test-pdf-path_150_undefined', undefined);
           }));
 
           it('should do nothing and return false for a subsequent request with an identical background source', fakeAsync(async () => {

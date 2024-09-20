@@ -200,15 +200,15 @@ export default class ActiveCanvas {
     }
   }
 
-  static setBackgroundImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
+  static setBackgroundImageAsync(imageUrl: string, options?: fabric.IImageOptions) {
     return new Promise<fabric.Image>((resolve, reject) => {
       const oldImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-      if (oldImage?.getSrc() === imageOrImageUrl) {
+      if (oldImage?.getSrc() === imageUrl) {
         resolve(oldImage);
         return;
       }
       ActiveCanvas.backgroundCanvas.setBackgroundImage(
-        imageOrImageUrl,
+        imageUrl,
         (_newImageOrElement: fabric.Image | HTMLImageElement, isError) => {
           if (oldImage) {
             this.removeImageTextures(oldImage);
