@@ -302,6 +302,9 @@ export class ConvertOptionsComponent implements OnInit {
     });
   }
 
+  /**
+   * Set window height based on category name
+   */
   private setWindowWithOrWithoutAlignmentOptions(): void {
     if (this.categoryName === GlobalConstants.FieldFabConduit) {
       this.showAlignmentOptions = true;
