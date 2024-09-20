@@ -55,12 +55,7 @@ export class AppShellFacade implements IAppShellFacade {
     this.receiveMessageHandler.registerController(
       new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService, this.dockableMessagesService, this.acrylicSurfaceService)
     );
-  }
-
-  public getExistingFittings(): Item[] | undefined {
-   const result = this.localStorageService.getStorage(GlobalConstants.EXISTING_DOCK_STATE) as SysqueElectricalState;
-   return result?.fittingList ;
-  }
+  } 
 
   public dispatchShowSysquePopupAction(action: any): void {
     this.store.dispatch(ShowSysquePopupAction(action));

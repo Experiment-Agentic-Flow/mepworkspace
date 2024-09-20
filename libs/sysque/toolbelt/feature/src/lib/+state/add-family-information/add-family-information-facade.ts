@@ -287,6 +287,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       categoryName,
+      false
     ]);
   }  
 }
