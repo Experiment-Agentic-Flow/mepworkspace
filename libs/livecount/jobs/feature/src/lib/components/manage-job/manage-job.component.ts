@@ -126,6 +126,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   }
 
   closePopUp() {
+    this.isPopUpVisible = false;
     this.isSubmitted = false;
     this.close.emit(true);
     this.jobForm.reset();
@@ -164,11 +165,11 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {
         this.livecountJobsFacade.manageJobWithNewProject(job);
       }
-      else if(this.isNewJob == false){
-        this.mapFormFieldsToSelectedEstimate();
-      }
       else if(this.isNewJob == true){
         this.stateService.createEstimate(job);
+      }
+      else {
+        this.mapFormFieldsToSelectedEstimate();
       }
       
       this.isNoProjectSelected = false;

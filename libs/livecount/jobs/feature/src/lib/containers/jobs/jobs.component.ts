@@ -37,7 +37,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   allEstimates: EstimateInfo[] = [];
   hideCopyEstimateButton = true;
   hideEditEstimateButton = false;
-  isNewJob: boolean;
+  isNewJob: boolean = false;
   isOnManageEstimate = false;
   private isEditJobOn$ = new BehaviorSubject<boolean>(false);
 
@@ -87,7 +87,11 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
         this.selectedEstimate = selectedEstimate;
         this.isCreateJobPopUpVisible = true;
       });
-  }
+
+    this.isEditJobOn$.subscribe((isEditJobClicked) => {
+        this.isOnManageEstimate = isEditJobClicked;
+    })
+  };
 
   onCreateEstimate() {
     this.isNewJob = true;

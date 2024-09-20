@@ -27,11 +27,13 @@ import { JobsComponent } from './containers/jobs/jobs.component';
 import { JobsResolverService } from './services/jobs-resolver.service';
 import { featureScopeFactory } from './transloco.scope';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 
 export const jobsRoutes: Route[] = [
   {
     path: '',
     component: JobsComponent,
+    canDeactivate: [CanDeactivateGuard],
     children: [
       {
         path: 'subjobs',
