@@ -1,6 +1,6 @@
 export class AnnotationFilterState {
-  usersChecked: Record<string, boolean> = {};
-  layersChecked: Record<string, boolean> = {};
+  users: Record<string, { checked: boolean; isVisible: boolean }> = {};
+  layers: Record<string, { checked: boolean; isVisible: boolean }> = {};
   isNonTakeoffChecked = true;
   isUnlinkedChecked = true;
   isLinkedChecked = true;
