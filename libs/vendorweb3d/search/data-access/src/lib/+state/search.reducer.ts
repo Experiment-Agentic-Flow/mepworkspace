@@ -46,7 +46,7 @@ export const searchReducer = createReducer(
   on(searchActions.projectsEffectsInit, (state) => {
     state = { ...state };
     Object.keys(initialState).forEach((key) => {
-      if (!(key in state)) {
+      if (state[key] === undefined || state[key] === null) {
         state[key] = initialState[key];
       }
     });

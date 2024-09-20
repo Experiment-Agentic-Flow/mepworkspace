@@ -74,6 +74,21 @@ describe('Search Reducer', () => {
     expect(result).toStrictEqual(initialState);
   });
 
+  describe('Projects Effects Init', () => {
+    it('should reset state for missing or null keys to initial state', () => {
+      const initialStateWithMissingKeys = {
+        ...initialState,
+        products: null,
+      };
+  
+      const action = SearchActions.projectsEffectsInit();
+      const result = searchReducer(initialStateWithMissingKeys, action);
+  
+      expect(result.products).toEqual(initialState.products); 
+      expect(result).toEqual(initialState);
+    });
+  });
+
   describe('Load Tree Data Success', () => {
     it('should set tree data with nodes result', () => {
       const action = SearchActions.loadTreeDataSuccess({
@@ -116,6 +131,17 @@ describe('Search Reducer', () => {
 
       const newState = searchReducer(initialState, action);
       expect(newState.schedule).toBeNull();
+    });
+  });
+
+  describe('Select Schedule', () => {
+    it('should update the selected schedule in the state', () => {
+      const mockSelectedSchedule = { path: 'testPath', id: 'testId' };
+      const action = SearchActions.selectSchedule({ selectedSchedule: mockSelectedSchedule });
+
+      const result = searchReducer(initialState, action);
+
+      expect(result.selectedSchedule).toEqual(mockSelectedSchedule);
     });
   });
 
@@ -194,6 +220,16 @@ describe('Search Reducer', () => {
       const newState = searchReducer(initialState, action);
 
       expect(newState.products.items).toEqual([]);
+    });
+  });
+
+  describe('Load Products Failure', () => {
+    it('should set products loading to false', () => {
+      const errorMessage = 'Error loading products';
+      const action = SearchActions.loadProductsFailure({ errorMessage });
+      const result = searchReducer(initialState, action);
+
+      expect(result.products.loading).toBeFalsy();
     });
   });
 
