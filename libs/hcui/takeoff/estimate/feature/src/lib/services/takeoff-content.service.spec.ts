@@ -41,11 +41,11 @@ describe('TakeoffContentService', () => {
       const stateService = TestBed.inject(StateService);
       const expectedProvider = {
         providerKey: Catalog.TopazComponent,
-        getContentDetails: jasmine.createSpy().and.returnValue(of({})),
+        getContentDetails: jest.fn().mockReturnValue(of({})),
       };
       stateService.contentProviders$ = of(<any>[
         expectedProvider,
-        { providerKey: 'provider-b', getContentDetails: jasmine.createSpy().and.returnValue(of({})) },
+        { providerKey: 'provider-b', getContentDetails: jest.fn().mockReturnValue(of({})) },
       ]);
       const subject = TestBed.inject(TakeoffContentService);
       subject.prepareContentForTakeoff('item-id', Catalog.TopazNaElectrical);
@@ -57,11 +57,11 @@ describe('TakeoffContentService', () => {
       const stateService = TestBed.inject(StateService);
       const expectedProvider = {
         providerKey: Catalog.Custom,
-        getContentDetails: jasmine.createSpy().and.returnValue(of({})),
+        getContentDetails: jest.fn().mockReturnValue(of({})),
       };
       stateService.contentProviders$ = of(<any>[
         expectedProvider,
-        { providerKey: 'provider-b', getContentDetails: jasmine.createSpy().and.returnValue(of({})) },
+        { providerKey: 'provider-b', getContentDetails: jest.fn().mockReturnValue(of({})) },
       ]);
       const subject = TestBed.inject(TakeoffContentService);
       subject.prepareContentForTakeoff('item-id', Catalog.Custom);
@@ -85,15 +85,15 @@ describe('TakeoffContentService', () => {
         stateService.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
 
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+        estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
         const subject = TestBed.inject(TakeoffContentService);
         subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          expect.objectContaining({
             drawingId: 'active-drawing-id',
-            children: [jasmine.objectContaining({ drawingId: 'active-drawing-id' })],
+            children: [expect.objectContaining({ drawingId: 'active-drawing-id' })],
           })
         );
       });
@@ -114,15 +114,15 @@ describe('TakeoffContentService', () => {
         stateService.selectedEstimateId$ = of('selected-estimate-id');
 
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+        estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
         const subject = TestBed.inject(TakeoffContentService);
         subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          expect.objectContaining({
             drawingId: 'selected-estimate-id',
-            children: [jasmine.objectContaining({ drawingId: 'selected-estimate-id' })],
+            children: [expect.objectContaining({ drawingId: 'selected-estimate-id' })],
           })
         );
       });
@@ -142,7 +142,7 @@ describe('TakeoffContentService', () => {
           },
         ]);
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.setAvailableLineItemSizes = jasmine.createSpy('setAvailableLineItemSizes');
+        estimateTakeoffFacade.setAvailableLineItemSizes = jest.fn();
 
         const subject = TestBed.inject(TakeoffContentService);
         subject.prepareContentForTakeoff('item-id', Catalog.Custom);
@@ -166,7 +166,7 @@ describe('TakeoffContentService', () => {
           },
         ]);
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.setAvailableLineItemSizes = jasmine.createSpy('setAvailableLineItemSizes');
+        estimateTakeoffFacade.setAvailableLineItemSizes = jest.fn();
 
         const subject = TestBed.inject(TakeoffContentService);
         subject.prepareContentForTakeoff('item-id', Catalog.Custom);
@@ -217,7 +217,7 @@ describe('TakeoffContentService', () => {
       describe('Split Price and Labor', () => {
         it('should map the content item details', () => {
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+          estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
           const stateService = TestBed.inject(StateService);
           stateService.contentProviders$ = of([
@@ -233,7 +233,7 @@ describe('TakeoffContentService', () => {
           subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
           expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-            jasmine.objectContaining<EstimateLineItem>({
+            expect.objectContaining({
               catalog: Catalog.Topaz,
               catalogNumber: 'item-catalog-number',
               componentProperties: {
@@ -275,7 +275,7 @@ describe('TakeoffContentService', () => {
 
         it('should map assembly content details', () => {
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+          estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
           const stateService = TestBed.inject(StateService);
           stateService.contentProviders$ = of([
@@ -296,11 +296,11 @@ describe('TakeoffContentService', () => {
           subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
           expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-            jasmine.objectContaining({
+            expect.objectContaining({
               quantity: undefined, // 0 quantity for asemblies is not allowed.
               isAssembly: true,
-              children: jasmine.arrayContaining([
-                jasmine.objectContaining({
+              children: expect.arrayContaining([
+                expect.objectContaining({
                   catalog: Catalog.Topaz,
                   catalogNumber: 'item-catalog-number',
                   itemDescription: 'item-description',
@@ -337,7 +337,7 @@ describe('TakeoffContentService', () => {
 
         it('should default price and labor quantities to 1 if not provided', () => {
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+          estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
           const mockContent = getMockContentItem();
           mockContent.priceQuantity = 0;
@@ -357,7 +357,7 @@ describe('TakeoffContentService', () => {
           subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
           expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-            jasmine.objectContaining<EstimateLineItem>({
+            expect.objectContaining({
               priceQuantity: 1,
               laborQuantity: 1,
             })
@@ -367,7 +367,7 @@ describe('TakeoffContentService', () => {
 
       it('should map default estimate line item values', () => {
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+        estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
         const stateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of([
@@ -383,8 +383,8 @@ describe('TakeoffContentService', () => {
         subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            id: jasmine.any(String),
+          expect.objectContaining({
+            id: expect.any(String),
             sizes: [],
             wbsMetadata: undefined,
             isAssembly: false,
@@ -397,7 +397,7 @@ describe('TakeoffContentService', () => {
       [null, undefined].forEach((discountMultiplier) => {
         it('should put discount multiplier to 1 when was not set in content provider', () => {
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+          estimateTakeoffFacade.setSelectedLineItem = jest.fn();
   
           const stateService = TestBed.inject(StateService);
           const mockContent = {
@@ -417,8 +417,8 @@ describe('TakeoffContentService', () => {
           subject.prepareContentForTakeoff('item-id', Catalog.Custom);
   
           expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-            jasmine.objectContaining({
-              id: jasmine.any(String),
+            expect.objectContaining({
+              id: expect.any(String),
               sizes: [],
               wbsMetadata: undefined,
               isAssembly: false,
@@ -445,7 +445,7 @@ describe('TakeoffContentService', () => {
       ].forEach((testcase) => {
         it('should map sizes content details', () => {
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+          estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
           const stateService = TestBed.inject(StateService);
           stateService.contentProviders$ = of(<any>[
@@ -464,7 +464,7 @@ describe('TakeoffContentService', () => {
           subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
           expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-            jasmine.objectContaining({
+            expect.objectContaining({
               sizes: testcase.availableSizes.map((availableSize) => availableSize.size),
             })
           );
@@ -513,13 +513,13 @@ describe('TakeoffContentService', () => {
         stateService.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
 
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+        estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
         const subject = TestBed.inject(TakeoffContentService);
         subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
         expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          expect.objectContaining({
             drawingId: 'active-drawing-id',
             assemblyType: testcase.expectedAssemblyType,
           })
@@ -542,13 +542,13 @@ describe('TakeoffContentService', () => {
       stateService.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+      estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
       const subject = TestBed.inject(TakeoffContentService);
       subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
       expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           drawingId: 'active-drawing-id',
           assemblyType: null,
         })

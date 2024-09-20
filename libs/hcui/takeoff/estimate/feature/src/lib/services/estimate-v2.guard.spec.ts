@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { using } from 'jasmine-test-cases';
 import { Observable, of } from 'rxjs';
 import { EstimateV2Guard } from './estimate-v2.guard';
 import { StateService } from '../application-services/state.service';
@@ -75,7 +74,7 @@ describe('EstimateV2Guard', () => {
       const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
       const emits = [];
       const takeoffUrl = new UrlTree();
-      const spyOnBuildTree = spyOn(estimateV2Guard, 'buildTree').and.returnValue(of(takeoffUrl));
+      const spyOnBuildTree = jest.spyOn(estimateV2Guard, 'buildTree').mockReturnValue(of(takeoffUrl));
       (estimateV2Guard.canActivate(next) as Observable<boolean>).subscribe((result) => emits.push(result));
 
       expect(emits.length).toEqual(1);
@@ -146,7 +145,7 @@ describe('EstimateV2Guard', () => {
       const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
       const emits = [];
       const takeoffUrl = new UrlTree();
-      const spyOnBuildTree = spyOn(estimateV2Guard, 'buildTree').and.returnValue(of(takeoffUrl));
+      const spyOnBuildTree = jest.spyOn(estimateV2Guard, 'buildTree').mockReturnValue(of(takeoffUrl));
       (estimateV2Guard.canActivate(next) as Observable<boolean>).subscribe((result) => emits.push(result));
 
       expect(emits.length).toEqual(1);
