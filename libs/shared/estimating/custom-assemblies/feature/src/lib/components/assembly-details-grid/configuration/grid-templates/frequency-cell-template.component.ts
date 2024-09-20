@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { BaseCellTemplateComponent, MEPExtensionMethods, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxTemplateModule } from 'devextreme-angular';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -15,6 +15,7 @@ import { featureScopeFactory } from '../../../../transloco.scope';
     TranslocoDirective,
     TranslocoLocaleModule,
     AngularSvgIconModule,
+    SharedUserInterfaceMepGridModule,
   ],
   providers: [
     {
@@ -33,6 +34,8 @@ import { featureScopeFactory } from '../../../../transloco.scope';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
       [title]="cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
+       mepCellNotification
+      [notificationOption]="showCellNotification(cell)"
     >
       <div class="left text-truncate">
         {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
