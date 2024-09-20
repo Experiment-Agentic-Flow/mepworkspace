@@ -1,4 +1,4 @@
-@import 'trimbleThemes/core/colors.scss';
+@import '../closeout-devextreme-overrides/closeout-overrides.scss';
 
 :host ::ng-deep tr.dx-header-row>td.dx-datagrid-action {
   text-align: left !important;

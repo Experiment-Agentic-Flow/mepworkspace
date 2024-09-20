@@ -1,8 +1,4 @@
-// input[type="number"]::-webkit-outer-spin-button,
-// input[type="number"]::-webkit-inner-spin-button {
-//     -webkit-appearance: none;
-//     margin: 0;
-// }
+@import '../closeout-devextreme-overrides/closeout-overrides.scss';
 
 /*https://www.devexpress.com/Support/Center/Question/Details/T594957/text-alignment-within-devextreme-numberbox*/
 :host ::ng-deep .numberAlign input {
@@ -38,4 +34,9 @@
 .crewrate-popup-title {
   font-size: 18px;
   padding-bottom: 0px;
+}
+
+ // Specific fix after the upgrade to DevExtreme 24.1 to keep the desired padding for the cell text editors
+ :host ::ng-deep .dx-datagrid-content .dx-datagrid-table .dx-row .dx-editor-cell:not(.dx-datagrid-cell-expandable) {
+  padding-left: $tb_row_padding_left; 
 }
