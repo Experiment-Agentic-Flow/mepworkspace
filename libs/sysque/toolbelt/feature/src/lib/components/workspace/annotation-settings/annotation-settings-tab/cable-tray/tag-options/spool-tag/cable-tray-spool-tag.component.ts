@@ -36,7 +36,6 @@ export class CableTraySpoolTagComponent implements OnInit, OnDestroy {
   ];
 
   //Offset initialization
-  offsetLabel = GlobalConstants.OFFSET_LABEL;
   showOffsetSpinButtons = true;
   offsetItems: SysqueNumberBoxVM[] = [];
 
@@ -173,7 +172,7 @@ export class CableTraySpoolTagComponent implements OnInit, OnDestroy {
   }
 
   public getFittingsTagLocationPath(): void {
-    this.selectedFittingsPathSubscription = this.annotationSettingsFacade.getTagLocationPath().subscribe((data) => {
+    this.selectedFittingsPathSubscription = this.annotationSettingsFacade.getFittingsTagLocationPath().subscribe((data) => {
       this.fittingLocationPath = data;
     });
   }

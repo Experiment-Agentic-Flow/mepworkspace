@@ -268,6 +268,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.ClearValueOnProjectChange();
     this.dockedState.projectName = event;
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.wireSpecList = await this.facade.getWireFillList(event, this.dockedState.selectedCategory);
   }
 
@@ -417,7 +418,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.isPanelSystem = await this.facade.getPanelType(this.dockedState.selectedSystem);
     if (this.isPanelSystem) {
       this.panelList$ = from(this.facade.notifyGetDockablePanelListAction());
-
       this.panelList$.pipe(take(1)).subscribe((data) => {
         this.panelsList = data;
         this.facade.updateLocalStorage(GlobalConstants.PANEL_LIST, this.panelsList);
@@ -497,12 +497,14 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.disableApplyBtn = true;
     this.circuitList = await this.facade.getCircuitList(event.PanelName, event.ProjectName);
 
-    this.circuitList.forEach((element) => {
-      this.checkBoxConfigs.push(CheckBoxConfig.create(element, false));
+    this.circuitList.forEach((element, index) => {
+      this.checkBoxConfigs.push(CheckBoxConfig.create(element, false, index));
     });
 
     this.dockedState.projectAndPanelName = [event.ProjectName, event.PanelName];
     this.dockedState.checkBoxConfigs = [];
+    this.dockedState.panelName = event.PanelName;
+    this.dockedState.projectName = event.ProjectName;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
@@ -630,6 +632,23 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         break;
       case GlobalConstants.DOWNLOAD_MISSING_FAMILIES_SUCCESS:
         this.onCategoryChanged({ value: this.selectedCategory });
+        break;
+      case GlobalConstants.SYSTEM_NAME_GO_TO_SYSTEM:
+         this.dockedState.selectedSystem = JSON.parse( event.newValue);
+         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+         this.cd.detectChanges();
+         break;
+      case GlobalConstants.UPDATE_PROJECT_LIST:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.initializeSystemType();
+          this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROJECT_LIST, false);
+        }
+        break;
+        case GlobalConstants.UPDATE_PANEL_LIST:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.initializeSystemType();
+          this.facade.updateLocalStorage(GlobalConstants.UPDATE_PANEL_LIST, false);
+        }
         break;
     }
   }
@@ -902,7 +921,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public onRightClick(e: MouseEvent): void {
     if (
       this.selectedItems.length > 0 &&
-      this.srcSelectedSystem !== this.dockedState.selectedSystem &&
       (e.target as Element).tagName.toLowerCase() !== 'img'
     ) {
       this.showRightClickMenu = true;
@@ -929,7 +947,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       .subscribe((data) => {
         this.selectedItems = data;
       });
-    if (!this.selectedItems.includes(e)) {
+    if (!this.selectedItems.some((item) => item.id === e.id && item.name === e.name && item.fittingType === e.fittingType)) {
       this.selectedItems.push(e);
     }
     this.srcSelectedSystem = this.dockedState.selectedSystem;

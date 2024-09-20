@@ -8,7 +8,7 @@ import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
-import { ActivationEnd, NavigationEnd, Params, Router } from '@angular/router';
+import { ActivationEnd, Params, Router } from '@angular/router';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -27,10 +27,23 @@ export class NavigationStateService implements StateService {
     '/eula/download',
     '/eula'
   ];
-  isEulaPage = false;
+  searchIconVisible: boolean = false;
   projectId$ = new BehaviorSubject<string>('');
   navSettingsIcons$ = new BehaviorSubject<{ path: string; name: string }[]>([]);
   clickedIcon$ = new BehaviorSubject<string>('');
+  imgPath = '../assets/images/';
+  get searchIcon() {
+    return {
+      path: this.imgPath + 'search.svg',
+      name: 'search',
+    };
+  }
+  get quickListIcon() {
+    return {
+      path: this.imgPath + 'quick-list-black.svg',
+      name: 'quick-list',
+    };
+  }
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -50,15 +63,6 @@ export class NavigationStateService implements StateService {
       switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
     this.headerText$ = of('');
-    this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe((event: NavigationEnd) => {
-        this.projectsDropdownVisible = this.projectsDropdownHiddenUrls.every((url) => this.router.url !== url);
-        this.isEulaPage = [this.projectsDropdownHiddenUrls[1], this.projectsDropdownHiddenUrls[2]].some(
-          (url) => this.router.url === url
-        );
-        this.setNavSettingsIcons();
-      });
     this.breakpointObserver
       .observe(['(min-width: 768px)'])
       .subscribe((result: BreakpointState) => {
@@ -87,16 +91,7 @@ export class NavigationStateService implements StateService {
   }
 
   setNavSettingsIcons() {
-    const path = '../assets/images/';
-    const search = {
-      path: path + 'search.svg',
-      name: 'search',
-    };
-    const quickList = {
-      path: path + 'quick-list-black.svg',
-      name: 'quick-list',
-    };
-    this.navSettingsIcons$.next(this.projectsDropdownVisible ? [search, quickList] : (this.isEulaPage ? [] : [search]));
+    this.navSettingsIcons$.next(this.projectsDropdownVisible ? (this.searchIconVisible ? [this.searchIcon, this.quickListIcon] : [this.quickListIcon]) : []);
   }
 
   getNavSettingsIcons() {

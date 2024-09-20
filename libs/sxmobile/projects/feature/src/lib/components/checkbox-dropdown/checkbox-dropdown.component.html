@@ -1,6 +1,6 @@
 <div
   [id]="config.id"
-  class="mobile-btn-outlined quick-list-btn"
+  class="mobile-btn-outlined"
   [ngClass]="{'toggle-dropdown': dropdownOpen}"
   (click)="dropdownOpen = !dropdownOpen"
 >
@@ -22,6 +22,6 @@
     <div class="dropdown-checkbox">
       <span class="dropdown-checkbox-icon icon" [ngClass]="{'dropdown-checkbox-icon-checked': item.active}"></span>
     </div>
-    <span class="checkbox-dropdown-item-text">{{ item.text }}</span>
+    <span class="checkbox-dropdown-item-text">{{ item.name }}</span>
   </div>
 </div>

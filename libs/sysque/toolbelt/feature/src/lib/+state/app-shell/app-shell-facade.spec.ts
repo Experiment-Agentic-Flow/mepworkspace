@@ -356,7 +356,8 @@ describe('AppShellFacade', () => {
       cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
-      wirefillSpec: ''
+      wirefillSpec: '',
+      panelName: ''
     };
     jest.spyOn(facade.localStorageService, 'getStorage').mockReturnValue(sysqueElectricalState);
 

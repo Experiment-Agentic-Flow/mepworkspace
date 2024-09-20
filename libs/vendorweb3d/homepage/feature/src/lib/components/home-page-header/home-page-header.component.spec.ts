@@ -1,25 +1,36 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HomePageHeaderComponent } from './home-page-header.component';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('HomePageHeaderComponent', () => {
   let component: HomePageHeaderComponent;
   let fixture: ComponentFixture<HomePageHeaderComponent>;
+  let popupControlService: PopupControlService;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [],
-      declarations: [HomePageHeaderComponent],
-      providers: [],
-    }).compileComponents();
-  });
+    const popupControlServiceMock = {
+      switchPopup: jest.fn(),
+    };
 
-  beforeEach(() => {
+    await TestBed.configureTestingModule({
+      declarations: [HomePageHeaderComponent],
+      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock }],
+    }).compileComponents();
+
     fixture = TestBed.createComponent(HomePageHeaderComponent);
     component = fixture.componentInstance;
+    popupControlService = TestBed.inject(PopupControlService);
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call switchPopup on popupControlService with correct parameters when openPopup is called', () => {
+    component.openPopup();
+
+    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.DownloadList);
   });
 });

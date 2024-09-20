@@ -1,0 +1,28 @@
+<div class="title-container">
+  <ng-container [ngSwitch]="titleType">
+    <div *ngSwitchCase="'product'" class="product-main-info">
+      <img [src]="'/assets/images/icons/product-image.svg'" alt="Product Image" />
+      <div class="product-title">
+        <div class="description">Wrot CU Press Ftgs Solder</div>
+        <div class="product-info">
+          <div class="titles">
+            <div>Manufacturer</div>
+            <div>Product Line</div>
+            <div>Material</div>
+          </div>
+          <div class="values">
+            <div>ABB</div>
+            <div>Wrot CU Press Ftgs Solder CPVC</div>
+            <div>CPVC</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngSwitchCase="'downloadList'" class="description">Downloads List</div>
+
+    <div *ngSwitchCase="'downloadHistory'" class="description">Download History</div>
+  </ng-container>
+
+  <dx-button icon="/assets/images/icons/close.svg" class="btn" text="" type="default" (click)="close()"></dx-button>
+</div>

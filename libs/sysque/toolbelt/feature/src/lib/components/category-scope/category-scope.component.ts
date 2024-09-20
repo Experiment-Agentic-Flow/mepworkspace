@@ -122,6 +122,9 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       return;
     }
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    const circuitsLabels = (this.dockedState.checkBoxConfigs || []).filter(config => config && 
+      config.order !== undefined && config.label !== undefined).sort((a, b) => a.order - b.order).map(config => config.label).join('_');
+
     const dockableDrawingObjectProperties: DockableDrawingObject = {
       systemSelected: this.dockedState.selectedSystem,
       categorySelected: this.dockedState.selectedCategory,
@@ -131,8 +134,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       isSysQueConnectOn: this.categoryFacade.getSysqueConnectState(),
       isHangerNeeded: this.dockedState.isHangerNeeded,
       cableTrayNumberText: this.dockedState.cableTrayNumberText,
+      projectName: this.dockedState.projectName,
+      panelName: this.dockedState.panelName,
+      wireFillSpec: this.dockedState.wirefillSpec,
+      circuits: circuitsLabels,
     };
 
+    this.acrylicSurfaceService.show();
     this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
   }
 
@@ -214,6 +222,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
     }
+    item.isSysQueConnectOn = this.categoryFacade.getSysqueConnectState();
     this.defaultItems = this.categoryFacade.menuItemsUpdate(
       item,
       this.defaultCategory,
@@ -251,7 +260,15 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         sizeSelected: optionClicked.text,
         isCutIn: menuItem.text === GlobalConstants.TakeOffCutIn,
       };
-    } else if (
+    }
+    else if((this.selectedCategory === GlobalConstants.CustomContent || this.selectedCategory === GlobalConstants.Accessories) && optionClicked.text === GlobalConstants.TakeOff) {
+      dockableDrawingObjectProperties = {
+        ...dockableDrawingObjectProperties,
+        optionSelected: optionClicked.text,       
+        isCutIn: false ,
+      };
+    }    
+    else if (
       optionClicked.text !== GlobalConstants.TakeOffAsMultiRackHanger &&
       optionClicked.text !== GlobalConstants.PlaceHanger
     ) {
@@ -269,6 +286,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       };
     }
 
+    this.acrylicSurfaceService.show();
     this.categoryFacade.sendDrawingOptions(GlobalConstants.RightClickDrawingCommand, dockableDrawingObjectProperties);
     return true;
   }

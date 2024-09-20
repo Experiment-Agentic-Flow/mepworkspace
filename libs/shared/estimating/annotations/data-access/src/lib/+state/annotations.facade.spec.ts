@@ -1429,8 +1429,14 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
       const baseFilters = {
-        usersChecked: { userId1: true, userId2: false } as Record<string, boolean>,
-        layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+        users: {
+          userId1: { checked: true, isVisible: true },
+          userId2: { checked: false, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {
+          layerId1: { checked: true, isVisible: true },
+          layerId2: { checked: false, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: false,
         isUnlinkedChecked: false,

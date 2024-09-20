@@ -16,5 +16,18 @@
       </div>
     </dx-select-box>
   </ng-container>
+  <ng-container *ngIf="searchVisible">
+    <input
+      #searchBox
+      (keyup)="onSearch($event)"
+      maxlength="150"
+      class="theme-input width-100 mt-4 search-input"
+      id="searchBox"
+      [placeholder]="searchPlaceholder"
+    />
+    <span class="search-icon-close-wrapper" (click)="onSearchCloseIconClick()">
+      <i class="d-inline-block icon icon-close"></i>
+    </span>
+  </ng-container>
   <mep-layout [navSettingsIconsVisible]="true"></mep-layout>
 </div>

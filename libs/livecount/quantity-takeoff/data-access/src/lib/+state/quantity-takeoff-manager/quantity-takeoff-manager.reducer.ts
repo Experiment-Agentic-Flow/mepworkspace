@@ -10,6 +10,7 @@ export interface QuantityTakeoffManagerState {
   isGridEdited: boolean;
   annotationTakeoffIds: string[];
   objects3DToBeHighlighted: number[];
+  isQuantityRestored: boolean;
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -20,6 +21,7 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isGridEdited: false,
   annotationTakeoffIds: undefined,
   objects3DToBeHighlighted: undefined,
+  isQuantityRestored: undefined,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -53,7 +55,6 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.itemDeleteSuccess, (state, action) => ({
     ...state,
     annotationTakeoffIds: action.annotationTakeoffIds,
-
   })),
   on(quantityTakeoffManagerAction.itemDeleteFailed, (state) => ({
     ...state,
@@ -61,18 +62,26 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   })),
   on(quantityTakeoffManagerAction.setCurrentGridState, (state, action) => ({
     ...state,
-    currentGridState: action.gridState
+    currentGridState: action.gridState,
   })),
   on(quantityTakeoffManagerAction.setGridEdited, (state, action) => ({
     ...state,
-    isGridEdited: action.edited
+    isGridEdited: action.edited,
   })),
   on(quantityTakeoffManagerAction.set3DObjectsToHighlight, (state, action) => ({
     ...state,
-    objects3DToBeHighlighted: action.value
+    objects3DToBeHighlighted: action.value,
   })),
   on(quantityTakeoffManagerAction.clear3DObjectsToHighlight, (state) => ({
     ...state,
-    objects3DToBeHighlighted: undefined
+    objects3DToBeHighlighted: undefined,
   })),
+  on(quantityTakeoffManagerAction.restoreQuantity, (state) => ({
+    ...state,
+    isQuantityRestored: undefined,
+  })),
+  on(quantityTakeoffManagerAction.restoreQuantitySuccess, (state, action) => ({
+    ...state,
+    isQuantityRestored: action.restoreStatus,
+  }))
 );

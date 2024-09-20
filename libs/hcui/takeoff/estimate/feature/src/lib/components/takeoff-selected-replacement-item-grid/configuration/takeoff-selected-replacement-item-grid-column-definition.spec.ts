@@ -7,21 +7,30 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ReplaceSizeCellTemplateComponent } from '../../templates/replace-size-cell-template/replace-size-cell-template.component';
 import { ReplaceSizeEditCellTemplateComponent } from '../../templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 import { TakeoffSelectedReplacementItemGridColumnDefinition } from './takeoff-selected-replacement-item-grid-column-definition';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 
 describe('TakeoffSelectedReplacementItemGridColumnDefinition', () => {
+  let featureFlagsApi: FeatureFlagsApi;
+
   beforeEach(() => {
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.featureTopazUserPricing$ = of(false);
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
         TakeoffSelectedReplacementItemGridColumnDefinition,
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
   });
