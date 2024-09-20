@@ -8,6 +8,7 @@ import {
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
 } from '@hcworkspace/vendorweb3d/shared/model';
+import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Actions', () => {
   it('should create loadTreeData action', () => {
@@ -168,5 +169,12 @@ describe('Search Actions', () => {
     const action = SearchActions.clearSearchResults();
 
     expect(action.type).toBe('[Search] Clear Search Results');
+  });
+
+  it('should set gridColumnCount action with payload', () => {
+    const gridColumnCount = GRID_COLUMN_COUNT_THREE;
+    const action = SearchActions.setGridColumnCount({ count: gridColumnCount });
+    expect(action.type).toBe('[Search] Grid Column Count');
+    expect(action.count).toBe(gridColumnCount);
   });
 });
