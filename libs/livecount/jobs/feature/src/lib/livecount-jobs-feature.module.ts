@@ -26,6 +26,7 @@ import { SubJobSelectorComponent } from './components/sub-job-selector/sub-job-s
 import { JobsComponent } from './containers/jobs/jobs.component';
 import { JobsResolverService } from './services/jobs-resolver.service';
 import { featureScopeFactory } from './transloco.scope';
+import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 
 export const jobsRoutes: Route[] = [
   {
@@ -60,6 +61,7 @@ export const jobsRoutes: Route[] = [
     SharedEstimatesDataAccessModule,
     SharedEstimatingEstimatesFeatureModule,
     SharedPlatformProjectsFeatureModule,
+    HcuiEstimatesDataAccessModule,
     StoreModule.forFeature(ESTIMATES_FEATURE_KEY, reducer, { initialState: initialState }),
     EffectsModule.forFeature([EstimatesEffects]),
   ],

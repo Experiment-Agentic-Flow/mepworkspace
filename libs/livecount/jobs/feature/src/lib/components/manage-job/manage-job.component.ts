@@ -21,6 +21,7 @@ import { cloneDeep } from 'lodash';
 import { take, takeWhile } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Discriminator} from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-manage-job',
@@ -61,6 +62,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   });
   statusOptions: { id: EstimateStatus; name: string }[];
   selectedStatusId: EstimateStatus;
+  showMeasurementSystem: boolean;
 
   constructor(
     private applicationSettingsApi: ApplicationSettingsApi,
@@ -95,6 +97,11 @@ export class ManageJobComponent implements OnInit, OnDestroy {
         this.selectedIndustries = companySettings.selectedIndustries;
       }
 
+      const region = companySettings.region;
+      if(region === Discriminator.US || region === Discriminator.CA) {
+        this.showMeasurementSystem = true;
+      }
+
       this.setAvailableIndustries();
       this.loadPreviousIndustry();
     });
@@ -111,6 +118,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       });
 
     this.setDefaultStatus();
+    
   }
 
   ngOnDestroy(): void {
@@ -158,7 +166,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       }
       else if(this.isNewJob == false){
         this.mapFormFieldsToSelectedEstimate();
-        this.estimatesApi.editEstimate(this.selectedEstimate);
       }
       else if(this.isNewJob == true){
         this.stateService.createEstimate(job);
@@ -176,6 +183,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       this.selectedEstimate.version = 2;
       this.selectedEstimate.status = this.selectedStatusId;
       this.selectedEstimate.measurementSystem = this.jobForm.controls.measurementSystem.value;
+      this.estimatesApi.editEstimate(this.selectedEstimate);
   }
 
   whitespaceValidator(control: AbstractControl) {
