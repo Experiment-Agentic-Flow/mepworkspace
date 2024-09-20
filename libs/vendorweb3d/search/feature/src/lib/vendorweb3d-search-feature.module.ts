@@ -7,7 +7,7 @@ import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule, DxTreeViewModule } from 'devextreme-angular';
+import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule, DxTreeViewModule, DxPopupModule } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SearchComponent } from './containers/search/search.component';
@@ -39,6 +39,7 @@ export const searchRoutes: Route[] = [
     DxScrollViewModule,
     DxSelectBoxModule,
     DxTreeViewModule,
+    DxPopupModule,
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,
