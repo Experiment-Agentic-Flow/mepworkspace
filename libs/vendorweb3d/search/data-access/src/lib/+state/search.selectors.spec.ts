@@ -2,6 +2,7 @@ import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.mode
 import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
 import { PRODUCTS_OBJECT, PRODUCTS_EMPTY_STATE } from '@hcworkspace/vendorweb3d/shared/model';
+import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Selectors', () => {
   let storeState: {
@@ -60,6 +61,7 @@ describe('Search Selectors', () => {
         schedule,
         toggleTreeView: true,
         products: PRODUCTS_OBJECT,
+        gridColumnCount: GRID_COLUMN_COUNT_THREE,
       },
     };
   });
@@ -72,6 +74,7 @@ describe('Search Selectors', () => {
         selectedSchedule: mockSelectedSchedule,
         toggleTreeView: true,
         products: PRODUCTS_EMPTY_STATE,
+        gridColumnCount: GRID_COLUMN_COUNT_THREE,
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
@@ -174,6 +177,24 @@ describe('Search Selectors', () => {
       };
       const result = searchQuery.getAllProducts(storeState);
       expect(result).toEqual(undefined);
+    });
+  });
+
+  describe('getGridColumnCount', () => {
+    it('should return grid column count', () => {
+      const result = searchQuery.getGridColumnCount(storeState);
+      expect(result).toEqual(GRID_COLUMN_COUNT_THREE);
+    });
+
+    it('should handle null grid column count', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          gridColumnCount: null,
+        },
+      };
+      const result = searchQuery.getGridColumnCount(storeState);
+      expect(result).toBeNull();
     });
   });
 });

@@ -4,6 +4,7 @@ import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { SearchService } from '../../services/search.service';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { ProductCore, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
+import { GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 @Component({
   selector: 'mep-search',
@@ -13,12 +14,12 @@ import { ProductCore, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/
 export class SearchComponent implements OnInit {
   private unsubscribe = new Subject<void>();
   toggleTreeView$: Observable<boolean>;
+  gridColumnCount$: Observable<number>;
 
   productListConfig: ProductListConfig = {
     perPage: 60,
     itemHeight: 164,
     itemWidth: 276,
-    columns: 3,
     rows: 3,
     margin: 16,
   };
@@ -44,6 +45,11 @@ export class SearchComponent implements OnInit {
       });
     this.searchFacade.resetToggleTreeView();
     this.toggleTreeView$ = this.searchFacade.toggleTreeView$;
+
+    this.toggleTreeView$.subscribe((browseCategory) => {
+      const count = this.getColumnsCount(browseCategory);
+      this.searchFacade.setGridColumnCount(count);
+    });
 
     this.searchFacade.allProducts$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
       this.items = products.items;
@@ -84,5 +90,9 @@ export class SearchComponent implements OnInit {
 
       this.loadItems();
     }
+  }
+
+  getColumnsCount(browseCategory) {
+    return browseCategory ? GRID_COLUMN_COUNT_THREE : GRID_COLUMN_COUNT_FOUR;
   }
 }

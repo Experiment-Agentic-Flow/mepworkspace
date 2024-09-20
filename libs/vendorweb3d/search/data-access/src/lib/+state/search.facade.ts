@@ -11,6 +11,7 @@ export class Vendorweb3dSearchFacade {
   toggleTreeView$ = this.store.select(searchQuery.getToggleTreeView);
   selectSchedule$ = this.store.select(searchQuery.getSelectSchedule);
   allProducts$ = this.store.select(searchQuery.getAllProducts);
+  gridColumnCount$ = this.store.select(searchQuery.getGridColumnCount);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -43,5 +44,9 @@ export class Vendorweb3dSearchFacade {
 
   clearSearchResults() {
     this.store.dispatch(SearchActions.clearSearchResults());
+  }
+
+  setGridColumnCount(count: number): void {
+    this.store.dispatch(SearchActions.setGridColumnCount({ count }));
   }
 }

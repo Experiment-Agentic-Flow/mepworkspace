@@ -9,7 +9,8 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
-  createScrollOptions,
+  amberCellNotificationOption,
+  createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { getDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import {
@@ -27,6 +28,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { Constants } from '../../util/constants';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
+import { Column } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -129,6 +131,10 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onCellPrepared = this.onCellPrepared.bind(this);
     this.gridOptions.onEditingStart = this.onEditingStart.bind(this);
 
+    this.gridOptions.extensionMethods = createExtensionMethods({
+      showCellNotification: this.showCellNotification,
+    });
+
     this.gridConfig.columnDefinitions.registerBaseValuesCallback(this.onLookupBaseValues.bind(this));
   }
 
@@ -182,12 +188,18 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     //Always set the frequency to 1.00 if the calculation base is Absolute
     if (event.data.calculationBase === CalculationBaseType.Absolute) {
       updateAssemblyItem.frequency = 1.0;
+
+      if ((updateAssemblyItem.sanitizedProps || {}).hasOwnProperty(Constants.FREQUENCY)) {
+        updateAssemblyItem.sanitizedProps[Constants.FREQUENCY] = null;
+      }
     }
+
     this.assembliesFacade.updateAssemblyItem({
       id: updateAssemblyItem.id,
       quantity: updateAssemblyItem.quantity,
       frequency: updateAssemblyItem.frequency,
       calculationBase: updateAssemblyItem.calculationBase,
+      sanitizedProps: updateAssemblyItem.sanitizedProps,
     } as AssemblyItemUpdate);
   };
 
@@ -214,6 +226,25 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       this.validateAssembly.emit(true);
     }
   }
+
+  private showCellNotification = (cell: { data?: AssemblyItemUi; column?: Column }) => {
+    if (Object.keys(cell.data.sanitizedProps || {}).length > 0) {
+      const propertyName = cell.column.dataField;
+
+      if (cell.data.sanitizedProps.hasOwnProperty(propertyName) && cell.data.sanitizedProps[propertyName]) {
+        var notification = amberCellNotificationOption;
+        notification.visible = true;
+        notification.tooltip = this.translocoService.translate(
+          `${featureScopeName}.assemblyDetailsGrid.sanitizedTooltip`,
+          {
+            sanitizedValue: cell.data.sanitizedProps[propertyName],
+          }
+        );
+
+        return notification;
+      }
+    }
+  };
 
   ngOnDestroy() {
     this.unsubscribe$.next();

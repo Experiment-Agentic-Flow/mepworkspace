@@ -3,6 +3,7 @@ import * as searchActions from './search.actions';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 export const SEARCH_FEATURE_KEY = 'search';
 
@@ -18,6 +19,7 @@ export interface Vendorweb3dSearchState {
     recordCount: number;
     loading: boolean;
   };
+  gridColumnCount: number;
 }
 
 export interface SearchPartialState {
@@ -34,8 +36,9 @@ export const initialState: Vendorweb3dSearchState = {
     searchWords: null,
     startIndex: null,
     recordCount: null,
-    loading: false
+    loading: false,
   },
+  gridColumnCount: GRID_COLUMN_COUNT_THREE,
 };
 
 export const searchReducer = createReducer(
@@ -68,42 +71,47 @@ export const searchReducer = createReducer(
   })),
   on(searchActions.selectSchedule, (state, { selectedSchedule }) => ({ ...state, selectedSchedule })),
   on(searchActions.loadProductsSuccess, (state, action) => {
-    return ({
+    return {
       ...state,
       products: {
         items: [...state.products.items, ...action.products],
         searchWords: action.searchWords,
         startIndex: action.startIndex,
         recordCount: action.recordCount,
-        loading: false
+        loading: false,
       },
-    })
+    };
   }),
 
-  on(searchActions.loadProducts, (state, action) => {
-    return ({
+  on(searchActions.loadProducts, (state) => {
+    return {
       ...state,
       products: {
         ...state.products,
-        loading: true
+        loading: true,
       },
-    })
+    };
   }),
 
-  on(searchActions.loadProductsFailure, (state, action) => {
-    return ({
+  on(searchActions.loadProductsFailure, (state) => {
+    return {
       ...state,
       products: {
         ...state.products,
-        loading: false
+        loading: false,
       },
-    })
+    };
   }),
 
   on(searchActions.clearSearchResults, (state) => {
-    return ({
+    return {
       ...state,
-      products: initialState.products
-    })
-  })
+      products: initialState.products,
+    };
+  }),
+
+  on(searchActions.setGridColumnCount, (state, { count }) => ({
+    ...state,
+    gridColumnCount: count,
+  }))
 );
