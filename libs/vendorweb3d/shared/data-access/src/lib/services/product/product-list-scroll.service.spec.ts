@@ -11,6 +11,7 @@ describe('ProductListScrollService', () => {
   const COLUMNS = 5;
   const ROWS = 10;
   const MARGIN = 10;
+  const SCROLL_PADDING = 20;
   const CONFIG: ProductListConfig = {
     perPage: PER_PAGE,
     itemHeight: ITEM_HEIGHT,
@@ -60,14 +61,14 @@ describe('ProductListScrollService', () => {
 
   it('should return correct container width', () => {
     service.init(CONFIG, ITEMS_LENGTH);
-    const containerWidth = service.getContainerWidth();
-    expect(containerWidth).toBe(ITEM_WIDTH * COLUMNS + (COLUMNS - 1) * MARGIN + 3);
+    const containerWidth = service.getContainerWidth(SCROLL_PADDING);
+    expect(containerWidth).toBe(ITEM_WIDTH * COLUMNS + (COLUMNS - 1) * MARGIN + 3 + SCROLL_PADDING);
   });
 
   it('should return correct container height', () => {
     service.init(CONFIG, ITEMS_LENGTH);
     const containerHeight = service.getContainerHeight();
-    expect(containerHeight).toBe((ITEM_HEIGHT + MARGIN) * ROWS + (ROWS - 1) * MARGIN);
+    expect(containerHeight).toBe((ITEM_HEIGHT + MARGIN) * ROWS + (ROWS - 1));
   });
 
   it('should return correct total height', () => {

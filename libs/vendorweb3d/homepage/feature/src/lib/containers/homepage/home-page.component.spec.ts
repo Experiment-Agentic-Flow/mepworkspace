@@ -27,7 +27,7 @@ describe('HomePageComponent', () => {
         MockComponent(HomePageHeaderComponent),
         MockComponent(HomePageFooterComponent),
         MockComponent(HomePageContentComponent),
-        MockComponent(SearchBarComponent)
+        MockComponent(SearchBarComponent),
       ],
       providers: [
         {

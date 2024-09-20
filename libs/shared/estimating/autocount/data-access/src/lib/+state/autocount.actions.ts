@@ -196,6 +196,10 @@ export const updateSubSearchFailure = createAction('[AutoCount] Update SubSearch
 
 export const reviewOnDrawing = createAction('[AutoCount] Review On Drawing');
 
+export const reviewInGrid = createAction('[AutoCount] Review In Grid');
+
+export const review = createAction('[AutoCount] Review');
+
 export const toggleAddingMissedSymbols = createAction('[AutoCount] Toggle Adding Missed Symbols');
 
 export const pendingMissedSymbolsChanged = createAction(
@@ -222,8 +226,6 @@ export const drawResults = createAction(
   '[AutoCount] Draw Results',
   (payload: { resultsToDraw: ResultsToDraw }) => payload
 );
-
-export const reviewSymbolsInGrid = createAction('[AutoCount] Review Symbols In Grid');
 
 export const runAIForSelectedDrawings = createAction(
   '[AutoCount] Run AI For Selected Drawings',

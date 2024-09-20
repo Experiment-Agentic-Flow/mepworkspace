@@ -4,7 +4,7 @@ export const productsData: VirtualProduct[] = [
   {
     data: {
       _id: 1,
-      materialName: '261GSLKTNS1-ED-L1-B4 Pressure Transmitter MPT',
+      longDescription: '261GSLKTNS1-ED-L1-B4 Pressure Transmitter MPT',
       manufacturerName: 'ABB',
       productLine: 'SS Pressure Transmitter',
       base64Image: '/assets/images/latest-products/Pressure.png',
@@ -13,7 +13,7 @@ export const productsData: VirtualProduct[] = [
   {
     data: {
       _id: 2,
-      materialName: '261GSLKTNS1-ED-L1-B4 Conduit 300S',
+      longDescription: '261GSLKTNS1-ED-L1-B4 Conduit 300S',
       manufacturerName: 'ABB',
       productLine: 'Conduit',
       base64Image: '/assets/images/latest-products/Conduit.png',
@@ -22,7 +22,7 @@ export const productsData: VirtualProduct[] = [
   {
     data: {
       _id: 3,
-      materialName: '261GSLKTNS1-ED-L1-B4 Pressure Transmitter MPT',
+      longDescription: '261GSLKTNS1-ED-L1-B4 Pressure Transmitter MPT',
       manufacturerName: 'Caleffi',
       productLine: 'Valves',
       base64Image: '/assets/images/latest-products/Caleffi.png',
@@ -31,7 +31,7 @@ export const productsData: VirtualProduct[] = [
   {
     data: {
       _id: 4,
-      materialName: '261GSLKTNS1-ED-L1-B4 Pressure Transmitter MPT',
+      longDescription: '261GSLKTNS1-ED-L1-B4 Pressure Transmitter MPT',
       manufacturerName: 'ABB',
       productLine: 'SS Pressure Transmitter',
       base64Image: '/assets/images/latest-products/Hanger.png',

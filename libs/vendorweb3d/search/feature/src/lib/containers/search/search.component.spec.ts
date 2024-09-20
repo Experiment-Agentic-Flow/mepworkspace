@@ -3,7 +3,7 @@ import { SearchComponent } from './search.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { of, Subject } from 'rxjs';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { GeneralPageHeaderComponent } from '../../components/general-page-header/general-page-header.component';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
@@ -111,7 +111,7 @@ describe('SearchComponent', () => {
 
   it('should call setSearchBreadcrumbs with correct value', () => {
     const expectedBreadcrumbs: Breadcrumb[] = [
-      { id: 'homePage', name: 'Home Page', path: '/homePage' },
+      { id: 'homePage', name: 'Home Page', path: '/homepage' },
       { id: 'categories', name: 'Categories', path: '/search' },
     ];
 

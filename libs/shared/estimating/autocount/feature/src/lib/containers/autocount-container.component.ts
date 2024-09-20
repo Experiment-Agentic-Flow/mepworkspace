@@ -273,7 +273,7 @@ export class AutoCountContainerComponent implements OnDestroy {
     this.autoCountReviewInGridComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
     this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
 
-    this.autocountFacade.reviewSymbolsInGrid();
+    this.autocountFacade.review();
   }
 
   private getAutoCountSnackbarConfig(snackId: string, snackContent: string): SnackbarConfig {
