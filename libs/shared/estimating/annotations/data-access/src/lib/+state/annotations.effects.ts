@@ -51,7 +51,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     this.actions$.pipe(
       ofType(AnnotationActions.loadDrawingAnnotations),
       switchMap((action) => {
-        return this.annotationsService.loadAnnotationsForDrawing(action.payload).pipe(
+        return this.annotationsService.loadAnnotationsForDrawing(action.drawingId).pipe(
           map((annotations: AnnotationGroup[]) => {
             return AnnotationActions.loadDrawingAnnotationsSuccess(annotations);
           }),

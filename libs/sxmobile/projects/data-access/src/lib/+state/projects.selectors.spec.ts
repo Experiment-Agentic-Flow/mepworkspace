@@ -1,14 +1,16 @@
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
 import { getProjectsState, projectsQuery } from './projects.selectors';
 import {
-  FacetsItem,
   IndustryType,
   Paginated,
   PresetList,
   ProcurementProject,
   PurchaseList,
+  Property,
+  SortOrder
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
+import { MOCK_FACETS } from "../../../../feature/src/lib/assets/constants/mock-facets.constants";
 
 describe('Projects Selectors', () => {
   let storeState: {
@@ -71,104 +73,7 @@ describe('Projects Selectors', () => {
     totalItems: 1,
     pageNumber: 1,
     pageSize: 10,
-    facets: {
-      size: [
-        {
-          name: '3',
-          value: '3',
-          count: 1,
-        },
-        {
-          name: '2-1/4 Inch L x 11/16 Inch W',
-          value: '2-1/4 Inch L x 11/16 Inch W',
-          count: 1,
-        },
-        {
-          name: '250',
-          value: '250',
-          count: 1,
-        },
-        {
-          name: '1/2 Inch-14 NPSM',
-          value: '1/2 Inch-14 NPSM',
-          count: 1,
-        },
-        {
-          name: '10',
-          value: '10',
-          count: 1,
-        },
-        {
-          name: '1/2 Inch',
-          value: '1/2 Inch',
-          count: 3,
-        },
-      ],
-      material: [
-        {
-          name: 'Zinc Electroplated Steel',
-          value: 'Zinc Electroplated Steel',
-          count: 1,
-        },
-        {
-          name: 'PVC',
-          value: 'PVC',
-          count: 1,
-        },
-        {
-          name: null,
-          value: null,
-          count: 1,
-        },
-        {
-          name: 'Electro Zinc Plated Steel',
-          value: 'Electro Zinc Plated Steel',
-          count: 3,
-        },
-        {
-          name: 'Steel',
-          value: 'Steel',
-          count: 1,
-        },
-        {
-          name: 'Clear Coated High Strength 6061-T6 Aluminum Alloy',
-          value: 'Clear Coated High Strength 6061-T6 Aluminum Alloy',
-          count: 1,
-        },
-      ],
-      commodity: [
-        {
-          name: 'Nipples, Bull Plugs, Refinery Plugs',
-          value: '111111',
-          count: 22,
-        },
-        {
-          name: 'Valves',
-          value: '222222',
-          count: 333,
-        },
-        {
-          name: 'Pipe & Tube Fittings',
-          value: '111111',
-          count: 444,
-        },
-        {
-          name: 'Pipe & Tubing',
-          value: '111111',
-          count: 11,
-        },
-        {
-          name: 'Drainage Specialties',
-          value: '111111',
-          count: 4,
-        },
-        {
-          name: 'Fasteners & Hardware',
-          value: '333333',
-          count: 10,
-        },
-      ],
-    },
+    facets: MOCK_FACETS
   };
 
   beforeEach(() => {
@@ -185,6 +90,12 @@ describe('Projects Selectors', () => {
         selectedProduct: mockProductItem,
         quickLists: {},
         listProducts: mockProductsResponse,
+        facets: mockProductsResponse.facets,
+        selectedSortOrder: SortOrder.ASC,
+        searchQuery: '',
+        commodityFilters: [],
+        materialFilters: [],
+        sizeFilters: [],
       },
     };
   });
@@ -203,6 +114,12 @@ describe('Projects Selectors', () => {
         selectedProduct: mockProductItem,
         quickLists: {},
         listProducts: undefined,
+        facets: mockProductsResponse.facets,
+        selectedSortOrder: SortOrder.ASC,
+        searchQuery: '',
+        commodityFilters: [],
+        materialFilters: [],
+        sizeFilters: [],
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
@@ -278,65 +195,32 @@ describe('Projects Selectors', () => {
   });
 
   it('getListProductsCommodity should return the current list of products commodity', () => {
-    const result = projectsQuery.getListProductsCommodity(storeState);
-    const commodity = mockProductsResponse.facets.commodity.map((item: FacetsItem, index: number) => ({
-      ...item,
-      id: index,
-      active: false,
-    }));
-    expect(result).toEqual(commodity);
+    const result = projectsQuery.getFacetsCommodity(storeState);
+    expect(result).toEqual(mockProductsResponse.facets.commodity);
   });
 
   it('getListProductsMaterial should return the current list of products material', () => {
-    const result = projectsQuery.getListProductsMaterial(storeState);
-    const material = mockProductsResponse.facets.material
-      .filter((item: FacetsItem) => item.name)
-      .map((item: FacetsItem, index: number) => ({
-        ...item,
-        id: index,
-        active: true,
-      }));
-    expect(result).toEqual(material);
+    const result = projectsQuery.getFacetsMaterial(storeState);
+    expect(result).toEqual(mockProductsResponse.facets.material);
   });
 
   it('getListProductsSize should return the current list of products size', () => {
-    const result = projectsQuery.getListProductsSize(storeState);
-    const size = mockProductsResponse.facets.size
-      .filter((item: FacetsItem) => item.name)
-      .map((item: FacetsItem, index: number) => ({
-        ...item,
-        id: index,
-        active: true,
-      }));
-    expect(result).toEqual(size);
+    const result = projectsQuery.getFacetsSize(storeState);
+    expect(result).toEqual(mockProductsResponse.facets.size);
   });
 
   it('getListDropdownButtons should return the current list of products DropdownButtons', () => {
     const result = projectsQuery.getListDropdownButtons(storeState);
-    const material = mockProductsResponse.facets.material
-      .filter((item: FacetsItem) => item.name)
-      .map((item: FacetsItem, index: number) => ({
-        ...item,
-        id: index,
-        active: true,
-      }));
-    const size = mockProductsResponse.facets.size
-      .filter((item: FacetsItem) => item.name)
-      .map((item: FacetsItem, index: number) => ({
-        ...item,
-        id: index,
-        active: true,
-      }));
     expect(result).toEqual([
       {
-        text: 'Material',
-        id: 'material',
-        items: material,
+        text: Property.M,
+        id: Property.M,
+        items: mockProductsResponse.facets.material,
       },
       {
-        text: 'Size',
-        id: 'size',
-        items: size,
+        text: Property.S,
+        id: Property.S,
+        items: mockProductsResponse.facets.size,
       },
     ]);
   });
@@ -414,4 +298,141 @@ describe('Projects Selectors', () => {
     const result = projectsQuery.getQuickListItemCount(state);
     expect(result).toEqual(0);
   });
+
+
+  describe('getActiveCommodity', () => {
+    it('should return only active commodities', () => {
+      const state = {
+        ...storeState,
+        projects: {
+          ...storeState.projects,
+          facets: {
+            ...storeState.projects.facets,
+            commodity: mockProductsResponse.facets.commodity.map((item, i) => ({ ...item, active: i === 0 }))
+          }
+        }
+      }
+      const result = projectsQuery.getActiveCommodity(state);
+      expect(result).toEqual([mockProductsResponse.facets.commodity[0].value]);
+    });
+
+    it('should return an empty array when all commodities are inactive', () => {
+      const result = projectsQuery.getActiveCommodity({
+        ...storeState,
+        projects: {
+          ...storeState.projects,
+          facets: {
+            ...storeState.projects.facets,
+            commodity: mockProductsResponse.facets.commodity.map(c => ({ ...c, active: false }))
+          }
+        }
+      });
+      expect(result).toEqual([]);
+    });
+
+    it('should return an empty array when all commodities are active', () => {
+      const result = projectsQuery.getActiveCommodity({
+        ...storeState,
+        projects: {
+          ...storeState.projects,
+          facets: {
+            ...storeState.projects.facets,
+            commodity: mockProductsResponse.facets.commodity.map(item => ({ ...item, active: true }))
+          }
+        }
+      });
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('getActiveMaterial', () => {
+    it('should return only active materials', () => {
+      const state = {
+        ...storeState,
+        projects: {
+          ...storeState.projects,
+          facets: {
+            ...storeState.projects.facets,
+            material: mockProductsResponse.facets.material.map((item, i) => ({ ...item, active: i === 0 }))
+          }
+        }
+      }
+      const result = projectsQuery.getActiveMaterial(state);
+      expect(result).toEqual([mockProductsResponse.facets.material[0].value]);
+    });
+
+    it('should return an empty array when no material is active', () => {
+      const result = projectsQuery.getActiveMaterial({
+        ...storeState,
+        projects: {
+          ...storeState.projects,
+          facets: {
+            ...storeState.projects.facets,
+            material: mockProductsResponse.facets.material.map(item => ({ ...item, active: false }))
+          }
+        }
+      });
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('getActiveSize', () => {
+    it('should return only active sizes', () => {
+      const state = {
+        ...storeState,
+        projects: {
+          ...storeState.projects,
+          facets: {
+            ...storeState.projects.facets,
+            size: mockProductsResponse.facets.size.map((item, i) => ({ ...item, active: i === 0 }))
+          }
+        }
+      }
+      const result = projectsQuery.getActiveSize(state);
+      expect(result).toEqual([mockProductsResponse.facets.size[0].value]);
+    });
+
+    it('should return an empty array when no size is active', () => {
+      const result = projectsQuery.getActiveSize({
+        ...storeState,
+        projects: {
+          ...storeState.projects,
+          facets: {
+            ...storeState.projects.facets,
+            size: mockProductsResponse.facets.size.map(item => ({ ...item, active: false }))
+          }
+        }
+      });
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('getSelectedSortOrder', () => {
+    it('should return the selected sort order', () => {
+      const result = projectsQuery.getSelectedSortOrder(storeState);
+      expect(result).toEqual(SortOrder.ASC);
+    });
+
+    it('should return undefined if no sort order is selected', () => {
+      storeState.projects.selectedSortOrder = undefined;
+      const result = projectsQuery.getSelectedSortOrder(storeState);
+      expect(result).toBeUndefined();
+    });
+  });
+
+  describe('getSearchQuery', () => {
+    it('should return the search query', () => {
+      const sampleQuery = 'sample query';
+      storeState.projects.searchQuery = sampleQuery;
+      const result = projectsQuery.getSearchQuery(storeState);
+      expect(result).toEqual(sampleQuery);
+    });
+
+    it('should return an empty string when no search query is provided', () => {
+      storeState.projects.searchQuery = '';
+      const result = projectsQuery.getSearchQuery(storeState);
+      expect(result).toEqual('');
+    });
+  });
+
 });

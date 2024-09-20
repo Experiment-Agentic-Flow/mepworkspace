@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('Search Reducer', () => {
-  const mockBreadcrumbs: Breadcrumb[] = [{ id: 'homePage', name: 'Home Page', path: '/homePage' }];
+  const mockBreadcrumbs: Breadcrumb[] = [{ id: 'homePage', name: 'Home Page', path: '/homepage' }];
 
   const mockTreeDataResponse: TreeNode[] = [
     {
@@ -79,12 +79,12 @@ describe('Search Reducer', () => {
   describe('Set Search Breadcrumbs', () => {
     it('should set search breadcrumbs', () => {
       const action = SearchActions.setSearchBreadcrumbs({
-        searchBreadcrumbs: [{ name: 'Home Page', path: '/homePage' }],
+        searchBreadcrumbs: [{ name: 'Home Page', path: '/homepage' }],
       });
 
       const result = searchReducer(initialState, action);
 
-      expect(result.searchBreadcrumbs).toEqual([{ name: 'Home Page', path: '/homePage' }]);
+      expect(result.searchBreadcrumbs).toEqual([{ name: 'Home Page', path: '/homepage' }]);
     });
 
     it('should set empty search breadcrumbs', () => {
@@ -102,7 +102,7 @@ describe('Search Reducer', () => {
 
       const originalState = {
         ...initialState,
-        searchBreadcrumbs: [{ id: 'homePage', name: 'Home Page', path: '/homePage' }],
+        searchBreadcrumbs: [{ id: 'homePage', name: 'Home Page', path: '/homepage' }],
       };
 
       const result = searchReducer(originalState, action);
@@ -113,12 +113,12 @@ describe('Search Reducer', () => {
 
     it("should not add new breadcrumb if it's already the last breadcrumb", () => {
       const action = SearchActions.addNewBreadcrumb({
-        searchBreadcrumb: { id: 'homePage', name: 'Home Page', path: '/homePage' },
+        searchBreadcrumb: { id: 'homePage', name: 'Home Page', path: '/homepage' },
       });
 
       const originalState = {
         ...initialState,
-        searchBreadcrumbs: [{ id: 'homePage', name: 'Home Page', path: '/homePage' }],
+        searchBreadcrumbs: [{ id: 'homePage', name: 'Home Page', path: '/homepage' }],
       };
 
       const result = searchReducer(originalState, action);

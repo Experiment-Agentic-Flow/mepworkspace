@@ -1,10 +1,14 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
 import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -16,9 +20,6 @@ import { EMPTY, of, throwError } from 'rxjs';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
@@ -41,7 +42,7 @@ describe('HcuiEstimatesEffects', () => {
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() { },
+      translate() {},
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -51,7 +52,7 @@ describe('HcuiEstimatesEffects', () => {
     };
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
-      featureDevCreateEstimateIssue$: of(false)
+      featureDevCreateEstimateIssue$: of(false),
     });
 
     estimatesFacade = MockService(HcuiEstimatesFacade, {
@@ -84,9 +85,10 @@ describe('HcuiEstimatesEffects', () => {
       providers: [
         HcuiEstimatesEffects,
         { provide: EstimateDataService, useFactory: () => MockService(EstimateDataService) },
-        { provide: ToastService, useFactory: () => MockService(ToastService, { success() { }, error() { } }) },
+        { provide: ToastService, useFactory: () => MockService(ToastService, { success() {}, error() {} }) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
+        { provide: AnnotationsApi, useFactory: () => MockService(AnnotationsApi) },
         { provide: ProjectsFacade, useFactory: () => projectsFacade },
         { provide: ProjectsApi, useFactory: () => projectsApi },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
@@ -180,7 +182,7 @@ describe('HcuiEstimatesEffects', () => {
           generateNewProject: data.isNewProject,
           projectInfo: data.projectInfo,
           templateEstimateId: estimateId,
-          customerForest: data.customerForestId
+          customerForest: data.customerForestId,
         });
         featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
         authenticateApi.userId$ = of(data.userId);
@@ -206,7 +208,7 @@ describe('HcuiEstimatesEffects', () => {
           data.projectInfo,
           estimateId,
           data.customerForestId,
-          transactionId,
+          transactionId
         );
         localStorage.removeItem('lastCreatedEstimateId-' + data.userId);
       });
@@ -227,7 +229,7 @@ describe('HcuiEstimatesEffects', () => {
           generateNewProject: false,
           projectInfo: undefined,
           templateEstimateId: 'estimateId',
-          customerForest: costumerForest
+          customerForest: costumerForest,
         });
         authenticateApi.userId$ = of(userId);
         featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
@@ -250,7 +252,7 @@ describe('HcuiEstimatesEffects', () => {
           undefined,
           estimateId,
           costumerForest,
-          transactionId,
+          transactionId
         );
       });
 
@@ -272,7 +274,7 @@ describe('HcuiEstimatesEffects', () => {
           generateNewProject: false,
           projectInfo: undefined,
           templateEstimateId: estimateId,
-          costumerForest: costumerForestId
+          costumerForest: costumerForestId,
         });
         authenticateApi.userId$ = of(userId);
         featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
@@ -304,9 +306,14 @@ describe('HcuiEstimatesEffects', () => {
         isNewProject: false,
         projectInfo: { projectId: '11' },
         userId: '123',
-        customerForestId: null
+        customerForestId: null,
       },
-      { isNewProject: true, projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' }, userId: '123', customerForestId: 'customerForest1' },
+      {
+        isNewProject: true,
+        projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+        userId: '123',
+        customerForestId: 'customerForest1',
+      },
     ].forEach((data) => {
       it('should call estimate data service and return EMPTY and set lastCreatedEstimateId on local storage if the create is successfully', () => {
         const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
@@ -324,13 +331,19 @@ describe('HcuiEstimatesEffects', () => {
             projectInfo: data.projectInfo,
             userId: data.userId,
             templateEstimateId: estimateId,
-            customerForestId: data.customerForestId
+            customerForestId: data.customerForestId,
           }),
         });
 
         expect(subject.createEstimateJob$).toBeObservable(cold(''));
         expect(localStorage.getItem('lastCreatedEstimateId-' + data.userId)).toEqual(estimateId);
-        expect(serviceSpy).toHaveBeenCalledOnceWith(estimate, data.isNewProject, data.projectInfo, estimateId, data.customerForestId);
+        expect(serviceSpy).toHaveBeenCalledOnceWith(
+          estimate,
+          data.isNewProject,
+          data.projectInfo,
+          estimateId,
+          data.customerForestId
+        );
         localStorage.removeItem('lastCreatedEstimateId-' + data.userId);
       });
     });
@@ -348,7 +361,7 @@ describe('HcuiEstimatesEffects', () => {
         a: HcuiEstimateActions.createEstimateJob({
           estimate: estimate,
           isNewProject: false,
-          templateEstimateId: estimateId
+          templateEstimateId: estimateId,
         }),
       });
 
@@ -370,7 +383,7 @@ describe('HcuiEstimatesEffects', () => {
         a: HcuiEstimateActions.createEstimateJob({
           estimate: estimate,
           isNewProject: false,
-          templateEstimateId: '112'
+          templateEstimateId: '112',
         }),
       });
 
@@ -489,8 +502,8 @@ describe('HcuiEstimatesEffects', () => {
       actions$ = hot('a|', {
         a: signalrHubUnstarted({
           url: `${copyJobOrchestratorConfigStub.url}?userId=${userId}&transactionId=${transactionId}`,
-          hubName: copyJobOrchestratorConfigStub.hubName
-        })
+          hubName: copyJobOrchestratorConfigStub.hubName,
+        }),
       });
 
       const hcuiEstimatesEffect = TestBed.inject(HcuiEstimatesEffects);
@@ -519,7 +532,7 @@ describe('HcuiEstimatesEffects', () => {
       generateNewProject: undefined,
       projectInfo: {},
       templateEstimateId: 'estimateId',
-      customerForest: 'customerForest'
+      customerForest: 'customerForest',
     });
     authenticateApi.userId$ = of(userId);
     featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
@@ -549,7 +562,7 @@ describe('HcuiEstimatesEffects', () => {
       cold('-(abc)', {
         a: { type: 'fake-stopSignalRHub', hub: expectedHub },
         b: HcuiEstimateActions.clearEstimateToCreate(),
-        c: HcuiEstimateActions.openEstimateOnCreateSuccess()
+        c: HcuiEstimateActions.openEstimateOnCreateSuccess(),
       })
     );
   });
@@ -570,11 +583,10 @@ describe('HcuiEstimatesEffects', () => {
         generateNewProject: undefined,
         projectInfo: {},
         templateEstimateId: 'estimateId',
-        customerForest: 'customerForest'
+        customerForest: 'customerForest',
       });
       authenticateApi.userId$ = of(userId);
       featureFlagsApi.featureDevCreateEstimateIssue$ = of(false);
-
 
       actions$ = hot('a', {
         a: HcuiEstimateActions.createEstimateJobFailed({
@@ -582,7 +594,7 @@ describe('HcuiEstimatesEffects', () => {
         }),
       });
 
-      const subject = TestBed.inject(HcuiEstimatesEffects)
+      const subject = TestBed.inject(HcuiEstimatesEffects);
 
       expect(subject.createEstimateJobFailed$).toBeObservable(
         cold('-', {
@@ -608,7 +620,7 @@ describe('HcuiEstimatesEffects', () => {
         generateNewProject: undefined,
         projectInfo: {},
         templateEstimateId: 'estimateId',
-        customerForest: 'customerForest'
+        customerForest: 'customerForest',
       });
       authenticateApi.userId$ = of(userId);
       featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
@@ -655,7 +667,7 @@ describe('HcuiEstimatesEffects', () => {
         a: signalrError({
           hubName: copyJobOrchestratorConfigStub.hubName,
           url: `${copyJobOrchestratorConfigStub.url}?userId=${userId}&transactionid=${transactionId}`,
-          error: errorMessage.message
+          error: errorMessage.message,
         } as any),
       });
       const subject = TestBed.inject(HcuiEstimatesEffects);
