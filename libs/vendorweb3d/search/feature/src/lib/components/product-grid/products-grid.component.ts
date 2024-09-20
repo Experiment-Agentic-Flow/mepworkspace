@@ -53,9 +53,10 @@ export class ProductsGridComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.columns) {
+      this.recalculateGridIndex(changes.columns.previousValue);
       this.initGrid();
       if (this.productContainer) {
-        this.rebuildGridPositions();
+        this.recalculateGridPositions();
       }
     }
 
@@ -93,7 +94,6 @@ export class ProductsGridComponent implements OnInit, OnChanges {
       const col = this.productListScrollService.getCol(index);
       const offsetTop = this.productListScrollService.getOffsetTop(row);
       const offsetLeft = this.productListScrollService.getOffsetLeft(col);
-
       const data = this.items[index];
       if (data) {
         this.virtualItems.push({
@@ -107,7 +107,7 @@ export class ProductsGridComponent implements OnInit, OnChanges {
   }
   loadNext(index: number) {
     const nextItems = this.items.length === this.config.perPage ? this.config.perPage : this.items.length;
-    const isLoadNext = index + 1 === nextItems && this.config.perPage === this.items.length;
+    const isLoadNext = index + 1 === nextItems && this.config.perPage <= this.items.length;
 
     if (isLoadNext) {
       this.isLoading = true;
@@ -122,7 +122,20 @@ export class ProductsGridComponent implements OnInit, OnChanges {
     this.setVirtualItems(this.startIndex, this.endIndex);
   }
 
-  rebuildGridPositions() {
+  recalculateGridIndex(previousValue: number) {
+    if (this.columns === GRID_COLUMN_COUNT_FOUR && this.endIndex < this.config.rows * this.columns) {
+      this.endIndex = this.config.rows * this.columns;
+    }
+    if (
+      this.columns === GRID_COLUMN_COUNT_THREE &&
+      previousValue === GRID_COLUMN_COUNT_FOUR &&
+      this.endIndex <= this.config.rows * GRID_COLUMN_COUNT_FOUR
+    ) {
+      this.endIndex = this.config.rows * this.columns;
+    }
+  }
+
+  recalculateGridPositions() {
     const currentScrollPosition = this.productContainer.nativeElement.scrollTop;
     const blockDifference = this.endIndex / GRID_COLUMN_COUNT_THREE - Math.ceil(this.endIndex / GRID_COLUMN_COUNT_FOUR);
 
