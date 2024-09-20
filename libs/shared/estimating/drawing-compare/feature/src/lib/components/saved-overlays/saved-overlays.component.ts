@@ -29,7 +29,7 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   currentToggledOnId : string;
   featureRealignDrawingsEnabled: boolean = false;
   showNewVersionOverlay: boolean = false;
-  private readonly unsubscribe = new Subject<void>();
+  unsubscribe = new Subject<void>();
 
   constructor(
     private savedOverlaysService: SavedOverlaysService,

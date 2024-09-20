@@ -31,6 +31,7 @@ describe('CompareDrawingsListGridConfig', () => {
         }),
       ],
       providers: [
+        CompareDrawingsListGridConfig,
         { provide: DrawingGridColumnDefinition, useValue: DrawingGridColumnDefinitionMock },
       ],
     });
