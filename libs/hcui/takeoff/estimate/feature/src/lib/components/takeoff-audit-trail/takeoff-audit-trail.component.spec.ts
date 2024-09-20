@@ -109,7 +109,7 @@ describe('TakeoffAuditTrailComponent', () => {
     const stateService: StateService = TestBed.inject(StateService);
 
     const estimateId = '12231-544324';
-    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of(estimateId));
+    jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of(estimateId));
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const getDataSourceConfigurationSpy = spyOn(estimateLineItemService, 'getDataSourceConfiguration');
@@ -132,7 +132,7 @@ describe('TakeoffAuditTrailComponent', () => {
       .query(By.directive(TakeoffAuditTrailGridComponent))
       .injector.get(TakeoffAuditTrailGridComponent);
     auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-    const gridSpy = spyOn(auditTrailGrid, 'refreshGrid');
+    const gridSpy = jest.spyOn(auditTrailGrid, 'refreshGrid');
 
     fixture.detectChanges();
     component.refreshAuditTrail();
@@ -143,7 +143,7 @@ describe('TakeoffAuditTrailComponent', () => {
   describe('Attachments', () => {
     it('should open the takeoff audit trail attachments slider panel when onShowAttachments is called', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      const toggleAttachmentsSliderSpy = spyOn(stateService, 'toggleAttachmentsSlider');
+      const toggleAttachmentsSliderSpy = jest.spyOn(stateService, 'toggleAttachmentsSlider');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const component = fixture.componentInstance;
@@ -156,7 +156,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
     it('should hide the takeoff audit trail attachments slider panel when onCancelForm is called', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      const toggleAttachmentsSliderSpy = spyOn(stateService, 'toggleAttachmentsSlider');
+      const toggleAttachmentsSliderSpy = jest.spyOn(stateService, 'toggleAttachmentsSlider');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const component = fixture.componentInstance;
@@ -169,7 +169,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
     it('should hide the takeoff audit trail attachments slider panel when ngOnDestroy is called', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      const toggleAttachmentsSliderSpy = spyOn(stateService, 'toggleAttachmentsSlider');
+      const toggleAttachmentsSliderSpy = jest.spyOn(stateService, 'toggleAttachmentsSlider');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const component = fixture.componentInstance;
@@ -222,7 +222,7 @@ describe('TakeoffAuditTrailComponent', () => {
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
-      const duplicatePanelOpenSpy = spyOn(component.duplicateItemPanelOpenChange, 'emit');
+      const duplicatePanelOpenSpy = jest.spyOn(component.duplicateItemPanelOpenChange, 'emit');
 
       // Act
       auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
@@ -234,7 +234,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
       duplicatePanel.isOpenChange.emit(true);
 
-      expect(duplicatePanelOpenSpy).toHaveBeenCalledOnceWith(true);
+      expect(duplicatePanelOpenSpy).toHaveBeenCalledWith(true);
       expect(duplicatePanel.duplicateItem).toEqual(<any>{ description: 'item-description' });
     });
 
@@ -242,7 +242,7 @@ describe('TakeoffAuditTrailComponent', () => {
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
-      const duplicatePanelOpenSpy = spyOn(component.duplicateItemPanelOpenChange, 'emit');
+      const duplicatePanelOpenSpy = jest.spyOn(component.duplicateItemPanelOpenChange, 'emit');
 
       // Act
       auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
@@ -254,7 +254,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
       duplicatePanel.isOpenChange.emit(false);
 
-      expect(duplicatePanelOpenSpy).toHaveBeenCalledOnceWith(false);
+      expect(duplicatePanelOpenSpy).toHaveBeenCalledWith(false);
       expect(component.duplicateItem).toBeUndefined();
     });
 
@@ -306,8 +306,8 @@ describe('TakeoffAuditTrailComponent', () => {
       const duplicatePanel = fixture.debugElement
         .query(By.directive(TakeoffDuplicateItemComponent))
         .injector.get(TakeoffDuplicateItemComponent);
-      const deselectSpy = spyOn(auditTrailGrid, 'clearRowSelection');
-      const refreshAuditTrailSpy = spyOn(component, 'refreshAuditTrail');
+      const deselectSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
+      const refreshAuditTrailSpy = jest.spyOn(component, 'refreshAuditTrail');
       duplicatePanel.duplicationSuccess.emit();
 
       expect(deselectSpy).toHaveBeenCalled();
@@ -327,7 +327,7 @@ describe('TakeoffAuditTrailComponent', () => {
       const duplicatePanel = fixture.debugElement
         .query(By.directive(TakeoffDuplicateItemComponent))
         .injector.get(TakeoffDuplicateItemComponent);
-      const refreshAuditTrailSpy = spyOn(component, 'refreshAuditTrail');
+      const refreshAuditTrailSpy = jest.spyOn(component, 'refreshAuditTrail');
       duplicatePanel.duplicationSuccess.emit();
 
       expect(refreshAuditTrailSpy).toHaveBeenCalled();
@@ -342,8 +342,8 @@ describe('TakeoffAuditTrailComponent', () => {
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
       auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
-      const clearRowSelectionSpy = spyOn(auditTrailGrid, 'clearRowSelection');
-      const refreshAuditTrailItemSpy = spyOn(component, 'refreshAuditTrail');
+      const clearRowSelectionSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
+      const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
 
       fixture.detectChanges();
       component.onReplacementSuccess();
@@ -402,8 +402,8 @@ describe('TakeoffAuditTrailComponent', () => {
       const replacePanel = fixture.debugElement
         .query(By.directive(TakeoffReplaceItemComponent))
         .injector.get(TakeoffReplaceItemComponent);
-      const deselectSpy = spyOn(auditTrailGrid, 'clearRowSelection');
-      const refreshAuditTrailItemSpy = spyOn(component, 'refreshAuditTrail');
+      const deselectSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
+      const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
       replacePanel.replacementSuccess.emit();
 
       expect(deselectSpy).toHaveBeenCalled();
@@ -425,7 +425,7 @@ describe('TakeoffAuditTrailComponent', () => {
       const replacePanel = fixture.debugElement
         .query(By.directive(TakeoffReplaceItemComponent))
         .injector.get(TakeoffReplaceItemComponent);
-      const refreshAuditTrailItemSpy = spyOn(component, 'refreshAuditTrail');
+      const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
       replacePanel.replacementSuccess.emit();
 
       expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
@@ -437,8 +437,8 @@ describe('TakeoffAuditTrailComponent', () => {
       .query(By.directive(TakeoffAuditTrailGridComponent))
       .injector.get(TakeoffAuditTrailGridComponent);
     auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
-    const clearRowSelectionSpy = spyOn(auditTrailGrid, 'clearRowSelection');
-    const refreshAuditTrailSpy = spyOn(component, 'refreshAuditTrail');
+    const clearRowSelectionSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
+    const refreshAuditTrailSpy = jest.spyOn(component, 'refreshAuditTrail');
 
     fixture.detectChanges();
     component.onReplacementSuccess();
@@ -452,7 +452,7 @@ describe('TakeoffAuditTrailComponent', () => {
       id: '123456',
     };
 
-    const selectedItemId = spyOn(component.selectedItemId, 'emit');
+    const selectedItemId = jest.spyOn(component.selectedItemId, 'emit');
     component.onSelectItemId(eventMock);
 
     fixture.detectChanges();
@@ -466,10 +466,10 @@ describe('TakeoffAuditTrailComponent', () => {
     const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
     const selectedEstimateId = 'estimate112';
     const userId = 'userId1';
-    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of(selectedEstimateId));
-    spyOnProperty(stateService, 'userId$').and.returnValue(of(userId));
+    jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of(selectedEstimateId));
+    jest.spyOn(stateService, 'userId$', 'get').mockReturnValue(of(userId));
 
-    const createTakeoffHubConnectionSpy = spyOn(takeoffOrchestratorApi, 'createTakeoffHubConnection');
+    const createTakeoffHubConnectionSpy = jest.spyOn(takeoffOrchestratorApi, 'createTakeoffHubConnection');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
@@ -483,9 +483,9 @@ describe('TakeoffAuditTrailComponent', () => {
   it(`should not call createTakeoffHubConnection  hasGraphicalTakeoff is true`, () => {
     const stateService: StateService = TestBed.inject(StateService);
     const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate112'));
-    spyOnProperty(stateService, 'userId$').and.returnValue(of('userId1'));
-    const createTakeoffHubConnectionSpy = spyOn(takeoffOrchestratorApi, 'createTakeoffHubConnection');
+    jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of('estimate112'));
+    jest.spyOn(stateService, 'userId$', 'get').mockReturnValue(of('userId1'));
+    const createTakeoffHubConnectionSpy = jest.spyOn(takeoffOrchestratorApi, 'createTakeoffHubConnection');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
@@ -501,9 +501,9 @@ describe('TakeoffAuditTrailComponent', () => {
       const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       const selectedEstimateId = 'estimate112';
       const userId = 'userId1';
-      spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of(selectedEstimateId));
-      spyOnProperty(stateService, 'userId$').and.returnValue(of(userId));
-      const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
+      jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of(selectedEstimateId));
+      jest.spyOn(stateService, 'userId$', 'get').mockReturnValue(of(userId));
+      const disconnectTakeoffHubSpy = jest.spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const component = fixture.componentInstance;
@@ -519,9 +519,9 @@ describe('TakeoffAuditTrailComponent', () => {
     it(`should not call disconnectTakeoffHub when hasGraphicalTakeoff is true`, () => {
       const stateService: StateService = TestBed.inject(StateService);
       const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-      spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate112'));
-      spyOnProperty(stateService, 'userId$').and.returnValue(of('userId1'));
-      const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
+      jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of('estimate112'));
+      jest.spyOn(stateService, 'userId$', 'get').mockReturnValue(of('userId1'));
+      const disconnectTakeoffHubSpy = jest.spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const component = fixture.componentInstance;
@@ -536,14 +536,14 @@ describe('TakeoffAuditTrailComponent', () => {
 
   it('should refresh audit trail grid when typicalsFeature is ON and typical was successfully created', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isTypicalsEnabled$').and.returnValue(of(true));
+    jest.spyOn(stateService, 'isTypicalsEnabled$', 'get').mockReturnValue(of(true));
 
     const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
-    spyOnProperty(typicalsApi, 'isTypicalSuccessfullyCreated$').and.returnValue(of(true));
+    jest.spyOn(typicalsApi, 'isTypicalSuccessfullyCreated$', 'get').mockReturnValue(of(true));
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
-    const refreshGridSpy = spyOn(component, 'refreshAuditTrail');
+    const refreshGridSpy = jest.spyOn(component, 'refreshAuditTrail');
     component.alive = true;
 
     fixture.detectChanges();
