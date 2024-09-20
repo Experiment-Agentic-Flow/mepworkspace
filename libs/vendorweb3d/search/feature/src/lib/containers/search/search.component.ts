@@ -51,6 +51,8 @@ export class SearchComponent implements OnInit {
       this.searchFacade.setGridColumnCount(count);
     });
 
+    this.gridColumnCount$ = this.searchFacade.gridColumnCount$;
+
     this.searchFacade.allProducts$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
       this.items = products.items;
       this.startFrom = products.startIndex || 0;
