@@ -148,12 +148,12 @@ export class HangerSpecificationFamilyInformation {
       {
         label: GlobalConstants.MANUFACTURER_LABEL,
         value: this.item.manufacturer,
-        isEditable: true,
+        isEditable: false,
       },
       {
         label: GlobalConstants.DISCIPLINE_LABEL,
         value: this.item.supportDiscipline,
-        isEditable: true,
+        isEditable: false,
       },
     ];
   }
