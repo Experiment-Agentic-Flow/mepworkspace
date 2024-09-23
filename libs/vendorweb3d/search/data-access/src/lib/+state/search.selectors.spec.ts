@@ -2,7 +2,7 @@ import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.mode
 import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
 import { PRODUCTS_OBJECT, PRODUCTS_EMPTY_STATE } from '@hcworkspace/vendorweb3d/shared/model';
-import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Selectors', () => {
   let storeState: {
@@ -61,6 +61,7 @@ describe('Search Selectors', () => {
         schedule,
         toggleTreeView: true,
         products: PRODUCTS_OBJECT,
+        filters: FILTER_INITIAL_STATE,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
       },
     };
@@ -74,6 +75,7 @@ describe('Search Selectors', () => {
         selectedSchedule: mockSelectedSchedule,
         toggleTreeView: true,
         products: PRODUCTS_EMPTY_STATE,
+        filters: FILTER_INITIAL_STATE,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
       };
       const state = {
@@ -194,6 +196,24 @@ describe('Search Selectors', () => {
         },
       };
       const result = searchQuery.getGridColumnCount(storeState);
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('getFilters', () => {
+    it('should return filters', () => {
+      const result = searchQuery.getFilters(storeState);
+      expect(result).toEqual(FILTER_INITIAL_STATE);
+    });
+
+    it('should handle null filters', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          filters: null,
+        },
+      };
+      const result = searchQuery.getFilters(storeState);
       expect(result).toBeNull();
     });
   });
