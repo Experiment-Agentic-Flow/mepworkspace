@@ -24,7 +24,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -32,12 +32,15 @@ import { EMPTY, Observable, of } from 'rxjs';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
 import {FeatureFlagsActions} from '@hcworkspace/shared/feature-flags/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
   let estimatesFacade: EstimatesFacade;
   let licenseFacade: LicenseFacade;
   let livecountJobsFacade: LivecountJobsFacade;
+  const mepToastServiceStub = MockService(MepToastService);
 
   beforeEach(() => {
     actions$ = undefined;
@@ -66,6 +69,7 @@ describe('OrchestrationEffects', () => {
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: LicenseFacade, useValue: licenseFacade },
         { provide: LivecountJobsFacade, useValue: livecountJobsFacade },
+        { provide: MepToastService, useValue: mepToastServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -319,4 +323,31 @@ describe('OrchestrationEffects', () => {
       );
     });
   });
+
+  describe('editEstimateToastMessage$', () => {
+    it('should dispatch a toast message when editEstimateToastMessage is dispatched', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(MepToastService);
+      const subject = TestBed.inject(OrchestrationEffects);
+      const action = EstimateActions.editEstimateSuccess({
+        estimate: {
+          id: 'estimate-id-1',
+          name: 'name',
+          projectId: 'project-id-1',
+          projectName: 'Not Invited to Project',
+          hasAccessToProject: false,
+        } as Estimate,
+      });
+      actions$ = hot('-a', { a: action });
+  
+      spyOn(translocoService, 'translate').and.returnValue('Estimate edited successfully');
+      spyOn(toastService, 'success');
+  
+      subject.editEstimateToastMessage$.subscribe(() => {
+        expect(translocoService.translate).toHaveBeenCalledWith('mepEstimates.estimates.editEstimateStatus');
+        expect(toastService.success).toHaveBeenCalledWith('Estimate edited successfully');
+      });
+    });
+  })
+
 });
