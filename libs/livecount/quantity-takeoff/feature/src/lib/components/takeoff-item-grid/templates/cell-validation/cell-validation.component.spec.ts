@@ -1,14 +1,15 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, async, fakeAsync, tick } from '@angular/core/testing';
 import { CellValidationComponent } from './cell-validation.component';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Component } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
-import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
+import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextreme-angular';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
+import { when } from 'jquery';
 
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -50,7 +51,7 @@ describe('CellValidationComponent', () => {
         TranslocoLocaleModule,
         DxTooltipModule,
       ],
-      declarations: [CellValidationComponent, DxTemplateTestDoubleDirective, WrapperComponent, SvgIconComponentStub],
+      declarations: [CellValidationComponent, DxTemplateTestDoubleDirective, WrapperComponent, SvgIconComponentStub, MockComponent(DxNumberBoxComponent)],
       providers: [
         provideTranslocoLocale(),
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
@@ -252,6 +253,7 @@ describe('CellValidationComponent', () => {
 
     expect(manuallyEditedIcon).toBeNull();
   }));
+
   it('should display tooltip on the restore icon when isManuallyEdited is true', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
 
@@ -275,6 +277,7 @@ describe('CellValidationComponent', () => {
 
     expect(restoreIconTooltip).toBeDefined();
   }));
+
   it('should display tooltip on the updated value when isManuallyEdited is true', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
 
@@ -300,6 +303,7 @@ describe('CellValidationComponent', () => {
 
     expect(updatedValueTooltip).toBeDefined();
   }));
+
   it('should call restoreQuantity', () => {
     createComponent();
     let cellData: { column: { name: string }; data: { id: string; count: any } } = {
@@ -314,4 +318,35 @@ describe('CellValidationComponent', () => {
     cellValidationComponent.onRestoreClick(cellData);
     expect(quantityTakeoffManagerFacade.restoreQuantity).toHaveBeenCalled();
   });
+
+  it('should show quantity cell text with two decimal places', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const cellLookupData = { cellText: 266.528, isReadOnly: true, showAnnotationIcon: false };
+    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+      takeoffQuantityCellLookupData: () => cellLookupData,
+    };
+    const component = fixture.componentInstance;
+    component.dataSource = [
+      {
+        netVolume: {
+          value: 266.528,
+          isReadOnly: true,
+          showAnnotationIcon: false
+        },
+      },
+    ];
+    component.columns = [
+      {
+        dataField: 'netVolume.value',
+        name: 'netVolume',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+    fixture.detectChanges();
+    tick(100);
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    expect(cellTemplate.innerText).toEqual('266.53');
+  }));
 });
+
