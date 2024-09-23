@@ -40,17 +40,11 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
         MEP_AUTHENTICATE_FEATURE_KEY,
         LICENSE_FEATURE_KEY,
         APPLICATION_SETTINGS_FEATURE_KEY,
-        NAVIGATION_FEATURE_KEY
+        NAVIGATION_FEATURE_KEY,
       },
       {
-        [SEARCH_FEATURE_KEY]: [
-          'schedule',
-          'selectedSchedule',
-          'toggleTreeView',
-          'searchBreadcrumbs',
-          'products'
-        ]
-      }
+        [SEARCH_FEATURE_KEY]: ['schedule', 'selectedSchedule', 'toggleTreeView', 'searchBreadcrumbs'],
+      },
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

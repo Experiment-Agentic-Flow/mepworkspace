@@ -283,6 +283,7 @@ describe('ManageModePanelFrameFacade', () => {
       expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith('GetFittingsBySystemNameAndCategory', [
         systemName,
         categoryName,
+        false
       ]);
       expect(result).toEqual(items);
       done();
@@ -410,7 +411,7 @@ describe('ManageModePanelFrameFacade', () => {
     });
 
     expect(backendService.messageHandler.sendRequestAsync)
-      .toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+      .toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName, false]);
   });
 
   it('should return the localStorageUpdate$ observable', () => {

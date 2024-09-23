@@ -61,7 +61,7 @@ describe('DataInitializerService', () => {
   });
 
   it('should send request and return fittings list', (done) => {
-    service.InitializeFittingsList('', '').subscribe((data) => {
+    service.InitializeFittingsList('', '',false).subscribe((data) => {
       expect(data).toEqual(null);
       done();
     });

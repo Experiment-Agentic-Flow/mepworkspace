@@ -1,5 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, OnDestroy } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationFilterState } from '@hcworkspace/shared/estimating/annotations/model';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -49,6 +51,8 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
       switchMap((action) => {
         return this.estimateDataService.getEstimate(action.id).pipe(
           map((estimate: Estimate) => {
+            this.annotationsApi.updateAnnotationBaseFilters(new AnnotationFilterState());
+
             return EstimateActions.selectEstimateSuccess({ estimate });
           }),
           catchError((error) => {
@@ -131,6 +135,17 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
     )
   );
 
+  setNextEstimate$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateActions.setNextEstimate),
+        map(() => {
+          this.annotationsApi.updateAnnotationBaseFilters(new AnnotationFilterState());
+        })
+      ),
+    { dispatch: false }
+  );
+
   deleteEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.deleteEstimate),
@@ -149,13 +164,14 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
   );
 
   constructor(
+    protected actions$: Actions,
+    protected annotationsApi: AnnotationsApi,
+    protected aptrinsicService: AptrinsicService,
     protected estimateDataService: EstimateDataService,
     protected estimatesFacade: EstimatesFacade,
     protected projectsFacade: ProjectsFacade,
     protected toastService: ToastService,
-    protected translocoService: TranslocoService,
-    protected actions$: Actions,
-    protected aptrinsicService: AptrinsicService
+    protected translocoService: TranslocoService
   ) {}
 
   ngrxOnInitEffects(): Action {
