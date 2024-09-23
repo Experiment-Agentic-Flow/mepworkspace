@@ -288,7 +288,7 @@ describe('ManageJobComponent', () => {
 
       component.onSubmit();
 
-      expect(estimatesApi.editEstimate).toHaveBeenCalled();
+      expect(estimatesApi.editEstimate).toHaveBeenCalledWith(component.selectedEstimate);
     });
 
     it('should emit close event', () => {

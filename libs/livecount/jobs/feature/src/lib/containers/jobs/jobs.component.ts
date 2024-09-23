@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { ActivatedRoute } from '@angular/router';
@@ -12,9 +12,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { cloneDeep } from 'lodash';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-// import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-// import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-// import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-jobs',
@@ -43,15 +40,11 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   isNewJob: boolean = false;
   isOnManageEstimate = false;
   isEditJobOn$ = new BehaviorSubject<boolean>(false);
-  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private jobsPageConfig: JobsPageConfig,
     private stateService: StateService,
     public estimatesApi: EstimatesApi,
-    // public estimatesFacade: EstimatesFacade,
-    // private toastService: MepToastService,
-    // private translocoService: TranslocoService,
   ) {
     this.gridOptions = this.jobsPageConfig.gridOptions;
     this.showAllJobs = this.jobsPageConfig.showAllJobs;
@@ -98,18 +91,6 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
     this.isEditJobOn$.subscribe((isEditJobClicked) => {
         this.isOnManageEstimate = isEditJobClicked;
     })
-
-  //   this.estimatesFacade.isActionResultSuccessfull$.pipe(takeUntil(this.unsubscribe$),
-  //   filter((edited) => edited !== undefined)
-  //   )
-  //  .subscribe((edited) => {
-  //   edited ? this.toastService.success(
-  //       this.translocoService.translate('mepEstimates.estimates.editEstimateStatus')
-  //     )
-  //   : this.toastService.error(
-  //       this.translocoService.translate('mepEstimates.estimates.saveEstimateError')
-  //     );
-  // });
   }
 
   onCreateEstimate() {

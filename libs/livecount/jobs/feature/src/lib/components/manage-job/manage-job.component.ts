@@ -31,7 +31,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
   @Input() projectId: string;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
-  @Input() selectedEstimate: any;
+  @Input() selectedEstimate: Estimate;
   @Input() isNewJob: boolean;
 
   @ViewChild('name') jobNameInput: ElementRef<HTMLInputElement>;
@@ -122,8 +122,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.isPopUpVisible = false;
     this.isSubmitted = false;
     this.jobForm.reset();
-    this.jobForm.markAsPristine();
-  this.jobForm.markAsUntouched();
     this.currentIndustry = null;
     this.setDefaultStatus();
   }
