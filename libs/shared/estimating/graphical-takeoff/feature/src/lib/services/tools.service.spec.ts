@@ -1,11 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  Annotation,
-  AnnotationGroupType,
-  AnnotationType,
-  LengthTakeoffCircleAnnotation,
-  LengthTakeoffLineAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -168,145 +161,6 @@ describe('ToolsService', () => {
     });
   });
 
-  describe('getAdditionTool()', () => {
-    it('should return length takeoff tool', () => {
-      const tool = TestBed.inject(ToolsService).getAdditionTool({
-        groupType: AnnotationGroupType.lengthTakeoff,
-        groupId: 'gid',
-        fill: 'fill',
-        baseFill: 'base-fill',
-        stroke: 'stroke',
-        baseStroke: 'base-stroke',
-        strokeWidth: 2,
-        linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
-        circleStyle: 'circle',
-        radius: 2,
-        pointText: 'point-text',
-        layerId: 'default',
-        styleId: 'default',
-        opacity: 0,
-      });
-
-      expect(tool).toEqual({
-        ...toolsProvider.lengthTakeoffAnnotation,
-        tool: {
-          ...toolsProvider.lengthTakeoffAnnotation.tool,
-          isAddition: true,
-          groupId: 'gid',
-        },
-      });
-    });
-
-    it('should return manual count takeoff tool', () => {
-      const tool = TestBed.inject(ToolsService).getAdditionTool({
-        groupType: AnnotationGroupType.manualCountTakeoff,
-        groupId: 'gid',
-        fill: 'fill',
-        baseFill: 'base-fill',
-        stroke: 'stroke',
-        baseStroke: 'base-stroke',
-        strokeWidth: 2,
-        linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
-        circleStyle: 'circle',
-        radius: 2,
-        pointText: 'point-text',
-        layerId: 'default',
-        styleId: 'default',
-        opacity: 0,
-      });
-
-      expect(tool).toEqual({
-        ...toolsProvider.manualCountTakeoffAnnotation,
-        tool: {
-          ...toolsProvider.manualCountTakeoffAnnotation.tool,
-          isAddition: true,
-          groupId: 'gid',
-        },
-      });
-    });
-
-    it(
-      'should return searchResults tool if the object has the groupType ="' +
-        AnnotationGroupType.autoCountTakeoff +
-        '"',
-      () => {
-        const tool = TestBed.inject(ToolsService).getAdditionTool({
-          groupType: AnnotationGroupType.autoCountTakeoff,
-          groupId: 'gid',
-          fill: 'fill',
-          baseFill: 'base-fill',
-          stroke: 'stroke',
-          baseStroke: 'base-stroke',
-          strokeWidth: 2,
-          linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
-          circleStyle: 'circle',
-          radius: 2,
-          pointText: 'point-text',
-          layerId: 'default',
-          styleId: 'default',
-          opacity: 0,
-        });
-
-        expect(tool).toEqual({
-          ...toolsProvider.autoCountTakeoffAnnotation,
-          tool: {
-            ...toolsProvider.autoCountTakeoffAnnotation.tool,
-            isAddition: true,
-            groupId: 'gid',
-          },
-        });
-      }
-    );
-  });
-
-  describe('getAdditionFromPointTool()', () => {
-    it('should return undefined if addition tool is not defined', () => {
-      const toolsService = TestBed.inject(ToolsService);
-      spyOn(toolsService, 'getAdditionTool').and.returnValue(undefined);
-
-      const result = toolsService.getAdditionFromPointTool({} as Annotation);
-
-      expect(result).toBe(undefined);
-    });
-
-    it('should return tool with additionStartId if given annotation is a length takeoff circle', () => {
-      const result = TestBed.inject(ToolsService).getAdditionFromPointTool({
-        id: 'test-circle-id',
-        groupId: 'gid',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        type: AnnotationType.circle,
-      } as LengthTakeoffCircleAnnotation);
-
-      expect(result).toEqual({
-        ...toolsProvider.lengthTakeoffAnnotation,
-        tool: {
-          ...toolsProvider.lengthTakeoffAnnotation.tool,
-          isAddition: true,
-          groupId: 'gid',
-          additionStartId: 'test-circle-id',
-        },
-      });
-    });
-
-    it('should return tool WITHOUT additionStartId if given annotation is a length takeoff line (because branching from a line is not supported at the moment)', () => {
-      const result = TestBed.inject(ToolsService).getAdditionFromPointTool({
-        id: 'test-line-id',
-        groupId: 'gid',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        type: AnnotationType.line,
-      } as LengthTakeoffLineAnnotation);
-
-      expect(result).toEqual({
-        ...toolsProvider.lengthTakeoffAnnotation,
-        tool: {
-          ...toolsProvider.lengthTakeoffAnnotation.tool,
-          isAddition: true,
-          groupId: 'gid',
-        },
-      });
-    });
-  });
-
   describe('getModeTools()', () => {
     it('should return all mode tools if all features are enabled', () => {
       stateService.enableAddersElevation$ = of(true);
@@ -360,7 +214,6 @@ describe('ToolsService', () => {
         toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
         toolsProvider.togglePolarOverride,
         toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
-        toolsProvider.addToRun,
         toolsProvider.toggleAddersAndElevations,
       ]);
     });
@@ -380,7 +233,6 @@ describe('ToolsService', () => {
         toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
         toolsProvider.togglePolarOverride,
         toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
-        toolsProvider.addToRun,
       ]);
     });
 

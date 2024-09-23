@@ -20,6 +20,8 @@ export class AnnotationsApiService implements AnnotationsApi {
   readonly annotationGroups$ = this.annotationsFacade.annotationGroups$;
   readonly filteredAnnotationGroups$ = this.annotationsFacade.filteredAnnotationGroups$;
   readonly currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
+  readonly selectedAnnotationGroups$ = this.annotationsFacade.selectedAnnotationGroups$;
+  readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   readonly deleteLinkedGroupConfirmed$ = this.actions$.pipe(
     ofType(AnnotationActions.deleteLinkedGroupConfirmed),
     map((action) => action.annotationGroup)

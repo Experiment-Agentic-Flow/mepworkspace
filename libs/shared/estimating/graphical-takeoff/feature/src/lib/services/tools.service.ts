@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Annotation, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
@@ -103,39 +102,6 @@ export class ToolsService {
     return tools;
   }
 
-  getAdditionTool(obj: any) {
-    let tool: CanvasCommand;
-
-    switch (obj.groupType) {
-      case AnnotationGroupType.lengthTakeoff: {
-        tool = this.toolsProvider.lengthTakeoffAnnotation;
-        break;
-      }
-      case AnnotationGroupType.manualCountTakeoff: {
-        tool = this.toolsProvider.manualCountTakeoffAnnotation;
-        break;
-      }
-      case AnnotationGroupType.autoCountTakeoff: {
-        tool = this.toolsProvider.autoCountTakeoffAnnotation;
-        break;
-      }
-    }
-    if (tool) {
-      tool.tool.isAddition = true;
-      tool.tool.groupId = obj.groupId;
-    }
-
-    return tool;
-  }
-
-  getAdditionFromPointTool(annotation: Annotation) {
-    const tool = this.getAdditionTool(annotation);
-    if (tool && /* branching from line not supported at the moment */ annotation.type === AnnotationType.circle) {
-      tool.tool.additionStartId = annotation.id;
-    }
-    return tool;
-  }
-
   /**
    * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
    */
@@ -166,7 +132,6 @@ export class ToolsService {
     tools.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
     tools.push(this.toolsProvider.togglePolarOverride);
     tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
-    tools.push(this.toolsProvider.addToRun);
 
     if (this.enableAddersAndElevations) {
       !detached && tools.push(this.toolsProvider.toggleAddersAndElevations);

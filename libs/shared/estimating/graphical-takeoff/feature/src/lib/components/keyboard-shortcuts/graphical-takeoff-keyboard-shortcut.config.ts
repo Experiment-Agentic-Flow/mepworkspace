@@ -69,6 +69,14 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('takeoff.footer.autoCountSearch'),
   };
 
+  private readonly addToRun: KeyboardShortcutData = {
+    callback: () => {
+      this.sharedGraphicalTakeoffFacade.activateAddToRunTool();
+    },
+    combo$: this.combos$.pipe(map((combos) => combos.addToRun)),
+    description: this.translocoService.translate('takeoff.footer.addToRun'),
+  };
+
   constructor(
     private autocountApi: AutocountApi,
     private drawingsApi: DrawingsApi,
@@ -90,6 +98,8 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     !options.detachedMode && keyboardShortcuts.push(this.openLayerSelector);
     !options.detachedMode && keyboardShortcuts.push(this.openStyleSelector);
     !options.detachedMode && keyboardShortcuts.push(this.autoCountSearch);
+
+    keyboardShortcuts.push(this.addToRun);
 
     return keyboardShortcuts;
   }

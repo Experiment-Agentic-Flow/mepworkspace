@@ -779,22 +779,6 @@ export class ToolsProvider {
     };
   }
 
-  get addToRun(): CanvasCommand {
-    return {
-      id: 'addToRun',
-      type: TOOL_TYPE.custom,
-      category: TOOL_CATEGORY.modes,
-      command: COMMAND.addToRun,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.addToRun'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      hotkey: KEY_BINDING_ACTION.addToRun,
-    };
-  }
-
   get toggleAddersAndElevations(): CanvasCommand {
     return {
       id: 'toggleAddersAndElevations',

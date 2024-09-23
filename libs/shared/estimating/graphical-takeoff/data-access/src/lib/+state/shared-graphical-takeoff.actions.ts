@@ -82,3 +82,5 @@ export const setPendingCalibration = createAction(
 export const openLayerSelector = createAction('[SharedGraphicalTakeoff Page] Open Layer Selector');
 
 export const openStyleSelector = createAction('[SharedGraphicalTakeoff Page] Open Style Selector');
+
+export const activateAddToRunTool = createAction('[SharedGraphicalTakeoff Page] Activate Add To Run Tool');

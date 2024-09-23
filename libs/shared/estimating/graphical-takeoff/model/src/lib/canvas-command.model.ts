@@ -97,7 +97,6 @@ export enum COMMAND {
   copy = 'copy',
   paste = 'paste',
   undo = 'undo',
-  addToRun = 'addToRun',
   renameCurrentDrawing = 'renameCurrentDrawing',
   measurementSummary = 'measurementSummary',
   addImage = 'addImage',

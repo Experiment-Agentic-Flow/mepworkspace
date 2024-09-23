@@ -13,13 +13,13 @@ import {
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
+  SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
-import { ToolsService } from '../../services/tools.service';
 
 @Component({
   selector: 'mep-canvas-context-menu',
@@ -37,7 +37,6 @@ export class CanvasContextMenuComponent {
   private isMultiPageRunsEnabled = false;
   private canvasSettings: CanvasSettings;
   isIsometric = false;
-  private canBranchLengthTakeoff = false;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -51,7 +50,7 @@ export class CanvasContextMenuComponent {
     private cursorProcessor: CursorEventsProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private stateService: StateService,
-    private toolsService: ToolsService,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService
   ) {
     combineLatest([
@@ -70,10 +69,6 @@ export class CanvasContextMenuComponent {
 
     this.stateService.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((activeDrawing) => {
       this.isIsometric = !!activeDrawing?.scaleId && activeDrawing.scale?.scaleType === ScaleType.NoScale;
-    });
-
-    this.stateService.canBranchLengthTakeoff$.pipe(takeUntilDestroyed()).subscribe((canBranchLengthTakeoff) => {
-      this.canBranchLengthTakeoff = canBranchLengthTakeoff;
     });
   }
 
@@ -137,19 +132,13 @@ export class CanvasContextMenuComponent {
 
   private addItem_addToRun(contextInfo: ContextInfo) {
     if (this.contextProcessor.canAddToRun(contextInfo)) {
-      const { selectedObject } = contextInfo;
-      const tool = this.canBranchLengthTakeoff
-        ? this.toolsService.getAdditionFromPointTool(selectedObject)
-        : this.toolsService.getAdditionTool(selectedObject);
-      if (tool) {
-        this.items.push({
-          id: 'addToRunMenuItem',
-          text: this.translocoService.translate('canvas.contextMenu.addToRun'),
-          callback: () => {
-            this.canvasManager.changeTool(tool);
-          },
-        });
-      }
+      this.items.push({
+        id: 'addToRunMenuItem',
+        text: this.translocoService.translate('canvas.contextMenu.addToRun'),
+        callback: () => {
+          this.sharedGraphicalTakeoffFacade.activateAddToRunTool();
+        },
+      });
     }
   }
 
