@@ -64,6 +64,7 @@ export class ConvertOptionsComponent implements OnInit {
 
   private alignmentOptionHeight = 750;
   private noAlignmentOptionHeight = 590; 
+  private noConduitOrFieldFabShapeHeight = this.noAlignmentOptionHeight - 35;
 
   constructor(
     @Inject(CONVERT_OPTIONS_FACADE_TOKEN) public facade: IConvertOptionsFacade,
@@ -250,8 +251,7 @@ export class ConvertOptionsComponent implements OnInit {
       }
       if (!this.convertSystemInfo.showLabel) {
         this.itemList = this.itemList.filter((x) => x != GlobalConstants.ConduitIdNumberAndFilter);
-        this.facade.changeHeight(this.noAlignmentOptionHeight - 35);
-        this.height = this.height - 45;
+        this.facade.changeHeight(this.noConduitOrFieldFabShapeHeight);
       }
     });
   }
