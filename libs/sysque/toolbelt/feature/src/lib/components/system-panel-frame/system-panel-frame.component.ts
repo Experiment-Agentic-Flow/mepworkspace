@@ -235,11 +235,10 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     if (e.value) {
       this.initializeSystem(e.value);
     }
-
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
-
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    this.acrylicSurfaceService.hide();
   }
 
   public onHangertValueChanged(event: any): void {
@@ -418,7 +417,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.isPanelSystem = await this.facade.getPanelType(this.dockedState.selectedSystem);
     if (this.isPanelSystem) {
       this.panelList$ = from(this.facade.notifyGetDockablePanelListAction());
-
       this.panelList$.pipe(take(1)).subscribe((data) => {
         this.panelsList = data;
         this.facade.updateLocalStorage(GlobalConstants.PANEL_LIST, this.panelsList);
@@ -456,9 +454,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         if (categories && categories.length > 0) {
           this.selectedCategory = categories[0].tabName;
         }
+
         if (this.selectedCategory !== undefined) {
-          this.facade.notifyGetFittingsListAction(this.system, this.selectedCategory);
+          this.facade.notifyGetFittingsListAction(this.system, this.selectedCategory, this.facade.getSysQueConnectOnState());
         }
+
         this.dockedState.selectedCategory = this.selectedCategory;
         if (
           this.selectedCategory == GlobalConstants.Conduit ||
@@ -516,7 +516,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     }
     this.selectedCategory = e.value;
     this.fittingList$ = of([]);
-    this.facade.notifyGetFittingsListAction(this.dockedState.selectedSystem, e.value);
+
+    this.facade.notifyGetFittingsListAction(this.dockedState.selectedSystem, e.value, this.facade.getSysQueConnectOnState());
+
     this.dockedState.selectedCategory = e.value;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
@@ -634,8 +636,37 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       case GlobalConstants.DOWNLOAD_MISSING_FAMILIES_SUCCESS:
         this.onCategoryChanged({ value: this.selectedCategory });
         break;
+      case GlobalConstants.SYSTEM_NAME_GO_TO_SYSTEM:
+        this.dockedState.selectedSystem = JSON.parse(event.newValue);
+        this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+        this.cd.detectChanges();
+        break;
+      case GlobalConstants.UPDATE_PROJECT_LIST:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.initializeSystemType();
+          this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROJECT_LIST, false);
+        }
+        break;
+      case GlobalConstants.UPDATE_PANEL_LIST:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.initializeSystemType();
+          this.facade.updateLocalStorage(GlobalConstants.UPDATE_PANEL_LIST, false);
+        }
+        break;
+      case GlobalConstants.SYSQUE_CONNECT_SYSTEM_NAME:
+        if (event.newValue !== null && JSON.parse(event.newValue) !== '' && event.newValue !== undefined) {
+          this.dockedState.selectedSystem = JSON.parse(event.newValue);
+          this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+          this.cd.detectChanges();
+        }
+        break;
+      case GlobalConstants.RELOAD_FITTINGS:
+        if (event.newValue !== null && JSON.parse(event.newValue) === true && event.newValue !== undefined) {
+          this.facade.notifyGetFittingsListAction(this.system, this.selectedCategory, false);
+        break;
+        }
     }
-  }
+}  
 
   //#region Systems operations
 
@@ -758,16 +789,19 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
    * @param systemSelected - the system selected
    */
   private updateSystemsList(isVisibilityChanged: boolean, selectedSystem?: string): void {
-    this.facade.getSystems().pipe(take(1)).subscribe((systems) => {
-      this.setProperties(systems);
+    this.facade
+      .getSystems()
+      .pipe(take(1))
+      .subscribe((systems) => {
+        this.setProperties(systems);
 
-      // If the changes includes the system visibility, then refresh the values
-      if(isVisibilityChanged){
-        this.checkSystemVisibility(selectedSystem);
-      }
-      
-      this.cd.detectChanges();
-    });
+        // If the changes includes the system visibility, then refresh the values
+        if (isVisibilityChanged) {
+          this.checkSystemVisibility(selectedSystem);
+        }
+
+        this.cd.detectChanges();
+      });
   }
 
   /**
@@ -779,7 +813,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
     // If the system is not visible, then clear the fittings and categories
     // Otherwise, update the fittings and categories
-    if(system){
+    if (system) {
       this.onValueChanged({ value: systemSelected, event: 'System Manager operations' });
     } else {
       this.system = '';

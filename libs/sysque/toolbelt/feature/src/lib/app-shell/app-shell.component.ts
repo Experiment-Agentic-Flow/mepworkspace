@@ -489,22 +489,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
       }
       const response: SysQueGaugeReturnCodes = JSON.parse(event.newValue);
       if (response === SysQueGaugeReturnCodes.ResetAll) {
-        let existingFittings = this.facade.getExistingFittings();
-        if (existingFittings !== null && existingFittings.length !== 0) {
-          let dockState = this.facade.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
-          this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
-          dockState.fittingList = [];
-          for (let i = 0; i < existingFittings.length; i++) {
-            dockState.fittingList.push(existingFittings[i]);
-          }
-
-          this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, dockState);
-          this.facade.updateLocalStorage(GlobalConstants.EXISTING_DOCK_STATE, null);
-          this.cd.detectChanges();
-        }
+       this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
+       this.facade.updateLocalStorage(GlobalConstants.RELOAD_FITTINGS, true);
+        this.cd.detectChanges();
       }
       if (response === SysQueGaugeReturnCodes.Reset) {
-        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
+        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);      
       }
       if (response === SysQueGaugeReturnCodes.FaceBased) {
         this.getFaceBasedAlertInfo();
@@ -782,6 +772,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       } else {
         this.progressBarBody = '';
         this.progressBarTitle = '';
+        this.acrylicSurfaceService.hide();
       }
       this.cd.detectChanges();
     });

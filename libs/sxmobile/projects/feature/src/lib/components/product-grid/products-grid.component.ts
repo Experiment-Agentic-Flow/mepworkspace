@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import {
   ProductItem,
   ProductTilePosition,
@@ -7,8 +7,7 @@ import {
 } from "@hcworkspace/sxmobile/projects/model";
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { filter } from "rxjs/operators";
-import { Subject, takeUntil } from "rxjs";
-import { ProductsGridService } from "@hcworkspace/sxmobile/projects/feature";
+import { combineLatest, Subject, takeUntil } from "rxjs";
 import { ProductListScrollService } from "../../services/product-list-scroll.service";
 
 @Component({
@@ -16,7 +15,7 @@ import { ProductListScrollService } from "../../services/product-list-scroll.ser
   templateUrl: './products-grid.component.html',
   styleUrl: './products-grid.component.scss',
 })
-export class ProductsGridComponent implements OnInit {
+export class ProductsGridComponent {
   @Input() perPage: number;
   @Input() itemHeight: number;
   @Input() itemWidth: number;
@@ -42,24 +41,17 @@ export class ProductsGridComponent implements OnInit {
   totalPages = 0;
   private searchQuery: string = '';
   private readonly unsubscribe$ = new Subject<void>();
+  private firstLoadCompleted = false;
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductTilePosition = ProductTilePosition;
   constructor(
     private productListScrollService: ProductListScrollService,
-    private projectsFacade: SxmobileProjectsFacade,
-    private productsGridService: ProductsGridService,
+    private projectsFacade: SxmobileProjectsFacade
   ) {}
 
-  ngOnInit() {
+  setEndIndex() {
     this.endIndex = this.rows * this.columns;
-    this.loadItems('', this.currentPage, this.perPage);
-    this.subscribeOnProducts();
-    this.productsGridService.startProductsLoad$.pipe(takeUntil(this.unsubscribe$))
-      .subscribe((searchQuery: string) => {
-        this.searchQuery = searchQuery;
-        this.loadItems(this.searchQuery, this.currentPage, this.perPage);
-      });
   }
 
   onScroll(event: Event) {
@@ -94,7 +86,6 @@ export class ProductsGridComponent implements OnInit {
           data,
         });
       }
-      // if (this.totalPages === this.currentPage) return;
       this.loadNext(index);
     }
   }
@@ -117,28 +108,56 @@ export class ProductsGridComponent implements OnInit {
   subscribeOnProducts() {
     this.projectsFacade.allListProducts$
       .pipe(
-        filter(paginated => paginated !== undefined),
+        filter((paginated) => paginated !== undefined),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(paginated => this.totalPages = paginated.totalPages); // todo replace with selector getListProductsTotalItems
+      .subscribe((paginated) => (this.totalPages = paginated.totalPages)); // todo replace with selector getListProductsTotalItems
     this.projectsFacade.allListProductsItems$
       .pipe(
-        filter(listProducts => listProducts !== undefined),
+        filter((listProducts) => listProducts !== undefined),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((listProducts: ProductItem[]) => {
+        if (!this.firstLoadCompleted && listProducts?.length) {
+          this.firstLoadCompleted = true;
+          this.projectsFacade.setupProductsFacets();
+        }
+        if (!listProducts?.length) {
+          this.totalHeight = 0;
+          this.containerWidth = 0;
+          this.containerHeight = 0;
+          return;
+        }
         this.items.push(...listProducts);
-        this.isLoading = false;
-        this.productListScrollService.init(
-          this.itemHeight + this.margin,
-          this.itemWidth,
-          this.columns,
-          this.rows,
-          this.margin,
-          this.items.length
-        );
-        this.buildContainer();
+        this.init();
       });
+  }
+
+  subscribeOnSearch() {
+    combineLatest(this.projectsFacade.startProductsLoad$, this.projectsFacade.searchQuery$)
+      .pipe(
+        filter(([startProductsLoad, searchQuery]) => startProductsLoad && searchQuery !== undefined && searchQuery !== null),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([, searchQuery]) => {
+        this.searchQuery = searchQuery;
+        this.items = [];
+        this.virtualItems = [];
+        this.loadItems(this.searchQuery, this.currentPage, this.perPage);
+      });
+  }
+
+  init() {
+    this.isLoading = false;
+    this.productListScrollService.init(
+      this.itemHeight + this.margin,
+      this.itemWidth,
+      this.columns,
+      this.rows,
+      this.margin,
+      this.items.length
+    );
+    this.buildContainer();
   }
 
   buildContainer() {

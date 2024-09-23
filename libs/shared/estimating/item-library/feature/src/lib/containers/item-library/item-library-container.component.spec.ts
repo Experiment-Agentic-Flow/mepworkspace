@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
-import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { ImportItemsFacade, ImportItemsStatus, TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -24,6 +24,7 @@ describe('ItemLibraryContainerComponent', () => {
   let fixture: ComponentFixture<ItemLibraryContainerComponent>;
   let stateService: StateService;
   let featureFlagsApi: FeatureFlagsApi;
+  let trimbleContentExplorerFacade: TrimbleContentExplorerFacade;
 
   beforeEach(waitForAsync(() => {
     stateService = stateService = MockService(StateService, {
@@ -54,6 +55,10 @@ describe('ItemLibraryContainerComponent', () => {
     });
 
     const toastService = MockService(MepToastService);
+
+    trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade, {
+      listId$: of(undefined),
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -95,6 +100,10 @@ describe('ItemLibraryContainerComponent', () => {
           provide: MepToastService,
           useFactory: () => toastService,
         },
+        {
+          provide: TrimbleContentExplorerFacade,
+          useValue: trimbleContentExplorerFacade,
+        },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
@@ -129,12 +138,22 @@ describe('ItemLibraryContainerComponent', () => {
       expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.CustomLibrary);
     });
 
-    it('should set the active toolbar item to TrimbleLibrary if featureTopazUserPricing is true', () => {
+    it('should set the active toolbar item to TrimbleLibrary if featureTopazUserPricing is true and listId is loaded', () => {
       stateService.featureTopazUserPricing$ = of(true);
+      trimbleContentExplorerFacade.listId$ = of('loadedListId');
 
       initComponent();
 
       expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.TrimbleLibrary);
+    });
+
+    it('should set the active toolbar item to CustomLibrary if featureTopazUserPricing is true and listId is not loaded', () => {
+      stateService.featureTopazUserPricing$ = of(true);
+      trimbleContentExplorerFacade.listId$ = of(null);
+
+      initComponent();
+
+      expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.CustomLibrary);
     });
   });
 
@@ -381,4 +400,38 @@ describe('ItemLibraryContainerComponent', () => {
       expect(trimbleItemLibraryContainer).not.toBeNull();
     });
   });
+
+  describe('Confirming import', () => {
+    it('should display a busy spinner while confirming', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      const importStatusSubject = new BehaviorSubject<ImportItemsStatus>(ImportItemsStatus.confirmingImport);
+      importItemsFacade.importStatus$ = importStatusSubject.asObservable();
+      initComponent();
+
+      importStatusSubject.next(ImportItemsStatus.confirmingImport);
+
+      expect(component.showBusy()).toBeTruthy();
+
+      importStatusSubject.next(ImportItemsStatus.importSuccess);
+
+      expect(component.showBusy()).toBeFalsy();
+    })
+  })
+
+  describe('Cancel import', () => {
+    it('should display a busy spinner while cancelling', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      const importStatusSubject = new BehaviorSubject<ImportItemsStatus>(ImportItemsStatus.confirmingImport);
+      importItemsFacade.importStatus$ = importStatusSubject.asObservable();
+      initComponent();
+
+      importStatusSubject.next(ImportItemsStatus.importCancelling);
+
+      expect(component.showBusy()).toBeTruthy();
+
+      importStatusSubject.next(undefined);
+
+      expect(component.showBusy()).toBeFalsy();
+    })
+  })
 });

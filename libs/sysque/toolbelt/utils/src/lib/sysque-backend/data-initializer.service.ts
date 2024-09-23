@@ -48,10 +48,11 @@ export class DataInitializerService {
     return from<Promise<ConfigurationLocationPathPickerObject>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnFolderPickerClick));
   }
 
-  public InitializeFittingsList(systemName: string, category: string): Observable<Item[]> {
+  public InitializeFittingsList(systemName: string, category: string, isSysQueConnect: boolean): Observable<Item[]> {
     return from<Promise<Item[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       category,
+      isSysQueConnect
     ]));
   }
 
