@@ -1,43 +1,49 @@
-import { DiscoveryItemResponse } from "@hcworkspace/shared/content/provider/topaz/discovery/model";
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { AssemblyItemUi, CalculationBaseType, ContentListItem, ItemRequest, MeasureType, OperationType, TopazItem } from "@hcworkspace/shared/estimating/custom-assemblies/model";
-import { LaborUnits } from "@hcworkspace/shared/estimating/estimates/model";
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import {
+  AssemblyItemUi,
+  ContentListItem,
+  ItemRequest,
+  MeasureType,
+  OperationType,
+  TopazItem,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 export class AssembliesHelper {
-  static convertToTopazData(item: DiscoveryItemResponse): TopazItem {
-    const priceLaborDetail = discoveryItemMapper.determinePriceLaborDetail(item);
-
-    let labor = priceLaborDetail?.laborValues[LaborUnits.TrimbleLabor] || 0;
-
+  static convertToTopazData(item: DiscoveryItem): TopazItem {
     const topazData: TopazItem = {
-      id: item.componentId,
-      itemDescription: item.product.name,
-      size: discoveryItemMapper.componentSize(item),
-      measureType: item.attributes.measureType as MeasureType,
-      price: priceLaborDetail.unitPrice ?? 0,
-      labor: labor,
-      priceUnit: priceLaborDetail.priceQuantity ?? 1,
-      laborUnit: priceLaborDetail.laborQuantity ?? 1
+      id: item.id,
+      itemDescription: item.itemDescription,
+      size: item.size,
+      measureType: item.measureType as MeasureType,
+      price: item.unitPrice ?? 0,
+      labor: item.laborHours ?? 0,
+      priceUnit: item.priceQuantity ?? 1,
+      laborUnit: item.laborQuantity ?? 1,
     };
-
     return topazData;
   }
 
-  static convertContentListItemToAssemblyItemUi(contentListItem: ContentListItem, item: AssemblyItemUi): AssemblyItemUi {
+  static convertContentListItemToAssemblyItemUi(
+    contentListItem: ContentListItem,
+    item: AssemblyItemUi
+  ): AssemblyItemUi {
     return {
       ...item,
-      id:item.id,
+      id: item.id,
       itemDescription: contentListItem.description,
-      measureType: contentListItem.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase() ? MeasureType.Count : MeasureType.Length,
+      measureType:
+        contentListItem.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase()
+          ? MeasureType.Count
+          : MeasureType.Length,
       size: contentListItem.itemProps.size,
-      price: contentListItem.itemProps.unitPrice, 
-      labor: contentListItem.itemProps.laborHours, 
-      priceUnit:contentListItem.itemProps.priceQuantity,
+      price: contentListItem.itemProps.unitPrice,
+      labor: contentListItem.itemProps.laborHours,
+      priceUnit: contentListItem.itemProps.priceQuantity,
       laborUnit: contentListItem.itemProps.laborQuantity,
     };
   }
 
-  static convertTopaztemToAssemblyItemUi(topazItem: TopazItem, item: AssemblyItemUi): AssemblyItemUi {
+  static convertTopazItemToAssemblyItemUi(topazItem: TopazItem, item: AssemblyItemUi): AssemblyItemUi {
     return {
       ...item,
       itemDescription: topazItem.itemDescription,
@@ -50,20 +56,23 @@ export class AssembliesHelper {
     };
   }
 
-  static computeItemRequests(updatedAssemblyItems: AssemblyItemUi[], trackingAssemblyItems: AssemblyItemUi[]): ItemRequest[] {
+  static computeItemRequests(
+    updatedAssemblyItems: AssemblyItemUi[],
+    trackingAssemblyItems: AssemblyItemUi[]
+  ): ItemRequest[] {
     let createdItems: AssemblyItemUi[] = []; // Newly created items
     let updatedItems: AssemblyItemUi[] = []; // Updated items
     let deletedItemIds: string[] = []; // Deleted items
 
     deletedItemIds = trackingAssemblyItems
-      .filter(trackingItem => !updatedAssemblyItems.some(item => item.id === trackingItem.id))
-      .map(trackingItem => trackingItem.id);
+      .filter((trackingItem) => !updatedAssemblyItems.some((item) => item.id === trackingItem.id))
+      .map((trackingItem) => trackingItem.id);
 
-    const trackingItemIds = trackingAssemblyItems.map(item => item.id);
+    const trackingItemIds = trackingAssemblyItems.map((item) => item.id);
 
     for (const updatedItem of updatedAssemblyItems) {
       if (trackingItemIds.includes(updatedItem.id)) {
-        const originalItem = trackingAssemblyItems.find(item => item.id === updatedItem.id);
+        const originalItem = trackingAssemblyItems.find((item) => item.id === updatedItem.id);
         if (originalItem && JSON.stringify(updatedItem) !== JSON.stringify(originalItem)) {
           updatedItems.push(updatedItem);
           continue;
@@ -76,10 +85,10 @@ export class AssembliesHelper {
 
     const itemCreateRequests = AssembliesHelper.convertToItemRequests(OperationType.Create, createdItems);
     const itemUpdateRequests = AssembliesHelper.convertToItemRequests(OperationType.Update, updatedItems);
-    const itemDeleteRequests = deletedItemIds.map(id => ({
+    const itemDeleteRequests = deletedItemIds.map((id) => ({
       operation: OperationType.Delete,
       itemId: id,
-      item: null
+      item: null,
     }));
 
     return [...itemCreateRequests, ...itemUpdateRequests, ...itemDeleteRequests];
@@ -96,8 +105,8 @@ export class AssembliesHelper {
           source: item.source,
           calculationBase: item.calculationBase,
           quantity: item.quantity,
-          frequency: item.frequency
-        }
+          frequency: item.frequency,
+        },
       };
       return itemRequest;
     });

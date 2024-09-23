@@ -46,7 +46,7 @@ const reducer = createReducer(
       progressValue: 1,
       estimatedTimeRemaining: undefined,
       uploadStartTime: new Date().getTime(),
-      importStatus: undefined,
+      importStatus: ImportItemsStatus.awaitingFileUpload,
       hasError: false,
     },
   })),
@@ -157,7 +157,7 @@ const reducer = createReducer(
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      progressValue: state.selectedFile.progressValue + 5,
+      progressValue: state.selectedFile.progressValue + 2,
       importStatus: ImportItemsStatus.dataStagingInProgress,
     },
   })),
@@ -188,7 +188,7 @@ const reducer = createReducer(
     ...state,
     selectedFile: undefined
   })),
-  on(ImportItemsActions.importSuccess, (state) => ({
+  on(ImportItemsActions.importCompletedSuccess, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
@@ -202,6 +202,13 @@ const reducer = createReducer(
       importStatus: ImportItemsStatus.dataAlreadyExtracted,
       hasError: true,
     },
+  })),
+  on(ImportItemsActions.importCancelRequested, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      importStatus: ImportItemsStatus.importCancelling
+    }
   }))
 );
 

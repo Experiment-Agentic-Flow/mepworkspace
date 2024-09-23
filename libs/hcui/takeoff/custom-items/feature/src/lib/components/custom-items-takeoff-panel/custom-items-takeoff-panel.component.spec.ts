@@ -149,7 +149,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
       initComponent();
 
       const facade = TestBed.inject(CustomItemsTakeoffPanelFacade);
-      const takeoffCommittedSpy = spyOn(facade, 'takeoffCommitted');
+      const takeoffCommittedSpy = jest.spyOn(facade, 'takeoffCommitted');
       component.onTakeoffCommitted();
 
       expect(takeoffCommittedSpy).toHaveBeenCalled();

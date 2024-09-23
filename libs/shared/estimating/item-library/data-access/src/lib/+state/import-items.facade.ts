@@ -21,7 +21,7 @@ export class ImportItemsFacade {
   }
 
   fileImportCancelled() {
-    this.store.dispatch(ImportItemsActions.fileImportCancelled());
+    this.store.dispatch(ImportItemsActions.importCancelRequested());
   }
 
   retryImport() {
