@@ -53,8 +53,8 @@ export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
     }
   }
 
-  onReviewSymbolsInGrid() {
-    this.autocountFacade.reviewSymbolsInGrid();
+  onReviewInGrid() {
+    this.autocountFacade.reviewInGrid();
   }
 
   getSearchTitle(searchResult: SearchResult) {

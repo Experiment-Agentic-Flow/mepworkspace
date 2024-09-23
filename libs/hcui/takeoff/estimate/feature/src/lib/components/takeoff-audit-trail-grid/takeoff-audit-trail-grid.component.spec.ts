@@ -145,6 +145,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get queryParams() { return of({ isEditTypicals: false }) },
     } as any;
 
+    const mockWindowEvent = {
+      shiftKey: false,
+    };
+    (window as any).event = mockWindowEvent;
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -2058,13 +2063,18 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('onSelectionChanged', () => {
-    it('should emit selected line item id when a row is selected', () => {
+    it('should emit selected line item id when a single row is selected and not shift key', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const mockData = [
         { annotationGroupId: '1234', id: '1', quantity: 10 },
         <any>{ annotationGroupId: '1234', id: '2', quantity: 10 },
       ];
+      const mockWindowEvent = {
+        shiftKey: false,
+      };
+      (window as any).event = mockWindowEvent;
+
       component.dataSource = new DataSource({
         store: {
           type: 'array',
@@ -2100,7 +2110,68 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const selectedItemIdSpy = spyOn(component.selectedItemId, 'emit');
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [
+        { annotationGroupId: '1235', id: '3', quantity: 10 },
+        { annotationGroupId: '1236', id: '4', quantity: 5 }
+      ] });
+      fixture.detectChanges();
+
+      expect(selectedItemIdSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not emit selected line item id when multiple rows are selected', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mockData = [
+        { annotationGroupId: '1234', id: '1', quantity: 10 },
+        <any>{ annotationGroupId: '1234', id: '2', quantity: 10 },
+      ];
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: mockData,
+        },
+      });
+      const mockWindowEvent = {
+        shiftKey: true,
+      };
+      (window as any).event = mockWindowEvent;
+
+      fixture.detectChanges();
+
+      const selectedItemIdSpy = spyOn(component.selectedItemId, 'emit');
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      fixture.detectChanges();
+
+      expect(selectedItemIdSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not emit selected line item id when a single row is selected and shift key', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mockData = [
+        { annotationGroupId: '1234', id: '1', quantity: 10 },
+        <any>{ annotationGroupId: '1234', id: '2', quantity: 10 },
+      ];
+      const mockWindowEvent = {
+        shiftKey: true,
+      };
+      (window as any).event = mockWindowEvent;
+
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: mockData,
+        },
+      });
+      fixture.detectChanges();
+
+      const selectedItemIdSpy = spyOn(component.selectedItemId, 'emit');
+      component.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ annotationGroupId: '1235', id: '3', quantity: 10 }],
+      });
       fixture.detectChanges();
 
       expect(selectedItemIdSpy).not.toHaveBeenCalled();
@@ -2156,6 +2227,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate').and.callThrough();
+
+        const mockWindowEvent = {
+          shiftKey: false,
+        };
+        (window as any).event = mockWindowEvent;
+
+        fixture.detectChanges();
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
@@ -3236,6 +3314,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
         component.hasGraphicalTakeoff = testcase.hasGraphicalTakeoff;
+        const mockWindowEvent = {
+          shiftKey: false,
+        };
+        (window as any).event = mockWindowEvent;
+
         fixture.detectChanges();
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate').and.callThrough();

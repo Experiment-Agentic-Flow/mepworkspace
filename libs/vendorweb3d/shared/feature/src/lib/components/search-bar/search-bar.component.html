@@ -1,0 +1,19 @@
+<div class="search-container" [ngClass]="{'search-container-big': showBigSearchBar}">
+  <form (submit)="runSearch()">
+    <input type="text" class="search-input" placeholder="{{ placeHolder }}" [(ngModel)]="searchQuery" name="search" autocomplete="off">
+    <button
+      *ngIf="searchQuery"
+      class="clear-search-button"
+      (click)="clearSearch()"
+      type="button"
+    >&#x2715;</button>
+
+    <button class="btn btn-primary search-button" [ngClass]="{'search-button-big': showBigSearchBar}" type="submit">
+      <img src="/assets/images/icons/magnifying-glass-icon.svg" />
+
+      <ng-container *ngIf="showBigSearchBar">
+        Search
+      </ng-container>
+    </button>
+  </form>
+</div>

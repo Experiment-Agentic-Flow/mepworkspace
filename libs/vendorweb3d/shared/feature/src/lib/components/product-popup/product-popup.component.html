@@ -1,0 +1,17 @@
+<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async">
+  <div popup-title>
+    <mep-popup-title
+      (closePopup)="handlePopupHiding()"
+      [product]="product$ | async"
+      [titleType]="popupTitleType"
+    ></mep-popup-title>
+  </div>
+
+  <div popup-body>
+    <mep-popup-files [files]="files" (selectEvent)="setSelectedFiles($event)"></mep-popup-files>
+    <div class="actions-container">
+      <span *ngIf="selectedFiles.length" class="selected-files">Selected {{ selectedFiles.length }} files</span>
+      <mep-popup-actions class="actions" [buttonConfig]="buttonConfig" [popupType]="popupType"></mep-popup-actions>
+    </div>
+  </div>
+</mep-base-popup>

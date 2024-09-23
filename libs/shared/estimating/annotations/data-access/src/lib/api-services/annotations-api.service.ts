@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationFilterState, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
@@ -40,6 +40,10 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   updateFilterTakeoffIds(takeoffIds: string[]) {
     this.annotationsFacade.updateFilterTakeoffIds(takeoffIds);
+  }
+
+  updateAnnotationBaseFilters(baseFilters: AnnotationFilterState) {
+    this.annotationsFacade.updateAnnotationBaseFilters(baseFilters);
   }
 
   setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void {
