@@ -93,7 +93,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
           map((estimate: Estimate) => {
             let updatedEstimate = estimate;
 
-            if (allUserProjects && allUserProjects.length > 0 && estimate.projectId !== selectedEstimate?.projectId) {
+            if (allUserProjects && allUserProjects.length > 0 && estimate.projectId !== selectedEstimate.projectId) {
               let projectEstimate = this.setProjectDetailsOnEstimate(estimate, allUserProjects);
               updatedEstimate = { ...estimate, ...projectEstimate };
             }

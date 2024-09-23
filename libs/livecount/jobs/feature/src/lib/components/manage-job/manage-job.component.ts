@@ -21,7 +21,6 @@ import { cloneDeep } from 'lodash';
 import { take, takeWhile } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Discriminator} from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-manage-job',
@@ -32,7 +31,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
   @Input() projectId: string;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
-  @Input() selectedEstimate: Estimate;
+  @Input() selectedEstimate: any;
   @Input() isNewJob: boolean;
 
   @ViewChild('name') jobNameInput: ElementRef<HTMLInputElement>;
@@ -62,7 +61,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   });
   statusOptions: { id: EstimateStatus; name: string }[];
   selectedStatusId: EstimateStatus;
-  showMeasurementSystem: boolean;
 
   constructor(
     private applicationSettingsApi: ApplicationSettingsApi,
@@ -97,11 +95,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
         this.selectedIndustries = companySettings.selectedIndustries;
       }
 
-      const region = companySettings.region;
-      if(region === Discriminator.US || region === Discriminator.CA) {
-        this.showMeasurementSystem = true;
-      }
-
       this.setAvailableIndustries();
       this.loadPreviousIndustry();
     });
@@ -118,7 +111,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       });
 
     this.setDefaultStatus();
-    
   }
 
   ngOnDestroy(): void {
@@ -126,10 +118,12 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   }
 
   closePopUp() {
+    this.close.emit(true);
     this.isPopUpVisible = false;
     this.isSubmitted = false;
-    this.close.emit(true);
     this.jobForm.reset();
+    this.jobForm.markAsPristine();
+  this.jobForm.markAsUntouched();
     this.currentIndustry = null;
     this.setDefaultStatus();
   }
@@ -139,7 +133,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.setDefaultValues();
     if(!this.isNewJob) {
       this.jobForm.controls.name.setValue(this.selectedEstimate.name);
-      this.setDefaultStatus_edit(this.selectedEstimate.status);
+      // this.setDefaultStatus_edit(this.selectedEstimate.status);
+      this.selectedStatusId = this.selectedEstimate.status;
     }
   }
 
@@ -236,10 +231,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.selectedStatusId = this.statusOptions.filter(
       (status) => status.id.localeCompare(NONE, undefined, { sensitivity: 'accent' }) === 0
     )[0].id;
-  }
-
-  setDefaultStatus_edit(name) {
-    this.selectedStatusId = this.statusOptions.filter((status) => status.id == name)[0].id;
   }
 
   onSelectionChanged(event) {

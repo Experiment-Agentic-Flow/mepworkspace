@@ -3,11 +3,20 @@ import { EstimatesApiService } from './estimates-api.service';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { estimatesQuery } from '../+state/estimates.selectors';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimatesFacade } from '../+state/estimates.facade';
+import { MockService } from 'ng-mocks';
 
 describe('EstimatesApiService', () => {
+  let estimatefacade: EstimatesFacade
   beforeEach(() => {
+    estimatefacade = MockService(EstimatesFacade, {
+      editEstimate: jest.fn(),
+      clearSelectedEstimate: jest.fn(),
+    });
     TestBed.configureTestingModule({
-      providers: [EstimatesApiService, provideMockStore({})],
+      providers: [{ provide: EstimatesFacade, useValue: estimatefacade },
+        EstimatesApiService, provideMockStore({})
+      ],
     });
   });
 
@@ -90,6 +99,33 @@ describe('EstimatesApiService', () => {
       });
   
     });  
+  });
+
+  describe('editEstimate', () => {
+    it('should call the facade to edit the estimate', () => {
+      const estimate = {
+        id: 'PRODUCT-AAA',
+        name: 'name',
+      } as Estimate;
+
+      const facade = TestBed.inject(EstimatesApiService);
+      const facadeSpy = jest.spyOn(estimatefacade, 'editEstimate');
+
+      facade.editEstimate(estimate);
+
+      expect(facadeSpy).toHaveBeenCalledWith(estimate);
+    });
+  });
+
+  describe('clearSelectedEstimate', () => {
+    it('should call the facade to clear the selected estimate', () => {
+      const facade = TestBed.inject(EstimatesApiService);
+      const facadeSpy = jest.spyOn(facade.estimatefacade, 'clearSelectedEstimate');
+
+      facade.clearSelectedEstimate();
+
+      expect(facadeSpy).toHaveBeenCalled();
+    });
   });
 
 });
