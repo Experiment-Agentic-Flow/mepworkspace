@@ -50,4 +50,13 @@ export class SysQueGaugeService {
   public getSysQueConnectFittingVariables(): Promise<string[]> {
     return this.messageHandler.sendRequestAsync(GlobalConstants.GetSysQueConnectFittingVariables);
   }
+
+   /**
+   * Retrieves the system name of the selected element.
+   * 
+   * @returns A promise that resolves to a string representing the system name of the selected element.
+   */
+   public getSelectedElementSystemName(): Promise<string> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.GetSelectedElementSystemName);
+  }
 }
