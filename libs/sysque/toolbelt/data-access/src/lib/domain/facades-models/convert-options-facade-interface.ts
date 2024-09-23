@@ -11,7 +11,7 @@ import { Observable } from 'rxjs';
 export interface IConvertOptionsFacade {
     changeHeight(height: number): void;
     saveData(convertSystemInfo: ConvertSystemInfo): void;
-    updateRetianvalue(value: boolean): void;
+    updateRetainValue(value: boolean): void;
     updateIsIgnoreValue(value: boolean): void;
     getInitialData(): Observable<ConvertSystemInfo>;
     closeWindow(): void;

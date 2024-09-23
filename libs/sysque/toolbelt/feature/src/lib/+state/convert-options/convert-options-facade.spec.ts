@@ -71,7 +71,7 @@ describe('ConvertOptionsFacade', () => {
     backendService.messageHandler.sendRequestAsync = jest.fn();
 
     // Act
-    facade.updateRetianvalue(value);
+    facade.updateRetainValue(value);
 
     // Assert
     expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.UpdateRetainValue, [value]);
