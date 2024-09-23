@@ -72,11 +72,10 @@ describe('CustomItemsTakeoffFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-
   describe('loadCustomItems', () => {
     it('should dispatch the refreshCustomItems action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(CustomItemsTakeoffFacade);
       subject.loadCustomItems();
 
@@ -86,7 +85,7 @@ describe('CustomItemsTakeoffFacade', () => {
 
   it('contentCatalog$ should return contentCatalog value', () => {
     const expected = 'catalog';
-    const getcontentCatalogSpy = spyOn(store, 'select').and.callFake((selector) => {
+    const getcontentCatalogSpy = jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === CustomItemsTakeoffSelectors.getContentCatalog) {
         return of(expected);
       }
@@ -114,7 +113,7 @@ describe('CustomItemsTakeoffFacade', () => {
 
   it('contentSize$ should return sizeString value', () => {
     const expected = '3x4';
-    const getContentSizeSpy = spyOn(store, 'select').and.callFake((selector) => {
+    const getContentSizeSpy = jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === CustomItemsTakeoffSelectors.getContentSize) {
         return of(expected);
       }
@@ -131,7 +130,7 @@ describe('CustomItemsTakeoffFacade', () => {
   describe('takeoffRecommendedCustomItem', () => {
     it('should dispatch the recommendedContentSelected action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const content = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
       const annotationGroup = {
@@ -141,12 +140,14 @@ describe('CustomItemsTakeoffFacade', () => {
         estimateId: 'estimateId',
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
-      
+
       const annotationCount = annotationGroup?.annotations.length;
       const subject = TestBed.inject(CustomItemsTakeoffFacade);
       subject.takeoffRecommendedCustomItem(content, annotationCount);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(CustomItemsTakeoffAction.recommendedContentSelected({ content, annotationCount }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        CustomItemsTakeoffAction.recommendedContentSelected({ content, annotationCount })
+      );
     });
   });
 });
