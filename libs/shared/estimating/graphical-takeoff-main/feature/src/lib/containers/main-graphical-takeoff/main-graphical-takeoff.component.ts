@@ -126,7 +126,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.activeDrawing$,
     this.activeCanvasService.loadedDrawingId$,
   ]).pipe(
-    takeUntil(this.unsubscribe),
     map(([selectedDrawing, loadedDrawingId]) => {
       return selectedDrawing && selectedDrawing.isDigitalDrawing && selectedDrawing.id === loadedDrawingId;
     })
@@ -141,7 +140,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.activeDrawing$,
     this.drawingViewsApi.allViews$,
   ]).pipe(
-    takeUntil(this.unsubscribe),
     map(([annotationGroups, activeDrawing, drawingViews]) => {
       return Boolean(
         !annotationGroups.length &&
@@ -164,7 +162,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
     this.annotationsFacade.selectedAnnotationGroups$.pipe(
-      takeUntil(this.unsubscribe),
       map((selectedAnnotationGroups) => selectedAnnotationGroups.length),
       distinctUntilChanged(),
       map((count) => {
@@ -189,7 +186,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.annotationsFacade.annotationGroups$,
     this.estimatesApi.selectedSubJob$,
   ]).pipe(
-    takeUntil(this.unsubscribe),
     map(([annotationGroups, selectedSubJob]) =>
       selectedSubJob
         ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === selectedSubJob.id)
@@ -203,7 +199,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.activeDrawing$,
     this.autocountFacade.activeContextRequiresCanvas$,
   ]).pipe(
-    takeUntil(this.unsubscribe),
     map(([filteredAnnotationGroups, activeDrawing, autocountContextRequiresCanvas]) => {
       filteredAnnotationGroups = [...filteredAnnotationGroups];
       filteredAnnotationGroups.push(...this.linkedViewService.getTemporaryLinksForDrawing(activeDrawing?.id));
@@ -221,7 +216,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     })
   );
   readonly activeAnnotations$ = this.filteredAnnotationGroups$.pipe(
-    takeUntil(this.unsubscribe),
     map((annotationGroups) => {
       return annotationGroups
         .map((group) => this.annotationSerializer.ungroup(group))
@@ -229,7 +223,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     })
   );
   readonly hasVisibleAnnotations$ = this.activeAnnotations$.pipe(
-    takeUntil(this.unsubscribe),
     map((activeAnnotations) => activeAnnotations.some((annotation) => annotation.hidden !== true))
   );
 
@@ -246,7 +239,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.activeDrawing$,
     this.activeCanvasService.isMultiPageRunInProgress$,
   ]).pipe(
-    takeUntil(this.unsubscribe),
     map(([annotations, scales, drawing, isMultiPageRun]) => {
       if ((annotations.length > 0 && drawing?.scale?.scaleType !== ScaleType.NoScale) || isMultiPageRun) {
         return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
@@ -265,7 +257,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   annotationLayers: LayerNode[] = [];
 
   readonly isCreateStylePopupVisible$ = this.stylesFacade.activePopupType$.pipe(
-    takeUntil(this.unsubscribe),
     map((activePopupType) => activePopupType === PopupType.CreateStyleDialog)
   );
   readonly isStyleSaving$ = this.stylesFacade.isStyleSaving$;
@@ -291,7 +282,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
   readonly selectedAddersElevation$ =
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(
-      takeUntil(this.unsubscribe),
       distinctUntilChanged());
   adderCanvasValue = 0;
   adderElevationMode = '';
@@ -310,19 +300,16 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   readonly showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(
-    takeUntil(this.unsubscribe),
     map((value) => value.length !== 0),
     distinctUntilChanged()
   );
   readonly navigationToolsDisabled$ = this.isDigitalDrawingLoaded$.pipe(
-    takeUntil(this.unsubscribe),
     map((loaded) => !loaded));
 
   readonly graphicalTakeoffToolsDisabled$ = combineLatest([
     this.isDigitalDrawingLoaded$,
     this.autocountFacade.activeContext$,
   ]).pipe(
-    takeUntil(this.unsubscribe),
     map(([isDigitalDrawingLoaded, autocountContext]) => {
       return (
         !isDigitalDrawingLoaded ||
@@ -334,7 +321,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly AutocountContextType = AutocountContextType;
   readonly autocountContextType$ = this.autocountFacade.activeContext$.pipe(
-    takeUntil(this.unsubscribe),
     map((context) => context.type));
 
   displayHoverPanel = false;
@@ -732,7 +718,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     return !this.activeDrawing?.imagePath && !this.activeDrawing?.pngPath;
   }
   readonly isIsometricDrawingWithAnnotation$ = combineLatest([this.activeDrawing$, this.annotationGroups$]).pipe(
-    takeUntil(this.unsubscribe),
     map(([activeDrawing, annotationGroups]) => {
       const isIsometric = activeDrawing?.scale?.scaleType === ScaleType.NoScale;
       return isIsometric && annotationGroups.length > 0;
@@ -940,6 +925,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.graphicalTakeoffToolsDisabled$
       .pipe(
         filter((disabled) => !disabled && !this.isScaleSet),
+        takeUntil(this.unsubscribe),
         take(1)
       )
       .subscribe(() => {
