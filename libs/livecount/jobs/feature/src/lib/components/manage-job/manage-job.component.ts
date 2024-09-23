@@ -131,7 +131,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.setDefaultValues();
     if(!this.isNewJob) {
       this.jobForm.controls.name.setValue(this.selectedEstimate.name);
-      // this.setDefaultStatus_edit(this.selectedEstimate.status);
       this.selectedStatusId = this.selectedEstimate.status;
     }
   }

@@ -325,7 +325,7 @@ describe('OrchestrationEffects', () => {
   });
 
   describe('editEstimateToastMessage$', () => {
-    it('should dispatch a toast message when editEstimateToastMessage is dispatched', () => {
+    it('should display a toast message when editEstimateSuccess action is dispatched', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const toastService = TestBed.inject(MepToastService);
       const subject = TestBed.inject(OrchestrationEffects);
