@@ -59,7 +59,7 @@ describe('PlaceCouplingDialog', () => {
 
     it('should set height', () => {
       placeCouplingDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.height).toBe(750);
+      expect(sysquePopupConfig.height).toBe(700);
     });
 
     it('should set componentTitle to "Place Couplings"', () => {

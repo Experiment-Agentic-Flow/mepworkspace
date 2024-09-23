@@ -31,7 +31,7 @@ export class ConvertOptionsFacade implements IConvertOptionsFacade {
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ApplyBtnClick, [convertSystemInfo]);
   }
 
-  public updateRetianvalue(value: boolean): void {
+  public updateRetainValue(value: boolean): void {
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.UpdateRetainValue, [value]);
   }
 

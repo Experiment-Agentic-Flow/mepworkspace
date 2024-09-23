@@ -62,8 +62,8 @@ export class ConvertOptionsComponent implements OnInit {
 
   //#endregion
 
-  private alignmentOptionHeight = 750;
-  private noAlignmentOptionHeight = 590; 
+  private alignmentOptionHeight = 700;
+  private noAlignmentOptionHeight = 540; 
   private noConduitOrFieldFabShapeHeight = this.noAlignmentOptionHeight - 35;
 
   constructor(
@@ -193,7 +193,7 @@ export class ConvertOptionsComponent implements OnInit {
    */
   public onRetainValueChanged(event: any): void {
     this.isRetain = event.detail;
-    this.facade.updateRetianvalue(this.isRetain);
+    this.facade.updateRetainValue(this.isRetain);
   }
 
   /**
@@ -202,7 +202,7 @@ export class ConvertOptionsComponent implements OnInit {
    */
   public onIgonreValueChanged(event: any): void {
     this.isIgnore = event.detail;
-    this.facade.updateRetianvalue(this.isRetain);
+    this.facade.updateRetainValue(this.isRetain);
   }
 
   public alignmentChange(event: any): void {

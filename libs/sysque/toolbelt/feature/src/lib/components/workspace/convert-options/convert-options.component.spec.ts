@@ -56,7 +56,7 @@ describe('ConvertOptionsComponent', () => {
   facade = {} as IConvertOptionsFacade;
   facade.changeHeight = jest.fn();
   facade.saveData = jest.fn();
-  facade.updateRetianvalue = jest.fn();
+  facade.updateRetainValue = jest.fn();
   facade.updateIsIgnoreValue = jest.fn();
   facade.getInitialData = jest.fn().mockReturnValue(of(new ConvertSystemInfo()));
   facade.closeWindow = jest.fn();
@@ -134,7 +134,7 @@ describe('ConvertOptionsComponent', () => {
   it('should get update retain checkbox state', () => {
     // Act
     component.onRetainValueChanged({ detail: true });
-    jest.spyOn(facade, 'updateRetianvalue');
+    jest.spyOn(facade, 'updateRetainValue');
 
     // Assert
     expect(component.isRetain).toBe(true);
@@ -143,7 +143,7 @@ describe('ConvertOptionsComponent', () => {
   it('should get update ignore checkbox state', () => {
     // Act
     component.onIgonreValueChanged({ detail: true });
-    jest.spyOn(facade, 'updateRetianvalue');
+    jest.spyOn(facade, 'updateRetainValue');
 
     // Assert
     expect(component.isIgnore).toBe(true);
