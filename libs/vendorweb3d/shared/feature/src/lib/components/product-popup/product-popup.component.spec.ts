@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupComponent } from './product-popup.component';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { BehaviorSubject } from 'rxjs';
-import { PRODUCT_CORE, ProductCore } from '@hcworkspace/vendorweb3d/shared/model';
+import { PRODUCT_CORE, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxButtonModule, DxDataGridModule, DxPopupModule } from 'devextreme-angular';
 import { PopupActionsComponent } from '../popup-actions/popup-actions.component';
 import { PopupTitleComponent } from '../popup-title/popup-title.component';
@@ -74,5 +74,14 @@ describe('ProductPopupComponent', () => {
     component.handlePopupHiding();
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, component.popupTitleType);
     expect(popupControlService.setData).toHaveBeenCalledWith(null);
+  });
+
+  it('should set selected files', () => {
+    const mockFiles: ProductFile[] = [
+      { id: 1, fileName: 'file1', fileType: '', size: '60' },
+      { id: 2, fileName: 'file2', fileType: '', size: '60' },
+    ];
+    component.setSelectedFiles(mockFiles);
+    expect(component.selectedFiles).toEqual(mockFiles);
   });
 });

@@ -1,4 +1,6 @@
 @import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
 .empty-download-list-container {
   display: flex;
   flex-direction: column;
@@ -15,5 +17,5 @@
 .empty-download-list-text {
   font-size: $font-size-14;
   line-height: 21px;
-  color: #6e6e6e;
+  color: $primary-prog-grey6;
 }

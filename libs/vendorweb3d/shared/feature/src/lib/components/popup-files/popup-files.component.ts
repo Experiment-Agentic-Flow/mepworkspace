@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 
@@ -7,19 +7,27 @@ import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
   templateUrl: './popup-files.component.html',
   styleUrl: './popup-files.component.scss',
 })
-export class PopupFilesComponent implements OnInit {
+export class PopupFilesComponent {
   readonly availablePopupTypes = PopupType;
-  @Input() files: ProductFile[];
+  @Input()
+  set files(value: ProductFile[]) {
+    this.dataSource = value;
+  }
+
   @Input() popupType: string;
+  @Output() selectEvent: EventEmitter<ProductFile[]> = new EventEmitter<ProductFile[]>();
+  @Output() deleteEvent: EventEmitter<number> = new EventEmitter<number>();
 
   dataSource: ProductFile[];
 
-  ngOnInit() {
-    this.dataSource = [...this.files];
+  onDelete(event) {
+    this.deleteEvent.emit(event.data.id);
   }
 
-  onDelete(event) {
-    this.dataSource = this.dataSource.filter((item) => item.id !== event.data.id);
-    //TODO: remove from download list using NGRX
+  //TODO: load file when api will be implemented
+  // onLoad(event) {}
+
+  onSelectionChanged(event) {
+    this.selectEvent.emit(event.selectedRowsData);
   }
 }

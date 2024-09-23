@@ -74,4 +74,12 @@ describe('DownloadListPopupComponent', () => {
   it('should initialize files with the correct values', () => {
     expect(component.files).toEqual(files);
   });
+
+  it('should delete file by ID', () => {
+    const initialLength = component.files.length;
+    const fileIdToDelete = component.files[0].id;
+    component.deleteFiles(fileIdToDelete);
+    expect(component.files.length).toBe(initialLength - 1);
+    expect(component.files.find(file => file.id === fileIdToDelete)).toBeUndefined();
+  });
 });
