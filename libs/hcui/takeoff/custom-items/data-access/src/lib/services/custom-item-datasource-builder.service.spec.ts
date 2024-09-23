@@ -12,11 +12,17 @@ import { StateService } from '../application-services/state.service';
 import { CustomItemDataSourceBuilderService } from './custom-item-datasource-builder.service';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 
+jest.mock('devextreme-aspnet-data-nojquery', () => {
+  return {
+    __esModule: true,
+    ...jest.requireActual('devextreme-aspnet-data-nojquery'),
+  };
+});
+
 describe('CustomItemDataSourceBuilderService', () => {
   const accessTokenValue = 'accessToken';
 
   beforeEach(() => {
-    const configStub = {};
     const stateServiceStub = MockService(StateService, {
       accessToken$: of(accessTokenValue),
       selectedEstimateId$: of('testEstimateId'),
@@ -25,13 +31,14 @@ describe('CustomItemDataSourceBuilderService', () => {
     const mepToastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, 
+      imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -62,7 +69,7 @@ describe('CustomItemDataSourceBuilderService', () => {
       errorHandler: (error) => {},
     };
 
-    spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
 
     expect(() => customItemDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
   });
@@ -78,13 +85,13 @@ describe('CustomItemDataSourceBuilderService', () => {
 
     const estimateLineItemService = TestBed.inject(CustomItemDataSourceBuilderService);
 
-    const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
     const stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('123');
 
     estimateLineItemService.getDataSourceConfiguration(null);
     const beforeSendOptions = { headers: <any>{} };
-    createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
+    createStoreSpy.mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
 
     expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
   });
@@ -117,11 +124,9 @@ describe('CustomItemDataSourceBuilderService', () => {
     const translocoService = TestBed.inject(TranslocoService);
     const toastService = TestBed.inject(MepToastService);
 
-    spyOn(toastService, 'error');
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .withArgs('takeoffCustomItemsDataAccess.changeNotSavedMessage')
-      .and.returnValue('changeNotSavedMessage');
+    jest.spyOn(toastService, 'error');
+    jest.spyOn(toastService, 'error');
+    translocoService.translate = jest.fn().mockReturnValue('translate').mockReturnValue('changeNotSavedMessage');
 
     const getMockStore = (options: any) => {
       const store = new CustomStore(options);
@@ -129,7 +134,7 @@ describe('CustomItemDataSourceBuilderService', () => {
     };
 
     let configuredOptions: AspNetData.Options;
-    spyOn(AspNetData, 'createStore').and.callFake((options) => {
+    jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
       configuredOptions = options;
       return getMockStore(options);
     });
@@ -146,7 +151,7 @@ describe('CustomItemDataSourceBuilderService', () => {
 
   it('should notify with a failed message for non-update request failures', () => {
     const toastService = TestBed.inject(MepToastService);
-    spyOn(toastService, 'error');
+    jest.spyOn(toastService, 'error');
 
     const getMockStore = (options: any) => {
       const store = new CustomStore(options);
@@ -154,7 +159,7 @@ describe('CustomItemDataSourceBuilderService', () => {
     };
 
     let configuredOptions: AspNetData.Options;
-    spyOn(AspNetData, 'createStore').and.callFake((options) => {
+    jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
       configuredOptions = options;
       return getMockStore(options);
     });
