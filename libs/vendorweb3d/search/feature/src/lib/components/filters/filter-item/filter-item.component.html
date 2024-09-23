@@ -3,7 +3,7 @@
   [elementAttr]="{ id: 'fittingFilter', class: 'filter-select' }"
   valueExpr="id"
   displayExpr="value"
-  [value]="activeValue.id"
+  [value]="activeValue?.id"
   (onValueChanged)="onValueChanged($event)"
   (onOpened)="onOpened()"
   (onClosed)="onClosed()"

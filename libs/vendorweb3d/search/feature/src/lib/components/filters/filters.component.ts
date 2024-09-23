@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import {
   fittingFilters,
   manufacturerFilters,
@@ -20,7 +20,7 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
   templateUrl: './filters.component.html',
   styleUrl: './filters.component.scss',
 })
-export class FiltersComponent {
+export class FiltersComponent implements OnInit {
   filtersData = [
     { type: 'fitting', data: fittingFilters },
     { type: 'manufacturer', data: manufacturerFilters },
@@ -55,7 +55,6 @@ export class FiltersComponent {
   }
 
   clearFilters() {
-    console.log(1);
     const filtersModified: FiltersType = {
       ...FILTER_INITIAL_STATE,
     };
