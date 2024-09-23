@@ -3,7 +3,7 @@ import * as searchActions from './search.actions';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { Product } from '@hcworkspace/vendorweb3d/shared/model';
-import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_INITIAL_STATE, FiltersType, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 export const SEARCH_FEATURE_KEY = 'search';
 
@@ -19,6 +19,7 @@ export interface Vendorweb3dSearchState {
     recordCount: number;
     loading: boolean;
   };
+  filters: FiltersType;
   gridColumnCount: number;
 }
 
@@ -38,6 +39,7 @@ export const initialState: Vendorweb3dSearchState = {
     recordCount: null,
     loading: false,
   },
+  filters: FILTER_INITIAL_STATE,
   gridColumnCount: GRID_COLUMN_COUNT_THREE,
 };
 
@@ -113,5 +115,10 @@ export const searchReducer = createReducer(
   on(searchActions.setGridColumnCount, (state, { count }) => ({
     ...state,
     gridColumnCount: count,
+  })),
+
+  on(searchActions.setFilters, (state, { filters }) => ({
+    ...state,
+    filters: filters,
   }))
 );
