@@ -250,6 +250,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForNoDataTextToBeVisible();
       Assert.Contains(contentData[0].NoData, _auditTrailPage.ReturnTextForNoData());
+      _graphicalTakeOffHelper.CombineWindows();
       _projectHelper.DeleteAllProjects();
     }
   }
