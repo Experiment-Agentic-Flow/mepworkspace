@@ -304,10 +304,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           this.canvasManager[command.command](command.commandArgs);
           break;
         case TOOL_TYPE.custom:
-          if (command.command === COMMAND.addToRun) {
-            this.addToRun();
-          }
-
           if (command.command === COMMAND.drawingCompare) {
             if (command.commandArgs !== undefined) {
               this.isInDrawingCompareMode = command.commandArgs;
@@ -462,18 +458,4 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       }
     }
   };
-
-  private addToRun() {
-    const activeObject = this.canvasManager.getActiveCanvas()?.getActiveObjects()[0];
-    if (!activeObject) {
-      return;
-    }
-
-    const tool = this.toolsService.getAdditionTool(activeObject);
-    if (!tool) {
-      return;
-    }
-
-    this.canvasManager.changeTool(tool);
-  }
 }

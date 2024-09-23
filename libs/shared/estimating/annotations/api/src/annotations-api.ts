@@ -26,6 +26,10 @@ export abstract class AnnotationsApi {
    */
   readonly filteredAnnotationGroups$: Observable<AnnotationGroup[]>;
 
+  readonly selectedAnnotationGroups$: Observable<AnnotationGroup[]>;
+
+  readonly currentAnnotation$: Observable<AnnotationGroup>;
+
   /**
    * Emits the current adder or elevation value.
    */

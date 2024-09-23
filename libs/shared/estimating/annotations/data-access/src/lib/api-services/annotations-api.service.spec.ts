@@ -20,6 +20,12 @@ describe('AnnotationsApiService', () => {
         { id: 'filtered-annotation-group-id-2' } as AnnotationGroup,
       ] as AnnotationGroup[]),
       currentAdderOrElevationValue$: of(12345),
+      get currentAnnotation$() {
+        return of(undefined);
+      },
+      get selectedAnnotationGroups$() {
+        return of([]);
+      },
     });
 
     actions$ = new Subject();
@@ -138,6 +144,38 @@ describe('AnnotationsApiService', () => {
       api.promptDeleteLinkedGroup('123');
 
       expect(promptDeleteLinkedGroupSpy).toHaveBeenCalledWith('123');
+    });
+  });
+
+  describe('currentAnnotation$', () => {
+    it('should return currentAnnotation$ from annotationsFacade', () => {
+      spyOnProperty(annotationsFacade, 'currentAnnotation$', 'get').and.returnValue(
+        of({ id: '123' } as AnnotationGroup)
+      );
+
+      const api = TestBed.inject(AnnotationsApiService);
+      let emits;
+
+      api.currentAnnotation$.subscribe((value) => (emits = value));
+
+      expect(emits).toBeDefined();
+      expect(emits).toEqual({ id: '123' });
+    });
+  });
+
+  describe('selectedAnnotationGroups$', () => {
+    it('should return selectedAnnotationGroups$ from annotationsFacade', () => {
+      spyOnProperty(annotationsFacade, 'selectedAnnotationGroups$', 'get').and.returnValue(
+        of([{ id: '123' } as AnnotationGroup])
+      );
+
+      const api = TestBed.inject(AnnotationsApiService);
+      let emits;
+
+      api.selectedAnnotationGroups$.subscribe((value) => (emits = value));
+
+      expect(emits).toBeDefined();
+      expect(emits).toEqual([{ id: '123' }]);
     });
   });
 });

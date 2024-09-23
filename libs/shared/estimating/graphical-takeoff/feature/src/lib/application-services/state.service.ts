@@ -12,7 +12,6 @@ export abstract class StateService {
   abstract activeLayerId$: Observable<string>;
   abstract activeStyleId$: Observable<string>;
   abstract allActiveDrawings$: Observable<Drawing[]>;
-  abstract canBranchLengthTakeoff$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract currentActiveDrawings$: Observable<Drawing[]>;
   abstract drawingsListFilterText$: Observable<string>;

@@ -1,17 +1,21 @@
 import { Injectable } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  COMMAND,
   CanvasCommand,
+  COMMAND,
   MiscFabricGroupType,
   TOOL_CATEGORY,
   TOOL_ID,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { tap } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { CanvasManager } from '../canvas-manager';
 import { TOOLS } from '../config/constants';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
@@ -20,10 +24,12 @@ import { ActiveCanvasService } from './active.canvas.service';
 @Injectable()
 export class SharedGraphicalTakeoffFrameworkEffects {
   constructor(
-    private activeCanvasService: ActiveCanvasService,
-    private actions$: Actions,
-    private annotationSelectionManager: AnnotationSelectionManager,
-    private canvasManager: CanvasManager
+    private readonly actions$: Actions,
+    private readonly activeCanvasService: ActiveCanvasService,
+    private readonly annotationsApi: AnnotationsApi,
+    private readonly annotationSelectionManager: AnnotationSelectionManager,
+    private readonly canvasManager: CanvasManager,
+    private readonly featureFlagsApi: FeatureFlagsApi
   ) {}
 
   selectAnnotationsByTakeoffIds$ = createEffect(
@@ -154,4 +160,94 @@ export class SharedGraphicalTakeoffFrameworkEffects {
       ),
     { dispatch: false }
   );
+
+  activateAddToRunTool$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.activateAddToRunTool),
+        withLatestFrom(
+          this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.TruEst_LC_BranchLengthTakeoff)),
+          this.annotationsApi.selectedAnnotationGroups$,
+          this.annotationsApi.currentAnnotation$
+        ),
+        tap(([_, canBranchLengthTakeoFF, selectedAnnotationGroups, annotationInProgress]) => {
+          const isLinkToEstimatingStep = Boolean(this.activeCanvasService.nextTakeoff?.isLinkToEstimatingStep);
+
+          if (selectedAnnotationGroups.length === 1 && !annotationInProgress && !isLinkToEstimatingStep) {
+            const group = selectedAnnotationGroups[0];
+            const annotation = group.annotations[0];
+            const supportAddToRun = AnnotationObjectInfo.supportAddToRun(annotation);
+
+            if (supportAddToRun) {
+              const tool = this.getAdditionTool(
+                canBranchLengthTakeoFF,
+                annotation.id,
+                annotation.groupType,
+                annotation.groupId
+              );
+
+              if (tool) {
+                this.canvasManager.changeTool(tool);
+              }
+            }
+          }
+        })
+      ),
+    { dispatch: false }
+  );
+
+  private getAdditionTool(
+    canBranchLengthTakeoFF: boolean,
+    annotationId: string,
+    groupType: string,
+    groupId: string
+  ): CanvasCommand {
+    let command: CanvasCommand;
+
+    switch (groupType) {
+      case AnnotationGroupType.lengthTakeoff: {
+        command = {
+          type: TOOL_TYPE.annotation,
+          command: COMMAND.drawAnnotation,
+          category: TOOL_CATEGORY.annotations,
+          tool: {
+            name: AnnotationGroupType.lengthTakeoff,
+          },
+        };
+        break;
+      }
+      case AnnotationGroupType.manualCountTakeoff: {
+        command = {
+          type: TOOL_TYPE.annotation,
+          command: COMMAND.drawAnnotation,
+          category: TOOL_CATEGORY.annotations,
+          tool: {
+            name: AnnotationGroupType.manualCountTakeoff,
+          },
+        };
+        break;
+      }
+      case AnnotationGroupType.autoCountTakeoff: {
+        command = {
+          type: TOOL_TYPE.annotation,
+          command: COMMAND.drawAnnotation,
+          category: TOOL_CATEGORY.annotations,
+          tool: {
+            name: AnnotationGroupType.autoCountTakeoff,
+          },
+        };
+        break;
+      }
+    }
+    if (command) {
+      command.tool.isAddition = true;
+      command.tool.groupId = groupId;
+
+      if (canBranchLengthTakeoFF) {
+        command.tool.additionStartId = annotationId;
+      }
+    }
+
+    return command;
+  }
 }

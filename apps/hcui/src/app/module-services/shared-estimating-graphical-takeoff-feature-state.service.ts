@@ -26,9 +26,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   activeStyleId$ = this.stylesFacade.activeStyleId$;
   allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
-  canBranchLengthTakeoff$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_BranchLengthTakeoff)
-  );
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );

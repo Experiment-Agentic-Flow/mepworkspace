@@ -24,7 +24,6 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import FabricCanvasMock from 'libs/shared/estimating/graphical-takeoff/data-access/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -1043,66 +1042,6 @@ describe('CanvasComponent', () => {
 
     expect(annotationClipboard.paste).toHaveBeenCalledWith();
     expect(annotationClipboard.copy).not.toHaveBeenCalled();
-  });
-
-  describe('Add to run', () => {
-    it('should change tool the if the selected annotation has an additional tool', () => {
-      const activeCanvas = FabricCanvasMock.getCanvas();
-      (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
-      const activeObject = { groupType: 'pointGroup' };
-      (activeCanvas.getActiveObjects as jasmine.Spy).and.returnValue([activeObject]);
-      const commandTool = { tool: { name: 'groupType' } };
-      (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
-      const mockModeCommand: CanvasCommand = {
-        type: TOOL_TYPE.custom,
-        command: COMMAND.addToRun,
-      } as CanvasCommand;
-      component.processCommand(mockModeCommand);
-
-      expect(toolsService.getAdditionTool).toHaveBeenCalledWith(activeObject);
-      expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool as CanvasCommand);
-    });
-
-    it('should not change tool on add to run if there is no active canvas', () => {
-      (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(undefined);
-      const mockModeCommand: CanvasCommand = {
-        type: TOOL_TYPE.custom,
-        command: COMMAND.addToRun,
-      } as CanvasCommand;
-      component.processCommand(mockModeCommand);
-
-      expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
-      expect(canvasManager.changeTool).not.toHaveBeenCalled();
-    });
-
-    it('should not change tool on add to run if there is no selected annotation', () => {
-      const activeCanvas = FabricCanvasMock.getCanvas();
-      (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
-      (activeCanvas.getActiveObjects as jasmine.Spy).and.returnValue([]);
-      const mockModeCommand: CanvasCommand = {
-        type: TOOL_TYPE.custom,
-        command: COMMAND.addToRun,
-      } as CanvasCommand;
-      component.processCommand(mockModeCommand);
-
-      expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
-      expect(canvasManager.changeTool).not.toHaveBeenCalled();
-    });
-
-    it('should not change tool if the selected annotation does not have an addition tool', () => {
-      const activeCanvas = FabricCanvasMock.getCanvas();
-      (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
-      const activeObject = { groupType: 'pointGroup' };
-      (activeCanvas.getActiveObjects as jasmine.Spy).and.returnValue([activeObject]);
-      (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(undefined);
-      const mockModeCommand: CanvasCommand = {
-        type: TOOL_TYPE.custom,
-        command: COMMAND.addToRun,
-      } as CanvasCommand;
-      component.processCommand(mockModeCommand);
-
-      expect(canvasManager.changeTool).not.toHaveBeenCalled();
-    });
   });
 
   describe('foreground canvas status', () => {

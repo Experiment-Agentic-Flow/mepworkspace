@@ -11,6 +11,7 @@ import { EMPTY, Observable, Subject, of } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 
 import {
+  activateAddToRunTool,
   activateAutoCountMissedSymbolsTool,
   activateAutoCountTool,
   activateAutoRenameDrawingTool,
@@ -390,6 +391,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.openStyleSelector();
       expect(dispatchSpy).toHaveBeenCalledOnceWith(openStyleSelector());
+    });
+  });
+
+  describe('activateAddToRunTool', () => {
+    it('should dispatch action to activate add to run tool', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.activateAddToRunTool();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(activateAddToRunTool());
     });
   });
 });

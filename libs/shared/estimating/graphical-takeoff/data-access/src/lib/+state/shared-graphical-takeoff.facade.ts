@@ -127,4 +127,8 @@ export class SharedGraphicalTakeoffFacade {
   openStyleSelector() {
     this.store.dispatch(SharedGraphicalTakeoffActions.openStyleSelector());
   }
+
+  activateAddToRunTool() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.activateAddToRunTool());
+  }
 }

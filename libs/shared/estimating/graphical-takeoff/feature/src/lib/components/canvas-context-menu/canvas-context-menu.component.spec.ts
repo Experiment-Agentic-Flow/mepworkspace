@@ -12,6 +12,7 @@ import {
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
+  SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
@@ -24,7 +25,6 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
-import { ToolsService } from '../../services/tools.service';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
 
 describe('CanvasContextMenuComponent', () => {
@@ -44,11 +44,10 @@ describe('CanvasContextMenuComponent', () => {
   let cursorProcessor: CursorEventsProcessor;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let stateService: StateService;
-  let toolsService: ToolsService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     stateService = {
-      canBranchLengthTakeoff$: of(false),
       canvasSettings$: of({ verticalLength: 'Adder' }),
       enableAddersElevation$: of(true),
       enableMergeSplitAnnotations$: of(true),
@@ -85,11 +84,11 @@ describe('CanvasContextMenuComponent', () => {
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
 
-    toolsService = MockService(ToolsService);
-    spyOnAllFunctions(toolsService);
-
     annotationSplitProcessor = MockService(AnnotationSplitProcessor);
     spyOnAllFunctions(annotationSplitProcessor);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     TestBed.configureTestingModule({
       declarations: [
@@ -119,7 +118,7 @@ describe('CanvasContextMenuComponent', () => {
         { provide: CursorEventsProcessor, useValue: cursorProcessor },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
         { provide: StateService, useValue: stateService },
-        { provide: ToolsService, useValue: toolsService },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     }).compileComponents();
   });
@@ -592,14 +591,8 @@ describe('CanvasContextMenuComponent', () => {
           );
 
           describe('Add to Run', () => {
-            it('should show the old "Add to Run" item if the selected object support add to run, but does not support branching', () => {
-              selectedObject.groupType = 'groupType';
-              selectedObject.groupId = 'test-group-Id';
-              (contextProcessor.canAddToRun as any).and.returnValue(true);
-              stateService.canBranchLengthTakeoff$ = of(false);
-
-              const commandTool = <any>{ tool: { name: 'groupType' } };
-              (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
+            it('should show the "Add to Run" item if the selected object support add to run', () => {
+              (contextProcessor.canAddToRun as jasmine.Spy).and.returnValue(true);
 
               createComponent().onShowing(e);
 
@@ -608,49 +601,16 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.addToRun');
 
               item.callback();
-              expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
+              expect(sharedGraphicalTakeoffFacade.activateAddToRunTool).toHaveBeenCalled();
             });
 
-            it('should show the new "Add to Run" item if the selected object support add to run, and supports branching', () => {
-              selectedObject.groupType = 'groupType';
-              selectedObject.groupId = 'test-group-Id';
-              (contextProcessor.canAddToRun as any).and.returnValue(true);
-              stateService.canBranchLengthTakeoff$ = of(true);
-
-              const commandTool = <any>{ tool: { name: 'groupType' } };
-              (toolsService.getAdditionFromPointTool as jasmine.Spy).and.returnValue(commandTool);
-
-              createComponent().onShowing(e);
-
-              const item = component.items.find((x) => x.id === 'addToRunMenuItem');
-              expect(item).toBeDefined();
-              expect(item.text).toBe('canvas.contextMenu.addToRun');
-
-              item.callback();
-              expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
-            });
-
-            it('should NOT display the "Add to Run" item without isAddition tool', () => {
-              (contextProcessor.canAddToRun as any).and.returnValue(true);
-
-              (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(undefined);
+            it('should NOT display the "Add to Run" if the selected object doesn\'t support add to run', () => {
+              (contextProcessor.canAddToRun as jasmine.Spy).and.returnValue(false);
 
               createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(item).not.toBeDefined();
-            });
-
-            it('should not show the "Add to Run" item if the selected object doesn\'t support add to run', () => {
-              (contextProcessor.canAddToRun as any).and.returnValue(false);
-
-              createComponent().onShowing(e);
-
-              const item = component.items.find((x) => x.id === 'addToRunMenuItem');
-              expect(item).toBeUndefined();
-
-              expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
-              expect(canvasManager.changeTool).not.toHaveBeenCalled();
             });
           });
 
@@ -874,7 +834,6 @@ describe('CanvasContextMenuComponent', () => {
               (contextProcessor.canAddToRun as jasmine.Spy).and.returnValue(true);
               (contextProcessor.canCopy as jasmine.Spy).and.returnValue(true);
               (annotationClipboard.canCopy as jasmine.Spy).and.returnValue(false);
-              (toolsService.getAdditionTool as jasmine.Spy).and.returnValue({});
 
               createComponent().onShowing(e);
 

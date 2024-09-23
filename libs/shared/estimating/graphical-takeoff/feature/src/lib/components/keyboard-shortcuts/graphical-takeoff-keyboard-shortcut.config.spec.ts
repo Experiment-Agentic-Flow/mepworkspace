@@ -63,6 +63,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       setActiveLayer: 'ctrl+shift+l',
       setActiveStyle: 'ctrl+shift+s',
       autocountSearch: 'ctrl+shift+f',
+      addToRun: 'ctrl+a',
     };
     stateService.keyboardShortcuts$ = of({
       previousDrawing: keys.previousDrawing,
@@ -72,11 +73,12 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       setActiveLayer: keys.setActiveLayer,
       setActiveStyle: keys.setActiveStyle,
       search: keys.autocountSearch,
+      addToRun: keys.addToRun,
     });
     const config = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
     const keyboardShortcuts = config.getKeyboardShortcuts();
 
-    expect(keyboardShortcuts.length).toBe(7);
+    expect(keyboardShortcuts.length).toBe(8);
 
     expect(keyboardShortcuts[0].description).toBe('takeoff.footer.previousDrawing');
     expect(keyboardShortcuts[1].description).toBe('takeoff.footer.nextDrawing');
@@ -85,6 +87,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
     expect(keyboardShortcuts[4].description).toBe('takeoff.footer.setActiveLayer');
     expect(keyboardShortcuts[5].description).toBe('takeoff.footer.setActiveStyle');
     expect(keyboardShortcuts[6].description).toBe('takeoff.footer.autoCountSearch');
+    expect(keyboardShortcuts[7].description).toBe('takeoff.footer.addToRun');
 
     keyboardShortcuts.forEach((keyboardShortcut) => {
       keyboardShortcut.callback();
@@ -97,6 +100,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
     expect(sharedGraphicalTakeoffFacade.openLayerSelector).toHaveBeenCalled();
     expect(sharedGraphicalTakeoffFacade.openStyleSelector).toHaveBeenCalled();
     expect(autocountApi.drawPrimarySearch).toHaveBeenCalled();
+    expect(sharedGraphicalTakeoffFacade.activateAddToRunTool).toHaveBeenCalled();
 
     keyboardShortcuts.forEach((keyboardShortcut, index) => {
       firstValueFrom(keyboardShortcut.combo$).then((comboValue) => {
@@ -106,7 +110,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       tick();
     });
 
-    expect(translocoService.translate).toHaveBeenCalledTimes(7);
+    expect(translocoService.translate).toHaveBeenCalledTimes(8);
 
     expect(translocoService.translate).toHaveBeenCalledWith('takeoff.footer.previousDrawing');
     expect(translocoService.translate).toHaveBeenCalledWith('takeoff.footer.nextDrawing');
@@ -115,12 +119,38 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
     expect(translocoService.translate).toHaveBeenCalledWith('takeoff.footer.setActiveLayer');
     expect(translocoService.translate).toHaveBeenCalledWith('takeoff.footer.setActiveStyle');
     expect(translocoService.translate).toHaveBeenCalledWith('takeoff.footer.autoCountSearch');
+    expect(translocoService.translate).toHaveBeenCalledWith('takeoff.footer.addToRun');
   }));
 
-  it('should provide the keyboard shortcuts for secondary window', () => {
+  it('should provide the keyboard shortcuts for secondary window', fakeAsync(() => {
+    const keys = {
+      addToRun: 'ctrl+a',
+    };
+    stateService.keyboardShortcuts$ = of({
+      addToRun: keys.addToRun,
+    });
+
     const config = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
     const keyboardShortcuts = config.getKeyboardShortcuts({ detachedMode: true });
 
-    expect(keyboardShortcuts.length).toBe(0);
-  });
+    expect(keyboardShortcuts.length).toBe(1);
+
+    expect(keyboardShortcuts[0].description).toBe('takeoff.footer.addToRun');
+
+    keyboardShortcuts.forEach((keyboardShortcut) => {
+      keyboardShortcut.callback();
+    });
+
+    expect(sharedGraphicalTakeoffFacade.activateAddToRunTool).toHaveBeenCalled();
+
+    keyboardShortcuts.forEach((keyboardShortcut, index) => {
+      firstValueFrom(keyboardShortcut.combo$).then((comboValue) => {
+        expect(comboValue).toBe(Object.values(keys)[index]);
+      });
+
+      tick();
+    });
+
+    expect(translocoService.translate).toHaveBeenCalledWith('takeoff.footer.addToRun');
+  }));
 });
