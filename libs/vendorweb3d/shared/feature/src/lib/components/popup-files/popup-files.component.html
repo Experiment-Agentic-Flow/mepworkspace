@@ -1,14 +1,20 @@
 <div class="grid-container">
-  <p>Files ({{ dataSource.length }})</p>
+  <p *ngIf="popupType === availablePopupTypes.Product">Files ({{ dataSource.length }})</p>
   <div id="grid" class="grid-table">
-    <dx-data-grid id="product-grid-container" [dataSource]="dataSource" keyExpr="id" [showBorders]="false">
+    <dx-data-grid
+      id="product-grid-container"
+      [dataSource]="dataSource"
+      keyExpr="id"
+      [showBorders]="false"
+      (onSelectionChanged)="onSelectionChanged($event)"
+    >
       <dxo-selection
         *ngIf="popupType !== availablePopupTypes.DownloadList"
         [selectAllMode]="'allPages'"
         [showCheckBoxesMode]="'always'"
         mode="multiple"
       ></dxo-selection>
-      <dxi-column [allowEditing]="false" dataField="fileName" cellTemplate="fileName" caption="Name" [width]="360">
+      <dxi-column [allowEditing]="false" dataField="fileName" cellTemplate="fileName" caption="Name" [width]="330">
         <div *dxTemplate="let mkc of 'fileName'">
           <div class="product-data-row">
             <img [src]="'/assets/images/icons/product-image-small.svg'" alt="Product Image" />
@@ -40,6 +46,19 @@
       >
         <div *dxTemplate="let mkc of 'remove'">
           <img [src]="'/assets/images/icons/delete-outline.svg'" alt="Remove" (click)="onDelete(mkc)" />
+        </div>
+      </dxi-column>
+      <dxi-column
+        *ngIf="popupType === availablePopupTypes.DownloadHistory"
+        [allowEditing]="false"
+        dataField="download"
+        cellTemplate="download"
+        caption=""
+        alignment="center"
+        [width]="65"
+      >
+        <div *dxTemplate="let mkc of 'download'">
+          <img [src]="'/assets/images/icons/download-line.svg'" alt="Download" />
         </div>
       </dxi-column>
     </dx-data-grid>

@@ -13,6 +13,7 @@ export class ProductPopupComponent implements OnInit {
   showPopup$: Observable<boolean>;
   product$: Observable<ProductCore>;
   files: ProductFile[] = files;
+  selectedFiles: ProductFile[] = [];
   buttonConfig: PopupActionsConfig = {
     icon: '/assets/images/icons/list-alt-add-24.svg',
     text: 'Add to Download List',
@@ -37,5 +38,9 @@ export class ProductPopupComponent implements OnInit {
   handlePopupHiding() {
     this.PopupControlService.switchPopup(false, PopupType.Product);
     this.PopupControlService.setData(null);
+  }
+
+  setSelectedFiles(event: ProductFile[]) {
+    this.selectedFiles = event;
   }
 }
