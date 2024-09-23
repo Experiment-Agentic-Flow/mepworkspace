@@ -3,6 +3,7 @@ import { HomePageComponent } from './home-page.component';
 import { HomePageHeaderComponent } from '../../components/home-page-header/home-page-header.component';
 import { HomePageFooterComponent } from '../../components/home-page-footer/home-page-footer.component';
 import { HomePageContentComponent } from '../../components/home-page-content/home-page-content.component';
+import { HomePageBannerComponent } from '../../components/home-page-banner/home-page-banner.component';
 import { SearchBarComponent } from '../../../../../../shared/feature/src/lib/components/search-bar/search-bar.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
@@ -28,6 +29,7 @@ describe('HomePageComponent', () => {
         MockComponent(HomePageFooterComponent),
         MockComponent(HomePageContentComponent),
         MockComponent(SearchBarComponent),
+        MockComponent(HomePageBannerComponent),
       ],
       providers: [
         {
