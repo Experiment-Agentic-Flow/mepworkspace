@@ -53,7 +53,8 @@
     "selectRowToDelete": "To delete an item, select a row first",
     "deleteButtonTooltip": "Delete",
     "successDeleteItem": "Item was deleted from assembly",
-    "failureDeleteItem": "Item was not deleted from assembly"
+    "failureDeleteItem": "Item was not deleted from assembly",
+    "sanitizedTooltip": "Imported value was {{sanitizedValue}}, which is out of range"
   },
   "assembliesBuilder": {
     "closeDialogTitle": "Leave?",

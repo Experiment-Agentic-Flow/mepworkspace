@@ -99,6 +99,13 @@ describe('SearchEffects', () => {
     expect(effects).toBeTruthy();
   });
 
+  describe('ngrxOnInitEffects', () => {
+    it('should dispatch projectsEffectsInit action', () => {
+      const action = effects.ngrxOnInitEffects(); 
+      expect(action).toEqual({ type: SearchActions.projectsEffectsInit.type }); 
+    });
+  });
+
   describe('loadTreeData$', () => {
     it('should fetch all tree nodes for the user and dispatch loadTreeDataSuccess', () => {
       jest.spyOn(service, 'getTree').mockReturnValue(of(mockTreeData));
