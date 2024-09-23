@@ -62,8 +62,8 @@ export class ConvertOptionsComponent implements OnInit {
 
   //#endregion
 
-  private alignmentOptionHeight = 700;
-  private noAlignmentOptionHeight = 540; 
+  private alignmentOptionHeight = 678;
+  private noAlignmentOptionHeight = 518; 
   private noConduitOrFieldFabShapeHeight = this.noAlignmentOptionHeight - 35;
 
   constructor(
