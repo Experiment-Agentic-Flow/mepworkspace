@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -182,8 +182,9 @@ export class SharedGraphicalTakeoffFrameworkEffects {
               const tool = this.getAdditionTool(
                 canBranchLengthTakeoFF,
                 annotation.id,
-                annotation.groupType,
-                annotation.groupId
+                annotation.type,
+                annotation.groupId,
+                annotation.groupType
               );
 
               if (tool) {
@@ -199,8 +200,9 @@ export class SharedGraphicalTakeoffFrameworkEffects {
   private getAdditionTool(
     canBranchLengthTakeoFF: boolean,
     annotationId: string,
-    groupType: string,
-    groupId: string
+    annotationType: AnnotationType,
+    groupId: string,
+    groupType: AnnotationGroupType
   ): CanvasCommand {
     let command: CanvasCommand;
 
@@ -243,7 +245,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
       command.tool.isAddition = true;
       command.tool.groupId = groupId;
 
-      if (canBranchLengthTakeoFF) {
+      if (canBranchLengthTakeoFF && annotationType === AnnotationType.circle) {
         command.tool.additionStartId = annotationId;
       }
     }

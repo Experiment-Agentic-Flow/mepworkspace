@@ -412,6 +412,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
             annotations: [
               {
                 id: 'annotationId',
+                type: AnnotationType.circle,
                 groupType: AnnotationGroupType.lengthTakeoff,
                 groupId: 'groupId',
               },
@@ -455,6 +456,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
             annotations: [
               {
                 id: 'annotationId',
+                type: AnnotationType.circle,
                 groupType: AnnotationGroupType.manualCountTakeoff,
                 groupId: 'groupId',
               },
@@ -498,6 +500,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
             annotations: [
               {
                 id: 'annotationId',
+                type: AnnotationType.circle,
                 groupType: AnnotationGroupType.autoCountTakeoff,
                 groupId: 'groupId',
               },
@@ -532,7 +535,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       } as CanvasCommand);
     });
 
-    it('should activate add to run tool if the "TruEst_LC_BranchLengthTakeoff" feature flag is disabled', () => {
+    it('should activate add to run tool without additionStartId if the "TruEst_LC_BranchLengthTakeoff" feature flag is disabled', () => {
       featureFlagsApi.featureFlagData$ = of({ TruEst_LC_BranchLengthTakeoff: false } as FeatureToggleData);
 
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
@@ -571,6 +574,50 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
           name: AnnotationGroupType.lengthTakeoff,
           isAddition: true,
           groupId: 'groupId',
+        },
+      } as CanvasCommand);
+    });
+
+    it('should activate add to run tool with additionStartId if the "TruEst_LC_BranchLengthTakeoff" feature flag is enable and selected annotation is circle', () => {
+      featureFlagsApi.featureFlagData$ = of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData);
+
+      spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
+        of([
+          {
+            annotations: [
+              {
+                id: 'annotationId',
+                type: AnnotationType.circle,
+                groupType: AnnotationGroupType.lengthTakeoff,
+                groupId: 'groupId',
+              },
+            ],
+          } as AnnotationGroup,
+        ])
+      );
+      spyOnProperty(annotationsApi, 'currentAnnotation$', 'get').and.returnValue(of(undefined));
+      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({
+        isLinkToEstimatingStep: false,
+      } as NextTakeoff);
+      spyOn(AnnotationObjectInfo, 'supportAddToRun').and.returnValue(true);
+
+      const actionSubject = new Subject<Action>();
+      actions$ = actionSubject.asObservable();
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.activateAddToRunTool$.subscribe();
+
+      actionSubject.next(SharedGraphicalTakeoffActions.activateAddToRunTool());
+
+      expect(canvasManager.changeTool).toHaveBeenCalledWith({
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        tool: {
+          name: AnnotationGroupType.lengthTakeoff,
+          isAddition: true,
+          groupId: 'groupId',
+          additionStartId: 'annotationId',
         },
       } as CanvasCommand);
     });
