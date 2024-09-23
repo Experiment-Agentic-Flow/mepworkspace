@@ -474,7 +474,7 @@ describe('Import Item Reduced', () => {
   });
 
   describe('confirmImportFailed', () => {
-    it('should update the status to finalizing migration failed', () => {
+    it('should clear the selected file', () => {
       const result = importItemsReducer(
         {
           ...state,
@@ -487,7 +487,7 @@ describe('Import Item Reduced', () => {
         },
         ImportItemsActions.confirmImportFailed()
       );
-      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.confirmingImportFailed);
+      expect(result.selectedFile).toBeUndefined();
     });
   });
 
