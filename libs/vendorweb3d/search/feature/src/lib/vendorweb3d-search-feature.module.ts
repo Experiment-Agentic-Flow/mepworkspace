@@ -4,16 +4,15 @@ import { Route, RouterModule } from '@angular/router';
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule, DxTreeViewModule, DxPopupModule } from 'devextreme-angular';
+import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule, DxTreeViewModule, DxPopupModule, DxButtonModule } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SearchComponent } from './containers/search/search.component';
 import { TreeViewComponent } from './components/tree-view/tree-view.component';
 import { FiltersComponent } from './components/filters/filters.component';
-import { TreeSwitcherComponent } from './components/tree-switcher/tree-switcher.component';
+import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { GeneralPageHeaderComponent } from './components/general-page-header/general-page-header.component';
 import { ProductsGridComponent } from './components/product-grid/products-grid.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -34,12 +33,12 @@ export const searchRoutes: Route[] = [
     SharedMepAuthenticateDataAccessModule,
     SharedLegacyUiModule,
     SharedLegacyUtilsCommonModule,
-    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     DxTooltipModule,
     DxScrollViewModule,
     DxSelectBoxModule,
     DxTreeViewModule,
     DxPopupModule,
+    DxButtonModule,
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,
@@ -53,7 +52,7 @@ export const searchRoutes: Route[] = [
     SearchComponent,
     TreeViewComponent,
     FiltersComponent,
-    TreeSwitcherComponent,
+    ToolbarComponent,
     GeneralPageHeaderComponent,
     ProductsGridComponent,
     NoResultsComponent

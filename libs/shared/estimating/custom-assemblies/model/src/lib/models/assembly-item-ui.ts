@@ -15,4 +15,5 @@ export interface AssemblyItemUi {
   labor: number;
   priceUnit: number;
   laborUnit: number;
+  sanitizedProps?: any;
 }

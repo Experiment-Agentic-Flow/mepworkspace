@@ -1,7 +1,6 @@
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import * as SearchActions from './search.actions';
 import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
   MOCK_PRODUCTS,
   MOCK_RECORD_COUNT,
@@ -86,20 +85,6 @@ describe('Search Actions', () => {
     expect(action.selectedSchedule).toEqual(selectedSchedule);
   });
 
-  it('should return setSearchBreadcrumbs action', () => {
-    expect(SearchActions.setSearchBreadcrumbs({ searchBreadcrumbs: [] }).type).toBe('[Search] Set Search BreadCrumbs');
-  });
-
-  it('should return addNewBreadcrumb action', () => {
-    expect(SearchActions.addNewBreadcrumb({ searchBreadcrumb: { path: '/search', name: 'search' } }).type).toBe(
-      '[Search] Add New Breadcrumb'
-    );
-  });
-
-  it('should return searchBreadcrumbsChanged action', () => {
-    expect(SearchActions.searchBreadcrumbsChanged({ index: 1 }).type).toBe('[Search] Search Breadcrumbs Changed');
-  });
-
   it('should create loadTreeDataSuccess action with empty payload', () => {
     const nodes: TreeNode[] = [];
     const action = SearchActions.loadTreeDataSuccess({ nodes });
@@ -126,13 +111,6 @@ describe('Search Actions', () => {
     const action = SearchActions.selectSchedule({ selectedSchedule });
     expect(action.type).toBe('[TreeView] Select Schedule');
     expect(action.selectedSchedule).toEqual(selectedSchedule);
-  });
-
-  it('should create addNewBreadcrumb action with empty breadcrumb', () => {
-    const breadcrumb: Breadcrumb = {} as any; // Provide a minimal or empty breadcrumb object
-    const action = SearchActions.addNewBreadcrumb({ searchBreadcrumb: breadcrumb });
-    expect(action.type).toBe('[Search] Add New Breadcrumb');
-    expect(action.searchBreadcrumb).toEqual(breadcrumb);
   });
 
   it('should create loadProducts action', () => {
