@@ -240,7 +240,7 @@ describe('ManageJobComponent', () => {
       expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
     });
 
-    it('should set the selected values of estimate when editing', () => {
+    it('should pre populate the values of selected estimate when edit icon is clicked', () => {
       const component = createComponent();
       component.isNewJob = false;
       component.selectedEstimate = {name: 'test', measurementSystem: MeasurementSystem.UsScale, projectId: 'test', industry: DiscriminatorIndustry.Mechanical, status: 'InProgress'} as Estimate;
@@ -577,7 +577,7 @@ describe('ManageJobComponent', () => {
   });
 
   describe('mapFormFieldsToSelectedEstimate', () => {
-    it('should map form fields to selected estimate', () => {
+    it('should map form field values to selected estimate when user clicked save button in edit popup', () => {
       const component = createComponent();
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
