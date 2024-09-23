@@ -16,4 +16,5 @@ export interface ProductItem {
   comment?: string;
   quantity?: number;
   quantityUom?: QuantityUom;
+  isCustom?: boolean;
 }

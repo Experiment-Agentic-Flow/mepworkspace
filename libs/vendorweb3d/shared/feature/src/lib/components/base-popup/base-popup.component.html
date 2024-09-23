@@ -1,0 +1,18 @@
+<dx-popup
+  [wrapperAttr]="{ class: 'product-popup' }"
+  [width]="'600px'"
+  [height]="'100vh'"
+  [position]="{ my: 'right bottom', at: 'right bottom', offset: '0 65' }"
+  [(visible)]="visible"
+  [dragEnabled]="false"
+  (onShown)="onPopupShown()"
+  (onHidden)="onPopupHidden()"
+>
+  <div class="title" *dxTemplate="let data of 'title'">
+    <ng-content select="[popup-title]"></ng-content>
+  </div>
+
+  <div class="content" *dxTemplate="let data of 'content'">
+    <ng-content select="[popup-body]"></ng-content>
+  </div>
+</dx-popup>

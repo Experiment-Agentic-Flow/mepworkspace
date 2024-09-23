@@ -10,7 +10,6 @@ import {
   catchError,
   timeout,
   Observable,
-  mergeMap,
   debounceTime,
   takeUntil,
 } from 'rxjs';
@@ -57,9 +56,32 @@ export class ImportItemsEffects {
     private importItemsService: ImportItemsService
   ) {}
 
+  cancelImport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ImportItemsActions.importCancelRequested),
+      withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+      switchMap(([_, selectedFile]) => {
+        if(selectedFile.id)
+        {
+          return this.importItemsService.cancelImport(selectedFile.id).pipe(
+            map(_ => {
+              return ImportItemsActions.importCancelSuccess({ importRequestId: selectedFile.id });
+            }),
+            catchError(() => {
+              return of(ImportItemsActions.importCancelFailed({ importRequestId: selectedFile.id }));
+            })
+          );
+        }
+        else {
+          return of(ImportItemsActions.importCancelSuccess({}));
+        }
+      })
+    )
+  );
+
   hubConnectionLost$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ngrxSignalr.signalrError, signalrReconnecting),
+      ofType(signalrReconnecting),
       filter((action) => {
         return action.hubName === this.importItemsSignalrBaseConfig.hubName;
       }),
@@ -107,7 +129,7 @@ export class ImportItemsEffects {
               case ImportItemsStatus.dataStagingInProgress:
                 return ImportItemsActions.dataStagingInProgress();
               case ImportItemsStatus.dataStagingFailed:
-                  return ImportItemsActions.dataStagingFailed();
+                return ImportItemsActions.dataStagingFailed();
               case ImportItemsStatus.dataStaged:
                 return ImportItemsActions.dataStaged();
               case ImportItemsStatus.confirmingImport:
@@ -115,13 +137,17 @@ export class ImportItemsEffects {
               case ImportItemsStatus.confirmingImportFailed:
                 return ImportItemsActions.confirmingImportFailed();
               case ImportItemsStatus.importSuccess:
-                return ImportItemsActions.importSuccess();
+                return ImportItemsActions.importCompletedSuccess();
               case ImportItemsStatus.dataAlreadyExtracted:
                 return ImportItemsActions.dataAlreadyExtracted();
               default:
                 return { type: 'NO_ACTION' };
             }
-          })
+          }),
+          catchError(() => {
+            // Handle failure to start hub before stop was called
+            return of({ type: 'NO_ACTION' });
+          }),
         );
 
         return merge(onStatusUpdated$, of(ngrxSignalr.startSignalRHub(hub)));
@@ -144,6 +170,7 @@ export class ImportItemsEffects {
     this.actions$.pipe(
       ofType(ImportItemsActions.importSignalRHubConnected), // Need to revisit this coupling on hub connected and starting the import
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+      filter(([action, file]) => !!file && file.importStatus !== ImportItemsStatus.importCancelling),
       switchMap(([_, selectedFile]) => {
         const timeoutInMillis = 30000;
         return this.importItemsService.startImport(selectedFile.id).pipe(
@@ -153,8 +180,9 @@ export class ImportItemsEffects {
           }),
           catchError(() => {
             return of(ImportItemsActions.startImportFailed());
-          })
-        );
+          }),
+          takeUntil(this.actions$.pipe(ofType(ImportItemsActions.importCancelRequested)))
+        )
       })
     )
   );
@@ -182,7 +210,8 @@ export class ImportItemsEffects {
     this.actions$.pipe(
       ofType(ImportItemsActions.startImportSuccess),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
-      mergeMap(([action, selectedFile]) => {
+      filter(([action, selectedFile]) => !!selectedFile), // Filtering to deal with scenario where user cancels immediately after starting the import
+      switchMap(([action, selectedFile]) => {
         return this.createUploadObservable(action.fileUploadUrl, selectedFile.file).pipe(
           map((event) => {
             if (event.success) {
@@ -199,12 +228,11 @@ export class ImportItemsEffects {
           }),
           takeUntil( // terminate stream on cancel action receieved, which in turn unsubscribes and causes abort.
             this.actions$.pipe(
-              
-              ofType(ImportItemsActions.fileImportCancelled, ImportItemsActions.fileUploadCancelled)
+              ofType(ImportItemsActions.importCancelRequested, ImportItemsActions.fileUploadCancelled)
             )
           )
-        );
-      })
+        )
+      }),
     )
   );
 
@@ -224,12 +252,24 @@ export class ImportItemsEffects {
 
   stopSignalRHubOnFileImportCancelled$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ImportItemsActions.fileImportCancelled),
-      withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
-      filter(([_, selectedFile]) => !!selectedFile),
-      switchMap(([_, selectedFile]) => {
+      ofType(ImportItemsActions.importCancelSuccess, ImportItemsActions.importCancelFailed),
+      switchMap((action) => {
         const hub = {
-          url: `${this.importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`,
+          url: `${this.importItemsSignalrBaseConfig.url}?groupId=${action.importRequestId}`,
+          hubName: this.importItemsSignalrBaseConfig.hubName,
+        };
+        return of(ngrxSignalr.stopSignalRHub(hub), ImportItemsActions.clearSelectedFile());
+      })
+    )
+  );
+
+  stopSignalRHubOnFileImportCompleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ImportItemsActions.importCompletedSuccess),
+      withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+      switchMap(([action, file]) => {
+        const hub = {
+          url: `${this.importItemsSignalrBaseConfig.url}?groupId=${file.id}`,
           hubName: this.importItemsSignalrBaseConfig.hubName,
         };
         return of(ngrxSignalr.stopSignalRHub(hub), ImportItemsActions.clearSelectedFile());

@@ -200,8 +200,8 @@ describe('EstimateAssembliesTakeoffEffects', () => {
     it(`should set the assembly type to count when assembly items are all count`, () => {
       const assembly = mockAssembly(1);
       assembly.assemblyType = undefined;
-      assembly.items[0].measureType = ItemMeasureType.Count;
-      assembly.items[1].measureType = ItemMeasureType.Count;
+      assembly.items[0].calculationBase = CalculationBaseType.Count;
+      assembly.items[1].calculationBase = CalculationBaseType.Count;
       const mockMapper = TestBed.inject(AssemblyMapperService);
       jest.spyOn(mockMapper, 'mapEstimateLineItemToAssembly').mockReturnValue(assembly);
 
@@ -240,8 +240,8 @@ describe('EstimateAssembliesTakeoffEffects', () => {
     it(`should set the assembly type to Length and count when assembly items are length and count`, () => {
       const assembly = mockAssembly(1);
       assembly.assemblyType = undefined;
-      assembly.items[0].measureType = ItemMeasureType.Length;
-      assembly.items[1].measureType = ItemMeasureType.Count;
+      assembly.items[0].calculationBase = CalculationBaseType.Length;
+      assembly.items[1].calculationBase = CalculationBaseType.Count;
       const mockMapper = TestBed.inject(AssemblyMapperService);
       jest.spyOn(mockMapper, 'mapEstimateLineItemToAssembly').mockReturnValue(assembly);
 
@@ -280,22 +280,7 @@ describe('EstimateAssembliesTakeoffEffects', () => {
         ], 
       },
       {
-        testNumber: 4, expectedAssemblyType: AssemblyType.LengthAndCount,        
-        items: [ 
-          { calculationBase: CalculationBaseType.Count, measureType: ItemMeasureType.Length },
-          { calculationBase: null, measureType: ItemMeasureType.Length },
-        ], 
-      },
-      {
-        testNumber: 5, expectedAssemblyType: AssemblyType.LengthAndCount,        
-        items: [ 
-          { calculationBase: CalculationBaseType.Count, measureType: ItemMeasureType.Length },
-          { calculationBase: null, measureType: ItemMeasureType.Length },
-          { calculationBase: CalculationBaseType.Absolute, measureType: ItemMeasureType.Length },
-        ], 
-      },
-      {
-        testNumber: 6, expectedAssemblyType: AssemblyType.Count,        
+        testNumber: 4, expectedAssemblyType: AssemblyType.Count,        
         items: [ 
           { calculationBase: CalculationBaseType.Count, measureType: ItemMeasureType.Length },
           { calculationBase: CalculationBaseType.Absolute, measureType: ItemMeasureType.Length },
@@ -303,7 +288,7 @@ describe('EstimateAssembliesTakeoffEffects', () => {
         ], 
       },
       {
-        testNumber: 7, expectedAssemblyType: AssemblyType.Length,        
+        testNumber: 5, expectedAssemblyType: AssemblyType.Length,        
         items: [ 
           { calculationBase: CalculationBaseType.Absolute, measureType: ItemMeasureType.Count },
           { calculationBase: CalculationBaseType.Absolute, measureType: ItemMeasureType.Length },
@@ -427,8 +412,8 @@ describe('EstimateAssembliesTakeoffEffects', () => {
     it(`should set the assembly type to count when assembly items are all count`, () => {
       const assembly = mockAssembly(1);
       assembly.assemblyType = undefined;
-      assembly.items[0].measureType = ItemMeasureType.Count;
-      assembly.items[1].measureType = ItemMeasureType.Count;
+      assembly.items[0].calculationBase = CalculationBaseType.Count;
+      assembly.items[1].calculationBase = CalculationBaseType.Count;
       const mockMapper = TestBed.inject(AssemblyMapperService);
       jest.spyOn(mockMapper, 'mapEstimateLineItemToAssembly').mockReturnValue(assembly);
 
@@ -473,8 +458,8 @@ describe('EstimateAssembliesTakeoffEffects', () => {
     it(`should set the assembly type to Length and count when assembly items are length and count`, () => {
       const assembly = mockAssembly(1);
       assembly.assemblyType = undefined;
-      assembly.items[0].measureType = ItemMeasureType.Length;
-      assembly.items[1].measureType = ItemMeasureType.Count;
+      assembly.items[0].calculationBase = CalculationBaseType.Length;
+      assembly.items[1].calculationBase = CalculationBaseType.Count;
       const mockMapper = TestBed.inject(AssemblyMapperService);
       jest.spyOn(mockMapper, 'mapEstimateLineItemToAssembly').mockReturnValue(assembly);
 
