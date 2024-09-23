@@ -165,7 +165,7 @@ export class ToolbeltEffects {
       ofType(getFittingsListAction),
       concatMap((action) =>
         this.dataInitializerService
-          .InitializeFittingsList(action.systemName, action.category)
+          .InitializeFittingsList(action.systemName, action.category, action.isSysQueConnect)
           .pipe(map((data) => data && getFittingsListActionSuccess({ fittingList: data })))
       )
     );

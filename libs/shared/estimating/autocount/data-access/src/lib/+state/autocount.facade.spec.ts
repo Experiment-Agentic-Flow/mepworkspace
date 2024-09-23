@@ -338,16 +338,6 @@ describe('AutocountFacade', () => {
     });
   });
 
-  describe('reviewOnDrawing', () => {
-    it('should dispatch review on drawing action', () => {
-      autocountFacade = TestBed.inject(AutocountFacade);
-
-      autocountFacade.reviewOnDrawing();
-
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.reviewOnDrawing());
-    });
-  });
-
   describe('drawResults', () => {
     it('should dispatch draw result action', () => {
       const resultsToDraw = {
@@ -365,13 +355,33 @@ describe('AutocountFacade', () => {
     });
   });
 
-  describe('reviewSymbolsInGrid', () => {
-    it('should dispatch review symbols in grid action', () => {
+  describe('reviewOnDrawing', () => {
+    it('should dispatch review on drawing action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
 
-      autocountFacade.reviewSymbolsInGrid();
+      autocountFacade.reviewOnDrawing();
 
-      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.reviewSymbolsInGrid());
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.reviewOnDrawing());
+    });
+  });
+
+  describe('reviewInGrid', () => {
+    it('should dispatch review in grid action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.reviewInGrid();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.reviewInGrid());
+    });
+  });
+
+  describe('review', () => {
+    it('should dispatch review action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.review();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.review());
     });
   });
 

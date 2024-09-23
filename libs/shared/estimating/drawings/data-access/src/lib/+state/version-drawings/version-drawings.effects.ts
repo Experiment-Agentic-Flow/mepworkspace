@@ -72,9 +72,22 @@ export class VersionDrawingsEffects {
               return orchestrateCopyAnnotationsToNewDrawingSuccess({correlationId: result.correlationId});
             })
           );
+        
+        const onVersionDrawingError$ = hub
+          .on<{ }>(
+            'SaveOverlayError'
+          )
+          .pipe(
+            map(() => {
+              this.toastService.error('Save Overlay Error');
+              return orchestrateCopyAnnotationsToNewDrawingError();
+            })
+          );
+
 
         return merge(
           onVersionDrawingSuccess$,
+          onVersionDrawingError$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
       })

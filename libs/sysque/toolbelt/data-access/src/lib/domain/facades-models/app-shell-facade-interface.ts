@@ -24,7 +24,6 @@ export interface IAppShellFacade {
   checkInvalidShortcuts(): Observable<ElectricalSettingsReturnCodes>;
   sendPopupRoutingAction(itemName: any, width: number, height: number): void;
   updateLocalStorage(key: string, value: any): void;
-  getExistingFittings(): Item[];
   updateGenericFittings(): Observable<DownloadFamiliesReturnCodes>;
   downloadUnreferencedFamilies(systemName: string): Observable<boolean>;
   checkIfUnreferencedFamilies(systemName: string): Promise<DownloadFamiliesReturnCodes>;

@@ -52,7 +52,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byRepeatSearchCheckBox = By.CssSelector("[class=\"theme-checkbox-label\"]");
     private By _byResultsModalUncountedSearchResults = By.CssSelector("[class=\"uncounted-results-title\"]");
     private By _byReturnedSearchConfidenceSlider = By.XPath("//div[@id='autoCountSearchResult']//div[@class='dx-widget dx-slider-handle']");
-    private By _byReviewInGridButton = By.Id("autoCountReviewSymbolsInGridButton");
+    private By _byReviewInGridButton = By.Id("autoCountReviewInGridButton");
     private By _byReviewOnDrawingButton = By.Id("autoCountSearchResultReviewOnDrawing");
     private By _byReviewOnDrawingUncountedResults = By.Id("remainingSelectionCount");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");

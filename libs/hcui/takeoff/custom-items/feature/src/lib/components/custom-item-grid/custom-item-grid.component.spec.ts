@@ -2,7 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { CustomItemDataSourceBuilderService, CustomItemGridFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import {
+  CustomItemDataSourceBuilderService,
+  CustomItemGridFacade,
+} from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPGridComponent, MEPGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -65,9 +69,9 @@ describe('CustomItemGridComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [CustomItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
@@ -97,7 +101,7 @@ describe('CustomItemGridComponent', () => {
   describe('ngOnInit', () => {
     it('should use the CustomItemDataSourceBuilderService to get the data source', () => {
       const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-      spyOn(customItemDataSourceBuilderService, 'getDataSourceConfiguration');
+      jest.spyOn(customItemDataSourceBuilderService, 'getDataSourceConfiguration');
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
@@ -111,15 +115,15 @@ describe('CustomItemGridComponent', () => {
 
     it('should refresh grid when the takeoffSuccess$ emits a value', () => {
       const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-      spyOn(customItemDataSourceBuilderService, 'getDataSourceConfiguration');
+      jest.spyOn(customItemDataSourceBuilderService, 'getDataSourceConfiguration');
       const facade = TestBed.inject(CoreTakeoffFacade);
       facade.takeoffSuccess$ = new BehaviorSubject(undefined);
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
-      const refreshGridSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
@@ -129,15 +133,15 @@ describe('CustomItemGridComponent', () => {
 
     it('should refresh grid when the takeoffSuccess$ emits a value', () => {
       const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-      spyOn(customItemDataSourceBuilderService, "getDataSourceConfiguration");
+      jest.spyOn(customItemDataSourceBuilderService, 'getDataSourceConfiguration');
       const facade = TestBed.inject(CustomItemGridFacade);
       facade.refreshCustomItems$ = new BehaviorSubject(undefined);
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
-      const refreshGridSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
@@ -148,13 +152,13 @@ describe('CustomItemGridComponent', () => {
     it('should call refreshGrid when isDeleteTakeoffSuccessfully$ is true', () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.UK);
-      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
-      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
+      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(true));
+      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
-      const refreshGridSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();
 
@@ -164,13 +168,13 @@ describe('CustomItemGridComponent', () => {
     it('should not call refreshGrid when isDeleteTakeoffSuccessfully$ is false', () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.UK);
-      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(false));
-      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(undefined));
+      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(false));
+      jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
-      const refreshGridSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();
 
@@ -180,13 +184,15 @@ describe('CustomItemGridComponent', () => {
     it('should call refreshGrid and stop the spinner when deleteErrorInformation$ is defined', () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.UK);
-      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
-      spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of({ errorMessage: 'error on delete' }));
+      jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
+      jest
+        .spyOn(stateService, 'deleteErrorInformation$', 'get')
+        .mockReturnValue(of({ errorMessage: 'error on delete' }));
 
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
-      const refreshGridSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+      const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
       fixture.detectChanges();
 
@@ -203,13 +209,13 @@ describe('CustomItemGridComponent', () => {
       it(`should not call refreshGrid when deleteErrorInformation$ is undefined`, () => {
         const stateService = TestBed.inject(StateService);
         stateService.contentViewType$ = of(ContentViewType.UK);
-        spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(undefined));
-        spyOnProperty(stateService, 'deleteErrorInformation$').and.returnValue(of(item.deleteErrorInformation));
+        jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(undefined));
+        jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(item.deleteErrorInformation));
 
         const fixture = TestBed.createComponent(CustomItemGridComponent);
         const component = fixture.componentInstance;
-        component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() { } } } };
-        const refreshGridSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+        component.mepGrid = <MEPGridComponent>{ dxGrid: <DxDataGridComponent>{ instance: { refresh() {} } } };
+        const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
         fixture.detectChanges();
 
@@ -390,8 +396,8 @@ describe('CustomItemGridComponent', () => {
     const component = fixture.componentInstance;
     component.dataSource = {} as DataSource;
     component.deselectRow = of(true);
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
-    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    const deselectSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
     fixture.detectChanges();
 
@@ -404,8 +410,8 @@ describe('CustomItemGridComponent', () => {
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = {} as DataSource;
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { } } } };
-    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
+    const deselectSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
     fixture.detectChanges();
 
@@ -434,7 +440,7 @@ describe('CustomItemGridComponent', () => {
     component.deselectRow = of(false);
 
     fixture.detectChanges();
-    const grid = { component: { cancelEditData: jasmine.createSpy('cancelEditData') } };
+    const grid = { component: { cancelEditData: jest.fn() } };
     component.gridOptions.onDataErrorOccurred(<any>grid);
     expect(grid.component.cancelEditData).toHaveBeenCalled();
   });
@@ -448,7 +454,7 @@ describe('CustomItemGridComponent', () => {
     component.deselectRow = of(false);
     fixture.detectChanges();
 
-    spyOn(component.selectionChanged, 'emit');
+    jest.spyOn(component.selectionChanged, 'emit');
     component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: 1 }] } as any);
 
     expect(component.selectionChanged.emit).toHaveBeenCalledWith([{ id: 1 } as any]);
@@ -489,7 +495,7 @@ describe('CustomItemGridComponent', () => {
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
-      spyOn(component.createCustomItem, 'emit');
+      jest.spyOn(component.createCustomItem, 'emit');
 
       component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
 
@@ -536,12 +542,12 @@ describe('CustomItemGridComponent', () => {
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
-      spyOn(component.takeoffSelectedCustomItem, 'emit');
+      jest.spyOn(component.takeoffSelectedCustomItem, 'emit');
 
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
       component.gridOptions.toolbarOptions.items[2].itemClicked(undefined);
 
-      expect(component.takeoffSelectedCustomItem.emit).toHaveBeenCalledWith(jasmine.objectContaining({ id: '1' }));
+      expect(component.takeoffSelectedCustomItem.emit).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }));
     });
 
     it('should NOT clear selected custom grid row price and labor quantity values', () => {
@@ -552,7 +558,7 @@ describe('CustomItemGridComponent', () => {
       component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
-      spyOn(component.takeoffSelectedCustomItem, 'emit');
+      jest.spyOn(component.takeoffSelectedCustomItem, 'emit');
 
       component.gridOptions.onSelectionChanged(<any>{
         selectedRowsData: [{ id: '1', laborQuantity: 100, priceQuantity: 100 }],
@@ -679,7 +685,7 @@ describe('CustomItemGridComponent', () => {
         const fixture = TestBed.createComponent(CustomItemGridComponent);
         fixture.detectChanges();
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = spyOn(translateService, 'translate').and.callThrough();
+        const translateSpy = jest.spyOn(translateService, 'translate').mockReturnValue(testcase.tooltip);
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
@@ -756,7 +762,7 @@ describe('CustomItemGridComponent', () => {
       });
       fixture.detectChanges();
 
-      component.replaceSelectedRowClicked.emit = jasmine.createSpy('emit');
+      component.replaceSelectedRowClicked.emit = jest.fn();
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'replace');
       item.itemClicked('test');
@@ -783,8 +789,8 @@ describe('CustomItemGridComponent', () => {
     });
     fixture.detectChanges();
 
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() { }, refresh() { } } } };
-    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {}, refresh() {} } } };
+    const deselectSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
     component.clearRowSelection();
 
     fixture.detectChanges();

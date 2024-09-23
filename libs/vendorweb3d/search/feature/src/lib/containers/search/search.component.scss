@@ -1,3 +1,5 @@
+@import 'trimbleThemes/theme.scss';
+
 .search-view-container {
   display: flex;
 }
@@ -13,21 +15,14 @@
   padding: 10px;
 }
 
-.browse-categories-container {
+.toolbar-container {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-mep-tree-switcher {
-  flex-shrink: 0; 
-}
-
-:host {
-  .breadcrumbs-container {
-    flex-grow: 1;
-    padding: 16px 24px 16px 18px;
-    overflow-x: auto;
-    background-color: transparent;
-  }
+.page-title {
+  font-size: 24px;
+  font-weight: $font-weight-regular;
+  color: $col_neutral_gray_10;
 }

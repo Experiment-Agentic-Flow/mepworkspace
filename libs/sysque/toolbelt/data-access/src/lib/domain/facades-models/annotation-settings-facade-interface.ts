@@ -20,6 +20,7 @@ export interface IAnnotationSettingsFacade {
   getRevitInformationFromStore(): Observable<RevitInformation>
   getRevitVersionFromLocalStorage(): string;
   getTagLocationPath(): Observable<string>;
+  getFittingsTagLocationPath(): Observable<string>;
   isCurrentSelectionValid(): Observable<CurrentSelectionResult>;
   getCurrentSelectionResult(): Observable<CurrentSelectionResult>;
   applyData(selectedTab: AnnotationSettingsTabType): void;
