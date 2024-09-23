@@ -21,6 +21,7 @@ import { CategoriesListComponent } from './components/home-page-content/categori
 import { LatestProductsComponent } from './components/home-page-content/products-overview/latest-products/latest-products.component';
 import { HeaderWrapperComponent } from './components/home-page-content/common/header-wrapper/header-wrapper.component';
 import { HomePageContentComponent } from './components/home-page-content/home-page-content.component';
+import { HomePageBannerComponent } from './components/home-page-banner/home-page-banner.component';
 import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
 
 export const homePageRoutes: Route[] = [
@@ -59,6 +60,7 @@ export const homePageRoutes: Route[] = [
     CategoriesListComponent,
     LatestProductsComponent,
     HeaderWrapperComponent,
+    HomePageBannerComponent
   ],
   exports: [HomePageHeaderComponent, HomePageFooterComponent],
   providers: [
