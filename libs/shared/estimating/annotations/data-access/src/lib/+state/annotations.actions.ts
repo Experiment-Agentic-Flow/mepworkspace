@@ -65,13 +65,13 @@ export const discardPendingAnnotationGroup = createAction(
 
 export const annotationsError = createAction('[Annotations] Annotations Error');
 
-export const loadDrawingAnnotations = createAction('[Annotations] Load Drawing Annotations', (payload: string) => ({
-  payload,
+export const loadDrawingAnnotations = createAction('[Annotations] Load Drawing Annotations', (drawingId: string) => ({
+  drawingId,
 }));
 
 export const loadDrawingAnnotationsSuccess = createAction(
   '[Annotations] Load Drawing Annotations Success',
-  (payload: AnnotationGroup[]) => ({ payload })
+  (annotationGroups: AnnotationGroup[]) => ({ annotationGroups })
 );
 
 export const loadDrawingAnnotationsError = createAction('[Annotations] Load Drawing Annotations Error');

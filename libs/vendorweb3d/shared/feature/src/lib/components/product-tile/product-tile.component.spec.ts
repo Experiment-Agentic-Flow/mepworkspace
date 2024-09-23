@@ -1,11 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductTileComponent } from './product-tile.component';
-import {
-  PRODUCT_CORE,
-  ProductTilePosition,
-  ProductTileType,
-  VirtualProduct,
-} from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductTileType, VirtualProduct, PopupType, ProductTilePosition } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxButtonModule } from 'devextreme-angular';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 
@@ -55,15 +50,13 @@ describe('ProductTileComponent', () => {
   });
 
   it('should call switchPopup and setData on displayPopup', () => {
-    const mockData = { data: PRODUCT_CORE };
-    component.item = mockData;
     component.displayPopup();
-    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true);
-    expect(popupControlService.setData).toHaveBeenCalledWith(mockData.data);
+    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.Product);
+    expect(popupControlService.setData).toHaveBeenCalledWith(MOCK_ITEM.data);
   });
 
   it('should set item property', () => {
-    expect(component.item).toBe(MOCK_ITEM);
+    expect(component.item).toEqual(MOCK_ITEM);
   });
 
   it('should set type property', () => {
@@ -76,5 +69,9 @@ describe('ProductTileComponent', () => {
 
   it('should set position property', () => {
     expect(component.position).toBe(MOCKED_POSITION);
+  });
+
+  it('should expose ProductTileType', () => {
+    expect(component['ProductTileType']).toBe(ProductTileType);
   });
 });

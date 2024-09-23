@@ -1,15 +1,15 @@
-<header class="home-page-header container-fluid">
+<header class="page-header container-fluid">
   <div class="row">
     <div class="container-fluid container-wrapper d-flex">
       <div class="buildable-logo">
-        <img src="/assets/images/buildable-logo-sm.svg" />
+        <img src="/assets/images/logos/buildable-logo-sm.svg" />
       </div>
       <ng-content></ng-content>
-      <div class="list-icon">
-        <img src="/assets/images/downloadable-list-icon.svg" />
+      <div class="list-icon" (click)="openPopup()">
+        <img src="/assets/images/icons/downloadable-list-icon.svg" />
       </div>
       <div class="sign-in">
-        <img src="/assets/images/sign-in-icon.svg" />
+        <img src="/assets/images/icons/sign-in-icon.svg" />
 
         Sign in
       </div>

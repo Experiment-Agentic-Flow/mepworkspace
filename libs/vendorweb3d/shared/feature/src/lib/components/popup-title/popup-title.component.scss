@@ -1,0 +1,88 @@
+@import 'trimbleThemes/theme.scss';
+
+.title-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .description {
+    font-size: $font-size-18;
+    font-weight: $font-weight-semi-bold;
+    letter-spacing: 0.15px;
+    line-height: 27px;
+    color: $col_neutral_gray_10;
+  }
+
+  .product-main-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .product-title {
+      display: flex;
+      flex-direction: column;
+
+      .manufacturers {
+        font-size: $font-size-14;
+        font-weight: $font-weight-bold;
+        color: $col_light_gray_1;
+        letter-spacing: 0.15px;
+        line-height: 24px;
+      }
+    }
+  }
+  .btn {
+    opacity: 100;
+    background-color: black;
+    padding: 0;
+    border-radius: 4px;
+    width: 32px;
+    height: 32px;
+    &:hover {
+      background-color: black;
+    }
+  }
+  ::ng-deep  {
+    .dx-button .dx-button-content{
+      padding: 0;
+    }
+
+    .dx-button-has-icon .dx-icon {
+      width: 32px;
+      height: 32px;
+    }
+  }
+}
+
+.product-info {
+  display: flex;
+  justify-content: left;
+  gap: 32px;
+
+  .titles {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+
+    div {
+      font-size: $font-size-14;
+      font-weight: $font-weight-bold;
+      line-height: 24px;
+      letter-spacing: 0.15px;
+      color: $col_neutral_gray_10;
+    }
+  }
+  .values {
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+
+    div {
+      font-size: $font-size-14;
+      font-weight: $font-weight-regular;
+      line-height: 24px;
+      letter-spacing: 0.15px;
+      color: $col_neutral_gray_10;
+    }
+  }
+}
