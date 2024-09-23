@@ -45,7 +45,10 @@ export class ItemLibraryContainerComponent {
         listItemOptions: {
           isCreateItemEnabled: signal(true),
           isAddItemEnabled: signal(false),
-          columnOptions: this.itemLibraryGridColumnDefinition.getColumns(featureMultiLaborColumns, featureMigrateLegacyItems),
+          columnOptions: this.itemLibraryGridColumnDefinition.getColumns(
+            featureMultiLaborColumns,
+            featureMigrateLegacyItems
+          ),
         },
       });
     });
@@ -60,17 +63,20 @@ export class ItemLibraryContainerComponent {
       this.importItemsFacade.importStatus$.pipe(map((status) => status === ImportItemsStatus.confirmingImport))
     );
 
+    this.importItemsFacade.confirmImportFailed$.pipe(takeUntilDestroyed()).subscribe((_) => {
+      this.toastService.error(
+        this.translocoService.translate(`${featureScopeName}.importItems.confirmingImportFailed`)
+      );
+    });
+
     this.importItemsFacade.importStatus$
       .pipe(
-        takeUntilDestroyed()
+        takeUntilDestroyed(),
+        filter((status) => status == ImportItemsStatus.importSuccess)
       )
-      .subscribe((status) => {
-        if(status === ImportItemsStatus.importSuccess) {
-          this.contentListOptions.refresh?.emit();
-          this.toastService.success(this.translocoService.translate(`${featureScopeName}.importItems.importSuccess`));
-        } else if(status === ImportItemsStatus.confirmingImportFailed) {
-          this.toastService.error(this.translocoService.translate(`${featureScopeName}.importItems.confirmingImportFailed`));
-        }
+      .subscribe((_) => {
+        this.contentListOptions.refresh?.emit();
+        this.toastService.success(this.translocoService.translate(`${featureScopeName}.importItems.importSuccess`));
       });
   }
 
@@ -85,8 +91,7 @@ export class ItemLibraryContainerComponent {
   onImportPopupHiding() {
     // This event fires whenever the dialog is hiding and does not include any context as to why that is happening e.g. import cancelled, popup closed, import clicked.
     // We should only cancel here when the popup was closed via the native close button i.e. no other action is already closing the popup
-    if(this.isImportItemsPopupVisible) 
-    {
+    if (this.isImportItemsPopupVisible) {
       this.isImportItemsPopupVisible = false;
       this.importItemsFacade.fileImportCancelled();
     }

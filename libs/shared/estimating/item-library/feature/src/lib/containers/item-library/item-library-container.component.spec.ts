@@ -51,6 +51,7 @@ describe('ItemLibraryContainerComponent', () => {
 
     const importItemsFacade = MockService(ImportItemsFacade, {
       importStatus$: EMPTY,
+      confirmImportFailed$: EMPTY
     });
 
     const toastService = MockService(MepToastService);
@@ -355,22 +356,22 @@ describe('ItemLibraryContainerComponent', () => {
 
       expect(toastService.success).toHaveBeenCalledWith('itemLibrary.importItems.importSuccess');
     });
+  });
 
-    it('should show error toast message when popup got close with confirming import failed', () => {
+  describe('Confirm Import Failure', () => {
+    it('should show error toast message when confirming the import failed', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      const importStatusSubject = new BehaviorSubject<ImportItemsStatus>(ImportItemsStatus.confirmingImportFailed);
-      importItemsFacade.importStatus$ = importStatusSubject.asObservable();
+      const importFailedSubject = new BehaviorSubject<any>({});
+      importItemsFacade.confirmImportFailed$ = importFailedSubject.asObservable();
       const toastService = TestBed.inject(MepToastService);
       jest.spyOn(toastService, 'error');
       initComponent();
 
-      component.isImportItemsPopupVisible = true;
-
-      importStatusSubject.next(ImportItemsStatus.confirmingImportFailed);
+      importFailedSubject.next(ImportItemsStatus.confirmingImportFailed);
 
       expect(toastService.error).toHaveBeenCalledWith('itemLibrary.importItems.confirmingImportFailed');
     });
-  });
+  })
 
   describe('onActiveToolbarItemChange', () => {
     it('should set the active toolbar item', () => {

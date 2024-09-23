@@ -186,11 +186,7 @@ const reducer = createReducer(
   })),
   on(ImportItemsActions.confirmingImportFailed, ImportItemsActions.confirmImportFailed, (state) => ({
     ...state,
-    selectedFile: {
-      ...state.selectedFile,
-      hasError: true,
-      importStatus: ImportItemsStatus.confirmingImportFailed,
-    },
+    selectedFile: undefined
   })),
   on(ImportItemsActions.importSuccess, (state) => ({
     ...state,
