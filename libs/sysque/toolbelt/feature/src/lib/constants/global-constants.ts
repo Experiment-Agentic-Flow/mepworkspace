@@ -990,7 +990,7 @@ export class GlobalConstants {
 
   //#region Dockable Error Messages
 
-  public static DUPLICATE = 'Duplicate';
+  public static NO_DUPLICATE_TYPE = 'NoDuplicateType';
   public static WORKSHARING_SYNC = 'WorksharingSync';
   public static PROCESSING_NO_ACCESS = 'ProcessingNoAccess';
   public static PROCESSING_NO_ACTIVE_DOCUMENT = 'ProcessingNoActiveDocument';
