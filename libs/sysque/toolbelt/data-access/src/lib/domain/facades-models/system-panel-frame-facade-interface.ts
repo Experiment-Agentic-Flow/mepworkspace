@@ -18,7 +18,7 @@ export interface ISystemPanelFrameFacade {
   getSystems(): Observable<SystemInfo[]>;
   getAddFittingState(): SysqueElectricalState;
   getDockedState(): SysqueElectricalState;
-  notifyGetFittingsListAction(system: string, value: any): unknown;
+  notifyGetFittingsListAction(system: string, value: any, isSysQueConnect: boolean): unknown;
   notifyGetCategoryListAction(systemName: string): void;
   selectCategories(): Observable<TabDescription[]>;
   updateLocalStorage(key: string, value: any): any;
@@ -47,7 +47,9 @@ export interface ISystemPanelFrameFacade {
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
   checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]>;
   checkIfCurrentWindowIsDockable(): boolean;
-}
+  getSysQueConnectOnState(): boolean;
+  
+};
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(
   'SYSTEM_PANEL_FRAME_FACADE_TOKEN'

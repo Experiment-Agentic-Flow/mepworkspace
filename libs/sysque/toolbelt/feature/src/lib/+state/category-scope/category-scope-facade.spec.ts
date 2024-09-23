@@ -616,7 +616,8 @@ describe('CategoryScopeFacade', () => {
       .then((result) => {
         expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [
           systemName,
-          categoryName
+          categoryName,
+          false
         ]);
         expect(result).toEqual(mockResult);
         done();
