@@ -1809,7 +1809,6 @@ describe('AssemblyTakeoffReducer ', () => {
         AssemblyItemsAction.assemblyItemDetailsLoaded({
           item: <any>{
             catalog: '',
-            calculationBase: CalculationBaseType.Length,
             catalogNumber: '',
             laborHours: 0,
             laborQuantity: 6,
