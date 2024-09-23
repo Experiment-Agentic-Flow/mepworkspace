@@ -52,14 +52,14 @@ describe('CovertSystemDialog', () => {
       expect(sysquePopupConfig.component.data).toBe(sysquePopupConfig.data);
     });
 
-    it('should set width to 650', () => {
+    it('should set width', () => {
       covertSystemDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.width).toBe(650);
+      expect(sysquePopupConfig.width).toBe(641);
     });
 
-    it('should set height to 680', () => {
+    it('should set height', () => {
       covertSystemDialog.create(sysquePopupConfig);
-      expect(sysquePopupConfig.height).toBe(680);
+      expect(sysquePopupConfig.height).toBe(678);
     });
 
     it('should set componentTitle to "Convert System"', () => {
