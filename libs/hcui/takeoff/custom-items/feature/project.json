@@ -15,11 +15,11 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/hcui/takeoff/custom-items/feature/src/test.ts",
         "tsConfig": "libs/hcui/takeoff/custom-items/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/takeoff/custom-items/feature/karma.conf.js",
+        "jestConfig": "libs/hcui/takeoff/custom-items/feature/jest.config.ts",
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
