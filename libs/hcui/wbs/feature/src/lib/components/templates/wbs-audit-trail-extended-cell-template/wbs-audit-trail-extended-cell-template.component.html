@@ -7,7 +7,7 @@
     'read-only-cell': extensionMethods.loadWbsLookUpData(cell)?.isReadOnly
   }"
 >
-  <div *ngIf="cell.data[cell.column.dataField]" id="cellDataFiled">
+  <div *ngIf="cell.data[cell.column.dataField] && !extensionMethods.loadWbsLookUpData(cell)?.isHidden" id="cellDataFiled">
     <mep-chip
       [id]="wbsTag"
       [text]="cell.data[cell.column.dataField]"

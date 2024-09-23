@@ -573,17 +573,17 @@ describe('AutoCountContainerComponent', () => {
       };
     });
 
-    it('should open search result dialog', () => {
+    it('should open search result dialog or review on drawing dialog', () => {
       createComponent();
       component.autoCountReviewInGridComponent.init = jasmine.createSpy('init');
       sharedGraphicalTakeoffApi.resetActiveTool = jasmine.createSpy('resetActiveTool');
       component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
       autocountFacade.selectedSearch$ = of(searchResult);
-      autocountFacade.reviewSymbolsInGrid = jasmine.createSpy('reviewSymbolsInGrid');
+      autocountFacade.review = jasmine.createSpy('review');
 
       component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
 
-      expect(autocountFacade.reviewSymbolsInGrid).toHaveBeenCalled();
+      expect(autocountFacade.review).toHaveBeenCalled();
     });
 
     it('should initialize search result dialog', () => {
@@ -633,10 +633,10 @@ describe('AutoCountContainerComponent', () => {
       sharedGraphicalTakeoffApi.resetActiveTool = jasmine.createSpy('resetActiveTool');
       component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
       autocountFacade.selectedSearch$ = of({ isAutomated: true } as SearchResult);
-      autocountFacade.reviewSymbolsInGrid = jasmine.createSpy('reviewSymbolsInGrid');
+      autocountFacade.review = jasmine.createSpy('review');
       component.onSecondaryAutoCountSnackbarCancelled();
 
-      expect(autocountFacade.reviewSymbolsInGrid).toHaveBeenCalled();
+      expect(autocountFacade.review).toHaveBeenCalled();
     });
   });
 

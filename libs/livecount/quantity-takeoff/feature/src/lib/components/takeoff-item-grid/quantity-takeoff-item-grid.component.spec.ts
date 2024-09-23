@@ -1753,4 +1753,39 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
     expect(reloadSpy).toHaveBeenCalledTimes(0);
   });
+
+  it('should include estimateId in selector of dataSource and reload the dataSource on columns Change', () => {
+    createComponent();
+
+    let visibleColumnsList = [
+      { id: 'itemDescription', text: 'Item Description' },
+      { id: 'itemType', text: 'Item Type' },
+      { id: 'count', text: 'count' },
+    ];
+    let dataSource = new DataSource({ load: () => Promise.resolve([]) });
+    component.mepGrid.dxGrid = <any>{
+      instance: <any>{
+        getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
+          { id: 'itemDescription', text: 'Item Description' },
+          { id: 'itemType', text: 'Item Type' },
+          { id: 'documentName', text: 'Document Name' },
+        ]),
+      },
+    };
+    component.mepGrid.dxGrid.dataSource = dataSource;
+    const reloadDataSourceSpy = spyOn(dataSource, 'reload');
+    fixture.detectChanges();
+
+    component.onApplyChanges({ visibleList: visibleColumnsList });
+
+    component.mepGrid.dxGrid.dataSource = dataSource;
+    expect(component.mepGrid.dxGrid.dataSource.loadOptions().select).toEqual([
+      'id',
+      'estimateId',
+      'itemDescription',
+      'itemType',
+      'count',
+    ]);
+    expect(reloadDataSourceSpy).toHaveBeenCalledTimes(1);
+  });
 });

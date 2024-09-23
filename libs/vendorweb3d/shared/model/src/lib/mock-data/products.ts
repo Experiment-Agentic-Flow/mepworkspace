@@ -42,11 +42,20 @@ export const MOCK_PRODUCTS: Product[] = Array.from({ length: 60 }, (_, index) =>
   valveClassID: 0,
 }));
 
+export const PRODUCT_CORE = {
+  _id: 1,
+  longDescription: 'Material',
+  manufacturerName: 'ABB',
+  productLine: 'Line',
+  base64Image: '',
+};
+
 export const PRODUCTS_OBJECT = {
   items: MOCK_PRODUCTS,
   searchWords: 'mock-search-key',
   startIndex: 0,
   recordCount: 100,
+  loading: false,
 };
 
 export const PRODUCTS_EMPTY_STATE = {
@@ -54,6 +63,7 @@ export const PRODUCTS_EMPTY_STATE = {
   searchWords: null,
   startIndex: null,
   recordCount: null,
+  loading: false,
 };
 
 export const MOCK_SEARCH_KEY = 'mock-search-key';
