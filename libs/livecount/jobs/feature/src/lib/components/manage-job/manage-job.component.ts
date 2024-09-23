@@ -163,6 +163,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       }
       else {
         this.mapFormFieldsToSelectedEstimate();
+        this.estimatesApi.editEstimate(this.selectedEstimate);
       }
       
       this.isNoProjectSelected = false;
@@ -177,7 +178,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       this.selectedEstimate.version = 2;
       this.selectedEstimate.status = this.selectedStatusId;
       this.selectedEstimate.measurementSystem = this.jobForm.controls.measurementSystem.value;
-      this.estimatesApi.editEstimate(this.selectedEstimate);
   }
 
   whitespaceValidator(control: AbstractControl) {
