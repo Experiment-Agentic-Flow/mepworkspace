@@ -39,9 +39,9 @@ export class ProductsGridComponent {
 
   currentPage = 1;
   totalPages = 0;
+  firstLoadCompleted = false;
   private searchQuery: string = '';
   private readonly unsubscribe$ = new Subject<void>();
-  private firstLoadCompleted = false;
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductTilePosition = ProductTilePosition;
