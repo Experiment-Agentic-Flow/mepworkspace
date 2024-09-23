@@ -26,4 +26,8 @@ export class DownloadListPopupComponent {
   handlePopupHiding() {
     this.popupControlService.switchPopup(false, PopupType.DownloadList);
   }
+
+  deleteFiles(fileId: number) {
+    this.files = this.files.filter((item) => item.id !== fileId);
+  }
 }

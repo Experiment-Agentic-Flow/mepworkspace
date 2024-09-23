@@ -19,9 +19,9 @@
       </div>
     </div>
 
-    <div *ngSwitchCase="'downloadList'" class="description">Downloads List</div>
+    <div *ngSwitchCase="'downloadList'" class="description">Downloads List ({{ filesLength }})</div>
 
-    <div *ngSwitchCase="'downloadHistory'" class="description">Download History</div>
+    <div *ngSwitchCase="'downloadHistory'" class="description">Downloads History ({{ filesLength }})</div>
   </ng-container>
 
   <dx-button icon="/assets/images/icons/close.svg" class="btn" text="" type="default" (click)="close()"></dx-button>

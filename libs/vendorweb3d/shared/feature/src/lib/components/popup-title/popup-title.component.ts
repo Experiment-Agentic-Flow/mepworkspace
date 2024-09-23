@@ -9,6 +9,7 @@ import { ProductCore } from '@hcworkspace/vendorweb3d/shared/model';
 export class PopupTitleComponent {
   @Input() titleType: string;
   @Input() product: ProductCore;
+  @Input() filesLength: number;
   @Output() closePopup = new EventEmitter<void>();
 
   constructor() {}
