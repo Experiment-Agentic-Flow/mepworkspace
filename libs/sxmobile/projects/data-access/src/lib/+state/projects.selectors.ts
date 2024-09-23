@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
-import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
+import { CheckboxDropdownConfig, Property } from "@hcworkspace/sxmobile/projects/model";
 
 // Lookup the 'Projects' feature state managed by NgRx
 export const getProjectsState = createFeatureSelector<SxmobileProjectsState>(PROJECTS_FEATURE_KEY);
@@ -17,28 +17,30 @@ const getPurchaseListItems = createSelector(getPurchaseLists, (state) => state?.
 const getListProducts = createSelector(getProjectsState, (state) => state?.listProducts);
 const getListProductsItems = createSelector(getListProducts, (state) => state?.items);
 const getListProductsItemsLength = createSelector(getListProductsItems, (state) => state?.length);
-const getListProductsFacets = createSelector(getListProducts, (state) => state?.facets);
-const mapFacets = (facets: FacetsItem[], active: boolean = false) =>
-  facets
-    ?.filter((item: FacetsItem) => item.name)
-    .map((item: FacetsItem, index: number) => ({
-      ...item,
-      id: index,
-      active,
-    }));
-const getListProductsCommodity = createSelector(getListProductsFacets, (state) => mapFacets(state?.commodity));
-const getListProductsMaterial = createSelector(getListProductsFacets, (state) => mapFacets(state?.material, true));
-const getListProductsSize = createSelector(getListProductsFacets, (state) => mapFacets(state?.size, true));
-const getListDropdownButtons = createSelector(getListProductsMaterial, getListProductsSize, (material, size) => {
+const getListProductsFacets = createSelector(getProjectsState, (state) => state?.facets);
+const getFacetsCommodity = createSelector(getListProductsFacets, (state) => state?.commodity);
+const getActiveCommodity = createSelector(getFacetsCommodity, (state) => {
+  // this condition should be treated as all commodities selected
+  if (state?.every(item => item.active) || state?.every(item => !item.active)) {
+    return [];
+  }
+  // otherwise return active items
+  return state?.filter(item => item.active)?.map(item => item.value)
+});
+const getFacetsMaterial = createSelector(getListProductsFacets, (state) => state?.material);
+const getActiveMaterial = createSelector(getFacetsMaterial, (state) => state?.filter(item => item.active)?.map(item => item.value));
+const getFacetsSize = createSelector(getListProductsFacets, (state) => state?.size);
+const getActiveSize = createSelector(getFacetsSize, (state) => state?.filter(item => item.active)?.map(item => item.value));
+const getListDropdownButtons = createSelector(getFacetsMaterial, getFacetsSize, (material, size): CheckboxDropdownConfig[] => {
   return [
     {
-      text: 'Material',
-      id: 'material',
+      text: Property.M,
+      id: Property.M,
       items: material,
     },
     {
-      text: 'Size',
-      id: 'size',
+      text: Property.S,
+      id: Property.S,
       items: size,
     },
   ];
@@ -47,6 +49,8 @@ const getListProductsTotalItems = createSelector(getListProducts, (state) => sta
 
 const getPresetListsIndustries = createSelector(getProjectsState, (state) => state?.presetListsIndustries);
 const getSelectedPresetListsIndustry = createSelector(getProjectsState, (state) => state?.selectedPresetListsIndustry);
+const getSelectedSortOrder = createSelector(getProjectsState, (state) => state?.selectedSortOrder);
+const getSearchQuery = createSelector(getProjectsState, (state) => state?.searchQuery);
 
 const getAllProjectsItems = createSelector(getAllProjects, (state) => state?.items);
 const getSelectedProject = createSelector(getProjectsState, (state) => state?.selectedProject);
@@ -72,15 +76,20 @@ export const projectsQuery = {
   getListProductsItems,
   getListProductsItemsLength,
   getListProductsFacets,
-  getListProductsCommodity,
-  getListProductsMaterial,
-  getListProductsSize,
+  getFacetsCommodity,
+  getActiveCommodity,
+  getFacetsMaterial,
+  getActiveMaterial,
+  getFacetsSize,
+  getActiveSize,
   getListDropdownButtons,
   getListProductsTotalItems,
   getSelectedProject,
   getSelectedList,
   getPresetListsIndustries,
   getSelectedPresetListsIndustry,
+  getSelectedSortOrder,
+  getSearchQuery,
   getSelectedProduct,
   getQuickLists,
   getQuickListItemCount,

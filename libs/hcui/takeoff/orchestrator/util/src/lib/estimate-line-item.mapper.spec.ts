@@ -377,7 +377,6 @@ describe('Estimate Line Item Mapper', () => {
       );
     });
 
-
     it('should set the child discountMultiplier to 1 when no custom discountMultiplier is set', () => {
       const activeTakeoff = <ActiveTakeoff>{
         id: '123456',

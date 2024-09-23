@@ -6,12 +6,15 @@ import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import {
+  FacetsItem,
   IndustryType,
   PresetList,
   ProcurementProject,
   ProductItem,
-  PurchaseList
+  PurchaseList,
+  SortOrder
 } from '@hcworkspace/sxmobile/projects/model';
+import { Subject } from "rxjs";
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -23,7 +26,10 @@ export class SxmobileProjectsFacade {
   allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
   allListProducts$ = this.store.select(projectsQuery.getListProducts);
-  commodity$ = this.store.select(projectsQuery.getListProductsCommodity);
+  commodity$ = this.store.select(projectsQuery.getFacetsCommodity);
+  getActiveCommodity$ = this.store.select(projectsQuery.getActiveCommodity);
+  getActiveMaterial$ = this.store.select(projectsQuery.getActiveMaterial);
+  getActiveSize$ = this.store.select(projectsQuery.getActiveSize);
   dropdownButtons$ = this.store.select(projectsQuery.getListDropdownButtons);
   allListProductsItems$ = this.store.select(projectsQuery.getListProductsItems);
   allListProductsTotalItems$ = this.store.select(projectsQuery.getListProductsTotalItems);
@@ -32,6 +38,7 @@ export class SxmobileProjectsFacade {
   selectedList$ = this.store.select(projectsQuery.getSelectedList);
   presetListsIndustries$ = this.store.select(projectsQuery.getPresetListsIndustries);
   selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
+  selectedSortOrder$ = this.store.select(projectsQuery.getSelectedSortOrder);
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
   getQuickLists$ = this.store.select(projectsQuery.getQuickLists);
   getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
@@ -41,6 +48,12 @@ export class SxmobileProjectsFacade {
   isLoadProjectsCalled$ = this.actions$.pipe(ofType(ProjectsActions.loadProjects));
   isLoadProjectsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsSuccess));
   isLoadProjectsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsFailure));
+  searchQuery$ = this.store.select(projectsQuery.getSearchQuery)
+  startProductsLoad$ = new Subject<boolean>();
+  isLoadProductsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadListProductsFailure));
+  isLoadProductsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadListProductsSuccess));
+  isLoadProductsLoadStarted$ = this.actions$.pipe(ofType(ProjectsActions.loadListProducts));
+  isRefreshListProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshListProducts));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -99,6 +112,22 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry }));
   }
 
+  changeSelectedSortOrder(selectedSortOrder: SortOrder) {
+    this.store.dispatch(ProjectsActions.changeSelectedSortOrder({ selectedSortOrder }));
+  }
+
+  setSearchQuery(searchQuery: string) {
+    this.store.dispatch(ProjectsActions.setSearchQuery({ searchQuery }));
+  }
+
+  setCommodityActive(commodityFilter: string, active: boolean) {
+    this.store.dispatch(ProjectsActions.setCommodityActive({ commodityFilter, active }));
+  }
+
+  applyDropdownFilter(item: FacetsItem, dropdownId: string) {
+    this.store.dispatch(ProjectsActions.applyDropdownFilter({ item, dropdownId }));
+  }
+
   addToQuickList(projectId: string, productItem: ProductItem) {
     this.store.dispatch(ProjectsActions.addToQuickList({ projectId, productItem }));
   }
@@ -133,5 +162,17 @@ export class SxmobileProjectsFacade {
 
   loadListProducts(searchQuery: string, pageNumber: number, pageSize: number) {
     this.store.dispatch(ProjectsActions.loadListProducts({ searchQuery, pageNumber, pageSize }));
+  }
+
+  updateCustomQuickListItemName(projectId: string, productItem: ProductItem, name: string) {
+    this.store.dispatch(ProjectsActions.updateCustomQuickListItemName({ projectId, productItem, name }));
+  }
+
+  getProjectById(projectId: string) {
+    this.store.dispatch(ProjectsActions.loadProjectById({ projectId }));
+  }
+
+  setupProductsFacets() {
+    this.store.dispatch(ProjectsActions.setupProductsFacets());
   }
 }
