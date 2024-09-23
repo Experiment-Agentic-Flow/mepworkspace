@@ -49,7 +49,8 @@ describe('ConvertOptionsComponent', () => {
     cableTrayNumberText: [],
     projectName: '',
     projectAndPanelName: [],
-    wirefillSpec: ''
+    wirefillSpec: '',
+    panelName: '',
   }
 
   facade = {} as IConvertOptionsFacade;
