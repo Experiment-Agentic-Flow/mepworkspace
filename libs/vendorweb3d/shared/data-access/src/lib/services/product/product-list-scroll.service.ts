@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable({
   providedIn: 'root',
@@ -11,50 +12,43 @@ export class ProductListScrollService {
   private margin: number;
   private itemsLength: number;
 
-  public init(
-    itemHeight: number,
-    itemWidth: number,
-    columns: number,
-    rows: number,
-    margin: number,
-    itemsLength: number
-  ) {
-    this.itemHeight = itemHeight;
-    this.itemWidth = itemWidth;
+  public init(config: ProductListConfig, itemsLength: number, columns: number) {
+    this.itemHeight = config.itemHeight + config.margin;
+    this.itemWidth = config.itemWidth;
     this.columns = columns;
-    this.rows = rows;
-    this.margin = margin;
+    this.rows = config.rows;
+    this.margin = config.margin;
     this.itemsLength = itemsLength;
   }
 
-  public getEndIndex(rangeEnd: number) {
+  getEndIndex(rangeEnd: number) {
     return Math.ceil(rangeEnd / this.itemHeight) * this.columns;
   }
-  public getStartIndex(rangeStart: number) {
+  getStartIndex(rangeStart: number) {
     return Math.floor(rangeStart / this.itemHeight) * this.columns;
   }
-  public getContainerWidth() {
-    return this.itemWidth * this.columns + (this.columns - 1) * this.margin + 3;
+  getContainerWidth(scrollPadding: number) {
+    return this.itemWidth * this.columns + (this.columns - 1) * this.margin + 3 + scrollPadding;
   }
-  public getContainerHeight() {
-    return this.itemHeight * this.rows + (this.rows - 1) * this.margin;
+  getContainerHeight() {
+    return this.itemHeight * this.rows + (this.rows - 1);
   }
-  public getTotalHeight() {
+  getTotalHeight() {
     return (this.itemsLength / this.columns) * this.itemHeight;
   }
-  public getOffsetLeft(col: number) {
+  getOffsetLeft(col: number) {
     const columnWidth = this.itemWidth * col;
     return col !== 0 ? columnWidth + this.margin * col : columnWidth;
   }
-  public getOffsetTop(row: number) {
+  getOffsetTop(row: number) {
     return row * this.itemHeight;
   }
 
-  public getRow(index: number) {
+  getRow(index: number) {
     return Math.floor(index / this.columns);
   }
 
-  public getCol(index: number) {
+  getCol(index: number) {
     return index % this.columns;
   }
 }

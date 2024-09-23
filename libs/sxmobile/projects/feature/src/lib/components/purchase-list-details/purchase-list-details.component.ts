@@ -1,27 +1,44 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
-import { combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import {
+  CheckboxDropdownConfig,
+  IndustryType,
+  PresetList,
+  ProcurementProject,
+  PurchaseList,
+  SortOrder
+} from '@hcworkspace/sxmobile/projects/model';
 import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
-import { DeviceWidth } from '../../assets/constants/device-width.constants';
+import { DeviceWidth } from '@hcworkspace/sxmobile/projects/feature';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
-import { Router } from '@angular/router';
-import { FILTER_BUTTONS } from '../../assets/constants/filter-buttons.constants';
-import { PURCHASE_LIST_DROPDOWN_BUTTONS } from '../../assets/constants/purchase-list-dropdown-buttons.contants';
-import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
 import { filter } from "rxjs/operators";
-import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
+import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
+import { ProductsGridComponent } from "../product-grid/products-grid.component";
 
 @Component({
   selector: 'mep-purchase-list-details',
   templateUrl: './purchase-list-details.component.html',
   styleUrl: './purchase-list-details.component.scss',
 })
-export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
+export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
+
+  @ViewChild('productsGrid') productsGrid: ProductsGridComponent;
   private readonly unsubscribe$ = new Subject<void>();
+  private innerWidth: number;
+  private cardView = true;
+  private mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
+  private selectedProject: ProcurementProject;
+  private selectedSortOrder: SortOrder;
+  private searchQuery: string = '';
+  private sortAscTxt = 'Sort by: A to Z';
+  private sortDescTxt = 'Sort by: Z to A';
   breadCrumbs$: Observable<Breadcrumb[]>;
+  totalItems$: Observable<number>;
+  commodity$: Observable<FacetsItem[]>;
+  dropdownButtons$: Observable<CheckboxDropdownConfig[]>;
   toggleConfigs: ToggleConfigItem[] = [
     {
       active: true,
@@ -46,57 +63,95 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       imgBlack: '/assets/images/list-view-black.svg',
     },
   ];
-  innerWidth: number;
   toggleVisible = false;
-  purchaseListItems: ProductItem[] = MOCK_PURCHASE_LIST_ITEMS;
-  cardView = true;
-  selectedProject: ProcurementProject;
   showSpinner: boolean = true;
-  selectedPurchaseList: PurchaseList;
+  selectedList: PurchaseList | PresetList;
   industrySwitcherVisible = false;
   selectedIndustry: string;
-  productsVisible = true;
-  filterButtons = FILTER_BUTTONS;
-  dropdownButtons = PURCHASE_LIST_DROPDOWN_BUTTONS;
-  quickList = [];
+  productsLength: number;
 
-  constructor(
-    private projectsFacade: SxmobileProjectsFacade,
-    private router: Router,
-    private toastService: MepToastService,
-  ) {}
+  get industryFirstBtn() {
+    return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
+  }
+
+  get industrySecondBtn() {
+    return this.selectedIndustry === DistributorIndustry.P ? DistributorIndustry.E : DistributorIndustry.P;
+  }
+
+  get sortFirstBtn() {
+    return this.selectedSortOrder === SortOrder.ASC ? SortOrder.ASC : SortOrder.DESC;
+  }
+
+  get sortSecondBtn() {
+    return this.selectedSortOrder === SortOrder.DESC ? SortOrder.ASC : SortOrder.DESC;
+  }
+
+  get sortFirstBtnTxt() {
+    return this.selectedSortOrder === SortOrder.ASC ? this.sortAscTxt : this.sortDescTxt;
+  }
+
+  get sortSecondBtnTxt() {
+    return this.selectedSortOrder === SortOrder.DESC ? this.sortAscTxt : this.sortDescTxt;
+  }
+
+  constructor(private projectsFacade: SxmobileProjectsFacade) {}
 
   ngOnInit() {
+    this.projectsFacade.refreshListProducts();
+    this.projectsFacade.setupProductsFacets();
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
     this.toggleVisible = this.isToggleVisible();
-    this.projectsFacade.selectedPurchaseList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPurchaseList) => {
-      this.selectedPurchaseList = selectedPurchaseList;
+    this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
+      this.selectedList = selectedList;
     });
     this.setBreadcrumbs();
     this.setIndustry();
-    this.handleProductsAddedToQuickList();
-  }
 
-  handleProductsAddedToQuickList() {
-    this.showSpinner = true;
-    combineLatest([this.projectsFacade.getQuickLists$, this.projectsFacade.selectedProject$])
-      .pipe(
-        filter(([quickLists, selectedProject]) => {
-          return quickLists !== undefined && selectedProject !== undefined
-        }),
-        map(([quickLists, selectedProject]) => {
-          return quickLists[selectedProject.id]?.items || [];
-        }),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(entries => {
-        this.quickList = entries;
-        this.showSpinner = false;
+    this.commodity$ = this.projectsFacade.commodity$;
+    this.dropdownButtons$ = this.projectsFacade.dropdownButtons$;
+    this.totalItems$ = this.projectsFacade.allListProductsTotalItems$;
+    this.projectsFacade.getListProductsItemsLength$.pipe(
+      filter(length => length !== undefined),
+      takeUntil(this.unsubscribe$)
+    ).subscribe(length => {
+      this.productsLength = length;
+    });
+    this.projectsFacade.isLoadProductsLoadStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showSpinner = true;
+    });
+    this.projectsFacade.isLoadProductsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showSpinner = false;
+    });
+    this.projectsFacade.isLoadProductsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showSpinner = false;
+    });
+    this.projectsFacade.isRefreshListProductsTriggered$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.showSpinner = false;
+    });
+    this.projectsFacade.searchQuery$.pipe(
+      filter(searchQuery => searchQuery !== undefined && searchQuery !== null),
+      takeUntil(this.unsubscribe$)
+    ).subscribe(searchQuery => {
+      this.searchQuery = searchQuery;
+    });
+    this.projectsFacade.selectedSortOrder$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((sortOrder: SortOrder) => {
+        this.selectedSortOrder = sortOrder;
       });
   }
 
+  ngAfterViewInit() {
+    if (this.productsGrid) {
+      this.setProductsGridConfig();
+      this.productsGrid.setEndIndex();
+      this.productsGrid.loadItems('', this.productsGrid.currentPage, this.productsGrid.perPage);
+      this.productsGrid.subscribeOnProducts();
+      this.productsGrid.subscribeOnSearch();
+    }
+  }
+
   setBreadcrumbs() {
-    this.showSpinner = true;
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
       this.selectedProject = project;
 
@@ -113,11 +168,10 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
         },
         {
           id: 'purchaseList',
-          name: this.selectedPurchaseList?.name,
-          path: `${this.selectedProject?.id}/${Urls.purchaseList}/${this.selectedPurchaseList?.id}`,
+          name: this.selectedList?.name,
+          path: `${this.selectedProject?.id}/${Urls.purchaseList}/${this.selectedList?.id}`,
         },
       ]);
-      this.showSpinner = false;
     });
   }
 
@@ -138,86 +192,92 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.projectsFacade.projectBreadcrumbsChanged($event);
   }
 
-  sortDirectionChanged($event: string) {}
+  sortDirectionChanged($event: SortOrder) {
+    this.projectsFacade.changeSelectedSortOrder($event);
+    this.loadProductsData();
+  }
+
+  handleIndustryChange($event: IndustryType) {
+    this.projectsFacade.changeSelectedIndustry($event);
+    this.loadProductsData();
+  }
+
+  handleFilterButtonClick(button: FacetsItem) {
+    this.projectsFacade.setCommodityActive(button.value, !button.active);
+    this.loadProductsData();
+  }
+
+  handledDropdownBtnClick(item: FacetsItem, dropdownId: string) {
+    this.projectsFacade.applyDropdownFilter(item, dropdownId);
+    this.loadProductsData();
+  }
+
+  loadProductsData() {
+    this.projectsFacade.refreshListProducts();
+    this.projectsFacade.setSearchQuery(this.searchQuery);
+    this.projectsFacade.startProductsLoad$.next(true);
+  }
 
   handleToggleChange($event: string) {
     this.cardView = $event === this.toggleConfigs[0].btnId;
+    this.resetProductsGrid();
   }
 
   @HostListener('window:resize', ['$event'])
   onResize() {
     this.toggleVisible = this.isToggleVisible();
+    this.resetProductsGrid();
+  }
+
+  resetProductsGrid() {
+    this.setProductsGridConfig();
+    this.productsGrid.setEndIndex();
+    this.productsGrid.virtualItems = [];
+    this.productsGrid.init();
+  }
+
+  setProductsGridConfig() {
+    this.mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
+    switch (true) {
+      // card view mobile
+      case this.mobileView:
+        this.cardView = true;
+        this.productsGrid.itemHeight = 312;
+        this.productsGrid.itemWidth = window.innerWidth-48;
+        this.productsGrid.columns = 1;
+        this.productsGrid.margin = 8;
+        this.productsGrid.cardImageWrapperHeight = 162;
+        this.productsGrid.mobileView = true;
+        break;
+      // card view
+      case this.cardView && !this.mobileView:
+        this.productsGrid.itemHeight = 368;
+        this.productsGrid.itemWidth = 235;
+        this.productsGrid.columns = window.innerWidth < 1000 ? (window.innerWidth < 767 ? 2 : 3) : 4;
+        this.productsGrid.margin = 8;
+        this.productsGrid.cardImageWrapperHeight = 218;
+        this.productsGrid.mobileView = false;
+        break;
+      // list view
+      case !this.cardView && !this.mobileView:
+        this.productsGrid.itemHeight = 116;
+        this.productsGrid.itemWidth = window.innerWidth < 1024 ? (window.innerWidth-38) : (1024-38);
+        this.productsGrid.columns = 1;
+        this.productsGrid.margin = 4;
+        this.productsGrid.cardImageWrapperHeight = 0;
+        this.productsGrid.mobileView = false;
+        break;
+      default:
+        break;
+    }
+    this.productsGrid.perPage = 100;
+    this.productsGrid.rows = 20;
+    this.productsGrid.cardView = this.cardView;
   }
 
   isToggleVisible() {
     this.innerWidth = window.innerWidth;
     return this.innerWidth > DeviceWidth.mobileMaxWidth;
-  }
-
-  addToQuickList(productItem) {
-    this.projectsFacade.addToQuickList(this.selectedProject?.id, productItem);
-    this.toastService.success(
-      'Product was added to the Quick List successfully',
-      null,
-      750
-    );
-  }
-
-  removeFromQuickList(productItem) {
-    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, productItem.id);
-    this.toastService.success(
-      'Product was removed from Quick List successfully',
-      null,
-      750
-    );
-  }
-
-  findProductInQuickList(product: ProductItem) {
-    return this.quickList.find(item => product.id === item.id);
-  }
-
-  getCounterConfig(product: ProductItem) {
-    const quickListProduct = this.findProductInQuickList(product);
-    if (!quickListProduct) {
-      return undefined;
-    }
-    const { quantity, quantityUom } = quickListProduct;
-    return { counter: quantity, uom: quantityUom, step: 100 };
-  }
-
-  handleCounterChange(quantity: number, product: ProductItem) {
-    this.projectsFacade.changeProductQuantity(this.selectedProject?.id, product.id, quantity);
-  }
-
-  isInQuickList(product) {
-    return !!this.quickList.find(item => product.id === item.id);
-  }
-
-  handleIndustryChange($event: string) {
-    this.projectsFacade.changeSelectedIndustry($event);
-  }
-
-  industryFirstBtn() {
-    return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
-  }
-
-  industrySecondBtn() {
-    return this.selectedIndustry === DistributorIndustry.P ? DistributorIndustry.E : DistributorIndustry.P;
-  }
-
-  handleFilterButtonClick(button) {
-    button.active = !button.active;
-    // todo: temp functionality, will be replaced once api ready for products filtering
-    // In case there are no matched products for users selected criteria, user should see empty screen
-    const someItemsActive = this.filterButtons?.some((item) => item.active);
-    this.productsVisible = !someItemsActive;
-  }
-
-  navigateToDetails(item: ProductItem): void {
-    this.projectsFacade.setSelectedProduct(item);
-    this.router.navigate([
-      `projects/${this.selectedProject.id}/purchaselist/${this.selectedPurchaseList.id}/${item.id}`,
-    ]);
   }
 
   ngOnDestroy(): void {

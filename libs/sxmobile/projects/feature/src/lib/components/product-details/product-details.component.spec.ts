@@ -71,7 +71,7 @@ describe('PurchaseListItemDetailsComponent', () => {
     const formBuilder: FormBuilder = new FormBuilder();
 
     const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
-      selectedPurchaseList$: EMPTY,
+      selectedList$: EMPTY,
       selectedProject$: EMPTY,
       projectBreadcrumbs$: EMPTY,
       selectedPresetListsIndustry$: EMPTY,
@@ -141,15 +141,15 @@ describe('PurchaseListItemDetailsComponent', () => {
       });
     });
 
-    it('should set selectedPurchaseList when selectedPurchaseList$ emits', () => {
+    it('should set selectedList when selectedList$ emits', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
-      projectsFacade.selectedPurchaseList$ = of(mockPurchaseLists[0]);
+      projectsFacade.selectedList$ = of(mockPurchaseLists[0]);
 
       component.ngOnInit();
 
-      projectsFacade.selectedPurchaseList$.subscribe((res) => {
-        expect(component.selectedPurchaseList).toEqual(res);
+      projectsFacade.selectedList$.subscribe((res) => {
+        expect(component.selectedList).toEqual(res);
       });
     });
   });

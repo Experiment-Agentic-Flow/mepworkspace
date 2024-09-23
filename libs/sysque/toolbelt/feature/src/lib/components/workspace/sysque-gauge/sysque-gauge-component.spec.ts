@@ -26,13 +26,15 @@ describe('SysqueGaugeComponent', () => {
     initializeSysQueGauge: jest.fn(),
     rotateSysQueConnect: jest.fn(),
     getSystemState: jest.fn(),
-    updateSystemState: jest.fn(),
     applyGaugeValue: jest.fn(),
     updateLocalStorage: jest.fn(),
     getFittings: jest.fn(),
     closeWindow: jest.fn(),
     getSysQueConnectFittingVariables: jest.fn(),
     getExistingDockableState: jest.fn(),
+    getSelectedElementSystemName: jest.fn(),
+    getSelectedSystemName: jest.fn().mockReturnValue('system'),
+    updateDockableState: jest.fn(),
   };
 
   const fittingItem1: Item = {
@@ -208,20 +210,21 @@ describe('SysqueGaugeComponent', () => {
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
     jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    jest.spyOn(mockFacade, 'getSelectedElementSystemName').mockReturnValue(Promise.resolve('system'));
+    jest.spyOn(mockFacade, 'getSelectedSystemName').mockReturnValue('system');
+    jest.spyOn(mockFacade, 'getSelectedSystemName').mockReturnValue('system');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
-    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
     const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
     jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['1.5', null]);
+    jest.spyOn(mockFacade, 'updateDockableState').mockReturnValue(dockedState);
     component.state = new SysqueElectricalState();
     component.state.fittingList = [fittingItem1];
     // Step 2: Call the applyGaugeValue method
     await component.applyGaugeValue();
 
     // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
-    expect(getSystemState).toHaveBeenCalled();
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(getSystemState).toHaveBeenCalled();   
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
@@ -277,11 +280,13 @@ describe('SysqueGaugeComponent', () => {
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
     jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    jest.spyOn(mockFacade, 'getSelectedElementSystemName').mockReturnValue(Promise.resolve('system'));
+    jest.spyOn(mockFacade, 'getSelectedSystemName').mockReturnValue('system');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
-    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
     const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
     jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['1', null]);
+    jest.spyOn(mockFacade, 'updateDockableState').mockReturnValue(dockedState);
     component.state = new SysqueElectricalState();
     component.state.fittingList = [fittingItem1];
     // Step 2: Call the applyGaugeValue method
@@ -289,8 +294,6 @@ describe('SysqueGaugeComponent', () => {
 
     // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
     expect(getSystemState).toHaveBeenCalled();
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
@@ -347,11 +350,13 @@ describe('SysqueGaugeComponent', () => {
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
     jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    jest.spyOn(mockFacade, 'getSelectedElementSystemName').mockReturnValue(Promise.resolve('system'));
+    jest.spyOn(mockFacade, 'getSelectedSystemName').mockReturnValue('system');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
-    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
     const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
     jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['1', null]);
+    jest.spyOn(mockFacade, 'updateDockableState').mockReturnValue(dockedState);
     component.state = new SysqueElectricalState();
     component.state.fittingList = [fittingItem1];
     // Step 2: Call the applyGaugeValue method
@@ -359,8 +364,6 @@ describe('SysqueGaugeComponent', () => {
 
     // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
     expect(getSystemState).toHaveBeenCalled();
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
@@ -416,12 +419,14 @@ describe('SysqueGaugeComponent', () => {
     fittingItem1.sizeRange = '12x4x12x4';
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
     jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
+    jest.spyOn(mockFacade, 'getSelectedElementSystemName').mockReturnValue(Promise.resolve('system'));
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    jest.spyOn(mockFacade, 'getSelectedSystemName').mockReturnValue('system');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
-    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
     const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
     jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['12', '4']);
+    jest.spyOn(mockFacade, 'updateDockableState').mockReturnValue(dockedState);
     component.state = new SysqueElectricalState();
     component.state.fittingList = [fittingItem1];
     // Step 2: Call the applyGaugeValue method
@@ -429,8 +434,6 @@ describe('SysqueGaugeComponent', () => {
 
     // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
     expect(getSystemState).toHaveBeenCalled();
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
@@ -486,12 +489,14 @@ describe('SysqueGaugeComponent', () => {
     fittingItem1.sizeRange = '12x4x12x4';
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
     jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
+    jest.spyOn(mockFacade, 'getSelectedElementSystemName').mockReturnValue(Promise.resolve('system'));
+    jest.spyOn(mockFacade, 'getSelectedSystemName').mockReturnValue('system');
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
-    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
     const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
     jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['13', '4']);
+    jest.spyOn(mockFacade, 'updateDockableState').mockReturnValue(dockedState);
     component.state = new SysqueElectricalState();
     component.state.fittingList = [fittingItem1];
     // Step 2: Call the applyGaugeValue method
@@ -499,8 +504,6 @@ describe('SysqueGaugeComponent', () => {
 
     // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
     expect(getSystemState).toHaveBeenCalled();
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
@@ -556,12 +559,14 @@ describe('SysqueGaugeComponent', () => {
     fittingItem1.sizeRange = '12x4x12x4';
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
     jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
+    jest.spyOn(mockFacade, 'getSelectedElementSystemName').mockReturnValue(Promise.resolve('system'));
+    jest.spyOn(mockFacade, 'getSelectedSystemName').mockReturnValue('system');
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
-    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
     const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
     jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['13', '4']);
+    jest.spyOn(mockFacade, 'updateDockableState').mockReturnValue(dockedState);
     component.state = new SysqueElectricalState();
     component.state.fittingList = [fittingItem1];
     // Step 2: Call the applyGaugeValue method
@@ -569,8 +574,6 @@ describe('SysqueGaugeComponent', () => {
 
     // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
     expect(getSystemState).toHaveBeenCalled();
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
@@ -626,12 +629,14 @@ describe('SysqueGaugeComponent', () => {
     fittingItem1.sizeRange = '13x4x13x4';
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
     jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
+    jest.spyOn(mockFacade, 'getSelectedElementSystemName').mockReturnValue(Promise.resolve('system'));
+    jest.spyOn(mockFacade, 'getSelectedSystemName').mockReturnValue('system');
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
-    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
     const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
     jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['13', '4']);
+    jest.spyOn(mockFacade, 'updateDockableState').mockReturnValue(dockedState);
     component.state = new SysqueElectricalState();
     component.state.fittingList = [fittingItem1];
     // Step 2: Call the applyGaugeValue method
@@ -639,8 +644,6 @@ describe('SysqueGaugeComponent', () => {
 
     // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
     expect(getSystemState).toHaveBeenCalled();
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
@@ -697,11 +700,13 @@ describe('SysqueGaugeComponent', () => {
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
     jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    jest.spyOn(mockFacade, 'getSelectedElementSystemName').mockReturnValue(Promise.resolve('system'));
+    jest.spyOn(mockFacade, 'getSelectedSystemName').mockReturnValue('system');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
-    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
     const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
     jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['1', null]);
+    jest.spyOn(mockFacade, 'updateDockableState').mockReturnValue(dockedState);
     component.state = new SysqueElectricalState();
     component.state.fittingList = [fittingItem1];
     // Step 2: Call the applyGaugeValue method
@@ -709,8 +714,6 @@ describe('SysqueGaugeComponent', () => {
 
     // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
     expect(getSystemState).toHaveBeenCalled();
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
@@ -767,11 +770,13 @@ describe('SysqueGaugeComponent', () => {
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
     jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    jest.spyOn(mockFacade, 'getSelectedElementSystemName').mockReturnValue(Promise.resolve('system'));
+    jest.spyOn(mockFacade, 'getSelectedSystemName').mockReturnValue('system');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
-    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
     const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
     jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['1', null]);
+    jest.spyOn(mockFacade, 'updateDockableState').mockReturnValue(dockedState);
     component.state = new SysqueElectricalState();
     component.state.fittingList = [fittingItem1];
     // Step 2: Call the applyGaugeValue method
@@ -779,8 +784,6 @@ describe('SysqueGaugeComponent', () => {
 
     // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
     expect(getSystemState).toHaveBeenCalled();
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
@@ -837,11 +840,13 @@ describe('SysqueGaugeComponent', () => {
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
     jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    jest.spyOn(mockFacade, 'getSelectedElementSystemName').mockReturnValue(Promise.resolve('system'));
+    jest.spyOn(mockFacade, 'getSelectedSystemName').mockReturnValue('system');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
-    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
     const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
     jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['1', null]);
+    jest.spyOn(mockFacade, 'updateDockableState').mockReturnValue(dockedState);
     component.state = new SysqueElectricalState();
     component.state.fittingList = [fittingItem1];
     // Step 2: Call the applyGaugeValue method
@@ -849,8 +854,6 @@ describe('SysqueGaugeComponent', () => {
 
     // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
     expect(getSystemState).toHaveBeenCalled();
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
@@ -908,11 +911,13 @@ describe('SysqueGaugeComponent', () => {
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
     jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    jest.spyOn(mockFacade, 'getSelectedElementSystemName').mockReturnValue(Promise.resolve('system'));
+    jest.spyOn(mockFacade, 'getSelectedSystemName').mockReturnValue('system');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
-    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
     const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
     jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['1', null]);
+    jest.spyOn(mockFacade, 'updateDockableState').mockReturnValue(dockedState);
     component.state = new SysqueElectricalState();
     component.state.fittingList = [fittingItem1];
     // Step 2: Call the applyGaugeValue method
@@ -920,8 +925,6 @@ describe('SysqueGaugeComponent', () => {
 
     // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
     expect(getSystemState).toHaveBeenCalled();
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
@@ -977,11 +980,13 @@ describe('SysqueGaugeComponent', () => {
     fittingItem1.sizeRange = '12x4x12x4';
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    jest.spyOn(mockFacade, 'getSelectedElementSystemName').mockReturnValue(Promise.resolve('system'));
+    jest.spyOn(mockFacade, 'getSelectedSystemName').mockReturnValue('system');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
-    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
     const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
     jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['12', '41']);
+    jest.spyOn(mockFacade, 'updateDockableState').mockReturnValue(dockedState);
     component.state = new SysqueElectricalState();
     component.state.fittingList = [fittingItem1];
     // Step 2: Call the applyGaugeValue method
@@ -989,8 +994,6 @@ describe('SysqueGaugeComponent', () => {
 
     // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
     expect(getSystemState).toHaveBeenCalled();
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
-    expect(updateSystemState).toHaveBeenCalledWith(component.state);
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly

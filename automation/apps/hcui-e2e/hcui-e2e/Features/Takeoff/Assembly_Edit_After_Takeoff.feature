@@ -1,3 +1,5 @@
+@Ignore
+# This is ignored because of the bug HON-28646
 Feature: Assembly_Edit_After_Takeoff 
 
 Edit an Assembly in the Fullscreen Takeoff

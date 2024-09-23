@@ -193,6 +193,12 @@ namespace liveCount_e2e.Helper
       Assert.Equal(moveLinkedLengthData.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
+    public void NamedViewAssertHelper(string viewName, string drawingName, int index)
+    {
+      Assert.Equal(viewName, _canvasLeftHandNavigationToolbarPage.ReturnTextSavedNamedView(index));
+      Assert.Equal(drawingName, _canvasLeftHandNavigationToolbarPage.ReturnTextNamedViewDrawingName(index));
+    }
+
     public void NoteAssertHelper(CommonAnnotationData commonAnnotationData, NoteData noteData)
     {
       Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());

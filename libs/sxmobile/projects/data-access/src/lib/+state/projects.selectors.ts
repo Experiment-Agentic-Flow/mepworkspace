@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
+import { CheckboxDropdownConfig, Property } from "@hcworkspace/sxmobile/projects/model";
 
 // Lookup the 'Projects' feature state managed by NgRx
 export const getProjectsState = createFeatureSelector<SxmobileProjectsState>(PROJECTS_FEATURE_KEY);
@@ -13,13 +14,47 @@ const getPresetLists = createSelector(getProjectsState, (state) => state.presetL
 const getPresetListItems = createSelector(getPresetLists, (state) => state?.items);
 const getPurchaseLists = createSelector(getProjectsState, (state) => state.purchaseLists);
 const getPurchaseListItems = createSelector(getPurchaseLists, (state) => state?.items);
+const getListProducts = createSelector(getProjectsState, (state) => state?.listProducts);
+const getListProductsItems = createSelector(getListProducts, (state) => state?.items);
+const getListProductsItemsLength = createSelector(getListProductsItems, (state) => state?.length);
+const getListProductsFacets = createSelector(getProjectsState, (state) => state?.facets);
+const getFacetsCommodity = createSelector(getListProductsFacets, (state) => state?.commodity);
+const getActiveCommodity = createSelector(getFacetsCommodity, (state) => {
+  // this condition should be treated as all commodities selected
+  if (state?.every(item => item.active) || state?.every(item => !item.active)) {
+    return [];
+  }
+  // otherwise return active items
+  return state?.filter(item => item.active)?.map(item => item.value)
+});
+const getFacetsMaterial = createSelector(getListProductsFacets, (state) => state?.material);
+const getActiveMaterial = createSelector(getFacetsMaterial, (state) => state?.filter(item => item.active)?.map(item => item.value));
+const getFacetsSize = createSelector(getListProductsFacets, (state) => state?.size);
+const getActiveSize = createSelector(getFacetsSize, (state) => state?.filter(item => item.active)?.map(item => item.value));
+const getListDropdownButtons = createSelector(getFacetsMaterial, getFacetsSize, (material, size): CheckboxDropdownConfig[] => {
+  return [
+    {
+      text: Property.M,
+      id: Property.M,
+      items: material,
+    },
+    {
+      text: Property.S,
+      id: Property.S,
+      items: size,
+    },
+  ];
+});
+const getListProductsTotalItems = createSelector(getListProducts, (state) => state?.totalItems);
 
 const getPresetListsIndustries = createSelector(getProjectsState, (state) => state?.presetListsIndustries);
 const getSelectedPresetListsIndustry = createSelector(getProjectsState, (state) => state?.selectedPresetListsIndustry);
+const getSelectedSortOrder = createSelector(getProjectsState, (state) => state?.selectedSortOrder);
+const getSearchQuery = createSelector(getProjectsState, (state) => state?.searchQuery);
 
 const getAllProjectsItems = createSelector(getAllProjects, (state) => state?.items);
 const getSelectedProject = createSelector(getProjectsState, (state) => state?.selectedProject);
-const getSelectedPurchaseList = createSelector(getProjectsState, (state) => state?.selectedPurchaseList);
+const getSelectedList = createSelector(getProjectsState, (state) => state?.selectedList);
 const getSelectedProduct = createSelector(getProjectsState, (state) => state?.selectedProduct);
 const getQuickLists = createSelector(getProjectsState, (state) => state?.quickLists);
 const getQuickListItemCount = createSelector(getProjectsState, (state) => {
@@ -37,10 +72,24 @@ export const projectsQuery = {
   getPurchaseLists,
   getPresetListItems,
   getPurchaseListItems,
+  getListProducts,
+  getListProductsItems,
+  getListProductsItemsLength,
+  getListProductsFacets,
+  getFacetsCommodity,
+  getActiveCommodity,
+  getFacetsMaterial,
+  getActiveMaterial,
+  getFacetsSize,
+  getActiveSize,
+  getListDropdownButtons,
+  getListProductsTotalItems,
   getSelectedProject,
-  getSelectedPurchaseList,
+  getSelectedList,
   getPresetListsIndustries,
   getSelectedPresetListsIndustry,
+  getSelectedSortOrder,
+  getSearchQuery,
   getSelectedProduct,
   getQuickLists,
   getQuickListItemCount,
