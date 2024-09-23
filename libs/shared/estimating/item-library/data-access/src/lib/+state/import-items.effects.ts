@@ -10,7 +10,6 @@ import {
   catchError,
   timeout,
   Observable,
-  mergeMap,
   debounceTime,
   takeUntil,
 } from 'rxjs';
