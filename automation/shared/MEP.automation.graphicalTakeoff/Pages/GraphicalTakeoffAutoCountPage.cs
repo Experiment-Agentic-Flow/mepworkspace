@@ -187,6 +187,38 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public bool IsSearchAreaImageDisplayed() => ActionsHelper.IsElementDisplayed(_bySearchAreaImage);
 
+    public void MoveAutoCountSliderToValue(By locatorToClickOn, int targetValue)
+    {
+      // Click on the slider to focus
+      ActionsHelper.Click(locatorToClickOn);
+
+      // Find the slider element
+      var slider = WebDriver.FindElement(locatorToClickOn);
+
+      // Get the minimum and maximum values of the slider
+      int minValue = int.Parse(slider.GetAttribute("min"));
+      int maxValue = int.Parse(slider.GetAttribute("max"));
+
+      // Calculate how many left key presses are needed to reach the min value
+      int currentValue = int.Parse(slider.GetAttribute("value"));
+      int leftKeyPresses = currentValue - minValue;
+
+      // Reset slider to the min value using left key presses
+      for (int i = 0; i < leftKeyPresses; i++)
+      {
+        _actions.SendKeys(Keys.Left);
+      }
+      _actions.Perform(); // Perform left key presses to reset to min
+
+      // determine how many right key presses are needed to reach the target value
+      int rightKeyPresses = targetValue - minValue;
+      for (int i = 0; i < rightKeyPresses; i++)
+      {
+        _actions.SendKeys(Keys.Right);
+      }
+      _actions.Perform();
+    }
+
     public void MoveConfidenceSliderToValue(int confidenceSliderValue)
     {
       MoveAutoCountSliderToValue(_byConfidenceSlider, confidenceSliderValue);
@@ -257,38 +289,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void WaitForVisibilityOfFirstReturnedPrimarySearchResults() => WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
 
     public void WaitForVisibilityOfFirstReturnedSecondarySearchResultCount() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResultCount, 300000);
-
-    private void MoveAutoCountSliderToValue(By locatorToClickOn, int targetValue)
-    {
-      // Click on the slider to focus
-      ActionsHelper.Click(locatorToClickOn);
-
-      // Find the slider element
-      var slider = WebDriver.FindElement(locatorToClickOn);
-
-      // Get the minimum and maximum values of the slider
-      int minValue = int.Parse(slider.GetAttribute("min"));
-      int maxValue = int.Parse(slider.GetAttribute("max"));
-
-      // Calculate how many left key presses are needed to reach the min value
-      int currentValue = int.Parse(slider.GetAttribute("value"));
-      int leftKeyPresses = currentValue - minValue;
-
-      // Reset slider to the min value using left key presses
-      for (int i = 0; i < leftKeyPresses; i++)
-      {
-        _actions.SendKeys(Keys.Left);
-      }
-      _actions.Perform(); // Perform left key presses to reset to min
-
-      // determine how many right key presses are needed to reach the target value
-      int rightKeyPresses = targetValue - minValue;
-      for (int i = 0; i < rightKeyPresses; i++)
-      {
-        _actions.SendKeys(Keys.Right);
-      }
-      _actions.Perform();
-    }
 
     #endregion Methods
   }
