@@ -14,14 +14,14 @@
     <ng-container
       *ngIf="
         cell.data[cell.column.name]?.hasAnnotation ||
-          (cell.data[cell.column.name]?.isManuallyEdited && cell.data.parentId && cell.data.origin === '3D Model');
+          (cell.data[cell.column.name]?.isManuallyEdited && (cell.data.origin === '3D Model' || cell.data.origin === 'Varies'));
         else unlinkedQuantity
       "
     >
       <div
         [ngClass]="{
           row: cell.data[cell.column.name]?.hasAnnotation,
-          modelBasedEditedQuantity: cell.data[cell.column.name]?.isManuallyEdited && cell.data.parentId,
+          modelBasedEditedQuantity: cell.data[cell.column.name]?.isManuallyEdited,
         }"
       >
         <div
@@ -54,14 +54,14 @@
         </div>
         <div
           class="model-based-edited-quantity-cell"
-          *ngIf="cell.data[cell.column.name]?.isManuallyEdited && cell.data.parentId"
+          *ngIf="cell.data[cell.column.name]?.isManuallyEdited"
         >
           <div
             #restoreIconContainer
             id="restoreIconContainer"
             class="restore-icon-container"
             *ngIf="
-              cell.data[cell.column.name]?.isManuallyEdited && cell.data.parentId && cell.data.origin === '3D Model'
+              cell.data[cell.column.name]?.isManuallyEdited && (cell.data.origin === '3D Model' || cell.data.origin === 'Varies')
             "
           >
             <button
@@ -101,7 +101,6 @@
             <dx-tooltip
               *ngIf="
                 cell.data[cell.column.name]?.isManuallyEdited &&
-                cell.data.parentId !== null &&
                 !cell.data[cell.column.name]?.hasAnnotation
               "
               id="manualQuantityValueTooltip"
