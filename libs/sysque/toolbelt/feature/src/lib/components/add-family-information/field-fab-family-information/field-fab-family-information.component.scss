@@ -132,7 +132,7 @@
   display: inline-flex;
 
   .left-container {
-    height: 644px;
+    height: 660px;
     width: 492px;
     padding: 24px;
     padding-top: 8px;
@@ -150,7 +150,7 @@
     .image-and-properties-container {
       display: flex;
       .image-container {
-        padding-top: 20px;
+        padding-top: 10px;
         .image {
           width: 72px;
           height: 72px;
@@ -165,10 +165,10 @@
 
     .service-type-container {
       display: flex;
-      padding-top: 10px;
+      padding-top: 5px;
       padding-left: 3px;
       align-items: center;
-      gap: 47px;
+      gap: 43px;
       .service-type-number-box {
         margin-left: 0px !important;
       }
@@ -183,7 +183,7 @@
       padding-top: 10px;
       padding-right: 3px;
       padding-bottom: 10px;
-      gap: 26px;
+      gap: 110px;
     }
 
     .instance-description-container {
@@ -194,13 +194,12 @@
     .type-description-container {
       width: 440px;
       height: 82px;
-      margin-top: 15px;
+      margin-top: 10px;
     }
 
     .panel-circuit-project-data-container {
       display: flex;
       margin-top: 10px;
-      justify-content: end;
       .project-data-container {
         margin-left: 230px;
       }
@@ -259,8 +258,8 @@
 
 sysque-context-menu {
   ::ng-deep .context-menu {
-    margin-left: 135px;
-    margin-top: -50px;
+    margin-left: 215px;
+    margin-top: -30px;
     width: 190px;
     height: 120px;
   }

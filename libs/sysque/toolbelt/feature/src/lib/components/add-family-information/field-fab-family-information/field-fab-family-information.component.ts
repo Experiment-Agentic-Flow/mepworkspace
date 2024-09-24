@@ -218,7 +218,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
           : Number(this.item.length),
         isMetric: this.isMetric,
         height: '30',
-        width: '124',
+        width: '100',
       },
     ];
   }
@@ -566,7 +566,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   public applyCreateServiceTypeChanges(): void {
     //apply the changes
     const serviceType = this.addFamilyInformationFacade.applyCreateServiceTypeChanges(this.item, this.createServiceTypeDialogConfig);
-    this.serviceTypePlaceholder = this.createServiceTypeDialogConfig.serviceTypeName;
+    this.serviceTypePlaceholder = this.serviceTypeName = this.createServiceTypeDialogConfig.serviceTypeName;
     this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
     //close the dialog
     this.closeCreateServiceTypeDialog();
@@ -597,7 +597,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     if (!this.addFamilyInformationFacade.applyDeleteServiceTypeChanges(this.item)) {
       return;
     }
-    this.serviceTypePlaceholder = this.item.serviceType = '<None>';
+    this.serviceTypePlaceholder = this.serviceTypeName = this.item.serviceType = '<None>';
     this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
     //close the dialog
     this.closeDeleteServiceTypeDialog();
