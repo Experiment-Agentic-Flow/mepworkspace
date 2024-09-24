@@ -18,10 +18,7 @@ import { StateService } from '../application-services/state.service';
   providedIn: 'root',
 })
 export class ToolsProvider {
-  constructor(
-    private translocoService: TranslocoService,
-    private stateService: StateService
-  ) {}
+  constructor(private translocoService: TranslocoService) {}
 
   get zoomIn(): CanvasCommand {
     return {
@@ -712,22 +709,6 @@ export class ToolsProvider {
       state: false,
       invisible: true,
       hotkey: KEY_BINDING_ACTION.paste,
-    };
-  }
-
-  get undo(): CanvasCommand {
-    return {
-      id: 'undo',
-      type: TOOL_TYPE.simple,
-      category: TOOL_CATEGORY.modes,
-      command: COMMAND.undo,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.undo'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      hotkey: KEY_BINDING_ACTION.undo,
     };
   }
 

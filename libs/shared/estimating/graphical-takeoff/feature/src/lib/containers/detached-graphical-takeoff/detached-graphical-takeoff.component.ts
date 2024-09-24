@@ -60,7 +60,7 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     // this.keyboardShortcutConfig.cancelRun,
     // this.keyboardShortcutConfig.copy,
     // this.keyboardShortcutConfig.paste,
-    // this.keyboardShortcutConfig.undo,
+    this.keyboardShortcutConfig.undo,
     // this.keyboardShortcutConfig.disconnect,
     this.keyboardShortcutConfig.uncount,
     // result.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));

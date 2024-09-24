@@ -344,7 +344,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       // result.push(this.keyboardShortcutConfig.cancelRun);
       // result.push(this.keyboardShortcutConfig.copy);
       // result.push(this.keyboardShortcutConfig.paste);
-      // result.push(this.keyboardShortcutConfig.undo);
+      result.push(this.keyboardShortcutConfig.undo);
       // result.push(this.keyboardShortcutConfig.disconnect);
       result.push(this.keyboardShortcutConfig.uncount);
       // result.push(this.keyboardShortcutConfig.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect])));

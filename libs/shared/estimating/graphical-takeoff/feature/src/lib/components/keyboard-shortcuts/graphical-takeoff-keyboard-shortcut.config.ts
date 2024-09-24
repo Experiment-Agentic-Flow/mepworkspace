@@ -13,6 +13,14 @@ import { KeyboardShortcutData } from './keyboard-shortcuts.component';
 export class GraphicalTakeoffKeyboardShortcutConfig {
   private readonly combos$ = this.stateService.keyboardShortcuts$;
 
+  readonly undo: KeyboardShortcutData = {
+    callback: () => {
+      this.sharedGraphicalTakeoffFacade.undoInRun();
+    },
+    combo$: this.combos$.pipe(map((combos) => combos.undo)),
+    description: this.translocoService.translate('takeoff.footer.undo'),
+  };
+
   readonly previousDrawing: KeyboardShortcutData = {
     callback: () => {
       this.drawingsApi.selectPreviousDrawing();

@@ -89,6 +89,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     drawingViewerStore.updateSelectedDrawing = jasmine.createSpy();
 
     keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
+      undo: { description: 'undo' } as KeyboardShortcutData,
       uncount: { description: 'uncount' } as KeyboardShortcutData,
       addToRun: { description: 'addToRun' } as KeyboardShortcutData,
     });
@@ -511,6 +512,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       createComponent();
 
       expect(component.keyboardShortcutsDataSource).toEqual([
+        keyboardShortcutConfig.undo,
         keyboardShortcutConfig.uncount,
         keyboardShortcutConfig.addToRun,
       ]);

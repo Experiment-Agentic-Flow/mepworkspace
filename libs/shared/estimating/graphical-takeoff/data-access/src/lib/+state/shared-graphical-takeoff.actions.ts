@@ -65,6 +65,8 @@ export const activateAutoCountMissedSymbolsTool = createAction(
   '[SharedGraphicalTakeoff Page] Activate Auto Count Missed Symbols Drawing Tool'
 );
 
+export const undoInRun = createAction('[SharedGraphicalTakeoff Page] Undo In Run');
+
 export const cancelRun = createAction('[SharedGraphicalTakeoff Page] Cancel Run', props<{ isExternal: boolean }>());
 
 export const resetActiveTool = createAction('[SharedGraphicalTakeoff Page] Reset Active Tool');

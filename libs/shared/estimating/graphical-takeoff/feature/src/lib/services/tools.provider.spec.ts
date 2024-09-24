@@ -7,18 +7,12 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
-import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
 
 describe('ToolsProvider', () => {
   let toolsProvider: ToolsProvider;
-  let stateService: StateService;
 
   beforeEach(() => {
-    stateService = MockService(StateService);
-    spyOnAllFunctions(stateService);
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -29,7 +23,7 @@ describe('ToolsProvider', () => {
           },
         }),
       ],
-      providers: [ToolsProvider, { provide: StateService, useValue: stateService }],
+      providers: [ToolsProvider],
     });
 
     toolsProvider = TestBed.inject(ToolsProvider);
@@ -102,13 +96,6 @@ describe('ToolsProvider', () => {
     it('should define COMMAND.paste', () => {
       const canvasCommand = toolsProvider.paste;
       expect(canvasCommand.command).toEqual(COMMAND.paste);
-    });
-  });
-
-  describe('undo', () => {
-    it('should define COMMANDundo', () => {
-      const canvasCommand = toolsProvider.undo;
-      expect(canvasCommand.command).toEqual(COMMAND.undo);
     });
   });
 
