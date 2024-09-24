@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, LinkedDrawingItem, VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
 import { filter, Subject, take, takeUntil } from 'rxjs';
 import { DrawingVersioningFailure } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExtendedDrawing } from '../../models/extended-drawing';
@@ -58,12 +58,18 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     });
 
 
-    this.versionDrawingsFacade.completedVersionDrawingRequest$.pipe(
-      takeUntil(this.unsubscribe$),
-      filter((request) => request?.completedSuccesfully))
-      .subscribe(() => {
-        this.inProgressDialogVisible = false;
-        this.showDrawingVersioningResults();
+    this.versionDrawingsFacade.requestsInProgress$.pipe(
+      takeUntil(this.unsubscribe$))
+      .subscribe((requestsInProgress) => {
+        if (requestsInProgress.filter(r => r.completedSuccesfully === null).length === 0) {
+          this.inProgressDialogVisible = false;
+          this.showDrawingVersioningResults(requestsInProgress);
+        }
+        else{
+          //code to update the spinner with the count of drawings that have been successfully versioned
+
+        }
+        
     });
   }
 
@@ -136,13 +142,15 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   copyAnnotationsToNewVersions() {
     this.inProgressDialogVisible = true;
 
-    var versionDrawingRequests = this.selectedLinkedDrawings.map(sld => {
+    const versionDrawingRequests: VersionDrawingRequest[] = this.selectedLinkedDrawings.map(sld => {
       return {
         correlationId: Guid.create().toString(),
-        originalDrawingId: sld.currentDrawing.id,    
-        revisedDrawingId: sld.newDrawing.id,
+        originalDrawingId: sld.currentDrawing.id,
+        originalDrawingName: sld.currentDrawing.name,    
+        revisedDrawingId: sld.newDrawing.id,        
         matrix: null,
-        estimateId: this.estimateId
+        estimateId: this.estimateId,
+        completedSuccesfully: null
       }
     });
 
@@ -150,27 +158,26 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   }
   
 
-  showDrawingVersioningResults(){
+  showDrawingVersioningResults(results: VersionDrawingRequest[]) {
     //mock results based on selected linked drawings
     const correlationId = Guid.create().toString();
-    const drawingVersioningResults = {
-      correlationId: correlationId,
-      totalSuccesses: 0,
-      totalFailures: this.selectedLinkedDrawings.length,
+    const drawingVersioningResults = {      
+      totalSuccesses: results.filter(r => r.completedSuccesfully === true).length,
+      totalFailures: results.filter(r => r.completedSuccesfully === false).length,
       failures: []
     };
-    this.selectedLinkedDrawings.forEach(ldi => {
+    results.forEach(result => {
       drawingVersioningResults.failures.push({ 
-        correlationId: correlationId,
-        originalDrawingId: ldi.currentDrawing.id, 
-        originalDrawingName: ldi.currentDrawing.name,
-        revisedDrawingId: ldi.newDrawing.id,
-        estimateId: ldi.currentDrawing.estimateId,
+        correlationId: result.correlationId,
+        originalDrawingId: result.originalDrawingId, 
+        originalDrawingName: result.originalDrawingName,
+        revisedDrawingId: result.revisedDrawingId,
+        estimateId: result.estimateId,
       });
     });
 
     this.failures = drawingVersioningResults.failures;
-    this.failuresDialogVisible = true;
+    this.failuresDialogVisible = drawingVersioningResults.totalFailures > 0;
   }
 
 
