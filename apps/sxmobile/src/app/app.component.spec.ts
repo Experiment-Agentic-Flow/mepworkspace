@@ -223,7 +223,7 @@ describe('AppComponent', () => {
       const setPropertySpy = jest.spyOn((component as any).renderer, 'setProperty');
       const addClassSpy = jest.spyOn((component as any).renderer, 'addClass');
 
-      component['updateBadge'](mockElement, 5);
+      component['updateBadge'](5);
 
       expect(addClassSpy).toHaveBeenCalledWith(expect.any(HTMLElement), 'quick-list-badge');
       expect(setPropertySpy).toHaveBeenCalledWith(badgeElement, 'textContent', '5');
@@ -243,7 +243,7 @@ describe('AppComponent', () => {
       const setPropertySpy = jest.spyOn((component as any).renderer, 'setProperty');
       const addClassSpy = jest.spyOn((component as any).renderer, 'addClass');
 
-      component['updateBadge'](mockElement, 0);
+      component['updateBadge'](0);
 
       expect(addClassSpy).toHaveBeenCalledWith(expect.any(HTMLElement), 'quick-list-badge');
       expect(setPropertySpy).toHaveBeenCalledWith(badgeElement, 'textContent', '0');
@@ -261,9 +261,10 @@ describe('AppComponent', () => {
       };
       projectsFacade.getQuickListItemCount$ = of(5);
 
-      component.ngOnInit();
+      component['subscribeOnQuickListItemCount']();
+      expect(component['itemCount']).toEqual(5);
 
-      expect(updateBadgeSpy).toHaveBeenCalledWith(mockElement, 5);
+      expect(updateBadgeSpy).toHaveBeenCalledWith(5);
     });
   });
 
@@ -314,7 +315,7 @@ describe('AppComponent', () => {
     });
 
     it('should update SearchIconVisibility based on router data', () => {
-      component.handleSearchIconVisibility();
+      component['handleSearchIconVisibility']();
       mockRouter.events.next(new NavigationEnd(1, '/path', '/path'));
 
       expect(component['navigationStateService']['searchIconVisible']).toEqual(true);
@@ -332,7 +333,7 @@ describe('AppComponent', () => {
         data: mockData
       };
 
-      component.handleSearchIconVisibility();
+      component['handleSearchIconVisibility']();
       mockRouter.events.next(new NavigationEnd(1, '/projects', '/projects'));
 
       expect(component['navigationStateService']['searchIconVisible']).toEqual(true);
@@ -344,7 +345,7 @@ describe('AppComponent', () => {
         data: of(null)
       };
 
-      component.handleSearchIconVisibility();
+      component['handleSearchIconVisibility']();
       mockRouter.events.next(new NavigationEnd(1, '/invalid-route', '/invalid-route'));
 
       expect(component['navigationStateService']['searchIconVisible']).toBeUndefined();
@@ -380,26 +381,12 @@ describe('AppComponent', () => {
 
     it('should set searchQuery when searchSubject$ emits', () => {
       const searchValue = 'Test Search';
-
       jest.useFakeTimers();
+      component['subscribeOnSearch']();
       (component as any).searchSubject$.next(searchValue);
-
-      jest.advanceTimersByTime(300);
+      jest.advanceTimersByTime(1000);
 
       expect(component['searchQuery']).toEqual(searchValue);
-      jest.useRealTimers();
-    });
-
-    it('should call refreshListProducts and startProductsLoad$.next when subscribeOnSearch', () => {
-      // component['navigationStateService']['searchIconVisible'] = true;
-      const searchValue = 'Product Search';
-      // const startProductsLoadSpy = jest.spyOn(component['projectsFacade'].startProductsLoad$, 'next');
-
-      jest.useFakeTimers();
-      (component as any).searchSubject$.next(searchValue);
-
-      jest.advanceTimersByTime(300);
-
       expect(mockProjectsFacade.refreshListProducts).toHaveBeenCalled();
       expect(mockProjectsFacade.setSearchQuery).toHaveBeenCalledWith(searchValue);
       expect(mockProjectsFacade.startProductsLoad$.next).toHaveBeenCalledWith(true);
