@@ -42,7 +42,7 @@ namespace hcui_e2e.Helpers.Typicals
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
-    public void DeleteItemFromItemsGrid(int noofLineItems,int indexToDelete)
+    public void DeleteItemFromTypicalItemsGrid(int noofLineItems,int indexToDelete)
     {
       _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
       _typicalsPage.ClickTypicalIcon();
