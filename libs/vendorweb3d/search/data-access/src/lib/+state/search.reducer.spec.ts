@@ -9,6 +9,7 @@ import {
   MOCK_START_INDEX,
   MOCK_RECORD_COUNT,
   MOCK_SEARCH_KEY,
+  ProductFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
@@ -68,6 +69,7 @@ describe('Search Reducer', () => {
         products: PRODUCTS_EMPTY_STATE,
         filters: FILTER_INITIAL_STATE,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
+        downloadsList: []
       },
       action
     );
@@ -273,6 +275,72 @@ describe('Search Reducer', () => {
     });
   });
 
+  describe('Add Downloads', () => {
+    it('should add product files to downloadsList', () => {
+      const productFiles: ProductFile[] = [
+        { id: 1, fileName: 'file1', fileType: '', size: '60' },
+        { id: 2, fileName: 'file2', fileType: '', size: '60' },
+      ];
+  
+      const action = SearchActions.addDownloads({ productFiles });
+      const newState = searchReducer(initialState, action);
+  
+      expect(newState.downloadsList).toEqual(productFiles);
+    });
+  });
+  
+  describe('Remove Download', () => {
+    it('should remove a product file from downloadsList', () => {
+      const initialDownloadsList: ProductFile[] = [
+        { id: 1, fileName: 'file1', fileType: '', size: '60' },
+        { id: 2, fileName: 'file2', fileType: '', size: '60' },
+      ];
+      const stateWithDownloads = {
+        ...initialState,
+        downloadsList: initialDownloadsList,
+      };
+  
+      const productFileId = 1;
+      const action = SearchActions.removeDownload({ productFileId });
+      const newState = searchReducer(stateWithDownloads, action);
+  
+      expect(newState.downloadsList).toEqual([{ id: 2, fileName: 'file2', fileType: '', size: '60' }]);
+    });
+  
+    it('should not change downloadsList if the productFileId does not exist', () => {
+      const initialDownloadsList: ProductFile[] = [
+        { id: 1, fileName: 'file1', fileType: '', size: '60' },
+      ];
+      const stateWithDownloads = {
+        ...initialState,
+        downloadsList: initialDownloadsList,
+      };
+  
+      const productFileId = 3;
+      const action = SearchActions.removeDownload({ productFileId });
+      const newState = searchReducer(stateWithDownloads, action);
+  
+      expect(newState.downloadsList).toEqual(initialDownloadsList);
+    });
+  });
+  
+  describe('Clear Downloads List', () => {
+    it('should clear the downloadsList', () => {
+      const initialDownloadsList: ProductFile[] = [
+        { id: 1, fileName: 'file1', fileType: '', size: '60' },
+      ];
+      const stateWithDownloads = {
+        ...initialState,
+        downloadsList: initialDownloadsList,
+      };
+  
+      const action = SearchActions.clearDownloadsList();
+      const newState = searchReducer(stateWithDownloads, action);
+  
+      expect(newState.downloadsList).toEqual([]);
+    });
+  });
+  
   describe('Set Filters', () => {
     it('should set filters', () => {
       const action = SearchActions.setFilters({
