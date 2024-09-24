@@ -21,9 +21,18 @@ export class PanelSystemComponent {
   @ViewChild(DxSelectBoxComponent) panelDxSelectBox: DxSelectBoxComponent;
   @ViewChild('panelBoxContainer', { read: ElementRef }) panelBoxContainer: ElementRef;
   @ViewChild('panelContainer') panelContainer: ElementRef;
-  items: PanelDetails= new PanelDetails();
+  public items: PanelDetails= new PanelDetails();
+  public calculatedWidth: string = 'auto'; // Dynamically calculated width
+  public resizeObserver: ResizeObserver;
+
   @HostListener('document:click', ['$event'])
-  onPanelFrameDocumentClick(event: MouseEvent) {
+
+  public ngAfterViewInit(): void {
+    this.setupResizeObserver();
+    this.calculateMaxWidth();
+  }
+
+  public onPanelFrameDocumentClick(event: MouseEvent) {
     if (this.panelDxSelectBox && this.panelDxSelectBox.opened) {
        const clickedInside = this.panelBoxContainer.nativeElement.contains(event.target);
        if (!clickedInside) {
@@ -32,13 +41,66 @@ export class PanelSystemComponent {
      }
    }
   
-  onPanelValueChanged(e: any) {
+  public onPanelValueChanged(e: any) {
     this.items.PanelName = e.value.panelName;
     this.items.ProjectName = e.value.projectName;
     this.addFittingMode = false;
     this.panelValueChanged.emit(this.items);
   }
-  getUpdatedCircuit(e: any) {
+
+  public getUpdatedCircuit(e: any) {
     this.checkedCircuit.emit(e);
   } 
+
+  private setupResizeObserver(): void {
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    this.resizeObserver = new ResizeObserver(() => {
+      this.calculateMaxWidth();
+    });
+
+    if (this.panelContainer && this.panelContainer.nativeElement) {
+      this.resizeObserver.observe(this.panelContainer.nativeElement);
+    }
+  }
+
+  public calculateMaxWidth(): void {
+    // Recalculate width based on content and container size
+    if (this.panelsList && this.panelsList.length > 0) {
+      this.calculatedWidth = this.getMaxContentWidth(this.panelsList.map((x) => x.ProjectName));
+    }
+  }
+
+  private getMaxContentWidth(items: string[]): string {
+    let maxWidth = 0;
+
+    // Create a temporary element to measure text width
+    const tempElement = document.createElement('div');
+    tempElement.style.position = 'absolute';
+    tempElement.style.visibility = 'hidden';
+    tempElement.style.whiteSpace = 'nowrap';
+    document.body.appendChild(tempElement);
+
+    // Iterate through all items and calculate the widest one
+    items.forEach((item) => {
+      tempElement.innerText = item;
+      const itemWidth = tempElement.offsetWidth;
+      if (itemWidth > maxWidth) {
+        maxWidth = itemWidth;
+      }
+    });
+
+    // Remove the temporary element after calculation
+    document.body.removeChild(tempElement);
+
+    const selectBoxWidth = this.panelDxSelectBox?.instance?.element()?.getBoundingClientRect()?.width;
+
+    if (maxWidth > selectBoxWidth) {
+      return (selectBoxWidth + 200).toString();
+    }
+
+    // Return the maximum width with some padding
+    return (maxWidth + 30).toString(); // Add padding if necessary
+  }
 }
