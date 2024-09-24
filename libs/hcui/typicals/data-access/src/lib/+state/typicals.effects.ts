@@ -24,6 +24,7 @@ export class TypicalsEffects {
             if (result) {
               return TypicalsActions.createTypicalSuccess({ response: result });
             } else {
+              this.toastService.error(this.translocoService.translate('typicals.savedTypicalFailed'));
               return;
             }
           })
@@ -39,7 +40,7 @@ export class TypicalsEffects {
           TypicalsActions.createTypicalSuccess,
           TypicalsActions.editTypicalSuccess),
         map(() =>
-          this.toastService.success(this.translocoService.translate('typicals.workBreakdown.savedTypicalSuccess'))
+          this.toastService.success(this.translocoService.translate('typicals.savedTypicalSuccess'))
         )
       ),
     { dispatch: false }
