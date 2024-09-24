@@ -38,7 +38,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   breadCrumbs$: Observable<Breadcrumb[]>;
   totalItems$: Observable<number>;
   commodity$: Observable<FacetsItem[]>;
-  dropdownButtons$: Observable<CheckboxDropdownConfig[]>;
+  materialDropdown: CheckboxDropdownConfig;
+  sizeDropdown: CheckboxDropdownConfig;
   toggleConfigs: ToggleConfigItem[] = [
     {
       active: true,
@@ -97,6 +98,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   constructor(private projectsFacade: SxmobileProjectsFacade) {}
 
   ngOnInit() {
+    this.projectsFacade.refreshFacets();
     this.projectsFacade.refreshListProducts();
     this.projectsFacade.setupProductsFacets();
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
@@ -108,7 +110,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.setIndustry();
 
     this.commodity$ = this.projectsFacade.commodity$;
-    this.dropdownButtons$ = this.projectsFacade.dropdownButtons$;
     this.totalItems$ = this.projectsFacade.allListProductsTotalItems$;
     this.projectsFacade.getListProductsItemsLength$.pipe(
       filter(length => length !== undefined),
@@ -127,6 +128,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     });
     this.projectsFacade.isRefreshListProductsTriggered$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
+    });
+    this.projectsFacade.dropdownButtons$.pipe(takeUntil(this.unsubscribe$)).subscribe((dropdownButtons) => {
+      this.materialDropdown = dropdownButtons[0];
+      this.sizeDropdown = dropdownButtons[1];
     });
     this.projectsFacade.searchQuery$.pipe(
       filter(searchQuery => searchQuery !== undefined && searchQuery !== null),
@@ -198,8 +203,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   handleIndustryChange($event: IndustryType) {
+    this.projectsFacade.refreshFacets();
     this.projectsFacade.changeSelectedIndustry($event);
     this.loadProductsData();
+    this.productsGrid.firstLoadCompleted = false;
+    this.projectsFacade.setupProductsFacets();
   }
 
   handleFilterButtonClick(button: FacetsItem) {
