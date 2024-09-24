@@ -10,9 +10,10 @@ import {
 import { catchError, concatMap, filter, map, merge, of, switchMap, withLatestFrom } from "rxjs";
 import { 
   orchestrateCopyAnnotationsToNewDrawing, 
-  orchestrateCopyAnnotationsToNewDrawingError, 
-  orchestrateCopyAnnotationsToNewDrawingStarted, 
-  orchestrateCopyAnnotationsToNewDrawingSuccess 
+  orchestrateCopyAnnotationsToNewDrawingsError, 
+  orchestrateCopyAnnotationsToNewDrawingsStarted, 
+  orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully,
+  orchestrateCopyAnnotationsToNewDrawingRequestError
 } from '../version-drawings/version-drawings.actions';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
@@ -46,10 +47,10 @@ export class VersionDrawingsEffects {
         return this.versionDrawingsService.orchestrateCopyAnnotationsToNewDrawing(action.versionDrawingRequests)
           .pipe(
             map(_ => {
-              return orchestrateCopyAnnotationsToNewDrawingStarted({versionDrawingRequests});
+              return orchestrateCopyAnnotationsToNewDrawingsStarted({versionDrawingRequests});
             }),
             catchError(() => {
-              return of(orchestrateCopyAnnotationsToNewDrawingError());
+              return of(orchestrateCopyAnnotationsToNewDrawingsError());
             })
           );
       })
@@ -68,19 +69,17 @@ export class VersionDrawingsEffects {
           )
           .pipe(
             map((result) => {
-              this.toastService.success('Version Drawing Completed');
-              return orchestrateCopyAnnotationsToNewDrawingSuccess({correlationId: result.correlationId});
+              return orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully({correlationId: result.correlationId});
             })
           );
         
         const onVersionDrawingError$ = hub
-          .on<{ }>(
+          .on<{ correlationId}>(
             'SaveOverlayError'
           )
           .pipe(
-            map(() => {
-              this.toastService.error('Save Overlay Error');
-              return orchestrateCopyAnnotationsToNewDrawingError();
+            map((result) => {
+              return orchestrateCopyAnnotationsToNewDrawingRequestError({correlationId: result.correlationId});
             })
           );
 

@@ -1,21 +1,31 @@
 import { TransformMatrix, VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
 import { createAction, props } from "@ngrx/store";
 
-export const orchestrateCopyAnnotationsToNewDrawingSuccess = createAction(
-    '[Version Drawings] Orchestrate Copy Annotations Success',
+//A single request was completed successfully
+export const orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully = createAction(
+    '[Version Drawings] Orchestrate Copy To New Drawing Request Completed Successfully',
     props<{ correlationId: string }>()
 );
   
-export const orchestrateCopyAnnotationsToNewDrawingError = createAction(
+//An error returned from a single request
+export const orchestrateCopyAnnotationsToNewDrawingRequestError = createAction(
+    '[Version Drawings] Orchestrate Copy Annotations To New Drawing Request Error',
+    props<{ correlationId: string }>()
+);
+
+//An error sending a batch of requests to the server
+export const orchestrateCopyAnnotationsToNewDrawingsError = createAction(
     '[Version Drawings] Orchestrate Copy Annotations Error'
 );
 
+//A batch of requests was initiated
 export const orchestrateCopyAnnotationsToNewDrawing = createAction(
     '[Version Drawings] Orchestrate Copy Annotations',
     props<{ versionDrawingRequests: VersionDrawingRequest[] }>()
 );
 
-export const orchestrateCopyAnnotationsToNewDrawingStarted = createAction(
+//A batch of requests was sent succesfully to the server
+export const orchestrateCopyAnnotationsToNewDrawingsStarted = createAction(
     '[Version Drawings] Orchestrate Copy Annotations Started',
     props<{ versionDrawingRequests: VersionDrawingRequest[] }>()
 );

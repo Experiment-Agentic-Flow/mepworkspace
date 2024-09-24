@@ -21,7 +21,7 @@ export class VersionDrawingsFacade {
     private store: Store<any>
   ) {}
 
-  completedVersionDrawingRequest$ = this.store.select(VersionDrawingsQuery.getCompletedVersionDrawingRequest);
+  requestsInProgress$ = this.store.select(VersionDrawingsQuery.getRequestsInProgress);
 
   createVersionDrawingHubConnection(estimateId: string) {
     const hub = {
