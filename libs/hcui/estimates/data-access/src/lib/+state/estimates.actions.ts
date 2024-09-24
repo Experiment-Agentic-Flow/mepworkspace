@@ -1,8 +1,8 @@
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
 
-export const startCreateEstimateJob = createAction(
-  '[Estimates] Start Create Estimate Job',
+export const startCreateEstimate = createAction(
+  '[Estimates] Start Create Estimate',
   props<{ estimateToCreate: {
     transactionId: string;
     estimateViewModel: Estimate;
@@ -39,23 +39,12 @@ export const failedProjectCreationFromManageEstimate = createAction(
   '[Estimates] Failed Project Creation From Manage Estimate'
 );
 
-export const createEstimateJob = createAction(
-  '[Estimates] Create Estimate Job',
-  props<{
-    estimate: Estimate;
-    isNewProject: boolean;
-    projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
-    userId?: string;
-    templateEstimateId?: string;
-    customerForestId?: string;
-  }>()
-);
-export const createEstimateJobSuccess = createAction(
-  '[Estimates] Create Estimate Job Success',
+export const createEstimateSuccess = createAction(
+  '[Estimates] Create Estimate Success',
   props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
-export const createEstimateJobFailed = createAction(
-  '[Estimates] Create Estimate Job Failed',
+export const createEstimateFailed = createAction(
+  '[Estimates] Create Estimate Failed',
   props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
 export const openEstimateOnCreateSuccess = createAction('[Estimates] Open Estimate On Create Success');

@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { Store } from '@ngrx/store';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import * as HcuiEstimateActions from './estimates.actions';
@@ -24,54 +23,16 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   estimateToCreate$ = this.store.select(hcuiEstimatesQuery.getEstimateToCreate);
 
   constructor(
-    @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub,
     protected store: Store<fromEstimates.EstimatesPartialState>
   ) {
     super(store);
-  }
-
-  createEstimateJob(
-    estimate: Estimate,
-    isNewProject: boolean,
-    userId?: string,
-    projectInfo?: { projectId?: string; projectName: string; trimbleConnectLicenseId: string },
-    templateEstimateId?: string,
-    customerForestId?: string
-  ) {
-    this.store.dispatch(
-      HcuiEstimateActions.createEstimateJob({
-        estimate: estimate,
-        isNewProject: isNewProject,
-        projectInfo: projectInfo,
-        userId: userId,
-        templateEstimateId: templateEstimateId,
-        customerForestId: customerForestId
-      })
-    );
-  }
-
-  createEstimateHubConnection(userId: string) {
-    const hub = {
-      url: `${this.copyJobSagaHub.url}?userId=${userId}`,
-      hubName: this.copyJobSagaHub.hubName,
-      automaticReconnect: true,
-    };
-    this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
-  }
-
-  disconnectCreateEstimateHub(userId: string) {
-    const hub = {
-      url: `${this.copyJobSagaHub.url}?userId=${userId}`,
-      hubName: this.copyJobSagaHub.hubName,
-    };
-    this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 
   setIsOnManageEstimate(isOnManageEstimate: boolean) {
     this.store.dispatch(HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate }));
   }
 
-  startCreateEstimateJob(estimateToCreate: {
+  startCreateEstimate(estimateToCreate: {
     transactionId: string;
     estimateViewModel: Estimate,
     generateNewProject: boolean,
@@ -79,6 +40,6 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     templateEstimateId?: string,
     customerForest: string,
   }) {
-    this.store.dispatch(HcuiEstimateActions.startCreateEstimateJob({ estimateToCreate }));
+    this.store.dispatch(HcuiEstimateActions.startCreateEstimate({ estimateToCreate }));
   }
 }

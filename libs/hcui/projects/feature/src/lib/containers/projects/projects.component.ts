@@ -10,7 +10,6 @@ import { combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
@@ -27,8 +26,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   isCreateEstimatePopUpVisible: boolean;
   estimateViewModel: HcuiEstimateViewModel;
   user: string;
-  userId: string;
-  isNewSignalrFlow = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -70,17 +67,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
     this.stateService.clearSelectedEstimate();
     this.user = this.route.snapshot.data['user'];
-
-    combineLatest([this.featureFlagsApi.featureDevCreateEstimateIssue$, this.stateService.userId$])
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(([isNewSignalrFlow, userId]) => {
-        this.userId = userId;
-        this.isNewSignalrFlow = isNewSignalrFlow;
-
-        if (!this.isNewSignalrFlow) {
-          this.stateService.createEstimateHubConnection(userId);
-        }
-      });
   }
 
   onCloseManageProjectPopup() {
@@ -117,10 +103,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    if (!this.isNewSignalrFlow) {
-      this.stateService.disconnectCreateEstimateHub(this.userId);
-    }
-
     this.unsubscribe.next();
   }
 }
