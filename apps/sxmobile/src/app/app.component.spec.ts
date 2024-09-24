@@ -146,6 +146,22 @@ describe('AppComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should return truncated searchPlaceholderTxt when in mobile view', () => {
+    const searchPlaceholderTxt = 'This is a long search placeholder text for testing purposes';
+    component['mobileView'] = true;
+    component['searchPlaceholderTxt'] = searchPlaceholderTxt;
+
+    expect(component.searchPlaceholder).toEqual('This is a long searc...');
+  });
+
+  it('should return full searchPlaceholderTxt when not in mobile view', () => {
+    const searchPlaceholderTxt = 'This is a long search placeholder text for testing purposes';
+    component['mobileView'] = false;
+    component['searchPlaceholderTxt'] = searchPlaceholderTxt;
+
+    expect(component.searchPlaceholder).toEqual(searchPlaceholderTxt);
+  });
+
   describe('Project dropdown change', () => {
     it('it should change Project', () => {
       const router = TestBed.inject(Router);
