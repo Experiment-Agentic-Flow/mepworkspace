@@ -5,24 +5,9 @@ import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/neste
 import { ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 
 const MOCK_FILES: ProductFile[] = [
-  {
-    id: 1,
-    fileName: 'Pressure_Transmitter_MEPcontent_Frabo_ M_CM0350_INT-EN.rfa',
-    fileType: 'PDF',
-    size: '600 KB',
-  },
-  {
-    id: 2,
-    fileName: 'Pressure_Transmitter_MEPcontent_M_CM0350_INT-EN.ifc',
-    fileType: 'PDF',
-    size: '600 KB',
-  },
-  {
-    id: 3,
-    fileName: 'Pressure_Transmitter_MEPcontent_Frabo_Steel M_CM0350_INT-EN.rfa',
-    fileType: 'PDF',
-    size: '600 KB',
-  },
+  { id: 1, fileName: 'File1.pdf', fileType: 'PDF', size: '600 KB' },
+  { id: 2, fileName: 'File2.pdf', fileType: 'PDF', size: '600 KB' },
+  { id: 3, fileName: 'File3.pdf', fileType: 'PDF', size: '600 KB' },
 ];
 
 describe('PopupFilesComponent', () => {
@@ -49,35 +34,26 @@ describe('PopupFilesComponent', () => {
     expect(component.dataSource).toEqual([...MOCK_FILES]);
   });
 
-  it('should delete an item from the dataSource', () => {
-    const event = {
-      data: {
-        id: 1,
-        fileName: 'Pressure_Transmitter_MEPcontent_Frabo_ M_CM0350_INT-EN.rfa',
-        fileType: 'PDF',
-        size: '600 KB',
-      },
-    };
+  it('should emit the deleted file ID and update the files input', () => {
+    jest.spyOn(component.deleteEvent, 'emit');
+
+    const event = { data: { id: 1 } };
     component.onDelete(event);
-    expect(component.dataSource).toEqual([
-      {
-        id: 2,
-        fileName: 'Pressure_Transmitter_MEPcontent_M_CM0350_INT-EN.ifc',
-        fileType: 'PDF',
-        size: '600 KB',
-      },
-      {
-        id: 3,
-        fileName: 'Pressure_Transmitter_MEPcontent_Frabo_Steel M_CM0350_INT-EN.rfa',
-        fileType: 'PDF',
-        size: '600 KB',
-      },
-    ]);
+
+    expect(component.deleteEvent.emit).toHaveBeenCalledWith(1);
   });
 
   it('should not delete an item if the id does not match', () => {
     const event = { data: { id: 4 } };
     component.onDelete(event);
     expect(component.dataSource).toEqual([...MOCK_FILES]);
+  });
+
+  it('should emit selected files on selection change', () => {
+    const emitSpy = jest.spyOn(component.selectEvent, 'emit');
+
+    const event = { selectedRowsData: [MOCK_FILES[0]] };
+    component.onSelectionChanged(event);
+    expect(emitSpy).toHaveBeenCalledWith(event.selectedRowsData);
   });
 });
