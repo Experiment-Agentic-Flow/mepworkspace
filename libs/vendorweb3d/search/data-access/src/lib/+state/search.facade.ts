@@ -4,6 +4,7 @@ import { Store } from '@ngrx/store';
 import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
+import { FiltersType } from '@hcworkspace/vendorweb3d/search/model';
 
 @Injectable()
 export class Vendorweb3dSearchFacade {
@@ -12,6 +13,7 @@ export class Vendorweb3dSearchFacade {
   selectSchedule$ = this.store.select(searchQuery.getSelectSchedule);
   allProducts$ = this.store.select(searchQuery.getAllProducts);
   gridColumnCount$ = this.store.select(searchQuery.getGridColumnCount);
+  filters$ = this.store.select(searchQuery.getFilters);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -48,5 +50,9 @@ export class Vendorweb3dSearchFacade {
 
   setGridColumnCount(count: number): void {
     this.store.dispatch(SearchActions.setGridColumnCount({ count }));
+  }
+
+  setFilters(filters: FiltersType): void {
+    this.store.dispatch(SearchActions.setFilters({ filters }));
   }
 }
