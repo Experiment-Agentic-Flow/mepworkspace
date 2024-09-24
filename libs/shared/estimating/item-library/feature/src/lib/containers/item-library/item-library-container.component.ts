@@ -73,17 +73,20 @@ export class ItemLibraryContainerComponent {
       )
     );
 
+    this.importItemsFacade.confirmImportFailed$.pipe(takeUntilDestroyed()).subscribe((_) => {
+      this.toastService.error(
+        this.translocoService.translate(`${featureScopeName}.importItems.confirmingImportFailed`)
+      );
+    });
+
     this.importItemsFacade.importStatus$
       .pipe(
-        takeUntilDestroyed()
+        takeUntilDestroyed(),
+        filter((status) => status == ImportItemsStatus.importSuccess)
       )
-      .subscribe((status) => {
-        if(status === ImportItemsStatus.importSuccess) {
-          this.contentListOptions.refresh?.emit();
-          this.toastService.success(this.translocoService.translate(`${featureScopeName}.importItems.importSuccess`));
-        } else if(status === ImportItemsStatus.confirmingImportFailed) {
-          this.toastService.error(this.translocoService.translate(`${featureScopeName}.importItems.confirmingImportFailed`));
-        }
+      .subscribe((_) => {
+        this.contentListOptions.refresh?.emit();
+        this.toastService.success(this.translocoService.translate(`${featureScopeName}.importItems.importSuccess`));
       });
   }
 
