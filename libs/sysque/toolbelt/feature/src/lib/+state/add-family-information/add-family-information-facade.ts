@@ -135,6 +135,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
     ) as SysqueElectricalState;
 
+    if (item.isFromEdit) {
     // Define the predicate function based on the item.isFromEdit flag
     let predicate = item.isFromEdit
       ? (element: Item) => element.id === item.id && element.name === item.name
@@ -146,7 +147,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     if (index === -1) {
       return;
     }
-    if (item.isFromEdit) {
+    
       this.state.fittingList[index] = item;
       this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
       this.sysqueStateService.setElectricalState(this.state);

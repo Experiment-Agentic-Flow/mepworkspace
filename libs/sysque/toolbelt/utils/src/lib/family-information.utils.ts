@@ -2,12 +2,19 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
-import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, KickHandAndMachineBendSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
-import { ServiceType, connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
+import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
+import {
+  FieldFabConduitSizeRangeVM,
+  HandAndMachineBendSizeRangeVM,
+  KickHandAndMachineBendSizeRangeVM,
+} from '../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
+import {
+  ServiceType,
+  connectorDescription,
+} from 'libs/sysque/toolbelt/feature/src/lib/models/family-information-model';
 import { IFamilyInformationItem } from '../../../feature/src/lib/components/add-family-information/add-family-information-types';
 import { LineGraphicsDialogConfig } from '../../../feature/src/lib/components/add-family-information/line-graphics';
-import { CreateServiceTypeDialogConfig } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type";
+import { CreateServiceTypeDialogConfig } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type';
 
 //#region CableTray
 export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): SysqueSizeRangeItemsVM[] {
@@ -63,23 +70,22 @@ export function convertCableTraySysqueSizeRangeVMToString(sysqueSizeRangeItems: 
 }
 
 export function getCableTrayConnectors(): connectorDescription[] {
-  return [{
-    connector: 'Plain End',
-    connectsTo: 'Female End',
-    notation: 200
-
-  },
-  {
-    connector: 'Female End',
-    connectsTo: 'Plain End',
-    notation: 201
-  },
-  {
-    connector: 'Flanged End',
-    connectsTo: 'Flanged End',
-    notation: 202
-  }
-
+  return [
+    {
+      connector: 'Plain End',
+      connectsTo: 'Female End',
+      notation: 200,
+    },
+    {
+      connector: 'Female End',
+      connectsTo: 'Plain End',
+      notation: 201,
+    },
+    {
+      connector: 'Flanged End',
+      connectsTo: 'Flanged End',
+      notation: 202,
+    },
   ] as connectorDescription[];
 }
 
@@ -141,56 +147,57 @@ export function convertConduitSysqueSizeRangeVMToString(sysqueSizeRangeItems: Sy
 }
 
 export function getConduitConnectors(): connectorDescription[] {
-  return [{
-    connector: 'Male Threads',
-    connectsTo: 'Female Threads',
-    notation: 100
-  },
-  {
-    connector: 'Female Threads',
-    connectsTo: 'Male Threads',
-    notation: 101
-  },
-  {
-    connector: 'Compression Male',
-    connectsTo: 'Compression Female',
-    notation: 102
-  },
-  {
-    connector: 'Compression Female',
-    connectsTo: 'Compression Male',
-    notation: 103
-  },
-  {
-    connector: 'PVC Plain',
-    connectsTo: 'PVC Socket',
-    notation: 104
-  },
-  {
-    connector: 'PVC Socket',
-    connectsTo: 'PVC Plain',
-    notation: 105
-  },
-  {
-    connector: 'Plain',
-    connectsTo: 'Bell',
-    notation: 106
-  },
-  {
-    connector: 'Bell',
-    connectsTo: 'Plain',
-    notation: 107
-  },
-  {
-    connector: 'Knockout Male',
-    connectsTo: 'Knockout Female',
-    notation: 108
-  },
-  {
-    connector: 'Knockout Female',
-    connectsTo: 'Knockout Male',
-    notation: 109
-  }
+  return [
+    {
+      connector: 'Male Threads',
+      connectsTo: 'Female Threads',
+      notation: 100,
+    },
+    {
+      connector: 'Female Threads',
+      connectsTo: 'Male Threads',
+      notation: 101,
+    },
+    {
+      connector: 'Compression Male',
+      connectsTo: 'Compression Female',
+      notation: 102,
+    },
+    {
+      connector: 'Compression Female',
+      connectsTo: 'Compression Male',
+      notation: 103,
+    },
+    {
+      connector: 'PVC Plain',
+      connectsTo: 'PVC Socket',
+      notation: 104,
+    },
+    {
+      connector: 'PVC Socket',
+      connectsTo: 'PVC Plain',
+      notation: 105,
+    },
+    {
+      connector: 'Plain',
+      connectsTo: 'Bell',
+      notation: 106,
+    },
+    {
+      connector: 'Bell',
+      connectsTo: 'Plain',
+      notation: 107,
+    },
+    {
+      connector: 'Knockout Male',
+      connectsTo: 'Knockout Female',
+      notation: 108,
+    },
+    {
+      connector: 'Knockout Female',
+      connectsTo: 'Knockout Male',
+      notation: 109,
+    },
   ] as connectorDescription[];
 }
 
@@ -199,15 +206,16 @@ export function getConduitConnectors(): connectorDescription[] {
 //#region FieldFab
 
 export function convertFieldFabStringToSysqueSizeRangeVM(input: FieldFabConduitSizeRangeVM): SysqueSizeRangeItemsVM[] {
-  if (!input.sizeRange || !input.bendRadius || !input.leadLength || !input.takeUp) {
+  if (!input.sizeRange) {
     return [];
   }
 
   const sizeRanges = input.sizeRange?.split(',');
-  const bendRadii = input.bendRadius?.split(',');
-  const leadLengths = input.leadLength?.split(',');
-  const takeUps = input.takeUp?.split(',');
-
+  const bendRadii =
+    input.bendRadius && input.bendRadius !== '' ? input.bendRadius.split(',') : Array(sizeRanges.length).fill('');
+  const leadLengths =
+    input.leadLength && input.leadLength !== '' ? input.leadLength.split(',') : Array(sizeRanges.length).fill('');
+  const takeUps = input.takeUp && input.takeUp !== '' ? input.takeUp.split(',') : Array(sizeRanges.length).fill('');
   const result: SysqueSizeRangeItemsVM[] = [];
 
   for (let i = 0; i < sizeRanges.length; i++) {
@@ -221,10 +229,10 @@ export function convertFieldFabStringToSysqueSizeRangeVM(input: FieldFabConduitS
     result.push({
       id: i,
       isChecked: isChecked,
-      'Diameter': diameter,
+      Diameter: diameter,
       'Bend Radius': bendRadius,
       'Lead Length': leadLength,
-      'Take Up': takeUp
+      'Take Up': takeUp,
     });
   }
 
@@ -237,7 +245,7 @@ export function convertSysqueSizeRangeItemsVMToFieldFab(input: SysqueSizeRangeIt
   const leadLengths: string[] = [];
   const takeUps: string[] = [];
 
-  input.forEach(item => {
+  input.forEach((item) => {
     const diameter = item['Diameter'];
     const bendRadius = item['Bend Radius'];
     const leadLength = item['Lead Length'];
@@ -262,30 +270,35 @@ export function convertSysqueSizeRangeItemsVMToFieldFab(input: SysqueSizeRangeIt
 //#region JunctionBox
 
 export function getJunctionBoxConnectors(): connectorDescription[] {
-  return [{
-    connector: 'Knockout Male',
-    connectsTo: 'Knockout Female',
-    notation: 108
-  },
-  {
-    connector: 'Knockout Female',
-    connectsTo: 'Knockout Male',
-    notation: 109
-  }];
-
+  return [
+    {
+      connector: 'Knockout Male',
+      connectsTo: 'Knockout Female',
+      notation: 108,
+    },
+    {
+      connector: 'Knockout Female',
+      connectsTo: 'Knockout Male',
+      notation: 109,
+    },
+  ];
 }
 
 //#endregion
 
 //#region HandAndMachineBend
 
-export function convertHandAndMachineBendStringToSysqueSizeRangeVM(input: HandAndMachineBendSizeRangeVM, offsetType: string): SysqueSizeRangeItemsVM[] {
+export function convertHandAndMachineBendStringToSysqueSizeRangeVM(
+  input: HandAndMachineBendSizeRangeVM,
+  offsetType: string
+): SysqueSizeRangeItemsVM[] {
   if (!input.sizeRange || !input.bendRadius || !input.leadLength || !input.leadOutLength || !input.takeUp) {
     return [];
   }
 
-  const isSaddle = offsetType.toLowerCase() !== "stub machine bend";
+  const isSaddle = offsetType.toLowerCase() !== 'stub machine bend';
   const sizeRanges = input.sizeRange?.split(',');
+  
   const bendRadii = input.bendRadius?.split(',');
   const leadLengths = input.leadLength?.split(',');
   const leadOutLengths = input.leadOutLength?.split(',');
@@ -293,14 +306,21 @@ export function convertHandAndMachineBendStringToSysqueSizeRangeVM(input: HandAn
 
   const sysqueSizeRangeItems: SysqueSizeRangeItemsVM[] = sizeRanges.map((sizeRange, index) => {
     const [diameter1, diameter2] = sizeRange.replace('*', '').split('x').map(Number);
-    const isChecked = sizeRange.endsWith('*') || bendRadii[index].endsWith('*') || leadLengths[index].endsWith('*') || leadOutLengths[index].endsWith('*') || takeUps[index].endsWith('*') ? 0 : 1;
+    const isChecked =
+      sizeRange.endsWith('*') ||
+      bendRadii[index].endsWith('*') ||
+      leadLengths[index].endsWith('*') ||
+      leadOutLengths[index].endsWith('*') ||
+      takeUps[index].endsWith('*')
+        ? 0
+        : 1;
 
     const item: SysqueSizeRangeItemsVM = {
       id: index,
       isChecked,
       Diameter1: diameter1,
       Diameter2: diameter2,
-      'Bend Radius': parseFloat(bendRadii[index].replace('*', ''))
+      'Bend Radius': parseFloat(bendRadii[index].replace('*', '')),
     };
 
     if (isSaddle) {
@@ -319,20 +339,23 @@ export function convertHandAndMachineBendStringToSysqueSizeRangeVM(input: HandAn
   return sysqueSizeRangeItems;
 }
 
-export function convertSysqueSizeRangeVMToHandAndMachineBendString(input: SysqueSizeRangeItemsVM[], offsetType: string): HandAndMachineBendSizeRangeVM {
+export function convertSysqueSizeRangeVMToHandAndMachineBendString(
+  input: SysqueSizeRangeItemsVM[],
+  offsetType: string
+): HandAndMachineBendSizeRangeVM {
   const sizeRanges: string[] = [];
   const bendRadii: string[] = [];
   const leadLengths: string[] = [];
   const leadOutLengths: string[] = [];
   const takeUps: string[] = [];
 
-  input.forEach(item => {
+  input.forEach((item) => {
     const sizeRange = `${item['Diameter1']}x${item['Diameter2']}`;
     sizeRanges.push(item.isChecked ? sizeRange : `${sizeRange}*`);
 
     bendRadii.push(item.isChecked ? `${item['Bend Radius']}` : `${item['Bend Radius']}*`);
 
-    if (offsetType.toLowerCase() !== "stub machine bend") {
+    if (offsetType.toLowerCase() !== 'stub machine bend') {
       leadLengths.push(item.isChecked ? `${item['Lead Length']}` : `${item['Lead Length']}*`);
       leadOutLengths.push(item.isChecked ? `${item['Lead Out Length']}` : `${item['Lead Out Length']}*`);
       takeUps.push(item.isChecked ? `${item['Take Up']}` : `${item['Take Up']}*`);
@@ -356,7 +379,9 @@ export function convertSysqueSizeRangeVMToHandAndMachineBendString(input: Sysque
 
 //#region KickHandAndMachineBend
 
-export function convertKickHandAndMachineBendStringToSysqueSizeRangeVM(input: KickHandAndMachineBendSizeRangeVM): SysqueSizeRangeItemsVM[] {
+export function convertKickHandAndMachineBendStringToSysqueSizeRangeVM(
+  input: KickHandAndMachineBendSizeRangeVM
+): SysqueSizeRangeItemsVM[] {
   if (!input.sizeRange || !input.bendRadius || !input.minimumStubLength || !input.deduct) {
     return [];
   }
@@ -368,7 +393,13 @@ export function convertKickHandAndMachineBendStringToSysqueSizeRangeVM(input: Ki
 
   const sysqueSizeRangeItems: SysqueSizeRangeItemsVM[] = sizeRanges.map((sizeRange, index) => {
     const [diameter1, diameter2] = sizeRange.replace('*', '').split('x').map(Number);
-    const isChecked = sizeRange.endsWith('*') || bendRadii[index].endsWith('*') || minimumStubLengths[index].endsWith('*') || deducts[index].endsWith('*') ? 0 : 1;
+    const isChecked =
+      sizeRange.endsWith('*') ||
+      bendRadii[index].endsWith('*') ||
+      minimumStubLengths[index].endsWith('*') ||
+      deducts[index].endsWith('*')
+        ? 0
+        : 1;
 
     const item: SysqueSizeRangeItemsVM = {
       id: index,
@@ -377,20 +408,22 @@ export function convertKickHandAndMachineBendStringToSysqueSizeRangeVM(input: Ki
       Diameter2: diameter2,
       'Bend Radius': parseFloat(bendRadii[index].replace('*', '')),
       'Minimum Stub Length': parseFloat(minimumStubLengths[index].replace('*', '')),
-      'Deduct': parseFloat(deducts[index].replace('*', ''))
+      Deduct: parseFloat(deducts[index].replace('*', '')),
     };
     return item;
   });
   return sysqueSizeRangeItems;
 }
 
-export function convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(input: SysqueSizeRangeItemsVM[]): KickHandAndMachineBendSizeRangeVM {
+export function convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(
+  input: SysqueSizeRangeItemsVM[]
+): KickHandAndMachineBendSizeRangeVM {
   const sizeRanges: string[] = [];
   const bendRadii: string[] = [];
   const minimumStubLengths: string[] = [];
   const deducts: string[] = [];
 
-  input.forEach(item => {
+  input.forEach((item) => {
     const sizeRange = `${item['Diameter1']}x${item['Diameter2']}`;
     sizeRanges.push(item.isChecked ? sizeRange : `${sizeRange}*`);
     bendRadii.push(item.isChecked ? `${item['Bend Radius']}` : `${item['Bend Radius']}*`);
@@ -410,38 +443,38 @@ export function convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(inpu
 //#region User Custom Content
 
 export function getUserCustomContentConnectors(): connectorDescription[] {
-  return [{
-    connector: 'Male Threads',
-    connectsTo: 'Female Threads',
-    notation: 100
-  },
-  {
-    connector: 'Female Threads',
-    connectsTo: 'Male Threads',
-    notation: 101
-  },
-  {
-    connector: 'Plain',
-    connectsTo: 'Bell',
-    notation: 106
-  },
-  {
-    connector: 'Bell',
-    connectsTo: 'Plain',
-    notation: 107
-  },
-  {
-    connector: 'Knockout Male',
-    connectsTo: 'Knockout Female',
-    notation: 108
-  },
-  {
-    connector: 'Knockout Female',
-    connectsTo: 'Knockout Male',
-    notation: 109
-  }
-];
-
+  return [
+    {
+      connector: 'Male Threads',
+      connectsTo: 'Female Threads',
+      notation: 100,
+    },
+    {
+      connector: 'Female Threads',
+      connectsTo: 'Male Threads',
+      notation: 101,
+    },
+    {
+      connector: 'Plain',
+      connectsTo: 'Bell',
+      notation: 106,
+    },
+    {
+      connector: 'Bell',
+      connectsTo: 'Plain',
+      notation: 107,
+    },
+    {
+      connector: 'Knockout Male',
+      connectsTo: 'Knockout Female',
+      notation: 108,
+    },
+    {
+      connector: 'Knockout Female',
+      connectsTo: 'Knockout Male',
+      notation: 109,
+    },
+  ];
 }
 
 //#endregion
@@ -449,72 +482,72 @@ export function getUserCustomContentConnectors(): connectorDescription[] {
 //#region Device Equipment Details
 
 export function getDeviceEquipmentConnectors(): connectorDescription[] {
-  return [{
-    connector: 'Male Threads',
-    connectsTo: 'Female Threads',
-    notation: 100
-  },
-  {
-    connector: 'Female Threads',
-    connectsTo: 'Male Threads',
-    notation: 101
-  },
-  {
-    connector: 'Compression Male',
-    connectsTo: 'Compression Female',
-    notation: 102
-  },
-  {
-    connector: 'Compression Female',
-    connectsTo: 'Compression Male',
-    notation: 103
-  },
-  {
-    connector: 'PVC Plain',
-    connectsTo: 'PVC Socket',
-    notation: 104
-  },
-  {
-    connector: 'PVC Socket',
-    connectsTo: 'PVC Plain',
-    notation: 105
-  },
-  {
-    connector: 'Plain',
-    connectsTo: 'Bell',
-    notation: 106
-  },
-  {
-    connector: 'Bell',
-    connectsTo: 'Plain',
-    notation: 107
-  },
-  {
-    connector: 'Knockout Male',
-    connectsTo: 'Knockout Female',
-    notation: 108
-  },
-  {
-    connector: 'Knockout Female',
-    connectsTo: 'Knockout Male',
-    notation: 109
-  },
-  {
-    connector: 'Plain End',
-    connectsTo: 'Female End',
-    notation: 200
-
-  },
-  {
-    connector: 'Female End',
-    connectsTo: 'Plain End',
-    notation: 201
-  },
-  {
-    connector: 'Flanged End',
-    connectsTo: 'Flanged End',
-    notation: 202
-  }
+  return [
+    {
+      connector: 'Male Threads',
+      connectsTo: 'Female Threads',
+      notation: 100,
+    },
+    {
+      connector: 'Female Threads',
+      connectsTo: 'Male Threads',
+      notation: 101,
+    },
+    {
+      connector: 'Compression Male',
+      connectsTo: 'Compression Female',
+      notation: 102,
+    },
+    {
+      connector: 'Compression Female',
+      connectsTo: 'Compression Male',
+      notation: 103,
+    },
+    {
+      connector: 'PVC Plain',
+      connectsTo: 'PVC Socket',
+      notation: 104,
+    },
+    {
+      connector: 'PVC Socket',
+      connectsTo: 'PVC Plain',
+      notation: 105,
+    },
+    {
+      connector: 'Plain',
+      connectsTo: 'Bell',
+      notation: 106,
+    },
+    {
+      connector: 'Bell',
+      connectsTo: 'Plain',
+      notation: 107,
+    },
+    {
+      connector: 'Knockout Male',
+      connectsTo: 'Knockout Female',
+      notation: 108,
+    },
+    {
+      connector: 'Knockout Female',
+      connectsTo: 'Knockout Male',
+      notation: 109,
+    },
+    {
+      connector: 'Plain End',
+      connectsTo: 'Female End',
+      notation: 200,
+    },
+    {
+      connector: 'Female End',
+      connectsTo: 'Plain End',
+      notation: 201,
+    },
+    {
+      connector: 'Flanged End',
+      connectsTo: 'Flanged End',
+      notation: 202,
+    },
   ] as connectorDescription[];
 }
 
@@ -534,7 +567,10 @@ export function convertMmToFeet(mm: number): number {
  * @param lineGraphicsDialogConfig - Line graphics dialog configuration
  * @returns - Updated family information item
  */
-export function applyChangesForLineGraphics(item: IFamilyInformationItem, lineGraphicsDialogConfig: LineGraphicsDialogConfig): IFamilyInformationItem {
+export function applyChangesForLineGraphics(
+  item: IFamilyInformationItem,
+  lineGraphicsDialogConfig: LineGraphicsDialogConfig
+): IFamilyInformationItem {
   // Update the line graphics information for the item
   item.linePattern = lineGraphicsDialogConfig.currentPattern;
   item.lineWeight = lineGraphicsDialogConfig.lineWeight.toString();
@@ -550,11 +586,14 @@ export function applyChangesForLineGraphics(item: IFamilyInformationItem, lineGr
  * @param createServiceTypeDialogConfig - Create service type dialog configuration
  * @returns - The created service type
  */
-export function applyCreateServiceTypeChanges(item: IFamilyInformationItem, createServiceTypeDialogConfig: CreateServiceTypeDialogConfig): ServiceType {
+export function applyCreateServiceTypeChanges(
+  item: IFamilyInformationItem,
+  createServiceTypeDialogConfig: CreateServiceTypeDialogConfig
+): ServiceType {
   item.serviceType = createServiceTypeDialogConfig.serviceTypeName;
   const serviceType: ServiceType = {
-    Id: item.serviceTypes.length > 0 ? (Math.max(...item.serviceTypes.map(s => Number(s.Id))) + 1).toString() : "1",
-    ServiceName: item.serviceType
+    Id: item.serviceTypes.length > 0 ? (Math.max(...item.serviceTypes.map((s) => Number(s.Id))) + 1).toString() : '1',
+    ServiceName: item.serviceType,
   };
   item.serviceTypes.push(serviceType);
   item.serviceTypes.sort((a, b) => a.ServiceName.localeCompare(b.ServiceName));
@@ -568,87 +607,87 @@ export function applyCreateServiceTypeChanges(item: IFamilyInformationItem, crea
  */
 export function applyDeleteServiceTypeChanges(item: IFamilyInformationItem): boolean {
   // select the service type to be removed
-  const selectedServiceType = item.serviceTypes.find(x => x.ServiceName === item.serviceType);
-  if(selectedServiceType?.ServiceName === '<None>'){
+  const selectedServiceType = item.serviceTypes.find((x) => x.ServiceName === item.serviceType);
+  if (selectedServiceType?.ServiceName === '<None>') {
     return false;
   }
   //remove the service type from the list
-  item.serviceTypes = item.serviceTypes.filter(serviceType => serviceType !== selectedServiceType);
+  item.serviceTypes = item.serviceTypes.filter((serviceType) => serviceType !== selectedServiceType);
   return true;
 }
-  
+
 //#region Conversion for color picker
 
-  // Example:  -2004932 -> #FF0000
-  export function convertIntARGBToRGBHex(argb: number): string {
-    // Extract the RGB components from the ARGB value
-    const r = (argb >> 16) & 0xff; // Extracts the red component
-    const g = (argb >> 8) & 0xff; // Extracts the green component
-    const b = argb & 0xff; // Extracts the blue component
+// Example:  -2004932 -> #FF0000
+export function convertIntARGBToRGBHex(argb: number): string {
+  // Extract the RGB components from the ARGB value
+  const r = (argb >> 16) & 0xff; // Extracts the red component
+  const g = (argb >> 8) & 0xff; // Extracts the green component
+  const b = argb & 0xff; // Extracts the blue component
 
-    // Convert the RGB components to a hex string
-    const rgbToHex = (r: number, g: number, b: number): string => {
-      // Convert each component to a 2-digit hex value and concatenate them
-      return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0').toUpperCase();
-    };
+  // Convert the RGB components to a hex string
+  const rgbToHex = (r: number, g: number, b: number): string => {
+    // Convert each component to a 2-digit hex value and concatenate them
+    return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0').toUpperCase();
+  };
 
-    // Return the hex value
-    return rgbToHex(r, g, b);
+  // Return the hex value
+  return rgbToHex(r, g, b);
+}
+
+// Convert a RGB hex color string to an ARGB integer
+export function convertRGBHexToIntARGB(hex: string): number | null {
+  // Ensure the hex string starts with '#'
+  if (hex.startsWith('#')) {
+    hex = hex.slice(1);
+  } else {
+    return null;
   }
 
-  // Convert a RGB hex color string to an ARGB integer
-  export function convertRGBHexToIntARGB(hex: string): number | null {
-    // Ensure the hex string starts with '#'
-    if (hex.startsWith('#')) {
-      hex = hex.slice(1);
-    } else {
-      return null;
-    }
-
-    // Convert 3-digit hex to 6-digit hex if necessary
-    if (hex.length === 3) {
-      hex = hex
-        .split('')
-        .map((char) => char + char)
-        .join('');
-    }
-
-    // Parse the hex string into its RGB components
-    const r = parseInt(hex.slice(0, 2), 16);
-    const g = parseInt(hex.slice(2, 4), 16);
-    const b = parseInt(hex.slice(4, 6), 16);
-
-    // Combine the alpha (255) and the RGB values into an ARGB integer
-    const a = 255; // Fully opaque
-    return (a << 24) | (r << 16) | (g << 8) | b;
+  // Convert 3-digit hex to 6-digit hex if necessary
+  if (hex.length === 3) {
+    hex = hex
+      .split('')
+      .map((char) => char + char)
+      .join('');
   }
 
-  // convert a RGBA string "RGBA(200, 200, 10, 0.9)" to an ARGB integer
-  export function convertRGBAStringToIntARGB(color: string): number {
-    // Use a regular expression to extract the RGBA components from the string
-    const rgbaPattern = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*(\d+\.?\d*))?\)$/i;
-    const match = rgbaPattern.exec(color);
+  // Parse the hex string into its RGB components
+  const r = parseInt(hex.slice(0, 2), 16);
+  const g = parseInt(hex.slice(2, 4), 16);
+  const b = parseInt(hex.slice(4, 6), 16);
 
-    if (!match) {
-        throw new Error('Invalid RGBA string format');
-    }
+  // Combine the alpha (255) and the RGB values into an ARGB integer
+  const a = 255; // Fully opaque
+  return (a << 24) | (r << 16) | (g << 8) | b;
+}
 
-    // Extract the values from the match
-    const r = parseInt(match[1], 10);
-    const g = parseInt(match[2], 10);
-    const b = parseInt(match[3], 10);
-    const a = match[4] ? parseFloat(match[4]) : 1; // Default alpha to 1 if not provided
+// convert a RGBA string "RGBA(200, 200, 10, 0.9)" to an ARGB integer
+export function convertRGBAStringToIntARGB(color: string): number {
+  // Use a regular expression to extract the RGBA components from the string
+  const rgbaPattern = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*(\d+\.?\d*))?\)$/i;
+  const match = rgbaPattern.exec(color);
 
-    // Ensure the RGB values are within the range of 0-255
-    const red = Math.max(0, Math.min(255, r));
-    const green = Math.max(0, Math.min(255, g));
-    const blue = Math.max(0, Math.min(255, b));
-    
-    // Convert alpha to 0-255 range
-    const alpha = Math.round(a * 255);
+  if (!match) {
+    throw new Error('Invalid RGBA string format');
+  }
 
-    // Combine the values into a single ARGB integer
-    return (alpha << 24) | (red << 16) | (green << 8) | blue;
- }
+  // Extract the values from the match
+  const r = parseInt(match[1], 10);
+  const g = parseInt(match[2], 10);
+  const b = parseInt(match[3], 10);
+  const a = match[4] ? parseFloat(match[4]) : 1; // Default alpha to 1 if not provided
 
-  //#endregion
+  // Ensure the RGB values are within the range of 0-255
+  const red = Math.max(0, Math.min(255, r));
+  const green = Math.max(0, Math.min(255, g));
+  const blue = Math.max(0, Math.min(255, b));
+
+  // Convert alpha to 0-255 range
+  const alpha = Math.round(a * 255);
+
+  // Combine the values into a single ARGB integer
+  return (alpha << 24) | (red << 16) | (green << 8) | blue;
+}
+
+//#endregion
