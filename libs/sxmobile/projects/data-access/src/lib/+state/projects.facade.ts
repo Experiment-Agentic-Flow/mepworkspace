@@ -175,4 +175,8 @@ export class SxmobileProjectsFacade {
   setupProductsFacets() {
     this.store.dispatch(ProjectsActions.setupProductsFacets());
   }
+
+  refreshFacets() {
+    this.store.dispatch(ProjectsActions.refreshFacets());
+  }
 }

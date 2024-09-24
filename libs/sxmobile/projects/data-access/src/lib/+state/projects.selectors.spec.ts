@@ -93,9 +93,6 @@ describe('Projects Selectors', () => {
         facets: mockProductsResponse.facets,
         selectedSortOrder: SortOrder.ASC,
         searchQuery: '',
-        commodityFilters: [],
-        materialFilters: [],
-        sizeFilters: [],
       },
     };
   });
@@ -117,9 +114,6 @@ describe('Projects Selectors', () => {
         facets: mockProductsResponse.facets,
         selectedSortOrder: SortOrder.ASC,
         searchQuery: '',
-        commodityFilters: [],
-        materialFilters: [],
-        sizeFilters: [],
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
