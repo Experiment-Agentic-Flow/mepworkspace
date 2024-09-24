@@ -33,7 +33,6 @@ import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
 import {FeatureFlagsActions} from '@hcworkspace/shared/feature-flags/data-access';
 
-
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
   let estimatesFacade: EstimatesFacade;

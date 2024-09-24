@@ -31,7 +31,7 @@ export class OrchestrationEffects {
     private actions$: Actions,
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
-    private livecountJobsFacade: LivecountJobsFacade,
+    private livecountJobsFacade: LivecountJobsFacade
   ) {}
 
   loadSettings$ = createEffect(() =>
