@@ -86,9 +86,10 @@ import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom, of } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -336,9 +337,34 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isOpenAddImage = false;
 
   /** Keyboard shortcuts which don't have an equivalent toolbar button */
-  keyboardShortcutsDataSource: KeyboardShortcutData[] = this.keyboardShortcutConfig.getKeyboardShortcuts({
-    detachedMode: false,
-  });
+  readonly keyboardShortcutsDataSource$ = this.stateService.enableAddersElevation$.pipe(
+    map((enableAddersAndElevations) => {
+      const result: KeyboardShortcutData[] = [];
+
+      // result.push(this.keyboardShortcutConfig.cancelRun);
+      // result.push(this.keyboardShortcutConfig.copy);
+      // result.push(this.keyboardShortcutConfig.paste);
+      // result.push(this.keyboardShortcutConfig.undo);
+      // result.push(this.keyboardShortcutConfig.disconnect);
+      // result.push(this.keyboardShortcutConfig.uncount);
+      // result.push(this.keyboardShortcutConfig.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect])));
+      // result.push(this.keyboardShortcutConfig.togglePolarOverride);
+      // result.push(this.keyboardShortcutConfig.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount])));
+      result.push(this.keyboardShortcutConfig.autoCountSearch);
+      result.push(this.keyboardShortcutConfig.addToRun);
+      result.push(this.keyboardShortcutConfig.nextDrawing);
+      result.push(this.keyboardShortcutConfig.previousDrawing);
+      result.push(this.keyboardShortcutConfig.previouslySelectedDrawing);
+      result.push(this.keyboardShortcutConfig.nextSelectedDrawing);
+      result.push(this.keyboardShortcutConfig.openLayerSelector);
+      result.push(this.keyboardShortcutConfig.openStyleSelector);
+      if (enableAddersAndElevations) {
+        //   !result.push(this.keyboardShortcutConfig.toggleAddersAndElevations));
+      }
+
+      return result;
+    })
+  );
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -356,6 +382,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private drawingViewsApi: DrawingViewsApi,
     private estimatesApi: EstimatesApi,
     private exportService: ExportService,
+    private featureFlagsApi: FeatureFlagsApi,
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,

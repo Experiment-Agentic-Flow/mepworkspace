@@ -13,7 +13,7 @@ import { KeyboardShortcutData } from './keyboard-shortcuts.component';
 export class GraphicalTakeoffKeyboardShortcutConfig {
   private readonly combos$ = this.stateService.keyboardShortcuts$;
 
-  private readonly previousDrawing: KeyboardShortcutData = {
+  readonly previousDrawing: KeyboardShortcutData = {
     callback: () => {
       this.drawingsApi.selectPreviousDrawing();
     },
@@ -21,7 +21,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('takeoff.footer.previousDrawing'),
   };
 
-  private readonly nextDrawing: KeyboardShortcutData = {
+  readonly nextDrawing: KeyboardShortcutData = {
     callback: () => {
       this.drawingsApi.selectNextDrawing();
     },
@@ -29,7 +29,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('takeoff.footer.nextDrawing'),
   };
 
-  private readonly previouslySelectedDrawing: KeyboardShortcutData = {
+  readonly previouslySelectedDrawing: KeyboardShortcutData = {
     callback: () => {
       this.drawingsApi.selectPreviouslySelectedDrawing();
     },
@@ -37,7 +37,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('takeoff.footer.previouslySelectedDrawing'),
   };
 
-  private readonly nextSelectedDrawing: KeyboardShortcutData = {
+  readonly nextSelectedDrawing: KeyboardShortcutData = {
     callback: () => {
       this.drawingsApi.selectNextSelectedDrawing();
     },
@@ -45,7 +45,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('takeoff.footer.nextSelectedDrawing'),
   };
 
-  private readonly openLayerSelector: KeyboardShortcutData = {
+  readonly openLayerSelector: KeyboardShortcutData = {
     callback: () => {
       this.sharedGraphicalTakeoffFacade.openLayerSelector();
     },
@@ -53,7 +53,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('takeoff.footer.setActiveLayer'),
   };
 
-  private readonly openStyleSelector: KeyboardShortcutData = {
+  readonly openStyleSelector: KeyboardShortcutData = {
     callback: () => {
       this.sharedGraphicalTakeoffFacade.openStyleSelector();
     },
@@ -61,7 +61,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('takeoff.footer.setActiveStyle'),
   };
 
-  private readonly autoCountSearch: KeyboardShortcutData = {
+  readonly autoCountSearch: KeyboardShortcutData = {
     callback: () => {
       this.autocountApi.drawPrimarySearch();
     },
@@ -69,7 +69,7 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('takeoff.footer.autoCountSearch'),
   };
 
-  private readonly addToRun: KeyboardShortcutData = {
+  readonly addToRun: KeyboardShortcutData = {
     callback: () => {
       this.sharedGraphicalTakeoffFacade.activateAddToRunTool();
     },
@@ -84,23 +84,4 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     private translocoService: TranslocoService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {}
-
-  /**
-   * @returns data for keyboard shortcuts which are not otherwise registered from an equivalent toolbar button
-   */
-  getKeyboardShortcuts(options: { detachedMode: boolean } = { detachedMode: false }): KeyboardShortcutData[] {
-    const keyboardShortcuts = [];
-
-    !options.detachedMode && keyboardShortcuts.push(this.previousDrawing);
-    !options.detachedMode && keyboardShortcuts.push(this.nextDrawing);
-    !options.detachedMode && keyboardShortcuts.push(this.previouslySelectedDrawing);
-    !options.detachedMode && keyboardShortcuts.push(this.nextSelectedDrawing);
-    !options.detachedMode && keyboardShortcuts.push(this.openLayerSelector);
-    !options.detachedMode && keyboardShortcuts.push(this.openStyleSelector);
-    !options.detachedMode && keyboardShortcuts.push(this.autoCountSearch);
-
-    keyboardShortcuts.push(this.addToRun);
-
-    return keyboardShortcuts;
-  }
 }
