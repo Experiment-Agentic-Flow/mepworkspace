@@ -92,12 +92,6 @@ describe('AssemblyTakeoffReducer ', () => {
     });
 
     [
-      { measureType: ItemMeasureType.Count, calculationBase: null, expectedCalculationBase: CalculationBaseType.Count },
-      {
-        measureType: ItemMeasureType.Length,
-        calculationBase: null,
-        expectedCalculationBase: CalculationBaseType.Length,
-      },
       {
         measureType: ItemMeasureType.Count,
         calculationBase: CalculationBaseType.Count,

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { CustomItemsTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -94,7 +95,8 @@ describe('CustomItemsTakeoffSearchComponent', () => {
 
       component.onReplaceSelectedItem(item);
 
-      expect(customItemsTakeoffSearchFacade.initiateReplaceItem).toHaveBeenCalledOnceWith(item);
+      expect(customItemsTakeoffSearchFacade.initiateReplaceItem).toHaveBeenCalledWith(item);
+      expect(customItemsTakeoffSearchFacade.initiateReplaceItem).toHaveBeenCalledTimes(1);
     });
 
     it('should reaplce the id array with a single string id and call initiateReplaceItem from customItemsTakeoffFacade', () => {
@@ -102,7 +104,8 @@ describe('CustomItemsTakeoffSearchComponent', () => {
 
       component.onReplaceSelectedItem(item);
 
-      expect(customItemsTakeoffSearchFacade.initiateReplaceItem).toHaveBeenCalledOnceWith({ ...item, id: 'id' });
+      expect(customItemsTakeoffSearchFacade.initiateReplaceItem).toHaveBeenCalledWith({ ...item, id: 'id' });
+      expect(customItemsTakeoffSearchFacade.initiateReplaceItem).toHaveBeenCalledTimes(1);
     });
   });
 

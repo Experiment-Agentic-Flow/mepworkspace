@@ -17,7 +17,7 @@ describe('CreateCustomItemPanelFacade', () => {
 
   it('should dispatch takeoffCommitted action', () => {
     const storeMock = TestBed.inject(MockStore);
-    const dispatchSpy = spyOn(storeMock, 'dispatch');
+    const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(CreateCustomItemPanelFacade);
     subject.takeoffCommitted();
 

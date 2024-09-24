@@ -135,6 +135,10 @@ export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestr
     }
   }
 
+  onCustomNameChange(name: string): void {
+    this.productName = this.productName.trim();
+  }
+
   startEditName(): void {
     this.isEditingName = true;
 

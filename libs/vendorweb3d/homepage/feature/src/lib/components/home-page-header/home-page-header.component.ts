@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-home-page-header',
@@ -7,5 +9,9 @@ import { Component } from '@angular/core';
 })
 export class HomePageHeaderComponent {
 
-  constructor() {}
+  constructor(private popupControlService: PopupControlService) {}
+
+  openPopup() {
+    this.popupControlService.switchPopup(true, PopupType.DownloadList);
+  }
 }

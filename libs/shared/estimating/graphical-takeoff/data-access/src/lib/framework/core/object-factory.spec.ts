@@ -259,5 +259,15 @@ describe('ObjectFactory', () => {
 
       expect(result.strokeWidth).toEqual(4);
     });
+
+    it('should set minimum radius if given diameter is 0', () => {
+      const result = objectFactory.buildCircleForReview({}, 10, 10, 0);
+      expect(result.radius).toEqual(4);
+    });
+
+    it('should set radius based on given diameter is valid', () => {
+      const result = objectFactory.buildCircleForReview({}, 10, 10, 30);
+      expect(result.radius).toEqual(15);
+    });
   });
 });

@@ -134,12 +134,14 @@
     .comment-text {
       font-size: $font-size-12;
       line-height: 18px;
+      word-break: break-all;
     }
-
+  
     .icon {
       width: 24px;
       height: 24px;
       background-size: contain;
+      min-width: 30px !important;
     }
   }
 }

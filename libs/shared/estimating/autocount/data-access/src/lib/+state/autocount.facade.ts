@@ -49,10 +49,11 @@ export class AutocountFacade {
   doneAIDetections$ = this.store.select(AutocountSelectors.getDoneAIDetections);
 
   drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawResults));
-  reviewOnDrawing$ = this.actions$.pipe(ofType(AutocountActions.reviewOnDrawing));
-  reviewSymbolsInGrid$ = this.actions$.pipe(ofType(AutocountActions.reviewSymbolsInGrid));
 
-  constructor(private store: Store<AutocountPartialState>, private actions$: Actions) {}
+  constructor(
+    private store: Store<AutocountPartialState>,
+    private actions$: Actions
+  ) {}
 
   toggleListingResults() {
     this.store.dispatch(AutocountActions.toggleListingResults());
@@ -146,6 +147,14 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.reviewOnDrawing());
   }
 
+  reviewInGrid() {
+    this.store.dispatch(AutocountActions.reviewInGrid());
+  }
+
+  review() {
+    this.store.dispatch(AutocountActions.review());
+  }
+
   toggleAddingMissedSymbols() {
     this.store.dispatch(AutocountActions.toggleAddingMissedSymbols());
   }
@@ -192,10 +201,6 @@ export class AutocountFacade {
 
   drawResults(resultsToDraw: ResultsToDraw) {
     this.store.dispatch(AutocountActions.drawResults({ resultsToDraw }));
-  }
-
-  reviewSymbolsInGrid() {
-    this.store.dispatch(AutocountActions.reviewSymbolsInGrid());
   }
 
   loadDoneAIDetectionsForEstimate(estimateId: string) {

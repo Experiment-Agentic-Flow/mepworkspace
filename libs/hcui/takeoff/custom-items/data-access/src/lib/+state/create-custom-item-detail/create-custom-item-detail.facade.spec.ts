@@ -17,7 +17,7 @@ describe('CreateCustomItemDetailFacade', () => {
 
   it('should dispatch the updateSizeDimensions action', () => {
     const storeMock = TestBed.inject(MockStore);
-    const dispatchSpy = spyOn(storeMock, 'dispatch');
+    const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
     const subject = TestBed.inject(CreateCustomItemDetailFacade);
     const sizeDimensions: string[] = ["12'", '2', 'dim'];
     subject.updateSizeDimensions(sizeDimensions);

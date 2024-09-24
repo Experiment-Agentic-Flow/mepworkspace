@@ -420,7 +420,7 @@ describe('ImportItemsEffects', () => {
         let blobUploadOptions = null;
 
         store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
-        
+
         const blockBlobClient = {
           uploadData: jest.fn().mockImplementation((_, options) => {
             return new Promise<void>((resolve, reject) => {
@@ -432,17 +432,17 @@ describe('ImportItemsEffects', () => {
           }),
         };
         (BlockBlobClient as jest.Mock).mockImplementation(() => blockBlobClient);
-  
+
         const emits = [];
         subject.uploadFileWithProgress$.subscribe((action) => emits.push(action));
-  
+        
         actions$.next(ImportItemsActions.startImportSuccess({ fileUploadUrl: 'url' }));
         tick(cancelAfterMs);
-        
+
         // Act
         actions$.next(cancelAction());
         tick(1);
-  
+
         expect(emits.length).toEqual(0);
         expect(mockAbort).toHaveBeenCalled();
         expect(blobUploadOptions.abortSignal).toBeDefined();
@@ -450,7 +450,7 @@ describe('ImportItemsEffects', () => {
 
       jest.resetAllMocks();
     })
-    
+
   });
 
   describe('stopSignalRHubOnFileUploadCancelled$', () => {
