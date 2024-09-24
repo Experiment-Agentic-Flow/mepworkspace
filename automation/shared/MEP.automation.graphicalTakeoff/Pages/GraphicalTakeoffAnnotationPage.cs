@@ -152,9 +152,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickDrawingDownloadButton() => ActionsHelper.Click(_byDownloadActiveDrawing);
 
-    public void ClickDrawingRenameButtonCanvas() => ActionsHelper.Click(_byDrawingRenameCanvas);
-
     public void ClickDrawingLegendButton() => ActionsHelper.Click(_byDrawingLegend);
+
+    public void ClickDrawingRenameButtonCanvas() => ActionsHelper.Click(_byDrawingRenameCanvas);
 
     public void ClickDrawingRenameCommitButtonCanvas() => ActionsHelper.Click(_byDrawingRenameCanvasCommitButton);
 
