@@ -537,7 +537,6 @@ describe('ContactSelectComponent', () => {
         component.contactSelectForm.patchValue({
           selectedContactsFormControl: selectedContacts,
         });
-        jest.runAllTicks();
 
         const selectedContactsFormControlSpy = jest.spyOn(
           component.contactSelectForm.controls['selectedContactsFormControl'],
@@ -556,7 +555,6 @@ describe('ContactSelectComponent', () => {
         component.contactSelectForm.patchValue({
           selectedContactsFormControl: selectedContacts,
         });
-        jest.runAllTicks();
 
         const selectedContactsFormControlSpy = jest.spyOn(
           component.contactSelectForm.controls['selectedContactsFormControl'],
@@ -573,7 +571,6 @@ describe('ContactSelectComponent', () => {
       component.contactSelectForm.patchValue({
         selectedContactsFormControl: mockedContacts,
       });
-      jest.runAllTicks();
 
       expect(component.validateSelectedContacts()).toEqual(true);
     });
