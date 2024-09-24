@@ -1,0 +1,9 @@
+<dx-drop-down-button
+  [splitButton]="false"
+  icon="/assets/images/icons/sign-in-icon.svg"
+  [useSelectMode]="false"
+  displayExpr="Name"
+  valueExpr="ID"
+  [items]="options"
+  (onItemClick)="sendSelectionMethod()"
+></dx-drop-down-button>

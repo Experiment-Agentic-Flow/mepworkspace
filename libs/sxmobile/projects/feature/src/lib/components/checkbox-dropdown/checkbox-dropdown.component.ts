@@ -1,4 +1,6 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, Output, Renderer2 } from '@angular/core';
+import { CheckboxDropdownConfig } from "@hcworkspace/sxmobile/projects/model";
+import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
 
 @Component({
   selector: 'mep-checkbox-dropdown',
@@ -6,8 +8,8 @@ import { Component, ElementRef, EventEmitter, Input, OnDestroy, Output, Renderer
   styleUrl: './checkbox-dropdown.component.scss',
 })
 export class CheckboxDropdownComponent implements OnDestroy {
-  @Input() config: any;
-  @Output() selectionChange: EventEmitter<[]> = new EventEmitter<[]>();
+  @Input() config: CheckboxDropdownConfig;
+  @Output() selectionChange: EventEmitter<FacetsItem> = new EventEmitter<FacetsItem>();
   dropdownOpen = false;
   private documentClickListener: () => void;
 
@@ -36,7 +38,7 @@ export class CheckboxDropdownComponent implements OnDestroy {
     return this.allItemsActive || this.allItemsNotActive
       ? 'All'
       : this.activeItems?.length === 1
-        ? this.activeItems[0]?.text
+        ? this.activeItems[0]?.name
         : this.activeItems?.length;
   }
 
@@ -53,8 +55,10 @@ export class CheckboxDropdownComponent implements OnDestroy {
   }
 
   handleItemClick(item) {
-    item.active = !item.active;
-    this.selectionChange.emit(this.activeItems);
+    this.selectionChange.emit({
+      ...item,
+      active: !item.active
+    });
   }
 
   ngOnDestroy() {

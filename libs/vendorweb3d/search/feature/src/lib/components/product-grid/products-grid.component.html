@@ -1,9 +1,7 @@
 <div class="main"
      [style.width.px]="containerWidth"
-     [mepSpinner]="isLoading"
-     mepSpinnerSize="large"
 >
-  <div class="product-container"
+  <div class="product-container" #productContainer
        [style.height.px]="containerHeight"
        [style.width.px]="containerWidth"
        [ngClass]="{'disable': isLoading}"

@@ -1,0 +1,66 @@
+import { TestBed } from '@angular/core/testing';
+import { PopupControlService } from './popup-control.service';
+import { PRODUCT_CORE, ProductCore, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+
+describe('PopupControlService', () => {
+  let service: PopupControlService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(PopupControlService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  it('should have initial values as false for all popups', () => {
+    service.showProductPopup.subscribe((value) => {
+      expect(value).toBe(false);
+    });
+
+    service.showDownloadHistoryPopup.subscribe((value) => {
+      expect(value).toBe(false);
+    });
+
+    service.showDownloadListPopup.subscribe((value) => {
+      expect(value).toBe(false);
+    });
+  });
+
+  it('should switch the correct popup based on popupType', () => {
+    service.switchPopup(true, PopupType.Product);
+    service.showProductPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
+
+    service.switchPopup(false, PopupType.Product);
+    service.showProductPopup.subscribe((value) => {
+      expect(value).toBe(false);
+    });
+
+    service.switchPopup(true, PopupType.DownloadList);
+    service.showDownloadListPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
+
+    service.switchPopup(true, PopupType.DownloadHistory);
+    service.showDownloadHistoryPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
+  });
+
+  it('should have initial data value as null', () => {
+    service.data.subscribe((value) => {
+      expect(value).toBeNull();
+    });
+  });
+
+  it('should set data value', () => {
+    const product: ProductCore = PRODUCT_CORE;
+    service.setData(product);
+    service.data.subscribe((value) => {
+      expect(value).toEqual(product);
+    });
+  });
+});

@@ -234,6 +234,7 @@ export class DockableReceiveController {
 
   public CloseAction(): void {
     this.acrylicSurfaceService.hide();
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DockableKey, true);
   }
 
   public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {
@@ -244,7 +245,19 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE, response);
   }
 
+  public SendSystemNameForGoToSystem(response: string): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSTEM_NAME_GO_TO_SYSTEM, response);
+  }
+
   public UnableToProcessFittingsError(): void {
     this.dockableMessagesService.setUnableToProcessFittingsError(true);
+  }
+
+  public UpdateProjectList(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_PROJECT_LIST, true);
+  }
+
+  public UpdatePanelList(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_PANEL_LIST, true);
   }
 }

@@ -7,7 +7,7 @@ import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProjectsActions from './projects.actions';
 import { IndustryType, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
+import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -177,9 +177,7 @@ describe('ProjectsFacade', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
       projectsFacade.setSelectedList(mockPurchaseLists[0]);
 
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.setSelectedList({ list: mockPurchaseLists[0] })
-      );
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setSelectedList({ list: mockPurchaseLists[0] }));
     });
   });
 
@@ -281,6 +279,22 @@ describe('ProjectsFacade', () => {
         ProjectsActions.updateQuickListDate({
           projectId: 'projectId',
           date: timestamp,
+        })
+      );
+    });
+  });
+
+  describe('updateQuickListItemName', () => {
+    it('should dispatch a updateQuickListItemName action', () => {
+      const timestamp = new Date().getTime();
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.updateCustomQuickListItemName('projectId', CUSTOM_ITEM, 'name');
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.updateCustomQuickListItemName({
+          projectId: 'projectId',
+          productItem: CUSTOM_ITEM,
+          name: 'name',
         })
       );
     });
