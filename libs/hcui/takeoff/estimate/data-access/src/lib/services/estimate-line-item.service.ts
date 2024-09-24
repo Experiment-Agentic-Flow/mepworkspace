@@ -72,9 +72,10 @@ export class EstimateLineItemService {
       assemblyCount: assemblyCount,
       assemblyLength: assemblyLength,
       assemblyContents: estimateLineItem.children.map((child) => ({
-        discountMultiplier: child.discountMultiplier,
+        discountMultiplier: child.discountMultiplier == null ? 1 : child.discountMultiplier,
         quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
-        unitPrice: child.unitPrice,
+        unitPrice: child.unitPrice ?? 0,
+        netPrice: child.netPrice ?? 0,
         labor: child.labor,
         measureType: child.measureType,
         priceQuantity: child.priceQuantity,

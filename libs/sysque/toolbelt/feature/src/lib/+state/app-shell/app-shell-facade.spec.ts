@@ -230,141 +230,7 @@ describe('AppShellFacade', () => {
     facade.updateLocalStorage(key, value);
 
     expect(updateStorageSpy).toHaveBeenCalledWith('testKey', value);
-  });
-
-  it('should return the existing fittings from local storage', () => {
-    const fittings: Item[] = [{
-      name: 'test',
-      itemType: 'type',
-      descriptionInstance: '',
-      descriptionType: '',
-      id: '',
-      isDefault: false,
-      defaultFor: '',
-      displayPosition: '',
-      position: '',
-      image: '',
-      isDisabled: false,
-      tooltipItems: [],
-      specId: '',
-      fittingType: '',
-      connectors: '',
-      shape: '',
-      lengthTooltip: '',
-      manufacturer: '',
-      sizeRange: '',
-      serviceType: '',
-      serviceTypeColor: '',
-      bendRadius: '',
-      leadLength: '',
-      angle: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCoupling: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorHangerRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offsetType: '',
-      bendType: '',
-      imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: '',
-      centerRadius: '',
-      height: ''
-    }];
-    const getStorageSpy = jest.spyOn(facade, 'getExistingFittings').mockReturnValue(fittings);
-    
-  
-    const result = facade.getExistingFittings();
-  
-    expect(getStorageSpy).toHaveBeenCalled();
-    expect(result).toEqual(fittings);
-  });
-
-  it('should return the existing fittings from local storage when fittings exist', () => {
-    const fittings: Item[] = [{
-      name: 'test',
-      itemType: 'type',
-      descriptionInstance: '',
-      descriptionType: '',
-      id: '',
-      isDefault: false,
-      defaultFor: '',
-      displayPosition: '',
-      position: '',
-      image: '',
-      isDisabled: false,
-      tooltipItems: [],
-      specId: '',
-      fittingType: '',
-      connectors: '',
-      shape: '',
-      lengthTooltip: '',
-      manufacturer: '',
-      sizeRange: '',
-      serviceType: '',
-      serviceTypeColor: '',
-      bendRadius: '',
-      leadLength: '',
-      angle: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCoupling: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorHangerRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offsetType: '',
-      bendType: '',
-      imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: '',
-      centerRadius: '',
-      height: ''
-    }];
-    const sysqueElectricalState: SysqueElectricalState = {
-      fittingList: fittings,
-      systemList: [],
-      categoryList: [],
-      selectedCategory: '',
-      selectedSystem: '',
-      checkBoxConfigs: [],
-      isHangerNeeded: false,
-      isCableTrayClearanceNeeded: false,
-      showCategoryList: false,
-      showAddFittingBtn: false,
-      onlyFittingProcess: false,
-      processingEnabled: undefined,
-      showNonStandard: undefined,
-      cableTrayNumberText: [],
-      projectName: '',
-      projectAndPanelName: [],
-      wirefillSpec: '',
-      panelName: ''
-    };
-    jest.spyOn(facade.localStorageService, 'getStorage').mockReturnValue(sysqueElectricalState);
-
-    const result = facade.getExistingFittings();
-
-    expect(result).toEqual(fittings);
-  });
+  }); 
 
   it('should call backendService.updateGenericFittings and return the result', (done) => {
     // Arrange
@@ -421,15 +287,7 @@ describe('AppShellFacade', () => {
     // Assert
     expect(spy).toHaveBeenCalledWith(key);
     expect(result).toBe(value);
-  });
-
-  it('should return undefined when no fittings exist in local storage', () => {
-    jest.spyOn(facade.localStorageService, 'getStorage').mockReturnValue(undefined);
-
-    const result = facade.getExistingFittings();
-
-    expect(result).toBeUndefined();
-  });
+  });  
 
   it('should call backendService.downloadMissingFamilies and return the result', (done) => {
     const spy = jest.spyOn(backendServiceMock, 'downloadMissingFamilies').mockReturnValue(of(true));

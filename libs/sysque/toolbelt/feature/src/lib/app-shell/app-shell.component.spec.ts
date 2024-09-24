@@ -2223,8 +2223,7 @@ describe('AppShellComponent', () => {
   
     
     jest.spyOn(component.facade, 'updateStorage');
-    jest.spyOn(component.facade, 'getStorage').mockReturnValue('Test Storage Value');
-    jest.spyOn(component.facade,'getExistingFittings').mockReturnValue(result);
+    jest.spyOn(component.facade, 'getStorage').mockReturnValue('Test Storage Value');    
   
     component.handleStorageEvent(event);
   

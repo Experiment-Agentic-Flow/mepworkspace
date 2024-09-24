@@ -36,4 +36,12 @@ describe('HomePageComponent', () => {
 
     expect(spy).toHaveBeenCalledWith('test');
   })
+
+  it('should clear search input', () => {
+    component.searchQuery = 'test';
+
+    component.clearSearch();
+
+    expect(component.searchQuery).toEqual('');
+  })
 });

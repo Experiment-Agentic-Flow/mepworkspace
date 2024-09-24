@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { catchError, filter, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { catchError, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, throwError } from 'rxjs';
 import {
   AssemblyType,
@@ -24,9 +24,9 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlags } from '../../utils/flags';
-import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/util';
+
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+
 @Injectable({ providedIn: 'root' })
 export class WorkbenchAssembliesContentProvider implements ContentProvider {
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
@@ -40,7 +40,6 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     private toastService: MepToastService,
     private featureFlagsApi: FeatureFlagsApi,
     private laborHelperService: LaborHelperService,
-    private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService,
     private trimbleContentExplorerApi: TrimbleContentExplorerApi
   ) {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
@@ -106,12 +105,14 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
         }
 
         return featureTopazUserPricing
-          ? this.setChildrenCustomProperties(item.children).then((updatedChildren) => {
-            return {
-              ...item,
-              children: updatedChildren,
-            };
-          })
+          ? this.trimbleContentExplorerApi
+              .updateContentItemsWithCustomProperties(item.children, this.laborUnits)
+              .then((updatedChildren) => {
+                return {
+                  ...item,
+                  children: updatedChildren,
+                };
+              })
           : Promise.resolve(item);
       }),
       catchError((error) => {
@@ -121,39 +122,6 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
         return throwError(error);
       })
     );
-  }
-
-  private setChildrenCustomProperties(children: ContentItem[]): Promise<ContentItem[]> {
-
-    const childrenIds = children.map((item) => item.itemId);
-    this.trimbleContentExplorerApi.getExtendedData(childrenIds);
-
-    return new Promise((resolve, reject) => {
-      this.trimbleContentExplorerApi.extendedData$
-        .pipe(
-          filter((extendedData) => !!extendedData),
-          take(1)
-        )
-        .subscribe((extendedData) => {
-
-          const contentItemsWithExtendedDataMap = new Map(extendedData.map((item) => [item.sourceIdentifier, item]));
-
-          const data: ContentItem[] = children.map((item) => {
-            const contentItemWithExtendedData = contentItemsWithExtendedDataMap.get(item.itemId);
-            const extendedDiscoveryItem = this.trimbleContentExplorerHelperService.calculateCustomProperties(
-              item as unknown as DiscoveryItem,
-              contentItemWithExtendedData
-            );
-            const itemResult: ContentItem = this.trimbleContentExplorerHelperService.configureContentItem(
-              item,
-              extendedDiscoveryItem,
-              this.laborUnits
-            );
-            return itemResult;
-          });
-          return resolve(data);
-        });
-    });
   }
 
   private mapSplitPriceLaborAssemblyComponentToContentItem(

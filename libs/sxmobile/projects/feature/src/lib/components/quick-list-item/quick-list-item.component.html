@@ -17,6 +17,7 @@
           <input
             *ngIf="isNameInEditMode; else commentTmpl"
             [(ngModel)]="productName"
+            (ngModelChange)="onCustomNameChange($event)"
             maxlength="150"
             class="theme-input width-100 mt-2"
             (blur)="onCustomNameFocusOut()"

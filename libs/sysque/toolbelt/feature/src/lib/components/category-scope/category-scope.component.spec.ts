@@ -427,7 +427,7 @@ describe('CategoryScopeComponent', () => {
     const expectedCheckBoxConfigs = 'Circuit A_Circuit B_Circuit C';
     const dockedState = {
       selectedSystem: 'system',
-      selectedCategory: 'category',
+      selectedCategory: 'Conduit',
       onlyFittingProcess: false,
       isHangerNeeded: false,
       isSysQueConnectOn: false,

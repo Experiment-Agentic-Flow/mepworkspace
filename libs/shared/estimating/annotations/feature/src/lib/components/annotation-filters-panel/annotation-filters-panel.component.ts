@@ -47,17 +47,25 @@ export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
         this.baseFilters = cloneDeep(baseFilters);
 
         this.layerNames = {};
-        Object.keys(baseFilters.layersChecked).forEach((layerId) => {
+        for (let [layerId, layer] of Object.entries(baseFilters.layers)) {
+          if (!layer.isVisible) {
+            continue;
+          }
+
           const layerName = layers.find((layerNode) => layerNode.id === layerId)?.nodeName;
           this.layerNames[layerId] = layerName;
-        });
+        }
 
         this.userNames = {};
-        Object.keys(baseFilters.usersChecked).forEach((userId) => {
+        for (let [userId, user] of Object.entries(baseFilters.users)) {
+          if (!user.isVisible) {
+            continue;
+          }
+
           const userName = annotationGroups.find((annotationGroup) => annotationGroup.user?.id === userId)?.user.name;
 
           this.userNames[userId] = userName;
-        });
+        }
       });
   }
 
