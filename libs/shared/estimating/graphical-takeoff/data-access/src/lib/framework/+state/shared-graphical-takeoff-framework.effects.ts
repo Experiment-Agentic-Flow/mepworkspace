@@ -138,6 +138,28 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     )
   );
 
+  copy$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.copy),
+        map(() => {
+          this.canvasManager.copy();
+        })
+      ),
+    { dispatch: false }
+  );
+
+  paste$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.paste),
+        map(() => {
+          this.canvasManager.paste();
+        })
+      ),
+    { dispatch: false }
+  );
+
   undoInRun$ = createEffect(
     () =>
       this.actions$.pipe(

@@ -13,6 +13,22 @@ import { KeyboardShortcutData } from './keyboard-shortcuts.component';
 export class GraphicalTakeoffKeyboardShortcutConfig {
   private readonly combos$ = this.stateService.keyboardShortcuts$;
 
+  readonly copy: KeyboardShortcutData = {
+    callback: () => {
+      this.sharedGraphicalTakeoffFacade.copy();
+    },
+    combo$: this.combos$.pipe(map((combos) => combos.copy)),
+    description: this.translocoService.translate('takeoff.footer.copy'),
+  };
+
+  readonly paste: KeyboardShortcutData = {
+    callback: () => {
+      this.sharedGraphicalTakeoffFacade.paste();
+    },
+    combo$: this.combos$.pipe(map((combos) => combos.paste)),
+    description: this.translocoService.translate('takeoff.footer.paste'),
+  };
+
   readonly undo: KeyboardShortcutData = {
     callback: () => {
       this.sharedGraphicalTakeoffFacade.undoInRun();

@@ -17,11 +17,13 @@ import {
   activateAutoRenameDrawingTool,
   cancelRun,
   changeCanvasMode,
+  copy,
   drawSearchResults,
   getExistingCounts,
   getExistingCountsResults,
   openLayerSelector,
   openStyleSelector,
+  paste,
   resetActiveTool,
   selectAnnotationsByGroupIds,
   selectAnnotationsByTakeoffIds,
@@ -315,6 +317,28 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.activateAutoCountMissedSymbolsTool();
       expect(dispatchSpy).toHaveBeenCalledOnceWith(activateAutoCountMissedSymbolsTool());
+    });
+  });
+
+  describe('copy', () => {
+    it('should dispatch action to copy', () => {
+      const store = TestBed.inject(Store);
+      const copySpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.copy();
+      expect(copySpy).toHaveBeenCalledOnceWith(copy());
+    });
+  });
+
+  describe('paste', () => {
+    it('should dispatch action to paste', () => {
+      const store = TestBed.inject(Store);
+      const pasteSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.paste();
+      expect(pasteSpy).toHaveBeenCalledOnceWith(paste());
     });
   });
 

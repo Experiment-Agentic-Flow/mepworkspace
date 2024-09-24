@@ -124,8 +124,6 @@ export class ToolsService {
     const tools: CanvasCommand[] = [];
 
     tools.push(this.toolsProvider.cancelRun);
-    tools.push(this.toolsProvider.copy);
-    tools.push(this.toolsProvider.paste);
     tools.push(this.toolsProvider.disconnect);
     //TODO
     //tools.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));

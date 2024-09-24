@@ -100,6 +100,14 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.activateAutoCountMissedSymbolsTool());
   }
 
+  copy() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.copy());
+  }
+
+  paste() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.paste());
+  }
+
   undoInRun() {
     this.store.dispatch(SharedGraphicalTakeoffActions.undoInRun());
   }

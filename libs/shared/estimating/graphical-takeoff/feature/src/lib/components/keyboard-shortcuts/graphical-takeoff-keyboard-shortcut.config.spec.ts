@@ -54,6 +54,38 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
     expect(config).toBeTruthy();
   });
 
+  describe('copy', () => {
+    it('should copy', async () => {
+      stateService.keyboardShortcuts$ = of({
+        copy: 'ctrl+c',
+      });
+
+      const { copy } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      copy.callback();
+      expect(sharedGraphicalTakeoffFacade.copy).toHaveBeenCalled();
+
+      expect(await firstValueFrom(copy.combo$)).toBe('ctrl+c');
+      expect(copy.description).toBe('takeoff.footer.copy');
+    });
+  });
+
+  describe('paste', () => {
+    it('should paste', async () => {
+      stateService.keyboardShortcuts$ = of({
+        paste: 'ctrl+v',
+      });
+
+      const { paste } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      paste.callback();
+      expect(sharedGraphicalTakeoffFacade.paste).toHaveBeenCalled();
+
+      expect(await firstValueFrom(paste.combo$)).toBe('ctrl+v');
+      expect(paste.description).toBe('takeoff.footer.paste');
+    });
+  });
+
   describe('undo', () => {
     it('should undo in run', async () => {
       stateService.keyboardShortcuts$ = of({

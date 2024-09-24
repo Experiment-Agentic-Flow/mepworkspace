@@ -85,20 +85,6 @@ describe('ToolsProvider', () => {
     });
   });
 
-  describe('copy', () => {
-    it('should define COMMAND.copy', () => {
-      const canvasCommand = toolsProvider.copy;
-      expect(canvasCommand.command).toEqual(COMMAND.copy);
-    });
-  });
-
-  describe('paste', () => {
-    it('should define COMMAND.paste', () => {
-      const canvasCommand = toolsProvider.paste;
-      expect(canvasCommand.command).toEqual(COMMAND.paste);
-    });
-  });
-
   describe('disconnect', () => {
     it('should define COMMAND.disconnect', () => {
       const canvasCommand = toolsProvider.disconnect;

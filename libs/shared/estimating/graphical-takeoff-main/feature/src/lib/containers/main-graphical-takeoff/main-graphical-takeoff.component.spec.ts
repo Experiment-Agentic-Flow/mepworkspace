@@ -419,6 +419,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
 
     keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
+      copy: { description: 'copy' } as KeyboardShortcutData,
+      paste: { description: 'paste' } as KeyboardShortcutData,
       undo: { description: 'undo' } as KeyboardShortcutData,
       uncount: { description: 'uncount' } as KeyboardShortcutData,
       autoCountSearch: { description: 'autoCountSearch' } as KeyboardShortcutData,
@@ -4106,6 +4108,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       const keyboardShortcutsDataSource = await firstValueFrom(component.keyboardShortcutsDataSource$);
 
       expect(keyboardShortcutsDataSource).toEqual([
+        keyboardShortcutConfig.copy,
+        keyboardShortcutConfig.paste,
         keyboardShortcutConfig.undo,
         keyboardShortcutConfig.uncount,
         keyboardShortcutConfig.autoCountSearch,
