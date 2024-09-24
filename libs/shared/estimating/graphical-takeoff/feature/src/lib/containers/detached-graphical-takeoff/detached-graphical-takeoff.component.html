@@ -14,8 +14,6 @@
   >
   </mep-detached-graphical-takeoff-toolbar>
 
-  <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource"></mep-gt-keyboard-shortcuts>
-
   <mep-canvas-layout [leftPanelTitle]="filterAndViewsPanelTitleText" (leftPanelClose)="onFilterAndViewsPanelClosed()">
     <mep-filters-and-views-panel
       leftCanvasPanel
@@ -56,5 +54,7 @@
   (popups, dx side panels, snackbars, etc.).
 -->
 <ng-container>
+  <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource"></mep-gt-keyboard-shortcuts>
+
   <mep-add-image [isOpen]="isOpenAddImage" (onClose)="isOpenAddImage = false"></mep-add-image>
 </ng-container>

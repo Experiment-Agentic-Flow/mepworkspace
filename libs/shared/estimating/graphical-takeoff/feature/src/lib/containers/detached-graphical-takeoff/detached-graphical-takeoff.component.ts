@@ -19,7 +19,7 @@ import {
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
-import { Observable, Subject, combineLatest } from 'rxjs';
+import { Observable, Subject, combineLatest, of } from 'rxjs';
 import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
@@ -57,9 +57,18 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isOpenAddImage = false;
 
   /** Keyboard shortcuts which don't have an equivalent toolbar button */
-  keyboardShortcutsDataSource: KeyboardShortcutData[] = this.keyboardShortcutConfig.getKeyboardShortcuts({
-    detachedMode: true,
-  });
+  readonly keyboardShortcutsDataSource = [
+    // this.keyboardShortcutConfig.cancelRun,
+    // this.keyboardShortcutConfig.copy,
+    // this.keyboardShortcutConfig.paste,
+    // this.keyboardShortcutConfig.undo,
+    // this.keyboardShortcutConfig.disconnect,
+    // this.keyboardShortcutConfig.uncount,
+    // result.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
+    // this.keyboardShortcutConfig.togglePolarOverride,
+    // result.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
+    this.keyboardShortcutConfig.addToRun,
+  ];
 
   constructor(
     private activatedRoute: ActivatedRoute,

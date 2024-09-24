@@ -34,7 +34,10 @@ import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-lay
 import { DetachedGraphicalTakeoffToolbarComponent } from '../../components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { FiltersAndViewsPanelComponent } from '../../components/filters-and-views-panel/filters-and-views-panel.component';
 import { GraphicalTakeoffKeyboardShortcutConfig } from '../../components/keyboard-shortcuts/graphical-takeoff-keyboard-shortcut.config';
-import { KeyboardShortcutsComponent } from '../../components/keyboard-shortcuts/keyboard-shortcuts.component';
+import {
+  KeyboardShortcutData,
+  KeyboardShortcutsComponent,
+} from '../../components/keyboard-shortcuts/keyboard-shortcuts.component';
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffComponent } from './detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
@@ -85,8 +88,9 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     drawingViewerStore.selectedDrawing$ = of({ id: 'drawing1' } as Drawing);
     drawingViewerStore.updateSelectedDrawing = jasmine.createSpy();
 
-    keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig);
-    spyOn(keyboardShortcutConfig, 'getKeyboardShortcuts').and.returnValue([]);
+    keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
+      addToRun: { description: 'addToRun' } as KeyboardShortcutData,
+    });
 
     TestBed.overrideComponent(DetachedGraphicalTakeoffComponent, {
       set: {
@@ -502,19 +506,10 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   });
 
   describe('keyboardShortcutsDataSource', () => {
-    it('should set keyboardShortcutsDataSource to the value of keyboardShortcutConfig.getKeyboardShortcuts', () => {
-      const combo$ = of('ctrl+shift+1');
-      (keyboardShortcutConfig.getKeyboardShortcuts as jasmine.Spy).and.returnValue([
-        { description: 'test', combo$: combo$, callback: () => {} },
-      ]);
-
+    it('should include keyboard shortcuts in order', () => {
       createComponent();
 
-      expect(component.keyboardShortcutsDataSource).toEqual([
-        { description: 'test', combo$: combo$, callback: jasmine.any(Function) },
-      ]);
-
-      expect(keyboardShortcutConfig.getKeyboardShortcuts).toHaveBeenCalledOnceWith({ detachedMode: true });
+      expect(component.keyboardShortcutsDataSource).toEqual([keyboardShortcutConfig.addToRun]);
     });
   });
 });

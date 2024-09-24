@@ -85,6 +85,7 @@ import {
   ExportService,
   GraphicalTakeoffKeyboardShortcutConfig,
   HoverPanelComponent,
+  KeyboardShortcutData,
   KeyboardShortcutsComponent,
   LinkedViewService,
   MainGraphicalTakeoffToolbarComponent,
@@ -417,8 +418,16 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(symbolPointsFacade);
     symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
 
-    keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig);
-    jest.spyOn(keyboardShortcutConfig, 'getKeyboardShortcuts').mockReturnValue([]);
+    keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
+      autoCountSearch: { description: 'autoCountSearch' } as KeyboardShortcutData,
+      addToRun: { description: 'addToRun' } as KeyboardShortcutData,
+      nextDrawing: { description: 'nextDrawing' } as KeyboardShortcutData,
+      previousDrawing: { description: 'previousDrawing' } as KeyboardShortcutData,
+      previouslySelectedDrawing: { description: 'previouslySelectedDrawing' } as KeyboardShortcutData,
+      nextSelectedDrawing: { description: 'nextSelectedDrawing' } as KeyboardShortcutData,
+      openLayerSelector: { description: 'openLayerSelector' } as KeyboardShortcutData,
+      openStyleSelector: { description: 'openStyleSelector' } as KeyboardShortcutData,
+    });
 
     @Directive({ selector: '[mepSpinner]' })
     class MepSpinnerDirectiveStub {
@@ -4089,18 +4098,21 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('keyboardShortcutsDataSource', () => {
-    it('should set keyboardShortcutsDataSource to the value of keyboardShortcutConfig.getKeyboardShortcuts', () => {
-      jest
-        .spyOn(keyboardShortcutConfig, 'getKeyboardShortcuts')
-        .mockReturnValue([{ callback: () => {}, combo$: of('ctrl+shift+1'), description: 'test' }]);
-
+    it('should include keyboard shortcuts in order', async () => {
       createComponent();
 
-      expect(component.keyboardShortcutsDataSource).toEqual([
-        { callback: expect.any(Function), combo$: expect.any(Observable), description: 'test' },
-      ]);
+      const keyboardShortcutsDataSource = await firstValueFrom(component.keyboardShortcutsDataSource$);
 
-      expect(keyboardShortcutConfig.getKeyboardShortcuts).toHaveBeenCalledWith({ detachedMode: false });
+      expect(keyboardShortcutsDataSource).toEqual([
+        keyboardShortcutConfig.autoCountSearch,
+        keyboardShortcutConfig.addToRun,
+        keyboardShortcutConfig.nextDrawing,
+        keyboardShortcutConfig.previousDrawing,
+        keyboardShortcutConfig.previouslySelectedDrawing,
+        keyboardShortcutConfig.nextSelectedDrawing,
+        keyboardShortcutConfig.openLayerSelector,
+        keyboardShortcutConfig.openStyleSelector,
+      ]);
     });
   });
 });
