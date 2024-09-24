@@ -44,7 +44,7 @@ export const createEstimateSagaSuccess = createAction(
   props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
 export const createEstimateSagaFailed = createAction(
-  '[Estimates] Create Estimate Failed',
+  '[Estimates] Create Estimate Saga Failed',
   props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
 export const openEstimateOnCreateSuccess = createAction('[Estimates] Open Estimate On Create Success');

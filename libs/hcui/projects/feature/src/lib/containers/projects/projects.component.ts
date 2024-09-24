@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
@@ -10,7 +10,6 @@ import { combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-estimation-projects',
@@ -32,9 +31,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     private projectsFacade: ProjectsFacade,
     private stateService: StateService,
     private router: Router,
-    private route: ActivatedRoute,
-    private featureFlagsApi: FeatureFlagsApi,
-    private destroyRef: DestroyRef
+    private route: ActivatedRoute
   ) {
     this.setHcuiToolbarItems();
   }

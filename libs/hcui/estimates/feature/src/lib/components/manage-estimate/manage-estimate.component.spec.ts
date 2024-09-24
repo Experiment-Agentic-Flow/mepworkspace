@@ -2598,7 +2598,7 @@ describe('ManageEstimateComponent', () => {
           const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
           const startCreateEstimateSpy = spyOn(estimatesFacade, 'startCreateEstimate');
           const stateServiceStub: StateService = TestBed.inject(StateService);
-          featureFlagsApi.getFeatureFlagStatus = () => of(true);
+          //featureFlagsApi.getFeatureFlagStatus = () => of(true);
 
           const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<CompanySettings>{
@@ -2648,7 +2648,7 @@ describe('ManageEstimateComponent', () => {
           const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
           const startCreateEstimateSpy = spyOn(estimatesFacade, 'startCreateEstimate');
           const stateServiceStub: StateService = TestBed.inject(StateService);
-          featureFlagsApi.getFeatureFlagStatus = () => of(true);
+          //featureFlagsApi.getFeatureFlagStatus = () => of(true);
 
           const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<any>{
@@ -2705,7 +2705,7 @@ describe('ManageEstimateComponent', () => {
           const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
           const startCreateEstimateSpy = spyOn(estimatesFacade, 'startCreateEstimate');
           const stateServiceStub: StateService = TestBed.inject(StateService);
-          featureFlagsApi.getFeatureFlagStatus = () => of(true);
+          //featureFlagsApi.getFeatureFlagStatus = () => of(true);
 
           const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<any>{

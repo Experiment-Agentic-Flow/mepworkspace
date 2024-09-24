@@ -6,18 +6,11 @@ import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimating/esti
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as HcuiEstimateActions from './estimates.actions';
-import { HcuiEstimatesFacade, ngrxSignalr } from './estimates.facade';
+import { HcuiEstimatesFacade } from './estimates.facade';
 import { EstimatesPartialState } from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
-import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 describe('HcuiEstimatesFacade', () => {
-  const copyJobOrchestratorConfigStub = {
-    copyJobSagaHubConfig: {
-      url: 'test_url',
-      hubName: 'createEstimateTest',
-    },
-  };
   let store: MockStore;
   let hcuiEstimatesFacade: HcuiEstimatesFacade;
 
@@ -26,8 +19,7 @@ describe('HcuiEstimatesFacade', () => {
       imports: [],
       providers: [
         HcuiEstimatesFacade,
-        provideMockStore({}),
-        { provide: COPYJOB_SAGA_HUB_HOST_URI_BASE, useFactory: () => copyJobOrchestratorConfigStub },
+        provideMockStore({})
       ],
     });
     store = TestBed.inject(MockStore);

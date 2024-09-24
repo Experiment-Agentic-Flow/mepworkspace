@@ -344,10 +344,10 @@ describe('Orchestration effects', () => {
         ${AnnotationsActions.updateCurrentAdderOrElevationValue},
         ${ItemManagerActions.clearSelectedFavorite}
         and ${ProjectsActions.selectProject}
-        actions on ${HcuiEstimateActions.createEstimateSuccess}`, () => {
+        actions on ${HcuiEstimateActions.createEstimateSagaSuccess}`, () => {
     const projectId = 'proj1';
     actions$ = hot('a', {
-      a: HcuiEstimateActions.createEstimateSuccess({
+      a: HcuiEstimateActions.createEstimateSagaSuccess({
         createEstimateInformation: <any>{ estimate: <any>{ projectId: projectId } },
       }),
     });
@@ -363,12 +363,12 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it('should redirect to takeoff-options when the createEstimateSuccess action is dispatched', () => {
+  it('should redirect to takeoff-options when the createEstimateSagaSuccess action is dispatched', () => {
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
 
     actions$ = hot('--a', {
-      a: HcuiEstimateActions.createEstimateSuccess({
+      a: HcuiEstimateActions.createEstimateSagaSuccess({
         createEstimateInformation: <any>{ estimate: <any>{ projectId: '12' } },
       }),
     });
