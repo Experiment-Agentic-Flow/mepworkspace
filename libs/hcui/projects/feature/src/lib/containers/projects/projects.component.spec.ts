@@ -31,7 +31,6 @@ describe('ProjectsComponent', () => {
     };
 
     featureFlagsApi = MockService(FeatureFlagsApi);
-    featureFlagsApi.featureDevCreateEstimateIssue$ = of(false);
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() {
@@ -63,7 +62,6 @@ describe('ProjectsComponent', () => {
     const stateServiceStub = <any>{
       estimatesForProjectStatus$: of(ProjectStatus.Undefined),
       clearSelectedEstimate() {},
-      userId$: of({}),
       featureDuplicateEstimate$: EMPTY,
       disconnectCreateEstimateHub() {},
       createEstimateHubConnection() {},
@@ -314,60 +312,5 @@ describe('ProjectsComponent', () => {
       expect(component.projectsGrid.isManageProjectPopUpVisible).toEqual(false);
       expect(clearSelectedProjectUsersSpy).toHaveBeenCalled();
     });
-  });
-
-  it('should call createEstimateHubConnection with the userId', () => {
-    const stateService = TestBed.inject(StateService);
-    const userId = 'UserId';
-    stateService.userId$ = of(userId);
-    const createEstimateHubConnectionSpy = spyOn(stateService, 'createEstimateHubConnection');
-
-    const fixture = TestBed.createComponent(ProjectsHcuiComponent);
-    const subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(subject.userId).toEqual(userId);
-    expect(createEstimateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
-  });
-
-  it('should not call createEstimateHubConnection with the userId when TruEst_DEV_CreateEstimateIssue is true', () => {
-    const stateService = TestBed.inject(StateService);
-    featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
-    const createEstimateHubConnectionSpy = spyOn(stateService, 'createEstimateHubConnection');
-
-    const fixture = TestBed.createComponent(ProjectsHcuiComponent);
-    fixture.detectChanges();
-
-    expect(createEstimateHubConnectionSpy).toHaveBeenCalledTimes(0);
-  });
-
-  it('should call disconnectCreateEstimateHub with the userId', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const userId = 'userId1';
-    stateService.userId$ = of(userId);
-    const disconnectCreateEstimateHubSpy = spyOn(stateService, 'disconnectCreateEstimateHub');
-
-    const fixture = TestBed.createComponent(ProjectsHcuiComponent);
-    const subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    subject.ngOnDestroy();
-
-    expect(disconnectCreateEstimateHubSpy).toHaveBeenCalledOnceWith(userId);
-  });
-
-  it('should not call disconnectCreateEstimateHub with the userId when TruEst_DEV_CreateEstimateIssue is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-
-    featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
-    const disconnectCreateEstimateHubSpy = spyOn(stateService, 'disconnectCreateEstimateHub');
-
-    const fixture = TestBed.createComponent(ProjectsHcuiComponent);
-    const subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    subject.ngOnDestroy();
-
-    expect(disconnectCreateEstimateHubSpy).toHaveBeenCalledTimes(0);
   });
 });

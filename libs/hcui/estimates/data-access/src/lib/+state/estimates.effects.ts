@@ -4,7 +4,6 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { EstimateDataService, EstimatesEffects } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -47,7 +46,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected authenticateApi: AuthenticateApi,
     protected estimateDataService: EstimateDataService,
     protected estimatesFacade: HcuiEstimatesFacade,
-    protected featureFlagsApi: FeatureFlagsApi,
     protected projectsFacade: ProjectsFacade,
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
@@ -91,14 +89,14 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
           .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('CreateEstimateCompleted')
           .pipe(
             map((createResult) => {
-              return HcuiEstimateActions.createEstimateSuccess({ createEstimateInformation: createResult });
+              return HcuiEstimateActions.createEstimateSagaSuccess({ createEstimateInformation: createResult });
             })
           );
         const onCreateEstimateError$ = hub
           .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('CreateEstimateFailed')
           .pipe(
             map((createResult) => {
-              return HcuiEstimateActions.createEstimateFailed({ createEstimateInformation: createResult });
+              return HcuiEstimateActions.createEstimateSagaFailed({ createEstimateInformation: createResult });
             })
           );
         return merge(onCreateEstimateSuccess$, onCreateEstimateError$, of(ngrxSignalr.startSignalRHub(hub))); // this dispatches signalrConnected
@@ -128,7 +126,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             }),
             catchError((error) => {
               return of(
-                HcuiEstimateActions.createEstimateFailed({
+                HcuiEstimateActions.createEstimateSagaFailed({
                   createEstimateInformation: { success: false, errorMessage: error },
                 })
               );
@@ -140,7 +138,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
 
   createEstimateSuccess$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(HcuiEstimateActions.createEstimateSuccess),
+      ofType(HcuiEstimateActions.createEstimateSagaSuccess),
       withLatestFrom(
         this.authenticateApi.userId$,
         this.estimatesFacade.estimateToCreate$
@@ -163,7 +161,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
 
   createEstimateFailed$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(HcuiEstimateActions.createEstimateFailed),
+      ofType(HcuiEstimateActions.createEstimateSagaFailed),
       withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
       mergeMap(([_, userId, estimateToCreate]) => {
         this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
@@ -187,7 +185,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       ofType(signalrError),
       filter((action) => action.hubName == this.copyJobSagaHub.hubName),
       map((status) => {
-        return HcuiEstimateActions.createEstimateFailed({
+        return HcuiEstimateActions.createEstimateSagaFailed({
           createEstimateInformation: { success: false, errorMessage: status.error },
         });
       })
