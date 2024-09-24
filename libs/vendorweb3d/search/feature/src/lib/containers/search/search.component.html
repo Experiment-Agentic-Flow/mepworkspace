@@ -10,31 +10,28 @@
   <div *ngIf="toggleTreeView$ | async" class="tree-container">
     <mep-tree-view></mep-tree-view>
   </div>
-  <div class="categories-container container">
+  <div class="categories-container">
     <div class="toolbar-container">
       <mep-toolbar></mep-toolbar>
     </div>
     <div>
-      <div class="page-title container">
+      <div class="page-title">
         <ng-container *ngIf="searchKey && !areProductsLoading"> Search Results for "{{ searchKey }}" </ng-container>
 
         <ng-container *ngIf="!searchKey && !areProductsLoading"> All Products </ng-container>
       </div>
-      <div class="container">
-        <mep-filters></mep-filters>
-        <ng-container *ngIf="!this.items.length && !areProductsLoading">
-          <mep-no-results></mep-no-results>
-        </ng-container>
-
-        <mep-products-grid
-          [items]="items"
-          [columns]="gridColumnCount$ | async"
-          [startFrom]="startFrom"
-          [searchKey]="searchKey"
-          [config]="productListConfig"
-          (loadProducts)="onLoadNextProducts()"
-        ></mep-products-grid>
-      </div>
+      <mep-filters></mep-filters>
+      <ng-container *ngIf="!this.items.length && !areProductsLoading">
+        <mep-no-results></mep-no-results>
+      </ng-container>
+      <mep-products-grid
+        [items]="items"
+        [columns]="gridColumnCount$ | async"
+        [startFrom]="startFrom"
+        [searchKey]="searchKey"
+        [config]="productListConfig"
+        (loadProducts)="onLoadNextProducts()"
+      ></mep-products-grid>
     </div>
   </div>
 </div>
