@@ -92,7 +92,6 @@ export enum COMMAND {
   updateObjectLayer = 'updateObjectLayer',
   updateTotalIsoLength = 'updateTotalIsoLength',
   toggleDebugTools = 'toggleDebugTools',
-  toggleDisconnect = 'toggleDisconnect',
   undo = 'undo',
   renameCurrentDrawing = 'renameCurrentDrawing',
   measurementSummary = 'measurementSummary',

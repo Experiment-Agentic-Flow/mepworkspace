@@ -360,9 +360,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       case COMMAND.togglePointText:
         this.canvasManager.togglePointText(!canvasCommand.state);
         break;
-      case COMMAND.toggleDisconnect:
-        this.canvasManager.toggleDisconnect();
-        break;
+
       case COMMAND.toggleCrosshair:
         this.canvasManager.toggleCrosshair(!canvasCommand.state);
         break;

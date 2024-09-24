@@ -696,22 +696,6 @@ export class ToolsProvider {
     };
   }
 
-  get disconnect(): CanvasCommand {
-    return {
-      id: 'disconnect',
-      type: TOOL_TYPE.toggle,
-      category: TOOL_CATEGORY.modes,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.disconnect'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      command: COMMAND.toggleDisconnect,
-      hotkey: KEY_BINDING_ACTION.disconnect,
-    };
-  }
-
   get toggleAddersAndElevations(): CanvasCommand {
     return {
       id: 'toggleAddersAndElevations',

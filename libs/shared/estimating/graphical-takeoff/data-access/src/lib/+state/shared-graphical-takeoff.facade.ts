@@ -147,4 +147,8 @@ export class SharedGraphicalTakeoffFacade {
   uncountAnnotation() {
     this.store.dispatch(SharedGraphicalTakeoffActions.uncountAnnotation());
   }
+
+  disconnect() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.disconnect());
+  }
 }
