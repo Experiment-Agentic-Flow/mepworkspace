@@ -1,8 +1,8 @@
 [
   {
     //Create Typicals
-    "TypicalName": "g",
-    "ItemDescription": "g",
+    "TypicalName": "Typical1",
+    "ItemDescription": "Typical1",
     "CatalogNumber": "",
     "Size": "",
     "Manufacturer": "",
@@ -15,11 +15,11 @@
     "Quantity": "",
     "Length": "",
     "Count": "0.00",
-    "Price": "0.00",
-    "DiscountMultiplier": "",
-    "NetPrice": "0.00",
+    "Price": "477.27",
+    "DiscountMultiplier": "0.000",
+    "NetPrice": "477.27",
     "PriceUnit": "",
-    "Labor": "0.000",
+    "Labor": "1,007.393",
     "LaborUnit": "",
     "TotalPrice": "0.00",
     "TotalLabor": "0.000",

@@ -67,7 +67,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _contentSearchPage.ClickAuditTrailLink();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _typicalsHelper.DeleteItemFromItemsGrid(2, 0);
+      _typicalsHelper.DeleteItemFromTypicalItemsGrid(2, 0);
     }
 
     [Then(@"deleted item should not be displayed in typical item grid")]
