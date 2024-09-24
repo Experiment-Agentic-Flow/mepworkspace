@@ -680,38 +680,6 @@ export class ToolsProvider {
     };
   }
 
-  get copy(): CanvasCommand {
-    return {
-      id: 'copy',
-      type: TOOL_TYPE.simple,
-      category: TOOL_CATEGORY.modes,
-      command: COMMAND.copy,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.copy'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      hotkey: KEY_BINDING_ACTION.copy,
-    };
-  }
-
-  get paste(): CanvasCommand {
-    return {
-      id: 'paste',
-      type: TOOL_TYPE.simple,
-      category: TOOL_CATEGORY.modes,
-      command: COMMAND.paste,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.paste'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      hotkey: KEY_BINDING_ACTION.paste,
-    };
-  }
-
   get togglePolarOverride(): CanvasCommand {
     return {
       id: 'togglePolarOverride',

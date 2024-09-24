@@ -93,8 +93,6 @@ export enum COMMAND {
   updateTotalIsoLength = 'updateTotalIsoLength',
   toggleDebugTools = 'toggleDebugTools',
   toggleDisconnect = 'toggleDisconnect',
-  copy = 'copy',
-  paste = 'paste',
   undo = 'undo',
   renameCurrentDrawing = 'renameCurrentDrawing',
   measurementSummary = 'measurementSummary',

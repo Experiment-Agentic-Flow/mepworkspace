@@ -226,6 +226,36 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
   });
 
+  describe('copy$', () => {
+    it('should copy', () => {
+      actions$ = hot('a', {
+        a: SharedGraphicalTakeoffActions.copy(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.copy$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.copy).toHaveBeenCalled();
+    });
+  });
+
+  describe('paste$', () => {
+    it('should paste', () => {
+      actions$ = hot('a', {
+        a: SharedGraphicalTakeoffActions.paste(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.paste$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.paste).toHaveBeenCalled();
+    });
+  });
+
   describe('undoInRun$', () => {
     it('should undo in run', () => {
       actions$ = hot('a', {
