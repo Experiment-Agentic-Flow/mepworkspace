@@ -5,12 +5,14 @@
     [activeValue]="filters[filter.type]"
     (valueChanged)="onValueChanged($event, filter.type)"
   ></mep-filter-item>
-  <dx-button
-    icon="/assets/images/icons/close-bold-outline.svg"
-    class="btn outlined"
-    text="Clear All"
-    stylingMode="outlined"
-    type="default"
-    (click)="clearFilters()"
-  ></dx-button>
+  <ng-container *ngIf="showClearBtn">
+    <dx-button
+      icon="/assets/images/icons/close-bold-outline.svg"
+      class="btn outlined"
+      text="Clear All"
+      stylingMode="outlined"
+      type="default"
+      (click)="clearFilters()"
+    ></dx-button>
+  </ng-container>
 </div>

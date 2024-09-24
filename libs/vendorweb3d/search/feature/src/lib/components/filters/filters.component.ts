@@ -11,6 +11,7 @@ import {
   FilterItem,
   FiltersType,
   FILTER_INITIAL_STATE,
+  FILTERS_TYPES,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
@@ -33,13 +34,19 @@ export class FiltersComponent implements OnInit {
   ];
   filters: FiltersType;
   defaultValue: FilterItem;
+  showClearBtn = false;
 
   constructor(private searchFacade: Vendorweb3dSearchFacade) {}
 
   ngOnInit() {
     this.searchFacade.filters$.subscribe((filters) => {
       this.filters = filters;
+      this.showClearBtn = !this.checkAllTypesHaveDefault();
     });
+  }
+
+  checkAllTypesHaveDefault(): boolean {
+    return FILTERS_TYPES.every((type) => this.filters[type].id === 1);
   }
 
   onValueChanged({ value }: DxSelectBoxTypes.ValueChangedEvent, type: string) {
