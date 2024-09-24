@@ -22,6 +22,7 @@ export class TrimbleContentExplorerEffects {
       switchMap(([action, listId]) => {
         return this.trimbleContentExplorerService.getExtendedData(listId, action.topazIds).pipe(
           map((extendedData: TrimbleContentListItem[]) => {
+            throw new Error();
             return TrimbleContentExplorerActions.getExtendedDataSuccess({ extendedData });
           }),
           catchError((error) => {
