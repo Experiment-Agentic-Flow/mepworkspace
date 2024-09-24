@@ -40,6 +40,7 @@ import { cloneDeep } from 'lodash';
 import isEqual from 'lodash/isEqual';
 import { BehaviorSubject, Observable, filter, first, map, raceWith } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
+import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 
 
 @Component({
@@ -52,6 +53,7 @@ import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/tr
     DxDataGridModule,
     TranslocoModule,
     TranslocoLocaleModule,
+    DataLoadErrorComponent
   ],
   templateUrl: './trimble-content-explorer-grid.component.html',
   styleUrl: './trimble-content-explorer-grid.component.scss',
