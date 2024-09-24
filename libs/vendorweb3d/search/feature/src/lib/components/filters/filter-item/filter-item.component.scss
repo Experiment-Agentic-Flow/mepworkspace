@@ -2,7 +2,7 @@
 @import 'ferguson-colors.scss';
 
 .filter-select {
-  background-color: #F0F0F0;
+  background-color: $neutral-prog-grey0_5;
   border-radius: 20px;
   border: none;
   padding-left: 12px;
@@ -10,55 +10,6 @@
   height: 32px;
 
   &.selected {
-    background-color: #C2CBD1;
+    background-color: $neutral-prog-grey2;
   }
 }
-
-:host ::ng-deep {
-  .dx-texteditor-container {
-    align-items: center;
-  }
-  .dx-texteditor-input {
-    font-size: $font-size-small;
-    font-weight: $font-weight-semi-bold;
-    line-height: 18px;
-    letter-spacing: 0.15px;
-    color: $buildable-content-primary;
-    padding: 0;
-    min-height: auto;
-    field-sizing: content;
-  }
-}
-
-
-::ng-deep {
-  .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
-    background-color: #F0F0F0 !important;
-  }
-  .dx-list-item {
-    font-size: $font-size-small;
-    font-weight: $font-weight-regular;
-    line-height: 18px;
-    letter-spacing: 0.15px;
-    color: #252A2E;
-
-  }
-  .filter-item {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .dx-item-content {
-    padding: 7px 12px !important;
-  }
-  .dx-template-wrapper img {
-    width: 8px;
-    height: 5px;
-  }
-
-  .dx-popup-wrapper > .dx-overlay-content {
-    width: 200px !important;
-  }
-}
-
-
