@@ -1,0 +1,12 @@
+@if (isDetectedInUseNotVerified()) {
+  <div class="found-scale-ai-notification">
+    <i class="modus-icons" aria-hidden="true">info</i>
+    <div *transloco="let t; read: 'drawingsFeature.drawingAiScale'">
+      <h3>{{ t('scaleHeader') }} <i class="modus-icons">stars</i></h3>
+      <p>{{ t('scaleMessage') }}</p>
+      <footer>
+        <button id="scaleDetectionButton" (click)="onCancelClicked()">Close</button>
+      </footer>
+    </div>
+  </div>
+}

@@ -219,6 +219,12 @@ export const editDrawingScaleError = createAction(
   props<{ drawingId: string; oldScaleId: string }>()
 );
 
+export const setScaleDetectionVerified = createAction('[Drawings] Set Scale Detection Verified', props<{ drawingId: string; status: boolean }>());
+
+export const setScaleDetectionVerifiedSuccess = createAction('[Drawings] Set Scale Detection Verified Success');
+
+export const setScaleDetectionVerifiedError = createAction('[Drawings] Set Scale Detection Verified Error');
+
 export const editMultipleDrawingsScale = createAction(
   '[Drawings] Edit Multiple Drawings Scale',
   props<{ drawingIds: string[]; newScale: Scale }>()

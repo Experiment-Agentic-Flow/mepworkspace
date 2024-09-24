@@ -203,5 +203,10 @@
     "automateTakeoffInProgress": "Automate Takeoff in progress",
     "automateTakeoffProcessCompleted": "Automate Takeoff process completed",
     "beta": "Beta"
+  },
+  "drawingAiScale": {
+    "scaleHeader": "Scale Detected",
+    "scaleMessage": "The scale of this drawing was automatically detected. Please verify that it is correct.",
+    "editDrawingAIScaleDetectionFailed": "Failed to update the scale detection status"
   }
 }

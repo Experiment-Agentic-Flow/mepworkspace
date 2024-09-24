@@ -1,0 +1,70 @@
+@import 'trimbleThemes/theme.scss';
+
+.found-scale-ai-notification {
+  display: flex;
+  padding: $spacing-03;
+  background-color: #EEF6FC;
+  flex-direction: row;
+  gap: $spacing-02;
+  border: solid $col_blue;
+  border-width: 1px 1px 1px 12px;
+  border-radius: $spacing-01;
+  width: 376px;
+}
+
+h3 {
+  display: flex;
+  flex-direction: row;
+  color: $col_trimble_gray;
+  font-family: 'Open Sans';
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+  line-height: $spacing-04;
+  letter-spacing: 0.15px;
+  margin-bottom: 0px;
+}
+
+p {
+  color: $col_trimble_gray;
+  font-family: 'Open Sans';
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular;
+  line-height: 21px;
+  letter-spacing: 0.021px;
+}
+
+footer {
+  display: flex;
+  flex-direction: row-reverse;
+}
+
+button {
+  display: flex;
+  padding: $spacing-01 $spacing-02;
+  justify-content: center;
+  align-items: center;
+  border-radius: $spacing-01;
+  border: 1px solid $col_trimble_gray;
+  color: $col_trimble_gray;
+  background-color: #EEF6FC;
+  text-align: center;
+  font-family: 'Open Sans';
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: $spacing-03;
+  letter-spacing: 0.03px;
+}
+
+i {
+  color: $col_blue;
+  width: 20px;
+  height: 20px;
+}
+
+h3 i {
+  color: $col_yellow;
+  width: $spacing-04;
+  height: $spacing-04;
+  padding-left: $spacing-02;
+}
