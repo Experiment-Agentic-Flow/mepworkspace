@@ -59,6 +59,15 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.tabletView = this.navigationStateService.tabletView;
+    this.subscribeOnProjectId();
+    this.subscribeOnProjectsItems();
+    this.subscribeOnClickedIcon();
+    this.handleSearchIconVisibility();
+    this.subscribeOnSearch();
+    this.subscribeOnQuickListItemCount();
+  }
+
+  private subscribeOnProjectId() {
     this.navigationStateService.projectId$.subscribe((projectId) => {
       if (projectId) {
         this.showSpinner = true;
@@ -70,7 +79,9 @@ export class AppComponent implements OnInit, OnDestroy {
         this.selectedProjectId = projectId;
       }
     });
+  }
 
+  private subscribeOnProjectsItems() {
     this.projectsFacade.allUserProjectsItems$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((projects: ProcurementProject[]) => {
@@ -80,7 +91,9 @@ export class AppComponent implements OnInit, OnDestroy {
         this.projectsFacade.setSelectedProject(selectedProject);
         this.showSpinner = false;
       });
+  }
 
+  private subscribeOnClickedIcon() {
     this.navigationStateService.clickedIcon$.subscribe((iconName) => {
       if (iconName === 'quick-list' && !this.isQuickListRoute) {
         this.router.navigate([`/projects/${this.selectedProjectId}/quick-list`]);
@@ -89,15 +102,9 @@ export class AppComponent implements OnInit, OnDestroy {
         this.onSearchIconClick();
       }
     });
-    this.handleSearchIconVisibility();
-    this.subscribeOnSearch();
-    this.projectsFacade.getQuickListItemCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemCount) => {
-      this.itemCount = itemCount;
-      this.updateBadge(this.itemCount);
-    });
   }
 
-  handleSearchIconVisibility() {
+  private handleSearchIconVisibility() {
     this.router.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),
@@ -137,6 +144,13 @@ export class AppComponent implements OnInit, OnDestroy {
       this.projectsFacade.refreshListProducts();
       this.projectsFacade.setSearchQuery(this.searchQuery);
       this.projectsFacade.startProductsLoad$.next(true);
+    });
+  }
+
+  private subscribeOnQuickListItemCount() {
+    this.projectsFacade.getQuickListItemCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemCount) => {
+      this.itemCount = itemCount;
+      this.updateBadge(this.itemCount);
     });
   }
 
