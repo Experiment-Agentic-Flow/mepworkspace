@@ -27,6 +27,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, Subject } from 'rxjs';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
 import { DisconnectUtils } from '../core/utilities.disconnect';
+import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import { ActiveCanvasService } from './active.canvas.service';
 import { SharedGraphicalTakeoffFrameworkEffects } from './shared-graphical-takeoff-framework.effects';
@@ -701,6 +702,23 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       getTestScheduler().flush();
 
       expect(DisconnectUtils.isDisconnectIsActive).toBeTrue();
+    });
+  });
+
+  describe('togglePolarOverride$', () => {
+    it('should set polar override to true', () => {
+      expect(PolarUtils.override).toBeFalse();
+
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.togglePolarOverride(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.togglePolarOverride$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(PolarUtils.override).toBeTrue();
     });
   });
 });

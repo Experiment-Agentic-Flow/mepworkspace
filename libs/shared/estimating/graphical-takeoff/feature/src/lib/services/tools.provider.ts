@@ -12,7 +12,6 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -677,22 +676,6 @@ export class ToolsProvider {
       state: false,
       invisible: true,
       hotkey: KEY_BINDING_ACTION.cancelRun,
-    };
-  }
-
-  get togglePolarOverride(): CanvasCommand {
-    return {
-      id: 'togglePolarOverride',
-      type: TOOL_TYPE.toggle,
-      category: TOOL_CATEGORY.modes,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.activatePolarMode'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      command: COMMAND.togglePolarOverride,
-      hotkey: KEY_BINDING_ACTION.polar,
     };
   }
 

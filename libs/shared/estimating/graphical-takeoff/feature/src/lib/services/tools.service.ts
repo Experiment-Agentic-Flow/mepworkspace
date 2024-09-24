@@ -126,7 +126,6 @@ export class ToolsService {
     tools.push(this.toolsProvider.cancelRun);
     //TODO
     //tools.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
-    tools.push(this.toolsProvider.togglePolarOverride);
     //TODO
     //tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
 

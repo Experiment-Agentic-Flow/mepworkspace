@@ -117,6 +117,14 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('takeoff.footer.disconnect'),
   };
 
+  readonly togglePolarOverride: KeyboardShortcutData = {
+    callback: () => {
+      this.sharedGraphicalTakeoffFacade.togglePolarOverride();
+    },
+    combo$: this.combos$.pipe(map((combos) => combos.polar)),
+    description: this.translocoService.translate('takeoff.footer.activatePolarMode'),
+  };
+
   constructor(
     private autocountApi: AutocountApi,
     private drawingsApi: DrawingsApi,

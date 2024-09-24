@@ -30,6 +30,7 @@ import {
   selectAnnotationsByTakeoffIds,
   setPendingCalibration,
   toggleAddImageNoProjectPopup,
+  togglePolarOverride,
   uncountAnnotation,
   undoInRun,
 } from './shared-graphical-takeoff.actions';
@@ -462,6 +463,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.disconnect();
       expect(dispatchSpy).toHaveBeenCalledOnceWith(disconnect());
+    });
+  });
+
+  describe('togglePolarOverride', () => {
+    it('should dispatch action to toggle polar override', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.togglePolarOverride();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(togglePolarOverride());
     });
   });
 });

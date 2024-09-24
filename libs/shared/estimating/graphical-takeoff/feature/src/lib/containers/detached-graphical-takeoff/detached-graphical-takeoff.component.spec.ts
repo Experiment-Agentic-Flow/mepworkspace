@@ -92,6 +92,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       undo: { description: 'undo' } as KeyboardShortcutData,
       uncount: { description: 'uncount' } as KeyboardShortcutData,
       disconnect: { description: 'disconnect' } as KeyboardShortcutData,
+      togglePolarOverride: { description: 'togglePolarOverride' } as KeyboardShortcutData,
       addToRun: { description: 'addToRun' } as KeyboardShortcutData,
     });
 
@@ -516,6 +517,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         keyboardShortcutConfig.undo,
         keyboardShortcutConfig.disconnect,
         keyboardShortcutConfig.uncount,
+        keyboardShortcutConfig.togglePolarOverride,
         keyboardShortcutConfig.addToRun,
       ]);
     });

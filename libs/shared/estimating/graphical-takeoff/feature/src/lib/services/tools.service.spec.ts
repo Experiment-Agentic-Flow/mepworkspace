@@ -207,7 +207,6 @@ describe('ToolsService', () => {
       expect(tools).toEqual([
         toolsProvider.cancelRun,
         //        toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
-        toolsProvider.togglePolarOverride,
         //      toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
         toolsProvider.toggleAddersAndElevations,
       ]);
@@ -221,7 +220,6 @@ describe('ToolsService', () => {
       expect(tools).toEqual([
         toolsProvider.cancelRun,
         //        toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
-        toolsProvider.togglePolarOverride,
         //      toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
       ]);
     });

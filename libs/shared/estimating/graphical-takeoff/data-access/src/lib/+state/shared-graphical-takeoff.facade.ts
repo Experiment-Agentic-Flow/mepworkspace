@@ -151,4 +151,8 @@ export class SharedGraphicalTakeoffFacade {
   disconnect() {
     this.store.dispatch(SharedGraphicalTakeoffActions.disconnect());
   }
+
+  togglePolarOverride() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.togglePolarOverride());
+  }
 }

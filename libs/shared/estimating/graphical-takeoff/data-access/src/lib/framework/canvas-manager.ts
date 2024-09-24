@@ -2054,10 +2054,6 @@ export class CanvasManager {
     }, 500);
   }
 
-  togglePolarModeOverride() {
-    PolarUtils.override = true;
-  }
-
   getViewportTransform() {
     return ActiveCanvas.canvas.viewportTransform;
   }
