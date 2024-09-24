@@ -525,9 +525,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.progressBarTitle = GlobalConstants.Downloading;
         this.progressBarBody = GlobalConstants.GenericFamilies;
         this.cd.detectChanges();
-      } else if(response === 'false') {
+      } else {
         this.isLoading = false;
-        this.checkIfMissingFamilies();
+        if(Number(response) > 0){
+          this.checkIfMissingFamilies();
+        }
       }
     }
 
