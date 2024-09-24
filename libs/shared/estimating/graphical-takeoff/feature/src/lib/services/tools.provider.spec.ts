@@ -99,13 +99,6 @@ describe('ToolsProvider', () => {
     });
   });
 
-  describe('disconnect', () => {
-    it('should define COMMAND.disconnect', () => {
-      const canvasCommand = toolsProvider.disconnect;
-      expect(canvasCommand.command).toEqual(COMMAND.toggleDisconnect);
-    });
-  });
-
   describe('renameCurrentDrawing', () => {
     it('should define COMMAND.renameCurrentDrawing', () => {
       const canvasCommand = toolsProvider.renameCurrentDrawing;

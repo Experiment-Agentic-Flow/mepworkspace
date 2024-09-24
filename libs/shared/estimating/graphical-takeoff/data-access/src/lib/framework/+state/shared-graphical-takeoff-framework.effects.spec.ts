@@ -26,6 +26,7 @@ import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, Subject } from 'rxjs';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
+import { DisconnectUtils } from '../core/utilities.disconnect';
 import { UncountUtils } from '../core/utilities.uncount';
 import { ActiveCanvasService } from './active.canvas.service';
 import { SharedGraphicalTakeoffFrameworkEffects } from './shared-graphical-takeoff-framework.effects';
@@ -653,6 +654,23 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       getTestScheduler().flush();
 
       expect(UncountUtils.isUncountedIsActive).toBeTrue();
+    });
+  });
+
+  describe('disconnect$', () => {
+    it('should set is disconnect active to true', () => {
+      expect(DisconnectUtils.isDisconnectIsActive).toBeFalse();
+
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.disconnect(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.disconnect$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(DisconnectUtils.isDisconnectIsActive).toBeTrue();
     });
   });
 });

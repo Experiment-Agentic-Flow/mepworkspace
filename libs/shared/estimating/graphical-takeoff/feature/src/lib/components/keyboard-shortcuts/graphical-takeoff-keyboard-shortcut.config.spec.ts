@@ -213,4 +213,20 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(uncount.description).toBe('takeoff.footer.uncount');
     });
   });
+
+  describe('disconnect', () => {
+    it('should disconnect', async () => {
+      stateService.keyboardShortcuts$ = of({
+        disconnect: 'j',
+      });
+
+      const { disconnect } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      disconnect.callback();
+      expect(sharedGraphicalTakeoffFacade.disconnect).toHaveBeenCalled();
+
+      expect(await firstValueFrom(disconnect.combo$)).toBe('j');
+      expect(disconnect.description).toBe('takeoff.footer.disconnect');
+    });
+  });
 });

@@ -93,6 +93,14 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('takeoff.footer.uncount'),
   };
 
+  readonly disconnect: KeyboardShortcutData = {
+    callback: () => {
+      this.sharedGraphicalTakeoffFacade.disconnect();
+    },
+    combo$: this.combos$.pipe(map((combos) => combos.disconnect)),
+    description: this.translocoService.translate('takeoff.footer.disconnect'),
+  };
+
   constructor(
     private autocountApi: AutocountApi,
     private drawingsApi: DrawingsApi,

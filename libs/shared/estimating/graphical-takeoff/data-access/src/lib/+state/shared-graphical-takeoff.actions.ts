@@ -88,3 +88,5 @@ export const openStyleSelector = createAction('[SharedGraphicalTakeoff Page] Ope
 export const activateAddToRunTool = createAction('[SharedGraphicalTakeoff Page] Activate Add To Run Tool');
 
 export const uncountAnnotation = createAction('[SharedGraphicalTakeoff Page] Uncount Annotation');
+
+export const disconnect = createAction('[SharedGraphicalTakeoff Page] Disconnect');

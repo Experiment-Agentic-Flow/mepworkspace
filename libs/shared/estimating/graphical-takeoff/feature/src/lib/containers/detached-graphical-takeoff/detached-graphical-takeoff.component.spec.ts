@@ -91,6 +91,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
       undo: { description: 'undo' } as KeyboardShortcutData,
       uncount: { description: 'uncount' } as KeyboardShortcutData,
+      disconnect: { description: 'disconnect' } as KeyboardShortcutData,
       addToRun: { description: 'addToRun' } as KeyboardShortcutData,
     });
 
@@ -513,6 +514,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
       expect(component.keyboardShortcutsDataSource).toEqual([
         keyboardShortcutConfig.undo,
+        keyboardShortcutConfig.disconnect,
         keyboardShortcutConfig.uncount,
         keyboardShortcutConfig.addToRun,
       ]);

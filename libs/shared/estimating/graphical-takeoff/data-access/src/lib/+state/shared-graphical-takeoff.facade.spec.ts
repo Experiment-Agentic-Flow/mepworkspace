@@ -17,6 +17,7 @@ import {
   activateAutoRenameDrawingTool,
   cancelRun,
   changeCanvasMode,
+  disconnect,
   drawSearchResults,
   getExistingCounts,
   getExistingCountsResults,
@@ -426,6 +427,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.uncountAnnotation();
       expect(dispatchSpy).toHaveBeenCalledOnceWith(uncountAnnotation());
+    });
+  });
+
+  describe('disconnect', () => {
+    it('should dispatch action to disconnect', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.disconnect();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(disconnect());
     });
   });
 });

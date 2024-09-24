@@ -785,21 +785,6 @@ describe('CanvasComponent', () => {
     });
   });
 
-  it('should process toggle disconnect command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleDisconnect,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: true,
-      name: 'mockymock',
-      tool: null,
-    };
-    component.processCommand(mockModeCommand);
-
-    expect(component.canvasManager.toggleDisconnect).toHaveBeenCalled();
-  });
-
   describe('process toggleLegend command', () => {
     it('should toggle legend with active drawing and annotation objects', () => {
       (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(false);

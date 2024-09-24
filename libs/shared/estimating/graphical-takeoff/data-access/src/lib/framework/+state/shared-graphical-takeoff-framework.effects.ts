@@ -19,6 +19,7 @@ import { map, withLatestFrom } from 'rxjs/operators';
 import { CanvasManager } from '../canvas-manager';
 import { TOOLS } from '../config/constants';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
+import { DisconnectUtils } from '../core/utilities.disconnect';
 import { UncountUtils } from '../core/utilities.uncount';
 import { ActiveCanvasService } from './active.canvas.service';
 
@@ -215,6 +216,17 @@ export class SharedGraphicalTakeoffFrameworkEffects {
         ofType(SharedGraphicalTakeoffActions.uncountAnnotation),
         tap((_) => {
           UncountUtils.isUncountedIsActive = true;
+        })
+      ),
+    { dispatch: false }
+  );
+
+  disconnect$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.disconnect),
+        tap((_) => {
+          DisconnectUtils.isDisconnectIsActive = true;
         })
       ),
     { dispatch: false }
