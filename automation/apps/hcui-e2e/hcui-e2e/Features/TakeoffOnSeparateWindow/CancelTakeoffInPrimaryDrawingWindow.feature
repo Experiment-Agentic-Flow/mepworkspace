@@ -1,7 +1,6 @@
 Feature: CancelTakeoffInPrimaryDrawingWindow
 
-A short summary of the feature
-
+Cancel takeoff of TS/Favorite/ItemLibrary/Assembly items in Primary Drawing/Primary Application windows
 
 Scenario: Estimator takeoff and cancel a Count based Trade Service from context menu in Primary Drawing Window
   Given the estimator for <regionIndustry> has logged in
@@ -11,8 +10,6 @@ Scenario: Estimator takeoff and cancel a Count based Trade Service from context 
   And the item is not added to the Drawing Legend
   And the takeoff item panel is closed
   And the item is not added to the Audit Trail in the Primary Application Window
-  
-  
 
       Examples:
 		  | regionIndustry |
@@ -31,7 +28,6 @@ Scenario: Estimator takeoff and cancel a Length based Trade Service from takeoff
 		  | regionIndustry |
 		  | USElec         |
 
-
 Scenario: Estimator takeoff and cancel  a Count based Item Library from context menu in Primary Drawing Window
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a count based item
@@ -41,8 +37,6 @@ Scenario: Estimator takeoff and cancel  a Count based Item Library from context 
   And the item is not added to the Drawing Legend
   And the takeoff item panel is closed
   And the item is not added to the Audit Trail in the Primary Application Window
-  
-  
 
       Examples:
 		  | regionIndustry |
@@ -141,7 +135,6 @@ Scenario: Estimator takeoff and cancel a Length based Favorites from takeoff pan
   Examples:
 		  | regionIndustry |
 		  | USElec         |
-
 
   Scenario: Estimator cancel takeoff of a Count based Trade Service from context menu in Primary Drawing Window
   Given the estimator for <regionIndustry> has logged in
