@@ -27,7 +27,6 @@ import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -55,10 +54,6 @@ describe('Orchestration effects', () => {
       selectedEstimate$: EMPTY
     };
 
-    const featureFlagApi: FeatureFlagsApi = <any>{
-      featureDevCreateEstimateIssue$: EMPTY
-    }
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -76,7 +71,6 @@ describe('Orchestration effects', () => {
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagApi },
         provideMockActions(() => actions$),
       ],
     });
@@ -350,18 +344,16 @@ describe('Orchestration effects', () => {
         ${AnnotationsActions.updateCurrentAdderOrElevationValue},
         ${ItemManagerActions.clearSelectedFavorite}
         and ${ProjectsActions.selectProject}
-        actions on ${HcuiEstimateActions.createEstimateJobSuccess}`, () => {
-    const featureFlagApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagApi.featureDevCreateEstimateIssue$ = of(false);
+        actions on ${HcuiEstimateActions.createEstimateSuccess}`, () => {
     const projectId = 'proj1';
     actions$ = hot('a', {
-      a: HcuiEstimateActions.createEstimateJobSuccess({
+      a: HcuiEstimateActions.createEstimateSuccess({
         createEstimateInformation: <any>{ estimate: <any>{ projectId: projectId } },
       }),
     });
     const subject = TestBed.inject(OrchestrationEffects);
 
-    expect(subject.createEstimateJobSuccess$).toBeObservable(
+    expect(subject.createEstimateSuccess$).toBeObservable(
       cold('(abcd)', {
         a: LayersActions.initializeEstimateTree(),
         b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
@@ -371,21 +363,18 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it('should redirect to takeoff-options when the createEstimateJobSuccess action is dispatched', () => {
-    const featureFlagApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagApi.featureDevCreateEstimateIssue$ = of(false);
-
+  it('should redirect to takeoff-options when the createEstimateSuccess action is dispatched', () => {
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
 
     actions$ = hot('--a', {
-      a: HcuiEstimateActions.createEstimateJobSuccess({
+      a: HcuiEstimateActions.createEstimateSuccess({
         createEstimateInformation: <any>{ estimate: <any>{ projectId: '12' } },
       }),
     });
 
     const subject = TestBed.inject(OrchestrationEffects);
-    subject.createEstimateJobSuccess$.subscribe();
+    subject.createEstimateSuccess$.subscribe();
     getTestScheduler().flush();
 
     expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
@@ -401,9 +390,6 @@ describe('Orchestration effects', () => {
     estimateFacade.selectedEstimate$ = of(<any>{
       projectId: projectId
     })
-
-    const featureFlagApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagApi.featureDevCreateEstimateIssue$ = of(true);
 
     actions$ = hot('a', {
       a: HcuiEstimateActions.openEstimateOnCreateSuccess(),
@@ -425,9 +411,6 @@ describe('Orchestration effects', () => {
     estimateFacade.selectedEstimate$ = of(<any>{
       projectId: 'projectId'
     })
-
-    const featureFlagApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagApi.featureDevCreateEstimateIssue$ = of(true);
 
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
