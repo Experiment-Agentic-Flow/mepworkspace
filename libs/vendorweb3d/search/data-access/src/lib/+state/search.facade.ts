@@ -5,6 +5,7 @@ import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
 import { ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { FiltersType } from '@hcworkspace/vendorweb3d/search/model';
 
 @Injectable()
 export class Vendorweb3dSearchFacade {
@@ -14,6 +15,7 @@ export class Vendorweb3dSearchFacade {
   allProducts$ = this.store.select(searchQuery.getAllProducts);
   gridColumnCount$ = this.store.select(searchQuery.getGridColumnCount);
   downloadsList$ = this.store.select(searchQuery.getDownloadsList);
+  filters$ = this.store.select(searchQuery.getFilters);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -62,5 +64,9 @@ export class Vendorweb3dSearchFacade {
 
   clearDownloadsList(): void {
     this.store.dispatch(SearchActions.clearDownloadsList());
+  }
+
+  setFilters(filters: FiltersType): void {
+    this.store.dispatch(SearchActions.setFilters({ filters }));
   }
 }

@@ -234,6 +234,7 @@ export class DockableReceiveController {
 
   public CloseAction(): void {
     this.acrylicSurfaceService.hide();
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DockableKey, true);
   }
 
   public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {

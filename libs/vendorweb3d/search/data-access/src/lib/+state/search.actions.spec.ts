@@ -8,7 +8,7 @@ import {
   MOCK_START_INDEX,
   ProductFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Actions', () => {
   it('should create loadTreeData action', () => {
@@ -157,7 +157,7 @@ describe('Search Actions', () => {
     expect(action.count).toBe(gridColumnCount);
   });
 
-  it('should setDownloadsList action with payload', () => {
+  it('should addDownloads action with payload', () => {
     const productFiles: ProductFile[] = [
       { id: 1, fileName: 'file1', fileType: '', size: '60' },
       { id: 2, fileName: 'file2', fileType: '', size: '60' },
@@ -177,5 +177,12 @@ describe('Search Actions', () => {
   it('should clearDownloadsList action with payload', () => {
     const action = SearchActions.clearDownloadsList();
     expect(action.type).toBe('[Downloads] Clear Downloads List');
+  });
+
+  it('should set filters action with payload', () => {
+    const filters = FILTER_INITIAL_STATE;
+    const action = SearchActions.setFilters({ filters: filters });
+    expect(action.type).toBe('[Filter] Set Filters');
+    expect(action.filters).toBe(filters);
   });
 });
