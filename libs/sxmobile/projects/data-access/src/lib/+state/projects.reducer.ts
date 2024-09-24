@@ -29,9 +29,6 @@ export interface SxmobileProjectsState {
   selectedPresetListsIndustry: IndustryType;
   selectedSortOrder: SortOrder;
   searchQuery: string;
-  commodityFilters: string[];
-  materialFilters: string[];
-  sizeFilters: string[];
   selectedProject: ProcurementProject;
   selectedList: PurchaseList | PresetList;
   selectedProduct: ProductItem;
@@ -72,9 +69,6 @@ export const initialState: SxmobileProjectsState = {
   selectedPresetListsIndustry: null,
   selectedSortOrder: SortOrder.ASC,
   searchQuery: null,
-  commodityFilters: [],
-  materialFilters: [],
-  sizeFilters: [],
   selectedProject: null,
   selectedList: null,
   selectedProduct: null,
@@ -384,7 +378,10 @@ export const projectsReducer = createReducer(
 
   on(projectsActions.refreshListProducts, (state) => ({
     ...state,
-    listProducts: initialState.listProducts,
+    listProducts: {
+      ...initialState.listProducts,
+      facets: state.listProducts.facets,
+    }
   })),
 
   on(projectsActions.updateCustomQuickListItemName, (state, { projectId, productItem, name }) => {
@@ -425,5 +422,13 @@ export const projectsReducer = createReducer(
         size: mapFacets(facets.size, true),
       },
     };
-  })
+  }),
+  on(projectsActions.refreshFacets, (state, action) => ({
+    ...state,
+    listProducts: {
+      ...state.listProducts,
+      facets: initialState.facets,
+    },
+    facets: initialState.facets,
+  })),
 );
