@@ -3,7 +3,8 @@ import { Action, createReducer, on } from '@ngrx/store';
 import {
   orchestrateCopyAnnotationsToNewDrawingRequestError, 
   orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully, 
-  orchestrateCopyAnnotationsToNewDrawingsStarted 
+  orchestrateCopyAnnotationsToNewDrawingsStarted, 
+  orchestrateCopyAnnotationsToNewDrawingsCompleted
 } from '../version-drawings/version-drawings.actions';
 
 export const VERSION_DRAWINGS_FEATURE_KEY = 'versionDrawings';
@@ -37,13 +38,24 @@ const reducer = createReducer(
       ...state,
       requestsInProgress: [...state.requestsInProgress, ...action.versionDrawingRequests]
     };
+  }),
+  on(orchestrateCopyAnnotationsToNewDrawingsCompleted, (state, action) => {
+    return {
+      ...state,
+      requestsInProgress: []
+    };
   })
 );
 
 function updateRequestsInProgress(requestsInProgress: VersionDrawingRequest[], correlationId: string, completedSuccesfully: boolean) {
   const updateRequestsState = [...requestsInProgress]
-  const objIndex = updateRequestsState.findIndex(request => request.correlationId === correlationId);
-  updateRequestsState[objIndex].completedSuccesfully = completedSuccesfully;
+  const requestIndex = updateRequestsState.findIndex(request => request.correlationId === correlationId);
+  if (requestIndex === -1) {
+    return updateRequestsState;
+  }
+  const request = {...updateRequestsState.splice(requestIndex, 1)[0]};
+  request.completedSuccesfully = completedSuccesfully;
+  updateRequestsState.push(request);
   return updateRequestsState;
 }
 

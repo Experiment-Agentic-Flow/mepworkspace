@@ -15,18 +15,24 @@ export const orchestrateCopyAnnotationsToNewDrawingRequestError = createAction(
 
 //An error sending a batch of requests to the server
 export const orchestrateCopyAnnotationsToNewDrawingsError = createAction(
-    '[Version Drawings] Orchestrate Copy Annotations Error'
+    '[Version Drawings] Orchestrate Copy Annotations To New Drawings Error'
 );
 
 //A batch of requests was initiated
 export const orchestrateCopyAnnotationsToNewDrawing = createAction(
-    '[Version Drawings] Orchestrate Copy Annotations',
+    '[Version Drawings] Orchestrate Copy Annotations To New Drawings',
     props<{ versionDrawingRequests: VersionDrawingRequest[] }>()
 );
 
 //A batch of requests was sent succesfully to the server
 export const orchestrateCopyAnnotationsToNewDrawingsStarted = createAction(
-    '[Version Drawings] Orchestrate Copy Annotations Started',
+    '[Version Drawings] Orchestrate Copy Annotations To New Drawings Started',
     props<{ versionDrawingRequests: VersionDrawingRequest[] }>()
 );
+
+//A batch of requests was sent succesfully to the server
+export const orchestrateCopyAnnotationsToNewDrawingsCompleted = createAction(
+    '[Version Drawings] Orchestrate Copy Annotations To New Drawings Completed'    
+);
+
 

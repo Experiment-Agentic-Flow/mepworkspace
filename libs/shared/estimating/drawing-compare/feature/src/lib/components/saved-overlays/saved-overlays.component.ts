@@ -56,7 +56,7 @@ export class SavedOverlaysComponent implements OnChanges {
     .subscribe(({ toggleState, selectedDrawing, activeDrawings }) => {
       this.showNewVersionOverlay = toggleState;
       const newOverlay = this.overlaysForDrawing?.find((overlay) =>
-        overlay.revisedDrawingId === selectedDrawing.id
+        overlay?.revisedDrawingId === selectedDrawing?.id
         && !activeDrawings.some((activeDrawing) => activeDrawing.id === overlay.initialDrawingId)
       );
 
