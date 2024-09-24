@@ -187,6 +187,9 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     if (event?.name === CANVAS_CALLBACK_NAME.changeDrawingCallBack) {
       this.drawingViewerStore.updateSelectedDrawing(event.data);
+    } else if (event?.name === CANVAS_CALLBACK_NAME.objectsSelectedCallBack) {
+      const data = event.data as any;
+      this.annotationsFacade.setSelectedAnnotations(data.selectedAnnotationIds, data.isExternal);
     }
   }
 
