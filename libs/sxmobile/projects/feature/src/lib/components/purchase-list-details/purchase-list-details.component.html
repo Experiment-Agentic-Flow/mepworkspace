@@ -51,11 +51,11 @@
     </div>
   </div>
   <div class="filter-buttons d-flex">
-    <div class="filter-button">
-      <mep-checkbox-dropdown [config]="dropdownButtons[0]" (selectionChange)="handledDropdownBtnClick($event, dropdownButtons[0].id)"></mep-checkbox-dropdown>
+    <div class="filter-button" *ngIf="materialDropdown">
+      <mep-checkbox-dropdown [config]="materialDropdown" (selectionChange)="handledDropdownBtnClick($event, materialDropdown.id)"></mep-checkbox-dropdown>
     </div>
-    <div class="filter-button">
-      <mep-checkbox-dropdown [config]="dropdownButtons[1]" (selectionChange)="handledDropdownBtnClick($event, dropdownButtons[1].id)"></mep-checkbox-dropdown>
+    <div class="filter-button" *ngIf="sizeDropdown">
+      <mep-checkbox-dropdown [config]="sizeDropdown" (selectionChange)="handledDropdownBtnClick($event, sizeDropdown.id)"></mep-checkbox-dropdown>
     </div>
   </div>
 </div>

@@ -43,7 +43,7 @@ const getListDropdownButtons = createSelector(getFacetsMaterial, getFacetsSize, 
       id: Property.S,
       items: size,
     },
-  ].filter((dropdownItem: CheckboxDropdownConfig) => dropdownItem.items.every(item => item.name));
+  ].filter((dropdownItem: CheckboxDropdownConfig) => dropdownItem.items.length);
 });
 const getListProductsTotalItems = createSelector(getListProducts, (state) => state?.totalItems);
 
