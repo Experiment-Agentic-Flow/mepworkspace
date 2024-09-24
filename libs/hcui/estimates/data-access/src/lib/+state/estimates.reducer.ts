@@ -62,12 +62,7 @@ const estimatesReducer = createReducer(
     pendingEstimate: null,
     pendingEstimateMode: PendingEstimateMode.None,
   })),
-  on(HcuiEstimateActions.createEstimateJob, (state) => ({
-    ...state,
-    createEstimateInformation: undefined,
-    isSpinnerVisible: true,
-  })),
-  on(HcuiEstimateActions.createEstimateJobSuccess, (state, action) => ({
+  on(HcuiEstimateActions.createEstimateSuccess, (state, action) => ({
     ...state,
     createEstimateInformation: action.createEstimateInformation,
     allEstimatesInfo: [...state.allEstimatesInfo, action.createEstimateInformation.estimate],
@@ -76,7 +71,7 @@ const estimatesReducer = createReducer(
     isSpinnerVisible: false,
     isActionResultSuccessfull: true,
   })),
-  on(HcuiEstimateActions.startCreateEstimateJob, (state, action) => ({
+  on(HcuiEstimateActions.startCreateEstimate, (state, action) => ({
     ...state,
     estimateToCreate: action.estimateToCreate,
     createEstimateInformation: undefined,
@@ -86,7 +81,7 @@ const estimatesReducer = createReducer(
     ...state,
     estimateToCreate: null,
   })),
-  on(HcuiEstimateActions.createEstimateJobFailed, (state, action) => ({
+  on(HcuiEstimateActions.createEstimateFailed, (state, action) => ({
     ...state,
     createEstimateInformation: action.createEstimateInformation,
     isSpinnerVisible: false,

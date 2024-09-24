@@ -1,4 +1,14 @@
-import { Component, ElementRef, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Inject,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+} from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -48,7 +58,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isFeatureMCAALabour$: Observable<boolean>;
   featureFlags: FeatureToggleData;
   featureFlagMultipleLaborColumns = false;
-  featureDevCreateEstimateIssue = false;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
@@ -113,13 +122,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((featureFlagMultipleLabor) => {
         this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
-      });
-
-    this.featureFlagsApi
-      .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_CreateEstimateIssue)
-      .pipe(takeUntilDestroyed())
-      .subscribe((featureDevCreateEstimateIssue) => {
-        this.featureDevCreateEstimateIssue = featureDevCreateEstimateIssue;
       });
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
@@ -446,27 +448,16 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
       const customerForest = `${this.WBS_CUSTOMER_KEY}_${this.customerId}_${this.environmentType}`;
 
-      if (this.featureDevCreateEstimateIssue) {
-        var transactionId = Guid.create().toString();
+      var transactionId = Guid.create().toString();
 
-        this.estimateFacade.startCreateEstimateJob({
-          transactionId: transactionId,
-          estimateViewModel: { ...this.estimateViewModel },
-          generateNewProject: generateNewProject,
-          projectInfo: projectInfo,
-          templateEstimateId: this.selectedTemplateEstimateInfo?.id,
-          customerForest: customerForest
-        });
-      } else {
-        this.estimateFacade.createEstimateJob(
-          this.estimateViewModel,
-          generateNewProject,
-          this.userId,
-          projectInfo,
-          this.selectedTemplateEstimateInfo?.id,
-          customerForest
-        );
-      }
+      this.estimateFacade.startCreateEstimate({
+        transactionId: transactionId,
+        estimateViewModel: { ...this.estimateViewModel },
+        generateNewProject: generateNewProject,
+        projectInfo: projectInfo,
+        templateEstimateId: this.selectedTemplateEstimateInfo?.id,
+        customerForest: customerForest,
+      });
 
       this.storeSelectedIndustry();
     } else {

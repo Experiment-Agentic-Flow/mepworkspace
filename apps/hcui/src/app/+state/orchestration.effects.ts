@@ -131,12 +131,10 @@ export class OrchestrationEffects {
     )
   );
 
-  createEstimateJobSuccess$ = createEffect(() =>
+  createEstimateSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(HcuiEstimateActions.createEstimateJobSuccess),
-      withLatestFrom(this.featureFlags.featureDevCreateEstimateIssue$),
-      filter(([_, isNewSignalrFlow]) => !isNewSignalrFlow),
-      mergeMap(([action, _]) => {
+      ofType(HcuiEstimateActions.createEstimateSuccess),
+      mergeMap((action) => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
         return [
           LayersActions.initializeEstimateTree(),
