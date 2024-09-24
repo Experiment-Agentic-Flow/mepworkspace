@@ -2,7 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import * as searchActions from './search.actions';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
-import { Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { FILTER_INITIAL_STATE, FiltersType, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 export const SEARCH_FEATURE_KEY = 'search';
@@ -21,6 +21,7 @@ export interface Vendorweb3dSearchState {
   };
   filters: FiltersType;
   gridColumnCount: number;
+  downloadsList: ProductFile[];
 }
 
 export interface SearchPartialState {
@@ -41,6 +42,7 @@ export const initialState: Vendorweb3dSearchState = {
   },
   filters: FILTER_INITIAL_STATE,
   gridColumnCount: GRID_COLUMN_COUNT_THREE,
+  downloadsList: [],
 };
 
 export const searchReducer = createReducer(
@@ -117,6 +119,20 @@ export const searchReducer = createReducer(
     gridColumnCount: count,
   })),
 
+  on(searchActions.addDownloads, (state, { productFiles }) => ({
+    ...state,
+    downloadsList: [...state.downloadsList, ...productFiles],
+  })),
+  on(searchActions.removeDownload, (state, { productFileId }) => ({
+    ...state,
+    downloadsList: state.downloadsList.filter((file) => file.id !== productFileId),
+  })),
+  on(searchActions.clearDownloadsList, (state) => {
+    return {
+      ...state,
+      downloadsList: [],
+    };
+  }),
   on(searchActions.setFilters, (state, { filters }) => ({
     ...state,
     filters: filters,
