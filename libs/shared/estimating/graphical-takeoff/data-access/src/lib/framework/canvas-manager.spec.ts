@@ -84,7 +84,6 @@ import { DisconnectUtils } from './core/utilities.disconnect';
 import { ObjectUtils } from './core/utilities.object';
 import { PatternUtils } from './core/utilities.pattern';
 import { PolarUtils } from './core/utilities.polar';
-import { UncountUtils } from './core/utilities.uncount';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
@@ -2226,7 +2225,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateObjectDetailScale', () => { 
+  describe('updateObjectDetailScale', () => {
     let groupObj1: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     let groupObj2: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     const options = { isNew: false, unCount: false, notify: true, context: null };
@@ -4755,13 +4754,6 @@ describe('CanvasManager', () => {
       const leftTop = canvasManager.getBackgroundCanvasTopLeft();
       expect(leftTop).toEqual({ left: 8.75, top: 26.25 });
     });
-  });
-
-  it('should call toggleUncounted and set true to isUncountedIsActive', () => {
-    UncountUtils.isUncountedIsActive = true;
-    canvasManager.toggleUncounted();
-
-    expect(UncountUtils.isUncountedIsActive).toBeTruthy();
   });
 
   it('should call toggleDisconnect and set true to isDisconnectIsActive', () => {

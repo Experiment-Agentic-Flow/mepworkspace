@@ -93,7 +93,6 @@ export enum COMMAND {
   updateTotalIsoLength = 'updateTotalIsoLength',
   toggleDebugTools = 'toggleDebugTools',
   toggleDisconnect = 'toggleDisconnect',
-  toggleUncounted = 'toggleUncounted',
   copy = 'copy',
   paste = 'paste',
   undo = 'undo',

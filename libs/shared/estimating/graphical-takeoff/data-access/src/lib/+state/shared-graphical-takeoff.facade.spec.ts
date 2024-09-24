@@ -27,6 +27,7 @@ import {
   selectAnnotationsByTakeoffIds,
   setPendingCalibration,
   toggleAddImageNoProjectPopup,
+  uncountAnnotation,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
@@ -402,6 +403,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.activateAddToRunTool();
       expect(dispatchSpy).toHaveBeenCalledOnceWith(activateAddToRunTool());
+    });
+  });
+
+  describe('uncountAnnotation', () => {
+    it('should dispatch action to uncount annotation', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.uncountAnnotation();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(uncountAnnotation());
     });
   });
 });

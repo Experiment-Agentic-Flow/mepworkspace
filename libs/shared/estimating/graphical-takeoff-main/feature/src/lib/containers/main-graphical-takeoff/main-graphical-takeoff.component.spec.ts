@@ -4104,6 +4104,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const keyboardShortcutsDataSource = await firstValueFrom(component.keyboardShortcutsDataSource$);
 
       expect(keyboardShortcutsDataSource).toEqual([
+        keyboardShortcutConfig.uncount,
         keyboardShortcutConfig.autoCountSearch,
         keyboardShortcutConfig.addToRun,
         keyboardShortcutConfig.nextDrawing,

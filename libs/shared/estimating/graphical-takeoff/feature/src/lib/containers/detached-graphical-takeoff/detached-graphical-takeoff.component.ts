@@ -19,13 +19,12 @@ import {
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
-import { Observable, Subject, combineLatest, of } from 'rxjs';
+import { Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { GraphicalTakeoffKeyboardShortcutConfig } from '../../components/keyboard-shortcuts/graphical-takeoff-keyboard-shortcut.config';
-import { KeyboardShortcutData } from '../../components/keyboard-shortcuts/keyboard-shortcuts.component';
 import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
 
@@ -63,7 +62,7 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     // this.keyboardShortcutConfig.paste,
     // this.keyboardShortcutConfig.undo,
     // this.keyboardShortcutConfig.disconnect,
-    // this.keyboardShortcutConfig.uncount,
+    this.keyboardShortcutConfig.uncount,
     // result.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
     // this.keyboardShortcutConfig.togglePolarOverride,
     // result.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));

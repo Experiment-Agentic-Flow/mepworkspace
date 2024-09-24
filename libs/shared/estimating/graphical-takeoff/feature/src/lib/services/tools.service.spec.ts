@@ -210,10 +210,9 @@ describe('ToolsService', () => {
         toolsProvider.paste,
         toolsProvider.undo,
         toolsProvider.disconnect,
-        toolsProvider.uncount,
-        toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
+        //        toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
         toolsProvider.togglePolarOverride,
-        toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
+        //      toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
         toolsProvider.toggleAddersAndElevations,
       ]);
     });
@@ -229,10 +228,9 @@ describe('ToolsService', () => {
         toolsProvider.paste,
         toolsProvider.undo,
         toolsProvider.disconnect,
-        toolsProvider.uncount,
-        toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
+        //        toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
         toolsProvider.togglePolarOverride,
-        toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
+        //      toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
       ]);
     });
 
