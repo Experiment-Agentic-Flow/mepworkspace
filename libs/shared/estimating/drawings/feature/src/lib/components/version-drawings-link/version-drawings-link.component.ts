@@ -6,6 +6,8 @@ import { DrawingVersioningFailure } from '@hcworkspace/shared/estimating/drawing
 import { ExtendedDrawing } from '../../models/extended-drawing';
 import { Guid } from 'guid-typescript';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
+import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 
 @Component({
   selector: 'mep-version-drawings-link',
@@ -16,6 +18,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
   @Input() selectedDrawings: Drawing[]; 
   unsubscribe$ = new Subject<void>();
+  versionDrawingsSuccess: SnackbarConfig = null;
   
   selectedCurrentDrawing: Drawing;
   drawingsSelectedQuantity: string;
@@ -159,25 +162,36 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   
 
   showDrawingVersioningResults(results: VersionDrawingRequest[]) {
-    //mock results based on selected linked drawings
-    const correlationId = Guid.create().toString();
     const drawingVersioningResults = {      
       totalSuccesses: results.filter(r => r.completedSuccesfully === true).length,
       totalFailures: results.filter(r => r.completedSuccesfully === false).length,
       failures: []
     };
     results.forEach(result => {
-      drawingVersioningResults.failures.push({ 
-        correlationId: result.correlationId,
-        originalDrawingId: result.originalDrawingId, 
-        originalDrawingName: result.originalDrawingName,
-        revisedDrawingId: result.revisedDrawingId,
-        estimateId: result.estimateId,
-      });
+      if (!result.completedSuccesfully){
+        drawingVersioningResults.failures.push({ 
+          correlationId: result.correlationId,
+          originalDrawingId: result.originalDrawingId, 
+          originalDrawingName: result.originalDrawingName,
+          revisedDrawingId: result.revisedDrawingId,
+          estimateId: result.estimateId,
+        });
+      }
     });
 
-    this.failures = drawingVersioningResults.failures;
-    this.failuresDialogVisible = drawingVersioningResults.totalFailures > 0;
+    if (results.length > 0 && drawingVersioningResults.totalSuccesses === results.length) {
+      this.versionDrawingsSuccess = {
+        id: SnackbarNames.AutoAlignSuccess,
+        content: `${drawingVersioningResults.totalSuccesses} drawings successfully versioned and annotations copied.`,
+        type: 'snack-success',
+        icon: 'fa fa-check-circle',
+      };
+    }
+    else{
+      this.failures = drawingVersioningResults.failures;
+      this.failuresDialogVisible = true;
+    }
+    this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
   }
 
 
