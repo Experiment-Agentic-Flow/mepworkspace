@@ -94,3 +94,5 @@ export const activateAddToRunTool = createAction('[SharedGraphicalTakeoff Page] 
 export const uncountAnnotation = createAction('[SharedGraphicalTakeoff Page] Uncount Annotation');
 
 export const disconnect = createAction('[SharedGraphicalTakeoff Page] Disconnect');
+
+export const togglePolarOverride = createAction('[SharedGraphicalTakeoff Page] Toggle Polar Override');

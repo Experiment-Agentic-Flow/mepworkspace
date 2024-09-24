@@ -353,7 +353,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       //     this.keyboardShortcutConfig.disconnect,
       //   ])
       // );
-      // result.push(this.keyboardShortcutConfig.togglePolarOverride);
+      result.push(this.keyboardShortcutConfig.togglePolarOverride);
       // result.push(this.keyboardShortcutConfig.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount])));
       result.push(this.keyboardShortcutConfig.autoCountSearch);
       result.push(this.keyboardShortcutConfig.addToRun);

@@ -261,4 +261,20 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(disconnect.description).toBe('takeoff.footer.disconnect');
     });
   });
+
+  describe('togglePolarOverride', () => {
+    it('should toggle polar override', async () => {
+      stateService.keyboardShortcuts$ = of({
+        polar: 'Ctrl',
+      });
+
+      const { togglePolarOverride } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      togglePolarOverride.callback();
+      expect(sharedGraphicalTakeoffFacade.togglePolarOverride).toHaveBeenCalled();
+
+      expect(await firstValueFrom(togglePolarOverride.combo$)).toBe('Ctrl');
+      expect(togglePolarOverride.description).toBe('takeoff.footer.activatePolarMode');
+    });
+  });
 });

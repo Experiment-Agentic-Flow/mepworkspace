@@ -354,9 +354,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       case COMMAND.togglePolar:
         this.canvasManager.setPolarMode(!canvasCommand.state);
         break;
-      case COMMAND.togglePolarOverride:
-        this.canvasManager.togglePolarModeOverride();
-        break;
       case COMMAND.togglePointText:
         this.canvasManager.togglePointText(!canvasCommand.state);
         break;

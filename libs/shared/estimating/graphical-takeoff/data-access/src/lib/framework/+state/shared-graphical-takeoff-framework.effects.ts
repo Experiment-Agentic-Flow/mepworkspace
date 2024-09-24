@@ -20,6 +20,7 @@ import { CanvasManager } from '../canvas-manager';
 import { TOOLS } from '../config/constants';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
 import { DisconnectUtils } from '../core/utilities.disconnect';
+import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import { ActiveCanvasService } from './active.canvas.service';
 
@@ -249,6 +250,17 @@ export class SharedGraphicalTakeoffFrameworkEffects {
         ofType(SharedGraphicalTakeoffActions.disconnect),
         tap((_) => {
           DisconnectUtils.isDisconnectIsActive = true;
+        })
+      ),
+    { dispatch: false }
+  );
+
+  togglePolarOverride$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.togglePolarOverride),
+        tap((_) => {
+          PolarUtils.override = true;
         })
       ),
     { dispatch: false }

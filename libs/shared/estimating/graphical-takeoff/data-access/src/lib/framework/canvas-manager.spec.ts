@@ -2045,18 +2045,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('setPolarMode', () => {
-    it('should activate polar override', () => {
-      PolarUtils.override = false;
-
-      canvasManager.togglePolarModeOverride();
-      expect(PolarUtils.override).toEqual(true);
-
-      canvasManager.togglePolarModeOverride();
-      expect(PolarUtils.override).toEqual(true);
-    });
-  });
-
   describe('setDrawingCompareMode', () => {
     [true, false].forEach((value) => {
       it(`should set the drawing compare mode state to ${value}`, () => {
