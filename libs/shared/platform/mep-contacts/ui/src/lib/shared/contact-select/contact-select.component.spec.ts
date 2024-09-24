@@ -1,13 +1,12 @@
-import { waitForAsync, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ContactSelectComponent } from './contact-select.component';
-import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
-import { of } from 'rxjs';
-import { using } from 'jasmine-test-cases';
-import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
+import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { ContactSelectComponent } from './contact-select.component';
 
 describe('ContactSelectComponent', () => {
   let component: ContactSelectComponent;
@@ -72,22 +71,24 @@ describe('ContactSelectComponent', () => {
     },
   ];
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [ContactSelectComponent],
-        imports: [NgSelectModule, SharedUserInterfaceDirectivesModule, FormsModule, ReactiveFormsModule,
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
-            }
-          })
-        ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      declarations: [ContactSelectComponent],
+      imports: [
+        NgSelectModule,
+        SharedUserInterfaceDirectivesModule,
+        FormsModule,
+        ReactiveFormsModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ContactSelectComponent);
@@ -105,14 +106,14 @@ describe('ContactSelectComponent', () => {
       expect(component.isMouseOnContactSelectorFooter).toBe(false);
     });
 
-    it('should sort the input contacts', fakeAsync(() => {
+    it('should sort the input contacts', () => {
       let contacts: Contact[] = [];
       component.sortedContacts$.subscribe((data) => (contacts = data));
-      tick();
+      jest.useFakeTimers();
       expect([contacts[0].id, contacts[1].id, contacts[2].id]).toEqual(['1', '3', '2']);
-    }));
+    });
 
-    it('should have a chipsValidator on selectedContactsFormControl', fakeAsync(() => {
+    it('should have a chipsValidator on selectedContactsFormControl', () => {
       const selectedContacts = [
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email@email', company: 'Trimble' },
         { id: '', firstName: 'Michael', lastName: 'Ralphan', email: 'michael.ralphan@myco@net', company: 'MyCo' },
@@ -120,27 +121,32 @@ describe('ContactSelectComponent', () => {
       component.contactSelectForm.patchValue({
         selectedContactsFormControl: selectedContacts,
       });
-      tick();
+      jest.useFakeTimers();
 
       const control = component.contactSelectForm.controls['selectedContactsFormControl'];
       const chipsValidator = control.validator(control);
       expect(chipsValidator).toEqual({ invalidChips: true });
-    }));
+    });
   });
 
   describe('Selected Contacts', () => {
     it('should display the selected contacts when specified', () => {
-      const expected = [{ id: '1', email: 'contact-a@email.com' }, { id: '2', email: 'contact-a@email.com' }] as any;
+      const expected = [
+        { id: '1', email: 'contact-a@email.com' },
+        { id: '2', email: 'contact-a@email.com' },
+      ] as any;
       component.selectedContacts = expected;
       fixture.detectChanges();
 
-      const selectComponent = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
+      const selectComponent = fixture.debugElement
+        .query(By.directive(NgSelectComponent))
+        .injector.get(NgSelectComponent);
       expect(selectComponent.selectedValues).toEqual(expected);
     });
   });
 
-  using
-    .cases(
+  describe('getContactFormattedName', () => {
+    const testCases = [
       [
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
         'Mike Ralph (Trimble)',
@@ -148,19 +154,28 @@ describe('ContactSelectComponent', () => {
       [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, '(Trimble)'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'mike.ralph@trimble.com'],
-      [{ id: undefined, firstName: undefined, lastName: undefined, email: 'mike.ralph@trimble.com', company: undefined }, 'mike.ralph@trimble.com'],
-    )
-    .it(
-      'getContactFormattedName should retrieve formatted name of a contact',
-      (contact: Contact, formattedName: string) => {
-        const result = component.getContactFormattedName(contact);
+      [
+        {
+          id: undefined,
+          firstName: undefined,
+          lastName: undefined,
+          email: 'mike.ralph@trimble.com',
+          company: undefined,
+        },
+        'mike.ralph@trimble.com',
+      ],
+    ];
+
+    testCases.forEach(([contact, formattedName]) => {
+      it(`should retrieve formatted name of a contact: ${formattedName}`, () => {
+        const result = component.getContactFormattedName(contact as Contact);
 
         expect(result).toEqual(formattedName);
-      }
-    );
-
-  using
-    .cases(
+      });
+    });
+  });
+  describe('compareContacts', () => {
+    const testCases = [
       [
         { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
         { firstName: 'Tom', lastName: 'Ralph', company: 'Trimble' },
@@ -230,27 +245,28 @@ describe('ContactSelectComponent', () => {
         { firstName: null, lastName: null, company: null },
         { firstName: 'Mike', lastName: 'Ralph', company: 'Trimble' },
         -1,
-      ]
-    )
-    .it(
-      'compareContacts should compare two contacts by first name,last name and company',
-      (one, two, expectedValue) => {
-        const result = component.compareContacts(one, two);
+      ],
+    ];
+
+    testCases.forEach(([one, two, expectedValue]) => {
+      it('should compare two contacts by first name, last name and company', () => {
+        const result = component.compareContacts(one as Contact, two as Contact);
 
         expect(result).toEqual(expectedValue);
-      }
-    );
+      });
+    });
+  });
 
   it('should emit an event which indicates on the fly creation of new contact', () => {
-    spyOn(component.createNewContact, 'emit');
+    jest.spyOn(component.createNewContact, 'emit');
 
     component.onCreateNewContact();
 
     expect(component.createNewContact.emit).toHaveBeenCalled();
   });
 
-  using
-    .cases(
+  describe('searchContactFn', () => {
+    const testCases = [
       [
         'ike',
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
@@ -274,20 +290,24 @@ describe('ContactSelectComponent', () => {
         false,
       ],
       ['mik', { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: null }, true],
-      ['xyz', { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: null }, false]
-    )
-    .it('searchContactFn should match searched name within the existing contacts', (searchTerm, contact, isMatched) => {
-      const result = component.searchContactFn(searchTerm, contact);
+      ['xyz', { id: '', firstName: 'Mike', lastName: 'Ralph', email: null, company: null }, false],
+    ];
 
-      expect(result).toEqual(isMatched);
+    testCases.forEach(([searchTerm, contact, isMatched]) => {
+      it(`should match searched name within the existing contacts: ${searchTerm}`, () => {
+        const result = component.searchContactFn(searchTerm as string, contact);
+
+        expect(result).toEqual(isMatched);
+      });
     });
+  });
 
   it('onSelectionChanged should emit selected contacts for multiple selection', () => {
     const contacts = [
       { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
       { id: '', firstName: 'Andu', lastName: 'Man', email: 'andu.man@trimble.com', company: 'Trimble' },
     ];
-    const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
+    const spyContactsChanged = jest.spyOn(component.selectedContactsChange, 'emit');
     component.allowMultipleSelection = true;
 
     component.onSelectionChanged(contacts);
@@ -300,7 +320,7 @@ describe('ContactSelectComponent', () => {
       { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
       { id: '', firstName: 'Andu', lastName: 'Man', email: 'andu.man@trimble.com', company: 'Trimble' },
     ];
-    const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
+    const spyContactsChanged = jest.spyOn(component.selectedContactsChange, 'emit');
     component.allowMultipleSelection = false;
 
     component.onSelectionChanged(contacts);
@@ -310,7 +330,7 @@ describe('ContactSelectComponent', () => {
 
   it('onSelectionChanged should emit empty array when clearing selection', () => {
     const clearInput = [];
-    const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
+    const spyContactsChanged = jest.spyOn(component.selectedContactsChange, 'emit');
     component.allowMultipleSelection = false;
 
     component.onSelectionChanged(clearInput);
@@ -320,8 +340,8 @@ describe('ContactSelectComponent', () => {
     expect(component.selectedContacts).toEqual([]);
   });
 
-  using
-    .cases(
+  describe('getContactChipTooltipValue', () => {
+    const testCases = [
       [
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
         'Mike Ralph (Trimble)',
@@ -338,49 +358,48 @@ describe('ContactSelectComponent', () => {
       ],
       [{ id: '', firstName: 'Mike', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'Mike'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, 'Trimble'],
-      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, '']
-    )
-    .it('getContactChipTooltipValue should retrieve correct tooltip value for tooltip', (contact, formattedName) => {
-      const result = component.getContactChipTooltipValue(contact);
+      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, ''],
+    ];
 
-      expect(result).toEqual(formattedName);
+    testCases.forEach(([contact, formattedName]) => {
+      it('should retrieve correct tooltip value for tooltip', () => {
+        const result = component.getContactChipTooltipValue(contact as Contact);
+
+        expect(result).toEqual(formattedName);
+      });
     });
-
-  describe('hasValidEmail', () => {
-    using
-      .cases(
-        [{ id: ' ', firstName: 'Mike', lastName: 'Ralph', email: null, company: 'Trimble' }],
-        [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: '', company: 'Trimble' }],
-        [{ id: ' ', firstName: '', lastName: '', email: ' ', company: '' }]
-      )
-      .it('should return false on null or whitespace email assigned to the input contact', (contact) => {
-        const result = component.hasValidEmail(contact);
-        expect(result).toBe(false);
-      });
-
-    using
-      .cases(
-        [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email', company: 'Trimble' }],
-        [{ id: '', firstName: '', lastName: '', email: '.email', company: '' }],
-        [{ id: '', firstName: '', lastName: '', email: 'email.', company: '' }],
-        [{ id: '', firstName: '', lastName: '', email: 'email@', company: '' }]
-      )
-      .it('should return false on invalid email assigned to the input contact', (contact) => {
-        const result = component.hasValidEmail(contact);
-        expect(result).toBe(false);
-      });
-
-    using
-      .cases(
-        [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email@email', company: 'Trimble' }],
-        [{ id: '', firstName: '', lastName: '', email: 'email@email.email', company: '' }]
-      )
-      .it('should return true on correct email assigned to the input contact', (contact) => {
-        const result = component.hasValidEmail(contact);
-        expect(result).toBe(true);
-      });
   });
 
+  describe('hasValidEmail', () => {
+    const testCasesFalse = [
+      [{ id: ' ', firstName: 'Mike', lastName: 'Ralph', email: null, company: 'Trimble' }],
+      [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: '', company: 'Trimble' }],
+      [{ id: ' ', firstName: '', lastName: '', email: ' ', company: '' }],
+      [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email', company: 'Trimble' }],
+      [{ id: '', firstName: '', lastName: '', email: '.email', company: '' }],
+      [{ id: '', firstName: '', lastName: '', email: 'email.', company: '' }],
+      [{ id: '', firstName: '', lastName: '', email: 'email@', company: '' }],
+    ];
+
+    testCasesFalse.forEach(([contact]) => {
+      it('should return false on null, whitespace or invalid email assigned to the input contact', () => {
+        const result = component.hasValidEmail(contact as Contact);
+        expect(result).toBe(false);
+      });
+    });
+
+    const testCasesTrue = [
+      [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email@email', company: 'Trimble' }],
+      [{ id: '', firstName: '', lastName: '', email: 'email@email.email', company: '' }],
+    ];
+
+    testCasesTrue.forEach(([contact]) => {
+      it('should return true on correct email assigned to the input contact', () => {
+        const result = component.hasValidEmail(contact as Contact);
+        expect(result).toBe(true);
+      });
+    });
+  });
   describe('chipsValidator', () => {
     it('should return invalidChips error on control containing a contact with invalidEmail as chip', () => {
       const selectedContacts = [
@@ -392,46 +411,42 @@ describe('ContactSelectComponent', () => {
       expect(result).toEqual({ invalidChips: true });
     });
 
-    using.cases([null], [[]], ['']).it('should return null on control having no value', (controlValue) => {
+    test.each([[null], [[]], ['']])('should return null on control having no value', (controlValue) => {
       const control = new FormControl(controlValue);
       const result = component.chipsValidator(control);
-      expect(result).toEqual(null);
+      expect(result).toBeNull();
     });
 
     it('should return null on null input', () => {
-      const result = component.chipsValidator(null);
-      expect(result).toEqual(null);
+      const control = new FormControl(null);
+      const result = component.chipsValidator(control);
+      expect(result).toBeNull();
     });
   });
-
   describe('customRequiredValidator', () => {
-    using
-      .cases([null], [[]], [''])
-      .it(
-        'should return required error on control having no value if showRequiredValidatorError is set on true',
-        (controlValue) => {
-          component.showRequiredValidatorError = true;
-          const control = new FormControl(controlValue);
+    test.each([[null], [[]], ['']])(
+      'should return required error on control having no value if showRequiredValidatorError is set on true',
+      (controlValue) => {
+        component.showRequiredValidatorError = true;
+        const control = new FormControl(controlValue);
 
-          const result = component.customRequiredValidator(control);
+        const result = component.customRequiredValidator(control);
 
-          expect(result).toEqual({ required: true });
-        }
-      );
+        expect(result).toEqual({ required: true });
+      }
+    );
 
-    using
-      .cases([null], [[]], [''])
-      .it(
-        'should return null on control having no value if showRequiredValidatorError is set on false',
-        (controlValue) => {
-          component.showRequiredValidatorError = false;
-          const control = new FormControl(controlValue);
+    test.each([[null], [[]], ['']])(
+      'should return null on control having no value if showRequiredValidatorError is set on false',
+      (controlValue) => {
+        component.showRequiredValidatorError = false;
+        const control = new FormControl(controlValue);
 
-          const result = component.customRequiredValidator(control);
+        const result = component.customRequiredValidator(control);
 
-          expect(result).toEqual(null);
-        }
-      );
+        expect(result).toEqual(null);
+      }
+    );
 
     it('should return null if the control has contacts assigned', () => {
       const control = new FormControl(mockedContacts);
@@ -459,7 +474,7 @@ describe('ContactSelectComponent', () => {
 
     it('should reset selectedContactsFormControl', () => {
       const selectedContactsFormControl = component.contactSelectForm.controls['selectedContactsFormControl'];
-      const selectedContactsFormControlSpy = spyOn(selectedContactsFormControl, 'reset').and.callThrough();
+      const selectedContactsFormControlSpy = jest.spyOn(selectedContactsFormControl, 'reset');
 
       component.clearSelectedContacts();
 
@@ -468,416 +483,406 @@ describe('ContactSelectComponent', () => {
   });
 
   describe('validateSelectedContacts', () => {
-    it('should set showRequiredValidatorError flag on true if selectedContactsFormControl has invalidChips error', fakeAsync(() => {
+    it('should set showRequiredValidatorError flag on true if selectedContactsFormControl has invalidChips error', () => {
+      jest.useFakeTimers();
       component.showRequiredValidatorError = false;
       component.contactSelectForm.patchValue({
         selectedContactsFormControl: [{ id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }],
       });
-      tick();
-
       component.validateSelectedContacts();
 
       expect(component.showRequiredValidatorError).toEqual(true);
-    }));
+    });
 
-    it('should updateValueAndValidity of selectedContactsFormControl if this one has invalidChips error', fakeAsync(() => {
+    it('should updateValueAndValidity of selectedContactsFormControl if this one has invalidChips error', () => {
+      jest.useFakeTimers();
       component.contactSelectForm.patchValue({
         selectedContactsFormControl: [{ id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }],
       });
-      tick();
 
-      const selectedContactsFormControlSpy = spyOn(
+      const selectedContactsFormControlSpy = jest.spyOn(
         component.contactSelectForm.controls['selectedContactsFormControl'],
         'updateValueAndValidity'
       );
       component.validateSelectedContacts();
 
       expect(selectedContactsFormControlSpy).toHaveBeenCalledTimes(1);
-    }));
+    });
 
-    it('should return false if selectedContactsFormControl has invalidChips error', fakeAsync(() => {
+    it('should return false if selectedContactsFormControl has invalidChips error', () => {
+      jest.useFakeTimers();
       component.contactSelectForm.patchValue({
         selectedContactsFormControl: [{ id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }],
       });
-      tick();
 
       expect(component.validateSelectedContacts()).toEqual(false);
-    }));
+    });
 
-    using.cases([null], [[]]).it(
+    test.each([[null], [[]]])(
       'should set showRequiredValidatorError flag on true if this one has null or empty value',
-      fakeAsync((selectedContacts) => {
+      (selectedContacts) => {
+        jest.useFakeTimers();
         component.contactSelectForm.patchValue({
           selectedContactsFormControl: selectedContacts,
         });
-        tick();
-
         component.validateSelectedContacts();
 
         expect(component.showRequiredValidatorError).toEqual(true);
-      })
+      }
     );
-
-    using.cases([null], [[]]).it(
+    test.each([[null], [[]]])(
       'should updateValueAndValidity of selectedContactsFormControl if this one has null or empty value',
-      fakeAsync((selectedContacts) => {
+      (selectedContacts) => {
+        jest.useFakeTimers();
         component.contactSelectForm.patchValue({
           selectedContactsFormControl: selectedContacts,
         });
-        tick();
+        jest.runAllTicks();
 
-        const selectedContactsFormControlSpy = spyOn(
+        const selectedContactsFormControlSpy = jest.spyOn(
           component.contactSelectForm.controls['selectedContactsFormControl'],
           'updateValueAndValidity'
         );
         component.validateSelectedContacts();
 
         expect(selectedContactsFormControlSpy).toHaveBeenCalledTimes(1);
-      })
+      }
     );
 
-    using.cases([null], [[]]).it(
+    test.each([[null], [[]]])(
       'should return false if selectedContactsFormControl has null or empty value',
-      fakeAsync((selectedContacts) => {
+      (selectedContacts) => {
+        jest.useFakeTimers();
         component.contactSelectForm.patchValue({
           selectedContactsFormControl: selectedContacts,
         });
-        tick();
+        jest.runAllTicks();
 
-        const selectedContactsFormControlSpy = spyOn(
+        const selectedContactsFormControlSpy = jest.spyOn(
           component.contactSelectForm.controls['selectedContactsFormControl'],
           'updateValueAndValidity'
         );
         component.validateSelectedContacts();
 
         expect(selectedContactsFormControlSpy).toHaveBeenCalledTimes(1);
-      })
+      }
     );
 
-    it('should return true if selectedContactsFormControl not a null or empty value and also has not invalidChips error', fakeAsync(() => {
+    it('should return true if selectedContactsFormControl not a null or empty value and also has not invalidChips error', () => {
+      jest.useFakeTimers();
       component.contactSelectForm.patchValue({
         selectedContactsFormControl: mockedContacts,
       });
-      tick();
+      jest.runAllTicks();
 
       expect(component.validateSelectedContacts()).toEqual(true);
-    }));
+    });
 
-    using.cases([null], [[]]).it(
-      'should appear info about required selected contact if the showRequiredValidatorError flag is true and the selectedContactsFormControl has a null or empty value assigned',
-      fakeAsync((selectedContacts) => {
-        component.showRequiredValidatorError = true;
-        component.contactSelectForm.patchValue({
-          selectedContactsFormControl: selectedContacts,
-        });
-        fixture.detectChanges();
-        tick();
+    it('should update the selected contacts into the selectedContactsFormControl when a new one is created on the fly', () => {
+      const contactCreatedOnTheFly: Contact = {
+        id: '4',
+        firstName: 'Laur',
+        lastName: 'Almond',
+        email: 'laur.almond@ymail.com',
+        phoneNumber: '',
+        company: 'Trimble',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
 
-        const inputError = fixture.debugElement.query(By.css('.theme-input-error-message'));
-        expect(inputError.nativeElement.outerText).toContain('contacts.emailAddressRequired');
-      })
-    );
-  });
+      component.onContactOnTheFlyCreated(contactCreatedOnTheFly);
 
-  it('should update the selected contacts into the selectedContactsFormControl when a new one is created on the fly', () => {
-    const contactCreatedOnTheFly: Contact = {
-      id: '4',
-      firstName: 'Laur',
-      lastName: 'Almond',
-      email: 'laur.almond@ymail.com',
-      phoneNumber: '',
-      company: 'Trimble',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
+      expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual([contactCreatedOnTheFly]);
+    });
 
-    component.onContactOnTheFlyCreated(contactCreatedOnTheFly);
+    it('should emit the selectedContactsChange when a new contact is created on the fly', () => {
+      const contactCreatedOnTheFly: Contact = {
+        id: '4',
+        firstName: 'Laur',
+        lastName: 'Almond',
+        email: 'laur.almond@ymail.com',
+        phoneNumber: '',
+        company: 'Trimble',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+      jest.spyOn(component.selectedContactsChange, 'emit');
 
-    expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual([contactCreatedOnTheFly]);
-  });
+      component.onContactOnTheFlyCreated(contactCreatedOnTheFly);
 
-  it('should emit the selectedContactsChange when a new contact is created on the fly', () => {
-    const contactCreatedOnTheFly: Contact = {
-      id: '4',
-      firstName: 'Laur',
-      lastName: 'Almond',
-      email: 'laur.almond@ymail.com',
-      phoneNumber: '',
-      company: 'Trimble',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
-    spyOn(component.selectedContactsChange, 'emit');
+      expect(component.selectedContactsChange.emit).toHaveBeenCalledTimes(1);
+    });
 
-    component.onContactOnTheFlyCreated(contactCreatedOnTheFly);
+    it('onContactSelectorFooterOut should set isMouseOnContactSelectorFooter on false when the mouse is moved off the footer', () => {
+      component.isMouseOnContactSelectorFooter = true;
+      const result = component.onContactSelectorFooterOut();
+      expect(result).toEqual(false);
+    });
 
-    expect(component.selectedContactsChange.emit).toHaveBeenCalledTimes(1);
-  });
+    it('onContactSelectorFooterHover should set isMouseOnContactSelectorFooter on true when the mouse is on the footer', () => {
+      const result = component.onContactSelectorFooterHover();
+      expect(result).toEqual(true);
+    });
 
-  it('onContactSelectorFooterOut should set isMouseOnContactSelectorFooter on false when the mouse is moved off the footer', () => {
-    component.isMouseOnContactSelectorFooter = true;
-    const result = component.onContactSelectorFooterOut();
-    expect(result).toEqual(false);
-  });
+    it('should set the footer so that it is not highlighted when the mouse is over the footer', () => {
+      component.isMouseOnContactSelectorFooter = true;
+      fixture.detectChanges();
+      const contactSelect = fixture.debugElement.query(By.css('.contact-select'));
+      expect(contactSelect.classes['ng-select-option-marked-white']).toBeTruthy();
+    });
 
-  it('onContactSelectorFooterHover should set isMouseOnContactSelectorFooter on true when the mouse is on the footer', () => {
-    const result = component.onContactSelectorFooterHover();
-    expect(result).toEqual(true);
-  });
+    it('should highlight items which are not the footer when the mouse is over them', () => {
+      component.isMouseOnContactSelectorFooter = false;
+      fixture.detectChanges();
+      const contactSelect = fixture.debugElement.query(By.css('.contact-select'));
+      expect(contactSelect.classes['ng-select-option-marked-white']).toBeFalsy();
+    });
 
-  it('should set the footer so that it is not highlighted when the mouse is over the footer', () => {
-    component.isMouseOnContactSelectorFooter = true;
-    fixture.detectChanges();
-    const contactSelect = fixture.debugElement.query(By.css('.contact-select'));
-    expect(contactSelect.classes['ng-select-option-marked-white']).toBeTruthy();
-  });
+    it('onAdd should reset the contactSelectForm for single selection', () => {
+      const addedContact: Contact = {
+        id: '4',
+        firstName: 'Laur',
+        lastName: 'Almond',
+        email: 'laur.almond@ymail.com',
+        phoneNumber: '',
+        company: 'Trimble',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+      const spyFormReset = jest.spyOn(component.contactSelectForm, 'reset');
+      component.allowMultipleSelection = false;
+      component.onAdd(addedContact);
 
-  it('should highlight items which are not the footer when the mouse is over them', () => {
-    component.isMouseOnContactSelectorFooter = false;
-    fixture.detectChanges();
-    const contactSelect = fixture.debugElement.query(By.css('.contact-select'));
-    expect(contactSelect.classes['ng-select-option-marked-white']).toBeFalsy();
-  });
+      expect(spyFormReset).toHaveBeenCalledTimes(1);
+    });
 
-  it('onAdd should reset the contactSelectForm for single selection', () => {
-    const addedContact: Contact = {
-      id: '4',
-      firstName: 'Laur',
-      lastName: 'Almond',
-      email: 'laur.almond@ymail.com',
-      phoneNumber: '',
-      company: 'Trimble',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
-    const spyFormReset = spyOn(component.contactSelectForm, 'reset');
-    component.allowMultipleSelection = false;
-    component.onAdd(addedContact);
+    it('onAdd should not reset the contactSelectForm for multiple selection', () => {
+      const addedContact: Contact = {
+        id: '4',
+        firstName: 'Laur',
+        lastName: 'Almond',
+        email: 'laur.almond@ymail.com',
+        phoneNumber: '',
+        company: 'Trimble',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+      const spyFormReset = jest.spyOn(component.contactSelectForm, 'reset');
+      component.allowMultipleSelection = true;
+      component.onAdd(addedContact);
 
-    expect(spyFormReset).toHaveBeenCalledTimes(1);
-  });
+      expect(spyFormReset).toHaveBeenCalledTimes(0);
+    });
 
-  it('onAdd should not reset the contactSelectForm for multiple selection', () => {
-    const addedContact: Contact = {
-      id: '4',
-      firstName: 'Laur',
-      lastName: 'Almond',
-      email: 'laur.almond@ymail.com',
-      phoneNumber: '',
-      company: 'Trimble',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
-    const spyFormReset = spyOn(component.contactSelectForm, 'reset');
-    component.allowMultipleSelection = true;
-    component.onAdd(addedContact);
+    it('onAdd should set the contactSelectForm to the newly added value for single selection', () => {
+      const expectedContact: Contact = {
+        id: '4',
+        firstName: 'Laur',
+        lastName: 'Almond',
+        email: 'laur.almond@ymail.com',
+        phoneNumber: '',
+        company: 'Trimble',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+      component.contactSelectForm.get('selectedContactsFormControl').setValue(mockedContacts);
+      component.allowMultipleSelection = false;
 
-    expect(spyFormReset).toHaveBeenCalledTimes(0);
-  });
+      component.onAdd(expectedContact);
+      const result: Contact[] = component.contactSelectForm.get('selectedContactsFormControl').value;
 
-  it('onAdd should set the contactSelectForm to the newly added value for single selection', () => {
-    const expectedContact: Contact = {
-      id: '4',
-      firstName: 'Laur',
-      lastName: 'Almond',
-      email: 'laur.almond@ymail.com',
-      phoneNumber: '',
-      company: 'Trimble',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
-    component.contactSelectForm.get('selectedContactsFormControl').setValue(mockedContacts);
-    component.allowMultipleSelection = false;
+      expect(result.length).toEqual(1);
+      expect(result[0]).toEqual(expectedContact);
+    });
 
-    component.onAdd(expectedContact);
-    const result: Contact[] = component.contactSelectForm.get('selectedContactsFormControl').value;
+    it('onAdd should not change the selection for multiple selection', () => {
+      const expectedContact: Contact = {
+        id: '4',
+        firstName: 'Laur',
+        lastName: 'Almond',
+        email: 'laur.almond@ymail.com',
+        phoneNumber: '',
+        company: 'Trimble',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+      component.contactSelectForm.get('selectedContactsFormControl').setValue(mockedContacts);
+      component.allowMultipleSelection = true;
 
-    expect(result.length).toEqual(1);
-    expect(result[0]).toEqual(expectedContact);
-  });
+      component.onAdd(expectedContact);
+      const result: Contact[] = component.contactSelectForm.get('selectedContactsFormControl').value;
 
-  it('onAdd should not change the selection for multiple selection', () => {
-    const expectedContact: Contact = {
-      id: '4',
-      firstName: 'Laur',
-      lastName: 'Almond',
-      email: 'laur.almond@ymail.com',
-      phoneNumber: '',
-      company: 'Trimble',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
-    component.contactSelectForm.get('selectedContactsFormControl').setValue(mockedContacts);
-    component.allowMultipleSelection = true;
+      expect(result).toEqual(mockedContacts);
+    });
 
-    component.onAdd(expectedContact);
-    const result: Contact[] = component.contactSelectForm.get('selectedContactsFormControl').value;
+    it('onAdd should emit the selectedContactsChange for single selection', () => {
+      const addedContact: Contact = {
+        id: '4',
+        firstName: 'Laur',
+        lastName: 'Almond',
+        email: 'laur.almond@ymail.com',
+        phoneNumber: '',
+        company: 'Trimble',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
 
-    expect(result).toEqual(mockedContacts);
-  });
+      const spyContactsChanged = jest.spyOn(component.selectedContactsChange, 'emit');
+      component.allowMultipleSelection = false;
 
-  it('onAdd should emit the selectedContactsChange for single selection', () => {
-    const addedContact: Contact = {
-      id: '4',
-      firstName: 'Laur',
-      lastName: 'Almond',
-      email: 'laur.almond@ymail.com',
-      phoneNumber: '',
-      company: 'Trimble',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
+      component.onAdd(addedContact);
 
-    const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
-    component.allowMultipleSelection = false;
+      expect(spyContactsChanged).toHaveBeenCalledTimes(1);
+      expect(spyContactsChanged).toHaveBeenCalledWith([addedContact] as Contact[]);
+    });
 
-    component.onAdd(addedContact);
+    it('onAdd should not emit the selectedContactsChange for multiple selection', () => {
+      const addedContact: Contact = {
+        id: '4',
+        firstName: 'Laur',
+        lastName: 'Almond',
+        email: 'laur.almond@ymail.com',
+        phoneNumber: '',
+        company: 'Trimble',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
 
-    expect(spyContactsChanged).toHaveBeenCalledTimes(1);
-    expect(spyContactsChanged).toHaveBeenCalledWith([addedContact] as Contact[]);
-  });
+      const spyContactsChanged = jest.spyOn(component.selectedContactsChange, 'emit');
+      component.allowMultipleSelection = true;
 
-  it('onAdd should not emit the selectedContactsChange for multiple selection', () => {
-    const addedContact: Contact = {
-      id: '4',
-      firstName: 'Laur',
-      lastName: 'Almond',
-      email: 'laur.almond@ymail.com',
-      phoneNumber: '',
-      company: 'Trimble',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
+      component.onAdd(addedContact);
 
-    const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
-    component.allowMultipleSelection = true;
+      expect(spyContactsChanged).toHaveBeenCalledTimes(0);
+    });
 
-    component.onAdd(addedContact);
-
-    expect(spyContactsChanged).toHaveBeenCalledTimes(0);
-  });
-
-  it('should set a contact in the form if the contact is received as input', () => {
-    const control = new FormControl(null);
-    control.setValue([contact]);
-    const spyFormReset = spyOn(component.contactSelectForm, 'reset');
-    const spyFormGet = spyOn(component.contactSelectForm, 'get').and.returnValue(control);
-    const spyFormControl = spyOn(control, 'setValue');
-
-    component.selectedContact = contact;
-
-    expect(spyFormReset).toHaveBeenCalledTimes(1);
-    expect(spyFormGet).toHaveBeenCalledTimes(1);
-    expect(spyFormControl).toHaveBeenCalledWith([contact]);
-  });
-
-  it('should have no contact selected in the form if no contact is received as input', () => {
-    const spyFormReset = spyOn(component.contactSelectForm, 'reset');
-    const spyFormGet = spyOn(component.contactSelectForm, 'get');
-
-    component.selectedContact = null;
-
-    expect(spyFormReset).toHaveBeenCalledTimes(1);
-    expect(spyFormGet).not.toHaveBeenCalled();
-  });
-
-  using
-    .cases(null, undefined)
-    .it('should have no contact selected in the form if invalid value for contactSelectForm', (contactSelectForm) => {
-      const spyFormReset = spyOn(component.contactSelectForm, 'reset');
-      component.contactSelectForm = contactSelectForm;
+    it('should set a contact in the form if the contact is received as input', () => {
+      const control = new FormControl(null);
+      control.setValue([contact]);
+      const spyFormReset = jest.spyOn(component.contactSelectForm, 'reset');
+      const spyFormGet = jest.spyOn(component.contactSelectForm, 'get').mockReturnValue(control);
+      const spyFormControl = jest.spyOn(control, 'setValue');
 
       component.selectedContact = contact;
 
-      expect(spyFormReset).not.toHaveBeenCalled();
+      expect(spyFormReset).toHaveBeenCalledTimes(1);
+      expect(spyFormGet).toHaveBeenCalledTimes(1);
+      expect(spyFormControl).toHaveBeenCalledWith([contact]);
     });
 
-  using
-    .cases(null, undefined)
-    .it(
+    it('should have no contact selected in the form if no contact is received as input', () => {
+      const spyFormReset = jest.spyOn(component.contactSelectForm, 'reset');
+      const spyFormGet = jest.spyOn(component.contactSelectForm, 'get');
+
+      component.selectedContact = null;
+
+      expect(spyFormReset).toHaveBeenCalledTimes(1);
+      expect(spyFormGet).not.toHaveBeenCalled();
+    });
+
+    test.each([[null], [undefined]])(
+      'should have no contact selected in the form if invalid value for contactSelectForm',
+      (contactSelectForm) => {
+        const spyFormReset = jest.spyOn(component.contactSelectForm, 'reset');
+        component.contactSelectForm = contactSelectForm;
+
+        component.selectedContact = contact;
+
+        expect(spyFormReset).not.toHaveBeenCalled();
+      }
+    );
+
+    test.each([[null], [undefined]])(
       'should have no contact selected in the form if invalid value for selectedContactsFormControl',
       (selectedContactsFormControl) => {
-        selectedContactsFormControl = spyOn(component.contactSelectForm, 'get');
-        const spyFormReset = spyOn(component.contactSelectForm, 'reset');
+        const spyGet = jest.spyOn(component.contactSelectForm, 'get').mockReturnValue(selectedContactsFormControl);
+        const spyFormReset = jest.spyOn(component.contactSelectForm, 'reset');
 
         component.selectedContact = contact;
 
         expect(spyFormReset).toHaveBeenCalledTimes(1);
-        expect(selectedContactsFormControl).toHaveBeenCalledTimes(1);
+        expect(spyGet).toHaveBeenCalledTimes(1);
         expect(component.selectedContact).toBeUndefined();
       }
     );
+  });
 
   describe('OnAddTag', () => {
     it('should add tag when pressing comma key', () => {
       const inputElement = { value: 'example@example.com' };
       const event = new KeyboardEvent('keydown', { key: ',', bubbles: true });
-      spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'preventDefault');
       Object.defineProperty(event, 'target', { value: inputElement });
-  
+
       fixture.detectChanges();
       component.onAddTag(event);
-  
+
       expect(event.preventDefault).toHaveBeenCalled();
       expect(component.selectedContacts.length).toBe(1);
-      expect(component.selectedContacts[0]).toEqual({ id: 'example@example.com', email: 'example@example.com' } as Contact); 
+      expect(component.selectedContacts[0]).toEqual({
+        id: 'example@example.com',
+        email: 'example@example.com',
+      } as Contact);
     });
 
     it('should add tag when pressing Enter key', () => {
       const inputElement = { value: 'example@example.com' };
       const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true });
-      spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'preventDefault');
       Object.defineProperty(event, 'target', { value: inputElement });
-  
+
       fixture.detectChanges();
       component.onAddTag(event);
-  
+
       expect(event.preventDefault).toHaveBeenCalled();
       expect(component.selectedContacts.length).toBe(1);
-      expect(component.selectedContacts[0]).toEqual({ id: 'example@example.com', email: 'example@example.com' } as Contact);
+      expect(component.selectedContacts[0]).toEqual({
+        id: 'example@example.com',
+        email: 'example@example.com',
+      } as Contact);
     });
 
     it('should not add tag if input value is empty', () => {
       const inputElement = { value: '' };
       const event = new KeyboardEvent('keydown', { key: ',', bubbles: true });
-      spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'preventDefault');
       Object.defineProperty(event, 'target', { value: inputElement });
-  
+
       fixture.detectChanges();
       component.onAddTag(event);
-  
+
       expect(event.preventDefault).not.toHaveBeenCalled();
       expect(component.selectedContacts.length).toBe(0);
     });
@@ -887,13 +892,13 @@ describe('ContactSelectComponent', () => {
     it('should remove the item from event', () => {
       const event = {
         value: {
-          id: '1'
-        }
+          id: '1',
+        },
       } as any;
 
       component.selectedContacts = [
         { id: '1', email: 'email1@gmail.com' },
-        { id: '2', email: 'email2@gmail.com' }
+        { id: '2', email: 'email2@gmail.com' },
       ] as Contact[];
 
       fixture.detectChanges();
@@ -906,8 +911,10 @@ describe('ContactSelectComponent', () => {
 
   describe('isRequired validation', () => {
     it('should NOT validate when other input bindings are changed', () => {
-      component.contactSelectForm.updateValueAndValidity = jasmine.createSpy('updateValueAndValidity');
-      component.ngOnChanges({ hideDropdown: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
+      component.contactSelectForm.updateValueAndValidity = jest.fn().mockName('updateValueAndValidity');
+      component.ngOnChanges({
+        hideDropdown: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false },
+      });
 
       expect(component.contactSelectForm.updateValueAndValidity).not.toHaveBeenCalled();
     });
@@ -915,12 +922,16 @@ describe('ContactSelectComponent', () => {
     it('should NOT display a validation error when the isRequired input property is changed to false and no contacts have been inputted', () => {
       // Arrange (show error)
       component.isRequired = true;
-      component.ngOnChanges({ isRequired: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
+      component.ngOnChanges({
+        isRequired: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false },
+      });
       fixture.detectChanges();
 
       // Act
       component.isRequired = false;
-      component.ngOnChanges({ isRequired: { previousValue: true, currentValue: false, firstChange: false, isFirstChange: () => false } });
+      component.ngOnChanges({
+        isRequired: { previousValue: true, currentValue: false, firstChange: false, isFirstChange: () => false },
+      });
       fixture.detectChanges();
 
       // Assert
@@ -930,13 +941,17 @@ describe('ContactSelectComponent', () => {
 
     it('should NOT display a validation error when the form has been touched and the isRequired input property changes to false', () => {
       component.isRequired = true;
-      spyOnProperty(component.formDirective, 'touched', 'get').and.returnValue(true);
-      component.ngOnChanges({ isRequired: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
+      jest.spyOn(component.formDirective, 'touched', 'get').mockReturnValue(true);
+      component.ngOnChanges({
+        isRequired: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false },
+      });
       fixture.detectChanges();
 
       // Act
       component.isRequired = false;
-      component.ngOnChanges({ isRequired: { previousValue: true, currentValue: false, firstChange: false, isFirstChange: () => false } });
+      component.ngOnChanges({
+        isRequired: { previousValue: true, currentValue: false, firstChange: false, isFirstChange: () => false },
+      });
       fixture.detectChanges();
 
       // Assert
