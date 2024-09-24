@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingUpdateOrchestratorEffects } from './split-window-drawing-update.orchestrator.effects';
 
@@ -43,7 +43,9 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
         }),
       });
 
-      expect(effects.broadcastUpdateLineItemByChangingAnnotationGroup$).toBeObservable(expected);
+      expect(effects.broadcastUpdateLineItemByChangingAnnotationGroup$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastUpdateLineItemByChangingAnnotationGroup$).toBeObservable(expected);
+      });
     });
   });
 
@@ -78,7 +80,9 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
         a: AnnotationCommands.saveAnnotationGroups(payload),
       });
 
-      expect(effects.broadcastSaveAnnotationGroups$).toBeObservable(expected);
+      expect(effects.broadcastSaveAnnotationGroups$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastSaveAnnotationGroups$).toBeObservable(expected);
+      });
     });
   });
 });

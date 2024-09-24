@@ -1544,8 +1544,14 @@ describe('AnnotationsSelectors', () => {
           filterTakeoffIds: ['estimateLineItemId'],
           isEstimatingFilteringEnabled: true,
           baseFilters: {
-            usersChecked: { userId1: true, userId2: false } as Record<string, boolean>,
-            layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+            users: {
+              userId1: { checked: true, isVisible: true },
+              userId2: { checked: false, isVisible: true },
+            } as Record<string, { checked: boolean; isVisible: boolean }>,
+            layers: {
+              layerId1: { checked: true, isVisible: true },
+              layerId2: { checked: false, isVisible: true },
+            } as Record<string, { checked: boolean; isVisible: boolean }>,
             isNonTakeoffChecked: true,
             isLinkedChecked: false,
             isUnlinkedChecked: false,
@@ -1629,8 +1635,15 @@ describe('AnnotationsSelectors', () => {
           filterTakeoffIds: [],
           isEstimatingFilteringEnabled: false,
           baseFilters: {
-            usersChecked: { userId1: true, userId2: false, userId3: true } as Record<string, boolean>,
-            layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+            users: {
+              userId1: { checked: true, isVisible: true },
+              userId2: { checked: false, isVisible: true },
+              userId3: { checked: true, isVisible: true },
+            } as Record<string, { checked: boolean; isVisible: boolean }>,
+            layers: {
+              layerId1: { checked: true, isVisible: true },
+              layerId2: { checked: false, isVisible: true },
+            } as Record<string, { checked: boolean; isVisible: boolean }>,
             isNonTakeoffChecked: true,
             isLinkedChecked: false,
             isUnlinkedChecked: false,
@@ -1694,8 +1707,15 @@ describe('AnnotationsSelectors', () => {
           filterTakeoffIds: [],
           isEstimatingFilteringEnabled: false,
           baseFilters: {
-            usersChecked: { userId1: true, userId2: false, userId3: true } as Record<string, boolean>,
-            layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+            users: {
+              userId1: { checked: true, isVisible: true },
+              userId2: { checked: false, isVisible: true },
+              userId3: { checked: true, isVisible: true },
+            } as Record<string, { checked: boolean; isVisible: boolean }>,
+            layers: {
+              layerId1: { checked: true, isVisible: true },
+              layerId2: { checked: false, isVisible: true },
+            } as Record<string, { checked: boolean; isVisible: boolean }>,
             isNonTakeoffChecked: false,
             isLinkedChecked: true,
             isUnlinkedChecked: false,
@@ -1765,8 +1785,15 @@ describe('AnnotationsSelectors', () => {
           filterTakeoffIds: [],
           isEstimatingFilteringEnabled: false,
           baseFilters: {
-            usersChecked: { userId1: true, userId2: false, userId3: true } as Record<string, boolean>,
-            layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+            users: {
+              userId1: { checked: true, isVisible: true },
+              userId2: { checked: false, isVisible: true },
+              userId3: { checked: true, isVisible: true },
+            } as Record<string, { checked: boolean; isVisible: boolean }>,
+            layers: {
+              layerId1: { checked: true, isVisible: true },
+              layerId2: { checked: false, isVisible: true },
+            } as Record<string, { checked: boolean; isVisible: boolean }>,
             isNonTakeoffChecked: false,
             isLinkedChecked: false,
             isUnlinkedChecked: true,
@@ -1836,8 +1863,15 @@ describe('AnnotationsSelectors', () => {
           filterTakeoffIds: [],
           isEstimatingFilteringEnabled: false,
           baseFilters: {
-            usersChecked: { userId1: true, userId2: false, userId3: true } as Record<string, boolean>,
-            layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+            users: {
+              userId1: { checked: true, isVisible: true },
+              userId2: { checked: false, isVisible: true },
+              userId3: { checked: true, isVisible: true },
+            } as Record<string, { checked: boolean; isVisible: boolean }>,
+            layers: {
+              layerId1: { checked: true, isVisible: true },
+              layerId2: { checked: false, isVisible: true },
+            } as Record<string, { checked: boolean; isVisible: boolean }>,
             isNonTakeoffChecked: true,
             isLinkedChecked: true,
             isUnlinkedChecked: true,
@@ -1921,8 +1955,12 @@ describe('AnnotationsSelectors', () => {
           filterTakeoffIds: [],
           isEstimatingFilteringEnabled: false,
           baseFilters: {
-            usersChecked: { Unknown: true } as Record<string, boolean>,
-            layersChecked: { default: true } as Record<string, boolean>,
+            users: {
+              Unknown: { checked: true, isVisible: true },
+            } as Record<string, { checked: boolean; isVisible: boolean }>,
+            layers: {
+              default: { checked: true, isVisible: true },
+            } as Record<string, { checked: boolean; isVisible: boolean }>,
             isNonTakeoffChecked: true,
             isLinkedChecked: true,
             isUnlinkedChecked: true,

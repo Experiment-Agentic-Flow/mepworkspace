@@ -70,14 +70,85 @@
   border-bottom-color: $red_dark;
 }
 
+// DevExtreme DataGrid Override
 .dx-datagrid {
   color: $trimble_gray;
 
   tr.dx-header-row td {
-    background: $grid-light !important;
+    background: $white !important;
 
     div.dx-datagrid-text-content {
-      background: $grid-light !important;
+      background: $white !important;
+    }
+  }
+
+  div.dx-datagrid-headers, .dx-datagrid-table .dx-row > td, &.dx-gridbase-container div.dx-datagrid-headers {
+    border: none !important;
+  }
+  .dx-datagrid-content .dx-datagrid-table .dx-row > td {
+    vertical-align: bottom;
+  }
+  &.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td.dx-command-select {
+    padding-bottom: 10px;
+  }
+  .dx-datagrid-content tr.dx-data-row td {
+    padding: 0 !important;
+  }
+  .dx-datagrid-headers + .dx-datagrid-rowsview {
+    border-top: none;
+  }
+
+  tr.dx-header-row td div.dx-datagrid-text-content {
+    font-size: $font-size-12;
+    font-weight: $font-weight-bold;
+    color: $col_trimble_brand_neutral_gray;
+  }
+
+  .dx-datagrid-content tr.dx-data-row td {
+    font-size: $font-size-12;
+    font-weight: $font-weight-regular;
+    color: $col_neutral_gray_10;
+    overflow: unset;
+    text-wrap: wrap;
+    word-break: break-word;
+    &:last-child {
+      padding-right: 16px !important;
+    }
+  }
+
+  .product-data-row {
+    line-height: 18px;
+    padding: 4px 0;
+  }
+
+  .dx-datagrid-content .dx-datagrid-table .dx-row .dx-command-select {
+    width: 48px;
+    min-width: 48px;
+    max-width: 48px;
+  }
+
+  .dx-checkbox .dx-checkbox-icon {
+    border: 2px solid $col_neutral_gray_10;
+    border-color: $col_neutral_gray_10 !important;
+  }
+  .dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
+    background-color: $col_neutral_gray_10 !important;
+  }
+
+  tr.dx-row.dx-header-row td div.dx-datagrid-text-content {
+    padding-left: 0 !important;
+  }
+
+  .dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
+    background-color: $col_neutral_gray_10;
+  }
+
+  tr.dx-row.dx-header-row td div.dx-datagrid-text-content.dx-text-content-alignment-right {
+    justify-content: center;
+
+    &:last-child {
+      justify-content: right;
+      padding-right: 16px;
     }
   }
 
@@ -100,6 +171,7 @@
     border-bottom: 0;
   }
 }
+// DevExtreme DataGrid Override
 
 //To show toaster above all other components
 .dx-overlay-wrapper.dx-toast-wrapper {
@@ -183,6 +255,34 @@
   }
 }
 
+.dx-selectbox-popup-wrapper {
+  &.dx-popup-wrapper > .dx-overlay-content {
+    width: 200px !important;
+  }
+
+  .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
+    background-color: $neutral-prog-grey0_5 !important;
+  }
+
+  .dx-list-item {
+    font-size: $font-size-small;
+    font-weight: $font-weight-regular;
+    line-height: 18px;
+    letter-spacing: 0.15px;
+    color: $buildable-content-primary;
+  }
+
+  .filter-item {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dx-item-content {
+    padding: 7px 12px !important;
+  }
+}
+
 .dx-overlay-content.dx-toast-content.dx-resizable {
   min-height: 2.5rem;
   width: auto !important;
@@ -225,3 +325,57 @@
 #categoryTreeList .dx-treelist-rowsview .dx-treelist-content {
   background: $white !important;
 }
+
+.dx-selectbox {
+  .dx-texteditor-container {
+    align-items: center;
+  }
+  .dx-texteditor-input {
+    font-size: $font-size-small;
+    font-weight: $font-weight-semi-bold;
+    line-height: 18px;
+    letter-spacing: 0.15px;
+    color: $buildable-content-primary;
+    padding: 0;
+    min-height: auto;
+    field-sizing: content;
+  }
+}
+
+.dx-dropdowneditor-button .dx-button-content img {
+  width: 8px;
+  height: 5px;
+}
+
+// DevExtreme Popup Override
+.dx-overlay-content, .dx-item-content, .dx-popup-content {
+  padding: 0;
+}
+.dx-popup-title.dx-toolbar {
+  padding: 24px 24px 16px 24px;
+}
+.dx-toolbar-label > div {
+  width: 471px;
+  font-size: $font-size-20;
+  font-weight: $font-weight-bold;
+  color: $col_light_gray_2;
+  line-height: 27.24px;
+}
+.dx-popup-title .dx-closebutton .dx-icon {
+  font-size: $font-size-22;
+}
+.dx-toolbar-after {
+  right: 12px;
+}
+.dx-toolbar .dx-toolbar-items-container {
+  height: 54px;
+}
+
+.dx-toolbar-label {
+  white-space: normal;
+}
+.dx-toolbar-label > div, .dx-toolbar-label .dx-toolbar-item-content > div {
+  overflow: unset;
+  white-space: normal;
+}
+// DevExtreme Popup Override

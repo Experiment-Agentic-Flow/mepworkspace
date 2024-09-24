@@ -202,12 +202,20 @@ export function annotationsReducer(
     }
 
     case loadDrawingAnnotations.type: {
-      if (action.payload !== state.drawingId) {
+      if (action.drawingId !== state.drawingId) {
+        const baseFilters = cloneDeep(state.baseFilters);
+        Object.values(baseFilters.users).forEach((user) => {
+          user.isVisible = false;
+        });
+        Object.values(baseFilters.layers).forEach((layer) => {
+          layer.isVisible = false;
+        });
+
         state = {
           ...state,
-          drawingId: action.payload,
-          baseFilters: new AnnotationFilterState(),
+          drawingId: action.drawingId,
           annotationGroups: [],
+          baseFilters,
         };
       }
       break;
@@ -216,7 +224,7 @@ export function annotationsReducer(
     case loadDrawingAnnotationsSuccess.type: {
       state = {
         ...state,
-        annotationGroups: action.payload,
+        annotationGroups: action.annotationGroups,
       };
       break;
     }
@@ -445,22 +453,30 @@ export function annotationsReducer(
       break;
     }
     case updateAnnotationFilterCategories.type: {
-      const annotationFilterState: AnnotationFilterState = cloneDeep(state.baseFilters);
+      const baseFilters = cloneDeep(state.baseFilters);
       action.annotationGroups.forEach((group) => {
         if (group.annotations.some((annotation) => annotation.hidden === true)) {
           return;
         }
 
         const userId = group.user?.id || UNKNOWN_USER;
-        annotationFilterState.usersChecked[userId] ??= true;
+        if (baseFilters.users[userId]) {
+          baseFilters.users[userId].isVisible = true;
+        } else {
+          baseFilters.users[userId] = { checked: true, isVisible: true };
+        }
 
         const layerId = group.annotations[0].layerId || DEFAULT_LAYER;
-        annotationFilterState.layersChecked[layerId] ??= true;
+        if (baseFilters.layers[layerId]) {
+          baseFilters.layers[layerId].isVisible = true;
+        } else {
+          baseFilters.layers[layerId] = { checked: true, isVisible: true };
+        }
       });
 
       state = {
         ...state,
-        baseFilters: annotationFilterState,
+        baseFilters,
       };
       break;
     }

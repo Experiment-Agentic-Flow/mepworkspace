@@ -33,12 +33,6 @@ export interface ISysQueGaugeFacade {
   getSystemState(): SysqueElectricalState;
 
   /**
-   * Updates the system state.
-   * @param state - The new SysqueElectricalState to update.
-   */
-  updateSystemState(state: SysqueElectricalState): void;
-
-  /**
    * Updates the value in local storage.
    * @param key - The key to update in local storage.
    * @param value - The new value to set.
@@ -49,12 +43,16 @@ export interface ISysQueGaugeFacade {
    * Closes the window.
    */
   closeWindow(): void;
-
-  /**
-   * Retrieves the existing dockable state.
-   * @returns The existing SysqueElectricalState.
+  
+   /**
+   * Retrieves the system name of the selected element.
+   * @returns The selected element system name.
    */
-  getExistingDockableState(): SysqueElectricalState;
+   getSelectedElementSystemName(): Promise<string>
+
+   updateDockableState(state: SysqueElectricalState): void;
+
+   getSelectedSystemName(): string;
 }
 
 export const SYSQUE_GAUGE_FACADE_TOKEN = new InjectionToken<ISysQueGaugeFacade>('SYSQUE_GAUGE_FACADE_TOKEN');

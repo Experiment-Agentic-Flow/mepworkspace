@@ -7,6 +7,7 @@ import * as SearchActions from './search.actions';
 import { SearchPartialState } from './search.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MOCK_RECORD_COUNT, MOCK_SEARCH_KEY, MOCK_START_INDEX } from '@hcworkspace/vendorweb3d/shared/model';
+import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -74,60 +75,6 @@ describe('SearchFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(SearchActions.selectSchedule({ selectedSchedule: { path, id } }));
   });
 
-  describe('setSearchBreadcrumbs', () => {
-    it('should dispatch an action to set search breadcrumbs', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jest.fn(() => 'dispatch');
-
-      const subject = TestBed.inject(Vendorweb3dSearchFacade);
-      subject.setSearchBreadcrumbs([{ name: 'search', path: '/search' }]);
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        SearchActions.setSearchBreadcrumbs({ searchBreadcrumbs: [{ name: 'search', path: '/search' }] })
-      );
-    });
-
-    it('should dispatch an action to set empty search breadcrumbs', () => {
-      searchFacade.setSearchBreadcrumbs([]);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setSearchBreadcrumbs({ searchBreadcrumbs: [] }));
-    });
-  });
-
-  describe('addNewBreadcrumb', () => {
-    it('should dispatch an action to add new breadcrumb', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jest.fn(() => 'dispatch');
-      const subject = TestBed.inject(Vendorweb3dSearchFacade);
-      subject.addNewBreadcrumb({ name: 'search', path: '/search' });
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        SearchActions.addNewBreadcrumb({ searchBreadcrumb: { name: 'search', path: '/search' } })
-      );
-    });
-
-    it('should dispatch an action to add a null breadcrumb', () => {
-      searchFacade.addNewBreadcrumb(null as any);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.addNewBreadcrumb({ searchBreadcrumb: null as any }));
-    });
-  });
-
-  describe('searchBreadcrumbsChanged', () => {
-    it('should dispatch an action to change breadcrumbs', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jest.fn(() => 'dispatch');
-
-      const subject = TestBed.inject(Vendorweb3dSearchFacade);
-      subject.searchBreadcrumbsChanged(2);
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(SearchActions.searchBreadcrumbsChanged({ index: 2 }));
-    });
-
-    it('should dispatch an action to change breadcrumbs with a negative index', () => {
-      searchFacade.searchBreadcrumbsChanged(-1);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.searchBreadcrumbsChanged({ index: -1 }));
-    });
-  });
-
   describe('loadProducts', () => {
     it('loadProducts should dispatch a loadProducts action', () => {
       const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
@@ -140,6 +87,54 @@ describe('SearchFacade', () => {
           startIndex: MOCK_START_INDEX,
         })
       );
+    });
+  });
+
+  describe('clearSearchResults', () => {
+    it('should dispatch an action to clear search results from state', () => {
+      const storeMock = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(Vendorweb3dSearchFacade);
+
+      subject.clearSearchResults();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(SearchActions.clearSearchResults());
+    });
+  });
+
+  describe('setGridColumnCount', () => {
+    it('should dispatch an action to set grid column count', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+
+      const subject = TestBed.inject(Vendorweb3dSearchFacade);
+      subject.setGridColumnCount(GRID_COLUMN_COUNT_THREE);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        SearchActions.setGridColumnCount({ count: GRID_COLUMN_COUNT_THREE })
+      );
+    });
+
+    it('should dispatch an action to set null grid column count', () => {
+      searchFacade.setGridColumnCount(null);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setGridColumnCount({ count: null }));
+    });
+  });
+
+  describe('setFilters', () => {
+    it('should dispatch an action to set filters', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+
+      const subject = TestBed.inject(Vendorweb3dSearchFacade);
+      subject.setFilters(FILTER_INITIAL_STATE);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SearchActions.setFilters({ filters: FILTER_INITIAL_STATE }));
+    });
+
+    it('should dispatch an action to set null grid column count', () => {
+      searchFacade.setFilters(null);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setFilters({ filters: null }));
     });
   });
 });

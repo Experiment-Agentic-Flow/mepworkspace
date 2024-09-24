@@ -188,25 +188,25 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public getPopupMessageType(): string {
     if (this.isProcessingNoAccess) {
-      return 'ProcessingNoAccess';
+      return GlobalConstants.PROCESSING_NO_ACCESS;
     }
     if (this.isProcessingNoActiveDocument) {
-      return 'ProcessingNoActiveDocument';
+      return GlobalConstants.PROCESSING_NO_ACTIVE_DOCUMENT;
     }
     if (this.isWorksharingSyncNecessary) {
-      return 'SyncNecessary';
+      return GlobalConstants.WORKSHARING_SYNC;
     }
     if (this.isDuplicateTypeNotFound) {
-      return 'NoDuplicateType';
+      return GlobalConstants.NO_DUPLICATE_TYPE;
     }
     if (this.isProcessingExtendTrimError) {
-      return 'ProcessingExtendTrimError';
+      return GlobalConstants.PROCESSING_EXTEND_TRIM_ERROR;
     }
     if (this.isProcessingConduitRunsBendAngleError) {
-      return 'ProcessingConduitRunsBendAngleError';
+      return GlobalConstants.PROCESSING_CONDUIT_RUNS_BEND_ANGLE_ERROR;
     }
     if (this.isProcessingConduitRunsAngleError) {
-      return 'ProcessingConduitRunsAngleError';
+      return GlobalConstants.PROCESSING_CONDUIT_RUNS_ANGLE_ERROR;
     }
     if (this.isSelectionMismatchCableTray) {
       return GlobalConstants.SELECTION_MISMATCH_CABLETRAY;
@@ -238,7 +238,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     if (this.isConduitFillExceeds40PercentCheckingOrNotError) {
       return GlobalConstants.CONDUITFILL_EXCEEDING_40PERCENT_CHECKING;
     }
-    if(this.isUnableToProcessFittingsError){
+    if (this.isUnableToProcessFittingsError){
       return GlobalConstants.UNABLE_TO_PROCESS_FITTINGS_ERROR;
     }
   }
@@ -397,7 +397,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public okClickPopupMessage(messageType: string): void {
     switch (messageType) {
-      case GlobalConstants.DUPLICATE:
+      case GlobalConstants.NO_DUPLICATE_TYPE:
         this.worksharingService.setDefaultTypeNotFoundForDuplicate(false);
         break;
       case GlobalConstants.WORKSHARING_SYNC:
@@ -409,7 +409,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
       case GlobalConstants.PROCESSING_NO_ACTIVE_DOCUMENT:
         this.processingService.setProcessingNoActiveDocument(false);
         break;
-
       case GlobalConstants.PROCESSING_EXTEND_TRIM_ERROR:
         this.processingService.setProcessingExtendTrimError(false);
         break;
@@ -489,22 +488,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
       }
       const response: SysQueGaugeReturnCodes = JSON.parse(event.newValue);
       if (response === SysQueGaugeReturnCodes.ResetAll) {
-        let existingFittings = this.facade.getExistingFittings();
-        if (existingFittings !== null && existingFittings.length !== 0) {
-          let dockState = this.facade.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
-          this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
-          dockState.fittingList = [];
-          for (let i = 0; i < existingFittings.length; i++) {
-            dockState.fittingList.push(existingFittings[i]);
-          }
-
-          this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, dockState);
-          this.facade.updateLocalStorage(GlobalConstants.EXISTING_DOCK_STATE, null);
-          this.cd.detectChanges();
-        }
+       this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
+       this.facade.updateLocalStorage(GlobalConstants.RELOAD_FITTINGS, true);
+        this.cd.detectChanges();
       }
       if (response === SysQueGaugeReturnCodes.Reset) {
-        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
+        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);      
       }
       if (response === SysQueGaugeReturnCodes.FaceBased) {
         this.getFaceBasedAlertInfo();
@@ -782,6 +771,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       } else {
         this.progressBarBody = '';
         this.progressBarTitle = '';
+        this.acrylicSurfaceService.hide();
       }
       this.cd.detectChanges();
     });

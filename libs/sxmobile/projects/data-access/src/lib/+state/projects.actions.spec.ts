@@ -1,7 +1,6 @@
 import * as ProjectsActions from './projects.actions';
 import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { setSelectedProduct, submitQuickList } from './projects.actions';
-import { MOCK_PURCHASE_LIST_ITEMS } from '../../../../feature/src/lib/assets/constants/purchase-list-items.constants';
+import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 
 describe('Projects Actions', () => {
   it('should return loadProjects action', () => {
@@ -85,7 +84,9 @@ describe('Projects Actions', () => {
   });
 
   it('should return setSelectedProduct action', () => {
-    expect(ProjectsActions.setSelectedProduct({ product: MOCK_PURCHASE_LIST_ITEMS[0] }).type).toBe('[Projects] Set Selected Product');
+    expect(ProjectsActions.setSelectedProduct({ product: MOCK_PURCHASE_LIST_ITEMS[0] }).type).toBe(
+      '[Projects] Set Selected Product'
+    );
   });
 
   it('should return submitQuickList action', () => {

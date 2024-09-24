@@ -106,14 +106,19 @@ export class ObjectFactory {
     return circle;
   }
 
-  buildCircleForReview(options: Partial<FabricReviewCircle>, left: number, top: number, radius: number) {
+  buildCircleForReview(options: Partial<FabricReviewCircle>, left: number, top: number, diameter: number) {
     const properties = ObjectFactory.buildProperties(options);
 
-    if (properties.strokeWidth > 4) properties.strokeWidth = 4;
+    if (properties.strokeWidth > 4) {
+      properties.strokeWidth = 4;
+    }
+    if (diameter < 8) {
+      diameter = 8;
+    }
 
     properties.left = left;
     properties.top = top;
-    properties.radius = radius / 2;
+    properties.radius = diameter / 2;
     properties.stroke = properties.vertexStroke;
     properties.circleStyle = 'circle';
 

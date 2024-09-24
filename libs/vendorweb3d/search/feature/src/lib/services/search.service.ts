@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { TreeNode, TreeViewNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 
 @Injectable({
@@ -22,7 +23,19 @@ export class SearchService {
       parentId: parentId,
       id: parentId ? `${parentId}/${index}` : index.toString(),
       text: node.name,
-      hasItems: node.folders && node.folders.length > 0,
+      scheduleId: null,
+      hasItems: !!(node.folders?.length || node.schedules?.length),
+    }));
+  }
+
+  private transformSchedules(schedules: Schedule[], parentId: string): TreeViewNode[] {
+    return schedules.map((schedule, scheduleIndex) => ({
+      id: `${parentId}/${scheduleIndex}`,
+      text: schedule.name,
+      parentId: parentId,
+      hasItems: false,
+      schedules: [],
+      scheduleId: schedule.id,
     }));
   }
 
@@ -33,20 +46,26 @@ export class SearchService {
 
     const id = parentNode?.itemData.id;
     const ids = id.includes('/') ? id.split('/') : [id];
+    const targetNode = this.findTargetNode(nodeMap, ids);
+
+    if (targetNode) {
+      if (targetNode.schedules?.length) {
+        return this.transformSchedules(targetNode.schedules, id);
+      }
+      return this.transformNodes(targetNode.folders, id);
+    }
+  }
+
+  private findTargetNode(nodeMap: TreeNode[], ids: string[]): TreeNode | null {
     let currentNode = nodeMap;
 
     for (let i = 0; i < ids.length; i++) {
-      const currentId = ids[i];
-      const index = parseInt(currentId, 10);
-
-      if (i === ids.length - 1) {
-        if (index >= 0 && index < currentNode.length) {
-          return this.transformNodes(currentNode[index].folders, id);
+      const index = parseInt(ids[i], 10);
+      if (index >= 0 && index < currentNode.length) {
+        if (i === ids.length - 1) {
+          return currentNode[index];
         }
-      } else {
-        if (index >= 0 && index < currentNode.length) {
-          currentNode = currentNode[index].folders;
-        }
+        currentNode = currentNode[index].folders;
       }
     }
   }

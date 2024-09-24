@@ -1,5 +1,14 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import {
+  Component,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  SimpleChanges,
+  EventEmitter,
+  ViewChild,
+  ElementRef,
+} from '@angular/core';
 import {
   ProductCore,
   ProductListConfig,
@@ -8,41 +17,61 @@ import {
   VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { Subject, takeUntil } from 'rxjs';
+import { GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 @Component({
   selector: 'mep-products-grid',
   templateUrl: './products-grid.component.html',
   styleUrl: './products-grid.component.scss',
 })
-export class ProductsGridComponent implements OnInit {
+export class ProductsGridComponent implements OnInit, OnChanges {
+  @Input() items: ProductCore[] = [];
+  @Input() columns: number;
+  @Input() startFrom: number;
   @Input() searchKey: string;
   @Input() config: ProductListConfig;
+  @Output() loadProducts = new EventEmitter<boolean>();
 
-  private unsubscribe$ = new Subject<void>();
-
-  items: ProductCore[] = [];
   virtualItems: VirtualProduct[] = [];
-  isLoading = true;
+  isLoading = false;
 
-  startFrom = 0;
   containerHeight = 0;
   containerWidth = 0;
   totalHeight = 0;
   startIndex = 0;
   endIndex = 0;
+  scrollPadding = 18;
+  @ViewChild('productContainer') productContainer: ElementRef;
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductTilePosition = ProductTilePosition;
-  constructor(
-    private productListScrollService: ProductListScrollService,
-    private searchFacade: Vendorweb3dSearchFacade
-  ) {}
+  constructor(private productListScrollService: ProductListScrollService) {}
+
   ngOnInit() {
-    this.endIndex = this.config.rows * this.config.columns;
-    this.searchFacade.loadProducts(this.searchKey, this.startFrom, this.config.perPage);
-    this.loadProducts();
+    this.endIndex = this.config.rows * this.columns;
   }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.columns) {
+      this.recalculateGridIndex(changes.columns.previousValue);
+      this.initGrid();
+      if (this.productContainer) {
+        this.recalculateGridPositions();
+      }
+    }
+
+    if (changes.items) {
+      this.endIndex = this.endIndex !== 0 ? this.endIndex : this.config.rows * this.columns;
+      this.initGrid();
+    }
+  }
+
+  initGrid() {
+    this.isLoading = false;
+    this.productListScrollService.init(this.config, this.items.length, this.columns);
+    this.buildContainer();
+  }
+
   onScroll(event: Event) {
     if (!this.isLoading) {
       const viewport = event.target as HTMLElement;
@@ -53,7 +82,7 @@ export class ProductsGridComponent implements OnInit {
       this.startIndex = this.productListScrollService.getStartIndex(rangeStart);
       this.endIndex = this.productListScrollService.getEndIndex(rangeEnd);
 
-      if (this.endIndex - this.config.columns < this.items.length) {
+      if (this.endIndex - this.columns < this.items.length) {
         this.setVirtualItems(this.startIndex, this.endIndex);
       }
     }
@@ -65,7 +94,6 @@ export class ProductsGridComponent implements OnInit {
       const col = this.productListScrollService.getCol(index);
       const offsetTop = this.productListScrollService.getOffsetTop(row);
       const offsetLeft = this.productListScrollService.getOffsetLeft(col);
-
       const data = this.items[index];
       if (data) {
         this.virtualItems.push({
@@ -78,33 +106,44 @@ export class ProductsGridComponent implements OnInit {
     }
   }
   loadNext(index: number) {
-    const isLoadNext =
-      index + 1 === this.startFrom + this.config.perPage &&
-      this.config.perPage > this.config.rows * this.config.columns;
+    const nextItems = this.items.length === this.config.perPage ? this.config.perPage : this.items.length;
+    const isLoadNext = index + 1 === nextItems && this.config.perPage <= this.items.length;
+
     if (isLoadNext) {
       this.isLoading = true;
-      this.startFrom += this.config.perPage;
-      this.searchFacade.loadProducts(this.searchKey, this.startFrom, this.config.perPage);
+      this.loadProducts.emit(true);
     }
   }
 
-  loadProducts() {
-    this.searchFacade.allProducts$.pipe(takeUntil(this.unsubscribe$)).subscribe((products) => {
-      this.items = products.items;
-      this.isLoading = !products.items.length;
-      this.productListScrollService.init(this.config, this.items.length);
-      this.buildContainer();
-    });
-  }
-
   buildContainer() {
-    this.totalHeight += this.productListScrollService.getTotalHeight();
-    this.containerWidth = this.productListScrollService.getContainerWidth();
+    this.totalHeight = this.productListScrollService.getTotalHeight();
+    this.containerWidth = this.productListScrollService.getContainerWidth(this.scrollPadding);
     this.containerHeight = this.productListScrollService.getContainerHeight();
     this.setVirtualItems(this.startIndex, this.endIndex);
   }
 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
+  recalculateGridIndex(previousValue: number) {
+    if (this.columns === GRID_COLUMN_COUNT_FOUR && this.endIndex < this.config.rows * this.columns) {
+      this.endIndex = this.config.rows * this.columns;
+    }
+    if (
+      this.columns === GRID_COLUMN_COUNT_THREE &&
+      previousValue === GRID_COLUMN_COUNT_FOUR &&
+      this.endIndex <= this.config.rows * GRID_COLUMN_COUNT_FOUR
+    ) {
+      this.endIndex = this.config.rows * this.columns;
+    }
+  }
+
+  recalculateGridPositions() {
+    const currentScrollPosition = this.productContainer.nativeElement.scrollTop;
+    const blockDifference = this.endIndex / GRID_COLUMN_COUNT_THREE - Math.ceil(this.endIndex / GRID_COLUMN_COUNT_FOUR);
+
+    if (this.columns === GRID_COLUMN_COUNT_FOUR) {
+      this.productContainer.nativeElement.scrollTo(0, currentScrollPosition - this.config.itemHeight * blockDifference);
+    }
+    if (this.columns === GRID_COLUMN_COUNT_THREE) {
+      this.productContainer.nativeElement.scrollTo(0, currentScrollPosition + this.config.itemHeight * blockDifference);
+    }
   }
 }

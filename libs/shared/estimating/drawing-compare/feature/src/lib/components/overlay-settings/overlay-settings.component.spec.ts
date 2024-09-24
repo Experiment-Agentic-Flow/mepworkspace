@@ -1,34 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { OverlaySettingsComponent } from './overlay-settings.component';
+import { OverlaySettingsService } from '../../services/overlay-settings.service';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 describe('OverlaySettingsComponent', () => {
   let component: OverlaySettingsComponent;
   let fixture: ComponentFixture<OverlaySettingsComponent>;
-  let canvasManager: CanvasManager;
-
+  let overlaySettingsService: OverlaySettingsService;
+ 
   beforeEach(async () => {
-    canvasManager = {
-      endRun() {},
-      activateStep2ManualAlignmentMode() {},
-      resetDrawingCompare() {},
-      undo() {},
-      cancelRun() {},
-      activateManualAlignmentMode() {},
-      loadDrawingsForCompare() {},
-      changeImageColor() {},
-      changeImageOpacity() {},
-      hideImage() {},
-      removeOverlayImage() {},
-      setOverlayImage() {},
-      showImage() {},
-    } as any;
-
+    overlaySettingsService = MockService(OverlaySettingsService);
+    TestBed.overrideProvider(OverlaySettingsService, { useFactory: () => overlaySettingsService }); // Required when overiding providers at component level.
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -42,7 +29,7 @@ describe('OverlaySettingsComponent', () => {
       ],
       declarations: [OverlaySettingsComponent, MockComponent(ToggleButtonComponent)],
       providers: [
-        { provide: CanvasManager, useValue: canvasManager },
+        { provide: OverlaySettingsService, useFactory: () => overlaySettingsService },
       ],
     }).compileComponents();
   });
@@ -60,8 +47,8 @@ describe('OverlaySettingsComponent', () => {
   describe('onToggleImage', () => {
     describe('hide/show active image', () => {
       it('should hide the active image and set the activeImageToggle if there is not a reset in progress and the toggle for the active image is switched on', () => {
-        const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'hideImage').mockReturnValue();
+        const overlaySettingsService = TestBed.inject(OverlaySettingsService);
+        jest.spyOn(overlaySettingsService, 'hideImage').mockReturnValue();
         component.resetInProgress = false;
         const isOverlayImage = 0;
         component.activeImageToggle = null;
@@ -71,12 +58,12 @@ describe('OverlaySettingsComponent', () => {
 
         expect(component.activeImageToggle).toEqual('active');
         expect(component.overlayImageToggle).toBeNull();
-        expect(canvasManager.hideImage).toHaveBeenCalledWith(false);
+        expect(overlaySettingsService.hideImage).toHaveBeenCalledWith(false);
       });
 
       it('should show the active image and set the activeImageToggle if there is not a reset in progress and the toggle for the active image is switched off', () => {
-        const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'showImage').mockReturnValue();
+        const overlaySettingsService = TestBed.inject(OverlaySettingsService);
+        jest.spyOn(overlaySettingsService, 'showImage').mockReturnValue();
         component.resetInProgress = false;
         const isOverlayImage = 0;
         component.activeImageToggle = null;
@@ -86,12 +73,12 @@ describe('OverlaySettingsComponent', () => {
 
         expect(component.activeImageToggle).toEqual('active');
         expect(component.overlayImageToggle).toBeNull();
-        expect(canvasManager.showImage).toHaveBeenCalledWith(false, 1);
+        expect(overlaySettingsService.showImage).toHaveBeenCalledWith(false, 1);
       });
 
       it('should not call show or hide or set the activeImageToggle if a reset in progress', () => {
-        const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'showImage').mockReturnValue();
+        const overlaySettingsService = TestBed.inject(OverlaySettingsService);
+        jest.spyOn(overlaySettingsService, 'showImage').mockReturnValue();
         component.resetInProgress = true;
         const isOverlayImage = 0;
         component.activeImageToggle = null;
@@ -101,14 +88,14 @@ describe('OverlaySettingsComponent', () => {
 
         expect(component.activeImageToggle).toBeNull();
         expect(component.overlayImageToggle).toBeNull();
-        expect(canvasManager.showImage).not.toHaveBeenCalled();
+        expect(overlaySettingsService.showImage).not.toHaveBeenCalled();
       });
     });
 
     describe('hide/show overlay image', () => {
       it('should hide the overlay image and set the overlayImageToggle if there is not a reset in progress and the toggle for the overlay image is switched on', () => {
-        const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'hideImage').mockReturnValue();
+        const overlaySettingsService = TestBed.inject(OverlaySettingsService);
+        jest.spyOn(overlaySettingsService, 'hideImage').mockReturnValue();
         component.resetInProgress = false;
         const isOverlayImage = 1;
         component.activeImageToggle = null;
@@ -118,12 +105,12 @@ describe('OverlaySettingsComponent', () => {
 
         expect(component.overlayImageToggle).toEqual('overlay');
         expect(component.activeImageToggle).toBeNull();
-        expect(canvasManager.hideImage).toHaveBeenCalledWith(true);
+        expect(overlaySettingsService.hideImage).toHaveBeenCalledWith(true);
       });
 
       it('should show the overlay image and set the overlayImageToggle if there is not a reset in progress and the toggle for the overlay image is switched off', () => {
-        const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'showImage').mockReturnValue();
+        const overlaySettingsService = TestBed.inject(OverlaySettingsService);
+        jest.spyOn(overlaySettingsService, 'showImage').mockReturnValue();
         component.resetInProgress = false;
         const isOverlayImage = 1;
         const opacity = component.transparencyToOpacity(component.entries[isOverlayImage].transparency);
@@ -134,12 +121,12 @@ describe('OverlaySettingsComponent', () => {
 
         expect(component.overlayImageToggle).toEqual('overlay');
         expect(component.activeImageToggle).toBeNull();
-        expect(canvasManager.showImage).toHaveBeenCalledWith(true, opacity);
+        expect(overlaySettingsService.showImage).toHaveBeenCalledWith(true, opacity);
       });
 
       it('should not call show or hide or set the overlayImageToggle if a reset in progress', () => {
-        const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'showImage').mockReturnValue();
+        const overlaySettingsService = TestBed.inject(OverlaySettingsService);
+        jest.spyOn(overlaySettingsService, 'showImage').mockReturnValue();
         component.resetInProgress = true;
         const isOverlayImage = 1;
         component.activeImageToggle = null;
@@ -149,7 +136,7 @@ describe('OverlaySettingsComponent', () => {
 
         expect(component.activeImageToggle).toBeNull();
         expect(component.overlayImageToggle).toBeNull();
-        expect(canvasManager.showImage).not.toHaveBeenCalled();
+        expect(overlaySettingsService.showImage).not.toHaveBeenCalled();
       });
     });
 
@@ -171,8 +158,8 @@ describe('OverlaySettingsComponent', () => {
 
   describe('resetSettings', () => {
     it('should set', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'hideImage').mockReturnValue();
+      const overlaySettingsService = TestBed.inject(OverlaySettingsService);
+      jest.spyOn(overlaySettingsService, 'hideImage').mockReturnValue();
       component.resetInProgress = false;
       const isOverlayImage = 0;
       component.activeImageToggle = null;
@@ -182,7 +169,7 @@ describe('OverlaySettingsComponent', () => {
 
       expect(component.activeImageToggle).toEqual('active');
       expect(component.overlayImageToggle).toBeNull();
-      expect(canvasManager.hideImage).toHaveBeenCalledWith(false);
+      expect(overlaySettingsService.hideImage).toHaveBeenCalledWith(false);
     });
   });
 
@@ -207,6 +194,16 @@ describe('OverlaySettingsComponent', () => {
 
       component.onColorPickerChanged('green', 1);
       expect(component.entries[1].color).toEqual('green');
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should call next on the unsubscribe subject', () => {
+      jest.spyOn(component.unsubscribe$, 'next');
+
+      component.ngOnDestroy();
+
+      expect(component.unsubscribe$.next).toHaveBeenCalled();
     });
   });
 });
