@@ -12,7 +12,6 @@ import {
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer, initialState as defaultInitialState } from './assemblies.reducer';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ca } from 'date-fns/locale';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
