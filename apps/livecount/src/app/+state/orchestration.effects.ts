@@ -24,8 +24,6 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import * as OrchestrationActions from './orchestration.actions';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -34,8 +32,6 @@ export class OrchestrationEffects {
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
     private livecountJobsFacade: LivecountJobsFacade,
-    private toastService: MepToastService,
-    private translocoService: TranslocoService,
   ) {}
 
   loadSettings$ = createEffect(() =>
@@ -156,15 +152,6 @@ export class OrchestrationEffects {
           ProjectsActions.selectProject(action.payload.id),
           EstimateActions.createEstimate({ estimate: pendingJob }),
         ];
-      })
-    )
-  );
-
-  editEstimateToastMessage$ = createEffect(() => 
-    this.actions$.pipe(
-      ofType(EstimateActions.editEstimateSuccess),
-      map(() => {
-        this.toastService.success(this.translocoService.translate('mepEstimates.estimates.editEstimateStatus'))
       })
     )
   );

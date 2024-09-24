@@ -39,7 +39,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   hideEditEstimateButton = false;
   isNewJob: boolean = false;
   isOnManageEstimate = false;
-  isEditJobOn$ = new BehaviorSubject<boolean>(false);
+  isOnEditJob$ = new BehaviorSubject<boolean>(false);
 
   constructor(
     private jobsPageConfig: JobsPageConfig,
@@ -72,25 +72,21 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
         }
 
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
-        this.hideEditEstimateButton = !ffData.LC_3dQuantityTakeoff;
       });
   }
 
   ngOnInit(): void {
-    combineLatest([this.estimatesApi.selectedEstimate$,this.isEditJobOn$])
+    combineLatest([this.estimatesApi.selectedEstimate$,this.isOnEditJob$])
       .pipe(
         filter(([selectedEstimate,isEditJobClicked]) => !!selectedEstimate && isEditJobClicked),
         takeUntilDestroyed(this.destroy)
       )
-      .subscribe(([estimate]) => {
+      .subscribe(([estimate, isEditJobClicked]) => {
         const selectedEstimate = cloneDeep(estimate);
         this.selectedEstimate = selectedEstimate;
+        this.isOnManageEstimate = isEditJobClicked;
         this.isCreateJobPopUpVisible = true;
       });
-
-    this.isEditJobOn$.subscribe((isEditJobClicked) => {
-        this.isOnManageEstimate = isEditJobClicked;
-    })
   }
 
   onCreateEstimate() {
@@ -102,7 +98,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
     this.isNewJob = false;
     this.isCreateJobPopUpVisible = false;
     this.estimatesApi.clearSelectedEstimate();
-    this.isEditJobOn$.next(false);
+    this.isOnEditJob$.next(false);
   }
 
   onCopyEstimate(estimate: Estimate) {
@@ -123,7 +119,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
 
   onEditEstimate(estimate: Estimate) {
     this.stateService.selectEstimate(estimate.id);
-    this.isEditJobOn$.next(true);
+    this.isOnEditJob$.next(true);
   }
 
   canDeactivate(): boolean | Observable<boolean> {
