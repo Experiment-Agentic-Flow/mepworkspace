@@ -1355,7 +1355,6 @@ describe('TakeoffItemGridComponent', () => {
         searchText: '',
       } as any;
 
-      debugger;
       component.gridOptions.onCellPrepared(event as any);
       tick(2000);
 
