@@ -10,12 +10,12 @@
   <div *ngIf="toggleTreeView$ | async" class="tree-container">
     <mep-tree-view></mep-tree-view>
   </div>
-  <div class="categories-container">
+  <div class="categories-container container">
     <div class="toolbar-container">
       <mep-toolbar></mep-toolbar>
     </div>
     <div>
-      <div class="page-title">
+      <div class="page-title container">
         <ng-container *ngIf="searchKey && !areProductsLoading"> Search Results for "{{ searchKey }}" </ng-container>
 
         <ng-container *ngIf="!searchKey && !areProductsLoading"> All Products </ng-container>
