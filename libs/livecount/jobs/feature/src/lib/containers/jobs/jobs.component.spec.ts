@@ -183,13 +183,30 @@ describe('JobsComponent', () => {
     it('should set isCreateJobPopUpVisible to true if the selectedEstimate and isEditJobClicked are set', () => {
       createComponent();
       component.isCreateJobPopUpVisible = false;
-      component.isEditJobOn$.next(true);
+      component.isOnEditJob$.next(true);
       const estimate = <Estimate>{ name: 'test-estimate', id: 'id-test' };
       fixture.detectChanges();
 
       expect(component.isCreateJobPopUpVisible).toBeTrue();
       expect(component.selectedEstimate).toEqual(estimate);
     });
+
+    it("should set isOnManageEstimate to true if isEditJobClicked is true", () => {
+      createComponent();
+      component.isOnManageEstimate = false;
+      component.isOnEditJob$.next(true);
+
+      expect(component.isOnManageEstimate).toBeTrue();
+    });
+
+    it("isOnManageEstimate should remain as false if selectedEstimates$ is undefined", () => {
+      createComponent();
+      component.isOnEditJob$.next(false);
+      estimatesApi.selectedEstimate$ = of(undefined);
+
+      expect(component.isOnManageEstimate).toBeFalse();
+    });
+
   })
 
   describe('onCreateEstimate', () => {
@@ -292,24 +309,6 @@ describe('JobsComponent', () => {
       component.onEditEstimate(expectedEstimate);
 
       expect(stateService.selectEstimate).toHaveBeenCalledOnceWith(expectedEstimate.id);
-    });
-  });
-
-  describe("onEditJobOn$", () => {
-    it("should set isOnManageEstimate to true if isEditJobClicked is true", () => {
-      createComponent();
-      component.isOnManageEstimate = false;
-      component.isEditJobOn$.next(true);
-
-      expect(component.isOnManageEstimate).toBeTrue();
-    });
-
-    it("should set isOnManageEstimate to false if isEditJobClicked is false", () => {
-      createComponent();
-      component.isOnManageEstimate = true;
-      component.isEditJobOn$.next(false);
-
-      expect(component.isOnManageEstimate).toBeFalse();
     });
   });
 

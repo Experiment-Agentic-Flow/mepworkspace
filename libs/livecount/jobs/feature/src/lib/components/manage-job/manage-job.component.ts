@@ -157,12 +157,12 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {
         this.livecountJobsFacade.manageJobWithNewProject(job);
       }
-      else if(this.isNewJob == true){
-        this.stateService.createEstimate(job);
-      }
-      else {
+      else if(!this.isNewJob){
         this.mapFormFieldsToSelectedEstimate();
         this.estimatesApi.editEstimate(this.selectedEstimate);
+      }
+      else {
+        this.stateService.createEstimate(job);
       }
       
       this.isNoProjectSelected = false;
