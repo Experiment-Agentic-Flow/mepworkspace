@@ -192,6 +192,121 @@ describe('ConduitFamilyInformationComponent', () => {
     expect(component.warningMessage).toBe('');
   });
 
+  it('should initialize item correctly if response.Data.IsFromAdd is true', () => {
+    const mockResponse = {
+      Data: {
+        IsFromAdd: true,
+        ServiceTypes: ["test"],
+        ItemType: 'mockItemType',
+        FittingType: 'mockFittingType',
+        Shape: 'mockShape',
+        IsHanger: 'false',
+        SystemName: 'mockSystemName',
+        PathItem: 'mockPathItem',
+        Category: 'mockCategory',
+        Name: 'mockName',
+        IsFromEdit: true,
+        IsFromDuplicate: true,
+        SpecId: '',
+        Image: 'mockImage',
+        Manufacturer: 'mockManufacturer',
+        SizeRange: 'mockSizeRange',
+        BendRadius: 'mockBendRadius',
+        LeadLength: 'mockLeadLength',
+        LeadOutLength: 'mockLeadOutLength',
+        TakeUp: 'mockTakeUp',
+        Connector: 'mockConnector',
+        Id: 'mockId'
+      }
+    };
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationResponse').mockReturnValue(mockResponse);
+
+    component.ngOnInit();
+
+    expect(component.item).toEqual({
+      isSysQueConnectOn: false,
+      offsetType: '',
+      bendType: undefined,
+      imageDescriptionType: ImageDescriptionType.IDS,
+      itemPath: decodeURIComponent(mockResponse.Data.PathItem),
+      isFromAdd: mockResponse.Data.IsFromAdd,
+      parameters: null,
+      pushParameters: '',
+      serviceTypeColor: '',
+      descriptionInstance: '',
+      descriptionType: '',
+      id: mockResponse.Data.Id,
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: mockResponse.Data.Image,
+      isDisabled: false,
+      tooltipItems: [],
+      tooltipVisible: false,
+      specId: mockResponse.Data.SpecId,
+      name: mockResponse.Data.Name,
+      fittingType: mockResponse.Data.FittingType,
+      connectors: mockResponse.Data.Connector,
+      shape: mockResponse.Data.Shape,
+      lengthTooltip: '',
+      manufacturer: mockResponse.Data.Manufacturer,
+      sizeRange: mockResponse.Data.SizeRange,
+      serviceType: undefined,
+      isFromEdit: mockResponse.Data.IsFromEdit,
+      isFromDuplicate: mockResponse.Data.IsFromDuplicate,
+      systemName: mockResponse.Data.SystemName,
+      electricalType: undefined,
+      isClearence: undefined,
+      partType: undefined,
+      isWall: undefined,
+      connectorCount: undefined,
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: ["test"],
+      supportDiscipline: '',
+      material: '',
+      csvName: undefined,
+      panelCircuitChecked: undefined,
+      totalBendRun: '',
+      addedWireLength: '',
+      isEquipment: false,
+      jBoxType: '',
+      pdfLocation: '',
+      isUpgradeFieldFabBend: "false",
+      takeUp: mockResponse.Data.TakeUp,
+      extraField: '',
+      familyCategoryName: undefined,
+      leadOutLength: mockResponse.Data.LeadOutLength,
+      guid: '',
+      model: '',
+      nominalSize: '',
+      userCustomFamilyID: '',
+      itemType: mockResponse.Data.ItemType,
+      bendRadius: mockResponse.Data.BendRadius,
+      leadLength: mockResponse.Data.LeadLength,
+      angle: '',
+      category: mockResponse.Data.Category,
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCoupling: '',
+      distFromBeam: '',
+      diameter: undefined,
+      centerRadius: undefined,
+      depth: '',
+      width: undefined,
+      height: undefined,
+      errorHangerRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isEditViewSettings: false,
+      isHanger: mockResponse.Data.IsHanger,
+    });
+  });
+
   it('should call showWindow on the facade when ngOnInit is called', () => {
     // Arrange
     jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationResponse').mockReturnValue({
@@ -861,7 +976,8 @@ describe('ConduitFamilyInformationComponent', () => {
       guid: '',
       model: '',
       nominalSize: '',
-      userCustomFamilyID: ''
+      userCustomFamilyID: '',
+      isFromAdd: false
     };
 
     // Act

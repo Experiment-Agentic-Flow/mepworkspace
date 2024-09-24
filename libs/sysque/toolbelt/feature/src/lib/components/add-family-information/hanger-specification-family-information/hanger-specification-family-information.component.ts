@@ -8,7 +8,6 @@ import {
   ADD_FAMILY_INFORMATION_FACADE_TOKEN,
   IAddFamilyInformationFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { GlobalConstants } from '../../../constants/global-constants';
 import {
   AddFamilyInformationData,
@@ -20,6 +19,7 @@ import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysqu
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { PropertiesListItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-properties-list-vm';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
+import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 @Component({
   selector: 'sysque-hanger-specification-family-information',
@@ -100,19 +100,124 @@ export class HangerSpecificationFamilyInformation {
   }
 
   constructor(
-    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
-    private acrylicSurfaceService: AcrylicSurfaceService
+    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
   ) {}
 
   public ngOnInit(): void {
+    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     this.addFamilyInformationFacade.registerControllers();
-    this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
+    if (response.Data.IsFromAdd) {
+      this.item = {
+        isSysQueConnectOn: false,
+        offsetType: '',
+        bendType: '',
+        imageDescriptionType: ImageDescriptionType.IDS,
+        itemPath: '',
+        isFromAdd: false,
+        parameters: null,
+        pushParameters: '',
+        serviceTypeColor: '',
+        descriptionInstance: '',
+        descriptionType: '',
+        id: '',
+        isDefault: false,
+        defaultFor: '',
+        displayPosition: '',
+        position: '',
+        image: '',
+        isDisabled: false,
+        tooltipItems: [],
+        tooltipVisible: false,
+        specId: '',
+        name: '',
+        fittingType: '',
+        connectors: '',
+        shape: '',
+        lengthTooltip: '',
+        manufacturer: '',
+        sizeRange: '',
+        serviceType: '',
+        isFromEdit: false,
+        isFromDuplicate: false,
+        systemName: '',
+        electricalType: '',
+        isClearence: false,
+        partType: null,
+        isWall: false,
+        connectorCount: 0,
+        lineWeight: '',
+        linePattern: '',
+        length: '',
+        serviceTypes: [],
+        supportDiscipline: '',
+        material: '',
+        csvName: '',
+        panelCircuitChecked: false,
+        totalBendRun: '',
+        addedWireLength: '',
+        isEquipment: false,
+        jBoxType: '',
+        pdfLocation: '',
+        isUpgradeFieldFabBend: "false",
+        takeUp: '',
+        extraField: '',
+        familyCategoryName: '',
+        leadOutLength: '',
+        guid: '',
+        model: '',
+        nominalSize: '',
+        userCustomFamilyID: '',
+        itemType: '',
+        bendRadius: '',
+        leadLength: '',
+        angle: '',
+        category: '',
+        unit: '',
+        spacing: '',
+        distFromFittings: '',
+        distFromCoupling: '',
+        distFromBeam: '',
+        diameter: '',
+        centerRadius: '',
+        depth: '',
+        width: '',
+        height: '',
+        errorHangerRodLength: '',
+        errorHangerColor: '',
+        rodDiameter: '',
+        noOverride: false,
+        isEditViewSettings: false,
+        isHanger: "false",
+      };
+      this.item.itemType = response.Data.ItemType;
+      this.item.fittingType = response.Data.FittingType;
+      this.item.shape = response.Data.Shape;
+      this.item.isHanger = response.Data.IsHanger;
+      this.item.systemName = response.Data.SystemName;
+      this.item.itemPath = decodeURIComponent(response.Data.PathItem);
+      this.item.isFromAdd = response.Data.IsFromAdd;
+      this.item.category = response.Data.Category;
+      this.item.name = response.Data.Name;
+      this.item.isFromEdit = response.Data.IsFromEdit;
+      this.item.isFromDuplicate = response.Data.IsFromDuplicate;
+      this.item.specId = response.Data.SpecId;
+      this.item.image = response.Data.Image;
+      this.item.manufacturer = response.Data.Manufacturer;
+      this.item.sizeRange = response.Data.SizeRange;
+      this.item.connectors = response.Data.Connector;
+      this.item.bendRadius = response.Data.BendRadius;
+      this.item.leadLength = response.Data.LeadLength;
+      this.item.leadOutLength = response.Data.LeadOutLength;
+      this.item.takeUp = response.Data.TakeUp;
+      this.item.id = response.Data.Id;
+    } else {
+      this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
+    }
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
-    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
   //#region Data initialization

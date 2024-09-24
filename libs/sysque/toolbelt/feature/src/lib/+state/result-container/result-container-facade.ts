@@ -38,9 +38,9 @@ export class ResultContainerFacade implements IResultContainerFacade {
     sysqueStateService: SysQueStateService,
     private readonly receiveMessageHandler: ReceiveMessageHandler
   ) {
-    this.receiveMessageHandler.registerController(
-      new AddFittingsReceiveController(this.localStorageService, sysqueStateService)
-    );
+    // this.receiveMessageHandler.registerController(
+    //   new AddFittingsReceiveController(this.localStorageService, sysqueStateService)
+    // );
     this.addFittingTabFacade.notifySelectorChange.subscribe((data) => {
       if (data.toLowerCase() === 'treeview') {
         this.result$ = this.selectTreeVewResult();
