@@ -4,7 +4,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { MockService } from 'ng-mocks';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
-fdescribe('FoundScaleAiNotificationComponent', () => {
+describe('FoundScaleAiNotificationComponent', () => {
   let component: FoundScaleAiNotificationComponent;
   let fixture: ComponentFixture<FoundScaleAiNotificationComponent>;
   let drawingFacade: DrawingsFacade;
