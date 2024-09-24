@@ -77,6 +77,14 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('takeoff.footer.addToRun'),
   };
 
+  readonly uncount: KeyboardShortcutData = {
+    callback: () => {
+      this.sharedGraphicalTakeoffFacade.uncountAnnotation();
+    },
+    combo$: this.combos$.pipe(map((combos) => combos.uncount)),
+    description: this.translocoService.translate('takeoff.footer.uncount'),
+  };
+
   constructor(
     private autocountApi: AutocountApi,
     private drawingsApi: DrawingsApi,

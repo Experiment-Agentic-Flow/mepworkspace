@@ -89,6 +89,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     drawingViewerStore.updateSelectedDrawing = jasmine.createSpy();
 
     keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
+      uncount: { description: 'uncount' } as KeyboardShortcutData,
       addToRun: { description: 'addToRun' } as KeyboardShortcutData,
     });
 
@@ -509,7 +510,10 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     it('should include keyboard shortcuts in order', () => {
       createComponent();
 
-      expect(component.keyboardShortcutsDataSource).toEqual([keyboardShortcutConfig.addToRun]);
+      expect(component.keyboardShortcutsDataSource).toEqual([
+        keyboardShortcutConfig.uncount,
+        keyboardShortcutConfig.addToRun,
+      ]);
     });
   });
 });

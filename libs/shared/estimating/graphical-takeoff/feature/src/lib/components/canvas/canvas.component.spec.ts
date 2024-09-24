@@ -800,21 +800,6 @@ describe('CanvasComponent', () => {
     expect(component.canvasManager.toggleDisconnect).toHaveBeenCalled();
   });
 
-  it('should process toggle uncounted command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleUncounted,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: true,
-      name: 'mockymock',
-      tool: null,
-    };
-    component.processCommand(mockModeCommand);
-
-    expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
-  });
-
   describe('process toggleLegend command', () => {
     it('should toggle legend with active drawing and annotation objects', () => {
       (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(false);
@@ -862,33 +847,34 @@ describe('CanvasComponent', () => {
     });
   });
 
-  it('should process a toggle polar and uncount commands combo', () => {
-    const command: CanvasCommand = {
-      category: TOOL_CATEGORY.modes,
-      type: TOOL_TYPE.toggle,
-      commandsCombo: [COMMAND.togglePolarOverride, COMMAND.toggleUncounted],
-    };
+  //TODO:
+  // it('should process a toggle polar and uncount commands combo', () => {
+  //   const command: CanvasCommand = {
+  //     category: TOOL_CATEGORY.modes,
+  //     type: TOOL_TYPE.toggle,
+  //     commandsCombo: [COMMAND.togglePolarOverride, COMMAND.toggleUncounted],
+  //   };
 
-    component.processCommand(command);
+  //   component.processCommand(command);
 
-    expect(component.canvasManager.togglePolarModeOverride).toHaveBeenCalled();
-    expect(component.canvasManager.toggleDisconnect).not.toHaveBeenCalled();
-    expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
-  });
+  //   expect(component.canvasManager.togglePolarModeOverride).toHaveBeenCalled();
+  //   expect(component.canvasManager.toggleDisconnect).not.toHaveBeenCalled();
+  //   expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
+  // });
 
-  it('should process a toggle disconnect and uncount commands combo', () => {
-    const command: CanvasCommand = {
-      category: TOOL_CATEGORY.modes,
-      type: TOOL_TYPE.toggle,
-      commandsCombo: [COMMAND.toggleDisconnect, COMMAND.toggleUncounted],
-    };
+  // it('should process a toggle disconnect and uncount commands combo', () => {
+  //   const command: CanvasCommand = {
+  //     category: TOOL_CATEGORY.modes,
+  //     type: TOOL_TYPE.toggle,
+  //     commandsCombo: [COMMAND.toggleDisconnect, COMMAND.toggleUncounted],
+  //   };
 
-    component.processCommand(command);
+  //   component.processCommand(command);
 
-    expect(component.canvasManager.togglePolarModeOverride).not.toHaveBeenCalled();
-    expect(component.canvasManager.toggleDisconnect).toHaveBeenCalled();
-    expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
-  });
+  //   expect(component.canvasManager.togglePolarModeOverride).not.toHaveBeenCalled();
+  //   expect(component.canvasManager.toggleDisconnect).toHaveBeenCalled();
+  //   expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
+  // });
 
   describe('Drawing compare command', () => {
     it('should turn on drawing compare mode if commandArgs is true', () => {

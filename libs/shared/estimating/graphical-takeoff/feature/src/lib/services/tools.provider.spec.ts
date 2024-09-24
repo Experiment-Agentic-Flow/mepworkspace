@@ -119,13 +119,6 @@ describe('ToolsProvider', () => {
     });
   });
 
-  describe('uncount', () => {
-    it('should define COMMAND.uncount', () => {
-      const canvasCommand = toolsProvider.uncount;
-      expect(canvasCommand.command).toEqual(COMMAND.toggleUncounted);
-    });
-  });
-
   describe('renameCurrentDrawing', () => {
     it('should define COMMAND.renameCurrentDrawing', () => {
       const canvasCommand = toolsProvider.renameCurrentDrawing;

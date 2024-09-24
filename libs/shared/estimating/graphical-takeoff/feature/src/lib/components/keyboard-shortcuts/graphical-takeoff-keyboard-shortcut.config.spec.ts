@@ -181,4 +181,20 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       expect(addToRun.description).toBe('takeoff.footer.addToRun');
     });
   });
+
+  describe('uncount', () => {
+    it('should uncount', async () => {
+      stateService.keyboardShortcuts$ = of({
+        uncount: 'i',
+      });
+
+      const { uncount } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      uncount.callback();
+      expect(sharedGraphicalTakeoffFacade.uncountAnnotation).toHaveBeenCalled();
+
+      expect(await firstValueFrom(uncount.combo$)).toBe('i');
+      expect(uncount.description).toBe('takeoff.footer.uncount');
+    });
+  });
 });

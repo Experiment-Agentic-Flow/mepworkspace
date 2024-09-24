@@ -26,6 +26,7 @@ import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, Subject } from 'rxjs';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
+import { UncountUtils } from '../core/utilities.uncount';
 import { ActiveCanvasService } from './active.canvas.service';
 import { SharedGraphicalTakeoffFrameworkEffects } from './shared-graphical-takeoff-framework.effects';
 
@@ -620,6 +621,23 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
           additionStartId: 'annotationId',
         },
       } as CanvasCommand);
+    });
+  });
+
+  describe('uncountAnnotation$', () => {
+    it('should set is uncounted active to true', () => {
+      expect(UncountUtils.isUncountedIsActive).toBeFalse();
+
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.uncountAnnotation(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.uncountAnnotation$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(UncountUtils.isUncountedIsActive).toBeTrue();
     });
   });
 });

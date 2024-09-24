@@ -763,22 +763,6 @@ export class ToolsProvider {
     };
   }
 
-  get uncount(): CanvasCommand {
-    return {
-      id: 'uncount',
-      type: TOOL_TYPE.toggle,
-      category: TOOL_CATEGORY.modes,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.uncount'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      command: COMMAND.toggleUncounted,
-      hotkey: KEY_BINDING_ACTION.uncount,
-    };
-  }
-
   get toggleAddersAndElevations(): CanvasCommand {
     return {
       id: 'toggleAddersAndElevations',

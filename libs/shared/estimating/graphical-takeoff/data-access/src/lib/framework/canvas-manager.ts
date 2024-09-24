@@ -81,7 +81,6 @@ import { DisconnectUtils } from './core/utilities.disconnect';
 import { ObjectUtils } from './core/utilities.object';
 import { PatternUtils } from './core/utilities.pattern';
 import { PolarUtils } from './core/utilities.polar';
-import { UncountUtils } from './core/utilities.uncount';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
@@ -2066,10 +2065,6 @@ export class CanvasManager {
 
   toggleDisconnect() {
     DisconnectUtils.isDisconnectIsActive = true;
-  }
-
-  toggleUncounted() {
-    UncountUtils.isUncountedIsActive = true;
   }
 
   getViewportTransform() {

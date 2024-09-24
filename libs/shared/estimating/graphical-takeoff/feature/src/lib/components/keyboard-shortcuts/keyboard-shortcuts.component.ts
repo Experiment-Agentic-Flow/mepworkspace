@@ -10,7 +10,7 @@ export interface KeyboardShortcutData {
   /**
    * @example 'ctrl+c'
    */
-  combo$: Observable<string | string[]>;
+  combo$: Observable<string>;
 
   /**
    * Translated description of the keyboard shortcut that can be shown in the help overlay (Shift + ?).

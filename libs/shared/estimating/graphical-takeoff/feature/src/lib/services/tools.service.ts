@@ -128,10 +128,11 @@ export class ToolsService {
     tools.push(this.toolsProvider.paste);
     tools.push(this.toolsProvider.undo);
     tools.push(this.toolsProvider.disconnect);
-    tools.push(this.toolsProvider.uncount);
-    tools.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
+    //TODO
+    //tools.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
     tools.push(this.toolsProvider.togglePolarOverride);
-    tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
+    //TODO
+    //tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
 
     if (this.enableAddersAndElevations) {
       !detached && tools.push(this.toolsProvider.toggleAddersAndElevations);

@@ -19,6 +19,7 @@ import { map, withLatestFrom } from 'rxjs/operators';
 import { CanvasManager } from '../canvas-manager';
 import { TOOLS } from '../config/constants';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
+import { UncountUtils } from '../core/utilities.uncount';
 import { ActiveCanvasService } from './active.canvas.service';
 
 @Injectable()
@@ -192,6 +193,17 @@ export class SharedGraphicalTakeoffFrameworkEffects {
               }
             }
           }
+        })
+      ),
+    { dispatch: false }
+  );
+
+  uncountAnnotation$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.uncountAnnotation),
+        tap((_) => {
+          UncountUtils.isUncountedIsActive = true;
         })
       ),
     { dispatch: false }

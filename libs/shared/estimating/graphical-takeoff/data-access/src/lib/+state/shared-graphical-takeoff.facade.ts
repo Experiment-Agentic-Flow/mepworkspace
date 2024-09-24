@@ -131,4 +131,8 @@ export class SharedGraphicalTakeoffFacade {
   activateAddToRunTool() {
     this.store.dispatch(SharedGraphicalTakeoffActions.activateAddToRunTool());
   }
+
+  uncountAnnotation() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.uncountAnnotation());
+  }
 }
