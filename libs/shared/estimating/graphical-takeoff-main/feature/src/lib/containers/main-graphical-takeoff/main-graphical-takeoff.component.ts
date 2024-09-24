@@ -82,7 +82,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
@@ -345,9 +344,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       result.push(this.keyboardShortcutConfig.copy);
       result.push(this.keyboardShortcutConfig.paste);
       result.push(this.keyboardShortcutConfig.undo);
-      // result.push(this.keyboardShortcutConfig.disconnect);
+      result.push(this.keyboardShortcutConfig.disconnect);
       result.push(this.keyboardShortcutConfig.uncount);
-      // result.push(this.keyboardShortcutConfig.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect])));
+
+      // result.push(
+      //   this.keyboardShortcutConfig.combineTools([
+      //     this.keyboardShortcutConfig.uncount,
+      //     this.keyboardShortcutConfig.disconnect,
+      //   ])
+      // );
       // result.push(this.keyboardShortcutConfig.togglePolarOverride);
       // result.push(this.keyboardShortcutConfig.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount])));
       result.push(this.keyboardShortcutConfig.autoCountSearch);
@@ -382,7 +387,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private drawingViewsApi: DrawingViewsApi,
     private estimatesApi: EstimatesApi,
     private exportService: ExportService,
-    private featureFlagsApi: FeatureFlagsApi,
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,

@@ -206,7 +206,6 @@ describe('ToolsService', () => {
 
       expect(tools).toEqual([
         toolsProvider.cancelRun,
-        toolsProvider.disconnect,
         //        toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
         toolsProvider.togglePolarOverride,
         //      toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
@@ -221,7 +220,6 @@ describe('ToolsService', () => {
 
       expect(tools).toEqual([
         toolsProvider.cancelRun,
-        toolsProvider.disconnect,
         //        toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
         toolsProvider.togglePolarOverride,
         //      toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
