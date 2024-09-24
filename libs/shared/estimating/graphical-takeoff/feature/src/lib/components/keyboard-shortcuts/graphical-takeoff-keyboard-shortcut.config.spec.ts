@@ -54,6 +54,22 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
     expect(config).toBeTruthy();
   });
 
+  describe('undo', () => {
+    it('should undo in run', async () => {
+      stateService.keyboardShortcuts$ = of({
+        undo: 'ctrl+z',
+      });
+
+      const { undo } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      undo.callback();
+      expect(sharedGraphicalTakeoffFacade.undoInRun).toHaveBeenCalled();
+
+      expect(await firstValueFrom(undo.combo$)).toBe('ctrl+z');
+      expect(undo.description).toBe('takeoff.footer.undo');
+    });
+  });
+
   describe('previousDrawing', () => {
     it('should select previous drawing', async () => {
       stateService.keyboardShortcuts$ = of({

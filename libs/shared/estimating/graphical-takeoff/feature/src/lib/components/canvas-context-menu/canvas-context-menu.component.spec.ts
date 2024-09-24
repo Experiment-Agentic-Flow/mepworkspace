@@ -187,7 +187,7 @@ describe('CanvasContextMenuComponent', () => {
             expect(item.disabled).toBeFalse();
 
             item.callback();
-            expect(canvasManager.undoInRun).toHaveBeenCalledWith();
+            expect(sharedGraphicalTakeoffFacade.undoInRun).toHaveBeenCalledWith();
           });
 
           it('should disable undo when run supports undo but undo has been disabled', () => {

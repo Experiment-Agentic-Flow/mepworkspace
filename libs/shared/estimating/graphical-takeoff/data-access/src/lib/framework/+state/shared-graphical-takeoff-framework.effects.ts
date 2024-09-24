@@ -138,6 +138,17 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     )
   );
 
+  undoInRun$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.undoInRun),
+        tap(() => {
+          this.canvasManager.undoInRun();
+        })
+      ),
+    { dispatch: false }
+  );
+
   cancelRun$ = createEffect(
     () =>
       this.actions$.pipe(

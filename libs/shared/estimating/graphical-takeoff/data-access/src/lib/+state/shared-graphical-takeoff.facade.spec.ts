@@ -28,6 +28,7 @@ import {
   setPendingCalibration,
   toggleAddImageNoProjectPopup,
   uncountAnnotation,
+  undoInRun,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
@@ -314,6 +315,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.activateAutoCountMissedSymbolsTool();
       expect(dispatchSpy).toHaveBeenCalledOnceWith(activateAutoCountMissedSymbolsTool());
+    });
+  });
+
+  describe('undoInRun', () => {
+    it('should dispatch action to undo in run', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.undoInRun();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(undoInRun());
     });
   });
 

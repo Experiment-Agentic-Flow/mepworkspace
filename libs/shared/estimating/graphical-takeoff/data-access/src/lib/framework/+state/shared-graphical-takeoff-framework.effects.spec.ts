@@ -226,6 +226,21 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
   });
 
+  describe('undoInRun$', () => {
+    it('should undo in run', () => {
+      actions$ = hot('a', {
+        a: SharedGraphicalTakeoffActions.undoInRun(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.undoInRun$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.undoInRun).toHaveBeenCalled();
+    });
+  });
+
   describe('cancelRun$', () => {
     it('should cancel the run', () => {
       const isExternal = true;

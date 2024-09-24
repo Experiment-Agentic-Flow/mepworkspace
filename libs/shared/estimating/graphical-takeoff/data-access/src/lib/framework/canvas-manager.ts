@@ -2055,10 +2055,6 @@ export class CanvasManager {
     }, 500);
   }
 
-  undo() {
-    this.undoInRun();
-  }
-
   togglePolarModeOverride() {
     PolarUtils.override = true;
   }

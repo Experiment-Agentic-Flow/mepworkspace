@@ -327,7 +327,7 @@ export class CanvasContextMenuComponent {
         id: 'undoInRunMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.undoInRun'),
         disabled: this.contextProcessor.undoDisabled(contextInfo),
-        callback: () => this.canvasManager.undoInRun(),
+        callback: () => this.sharedGraphicalTakeoffFacade.undoInRun(),
       });
     }
   }
