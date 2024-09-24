@@ -1,8 +1,8 @@
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
-import { PRODUCTS_OBJECT, PRODUCTS_EMPTY_STATE } from '@hcworkspace/vendorweb3d/shared/model';
-import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import { PRODUCTS_OBJECT, PRODUCTS_EMPTY_STATE, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { GRID_COLUMN_COUNT_THREE, MaterialSchedule, SheduleData } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Selectors', () => {
   let storeState: {
@@ -37,7 +37,7 @@ describe('Search Selectors', () => {
 
   const mockSelectedSchedule = { path: 'ABB\\Steel', id: '13411' };
 
-  const schedule = {
+  const schedule: MaterialSchedule = {
     data: {
       id: '1',
       name: 'Steel',
@@ -53,6 +53,11 @@ describe('Search Selectors', () => {
     },
   };
 
+  const mockDownloadsList: ProductFile[] =  [
+    { id: 1, fileName: 'file1', fileType: '', size: '60' },
+    { id: 2, fileName: 'file2', fileType: '', size: '60' },
+  ];
+
   beforeEach(() => {
     storeState = {
       search: {
@@ -62,6 +67,7 @@ describe('Search Selectors', () => {
         toggleTreeView: true,
         products: PRODUCTS_OBJECT,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
+        downloadsList: mockDownloadsList
       },
     };
   });
@@ -75,6 +81,7 @@ describe('Search Selectors', () => {
         toggleTreeView: true,
         products: PRODUCTS_EMPTY_STATE,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
+        downloadsList: mockDownloadsList
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
@@ -195,6 +202,24 @@ describe('Search Selectors', () => {
       };
       const result = searchQuery.getGridColumnCount(storeState);
       expect(result).toBeNull();
+    });
+  });
+
+  describe('getDownloadsList', () => {
+    it('should return downloads list', () => {
+      const result = searchQuery.getDownloadsList(storeState);
+      expect(result).toEqual(mockDownloadsList);
+    });
+
+    it('should handle undefined download data', () => {
+      storeState = {
+        search: {
+          ...storeState.search,
+          downloadsList: undefined,
+        },
+      };
+      const result = searchQuery.getDownloadsList(storeState);
+      expect(result).toEqual(undefined);
     });
   });
 });
