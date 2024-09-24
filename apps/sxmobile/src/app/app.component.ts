@@ -33,10 +33,6 @@ export class AppComponent implements OnInit, OnDestroy {
   showSpinner: boolean;
   searchVisible: boolean = false;
 
-  get searchPlaceholder() {
-    return this.mobileView ? `${this.searchPlaceholderTxt.substring(0, 20)}...` : this.searchPlaceholderTxt;
-  }
-
   @ViewChild('searchBox') searchBox: ElementRef;
 
   constructor(
@@ -55,6 +51,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   get isProjectsRoute(): boolean {
     return this.router.url === '/projects';
+  }
+
+  get searchPlaceholder() {
+    return this.mobileView ? `${this.searchPlaceholderTxt.substring(0, 20)}...` : this.searchPlaceholderTxt;
   }
 
   ngOnInit() {
