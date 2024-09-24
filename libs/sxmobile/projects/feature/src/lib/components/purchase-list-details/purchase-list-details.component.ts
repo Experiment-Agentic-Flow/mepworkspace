@@ -38,7 +38,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   breadCrumbs$: Observable<Breadcrumb[]>;
   totalItems$: Observable<number>;
   commodity$: Observable<FacetsItem[]>;
-  dropdownButtons: CheckboxDropdownConfig[];
+  materialDropdown: CheckboxDropdownConfig;
+  sizeDropdown: CheckboxDropdownConfig;
   toggleConfigs: ToggleConfigItem[] = [
     {
       active: true,
@@ -97,6 +98,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   constructor(private projectsFacade: SxmobileProjectsFacade) {}
 
   ngOnInit() {
+    this.projectsFacade.refreshFacets();
     this.projectsFacade.refreshListProducts();
     this.projectsFacade.setupProductsFacets();
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
@@ -128,7 +130,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.showSpinner = false;
     });
     this.projectsFacade.dropdownButtons$.pipe(takeUntil(this.unsubscribe$)).subscribe((dropdownButtons) => {
-      this.dropdownButtons = dropdownButtons;
+      this.materialDropdown = dropdownButtons[0];
+      this.sizeDropdown = dropdownButtons[1];
     });
     this.projectsFacade.searchQuery$.pipe(
       filter(searchQuery => searchQuery !== undefined && searchQuery !== null),

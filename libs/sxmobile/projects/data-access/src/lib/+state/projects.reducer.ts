@@ -379,8 +379,8 @@ export const projectsReducer = createReducer(
   on(projectsActions.refreshListProducts, (state) => ({
     ...state,
     listProducts: {
-      facets: state.listProducts.facets,
       ...initialState.listProducts,
+      facets: state.listProducts.facets,
     }
   })),
 

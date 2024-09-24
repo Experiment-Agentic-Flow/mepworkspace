@@ -1,5 +1,5 @@
 <div
-  [id]="config.id"
+  [id]="config?.id"
   class="mobile-btn-outlined"
   [ngClass]="{'toggle-dropdown': dropdownOpen}"
   (click)="dropdownOpen = !dropdownOpen"
@@ -8,7 +8,7 @@
     <span
       class="mobile-btn-outlined-text"
       [ngClass]="{'toggle-dropdown-text': dropdownOpen}">
-      {{ config.text }}:
+      {{ config?.text }}:
       {{ selectedItemsText }}
     </span>
     <span [class]="chevronIcon"></span>
@@ -16,7 +16,7 @@
 </div>
 <div class="checkbox-dropdown-items-wrapper" *ngIf="dropdownOpen">
   <div class="checkbox-dropdown-item"
-       *ngFor="let item of config.items"
+       *ngFor="let item of config?.items"
        [ngClass]="{'checkbox-dropdown-item-active':item.active}"
        (click)="handleItemClick(item)">
     <div class="dropdown-checkbox">
