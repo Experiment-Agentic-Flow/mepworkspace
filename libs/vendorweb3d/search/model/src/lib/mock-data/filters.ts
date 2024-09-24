@@ -178,3 +178,14 @@ export const productFilters: FilterItem[] = [
     value: 'Product: Ferguson',
   },
 ];
+
+export const FILTERS_TYPES = [
+  'fitting',
+  'manufacturer',
+  'productLine',
+  'material',
+  'classSchedule',
+  'installType',
+  'fileFormat',
+  'product',
+];
