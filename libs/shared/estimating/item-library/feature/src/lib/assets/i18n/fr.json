@@ -15,7 +15,6 @@
       "delete": "Supprimer"
     },
     "percentComplete": "{{percent}}% des travaux sont terminés",
-    "estimatedTimeRemaining": "Temps restant estimé: {{estimatedTime}} minutes",
     "errorUploading": "Erreur de téléchargement. Veuillez réessayer",
     "errorProcessing": "Erreur de traitement du fichier",
     "importSuccess": "Les données ont été importées avec succès",
