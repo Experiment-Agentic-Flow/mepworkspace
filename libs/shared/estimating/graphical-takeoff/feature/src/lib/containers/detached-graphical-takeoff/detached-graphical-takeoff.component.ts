@@ -61,9 +61,9 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     // this.keyboardShortcutConfig.copy,
     // this.keyboardShortcutConfig.paste,
     this.keyboardShortcutConfig.undo,
-    // this.keyboardShortcutConfig.disconnect,
+    this.keyboardShortcutConfig.disconnect,
     this.keyboardShortcutConfig.uncount,
-    // result.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
+    //this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
     // this.keyboardShortcutConfig.togglePolarOverride,
     // result.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
     this.keyboardShortcutConfig.addToRun,

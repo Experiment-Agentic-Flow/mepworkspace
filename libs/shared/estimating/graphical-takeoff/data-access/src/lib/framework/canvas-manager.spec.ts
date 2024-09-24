@@ -80,7 +80,6 @@ import { LocalizationUtilities } from './core/localization-utilities';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
-import { DisconnectUtils } from './core/utilities.disconnect';
 import { ObjectUtils } from './core/utilities.object';
 import { PatternUtils } from './core/utilities.pattern';
 import { PolarUtils } from './core/utilities.polar';
@@ -4754,13 +4753,6 @@ describe('CanvasManager', () => {
       const leftTop = canvasManager.getBackgroundCanvasTopLeft();
       expect(leftTop).toEqual({ left: 8.75, top: 26.25 });
     });
-  });
-
-  it('should call toggleDisconnect and set true to isDisconnectIsActive', () => {
-    DisconnectUtils.isDisconnectIsActive = true;
-    canvasManager.toggleDisconnect();
-
-    expect(DisconnectUtils.isDisconnectIsActive).toBeTruthy();
   });
 
   it(`should invoke CallbackInvoker with name = "${CANVAS_CALLBACK_NAME.copyAnnotationsCallback}" when copy is called`, () => {

@@ -106,7 +106,6 @@ import {
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   DxPopupTestDoubleComponent,
@@ -154,7 +153,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let drawingCompareApi: DrawingCompareApi;
   let estimatesApi: EstimatesApi;
   let exportService: ExportService;
-  let featureFlagsApi: FeatureFlagsApi;
   let linkedViewService: LinkedViewService;
   let multiWindowService: MultiWindowService;
   let scalesService: ScalesService;
@@ -168,10 +166,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
 
   beforeEach(async () => {
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFeatureFlagStatus: () => of(false),
-    });
-
     toolsProvider = MockService(ToolsProvider, {
       customSymbolPoint: { id: 'custom-symbol-point' } as CanvasCommand,
       actualSize: { id: 'actual-size' } as CanvasCommand,
@@ -420,6 +414,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
       undo: { description: 'undo' } as KeyboardShortcutData,
+      disconnect: { description: 'disconnect' } as KeyboardShortcutData,
       uncount: { description: 'uncount' } as KeyboardShortcutData,
       autoCountSearch: { description: 'autoCountSearch' } as KeyboardShortcutData,
       addToRun: { description: 'addToRun' } as KeyboardShortcutData,
@@ -507,7 +502,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: DrawingViewsApi, useValue: drawingViewsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: ExportService, useValue: exportService },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: MepToastService, useValue: toastService },
@@ -4107,6 +4101,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(keyboardShortcutsDataSource).toEqual([
         keyboardShortcutConfig.undo,
+        keyboardShortcutConfig.disconnect,
         keyboardShortcutConfig.uncount,
         keyboardShortcutConfig.autoCountSearch,
         keyboardShortcutConfig.addToRun,
