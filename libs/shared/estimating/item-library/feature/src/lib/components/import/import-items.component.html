@@ -40,7 +40,7 @@
     </div>
     <div class="progress-bar-area">
       <div class="selected-file-area">
-        <div class="name" title="{{ selectedFile.file.name }}">{{ selectedFile.file.name }}</div>
+        <div class="name" title="{{ selectedFile.file.name }}">{{ str.slice(selectedFile.file.name, -5) }}</div>
 
         <button
           #retryImportButton
@@ -104,9 +104,6 @@
       <ng-template #progressInfo>
         <div class="progress-info-area">
           <p class="percent-complete">{{ t('percentComplete', { percent: selectedFile.progressValue }) }}</p>
-          <p class="estimated-time" *ngIf="!isImportEnabled()">
-            | {{ t('estimatedTimeRemaining', { estimatedTime: selectedFile.estimatedTimeRemaining }) }}
-          </p>
         </div>
       </ng-template>
     </div>
