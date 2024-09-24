@@ -11,7 +11,7 @@ import {
   MOCK_SEARCH_KEY,
   ProductFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Reducer', () => {
   const mockTreeDataResponse: TreeNode[] = [
@@ -67,6 +67,7 @@ describe('Search Reducer', () => {
         selectedSchedule: { path: '', id: '' },
         toggleTreeView: true,
         products: PRODUCTS_EMPTY_STATE,
+        filters: FILTER_INITIAL_STATE,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
         downloadsList: []
       },
@@ -82,11 +83,11 @@ describe('Search Reducer', () => {
         ...initialState,
         products: null,
       };
-  
+
       const action = SearchActions.projectsEffectsInit();
       const result = searchReducer(initialStateWithMissingKeys, action);
-  
-      expect(result.products).toEqual(initialState.products); 
+
+      expect(result.products).toEqual(initialState.products);
       expect(result).toEqual(initialState);
     });
   });
@@ -340,4 +341,21 @@ describe('Search Reducer', () => {
     });
   });
   
+  describe('Set Filters', () => {
+    it('should set filters', () => {
+      const action = SearchActions.setFilters({
+        filters: FILTER_INITIAL_STATE,
+      });
+
+      const result = searchReducer(initialState, action);
+
+      expect(result.filters).toEqual(FILTER_INITIAL_STATE);
+    });
+
+    it('should set null column count', () => {
+      const action = SearchActions.setFilters({ filters: null });
+      const result = searchReducer(initialState, action);
+      expect(result.filters).toBeNull();
+    });
+  });
 });

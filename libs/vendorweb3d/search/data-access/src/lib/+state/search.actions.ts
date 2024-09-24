@@ -2,6 +2,7 @@ import { createAction, props } from '@ngrx/store';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import { FiltersType } from '@hcworkspace/vendorweb3d/search/model';
 
 export const loadTreeData = createAction('[TreeView] Load Tree Data');
 export const loadTreeDataSuccess = createAction('[TreeView] Load Tree Data Success', props<{ nodes: TreeNode[] }>());
@@ -46,3 +47,4 @@ export const setGridColumnCount = createAction('[Search] Grid Column Count', pro
 export const addDownloads = createAction('[Downloads] Add Download', props<{ productFiles: ProductFile[] }>());
 export const removeDownload = createAction('[Downloads] Remove Download', props<{ productFileId: number }>());
 export const clearDownloadsList = createAction('[Downloads] Clear Downloads List');
+export const setFilters = createAction('[Filter] Set Filters', props<{ filters: FiltersType }>());

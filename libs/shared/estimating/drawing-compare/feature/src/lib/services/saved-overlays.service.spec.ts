@@ -1,13 +1,20 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { SavedOverlaysService } from './saved-overlays.service';
 
 describe('SavedOverlaysService', () => {
   let savedOverlaysService;
 
-  beforeEach(async () => {
+  beforeEach(() => {  
+    TestBed.configureTestingModule({
+      providers: [ 
+        SavedOverlaysService,
+       ],
+    });
+
     savedOverlaysService = TestBed.inject(SavedOverlaysService);
   });
+
 
 
   it('should create', () => {
