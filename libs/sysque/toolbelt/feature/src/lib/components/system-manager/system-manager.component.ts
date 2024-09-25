@@ -1024,14 +1024,14 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       this.visibleInvisibleSystems = this.visibleInvisibleSystems.map((system) => {
         return {
           ...system,
-          switchValue: this.systemsSwitched[this.isLabelInSystemsSwitched(system.label)].isSwitched,
+          switchValue: this.systemsSwitched[this.isLabelInSystemsSwitched(system.label)].isSwitched
         };
       });
     } else {
       this.specificMenuSystems = this.specificMenuSystems.map((system) => {
         return {
           ...system,
-          switchValue: this.systemsSwitched[this.isLabelInSystemsSwitched(system.label)].isSwitched,
+          switchValue: this.systemsSwitched[this.isLabelInSystemsSwitched(system.label)].isSwitched
         };
       });
     }
@@ -1056,7 +1056,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @returns - The index of the system in the systemsSwitched array
    */
   private isLabelInSystemsSwitched(label: string): number {
-    return this.systemsSwitched?.findIndex((system) => system.label === label);
+    return this.systemsSwitched?.findIndex(system => system.label === label);
   }
 
   /**
@@ -1073,7 +1073,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * Change the position of the systems based on the order
    */
   private changePositionOfSystems(): void {
-    this.visibleInvisibleSystems.forEach((fitting) => {
+    this.visibleInvisibleSystems.forEach(fitting => {
       fitting.index = fitting.order;
     });
   }
@@ -1083,7 +1083,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    */
   private hideContextMenu(){
     // For each row template, the context menu will be closed
-    this.rowTemplates.forEach((rowTemplate) => {
+    this.rowTemplates.forEach(rowTemplate => {
       rowTemplate.contextMenu.hideContextMenu();
     });
   }
