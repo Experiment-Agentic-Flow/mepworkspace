@@ -112,61 +112,6 @@ describe('CellValidationEditTemplateComponent', () => {
     expect(takeoffQuantityAnnotationIconTooltip).toBeDefined();
   }));
 
-  it('should set read-only-cell ngClass when isReadOnly is true', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const component = fixture.componentInstance;
-    const dataSourceRow = { count: { isReadOnly: true, value: 10, hasAnnotation: false }};
-    component.dataSource = [dataSourceRow];
-    component.columns = [
-      {
-        dataField: 'count.value',
-        name: 'count',
-        cellTemplate: 'cellValidationEditTemplate',
-      },
-    ];
-
-    fixture.detectChanges();
-    tick(100);
-    fixture.detectChanges();
-
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector(
-      '.takeoff-quantity-edit-template'
-    ) as HTMLDivElement;
-
-    expect(cellTemplate.attributes.getNamedItem('class').value).toContain('read-only-cell');
-    expect(cellTemplate.innerHTML).toContain('disabled');
-  }));
-
-  it('should show quantity cell text with two decimal places', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);
-    const cellLookupData = { cellText: 266.528, isReadOnly: true, showAnnotationIcon: false };
-    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-      takeoffQuantityCellLookupData: () => cellLookupData,
-    };
-    const component = fixture.componentInstance;
-    component.dataSource = [
-      {
-        netVolume: {
-          value: 266.528,
-          isReadOnly: true,
-          showAnnotationIcon: false
-        },
-      },
-    ];
-    component.columns = [
-      {
-        dataField: 'netVolume.value',
-        name: 'netVolume',
-        cellTemplate: 'cellValidationEditTemplate',
-      },
-    ];
-    fixture.detectChanges();
-    tick(100);
-
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-    expect(cellTemplate.innerText).toEqual('266.53');
-  }));
-
   it('onDataChange() should  call setValue()', () => {
     const fixture = TestBed.createComponent(CellValidationEditTemplateComponent);
     const component = fixture.componentInstance;

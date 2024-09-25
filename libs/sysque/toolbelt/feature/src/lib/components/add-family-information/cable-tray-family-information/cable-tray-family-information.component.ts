@@ -304,7 +304,7 @@ export class CableTrayFamilyInformation implements OnInit {
         value: Number(this.item.angle),
         isAngle: true,
         height: '30',
-        width: '124',
+        width: '100',
       },
     ];
   }
@@ -619,7 +619,7 @@ export class CableTrayFamilyInformation implements OnInit {
   public applyCreateServiceTypeChanges(): void {
     //apply the changes
     const serviceType = this.addFamilyInformationFacade.applyCreateServiceTypeChanges(this.item, this.createServiceTypeDialogConfig);
-    this.serviceTypePlaceholder = this.createServiceTypeDialogConfig.serviceTypeName;
+    this.serviceTypePlaceholder = this.serviceTypeName = this.createServiceTypeDialogConfig.serviceTypeName;
     this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
     //close the dialog
     this.closeCreateServiceTypeDialog();
@@ -650,7 +650,7 @@ export class CableTrayFamilyInformation implements OnInit {
     if (!this.addFamilyInformationFacade.applyDeleteServiceTypeChanges(this.item)) {
       return;
     }
-    this.serviceTypePlaceholder = this.item.serviceType = '<None>';
+    this.serviceTypePlaceholder = this.serviceTypeName = this.item.serviceType = '<None>';
     this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
     //close the dialog
     this.closeDeleteServiceTypeDialog();

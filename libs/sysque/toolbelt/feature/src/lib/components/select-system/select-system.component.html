@@ -1,5 +1,6 @@
-<div style="width: '{{width}}'">
+<div #parentContainer style="width: '{{width}}'">
 <sysque-select-box
+    #selectBox
     [data]="systemList"
     [key]="key"
     [disabled]="disabled"
@@ -9,5 +10,10 @@
     [height]="height"
     (valueChanged)="onValueChanged($event)"
     [(value)]="selectedSystem"
+    [dropDownOptions]="{
+      width: this.calculatedWidth, 
+      resizeEnabled: true,
+      minWidth: 380
+    }"
 ></sysque-select-box>
 </div>

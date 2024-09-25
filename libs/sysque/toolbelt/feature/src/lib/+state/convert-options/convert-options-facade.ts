@@ -11,6 +11,7 @@ import { ConvertOptionReturnCodes } from '../../models/place-coupling-return-cod
 import { ConvertOptionState } from '../../models/convert-option-state';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { PlaceCouplingReceiveController } from '../../receive-controllers/place-coupling-receive-controller';
+import { from, Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -19,47 +20,50 @@ export class ConvertOptionsFacade implements IConvertOptionsFacade {
   constructor(
     public backendService: BackendService,
     public localStorageService: LocalStorageService,
-    public readonly receiveMessageHandler: ReceiveMessageHandler) {}
+    public readonly receiveMessageHandler: ReceiveMessageHandler
+  ) {}
 
-  public changeDialogSizes(height: number): void{
-    this.backendService.messageHandler.sendRequest(GlobalConstants.ChangeDialogDimensions, [height]);
+  public changeHeight(height: number): void {
+    this.backendService.changeDialogHeight(height);
   }
-  
+
   public saveData(convertSystemInfo: ConvertSystemInfo): void {
-    this.backendService.messageHandler.sendRequest(GlobalConstants.ApplyBtnClick, [convertSystemInfo]);
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ApplyBtnClick, [convertSystemInfo]);
   }
 
-  public updateRetianvalue(value: boolean): void{
-    this.backendService.messageHandler.sendRequest(GlobalConstants.UpdateRetainValue, [value]);
+  public updateRetainValue(value: boolean): void {
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.UpdateRetainValue, [value]);
   }
 
-  public updateIsIgnoreValue(value: boolean): void{
-    this.backendService.messageHandler.sendRequest(GlobalConstants.UpdateIsIgnoreValue, [value]);
+  public updateIsIgnoreValue(value: boolean): void {
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.UpdateIsIgnoreValue, [value]);
   }
 
-  public getInitialData(): ConvertSystemInfo{
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.InitializeData);
-  }
-
-  public closeWindow(): void{
-    this.backendService.messageHandler.sendRequest(GlobalConstants.CloseBtnClick);
-  }
-
-  public validateSelection(convertOptionState: ConvertOptionState): ConvertOptionReturnCodes{
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.ValidateSelection, [convertOptionState]);
-  }
-
-  public registerControllers(): void {
-    this.receiveMessageHandler.registerController(
-      new PlaceCouplingReceiveController(this.localStorageService)
+  public getInitialData(): Observable<ConvertSystemInfo> {
+    return from<Promise<ConvertSystemInfo>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.InitializeData)
     );
   }
 
-  public updateLocalStorage(key: string, value: any): void{
+  public closeWindow(): void {
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CloseBtnClick);
+  }
+
+  public validateSelection(convertOptionState: ConvertOptionState): Observable<ConvertOptionReturnCodes> {
+    return from<Promise<ConvertOptionReturnCodes>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ValidateSelection, [convertOptionState])
+    );
+  }
+
+  public registerControllers(): void {
+    this.receiveMessageHandler.registerController(new PlaceCouplingReceiveController(this.localStorageService));
+  }
+
+  public updateLocalStorage(key: string, value: any): void {
     this.localStorageService.updateStorage(key, value);
   }
 
-  public getLocalStorage(key: string): any{
+  public getLocalStorage(key: string): any {
     return this.localStorageService.getStorage(key);
   }
 }

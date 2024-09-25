@@ -1,0 +1,18 @@
+<dx-select-box
+  [dataSource]="filters"
+  [elementAttr]="{ id: 'fittingFilter', class: 'filter-select' }"
+  valueExpr="id"
+  displayExpr="value"
+  [value]="activeValue?.id"
+  (onValueChanged)="onValueChanged($event)"
+  (onOpened)="onOpened()"
+  (onClosed)="onClosed()"
+  [ngClass]="{'selected': currentValue > 1}"
+>
+  <div *dxTemplate="let data of 'item'">
+    <div class="filter-item">{{ data.field }} </div>
+  </div>
+  <div *dxTemplate="let data of 'dropDownButton'">
+    <img [src]="isExpanded ? '/assets/images/icons/expand-less.svg' : '/assets/images/icons/expand-more.svg'" alt="Expand icon" />
+  </div>
+</dx-select-box>

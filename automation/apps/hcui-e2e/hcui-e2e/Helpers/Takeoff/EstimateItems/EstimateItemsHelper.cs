@@ -116,7 +116,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
     }
 
     public void CreateEstimateItemUsingCoordinatesInTheCanvas
-      (EstimateLineItemData estimateItemData, PointCoords[] drawingPointCoords, bool doneInSplit = false, bool takeoffPanel = false)
+      (EstimateLineItemData estimateItemData, PointCoords[] drawingPointCoords, bool doneInSplit = false, bool takeoffPanel = false, bool cancelTakeoff = false)
     {
       _customItemPage.ClickCreateButton();
       _createAndTakeoffItemSliderPage.EnterItemDescription(estimateItemData.ItemDescription);
@@ -152,7 +152,14 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
       if (takeoffPanel)
       {
         _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
-        _contentSearchPage.ClickCommitButton();
+        if (cancelTakeoff == false)
+        {
+          _contentSearchPage.ClickCommitButton();
+        }
+        else
+        {
+          _contentSearchPage.ClickCancelButton();
+        }
         _spinners.WaitForTinyBlueSpinnerToBeInvisible();
         _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
         _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
