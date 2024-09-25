@@ -13,7 +13,8 @@
           width: this.calculatedWidth, 
           resizeEnabled: true,
           minWidth: 380
-        }">
+        }"
+        [searchEnabled]="true">
         <div *dxTemplate="let data of 'item'">
           <span>
             <span>{{ data.projectName }} : {{ data.panelName }} </span>

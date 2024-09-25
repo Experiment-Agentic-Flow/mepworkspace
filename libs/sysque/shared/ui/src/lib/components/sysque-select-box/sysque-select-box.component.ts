@@ -23,6 +23,7 @@ export class SysqueSelectBoxComponent {
   @Input() height: string;
   @Input() value: string;
   @Input() dropDownOptions: DropDownOptions;
+  @Input() searchEnabled = true;
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
   @ViewChild('dxSelectBox') dxSelectBox: DxSelectBoxComponent;
 

@@ -32,7 +32,7 @@ export class PanelSystemComponent {
     this.calculateMaxWidth();
   }
 
-  public onPanelFrameDocumentClick(event: MouseEvent) {
+  public onPanelFrameDocumentClick(event: MouseEvent): void {
     if (this.panelDxSelectBox && this.panelDxSelectBox.opened) {
        const clickedInside = this.panelBoxContainer.nativeElement.contains(event.target);
        if (!clickedInside) {
@@ -41,14 +41,14 @@ export class PanelSystemComponent {
      }
    }
   
-  public onPanelValueChanged(e: any) {
+  public onPanelValueChanged(e: any): void {
     this.items.PanelName = e.value.panelName;
     this.items.ProjectName = e.value.projectName;
     this.addFittingMode = false;
     this.panelValueChanged.emit(this.items);
   }
 
-  public getUpdatedCircuit(e: any) {
+  public getUpdatedCircuit(e: any): void {
     this.checkedCircuit.emit(e);
   } 
 

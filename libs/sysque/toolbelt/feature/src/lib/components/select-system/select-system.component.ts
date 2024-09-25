@@ -42,16 +42,16 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
   public calculatedWidth: string = 'auto'; // Dynamically calculated width
   public resizeObserver: ResizeObserver;
 
-  disabled = false;
-  key = 'name';
-  showClearButton = false;
-  placeholder = 'System';
-  isManageMode$: Observable<boolean>;
-  width = '323px';
-  height = '30px';
-  className = 'select-system-box';
-  isManageModeSubscription: Subscription;
-  systemState: SystemState;
+  public disabled = false;
+  public key = 'name';
+  public showClearButton = false;
+  public placeholder = 'System';
+  public isManageMode$: Observable<boolean>;
+  public width = '323px';
+  public height = '30px';
+  public className = 'select-system-box';
+  public isManageModeSubscription: Subscription;
+  public systemState: SystemState;
 
   constructor(
     @Inject(SELECT_SYSTEM_FACADE_TOKEN) private selectSystemFacade: ISelectSystemFacade,

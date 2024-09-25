@@ -21,11 +21,11 @@ export class SysqueDropdownServiceTypeComponent {
 
   public calculatedWidth: string = 'auto'; // Dynamically calculated width
 
-  public ngOnInit() {
+  public ngOnInit(): void {
     this.calculatedWidth = this.getMaxContentWidth(this.data);
   }
 
-  public handleContextMenu(item: string){
+  public handleContextMenu(item: string): void{
     this.openContextMenu.emit(item);
   }
 
