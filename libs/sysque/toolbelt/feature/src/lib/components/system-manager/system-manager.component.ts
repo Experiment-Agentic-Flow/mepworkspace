@@ -42,7 +42,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   };
   public componentTitle = '';
   public systemsChecked: string[] = [];
-  public systemsSwitched: {label: string, isSwitched: boolean}[] = [];
+  public systemsSwitched: { label: string; isSwitched: boolean }[] = [];
   public isChecked = false;
   public exportButtonClicked = false;
   public title = GlobalConstants.AllSystemKey;
@@ -59,6 +59,10 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   public duplicateSystemShape = '';
   public allSystemsSelected = true;
   public selectedItem = GlobalConstants.AllSystemKey;
+  public isSearching = false;
+
+  // The following variables are used for drag and drop functionality
+  public draggedItemIndex: number | null = null;
 
   //#endregion
 
@@ -194,7 +198,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       const index = this.visibleInvisibleSystems.findIndex((system) => system.label === label);
 
       // The switch value will be updated in the systemsSwitched array
-      this.changeSwitchValue(label)
+      this.changeSwitchValue(label);
 
       // The switch value will be updated and the selected flag will be updated to true in the visibleInvisibleSystems array
       this.visibleInvisibleSystems[index].selected = true;
@@ -203,7 +207,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       const index = this.specificMenuSystems.findIndex((system) => system.label === label);
 
       // The switch value will be updated in the systemsSwitched array
-      this.changeSwitchValue(label)
+      this.changeSwitchValue(label);
 
       // The switch value will be updated and the selected flag will be updated to true in the specificMenuSystems array
       this.specificMenuSystems[index].selected = true;
@@ -404,6 +408,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     // This was added to prevent the propagation to handleItemClick method too, when a subItem is clicked
     event.stopPropagation();
 
+    this.allSystemsSelected = false;
     this.title = item;
 
     // Based on this flag, in the html, the dataSource will be set to 'visibleInvisibleSystems' or 'specificMenuSystems'
@@ -428,6 +433,12 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @param e - The event emitted by the sortable component
    */
   public reorderLogic: DxoItemDraggingProperties['onReorder'] = (e) => {
+    // If the item is dropped in the same place, do nothing
+    if (e.toIndex === this.draggedItemIndex) {
+      this.draggedItemIndex = null;
+      return;
+    }
+
     // Get the start and end index of the dragged item
     const startIndex = e.fromIndex;
     const endIndex = e.toIndex;
@@ -439,7 +450,26 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       // Update list of visible and invisible systems after drag and drop from bottom to top
       this.dragAndDropFromBottomToTop(startIndex, endIndex);
     }
+
+    // Reset the dragged item index
+    this.draggedItemIndex = null;
   };
+
+  /**
+   * When the user starts dragging an item, the index of the dragged item will be stored
+   * @param e - The event emitted by the sortable component
+   */
+  public onDragStart: DxoItemDraggingProperties['onDragStart'] = (e) => {
+    this.draggedItemIndex = e.fromIndex;
+  };
+
+  /**
+   * Handles the search event and updates the isSearching property.
+   * @param event - The event object containing details of the search event.
+   */
+  public handleSearch(event: any): void {
+    this.isSearching = event.fullName === 'searchValue' && event.value && event.value.length > 0;
+  }
 
   /**
    * Open the dialog for adding a new system
@@ -656,7 +686,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     // The visible and invisible systems will be updated to the new state
     const systems: SystemInfo[] = this.getListOfSystemInfo();
 
-    // Call the facade to save the reordered systems and systems visibility 
+    // Call the facade to save the reordered systems and systems visibility
     this.systemManagerFacade
       .saveSystemsChanges(systems)
       .pipe(take(1))
@@ -820,18 +850,18 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.closed$))
       .subscribe((systems) => {
         let dataSource: SystemManagerRowVm[] = [];
-        let countRow = 0;
-        systems.forEach(system => {
+        let countRow = 1;
+        systems.forEach((system) => {
           dataSource.push({
-            index: countRow.toString(),
+            index: system.id,
             label: system.name,
-            order: system.id,
+            order: countRow.toString(),
             switchValue: system.inVisibility === 'True',
             shape: system.systemShape,
           });
 
           // Set the switch value for the systems in the systemsSwitched array
-          this.systemsSwitched.push({label: system.name, isSwitched: system.inVisibility === 'True'});
+          this.systemsSwitched.push({ label: system.name, isSwitched: system.inVisibility === 'True' });
           countRow += 1;
         });
         this.visibleInvisibleSystems = dataSource;
@@ -895,22 +925,18 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
 
     // Get the first item
     const firstItem = selectedItems.shift();
-    const firstIndex = firstItem.index;
     const firstOrder = firstItem.order;
 
     // Update first item with index and order from last item
-    firstItem.index = selectedItems[selectedItems.length - 1].index;
     firstItem.order = selectedItems[selectedItems.length - 1].order;
 
     // Update the rest of the items
     const selectedItemsCopy = JSON.parse(JSON.stringify(selectedItems));
     for (let index = 1; index < selectedItems.length; index++) {
-      selectedItems[index].index = selectedItemsCopy[index - 1].index;
       selectedItems[index].order = selectedItemsCopy[index - 1].order;
     }
 
     // Update second item with index and order from first item
-    selectedItems[0].index = firstIndex;
     selectedItems[0].order = firstOrder;
 
     // Add the updated first item to the end of the array
@@ -918,6 +944,9 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
 
     // Update the visibleInvisibleSystems array
     this.visibleInvisibleSystems.splice(startIndex, endIndex - startIndex + 1, ...selectedItems);
+
+    // Update the position of the systems based on the order
+    this.changePositionOfSystems();
   }
 
   /**
@@ -938,22 +967,18 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
 
     // Get the last item
     const lastItem = selectedItems.pop();
-    const lastIndex = lastItem.index;
     const lastOrder = lastItem.order;
 
     // Update last item with index and order from first item
-    lastItem.index = selectedItems[0].index;
     lastItem.order = selectedItems[0].order;
 
     // Update the rest of the items
     const selectedItemsCopy = JSON.parse(JSON.stringify(selectedItems));
     for (let index = 0; index < selectedItems.length - 1; index++) {
-      selectedItems[index].index = selectedItemsCopy[index + 1].index;
       selectedItems[index].order = selectedItemsCopy[index + 1].order;
     }
 
     // Update last but one item with index and order from last item
-    selectedItems[selectedItems.length - 1].index = lastIndex;
     selectedItems[selectedItems.length - 1].order = lastOrder;
 
     // Add the updated first item to the end of the array
@@ -961,6 +986,9 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
 
     // Update the visibleInvisibleSystems array
     this.visibleInvisibleSystems.splice(endIndex, startIndex - endIndex + 1, ...selectedItems);
+
+    // Update the position of the systems based on the order
+    this.changePositionOfSystems();
   }
 
   /**
@@ -991,14 +1019,14 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       this.visibleInvisibleSystems = this.visibleInvisibleSystems.map((system) => {
         return {
           ...system,
-          switchValue: this.systemsSwitched[this.isLabelInSystemsSwitched(system.label)].isSwitched
+          switchValue: this.systemsSwitched[this.isLabelInSystemsSwitched(system.label)].isSwitched,
         };
       });
     } else {
       this.specificMenuSystems = this.specificMenuSystems.map((system) => {
         return {
           ...system,
-          switchValue: this.systemsSwitched[this.isLabelInSystemsSwitched(system.label)].isSwitched
+          switchValue: this.systemsSwitched[this.isLabelInSystemsSwitched(system.label)].isSwitched,
         };
       });
     }
@@ -1023,7 +1051,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @returns - The index of the system in the systemsSwitched array
    */
   private isLabelInSystemsSwitched(label: string): number {
-    return this.systemsSwitched?.findIndex(system => system.label === label);
+    return this.systemsSwitched?.findIndex((system) => system.label === label);
   }
 
   /**
@@ -1034,6 +1062,15 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     const index = this.isLabelInSystemsSwitched(label);
     const isSwitched = this.systemsSwitched[index].isSwitched;
     this.systemsSwitched[index].isSwitched = !isSwitched;
+  }
+
+  /**
+   * Change the position of the systems based on the order
+   */
+  private changePositionOfSystems(): void {
+    this.visibleInvisibleSystems.forEach((fitting) => {
+      fitting.index = fitting.order;
+    });
   }
 
   //#endregion

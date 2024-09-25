@@ -108,8 +108,8 @@ describe('SystemManagerComponent', () => {
       },
     ];
     const result: SystemManagerRowVm[] = [
-      { label: 'System 1', order: '1', switchValue: false, index: '0', shape: 'test' },
-      { label: 'System 2', order: '2', switchValue: false, index: '1', shape: 'test' },
+      { label: 'System 1', order: '1', switchValue: false, index: '1', shape: 'test' },
+      { label: 'System 2', order: '2', switchValue: false, index: '2', shape: 'test' },
     ];
     const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(response));
 
@@ -1087,8 +1087,8 @@ describe('SystemManagerComponent', () => {
     component.onDiscardChangesClick();
 
     // Assert
-    expect(component.visibleInvisibleSystems[0].order).toEqual('10');
-    expect(component.visibleInvisibleSystems[1].order).toEqual('20');
+    expect(component.visibleInvisibleSystems[0].order).toEqual('1');
+    expect(component.visibleInvisibleSystems[1].order).toEqual('2');
     expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
     expect(component.visibleInvisibleSystems[1].selected).toBeFalsy();
     expect(component.visibleInvisibleSystems[0].switchValue).toBeTruthy();
@@ -1137,6 +1137,75 @@ describe('SystemManagerComponent', () => {
 
     // Assert
     expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.ReorderingSystemsFailed, AlertType.Warning);
+  });
+
+  it('should set isSearcing value to true when search event is emitted', () => {
+    // Arrange
+    const event = { fullName: 'searchValue', value: 'abc' } as any;
+
+    // Act
+    component.handleSearch(event);
+
+    // Assert
+    expect(component.isSearching).toBeTruthy();
+  });
+
+  it('should set draggedItemIndex on drag start', () => {
+    // Arrange
+    const mockEvent = { fromIndex: 2 } as any;
+
+    // Act
+    component.onDragStart(mockEvent);
+
+    // Assert
+    expect(component.draggedItemIndex).toBe(2);
+  });
+
+  it('should do nothing if start position is same with end position', () => {
+    // Arrange
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 2',
+        order: '2',
+        switchValue: false,
+        index: '1',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 3',
+        order: '3',
+        switchValue: false,
+        index: '2',
+        shape: 'Conduit',
+      },
+    ];
+    component.visibleInvisibleSystems = systems;
+    component.allSystemsSelected = true;
+    const eventMock: ReorderEvent = {
+      fromIndex: 0,
+      toIndex: 2,
+      component: undefined,
+      element: undefined,
+      itemElement: undefined,
+      fromComponent: undefined,
+      toComponent: undefined,
+      dropInsideItem: false,
+    };
+    component.draggedItemIndex = 2;
+
+    // Act
+    component.reorderLogic(eventMock);
+
+    // Assert
+    expect(component.draggedItemIndex).toBeNull();
+    expect(component.visibleInvisibleSystems).toEqual(systems);
   });
 
   it('should call dragAndDropFromTopToBottom when startIndex is less than endIndex', () => {
