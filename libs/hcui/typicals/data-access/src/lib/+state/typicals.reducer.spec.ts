@@ -59,4 +59,11 @@ describe('Typicals Reducer', () => {
 
     expect(state.isTypicalSuccessfullyUpdated).toBe(false);
   });
+
+  it('should set isErrorOnTypicalCreation to true on createTypicalError action', () => {
+    const action = TypicalsActions.createTypicalError();
+    const state = typicalsReducer(initialState, action);
+
+    expect(state.isErrorOnTypicalCreation).toBe(true);
+  });
 });
