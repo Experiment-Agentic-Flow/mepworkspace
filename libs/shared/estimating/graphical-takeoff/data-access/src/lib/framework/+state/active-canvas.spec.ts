@@ -283,7 +283,7 @@ describe('Active Canvas', () => {
       expect(mockImage.set).toHaveBeenCalledWith({ angle: 0, scaleX: 1.5, scaleY: 2, skewX: 0.4, skewY: 0.7 });
     });
 
-    it('should apply the matrix to the image if in manual align mode', () => {
+    it('should apply the matrix to the image if angle is >= 90 indicating a full rotation', () => {
       const mockImage = <any>{
         width: 4032,
         height: 2880,
@@ -293,10 +293,9 @@ describe('Active Canvas', () => {
       };
       const matrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const setTranslations = true;
-      const manualAlign = true;
 
       spyOn(ActiveCanvas, 'getCalculatedTransformMatrixOptions').and.returnValue({
-        angle: 10,
+        angle: 90,
         scaleX: 1.5,
         scaleY: 2,
         skewX: 0.4,
@@ -307,12 +306,12 @@ describe('Active Canvas', () => {
 
       ActiveCanvas.backgroundCanvas.backgroundImage = mockImage;
 
-      ActiveCanvas.applyTransform(mockImage, matrix, setTranslations, manualAlign);
+      ActiveCanvas.applyTransform(mockImage, matrix, setTranslations);
 
       expect(ActiveCanvas.getCalculatedTransformMatrixOptions).toHaveBeenCalledWith(mockImage, [1, 2, 3, 4, 5, 6]);
       expect(mockImage.top).toEqual(42);
       expect(mockImage.left).toEqual(32);
-      expect(mockImage.set).toHaveBeenCalledWith({ angle: 10, scaleX: 1.5, scaleY: 2, skewX: 0.4, skewY: 0.7 });
+      expect(mockImage.set).toHaveBeenCalledWith({ angle: 90, scaleX: 1.5, scaleY: 2, skewX: 0.4, skewY: 0.7 });
     });
   });
 
