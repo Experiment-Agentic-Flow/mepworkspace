@@ -13,13 +13,17 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { DataInitializerService } from '../../../../../utils/src/lib/sysque-backend/data-initializer.service';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
+import { PastedItemsInfo } from '../../models/pasted-items-info';
+import { GlobalConstants } from '../../constants/global-constants';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 @Injectable({ providedIn: 'root' })
 export class AddFittingModeFacade implements IAddFittingModeFacade {
   constructor(
     public fittingTreeViewService: FittingTreeViewService,
     public localStorageService: LocalStorageService,
-    public service: DataInitializerService
+    public service: DataInitializerService,
+    public messageHandler: DotNetRequestMessageService
   ) {}
 
   public getFittingTreeViewInstance(): Observable<FittingTreeViewComponent> {
@@ -40,5 +44,9 @@ export class AddFittingModeFacade implements IAddFittingModeFacade {
 
   public getCategories(systemName: string): Observable<TabDescription[]> {
     return this.service.InitializeCategoryList(systemName);
+  } 
+
+  public executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
+    this.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 }

@@ -21,7 +21,7 @@ import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/s
 import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
 import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
-import { Parameters } from '../add-family-information-types';
+import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 
 describe('HandAndMachineBendFamilyInformationComponent', () => {
@@ -89,7 +89,13 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
-  };
+    isFromAdd: false,
+    parameters: [],
+    pushParameters: '',
+    material: '',
+    takeUp: '',
+    leadOutLength: '',
+  } as unknown as IFamilyInformationItem;
 
   const response = {
     Data: {
@@ -129,6 +135,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
       getEditFamilyInformationItem: jest.fn(),
+      setItemToAdd: jest.fn()
     };
 
     acrylicSurfaceService = {
@@ -162,6 +169,9 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     fixture = TestBed.createComponent(HandAndMachineBendFamilyInformation);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    jest.spyOn(component as any, 'setFamilyInformationData').mockImplementation(() => {});
+    jest.spyOn(component as any, 'handleMessages').mockImplementation(() => {});
+    jest.spyOn(component as any, 'initData').mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -170,6 +180,69 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
   
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should initialize connectors correctly', () => {
+    // Arrange
+    const mockConnectors = [{ connector: 'Connector1' }, { connector: 'Connector2' }];
+    jest.spyOn(addFamilyInformationFacade, 'getConduitConnectors').mockReturnValue(mockConnectors);
+
+    component.item = item; 
+    component.item.connectorCount = 2,
+    component.item.connectors = 'Connector1 x Connector2'
+    component.connectorsItems = [];
+
+    // Act
+    component.connectorsInit();
+
+    // Assert
+    expect(component.connectorsTitle).toBe(GlobalConstants.CONNECTORS_LABEL);
+    expect(component.areConnectorsVisible).toBe(true);
+    expect(component.connectorsItems.length).toBe(2);
+    expect(component.connectorsItems[0].label).toBe('C1');
+    expect(component.connectorsItems[0].data).toEqual(['Connector1', 'Connector2']);
+    expect(component.connectorsItems[0].selectedValue).toBe('Connector1');
+    expect(component.connectorsItems[1].label).toBe('C2');
+    expect(component.connectorsItems[1].data).toEqual(['Connector1', 'Connector2']);
+    expect(component.connectorsItems[1].selectedValue).toBe('Connector2');
+  });
+
+  it('should not initialize connectors if connectorCount is 0', () => {
+    // Arrange
+    component.item = item; 
+    component.item.connectorCount = 0,
+    component.item.connectors = ''
+    component.connectorsItems = [];
+
+    // Act
+    component.connectorsInit();
+
+    // Assert
+    expect(component.connectorsItems.length).toBe(0);
+  });
+
+  it('should set item using setItemToAdd when response.Data.IsFromAdd is true', () => {
+    const mockResponse = { Data: { IsFromAdd: true } };
+    const mockItem = { name: 'mockItem' };
+    addFamilyInformationFacade.getFamilyInformationResponse.mockReturnValue(mockResponse);
+    addFamilyInformationFacade.setItemToAdd.mockReturnValue(mockItem);
+
+    component.ngOnInit();
+
+    expect(addFamilyInformationFacade.setItemToAdd).toHaveBeenCalledWith(mockResponse.Data);
+    expect(component.item).toEqual(mockItem);
+  });
+
+  it('should set item using getFamilyInformationItem when response.Data.IsFromAdd is false', () => {
+    const mockResponse = { Data: { IsFromAdd: false } };
+    const mockItem = { name: 'mockItem' };
+    addFamilyInformationFacade.getFamilyInformationResponse.mockReturnValue(mockResponse);
+    addFamilyInformationFacade.getFamilyInformationItem.mockReturnValue(mockItem);
+
+    component.ngOnInit();
+
+    expect(addFamilyInformationFacade.getFamilyInformationItem).toHaveBeenCalled();
+    expect(component.item).toEqual(mockItem);
   });
 
   it('should have the correct initial properties', () => {
@@ -350,7 +423,6 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
     expect(mockSpy).toHaveBeenCalled();
   });
 

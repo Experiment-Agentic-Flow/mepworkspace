@@ -121,6 +121,7 @@ describe('ManageModePanelFrameFacade', () => {
             getLocalStorageForHangerSetUpStatus: jest.fn(),
             checkForDuplicateItemsInDestForCopyCategory: jest.fn(),
             logicToExecuteForCopyCategory: jest.fn(),
+            setManageModeDestinationState: jest.fn(),
           },
         },
       ],
@@ -282,6 +283,7 @@ describe('ManageModePanelFrameFacade', () => {
       expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith('GetFittingsBySystemNameAndCategory', [
         systemName,
         categoryName,
+        false
       ]);
       expect(result).toEqual(items);
       done();
@@ -409,7 +411,7 @@ describe('ManageModePanelFrameFacade', () => {
     });
 
     expect(backendService.messageHandler.sendRequestAsync)
-      .toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+      .toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName, false]);
   });
 
   it('should return the localStorageUpdate$ observable', () => {
@@ -452,7 +454,7 @@ describe('ManageModePanelFrameFacade', () => {
     const fittingStatus: PastedItemsInfo[] = [];
     backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(fittingStatus);
   
-    facade.checkForDuplicateItemsInDestination(pastedItemInfo).subscribe(result => {
+    facade.checkForDuplicateItemsInDestination(pastedItemInfo).then(result => {
       expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
         pastedItemInfo,
       ]);
@@ -556,4 +558,28 @@ describe('ManageModePanelFrameFacade', () => {
       [items]
     );
   });
+
+  it('should update the current manage mode destination state', () => {
+    // Arrange
+    const state: SysqueElectricalState = new SysqueElectricalState();
+    const updateStorageSpy = jest.spyOn(localStorageService, 'updateStorage');
+    const setManageModeDestinationStateSpy = jest.spyOn(stateManager, 'setManageModeDestinationState');
+
+    // Act
+    facade.setManageModeDestinationState(state);
+
+    // Assert
+    expect(setManageModeDestinationStateSpy).toHaveBeenCalledWith(state);
+  });
+
+  it('should return the value of CanExecutePasteLogic from localStorage', () => {
+    const expectedValue = true;
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedValue);
+
+    const result = facade.getLocalStorageForDuplicateKeyStatus();
+
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.CanExecutePasteLogic);
+    expect(result).toEqual(expectedValue);
+  });
+  
 });

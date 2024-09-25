@@ -16,7 +16,16 @@
     "nameRequired": "Naam is vereist",
     "duplicateDrawingName": "Voer een unieke tekeningnaam in",
     "cancel": "Annuleren",
-    "save": "Opslaan"
+    "save": "Opslaan",
+    "calibrate": {
+      "title": "Tekening kalibreren ",
+      "titleWorkspace": "Werkruimte kalibreren",
+      "message": "Klik op de tekening om de afstand tussen twee bekende punten te tekenen.",
+      "labelUS": "Afstand in voet",
+      "labelMetric": "Afstand in meters",
+      "placeholder": "Afstand invoeren",
+      "setScale": "Schaal instellen "
+    }
   },
   "linkedView": {
     "secondStepInstructions": {

@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { amberCellNotificationOption, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
@@ -40,7 +40,6 @@ describe('AssemblyDetailsGridComponent', () => {
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.selectedList$ = of({ id: '', description: '' } as ContentList);
     assembliesFacade.assemblyItems$ = new Subject<AssemblyItemUi[]>();
-    assembliesFacade.lists$ = of([]);
 
     await TestBed.configureTestingModule({
       imports: [AssemblyDetailsGridComponent],
@@ -296,7 +295,7 @@ describe('AssemblyDetailsGridComponent', () => {
         id: '1',
         quantity: 5,
         frequency: 10,
-        calculationBase: CalculationBaseType.Count,
+        calculationBase: CalculationBaseType.Count
       };
       const event = {
         data: updateAssemblyItem,
@@ -316,7 +315,7 @@ describe('AssemblyDetailsGridComponent', () => {
         id: '1',
         quantity: 5,
         frequency: 10,
-        calculationBase: CalculationBaseType.Absolute,
+        calculationBase: CalculationBaseType.Absolute
       };
       const event = {
         data: updateAssemblyItem,
@@ -329,6 +328,29 @@ describe('AssemblyDetailsGridComponent', () => {
       component.onRowUpdated(event);
 
       const expectedUpdateAssemblyItem = { ...updateAssemblyItem, frequency: 1.00 };
+
+      expect(spyUpdateAssemblyItem).toHaveBeenCalledWith(expectedUpdateAssemblyItem);
+    });
+
+    it('should set frequency santized props null which was modified during import process while base modified to absolute', () => {
+      const updateAssemblyItem: AssemblyItemUpdate = {
+        id: '1',
+        quantity: 5,
+        frequency: 10,
+        calculationBase: CalculationBaseType.Absolute,
+        sanitizedProps: { frequency: 'santized' }
+      };
+      const event = {
+        data: updateAssemblyItem,
+      };
+
+      const spyUpdateAssemblyItem = jest.spyOn(assembliesFacade, 'updateAssemblyItem');
+
+      initComponent();
+
+      component.onRowUpdated(event);
+
+      const expectedUpdateAssemblyItem = { ...updateAssemblyItem, frequency: 1.00, sanitizedProps: { frequency: null } };
 
       expect(spyUpdateAssemblyItem).toHaveBeenCalledWith(expectedUpdateAssemblyItem);
     });
@@ -455,6 +477,42 @@ describe('AssemblyDetailsGridComponent', () => {
       component.onEditingStart(event);
 
       expect(event.cancel).toEqual(false);
+    });
+  });
+
+  describe('Highlight sanitized data', () => {
+    it('should show an amber notification with tooltip when sanitized data exists for the current field', () => {
+      initComponent();
+      var cellInfo = { data: { sanitizedProps: { propA: 'santized' } }, column: { dataField: 'propA' } };
+      var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
+
+      expect(notification.visible).toBeTruthy();
+      expect(notification.iconImageUrl).toEqual(amberCellNotificationOption.iconImageUrl);
+      expect(notification.tooltip).toEqual('assemblies.assemblyDetailsGrid.sanitizedTooltip');
+    });
+
+    it('should NOT show an amber notification with tooltip when sanitized data does not exists for the current field', () => {
+      initComponent();
+      var cellInfo = { data: { sanitizedProps: { propB: 'santized' } }, column: { dataField: 'propA' } };
+      var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
+
+      expect(notification).toBeUndefined()
+    });
+
+    it('should NOT show an amber notification when sanitized data does not exist', () => {
+      initComponent();
+      var cellInfo = { data: { sanitizedProps: null }, column: { dataField: 'propA' } };
+      var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
+
+      expect(notification).toBeUndefined()
+    });
+
+    it('should NOT show an amber notification when the sanitized data has been cleared due to editing', () => {
+      initComponent();
+      var cellInfo = { data: { sanitizedProps: { propA: null } }, column: { dataField: 'propA' } };
+      var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
+
+      expect(notification).toBeUndefined()
     });
   });
 });

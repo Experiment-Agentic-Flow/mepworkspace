@@ -19,6 +19,7 @@ namespace MEP.automation.settings.Pages
     private By __byHighlighterWidth = By.CssSelector("[data-test-field=\"highlighterWidth\"]");
     private By _byAddStylesButton = By.CssSelector("[class=\"theme-button-primary\"]");
     private By _byCloseButtonCreateStyle = By.CssSelector("[class=\"dx-icon dx-icon-close\"]");
+    private By _byColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box ng-untouched ng-pristine ng-valid\"]");
     private By _byCompanyJobStylesLink = By.CssSelector("[class=\"nav-item\"]");
     private By _byConfirmStyleDeletionButton = By.Id("modalSubmit");
     private By _byCreateDefinedStyleButton = By.CssSelector("[class='btn btn-primary']");
@@ -27,6 +28,7 @@ namespace MEP.automation.settings.Pages
     private By _byDeleteStyleButton = By.Id("deleteButton");
     private By _byDuplicatedCustomStyle = By.CssSelector("[title='_DuplicatedCompanyStyle']");
     private By _ByDuplicateStyleButton = By.CssSelector("[class=\"ticons ticons-file_copy action-icon btn image-button\"]");
+    private By _byEditStyleButton = By.Id("editButton");
     private By _byHighlighterWidth = By.CssSelector("[formcontrolname='highlighterWidth']");
     private By _byImportStylesButton = By.CssSelector("[class=\"btn btn-secondary action-button\"]");
     private By _byIndustryComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
@@ -46,7 +48,9 @@ namespace MEP.automation.settings.Pages
     private By _byPointSizeText = By.CssSelector("[data-test-field=\"pointSize\"]");
     private By _byPointStyleComboBox = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-list-item-content\"]");
     private By _byPointStyleDropdown = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
+    private By _byPointStyleText = By.CssSelector("[class=\"dx-texteditor-input\"]");
     private By _byPointTextField = By.CssSelector("[placeholder=\"Enter Point Text\"]");
+    private By _byPointTextFieldCustomText = By.CssSelector("[formcontrolname=\"pointText\"]");
     private By _bySelectAllCompanyStylesCheckBox = By.CssSelector("[class=\"dx-checkbox-container\"]");
     private By _bySettingsOverlayDisabled = By.CssSelector("[class=\"dx-overlay-wrapper dx-popup-wrapper style-dialog dx-overlay-shader\"]");
     private By _bySettingsStyleTab = By.CssSelector("[class=\"navigation-link\"]");
@@ -65,6 +69,7 @@ namespace MEP.automation.settings.Pages
     private IWebElement TransparencySlider => WebDriver.FindElement(_byTransparencySlider);
 
     #region Methods
+
     public void ClearStylesListSearchField() => ActionsHelper.Clear(_byStylesListSearchField);
 
     public void ClickAddStylesButton() => ActionsHelper.Click(_byAddStylesButton);
@@ -86,6 +91,8 @@ namespace MEP.automation.settings.Pages
     public void ClickDuplicatedCustomStyle() => ActionsHelper.Click(_byDuplicatedCustomStyle);
 
     public void ClickDuplicateStyleButton() => ActionsHelper.Click(_ByDuplicateStyleButton);
+
+    public void ClickEditStyleButton() => ActionsHelper.Click(_byEditStyleButton);
 
     public void ClickFirstRowInStylesList() => ActionsHelper.Click(_byStylesListRow, index: 0);
 
@@ -141,11 +148,23 @@ namespace MEP.automation.settings.Pages
 
     public string ReturnStyleHighlighterWidth(int index) => ActionsHelper.ReturnText(__byHighlighterWidth, index);
 
+    public string ReturnTextFillColorValue() => ActionsHelper.ReturnAttributeValue(_byColorPicker, "value", 3);
+
     public string ReturnTextFirstRowInStylesList() => ActionsHelper.ReturnText(_byStylesListRow, index: 0);
+
+    public string ReturnTextHighlighterColorValue() => ActionsHelper.ReturnAttributeValue(_byColorPicker, "value", 1);
+
+    public string ReturnTextLineColorValue() => ActionsHelper.ReturnAttributeValue(_byColorPicker, "value", 0);
 
     public string ReturnTextLineStyle(int index) => ActionsHelper.ReturnText(_byLinePattern, index);
 
+    public string ReturnTextPointColorValue() => ActionsHelper.ReturnAttributeValue(_byColorPicker, "value", 2);
+
     public string ReturnTextPointSize(int index) => ActionsHelper.ReturnText(_byPointSizeText, index);
+
+    public string ReturnTextPointStyle() => ActionsHelper.ReturnAttributeValue(_byPointStyleText, "value", 2);
+
+    public string ReturnTextPointTextField() => ActionsHelper.ReturnAttributeValue(_byPointTextFieldCustomText, "value");
 
     public string ReturnTextStrokeWidth(int index) => ActionsHelper.ReturnText(_byStrokeWidthText, index);
 

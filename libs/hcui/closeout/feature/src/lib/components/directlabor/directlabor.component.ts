@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, DestroyRef, inject } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
@@ -32,8 +32,8 @@ export class DirectlaborComponent implements OnInit {
     private aptrinsicService: AptrinsicService,
     private translocoService: TranslocoService
   ) {}
- 
-  ngOnInit() {    
+
+  ngOnInit() {
     this.closeoutFacade.labor$.pipe(takeUntilDestroyed(this.destroy)).subscribe((data) => {
       this.laborModel = cloneDeep(data);
     });

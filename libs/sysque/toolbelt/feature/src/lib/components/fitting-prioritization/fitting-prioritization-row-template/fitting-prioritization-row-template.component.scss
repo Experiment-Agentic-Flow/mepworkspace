@@ -1,7 +1,7 @@
 @import '../../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
 .row-scope {
-  width: 400px;
+  width: 100%;
   min-height: 40px;
   display: flex;
   justify-content: flex-start;
@@ -48,7 +48,7 @@
 }
 
 .desc-sc {
-  width: 260px;
+  width: 100%;
   min-height: 34px;
   display: flex;
   align-items: flex-start;

@@ -1,5 +1,5 @@
 [
-  //count based assembly in the Audit Trail grid after graphical take off
+  // 0 count based assembly in the Audit Trail grid after graphical take off
   {
     "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1",
     "CatalogNumber": "",
@@ -22,7 +22,7 @@
     "Source": "Trimble Assemblies",
     "Measure": "C"
   },
-  //count based Trade service item in the Audit Trail grid after graphical take off
+  // 1 count based Trade service item in the Audit Trail grid after graphical take off
   {
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "CatalogNumber": "TP7102",
@@ -45,7 +45,7 @@
     "Source": "Trade Service",
     "Measure": "C"
   },
-  //count based Trade service item in the Audit Trail grid after undo and commit graphical take off
+  // 2 count based Trade service item in the Audit Trail grid after undo and commit graphical take off
   {
     "ItemDescription": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
     "CatalogNumber": "TP7102",
@@ -68,7 +68,7 @@
     "Source": "Trade Service",
     "Measure": "C"
   },
-  //count based Assembly item in the Audit Trail grid after undo and commit graphical take off
+  // 3 count based Assembly item in the Audit Trail grid after undo and commit graphical take off
   {
     "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1",
     "CatalogNumber": "",
@@ -91,8 +91,8 @@
     "Source": "Trimble Assemblies",
     "Measure": "C"
   },
-  //length based Trade service item in the Audit Trail grid after graphical take off
-  //length based Trade service item in the Audit Trail grid after undo and commit graphical take off
+  // 4 length based Trade service item in the Audit Trail grid after graphical take off
+  // 4 length based Trade service item in the Audit Trail grid after undo and commit graphical take off
   {
     "ItemDescription": "Wire THHN - Aluminum Compact",
     "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
@@ -115,8 +115,8 @@
     "Source": "Trade Service",
     "Measure": "L"
   },
-  //length based Assembly in the Audit Trail grid after graphical take off
-  //length based Assembly in the Audit Trail grid after undo and commit graphical take off
+  // 5 length based Assembly in the Audit Trail grid after graphical take off
+  // 5 length based Assembly in the Audit Trail grid after undo and commit graphical take off
   {
     "ItemDescription": "2 x 3\" EB Duct Bank",
     "CatalogNumber": "",
@@ -139,7 +139,7 @@
     "Source": "Trimble Assemblies",
     "Measure": "L"
   },
-  //length and count based Assembly in the Audit Trail grid after graphical take off
+  // 6 length and count based Assembly in the Audit Trail grid after graphical take off
   {
     "ItemDescription": "3\/4\" PVC in Trench 6 #12 THHN Copper",
     "CatalogNumber": "",
@@ -163,7 +163,7 @@
     "Source": "Trimble Assemblies",
     "Measure": ""
   },
-  // length and count based Assembly in the Audit Trail grid after undo and commit graphical take off
+  // 7 length and count based Assembly in the Audit Trail grid after undo and commit graphical take off
   {
     "ItemDescription": "3\/4\" PVC in Trench 6 #12 THHN Copper",
     "CatalogNumber": "",
@@ -187,7 +187,7 @@
     "Source": "Trimble Assemblies",
     "Measure": ""
   },
-  //count based Trade Service item from new favorites after Graphical Takeoff
+  // 8 count based Trade Service item from new favorites after Graphical Takeoff
   {
     "ItemDescription": "Add-A-Depth Ring for Switch Box",
     "CatalogNumber": "TP709",
@@ -210,7 +210,7 @@
     "Source": "Trade Service",
     "Measure": "C"
   },
-  //length based Trade Service item from new favorites after Graphical Takeoff
+  // 9 length based Trade Service item from new favorites after Graphical Takeoff
   {
     "ItemDescription": "Wire THHN - Aluminum Compact",
     "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
@@ -233,7 +233,29 @@
     "Source": "Trade Service",
     "Measure": "L"
   },
-  // Graphical Takeoff a Trimble Recommended list from drill down
+  // 10 Graphical Takeoff a Trimble Recommended list from drill down "Pipe"
+  {
+    "CatalogNumber": "01036",
+    "DiscountMultiplier": "",
+    "Manufacturer": "Cerro Flow",
+    "Drawing": "SinglePage",
+    "ItemDescription": "Cerro CU Pipe Type L Hard Copper Solder x Solder",
+    "Labor": "0.045",
+    "MeasureType": "Length Based",
+    "NetPrice": "0.00",
+    "Origin": "Manual",
+    "Price": "0.00",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "Length": "15.08",
+    "TotalLabor": "0.679",
+    "Size": "1/2",
+    "Count": "2.00",
+    "Source": "Trade Service",
+    "TotalPrice": "0.00",
+    "Area": ""
+  },
+  // 11 Graphical Takeoff a Trimble Recommended list from drill down "Valves"
   {
     "CatalogNumber": "PC413-Y-LF_3/4",
     "DiscountMultiplier": "",
@@ -250,8 +272,35 @@
     "Count": "2.00",
     "TotalLabor": "0.270",
     "Size": "3/4",
+    "Length": "15.08",
     "Source": "Trade Service",
     "TotalPrice": "0.00",
     "Area": ""
+  },
+  // 12 NA Electrical length based trade service item - updated scale
+  {
+    "SearchString": "THHN-2-RED-STR-AL-1000R",
+    "CatalogNumber": "THHN-2-RED-STR-AL-1000R",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "SinglePage",
+    "ItemDescription": "Wire THHN - Aluminum Compact",
+    "Labor": "11.200",
+    "MeasureType": "Length Based",
+    "NetPrice": "1,252.90",
+    "Origin": "Manual",
+    "Length": "7.54",
+    "NoData": "Your Audit Trail is Currently Empty",
+    "Price": "1,252.90",
+    "PriceUnit": "1000",
+    "LaborUnit": "1000",
+    "Quantity": "7.54",
+    "TotalLabor": "0.085",
+    "Size": "#2 Red",
+    "Source": "Trade Service",
+    "TotalPrice": "9.45",
+    "Manufacturer": "Trimble Generic",
+    "Area": "",
+    "Supplier": "",
+    "QuoteRequest": ""
   }
 ]

@@ -8,19 +8,19 @@ import {
   DistributorSettings,
   DistributorUserModel,
   RelationshipStatusEnum,
-  UpdateRelationshipDetailsRequest
+  UpdateRelationshipDetailsRequest,
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SelectionChangedEvent } from 'devextreme/ui/tag_box';
-import isEqual from 'lodash/isEqual';
+import { isEqual } from 'lodash';
 
 @Component({
   selector: 'mep-sxui-assign-point-of-contact',
   templateUrl: './assign-point-of-contact.component.html',
-  styleUrls: ['./assign-point-of-contact.component.scss']
+  styleUrls: ['./assign-point-of-contact.component.scss'],
 })
 export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   @Output() changeRelationshipStatus = new EventEmitter();
@@ -44,7 +44,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   defaultPageSize = 100;
   paginationConfig = {
     page: 1,
-    pageSize: this.defaultPageSize
+    pageSize: this.defaultPageSize,
   };
   relationshipStatus: string;
   relationshipStatusUpdated: boolean;
@@ -68,26 +68,36 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     return this.pointOfContactList.filter((user) => {
       const assignedUser = this.assignedUsersCopy.find((assignedUser) => assignedUser.id === user.id);
 
-      return assignedUser && (assignedUser.notificationFlag !== user.notificationFlag || assignedUser.attachmentFlag !== user.attachmentFlag);
+      return (
+        assignedUser &&
+        (assignedUser.notificationFlag !== user.notificationFlag || assignedUser.attachmentFlag !== user.attachmentFlag)
+      );
     });
   }
 
-  constructor(private manageContractorsFacade: ManageContractorsFacade,
-              private translocoService: TranslocoService,
-              private toastService: MepToastService) {
-  }
+  constructor(
+    private manageContractorsFacade: ManageContractorsFacade,
+    private translocoService: TranslocoService,
+    private toastService: MepToastService
+  ) {}
 
   ngOnInit() {
-    this.manageContractorsFacade.assignPopupData$.pipe(takeUntil(this.unsubscribe$))
-      .subscribe((assignPopupData) => {
-        this.assignPopupData = JSON.parse(JSON.stringify(assignPopupData));
-        this.relationshipStatus = this.assignPopupData.status;
-        this.manageContractorsFacade.loadDistributorUsers(this.paginationConfig.page, this.paginationConfig.pageSize);
-        this.manageContractorsFacade.loadDistributorContacts(this.paginationConfig.page, this.paginationConfig.pageSize, assignPopupData.relationshipId);
-        this.showSpinner = true;
-      });
+    this.manageContractorsFacade.assignPopupData$.pipe(takeUntil(this.unsubscribe$)).subscribe((assignPopupData) => {
+      this.assignPopupData = JSON.parse(JSON.stringify(assignPopupData));
+      this.relationshipStatus = this.assignPopupData.status;
+      this.manageContractorsFacade.loadDistributorUsers(this.paginationConfig.page, this.paginationConfig.pageSize);
+      this.manageContractorsFacade.loadDistributorContacts(
+        this.paginationConfig.page,
+        this.paginationConfig.pageSize,
+        assignPopupData.relationshipId
+      );
+      this.showSpinner = true;
+    });
 
-    combineLatest([this.manageContractorsFacade.getDistributorUsers$, this.manageContractorsFacade.getDistributorContacts$])
+    combineLatest([
+      this.manageContractorsFacade.getDistributorUsers$,
+      this.manageContractorsFacade.getDistributorContacts$,
+    ])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([distributorUsers, distributorContacts]) => {
         if (distributorUsers === null) return;
@@ -100,7 +110,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
         }
 
         this.users = distributorUsers?.items.map((user) => {
-          const userAssigned = this.distributorContacts.find(contact => contact.distributorUser.id === user.id);
+          const userAssigned = this.distributorContacts.find((contact) => contact.distributorUser.id === user.id);
 
           return userAssigned ? { ...user, distributorContactId: userAssigned.id } : user;
         });
@@ -112,15 +122,17 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
             return contact?.distributorUser?.id;
           });
 
-          const selectedUsers = this.users?.filter((user: DistributorUserModel) => this.selectedUsersIds?.includes(user?.id));
+          const selectedUsers = this.users?.filter((user: DistributorUserModel) =>
+            this.selectedUsersIds?.includes(user?.id)
+          );
           this.selectedUsers = selectedUsers.map((user: DistributorUserModel) => {
-            const contact = this.distributorContacts.find(contact => contact.distributorUser.id === user.id);
+            const contact = this.distributorContacts.find((contact) => contact.distributorUser.id === user.id);
 
             return {
               ...user,
               attachmentFlag: contact.attachAnalysisToNotification,
               distributorContactId: contact.id,
-              notificationFlag: contact.notifyOfRequests
+              notificationFlag: contact.notifyOfRequests,
             };
           });
 
@@ -141,27 +153,30 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
       this.showSpinner = false;
     });
 
-    this.manageContractorsFacade.isUpdateDistributorContactsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.manageContractorsFacade.isUpdateDistributorContactsSuccess$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        const noUpdatedOrDeletedUsers = !this.updatedUsersCopy.length && !this.deletedUsers.length;
+        const updatedUsersNotChanged = isEqual(this.updatedUsersCopy, this.newlyAddedUsersCopy);
 
-      const noUpdatedOrDeletedUsers = !this.updatedUsersCopy.length && !this.deletedUsers.length;
-      const updatedUsersNotChanged = isEqual(this.updatedUsersCopy, this.newlyAddedUsersCopy);
+        if (noUpdatedOrDeletedUsers || (updatedUsersNotChanged && !this.deletedUsers.length)) {
+          if (this.statusChanged && !this.relationshipStatusUpdated) {
+            return;
+          }
+          this.showSpinner = false;
+          this.toastService.success(
+            this.translocoService.translate(
+              'manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess'
+            ),
+            null,
+            2000
+          );
 
-      if (noUpdatedOrDeletedUsers || (updatedUsersNotChanged && !this.deletedUsers.length)) {
-        if (this.statusChanged && !this.relationshipStatusUpdated) {
-          return;
+          this.onAssignPopUpClose();
         }
-        this.showSpinner = false;
-        this.toastService.success(
-          this.translocoService.translate('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess'),
-          null,
-          2000
-        );
 
-        this.onAssignPopUpClose();
-      }
-
-      this.newlyAddedUsersCopy = [];
-    });
+        this.newlyAddedUsersCopy = [];
+      });
 
     this.manageContractorsFacade.isUpdateDistributorContactSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.updatedUsersCopy = [];
@@ -172,9 +187,13 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
         }
 
         this.showSpinner = false;
-        this.toastService.success(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess'),
+        this.toastService.success(
+          this.translocoService.translate(
+            'manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess'
+          ),
           null,
-          2000);
+          2000
+        );
 
         this.onAssignPopUpClose();
       }
@@ -189,52 +208,71 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
         }
 
         this.showSpinner = false;
-        this.toastService.success(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess'
+        this.toastService.success(
+          this.translocoService.translate(
+            'manageContractors.assignPointOfContactsDialog.updateContactsInformationSuccess'
           ),
           null,
-          2000);
+          2000
+        );
 
         this.onAssignPopUpClose();
       }
     });
 
-    this.manageContractorsFacade.isUpdateDistributorContactsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.showSpinner = false;
-      this.toastService.error(this.translocoService.translate('manageContractors.assignPointOfContactsDialog.updateContactsInformationFailure'),
-        null,
-        2000);
-    });
-
-    this.manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.relationshipStatusUpdated = true;
-
-      if (!this.updatedUsersCopy.length && !this.deletedUsers.length && !this.newlyAddedUsersCopy.length) {
+    this.manageContractorsFacade.isUpdateDistributorContactsFailure$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => {
         this.showSpinner = false;
-        this.toastService.success(this.translocoService.translate('distributorManagement.updateRelationshipSuccess'), null, 2000);
-        this.onAssignPopUpClose();
-      }
-
-      this.changeRelationshipStatus.emit({
-        updatedData: {
-          status: this.relationshipStatus
-        },
-        relationshipId: this.assignPopupData.relationshipId
+        this.toastService.error(
+          this.translocoService.translate(
+            'manageContractors.assignPointOfContactsDialog.updateContactsInformationFailure'
+          ),
+          null,
+          2000
+        );
       });
-    });
 
-    this.manageContractorsFacade.isUpdatedRelationshipDetailsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.showSpinner = false;
+    this.manageContractorsFacade.isUpdatedRelationshipDetailsSuccess$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.relationshipStatusUpdated = true;
 
-      this.toastService.error(this.translocoService.translate('distributorManagement.updateRelationshipFailure'), null, 2000);
-    });
+        if (!this.updatedUsersCopy.length && !this.deletedUsers.length && !this.newlyAddedUsersCopy.length) {
+          this.showSpinner = false;
+          this.toastService.success(
+            this.translocoService.translate('distributorManagement.updateRelationshipSuccess'),
+            null,
+            2000
+          );
+          this.onAssignPopUpClose();
+        }
+
+        this.changeRelationshipStatus.emit({
+          updatedData: {
+            status: this.relationshipStatus,
+          },
+          relationshipId: this.assignPopupData.relationshipId,
+        });
+      });
+
+    this.manageContractorsFacade.isUpdatedRelationshipDetailsFailure$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.showSpinner = false;
+
+        this.toastService.error(
+          this.translocoService.translate('distributorManagement.updateRelationshipFailure'),
+          null,
+          2000
+        );
+      });
   }
 
   onUserDelete(id: number) {
     const deletedUser = this.pointOfContactList.find((item: DistributorUserModel) => item.id === id);
 
-    this.pointOfContactList = this.pointOfContactList.filter(
-      (item: DistributorUserModel) => item.id !== id
-    );
+    this.pointOfContactList = this.pointOfContactList.filter((item: DistributorUserModel) => item.id !== id);
 
     this.selectedUsers = this.pointOfContactList.filter((user: DistributorUserModel) => user.id != id);
     this.selectedUsersIds = this.selectedUsers.map((data: DistributorUserModel) => data.id);
@@ -254,19 +292,23 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
 
   onSelectionChange(event: SelectionChangedEvent): void {
     if (event.addedItems.length) {
-      const newItems = event.addedItems.filter((item: DistributorUserModel) =>
-        !this.pointOfContactList.some(existingItem => existingItem.id === item.id)
+      const newItems = event.addedItems.filter(
+        (item: DistributorUserModel) => !this.pointOfContactList.some((existingItem) => existingItem.id === item.id)
       );
       this.pointOfContactList = [...this.pointOfContactList, ...newItems];
 
       const addedContactsIds = event.addedItems.map((item: DistributorUserModel) => item.id);
 
-      this.deletedUsers = this.deletedUsers.filter((deleteContact: DistributorUserModel) =>
-        !addedContactsIds.includes(deleteContact.id)
+      this.deletedUsers = this.deletedUsers.filter(
+        (deleteContact: DistributorUserModel) => !addedContactsIds.includes(deleteContact.id)
       );
     }
 
-    if (event.removedItems.length && (this.selectedUsers.length === event.removedItems.length && this.selectedUsers.length === this.pointOfContactList.length)) {
+    if (
+      event.removedItems.length &&
+      this.selectedUsers.length === event.removedItems.length &&
+      this.selectedUsers.length === this.pointOfContactList.length
+    ) {
       event.removedItems.forEach((user: DistributorUserModel) => {
         this.onUserDelete(user.id);
       });
@@ -299,7 +341,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
   onAssignPopUpClose() {
     const assignPopupRequest: AssignPopupRequest = {
       flag: false,
-      data: null
+      data: null,
     };
 
     this.manageContractorsFacade.closeAssignPopUp(assignPopupRequest);
@@ -313,9 +355,11 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
 
     if (this.newlyAddedUsersCopy.length) {
       this.newlyAddedUsersCopy.forEach((value, index) => {
-          this.manageContractorsFacade.updateDistributorContacts(this.newlyAddedUsersCopy[index], this.assignPopupData.relationshipId);
-        }
-      );
+        this.manageContractorsFacade.updateDistributorContacts(
+          this.newlyAddedUsersCopy[index],
+          this.assignPopupData.relationshipId
+        );
+      });
     }
 
     if (this.deletedUsers.length) {
@@ -328,20 +372,31 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
       let changes = [];
 
       this.updatedUsersCopy.forEach((contact: DistributorUserModel) => {
-        const changedExistingContact = this.assignedUsersCopy.find((assignedContact: DistributorUserModel) => assignedContact.id === contact.id);
+        const changedExistingContact = this.assignedUsersCopy.find(
+          (assignedContact: DistributorUserModel) => assignedContact.id === contact.id
+        );
 
         if (changedExistingContact && contact.attachmentFlag !== changedExistingContact.attachmentFlag) {
-          changes = [...changes, {
-            contactId: contact.distributorContactId,
-            operation: this.prepareOperationsObject(DistributorSettings.AttachAnalysisToNotification, contact.attachmentFlag)
-          }];
+          changes = [
+            ...changes,
+            {
+              contactId: contact.distributorContactId,
+              operation: this.prepareOperationsObject(
+                DistributorSettings.AttachAnalysisToNotification,
+                contact.attachmentFlag
+              ),
+            },
+          ];
         }
 
         if (changedExistingContact && contact.notificationFlag !== changedExistingContact.notificationFlag) {
-          changes = [...changes, {
-            contactId: contact.distributorContactId,
-            operation: this.prepareOperationsObject(DistributorSettings.NotifyOfRequests, contact.notificationFlag)
-          }];
+          changes = [
+            ...changes,
+            {
+              contactId: contact.distributorContactId,
+              operation: this.prepareOperationsObject(DistributorSettings.NotifyOfRequests, contact.notificationFlag),
+            },
+          ];
         }
       });
 
@@ -357,7 +412,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     const action: UpdateRelationshipDetailsRequest = {
       op: 'add',
       path: '/Status',
-      value: this.relationshipStatus
+      value: this.relationshipStatus,
     };
 
     this.manageContractorsFacade.updateRelationshipDetails(this.assignPopupData.relationshipId, [action]);
@@ -367,7 +422,7 @@ export class AssignPointOfContactComponent implements OnInit, OnDestroy {
     return {
       op: 'replace',
       value: value ? 'True' : 'False',
-      path: `/details/${setting}`
+      path: `/details/${setting}`,
     };
   }
 }

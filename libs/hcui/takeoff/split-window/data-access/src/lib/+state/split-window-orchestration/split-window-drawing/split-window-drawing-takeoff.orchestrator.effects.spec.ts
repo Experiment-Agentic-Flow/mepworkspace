@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingTakeoffOrchestratorEffects } from './split-window-drawing-takeoff.orchestrator.effects';
 
@@ -34,7 +34,9 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
         a: AnnotationCommands.setCurrentAnnotationGroup(null),
       });
 
-      expect(effects.broadcastSetCurrentAnnotationGroup$).toBeObservable(expected);
+      expect(effects.broadcastSetCurrentAnnotationGroup$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastSetCurrentAnnotationGroup$).toBeObservable(expected);
+      });
     });
   });
 
@@ -48,7 +50,9 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
         a: CoreTakeoffAction.commitTakeoff(),
       });
 
-      expect(effects.broadcastCommitTakeoff$).toBeObservable(expected);
+      expect(effects.broadcastCommitTakeoff$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastCommitTakeoff$).toBeObservable(expected);
+      });
     });
   });
 
@@ -62,7 +66,9 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
         a: CoreTakeoffAction.cancelTakeoff(),
       });
 
-      expect(effects.broadcastCancelTakeoff$).toBeObservable(expected);
+      expect(effects.broadcastCancelTakeoff$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastCancelTakeoff$).toBeObservable(expected);
+      });
     });
   });
 
@@ -78,7 +84,9 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
         a: AnnotationCommands.syncSavedAnnotationGroup(null),
       });
 
-      expect(effects.broadcastTakeoffCreated$).toBeObservable(expected);
+      expect(effects.broadcastTakeoffCreated$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastTakeoffCreated$).toBeObservable(expected);
+      });
     });
   });
 });

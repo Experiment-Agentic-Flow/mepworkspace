@@ -1,15 +1,18 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_CALLBACK_NAME, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -24,6 +27,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let dataSerializer: DataSerializer;
   let objectFactory: ObjectFactory;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let tool: ManualCountTakeoffAnnotationTool;
   let decoration: Decoration;
@@ -36,6 +40,12 @@ describe('ManualCountTakeoffAnnotationTool', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -52,19 +62,20 @@ describe('ManualCountTakeoffAnnotationTool', () => {
       objToDecorate.decorations = [];
     });
 
-    tool = new ManualCountTakeoffAnnotationTool(
-      annotationQuantityProcessor,
-      dataSerializer,
-      decoration,
-      objectFactory,
-      utilities
-    );
-
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: Decoration, useValue: decoration },
+        { provide: ObjectFactory, useValue: objectFactory },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(ManualCountTakeoffAnnotationTool);
     tool.initialize(ActiveCanvas.canvas);
 
     ActiveTool.setDefaultTool();
-    ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationGroupType.manualCountTakeoff;
     ActiveMode.isPanning = false;
 
@@ -608,7 +619,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
 
     it('should do nothing when panMode is active', () => {
       event = new MouseEvent('test', { button: 2 });
-      ActiveMode.mode.name = MODES.pan;
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
       tool.onMouseUp({ e: event });
 
       expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();

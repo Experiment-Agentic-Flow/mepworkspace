@@ -28,6 +28,7 @@ import {
   AnnotationGroupType,
   DetachedMessage,
   DrawingCompareConfig,
+  LinkedViewAnnotation,
   MeasurementReportRequest,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -40,8 +41,8 @@ import {
   MatchSelection,
   PatternSearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
-import { NOT_SET_SCALE_ID, Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -54,7 +55,7 @@ import {
   ActiveCanvasService,
   CanvasManager,
   ObjectsSelectedCallbackData,
-  SaveWorkspaceCallbackData,
+  SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CanvasCallbackHandler,
@@ -82,12 +83,10 @@ import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/
 import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -156,7 +155,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     id: 'drawingNewVersion',
     type: 'snack-feature',
     okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.drawingNewVersion.compareButton'),
-    icon: 'stars',
   } as FeatureSnackbarConfig;
 
   isDrawingCompareListDialogVisible = false;
@@ -248,14 +246,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return scales;
     })
   );
-  currentScale = null;
   scaleMultiplier = null;
   isScaleSet = false;
   showScaleChangeNotificationPopUp = false;
-  knownLength = defaultKnownLength;
   isMetric = defaultKnownLength.uom.isMetric;
   isCalibratePaneVisible = false;
-  pendingWorkspaceCalibration: SaveWorkspaceCallbackData = null;
   calculatedScale: any;
 
   layers: LayerNode[];
@@ -286,7 +281,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
   readonly selectedAddersElevation$ =
-    this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
+    this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(
+      distinctUntilChanged());
   adderCanvasValue = 0;
   adderElevationMode = '';
   adderOrElevationValue? = 0;
@@ -307,7 +303,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     map((value) => value.length !== 0),
     distinctUntilChanged()
   );
-  readonly navigationToolsDisabled$ = this.isDigitalDrawingLoaded$.pipe(map((loaded) => !loaded));
+  readonly navigationToolsDisabled$ = this.isDigitalDrawingLoaded$.pipe(
+    map((loaded) => !loaded));
+
   readonly graphicalTakeoffToolsDisabled$ = combineLatest([
     this.isDigitalDrawingLoaded$,
     this.autocountFacade.activeContext$,
@@ -322,7 +320,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
 
   readonly AutocountContextType = AutocountContextType;
-  readonly autocountContextType$ = this.autocountFacade.activeContext$.pipe(map((context) => context.type));
+  readonly autocountContextType$ = this.autocountFacade.activeContext$.pipe(
+    map((context) => context.type));
 
   displayHoverPanel = false;
   hoverInfo = null;
@@ -354,7 +353,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private exportService: ExportService,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
-    private savedOverlaysService: SavedOverlaysService,
     private scalesService: ScalesService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private stateService: StateService,
@@ -364,6 +362,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
+    public sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     public snackbarService: DrawingCanvasSnackbarService,
     private drawingViewsApi: DrawingViewsApi,
     private drawingCompareApi: DrawingCompareApi
@@ -376,23 +375,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.handleSymbolPointContextChange(context);
       });
     });
-  }
-
-  private getUnitOfMeasureForKnownLength(isMetric: boolean): UnitOfMeasure {
-    if (isMetric)
-      return {
-        id: '5786afa0abcf3357ba547074',
-        name: this.translocoService.translate('drawingsFeature.takeoff.drawingScale.meters'),
-        abbreviation: 'm',
-        isMetric: true,
-      };
-
-    return {
-      id: '57868145abcf3357ba547073',
-      name: this.translocoService.translate('drawingsFeature.takeoff.drawingScale.feet'),
-      abbreviation: 'ft',
-      isMetric: false,
-    };
   }
 
   private handleAddersAndElevations() {
@@ -423,7 +405,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
-      .pipe(distinctUntilChanged())
+      .pipe(
+        takeUntil(this.unsubscribe),
+        distinctUntilChanged())
       .subscribe((detachedMessage) => {
         switch (detachedMessage.event) {
           case 'annotationsUpdated': {
@@ -517,7 +501,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
 
         this.drawingCompareApi.toggleNewVersionOverlay(false);
-        this.newVersionToast = (this.activeDrawing?.status == StatusType.NewVersion);
+        this.newVersionToast = this.activeDrawing?.status == StatusType.NewVersion;
       });
 
     this.estimatesApi.selectedEstimateId$
@@ -528,11 +512,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((userName) => (this.userName = userName));
     this.authenticateApi.userId$?.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => (this.userId = userId));
-
-    //scale may be null for the first time.
-    this.drawingsApi.activeDrawingScale$
-      ?.pipe(takeUntil(this.unsubscribe))
-      .subscribe((scale) => (this.currentScale = scale));
 
     this.estimatesApi.selectedSubJob$
       .pipe(takeUntil(this.unsubscribe))
@@ -627,10 +606,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
       this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
-      this.knownLength = {
-        ...this.knownLength,
-        uom: this.getUnitOfMeasureForKnownLength(this.isMetric),
-      };
     });
 
     combineLatest([this.estimatesApi.selectedEstimate$, this.stylesFacade.jobStyles$])
@@ -676,6 +651,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case SymbolPointContextType.none:
         break;
     }
+  }
+
+  onCalibrateScaleChangeCancelled() {
+    this.mainToolbar.openScaleSelector();
   }
 
   streamActiveScale() {
@@ -946,6 +925,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.graphicalTakeoffToolsDisabled$
       .pipe(
         filter((disabled) => !disabled && !this.isScaleSet),
+        takeUntil(this.unsubscribe),
         take(1)
       )
       .subscribe(() => {
@@ -960,98 +940,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       const inputElement = document.getElementById('paneInput');
       inputElement?.focus();
     }, 5);
-  }
-
-  private enableCalibrateCanvasCss() {
-    const canvas = document.getElementsByClassName('upper-canvas')[0];
-    canvas.classList.add('canvas-calibrate');
-  }
-
-  private disableCalibrateCanvasCss() {
-    const canvas = document.getElementsByClassName('upper-canvas')[0];
-    canvas.classList.remove('canvas-calibrate');
-  }
-
-  startCalibration() {
-    this.enableCalibrateCanvasCss();
-    this.isCalibratePaneVisible = true;
-    this.enableCalibrateScaleMode();
-  }
-
-  onCalibrateCancel() {
-    if (this.pendingWorkspaceCalibration) {
-      this.pendingWorkspaceCalibration.cancelCallback();
-      this.pendingWorkspaceCalibration = null;
-    } else {
-      setTimeout(() => {
-        this.mainToolbar.openScaleSelector();
-      }, 5);
-    }
-
-    this.disableCalibrateScaleMode();
-  }
-
-  onCalibrateInputChanged = (knownLengthValue) => {
-    this.knownLength.value = knownLengthValue;
-    this.canvasManager.setCalibrateKnownLength(this.knownLength);
-  };
-
-  onCalibrateComplete() {
-    if (!this.calculatedScale) {
-      return;
-    }
-
-    this.setCalculatedScaleProperties();
-
-    if (this.pendingWorkspaceCalibration) {
-      this.applyCalculatedScaleToPendingWorkspace();
-    } else {
-      this.applyCalculatedScaleToActiveDrawing();
-    }
-
-    this.disableCalibrateScaleMode();
-  }
-
-  private applyCalculatedScaleToPendingWorkspace() {
-    this.pendingWorkspaceCalibration.workspace.detailScale = this.calculatedScale;
-    this.pendingWorkspaceCalibration.saveCallback();
-    this.pendingWorkspaceCalibration = null;
-  }
-
-  private applyCalculatedScaleToActiveDrawing() {
-    this.drawingsApi.saveCalibratedDrawingScale(this.calculatedScale);
-    this.scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
-    this.drawingsApi.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
-
-    this.updateAnnotationsForScaleChange(this.activeDrawing.id, this.scaleMultiplier);
-  }
-
-  private setCalculatedScaleProperties() {
-    this.calculatedScale.name = this.generateScaleName(this.calculatedScale);
-    this.calculatedScale.id = Guid.create().toString();
-    this.calculatedScale.drawingId = this.activeDrawing.id;
-  }
-
-  private generateScaleName(calibratedScale: Scale) {
-    if (calibratedScale.drawingUoM.isMetric) {
-      return `${(calibratedScale.screenLength / 1.0).toFixed(2)}cm = ${(calibratedScale.drawingLength / 1.0).toFixed(
-        2
-      )}m`;
-    }
-
-    return `1" = ` + calibratedScale.drawingLength + `'`;
-  }
-
-  private enableCalibrateScaleMode() {
-    this.canvasManager.calibrateScaleMode();
-  }
-
-  private disableCalibrateScaleMode() {
-    this.isCalibratePaneVisible = false;
-    this.disableCalibrateCanvasCss();
-    this.calculatedScale = null;
-
-    this.canvasManager.cleanupCalibration();
   }
 
   onNotifyUser(event: CanvasCallback) {
@@ -1142,9 +1030,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
       case CANVAS_CALLBACK_NAME.linkedViewPointPlaced:
-        const existingGroup = this.annotationGroups.find((g) => g.id === event.data.linkData[0].groupId);
+        const existingGroup = this.annotationGroups.find(
+          (g) => g.id === event.data.linkData[0].groupId
+        ) as AnnotationGroup<LinkedViewAnnotation>;
         this.linkedViewService.linkAdded(
-          this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+          this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup<LinkedViewAnnotation>(
             event.data.linkData,
             this.activeDrawing.id,
             this.selectedEstimateId,
@@ -1315,8 +1205,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.createWorkspacePopupComponent.display(event.data);
         break;
       case CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback:
-        this.pendingWorkspaceCalibration = event.data;
-        this.startCalibration();
+        //we use graphical takeoff facade until we move the callbacks to graphical takeoff data-access
+        this.sharedGraphicalTakeoffFacade.setPendingCalibration({
+          saveCallback: event.data.saveCallback,
+          cancelCallback: event.data.cancelCallback,
+        });
         break;
     }
   }

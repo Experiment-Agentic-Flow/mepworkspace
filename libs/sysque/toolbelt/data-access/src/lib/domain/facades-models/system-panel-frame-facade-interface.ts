@@ -18,7 +18,7 @@ export interface ISystemPanelFrameFacade {
   getSystems(): Observable<SystemInfo[]>;
   getAddFittingState(): SysqueElectricalState;
   getDockedState(): SysqueElectricalState;
-  notifyGetFittingsListAction(system: string, value: any): unknown;
+  notifyGetFittingsListAction(system: string, value: any, isSysQueConnect: boolean): unknown;
   notifyGetCategoryListAction(systemName: string): void;
   selectCategories(): Observable<TabDescription[]>;
   updateLocalStorage(key: string, value: any): any;
@@ -27,7 +27,7 @@ export interface ISystemPanelFrameFacade {
   selectSystems(): Observable<SystemInfo[]>;
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
   selectDockablePanelList(): Observable<PanelDetails[]>;
-  notifyGetDockablePanelListAction(): void;
+  notifyGetDockablePanelListAction(): Promise<PanelDetails[]>;
   getPanelType(systemName: string): Promise<boolean>;
   getCircuitList(projectName: string, panelName: string): Promise<string[]>;
   getLocalStorage(key: string): any;
@@ -41,12 +41,15 @@ export interface ISystemPanelFrameFacade {
   updateSystemList(): void;
   getFittings(systemName: string, categoryName: string): Observable<Item[]>;
   downloadUnreferencedFamilies(systemName: string): Observable<boolean>;
-  checkIfUnreferencedFamilies(systemName: string): Observable<DownloadFamiliesReturnCodes>;
+  checkIfUnreferencedFamilies(systemName: string): Promise<DownloadFamiliesReturnCodes>;
   getConfigurationLocation(): void;
   applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void;
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
   checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]>;
-}
+  checkIfCurrentWindowIsDockable(): boolean;
+  getSysQueConnectOnState(): boolean;
+  
+};
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(
   'SYSTEM_PANEL_FRAME_FACADE_TOKEN'

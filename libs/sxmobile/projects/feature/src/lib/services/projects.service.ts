@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { skip } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -68,5 +67,9 @@ export class ProjectsService {
         }
       });
     });
+  }
+
+  getProjectById(projectId: string) {
+    this.projectsFacade.getProjectById(projectId);
   }
 }

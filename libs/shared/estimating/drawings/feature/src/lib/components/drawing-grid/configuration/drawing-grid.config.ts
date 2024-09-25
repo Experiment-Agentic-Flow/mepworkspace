@@ -5,9 +5,7 @@ import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
 /**
  * Wrapper class to inject the underlying grid view configuration
  **/
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class DrawingGridConfig {
   options: MEPGridOptions;
 

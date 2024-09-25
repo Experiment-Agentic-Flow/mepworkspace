@@ -1,3 +1,37 @@
-<div *ngIf="tagsList.length > 0" class="typical-wbs-grid-container mep-grid mep-grid-compact action-items">
-  <mep-grid id="typicalWbsGrid" [gridOptions]="gridOptions"></mep-grid>
+<div id="workBreakdownSection" *transloco="let t; read: 'typicals'">
+  <mep-accordion
+    id="workBreakdownAccordion"
+    [heading]="t('workBreakdown.workBreakdownQuantity')"
+    [storageKey]="workBreakdownStorageKey"
+  >
+    <ng-template #sectionContents>
+      <div class="typicals-wbs-quantity-container">
+        <label class="theme-input-label">{{ t('workBreakdown.workBreakdown') }}</label>
+        <ng-select
+          #workBreakdownSelector
+          id="workBreakdown"
+          class="work-breakdown"
+          [items]="wbsCategories"
+          [placeholder]="t('workBreakdown.placeholder')"
+          bindLabel="name"
+          bindValue="id"
+          [closeOnSelect]="true"
+          [clearable]="false"
+          [searchable]="false"
+          appendTo="body"
+          (change)="changeCategory($event)"
+        >
+        </ng-select>
+        <div>
+          <img id="info-outlined" src="assets/estimation/images/info-outlined.svg" alt="info-outlined" />
+          <span class="info-text">{{ t('workBreakdown.infoText') }}</span>
+        </div>
+        <div class="typical-wbs-container">
+          <div *ngIf="tagsList.length > 0" class="typical-wbs-grid-container mep-grid mep-grid-compact action-items">
+            <mep-grid id="typicalWbsGrid" [gridOptions]="gridOptions"></mep-grid>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </mep-accordion>
 </div>

@@ -1,27 +1,71 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PurchaseListDetailsComponent } from './purchase-list-details.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { MockService } from "ng-mocks";
-import { EMPTY, Subject } from "rxjs";
-import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
+import { EMPTY, of, Subject } from "rxjs";
+import {
+  FacetsItem,
+  IndustryType,
+  PurchaseList,
+  SortOrder,
+} from "@hcworkspace/sxmobile/projects/model";
+import { ProductsGridComponent } from "../product-grid/products-grid.component";
+import { DeviceWidth, PURCHASE_LIST_DROPDOWN_BUTTONS } from "@hcworkspace/sxmobile/projects/feature";
+
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
 
 describe('PurchaseListDetailsComponent', () => {
   let component: PurchaseListDetailsComponent;
   let fixture: ComponentFixture<PurchaseListDetailsComponent>;
   const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
-    selectedPurchaseList$: EMPTY,
+    selectedList$: EMPTY,
     selectedProject$: EMPTY,
     projectBreadcrumbs$: EMPTY,
     selectedPresetListsIndustry$: EMPTY,
+    dropdownButtons$: EMPTY,
+    getListProductsItemsLength$: EMPTY,
+    isLoadProductsLoadStarted$: EMPTY,
     presetListsIndustries$: EMPTY,
+    isLoadProductsSuccess$: EMPTY,
+    isLoadProductsFailure$: EMPTY,
+    isRefreshListProductsTriggered$: EMPTY,
+    searchQuery$: EMPTY,
+    selectedSortOrder$: EMPTY,
+    allListProducts$: EMPTY,
+    allListProductsItems$: EMPTY,
+    startProductsLoad$: new Subject<boolean>(),
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
+    setCommodityActive: jest.fn(),
   });
+
+  const mockPurchaseLists: PurchaseList[] = [
+    {
+      id: '1',
+      name: 'Office Supplies',
+      updatedAt: '2024-07-25T10:00:00Z',
+      ownerName: 'Alice Johnson',
+      itemCount: 15,
+      description: 'A collection of office supplies including pens, notepads, and staplers.',
+    },
+    {
+      id: '2',
+      name: 'Kitchen Appliances',
+      updatedAt: '2024-07-25T11:00:00Z',
+      ownerName: 'Bob Smith',
+      itemCount: 8,
+      description: 'Various kitchen appliances like a blender, toaster, and coffee maker.',
+    },
+  ];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PurchaseListDetailsComponent],
+      declarations: [PurchaseListDetailsComponent, MepSpinnerDirectiveStub, ProductsGridComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub }
@@ -34,6 +78,8 @@ describe('PurchaseListDetailsComponent', () => {
   });
 
   it('should create', () => {
+    component.showSpinner = false;
+    component.productsLength = 1;
     expect(component).toBeTruthy();
   });
 
@@ -41,6 +87,13 @@ describe('PurchaseListDetailsComponent', () => {
     const setBreadcrumbsSpy = jest.spyOn(component, 'setBreadcrumbs');
     component.ngOnInit();
     expect(setBreadcrumbsSpy).toHaveBeenCalled();
+  });
+
+  it('should set selected purchase list on init', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    projectsFacade.selectedList$ = of(mockPurchaseLists[0]);
+    component.ngOnInit();
+    expect(component.selectedList).toEqual(mockPurchaseLists[0]);
   });
 
   it('should determine if toggle is visible based on window width', () => {
@@ -59,27 +112,12 @@ describe('PurchaseListDetailsComponent', () => {
     expect(component.toggleVisible).toBeFalsy();
   });
 
-  it('should add item to quick list', () => {
-    const item = component.purchaseListItems[0];
-    component.addToQuickList(item, 0);
-    expect(item.addedToQuickList).toBeTruthy();
-    expect(item.amount).toBe(1);
-  });
-
-  it('should remove item from quick list', () => {
-    const item = component.purchaseListItems[0];
-    component.addToQuickList(item, 0);
-    component.removeFromQuickList(item, 0);
-    expect(item.addedToQuickList).toBeFalsy();
-    expect(item.amount).toBe(0);
-  });
-
   it('should toggle card view', () => {
-    component.cardView = true;
+    component['cardView'] = true;
     component.handleToggleChange(component.toggleConfigs[1].btnId);
-    expect(component.cardView).toBeFalsy();
+    expect(component['cardView']).toBeFalsy();
     component.handleToggleChange(component.toggleConfigs[0].btnId);
-    expect(component.cardView).toBeTruthy();
+    expect(component['cardView']).toBeTruthy();
   });
 
   describe('onItemSelected', () => {
@@ -97,34 +135,34 @@ describe('PurchaseListDetailsComponent', () => {
   it('should handleIndustryChange', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const changeSelectedIndustrySpy = jest.spyOn(projectsFacade, 'changeSelectedIndustry')
-    component.handleIndustryChange(DistributorIndustry.E);
-    expect(changeSelectedIndustrySpy).toHaveBeenCalledWith(DistributorIndustry.E);
+    component.handleIndustryChange(IndustryType.E);
+    expect(changeSelectedIndustrySpy).toHaveBeenCalledWith(IndustryType.E);
   });
 
   it('should return industryFirstBtn', () => {
-    component.selectedIndustry = DistributorIndustry.E;
-    expect(component.industryFirstBtn()).toEqual(DistributorIndustry.E);
+    component.selectedIndustry = IndustryType.E;
+    expect(component.industryFirstBtn).toEqual(IndustryType.E);
   });
 
   it('should return industryFirstBtn', () => {
-    component.selectedIndustry = DistributorIndustry.P;
-    expect(component.industryFirstBtn()).toEqual(DistributorIndustry.P);
+    component.selectedIndustry = IndustryType.P;
+    expect(component.industryFirstBtn).toEqual(IndustryType.P);
   });
 
   it('should return industrySecondBtn', () => {
-    component.selectedIndustry = DistributorIndustry.P;
-    expect(component.industrySecondBtn()).toEqual(DistributorIndustry.E);
+    component.selectedIndustry = IndustryType.P;
+    expect(component.industrySecondBtn).toEqual(IndustryType.E);
   });
 
   it('should return industrySecondBtn', () => {
-    component.selectedIndustry = DistributorIndustry.E;
-    expect(component.industrySecondBtn()).toEqual(DistributorIndustry.P);
+    component.selectedIndustry = IndustryType.E;
+    expect(component.industrySecondBtn).toEqual(IndustryType.P);
   });
 
   describe('setIndustry', () => {
     it('should update selectedIndustry from selectedPresetListsIndustry$', () => {
-      const industry = 'Electrical';
-      const selectedPresetListsIndustry$ = new Subject<string>();
+      const industry = IndustryType.E;
+      const selectedPresetListsIndustry$ = new Subject<IndustryType>();
       projectsFacadeStub.selectedPresetListsIndustry$ = selectedPresetListsIndustry$.asObservable();
 
       component.setIndustry();
@@ -157,38 +195,217 @@ describe('PurchaseListDetailsComponent', () => {
   });
 
   describe('handleFilterButtonClick', () => {
-
     it('should toggle button active state and update productsVisible to false when some buttons are active', () => {
-      const button = { text: 'Wire, Cord & Cable', id: '0', active: false };
-      component.filterButtons = [button];
+      const loadProductsDataSpy = jest.spyOn(component, 'loadProductsData');
+      const button: FacetsItem = {
+        count: 2,
+        name: 'Wire, Cord & Cable',
+        value: 'Wire, Cord & Cable',
+        id: 0,
+        active: false,
+      };
 
       component.handleFilterButtonClick(button);
 
-      expect(button.active).toBe(true);
-      expect(component.productsVisible).toBe(false);
-    });
-
-    it('should toggle button active state and update productsVisible to true when no buttons are active', () => {
-      const button = { text: 'Wire, Cord & Cable', id: '0', active: true };
-      component.filterButtons = [button];
-
-      component.handleFilterButtonClick(button);
-
-      expect(button.active).toBe(false);
-      expect(component.productsVisible).toBe(true);
-    });
-
-    it('should handle multiple active buttons correctly', () => {
-      const button1 = { text: 'Wire, Cord & Cable', id: '0', active: true };
-      const button2 = { text: 'Conduit & Raceways', id: '1', active: false };
-      component.filterButtons = [button1, button2];
-
-      component.handleFilterButtonClick(button2);
-
-      expect(button1.active).toBe(true);
-      expect(button2.active).toBe(true);
-      expect(component.productsVisible).toBe(false);
+      expect(projectsFacadeStub.setCommodityActive).toHaveBeenCalledWith(button.value, !button.active);
+      expect(loadProductsDataSpy).toHaveBeenCalled();
     });
   });
 
+  it('should update productsLength when getListProductsItemsLength$ emits a value', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const length = 5;
+
+    projectsFacade.getListProductsItemsLength$ = of(length)
+    component.ngOnInit();
+    tick();
+
+    expect(component.productsLength).toEqual(length);
+  }));
+
+  it('should set showSpinner to true when isLoadProductsLoadStarted$ emits', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+    projectsFacade.isLoadProductsLoadStarted$ = of(true) as any;
+    component.ngOnInit();
+    tick();
+
+    expect(component.showSpinner).toBeTruthy();
+  }));
+
+  it('should set showSpinner to true when isLoadProductsLoadStarted$ emits', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+    projectsFacade.isLoadProductsSuccess$ = of(true) as any;
+    component.ngOnInit();
+    tick();
+
+    expect(component.showSpinner).toBeFalsy();
+  }));
+
+  it('should set showSpinner to false when isLoadProductsFailure$ emits', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+    projectsFacade.isLoadProductsFailure$ = of(true) as any;
+    component.ngOnInit();
+    tick();
+
+    expect(component.showSpinner).toBeFalsy();
+  }));
+
+  it('should set showSpinner to false when isRefreshListProductsTriggered$ emits', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+    projectsFacade.isRefreshListProductsTriggered$ = of(true) as any;
+    component.ngOnInit();
+    tick();
+
+    expect(component.showSpinner).toBeFalsy();
+  }));
+
+  it('should set materialDropdown and sizeDropdown when dropdownButtons$ emits', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    projectsFacade.dropdownButtons$ = of(PURCHASE_LIST_DROPDOWN_BUTTONS) as any;
+    component.ngOnInit();
+    tick();
+
+    expect(component.materialDropdown).toEqual(PURCHASE_LIST_DROPDOWN_BUTTONS[0]);
+    expect(component.sizeDropdown).toEqual(PURCHASE_LIST_DROPDOWN_BUTTONS[1]);
+  }));
+
+  it('should update searchQuery when searchQuery$ emits a value', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const searchQuery = 'test';
+    projectsFacade.searchQuery$ = of(searchQuery) as any;
+    component.ngOnInit();
+    tick();
+
+    expect((component as any).searchQuery).toEqual(searchQuery);
+  }));
+
+  it('should update selectedSortOrder when selectedSortOrder$ emits a value', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const sortOrder = SortOrder.ASC;
+    projectsFacade.selectedSortOrder$ = of(sortOrder) as any;
+    component.ngOnInit();
+    tick();
+
+    expect((component as any).selectedSortOrder).toEqual(sortOrder);
+  }));
+
+
+  it('should call changeSelectedSortOrder and loadProductsData when sortDirectionChanged is called', () => {
+    const sortOrder: SortOrder = SortOrder.ASC;
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const changeSelectedSortOrderSpy = jest.spyOn(projectsFacade, 'changeSelectedSortOrder');
+    const loadProductsDataSpy = jest.spyOn(component, 'loadProductsData');
+
+    component.sortDirectionChanged(sortOrder);
+
+    expect(changeSelectedSortOrderSpy).toHaveBeenCalledWith(sortOrder);
+    expect(loadProductsDataSpy).toHaveBeenCalled();
+  });
+
+  it('should call applyDropdownFilter and loadProductsData when handledDropdownBtnClick is called', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const applyDropdownFilterSpy = jest.spyOn(projectsFacade, 'applyDropdownFilter');
+    const loadProductsDataSpy = jest.spyOn(component, 'loadProductsData');
+    const facetsItem: FacetsItem = {
+      count: 2,
+      name: 'Wire, Cord & Cable',
+      value: 'Wire, Cord & Cable',
+      id: 0,
+      active: false,
+    };
+
+    component.handledDropdownBtnClick(facetsItem, 'dropdownId');
+
+    expect(applyDropdownFilterSpy).toHaveBeenCalledWith(facetsItem, 'dropdownId');
+    expect(loadProductsDataSpy).toHaveBeenCalled();
+  });
+
+  it('should return ASC for sortSecondBtn when selectedSortOrder is DESC', () => {
+    component['selectedSortOrder'] = SortOrder.DESC;
+
+    expect(component.sortSecondBtn).toEqual(SortOrder.ASC);
+  });
+
+  it('should return DESC for sortSecondBtn when selectedSortOrder is ASC', () => {
+    component['selectedSortOrder'] = SortOrder.ASC;
+
+    expect(component.sortSecondBtn).toEqual(SortOrder.DESC);
+  });
+
+  it('should return sortAscTxt for sortFirstBtnTxt when selectedSortOrder is ASC', () => {
+    component['selectedSortOrder'] = SortOrder.ASC;
+    component['sortAscTxt'] = 'Ascending Text';
+    component['sortDescTxt'] = 'Descending Text';
+
+    expect(component.sortFirstBtnTxt).toEqual('Ascending Text');
+  });
+
+  it('should return sortDescTxt for sortFirstBtnTxt when selectedSortOrder is DESC', () => {
+    component['selectedSortOrder'] = SortOrder.DESC;
+    component['sortAscTxt'] = 'Ascending Text';
+    component['sortDescTxt'] = 'Descending Text';
+
+    expect(component.sortFirstBtnTxt).toEqual('Descending Text');
+  });
+
+  it('should return sortAscTxt for sortSecondBtnTxt when selectedSortOrder is DESC', () => {
+    component['selectedSortOrder'] = SortOrder.DESC;
+    component['sortAscTxt'] = 'Ascending Text';
+    component['sortDescTxt'] = 'Descending Text';
+
+    expect(component.sortSecondBtnTxt).toEqual('Ascending Text');
+  });
+
+  it('should return sortDescTxt for sortSecondBtnTxt when selectedSortOrder is ASC', () => {
+    component['selectedSortOrder'] = SortOrder.ASC;
+    component['sortAscTxt'] = 'Ascending Text';
+    component['sortDescTxt'] = 'Descending Text';
+
+    expect(component.sortSecondBtnTxt).toEqual('Descending Text');
+  });
+
+  it('should configure grid for card view on mobile', () => {
+    const mobileWidth = DeviceWidth.cardViewMobileMaxWidth - 1;
+    Object.defineProperty(window, 'innerWidth', { value: mobileWidth, writable: true });
+
+    component.setProductsGridConfig();
+
+    expect(component['productsGrid'].itemHeight).toEqual(312);
+    expect(component['productsGrid'].itemWidth).toEqual(mobileWidth - 48);
+    expect(component['productsGrid'].columns).toEqual(1);
+    expect(component['productsGrid'].cardImageWrapperHeight).toEqual(162);
+    expect(component['productsGrid'].mobileView).toBe(true);
+  });
+
+  it('should configure grid for card view on desktop', () => {
+    const desktopWidth = 1200;
+    Object.defineProperty(window, 'innerWidth', { value: desktopWidth, writable: true });
+    component['cardView'] = true;
+
+    component.setProductsGridConfig();
+
+    expect(component['productsGrid'].itemHeight).toEqual(368);
+    expect(component['productsGrid'].itemWidth).toEqual(235);
+    expect(component['productsGrid'].columns).toEqual(4); // Based on the width
+    expect(component['productsGrid'].cardImageWrapperHeight).toEqual(218);
+    expect(component['productsGrid'].mobileView).toBe(false);
+  });
+
+  it('should configure grid for list view on desktop', () => {
+    const desktopWidth = 1200;
+    Object.defineProperty(window, 'innerWidth', { value: desktopWidth, writable: true });
+    component['cardView'] = false;
+
+    component.setProductsGridConfig();
+
+    expect(component['productsGrid'].itemHeight).toEqual(116);
+    expect(component['productsGrid'].itemWidth).toEqual(1024 - 38);
+    expect(component['productsGrid'].columns).toEqual(1);
+    expect(component['productsGrid'].cardImageWrapperHeight).toEqual(0);
+    expect(component['productsGrid'].mobileView).toBe(false);
+  });
 });

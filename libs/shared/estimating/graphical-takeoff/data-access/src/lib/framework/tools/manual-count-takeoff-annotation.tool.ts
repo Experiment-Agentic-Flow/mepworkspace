@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import {
@@ -5,10 +6,11 @@ import {
   FabricManualCountTakeoffAnnotation,
   MultiPageRunInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import last from 'lodash/last';
+import { last } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
@@ -27,6 +29,9 @@ import { AnnotationTool } from './tool.annotation';
  *
  *  This is used for the Count takeoff workflow. Each click creates a new circle the quantity of which is used to update the audit trail entry.
  */
+@Injectable({
+  providedIn: 'root',
+})
 export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
   protected readonly objectsToSave: FabricManualCountTakeoffAnnotation[] = [];
   private isDraggedPoint = false;
@@ -39,9 +44,10 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
     private dataSerializer: DataSerializer,
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities);
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   onMouseUp(event) {

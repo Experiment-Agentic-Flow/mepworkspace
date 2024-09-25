@@ -12,11 +12,15 @@ export class ImportItemsService {
     private httpClient: HttpClient
   ) {}
 
-  startImport(requestId: string): Observable<string> {
-    return this.httpClient.get<string>(`${this.importItemsBaseURI}/startImport/${requestId}`);
+  startImport(requestId: string): Observable<{ fileUploadUrl: string}> {
+    return this.httpClient.post<any>(`${this.importItemsBaseURI}/startImport`, { requestId });
   }
 
   confirmImport(requestId: string): Observable<any> {
     return this.httpClient.post(`${this.importItemsBaseURI}/confirmImport`, { requestId });
+  }
+
+  cancelImport(requestId: string): Observable<any> {
+    return this.httpClient.post(`${this.importItemsBaseURI}/cancelImport`, { requestId });
   }
 }

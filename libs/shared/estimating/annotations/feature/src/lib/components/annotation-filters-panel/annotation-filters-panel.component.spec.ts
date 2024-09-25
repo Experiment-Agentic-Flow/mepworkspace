@@ -1,9 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-
+import { FormsModule } from '@angular/forms';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -12,6 +8,11 @@ import {
   AnnotationGroup,
   AnnotationGroupUser,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { AnnotationFiltersPanelComponent } from './annotation-filters-panel.component';
 
 describe('AnnotationFiltersPanelComponent', () => {
@@ -41,9 +42,10 @@ describe('AnnotationFiltersPanelComponent', () => {
             defaultLang: 'en',
           },
         }),
+        FormsModule,
         TranslocoLocaleModule,
       ],
-      declarations: [AnnotationFiltersPanelComponent],
+      declarations: [AnnotationFiltersPanelComponent, MockComponent(ToggleButtonComponent)],
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
@@ -69,11 +71,15 @@ describe('AnnotationFiltersPanelComponent', () => {
         const userId = 'userId';
         const layerId = 'layerId';
         const baseFilters = {
-          usersChecked: { userId: true },
-          layersChecked: { layerId: true },
+          users: {
+            userId: { checked: true, isVisible: true },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
+          layers: {
+            layerId: { checked: true, isVisible: true },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
-          isUnlinkedChecked: true,
           isLinkedChecked: true,
+          isUnlinkedChecked: true,
         } as AnnotationFilterState;
         annotationsFacade.baseFilters$ = of(baseFilters);
         annotationsFacade.annotationGroups$ = of([
@@ -101,11 +107,15 @@ describe('AnnotationFiltersPanelComponent', () => {
         const userId = 'userId';
         const layerId = 'layerId';
         const baseFilters = {
-          usersChecked: { userId: true },
-          layersChecked: { layerId: true },
+          users: {
+            userId: { checked: true, isVisible: true },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
+          layers: {
+            layerId: { checked: true, isVisible: true },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
-          isUnlinkedChecked: true,
           isLinkedChecked: true,
+          isUnlinkedChecked: true,
         } as AnnotationFilterState;
         annotationsFacade.baseFilters$ = of(baseFilters);
         annotationsFacade.annotationGroups$ = of([
@@ -138,11 +148,15 @@ describe('AnnotationFiltersPanelComponent', () => {
         const userId = 'userId';
         const layerId = 'layerId';
         const baseFilters = {
-          usersChecked: { userId: true },
-          layersChecked: { layerId: true },
+          users: {
+            userId: { checked: true, isVisible: true },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
+          layers: {
+            layerId: { checked: true, isVisible: true },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
-          isUnlinkedChecked: true,
           isLinkedChecked: true,
+          isUnlinkedChecked: true,
         } as AnnotationFilterState;
         annotationsFacade.baseFilters$ = of(baseFilters);
         annotationsFacade.annotationGroups$ = of([
@@ -167,29 +181,38 @@ describe('AnnotationFiltersPanelComponent', () => {
 
   describe('ngOnInit', () => {
     it('should set baseFilters from component', () => {
-      const userId = 'userId';
-      const layerId = 'layerId';
       const baseFilters = {
-        usersChecked: { userId: true },
-        layersChecked: { layerId: true },
+        users: {
+          userId1: { checked: true, isVisible: true },
+          userId2: { checked: true, isVisible: false },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {
+          layerId1: { checked: true, isVisible: true },
+          layerId2: { checked: true, isVisible: false },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
-        isUnlinkedChecked: true,
         isLinkedChecked: true,
+        isUnlinkedChecked: true,
       } as AnnotationFilterState;
       annotationsFacade.baseFilters$ = of(baseFilters);
       annotationsFacade.annotationGroups$ = of([
         {
-          user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
+          user: { id: 'userId1', name: 'user-name-1' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+        {
+          user: { id: 'userId2', name: 'user-name-2' } as AnnotationGroupUser,
         } as AnnotationGroup,
       ] as AnnotationGroup[]);
-      const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
-      annotationLayersApi.layers$ = of([layer]);
+      annotationLayersApi.layers$ = of([
+        { id: 'layerId1', nodeName: 'layer-name-1' } as LayerNode,
+        { id: 'layerId2', nodeName: 'layer-name-2' } as LayerNode,
+      ]);
 
       createComponent();
 
       expect(component.baseFilters).toEqual(baseFilters);
-      expect(component.layerNames[layerId]).toEqual('layer-name');
-      expect(component.userNames[userId]).toEqual('user-name');
+      expect(component.layerNames).toStrictEqual({ layerId1: 'layer-name-1' } as Record<string, string>);
+      expect(component.userNames).toStrictEqual({ userId1: 'user-name-1' } as Record<string, string>);
     });
   });
 
@@ -198,11 +221,15 @@ describe('AnnotationFiltersPanelComponent', () => {
       const userId = 'userId';
       const layerId = 'layerId';
       const baseFilters = {
-        usersChecked: { userId: true },
-        layersChecked: { layerId: true },
+        users: {
+          userId: { checked: true, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {
+          layerId: { checked: true, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
-        isUnlinkedChecked: true,
         isLinkedChecked: true,
+        isUnlinkedChecked: true,
       } as AnnotationFilterState;
       annotationsFacade.baseFilters$ = of(baseFilters);
       annotationsFacade.annotationGroups$ = of([
@@ -226,11 +253,15 @@ describe('AnnotationFiltersPanelComponent', () => {
         const userId = 'userId';
         const layerId = 'layerId';
         const baseFilters = {
-          usersChecked: { userId: true },
-          layersChecked: { layerId: true },
+          users: {
+            userId: { checked: true, isVisible: true },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
+          layers: {
+            layerId: { checked: true, isVisible: true },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
-          isUnlinkedChecked: true,
           isLinkedChecked: true,
+          isUnlinkedChecked: true,
         } as AnnotationFilterState;
         annotationsFacade.baseFilters$ = of(baseFilters);
         annotationsFacade.annotationGroups$ = of([

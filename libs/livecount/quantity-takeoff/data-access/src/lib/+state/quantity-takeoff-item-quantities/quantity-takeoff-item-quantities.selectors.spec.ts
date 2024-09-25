@@ -1,5 +1,5 @@
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import {
   QUANTITY_TAKEOFF_FEATURE_KEY,
   QuantityTakeoffPartialState,

@@ -1,13 +1,14 @@
-import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
+import { SCALE_TO_BE_CALIBRATED_ID, WorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { FabricWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
 
 export abstract class WorkspaceAnnotationTool extends AnnotationTool {
-  constructor(utilities: Utilities) {
-    super(utilities);
+  constructor(sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, utilities: Utilities) {
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   protected endWorkspaceRun(workspace: FabricWorkspaceAnnotation) {
@@ -17,7 +18,10 @@ export abstract class WorkspaceAnnotationTool extends AnnotationTool {
     CallbackInvoker.invokeCreateWorkspaceCallback(this.buildCallbackData(workspace));
   }
 
-  private save(workspace: FabricWorkspaceAnnotation) {
+  private save(workspace: FabricWorkspaceAnnotation, detailScale?: WorkspaceAnnotation['detailScale']) {
+    if (detailScale) {
+      workspace.detailScale = detailScale;
+    }
     if (workspace.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
       CallbackInvoker.invokeCalibrateWorkspaceCallback(this.buildCallbackData(workspace));
     } else {
@@ -37,7 +41,7 @@ export abstract class WorkspaceAnnotationTool extends AnnotationTool {
   private buildCallbackData(workspace: FabricWorkspaceAnnotation) {
     return {
       workspace,
-      saveCallback: () => this.save(workspace),
+      saveCallback: (detailScale?: WorkspaceAnnotation['detailScale']) => this.save(workspace, detailScale),
       cancelCallback: () => this.cancel(workspace),
     };
   }

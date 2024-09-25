@@ -32,14 +32,47 @@ export class TypicalsEffects {
     )
   );
 
-  createTypicalSuccess$ = createEffect(
+  saveTypicalSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(TypicalsActions.createTypicalSuccess),
+        ofType(
+          TypicalsActions.createTypicalSuccess,
+          TypicalsActions.editTypicalSuccess),
         map(() =>
-          this.toastService.success(this.translocoService.translate('typicals.workBreakdown.createTypicalSucces'))
+          this.toastService.success(this.translocoService.translate('typicals.workBreakdown.savedTypicalSuccess'))
         )
       ),
     { dispatch: false }
   );
+
+  editTypical$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TypicalsActions.editTypical),
+      switchMap((action) => {
+        return this.typicalsService.editTypical(action.typicalData).pipe(
+          map((result) => {
+            if (result) {
+              return TypicalsActions.editTypicalSuccess({ response: result });
+            } else {
+              return;
+            }
+          })
+        );
+      })
+    )
+  );
+
+  checkIsExistingTypical$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TypicalsActions.checkIsExistingTypical),
+        switchMap(action => {
+          return this.typicalsService.checkIsExistingTypical(action.typicalData).pipe(
+            map((result) => {
+              return TypicalsActions.isExistingTypical({ typicalItemExists: result });
+            })
+          );
+        })
+      )
+  )
 }

@@ -7,7 +7,7 @@
   <div class="product-details-container justify-content-between">
     <div class="product-main-info">
       <div class="product-image">
-        <img [src]="'/assets/images/placeholders/'+ selectedProduct.thumbnail + '.png'" alt="Product Image"
+        <img [src]="selectedProduct.thumbnail || '/assets/images/placeholders/placeholder-image.svg'" alt="Product Image"
              class="img-fluid">
       </div>
 
@@ -66,10 +66,6 @@
             labelForId="sizesDropdown"
             formControlName="size"
           >
-            <ng-option *ngFor='let size of MOCK_PRODUCT_SIZES' [value]='size.id'>{{
-                size.name
-              }}
-            </ng-option>
           </ng-select>
         </div>
         <div class="materials-dropdown">
@@ -81,10 +77,6 @@
             labelForId="materialsDropdown"
             formControlName="material"
           >
-            <ng-option *ngFor='let material of MOCK_PRODUCT_MATERIALS' [value]='material.id'>{{
-                material.name
-              }}
-            </ng-option>
           </ng-select>
         </div>
       </div>
@@ -93,7 +85,10 @@
 
   <div class="product-actions position-fixed w-100">
     <div class="counter-container">
-      <mep-counter-button class="w-100 d-flex"></mep-counter-button>
+      <mep-counter-button class="w-100 d-flex"
+                          [config]="getCounterConfig(selectedProduct)"
+                          (counterChange)="handleCounterChange($event, selectedProduct)"
+      ></mep-counter-button>
     </div>
     <div class="quick-list-btn-wrapper">
       <dx-button

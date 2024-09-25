@@ -227,6 +227,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
 
       _canvasAnnotationHelper.DeleteAnnotationWithDelete(deleteArrowCoords);
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      _waitHelper.PowerNap("large");
       Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
 

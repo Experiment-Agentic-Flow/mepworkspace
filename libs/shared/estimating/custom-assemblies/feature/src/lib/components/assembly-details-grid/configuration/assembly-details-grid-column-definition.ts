@@ -1,6 +1,11 @@
 import { Injectable } from '@angular/core';
 import { AssemblyItemUi, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createColumnOptions,
+  createCustomRule,
+  createRangeRule,
+  MEPColumnOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
 import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
@@ -9,19 +14,17 @@ import { Constants } from '../../../util/constants';
 export enum CalculationBaseTypeCombination {
   CountAndLength,
   All,
-};
+}
 
 type AllowedBaseValuesDelegate = (options: { data?: any; key?: any }) => CalculationBaseTypeCombination;
 
 @Injectable()
 export class AssemblyDetailsGridColumnDefinition {
-
   minQuantityFrequency: number = 0.01;
   maxQuantityFrequency: number = 999.99;
   private allowedBaseValuesCallback: AllowedBaseValuesDelegate = null;
 
-  constructor(private translocoService: TranslocoService) {
-  }
+  constructor(private translocoService: TranslocoService) {}
 
   private countCalculationBaseEntry = {
     baseKey: CalculationBaseType.Count,
@@ -36,10 +39,12 @@ export class AssemblyDetailsGridColumnDefinition {
     baseTranslation: this.translocoService.translate('assemblies.assemblyDetailsGrid.absolute'),
   };
 
-  private defaultCalculationBaseValues = 
-    [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry, this.absoluteCalculationBaseEntry];
-  private countAndLengthCalculationBaseValues = 
-    [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry];
+  private defaultCalculationBaseValues = [
+    this.countCalculationBaseEntry,
+    this.lengthCalculationBaseEntry,
+    this.absoluteCalculationBaseEntry,
+  ];
+  private countAndLengthCalculationBaseValues = [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry];
 
   registerBaseValuesCallback(callback: AllowedBaseValuesDelegate) {
     this.allowedBaseValuesCallback = callback;
@@ -95,6 +100,11 @@ export class AssemblyDetailsGridColumnDefinition {
       valueExpr: 'baseKey',
       displayExpr: 'baseTranslation',
     },
+    //https://js.devexpress.com/Angular/Documentation/ApiReference/UI_Components/dxDataGrid/Configuration/columns/#setCellValue
+    setCellValue: (newData, value, rowData) => {
+      newData.calculationBase = value;
+      this.updateSanitizedProps(newData, rowData, 'calculationBase');
+    },
   });
 
   get frequency(): MEPColumnOptions {
@@ -117,9 +127,14 @@ export class AssemblyDetailsGridColumnDefinition {
           max: this.maxQuantityFrequency,
           message: this.translocoService.translate(
             'assemblies.assemblyDetailsGrid.assemblyHowOftenHowManyValidationMessage',
-            { min: this.minQuantityFrequency, max: this.maxQuantityFrequency }),
+            { min: this.minQuantityFrequency, max: this.maxQuantityFrequency }
+          ),
         }),
       ],
+      setCellValue: (newData, value, rowData) => {
+        newData[Constants.FREQUENCY] = value;
+        this.updateSanitizedProps(newData, rowData, Constants.FREQUENCY);
+      },
     });
   }
 
@@ -156,6 +171,10 @@ export class AssemblyDetailsGridColumnDefinition {
         component: QuantityCellTemplateComponent,
       },
       validationRules: this.getQuantityValidations(),
+      setCellValue: (newData, value, rowData) => {
+        newData[Constants.QUANTITY] = value;
+        this.updateSanitizedProps(newData, rowData, Constants.QUANTITY);
+      },
     });
   }
 
@@ -182,8 +201,10 @@ export class AssemblyDetailsGridColumnDefinition {
         max: this.maxQuantityFrequency,
         message: this.translocoService.translate(
           'assemblies.assemblyDetailsGrid.assemblyHowOftenHowManyValidationMessage',
-          { min: this.minQuantityFrequency, max: this.maxQuantityFrequency }),
-      }));
+          { min: this.minQuantityFrequency, max: this.maxQuantityFrequency }
+        ),
+      })
+    );
 
     return validationRules;
   }
@@ -224,4 +245,17 @@ export class AssemblyDetailsGridColumnDefinition {
 
     return this.defaultCalculationBaseValues;
   };
+
+  private updateSanitizedProps(newData, rowData, key) {
+    /* 
+        If user wants to change modified data which is done during import process.
+        After modification application should not show sanitized notification on UI
+    */
+    if ((rowData.sanitizedProps || {}).hasOwnProperty(key)) {
+      newData.sanitizedProps = {
+        ...rowData.sanitizedProps,
+        [key]: null,
+      };
+    }
+  }
 }

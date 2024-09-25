@@ -62,11 +62,19 @@ describe('ItemTypeCellTemplateComponent', () => {
     expect(facadeSpy).toHaveBeenCalledWith(QuantityTakeoffItemType.other);
   });
 
-  it('hasAnnotation() should return true if any of the quantities have annotation', () => {
+  it('isElement() should return true if the item has parentId', () => {
     createComponent();
 
-    const data = { count: { value: 1, annotationId: 'a-1' } };
-    const result = component.hasAnnotation(data);
+    const data = { parentId: '1' };
+    const result = component.isElement(data);
     expect(result).toBeTruthy();
+  });
+
+  it('isElement() should return false if the item has no parentId', () => {
+    createComponent();
+
+    const data = { parentId: null };
+    const result = component.isElement(data);
+    expect(result).toBeFalsy();
   });
 });

@@ -7,8 +7,8 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
   ApplyIdClick,
   ApplyIdClickSuccess,
-  ChangeDialogDimensions,
-  ChangeDialogDimensionsSuccess,
+  ChangeHeight,
+  ChangeHeightSuccess,
   ClosePopupAction,
   ClosePopupActionSuccess,
   ValidateSelection,
@@ -24,10 +24,10 @@ export class ApplyIdEffects {
 
   changeDialogDimensions$ = createEffect(() => {
     return this.actions$.pipe(
-      ofType(ChangeDialogDimensions),
+      ofType(ChangeHeight),
       concatMap((action) => {
-        this.backendService.changeDialogDimensions(action.width, action.height);
-        return of(ChangeDialogDimensionsSuccess({ response: 'OK' }));
+        this.backendService.changeDialogHeight(action.height);
+        return of(ChangeHeightSuccess({ response: 'OK' }));
       })
     );
   });

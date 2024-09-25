@@ -395,12 +395,12 @@ export class AnnotationsSelectors {
   ): AnnotationGroup[] {
     const filteredGroups = annotationGroups.filter((group) => {
       const userId = group.user?.id || UNKNOWN_USER;
-      if (!baseFilters.usersChecked[userId]) {
+      if (!baseFilters.users[userId]?.checked) {
         return false;
       }
 
       const layerId = group.annotations[0]?.layerId || DEFAULT_LAYER;
-      if (!baseFilters.layersChecked[layerId]) {
+      if (!baseFilters.layers[layerId]?.checked) {
         return false;
       }
 

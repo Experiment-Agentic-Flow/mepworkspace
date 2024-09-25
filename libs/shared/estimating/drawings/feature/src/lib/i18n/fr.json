@@ -16,7 +16,10 @@
     "continue": "Continuer",
     "selectSystems": "Suivant : Systèmes",
     "nextTakeOff": "Suivant : Commencer la saisie",
-    "noScaleSet": "Aucune échelle définie"
+    "noScaleSet": "Aucune échelle définie",
+    "scaleDetected": "L'échelle a été détectée automatiquement",
+    "scaleNotDetected": "L'échelle n'a pas pu être détectée automatiquement",
+    "calibrateDrawing": "Calibrer le dessin"
   },
   "takeoff": {
     "uploadNewDrawing": "Télécharger un nouveau dessin",
@@ -77,7 +80,11 @@
     "linkButton": "Lier",
     "linkButtonTooltip": "Lier la version actuelle du dessin sélectionné à la nouvelle version du dessin sélectionné",
     "unlinkButtonTooltip": "Supprimer le lien",
-    "drawingVersioning": "Versionnage de dessin"       
+    "drawingVersioning": "Versionnage de dessin",
+    "description": "Certains de vos dessins n'ont pas réussi le processus de gestion des versions. Vous pouvez réessayer les versions ayant échoué ici.",
+    "retryFailedVersions": "Réessayer les versions ayant échoué",
+    "failures": "Les échecs",
+    "close": "Fermer"
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
@@ -196,5 +203,10 @@
     "automateTakeoffInProgress": "Décollage automatisé en cours",
     "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé",
     "beta": "Bêta"
+  },
+  "drawingAiScale": {
+    "scaleHeader": "Échelle détectée",
+    "scaleMessage": "L'échelle de ce dessin a été détectée automatiquement. Veuillez vérifier qu'elle est correcte.",
+    "editDrawingAIScaleDetectionFailed": "Échec de la mise à jour de l'état de détection de la balance"
   }
 }

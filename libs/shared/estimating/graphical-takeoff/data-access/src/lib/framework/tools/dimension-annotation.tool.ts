@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   FabricDimensionAnnotation,
@@ -7,6 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
@@ -26,6 +28,9 @@ import { AnnotationTool } from './tool.annotation';
  *  set ActiveTool.name = 'dimensionLine' to activate
  *  it will use canvas scale for the measurement unless first point is placed inside a workspace with a different scale
  */
+@Injectable({
+  providedIn: 'root',
+})
 export class DimensionAnnotationTool extends AnnotationTool {
   private runStarted = false;
   private line: FabricDimensionLineAnnotation = null;
@@ -39,9 +44,10 @@ export class DimensionAnnotationTool extends AnnotationTool {
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
     private workspaceUtil: WorkspaceUtil,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
-    super(utilities);
+    super(sharedGraphicalTakeoffFacade, utilities);
   }
 
   onMouseUp(event) {
