@@ -150,12 +150,18 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       this.manageTypicalsForm.controls.typicalsName.clearAsyncValidators();
     });
 
-    combineLatest([this.typicalsFacade.isTypicalSuccessfullyCreated$, this.typicalsFacade.isTypicalSuccessfullyUpdated$])
+    combineLatest([
+      this.typicalsFacade.isTypicalSuccessfullyCreated$,
+      this.typicalsFacade.isTypicalSuccessfullyUpdated$,
+      this.typicalsFacade.isErrorOnTypicalCreation$,
+    ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([isTypicalCreated, isTypicalUpdated]) => {
-        if(isTypicalCreated || isTypicalUpdated) {
+      .subscribe(([isTypicalCreated, isTypicalUpdated, isErrorOnTypicalCreation]) => {
+        if (isTypicalCreated || isTypicalUpdated) {
           this.isSpinnerVisible$ = of(false);
           this.closePopUp();
+        } else if (isErrorOnTypicalCreation) {
+          this.isSpinnerVisible$ = of(false);
         }
       });
   }
