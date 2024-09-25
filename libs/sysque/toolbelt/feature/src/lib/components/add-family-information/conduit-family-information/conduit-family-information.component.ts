@@ -101,107 +101,7 @@ export class ConduitFamilyInformation implements OnInit {
     this.addFamilyInformationFacade.registerControllers();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
     if (response.Data.IsFromAdd) {
-      this.item = {
-        isSysQueConnectOn: false,
-        offsetType: '',
-        bendType: '',
-        imageDescriptionType: ImageDescriptionType.IDS,
-        itemPath: '',
-        isFromAdd: false,
-        parameters: null,
-        pushParameters: '',
-        serviceTypeColor: '',
-        descriptionInstance: '',
-        descriptionType: '',
-        id: '',
-        isDefault: false,
-        defaultFor: '',
-        displayPosition: '',
-        position: '',
-        image: '',
-        isDisabled: false,
-        tooltipItems: [],
-        tooltipVisible: false,
-        specId: '',
-        name: '',
-        fittingType: '',
-        connectors: '',
-        shape: '',
-        lengthTooltip: '',
-        manufacturer: '',
-        sizeRange: '',
-        serviceType: '',
-        isFromEdit: false,
-        isFromDuplicate: false,
-        systemName: '',
-        electricalType: '',
-        isClearence: false,
-        partType: null,
-        isWall: false,
-        connectorCount: 0,
-        lineWeight: '',
-        linePattern: '',
-        length: '',
-        serviceTypes: [],
-        supportDiscipline: '',
-        material: '',
-        csvName: '',
-        panelCircuitChecked: false,
-        totalBendRun: '',
-        addedWireLength: '',
-        isEquipment: false,
-        jBoxType: '',
-        pdfLocation: '',
-        isUpgradeFieldFabBend: "false",
-        takeUp: '',
-        extraField: '',
-        familyCategoryName: '',
-        leadOutLength: '',
-        guid: '',
-        model: '',
-        nominalSize: '',
-        userCustomFamilyID: '',
-        itemType: '',
-        bendRadius: '',
-        leadLength: '',
-        angle: '',
-        category: '',
-        unit: '',
-        spacing: '',
-        distFromFittings: '',
-        distFromCoupling: '',
-        distFromBeam: '',
-        diameter: '',
-        centerRadius: '',
-        depth: '',
-        width: '',
-        height: '',
-        errorHangerRodLength: '',
-        errorHangerColor: '',
-        rodDiameter: '',
-        noOverride: false,
-        isEditViewSettings: false,
-        isHanger: "false",
-      };
-      this.item.itemType = response.Data.ItemType;
-      this.item.id  = response.Data.Id;
-      this.item.shape = response.Data.Shape;
-      this.item.sizeRange = response.Data.SizeRange;
-      this.item.manufacturer = response.Data.Manufacturer;
-      this.item.systemName = response.Data.SystemName;
-      this.item.image = response.Data.Image;
-      this.item.category = response.Data.Category;
-      this.item.name = response.Data.Name;
-      this.item.isFromEdit = response.Data.IsFromEdit;
-      this.item.isFromAdd = response.Data.IsFromAdd;
-      this.item.isFromDuplicate = response.Data.IsFromDuplicate;
-      this.item.connectors = response.Data.Connector;
-      this.item.bendRadius = response.Data.BendRadius;
-      this.item.leadLength = response.Data.LeadLength;
-      this.item.leadOutLength = response.Data.LeadOutLength;
-      this.item.takeUp = response.Data.TakeUp;
-      this.item.itemPath = decodeURIComponent(response.Data.PathItem);
-      localStorage.removeItem('AddToSystem');
+      this.item = this.addFamilyInformationFacade.setItemToAdd(response.Data);
     } else {
       this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     }
@@ -333,7 +233,7 @@ export class ConduitFamilyInformation implements OnInit {
     );
   }
 
-  private connectorsInit(): void {
+  public connectorsInit(): void {
     if(this.item.connectorCount === 0) {
       return;
     }

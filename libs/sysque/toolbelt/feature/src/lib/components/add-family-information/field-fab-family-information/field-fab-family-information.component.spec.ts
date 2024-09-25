@@ -143,6 +143,7 @@ describe('FieldFabFamilyInformation', () => {
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
       getEditFamilyInformationItem: jest.fn(),
+      setItemToAdd: jest.fn()
     };
 
     acrylicSurfaceService = {
@@ -183,6 +184,9 @@ describe('FieldFabFamilyInformation', () => {
     fixture = TestBed.createComponent(FieldFabFamilyInformation);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    jest.spyOn(component as any, 'setFamilyInformationData').mockImplementation(() => {});
+    jest.spyOn(component as any, 'handleMessages').mockImplementation(() => {});
+    jest.spyOn(component as any, 'initData').mockImplementation(() => {});
   });
 
   it('should create', () => {
@@ -192,6 +196,45 @@ describe('FieldFabFamilyInformation', () => {
   it('should have the correct initial properties', () => {
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe('');
+  });
+
+  it('should initialize connectors correctly', () => {
+    // Arrange
+    const mockConnectors = [{ connector: 'Connector1' }, { connector: 'Connector2' }];
+    jest.spyOn(addFamilyInformationFacade, 'getConduitConnectors').mockReturnValue(mockConnectors);
+
+    component.item = item; 
+    component.item.connectorCount = 2,
+    component.item.connectors = 'Connector1 x Connector2'
+    component.connectorsItems = [];
+
+    // Act
+    component.connectorsInit();
+
+    // Assert
+    expect(component.connectorsTitle).toBe(GlobalConstants.CONNECTORS_LABEL);
+    expect(component.areConnectorsVisible).toBe(true);
+    expect(component.connectorsItems.length).toBe(2);
+    expect(component.connectorsItems[0].label).toBe('C1');
+    expect(component.connectorsItems[0].data).toEqual(['Connector1', 'Connector2']);
+    expect(component.connectorsItems[0].selectedValue).toBe('Connector1');
+    expect(component.connectorsItems[1].label).toBe('C2');
+    expect(component.connectorsItems[1].data).toEqual(['Connector1', 'Connector2']);
+    expect(component.connectorsItems[1].selectedValue).toBe('Connector2');
+  });
+
+  it('should not initialize connectors if connectorCount is 0', () => {
+    // Arrange
+    component.item = item; 
+    component.item.connectorCount = 0,
+    component.item.connectors = ''
+    component.connectorsItems = [];
+
+    // Act
+    component.connectorsInit();
+
+    // Assert
+    expect(component.connectorsItems.length).toBe(0);
   });
 
   it('should call getUpdatedProjectParameters when doneClick is called', () => {
@@ -265,119 +308,28 @@ describe('FieldFabFamilyInformation', () => {
     expect(result).toBe(true);
   });
 
-  it('should initialize item correctly if response.Data.IsFromAdd is true', () => {
-    const mockResponse = {
-      Data: {
-        IsFromAdd: true,
-        ServiceTypes: ["test"],
-        ItemType: 'mockItemType',
-        FittingType: 'mockFittingType',
-        Shape: 'mockShape',
-        IsHanger: 'mockIsHanger',
-        SystemName: 'mockSystemName',
-        PathItem: 'mockPathItem',
-        Category: 'mockCategory',
-        Name: 'mockName',
-        IsFromEdit: true,
-        IsFromDuplicate: true,
-        SpecId: 'mockSpecId',
-        Image: 'mockImage',
-        Manufacturer: 'mockManufacturer',
-        SizeRange: 'mockSizeRange',
-        BendRadius: 'mockBendRadius',
-        LeadLength: 'mockLeadLength',
-        LeadOutLength: 'mockLeadOutLength',
-        TakeUp: 'mockTakeUp',
-        Connector: 'mockConnector',
-        Id: 'mockId'
-      }
-    };
-    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationResponse').mockReturnValue(mockResponse);
+  it('should set item using setItemToAdd when response.Data.IsFromAdd is true', () => {
+    const mockResponse = { Data: { IsFromAdd: true } };
+    const mockItem = { name: 'mockItem' };
+    addFamilyInformationFacade.getFamilyInformationResponse.mockReturnValue(mockResponse);
+    addFamilyInformationFacade.setItemToAdd.mockReturnValue(mockItem);
 
     component.ngOnInit();
 
-    expect(component.item).toEqual({
-      isSysQueConnectOn: false,
-      offsetType: '',
-      bendType: undefined,
-      imageDescriptionType: ImageDescriptionType.IDS,
-      itemPath: decodeURIComponent(mockResponse.Data.PathItem),
-      isFromAdd: mockResponse.Data.IsFromAdd,
-      parameters: null,
-      pushParameters: '',
-      serviceTypeColor: '',
-      descriptionInstance: '',
-      descriptionType: '',
-      id: mockResponse.Data.Id,
-      isDefault: false,
-      defaultFor: '',
-      displayPosition: '',
-      position: '',
-      image: mockResponse.Data.Image,
-      isDisabled: false,
-      tooltipItems: [],
-      tooltipVisible: false,
-      specId: mockResponse.Data.SpecId,
-      name: mockResponse.Data.Name,
-      fittingType: mockResponse.Data.FittingType,
-      connectors: mockResponse.Data.Connector,
-      shape: mockResponse.Data.Shape,
-      lengthTooltip: '',
-      manufacturer: mockResponse.Data.Manufacturer,
-      sizeRange: mockResponse.Data.SizeRange,
-      serviceType: undefined,
-      isFromEdit: mockResponse.Data.IsFromEdit,
-      isFromDuplicate: mockResponse.Data.IsFromDuplicate,
-      systemName: mockResponse.Data.SystemName,
-      electricalType: undefined,
-      isClearence: undefined,
-      partType: undefined,
-      isWall: undefined,
-      connectorCount: undefined,
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: ["test"],
-      supportDiscipline: '',
-      material: '',
-      csvName: undefined,
-      panelCircuitChecked: undefined,
-      totalBendRun: '',
-      addedWireLength: '',
-      isEquipment: false,
-      jBoxType: '',
-      pdfLocation: '',
-      isUpgradeFieldFabBend: "false",
-      takeUp: mockResponse.Data.TakeUp,
-      extraField: '',
-      familyCategoryName: undefined,
-      leadOutLength: mockResponse.Data.LeadOutLength,
-      guid: '',
-      model: '',
-      nominalSize: '',
-      userCustomFamilyID: '',
-      itemType: mockResponse.Data.ItemType,
-      bendRadius: mockResponse.Data.BendRadius,
-      leadLength: mockResponse.Data.LeadLength,
-      angle: '',
-      category: mockResponse.Data.Category,
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCoupling: '',
-      distFromBeam: '',
-      diameter: undefined,
-      centerRadius: undefined,
-      depth: '',
-      width: undefined,
-      height: undefined,
-      errorHangerRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      isEditViewSettings: false,
-      isHanger: mockResponse.Data.IsHanger,
-    });
+    expect(addFamilyInformationFacade.setItemToAdd).toHaveBeenCalledWith(mockResponse.Data);
+    expect(component.item).toEqual(mockItem);
+  });
+
+  it('should set item using getFamilyInformationItem when response.Data.IsFromAdd is false', () => {
+    const mockResponse = { Data: { IsFromAdd: false } };
+    const mockItem = { name: 'mockItem' };
+    addFamilyInformationFacade.getFamilyInformationResponse.mockReturnValue(mockResponse);
+    addFamilyInformationFacade.getFamilyInformationItem.mockReturnValue(mockItem);
+
+    component.ngOnInit();
+
+    expect(addFamilyInformationFacade.getFamilyInformationItem).toHaveBeenCalled();
+    expect(component.item).toEqual(mockItem);
   });
 
   it('should call showWindow on the facade when ngOnInit is called', () => {

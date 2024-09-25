@@ -27,12 +27,13 @@ import {
   convertIntARGBToRGBHex,
   convertRGBHexToIntARGB,
   convertRGBAStringToIntARGB,
+  setItem,
 } from '../../../../../utils/src/lib/family-information.utils';
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { GlobalConstants } from "../../constants/global-constants";
 import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM, Parameters } from "../../components/add-family-information/add-family-information-types";
-import { AddFamilyInformationReturnCodes, FamilyInformationItem, ServiceType, connectorDescription } from "../../models/family-information-model";
+import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem, ServiceType, connectorDescription } from "../../models/family-information-model";
 import { Store } from "@ngrx/store";
 import { ApplyDeviceEquipmentDetails, ChangeFamilyInformationDialogDimensions, DeleteServiceType, GetPdfLocationPath, GetUserCustomImage, OpenPdfFile, SaveFamilyInformationInXml, SaveServiceType, SendClosePopupAction, ValidateAndGetData } from "./add-family-information-actions";
 import { Observable, of, Subject } from "rxjs";
@@ -72,6 +73,10 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     this.receiveMessageHandler.registerController(
       new FamilyInformationReceiveController(this.localStorageService)
     );
+  }
+
+  public setItemToAdd(item: AddFamilyInformationData): IFamilyInformationItem {
+    return setItem(item);
   }
 
   public convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
