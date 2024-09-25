@@ -242,7 +242,7 @@ describe('CompareDrawingsComponent', () => {
     });
 
     describe('drawingCompareMatrix$ subscribe', () => {
-      it('should set drawingCompareConfig drawingCompareMode and call loadDrawingsForCompare when the matrix in state changes', () => {
+      it('should call loadDrawingsForCompare when the matrix in state changes', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         jest.spyOn(canvasManager, 'loadDrawingsForCompare');
@@ -277,7 +277,6 @@ describe('CompareDrawingsComponent', () => {
 
         component.ngOnInit();
 
-        expect(component.drawingCompareConfig.drawingCompareMode).toEqual(DrawingCompareMode.manual);
         expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, resultMatrix);
         expect(component.currentMatrix).toEqual(resultMatrix);
       });
@@ -317,7 +316,6 @@ describe('CompareDrawingsComponent', () => {
 
         component.ngOnInit();
 
-        expect(component.drawingCompareConfig.drawingCompareMode).toEqual(DrawingCompareMode.manual);
         expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, expectedMatrix);
         expect(component.currentMatrix).toEqual(expectedMatrix);
       });
@@ -348,7 +346,6 @@ describe('CompareDrawingsComponent', () => {
 
         component.ngOnInit();
 
-        expect(component.drawingCompareConfig.drawingCompareMode).toEqual(DrawingCompareMode.auto);
         expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix);
         expect(component.currentMatrix).toEqual(returnedMatrix);
       });

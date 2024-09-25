@@ -175,11 +175,11 @@ export default class ActiveCanvas {
     image.setOptions(options);
   }
 
-  static applyTransform(image: fabric.Image, transformMatrix: TransformMatrix, setTranslations = true, manualAlign = false) {
+  static applyTransform(image: fabric.Image, transformMatrix: TransformMatrix, setTranslations = true) {
     const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
     let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
 
-    if (Math.abs(options.angle).toFixed(0) === '0' && setTranslations || manualAlign) {
+    if ((Math.abs(options.angle).toFixed(0) === '0' && setTranslations) || (Number(Math.abs(options.angle).toFixed(0)) >= 90)) {
       const newCenter = { x: options.translateX, y: options.translateY };
       delete options.translateX;
       delete options.translateY;
