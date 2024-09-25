@@ -179,7 +179,7 @@ export class QuickListComponent implements OnInit, OnDestroy {
     // merge comment field with selected address
     const selectedAddress = this.form.get('deliverTo')?.value;
 
-    payload = { ...payload, comment: `${payload.comment || ''} ${selectedAddress}` };
+    payload = { ...payload, comment: `${payload.comment.trim() || ''} ${selectedAddress}` };
 
     this.projectFacade.submitQuickList(payload);
   }
@@ -216,6 +216,7 @@ export class QuickListComponent implements OnInit, OnDestroy {
       .get('deliverTo')
       ?.valueChanges.pipe(
         takeUntil(this.unsubscribe$),
+        debounceTime(100),
         distinctUntilChanged(),
         filter((address) => address && address.length > 0)
       )
