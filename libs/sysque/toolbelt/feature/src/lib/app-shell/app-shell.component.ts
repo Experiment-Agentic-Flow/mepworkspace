@@ -519,18 +519,17 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
 
     if(event.key === GlobalConstants.DOWNLOAD_GENERIC_FAMILIES){
-      const response = JSON.parse(event.newValue);
-      if(response === 'true') {
-        this.isLoading = true;
-        this.progressBarTitle = GlobalConstants.Downloading;
-        this.progressBarBody = GlobalConstants.GenericFamilies;
-        this.cd.detectChanges();
-      } else {
-        this.isLoading = false;
-        if(Number(response) > 0){
-          this.checkIfMissingFamilies();
-        }
-      }
+      this.isLoading = true;
+      this.progressBarTitle = GlobalConstants.Downloading;
+      this.progressBarBody = GlobalConstants.GenericFamilies;
+      this.cd.detectChanges();
+    }
+
+    if(event.key === GlobalConstants.CHECK_MISSING_FAMILIES){
+      this.isLoading = false;
+      this.cd.detectChanges();
+      let response = event.newValue === 'true' ? DownloadFamiliesReturnCodes.Download : DownloadFamiliesReturnCodes.NotDownload;
+      this.checkIfMissingFamilies(response);
     }
 
     if (event.key === GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE) {
@@ -1107,38 +1106,25 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   //#region Download logic
 
-  private checkIfMissingFamilies(): void {
-    this.facade
-      .checkIfMissingFamilies()
-      .pipe(takeUntil(this.closed$))
-      .subscribe((downloadResponse) => {
-        switch (downloadResponse) {
-          case DownloadFamiliesReturnCodes.Download:
-            this.areMissing = true;
-            this.isError = false;
-            this.confirmationButton = GlobalConstants.Yes;
-            this.isDisapprovalButtonDisabled = false;
-            this.disapprovalButton = GlobalConstants.No;
-            this.dialogTitle = GlobalConstants.DownloadMissingFamiliesTitle;
-            this.dialogBody = GlobalConstants.DownloadMissingFamiliesBody;
-            this.downloadType = GlobalConstants.MissingFamiliesType;
-            break;
-          case DownloadFamiliesReturnCodes.NotDownload:
-            this.areMissing = false;
-            this.isError = false;
-            this.checkInvalidShortcuts();
-            break;
-          case DownloadFamiliesReturnCodes.Error:
-            this.areMissing = false;
-            this.isError = true;
-            this.dialogTitle = GlobalConstants.TitleForUnableToDownloadMissingFamilies;
-            this.dialogBody = GlobalConstants.BodyForUnableToDownloadMissingFamilies;
-            this.confirmationButton = GlobalConstants.Dismiss;
-            this.isDisapprovalButtonDisabled = true;
-            break;
-        }
-        this.cd.detectChanges();
-      });
+  private checkIfMissingFamilies(downloadResponse: DownloadFamiliesReturnCodes): void {
+    switch (downloadResponse) {
+      case DownloadFamiliesReturnCodes.Download:
+        this.areMissing = true;
+        this.isError = false;
+        this.confirmationButton = GlobalConstants.Yes;
+        this.isDisapprovalButtonDisabled = false;
+        this.disapprovalButton = GlobalConstants.No;
+        this.dialogTitle = GlobalConstants.DownloadMissingFamiliesTitle;
+        this.dialogBody = GlobalConstants.DownloadMissingFamiliesBody;
+        this.downloadType = GlobalConstants.MissingFamiliesType;
+        break;
+      case DownloadFamiliesReturnCodes.NotDownload:
+        this.areMissing = false;
+        this.isError = false;
+        this.checkInvalidShortcuts();
+        break;
+    }
+    this.cd.detectChanges();
   }
 
   /**
