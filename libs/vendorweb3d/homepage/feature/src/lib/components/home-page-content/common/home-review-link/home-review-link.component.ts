@@ -8,4 +8,5 @@ import { Component, Input } from '@angular/core';
 export class HomeReviewLinkComponent {
   @Input() linkText: string;
   @Input() linkIcon: string;
+  @Input() linkRoute?: string = '/search';
 }
