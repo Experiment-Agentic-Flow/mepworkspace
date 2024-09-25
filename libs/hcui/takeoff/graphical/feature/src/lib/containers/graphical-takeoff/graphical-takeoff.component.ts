@@ -560,7 +560,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   openAndEnableBottomPanel() {
-    if (!this.isScaleSet && this.activeDrawing.isDigitalDrawing) {
+    if (!this.activeDrawing || (!this.isScaleSet &&  this.activeDrawing.isDigitalDrawing)) {
       return;
     }
 

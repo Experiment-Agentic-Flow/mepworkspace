@@ -130,6 +130,30 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           }
         }
       });
+
+      if (this.featureDrawingVersioningSagaEnabled) {
+        this.versionDrawingsApi.requestsInProgress$.pipe(
+          takeUntil(this.unsubscribe$))
+          .subscribe((requestsInProgress) => {
+            if (requestsInProgress.length > 0 && requestsInProgress.filter(r => r.completedSuccesfully === null).length === 0) {
+              if (requestsInProgress[0].completedSuccesfully) {  
+                //wait for drawings to refresh before deactivating drawing compare mode
+                this.drawingsApi.allActiveDrawings$.pipe(
+                  skip(1),
+                  take(1)).subscribe(() => {
+                  this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
+                  this.deactivateDrawingCompareMode(true);
+                });          
+                this.drawingsApi.refreshDrawings(this.estimateId);
+              }
+              else{
+                this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
+                this.deactivateDrawingCompareMode(false);
+              }
+              this.versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted();
+            }
+        });
+      }
   }
 
   getBaseMatrix(matrix: TransformMatrix): string {
@@ -183,12 +207,14 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
       if (this.featureDrawingVersioningSagaEnabled) {
+        this.toggleSpinner.emit(true);
         this.versionDrawingsApi.orchestrateCopyAnnotations([{
           correlationId: Guid.create().toString(),
           originalDrawingId: originalDrawing.id,
           revisedDrawingId: revisedDrawing.id,
-          matrix: this.currentMatrix,
-          estimateId: this.estimateId
+          transformMatrix: this.currentMatrix,
+          estimateId: this.estimateId,
+          completedSuccesfully: null
         }]
         );
       }
