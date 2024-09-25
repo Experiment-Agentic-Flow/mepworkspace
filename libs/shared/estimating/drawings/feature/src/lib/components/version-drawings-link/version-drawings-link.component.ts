@@ -151,7 +151,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
         originalDrawingId: sld.currentDrawing.id,
         originalDrawingName: sld.currentDrawing.name,    
         revisedDrawingId: sld.newDrawing.id,        
-        matrix: null,
+        transformMatrix: null,
         estimateId: this.estimateId,
         completedSuccesfully: null
       }
@@ -179,16 +179,21 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       }
     });
 
-    if (results.length > 0 && drawingVersioningResults.totalSuccesses === results.length) {
-      //To be updated in task HON-27175
-      this.toastService.success('Version Drawing Completed');
+    if (results.length > 0){
+      if(drawingVersioningResults.totalSuccesses === results.length) {
+        //reload the drawings
+        this.drawingsFacade.refreshDrawings(this.estimateId);
+        //To be updated in task HON-27175
+        this.toastService.success('Version Drawing Completed');
+      }
+      else{
+        this.failures = drawingVersioningResults.failures;
+        this.failuresDialogVisible = true;
+      }
+      //will need to be moved to only clear down the requests on success when retry functionality is implemented
+      this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
     }
-    else{
-      this.failures = drawingVersioningResults.failures;
-      this.failuresDialogVisible = true;
-    }
-    this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
-  }
+}
 
 
   onCancelDrawingVersioning(){
