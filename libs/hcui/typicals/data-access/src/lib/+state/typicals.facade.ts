@@ -12,6 +12,7 @@ export class TypicalsFacade {
   isTypicalSuccessfullyCreated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyCreated);
   isTypicalSuccessfullyUpdated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyUpdated);
   isExistingTypical$ = this.store.select(typicalsQuery.getIsExistingTypical);
+  isErrorOnTypicalCreation$ = this.store.select(typicalsQuery.getIsErrorOnTypicalCreation);
 
   constructor(private store: Store<TypicalsPartialState>) {}
 
