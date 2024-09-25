@@ -1,29 +1,38 @@
 @import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
 
-.search-view-container {
-  display: flex;
-}
+.search-container {
+  .search-view-container {
+    display: flex;
+  }
 
-.tree-container {
-  width: 400px;
-  padding: 10px;
-  margin-left: 60px;
-}
+  .tree-container {
+    width: 400px;
+    padding: 10px;
+    margin-left: 60px;
+  }
 
-.categories-container {
-  padding: 10px;
-  width: 1170px;
-  margin: 0 auto;
-}
+  .categories-container {
+    padding: 10px;
+    width: 1170px;
+    margin: 0 auto;
+  }
 
-.toolbar-container {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+  .toolbar-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
 
-.page-title {
-  font-size: 24px;
-  font-weight: $font-weight-regular;
-  color: $col_neutral_gray_10;
+  .page-title {
+    font-size: 24px;
+    font-weight: $font-weight-regular;
+    color: $col_neutral_gray_10;
+  }
+
+  .mep-spinner {
+    div {
+      border-color: $primary-prog-grey7 transparent transparent transparent;
+    }
+  }
 }

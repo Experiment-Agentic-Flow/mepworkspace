@@ -24,6 +24,9 @@
 }
 
 :host ::ng-deep {
+  .dx-button .dx-button-content {
+    padding: 8px;
+  }
   .dx-button-has-text .dx-button-content img {
     margin-right: 4px;
   }
