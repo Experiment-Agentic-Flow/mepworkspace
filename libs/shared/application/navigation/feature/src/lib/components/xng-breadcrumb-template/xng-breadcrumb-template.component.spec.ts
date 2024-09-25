@@ -70,7 +70,7 @@ describe('XngBreadcrumbTemplateComponent', () => {
     expect(breadcrumbs.length).toEqual(component.breadCrumbs.length);
   });
 
-  it('should display the breadcrumb.name', async () => {
+  it('should display the breadcrumb.name', () => {
     const fixture = TestBed.createComponent(XngBreadcrumbTemplateComponent);
     const component = fixture.componentInstance;
     component.breadCrumbs = [
@@ -79,7 +79,6 @@ describe('XngBreadcrumbTemplateComponent', () => {
         path: '/projects',
       },
     ];
-    await fixture.whenStable();
     fixture.detectChanges();
 
     const breadcrumbText = fixture.debugElement.query(By.css('.breadcrumb')).nativeElement.textContent.trim();
