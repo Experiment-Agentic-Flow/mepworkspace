@@ -191,4 +191,24 @@ export class SxmobileProjectsEffects {
       })
     )
   );
+
+  submitRequisition$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.submitQuickList),
+      switchMap(({ requisitionPayload }) => {
+        return this.projectsService.submitRequisition(requisitionPayload).pipe(
+          map(() => {
+            return ProjectsActions.submitQuickListSuccess({ projectId: requisitionPayload.projectId });
+          }),
+          catchError((error) => {
+            return of(
+              ProjectsActions.submitQuickListFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
 }
