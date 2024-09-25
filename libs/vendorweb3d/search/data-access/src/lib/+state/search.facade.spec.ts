@@ -6,8 +6,8 @@ import { Vendorweb3dSearchFacade } from './search.facade';
 import * as SearchActions from './search.actions';
 import { SearchPartialState } from './search.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { MOCK_RECORD_COUNT, MOCK_SEARCH_KEY, MOCK_START_INDEX } from '@hcworkspace/vendorweb3d/shared/model';
-import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import { MOCK_RECORD_COUNT, MOCK_SEARCH_KEY, MOCK_START_INDEX, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -75,7 +75,6 @@ describe('SearchFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(SearchActions.selectSchedule({ selectedSchedule: { path, id } }));
   });
 
-
   describe('loadProducts', () => {
     it('loadProducts should dispatch a loadProducts action', () => {
       const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
@@ -119,6 +118,43 @@ describe('SearchFacade', () => {
     it('should dispatch an action to set null grid column count', () => {
       searchFacade.setGridColumnCount(null);
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setGridColumnCount({ count: null }));
+    });
+  });
+
+  it('should dispatch addDownloads action', () => {
+    const productFiles: ProductFile[] = [{ id: 1, fileName: 'file1', fileType: '', size: '60' }];
+    const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    searchFacade.addDownloads(productFiles);
+    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.addDownloads({ productFiles }));
+  });
+
+  it('should dispatch removeDownload action', () => {
+    const productFileId = 1;
+    const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    searchFacade.removeDownload(productFileId);
+    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.removeDownload({ productFileId }));
+  });
+
+  it('should dispatch clearDownloadsList action', () => {
+    const searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    searchFacade.clearDownloadsList();
+    expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearDownloadsList());
+  });
+  
+  describe('setFilters', () => {
+    it('should dispatch an action to set filters', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+
+      const subject = TestBed.inject(Vendorweb3dSearchFacade);
+      subject.setFilters(FILTER_INITIAL_STATE);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(SearchActions.setFilters({ filters: FILTER_INITIAL_STATE }));
+    });
+
+    it('should dispatch an action to set null grid column count', () => {
+      searchFacade.setFilters(null);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setFilters({ filters: null }));
     });
   });
 });

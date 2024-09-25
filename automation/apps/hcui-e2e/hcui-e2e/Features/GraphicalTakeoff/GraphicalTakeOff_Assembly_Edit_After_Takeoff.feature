@@ -1,5 +1,3 @@
-@Ignore
-# This is ignored because of the bug HON-28646
 Feature: GraphicalTakeOff_Assembly_Edit_After_Takeoff 
 
 Edit an Assembly in the Graphical Takeoff
