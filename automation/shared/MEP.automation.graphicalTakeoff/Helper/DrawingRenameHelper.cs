@@ -4,6 +4,7 @@ using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Pages;
 using Xunit.Sdk;
 using MEP.automation.core.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -24,12 +25,12 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _spinner = spinner;
     }
 
-    public void AutoRenameActiveDrawingCanvas(int[] xyCoordsDrawingName, int[] xyCoordsSheetNumber)
+    public void AutoRenameActiveDrawingCanvas(RectangleCoords xyCoordsDrawingName, RectangleCoords xyCoordsSheetNumber)
     {
       _graphicalTakeoffAnnotationPage.ClickDrawingRenameButtonCanvas();
       _graphicalTakeoffAnnotationPage.ClickAutoDrawingRenameMenuItem();
-      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoordsDrawingName);
-      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoordsSheetNumber);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoordsDrawingName);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoordsSheetNumber);
       _graphicalTakeoffAnnotationPage.ClickContinueAutoRenameSidePanelButton();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickSelectAllDrawingsCheckBoxModalAutoRename();

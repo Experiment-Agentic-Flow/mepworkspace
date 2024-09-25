@@ -182,9 +182,6 @@ describe('Projects Reducer', () => {
         },
         selectedSortOrder: SortOrder.ASC,
         searchQuery: null,
-        commodityFilters: [],
-        materialFilters: [],
-        sizeFilters: [],
         facets: {
           commodity: [],
           material: [],
