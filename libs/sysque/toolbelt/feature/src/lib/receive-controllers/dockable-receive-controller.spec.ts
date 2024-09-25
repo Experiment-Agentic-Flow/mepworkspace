@@ -404,7 +404,7 @@ describe('DockableReceiveController', () => {
 
   it('should update local storage when CloseAction is called', () => {
     const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
-    controller.CloseAction();
+    controller.CloseActionAddFittings();
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DockableKey, true);
   });
 
