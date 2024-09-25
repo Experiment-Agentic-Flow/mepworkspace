@@ -51,8 +51,11 @@
     </div>
   </div>
   <div class="filter-buttons d-flex">
-    <div class="filter-button" *ngFor="let btn of (dropdownButtons$ | async)">
-      <mep-checkbox-dropdown [config]="btn" (selectionChange)="handledDropdownBtnClick($event, btn.id)"></mep-checkbox-dropdown>
+    <div class="filter-button" *ngIf="materialDropdown">
+      <mep-checkbox-dropdown [config]="materialDropdown" (selectionChange)="handledDropdownBtnClick($event, materialDropdown.id)"></mep-checkbox-dropdown>
+    </div>
+    <div class="filter-button" *ngIf="sizeDropdown">
+      <mep-checkbox-dropdown [config]="sizeDropdown" (selectionChange)="handledDropdownBtnClick($event, sizeDropdown.id)"></mep-checkbox-dropdown>
     </div>
   </div>
 </div>

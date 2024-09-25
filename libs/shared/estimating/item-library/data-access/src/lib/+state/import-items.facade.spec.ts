@@ -5,11 +5,16 @@ import * as ImportItemsSelectors from './import-items.selectors';
 import { ImportItemsFacade } from './import-items.facade';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ImportItemsStatus } from '../models/import-items-status.enum';
+import { ReplaySubject } from 'rxjs';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('ImportItemsFacade', () => {
+  let actions$: ReplaySubject<any>;
+  
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
-      providers: [ImportItemsFacade, provideMockStore({})],
+      providers: [ImportItemsFacade, provideMockStore({}), provideMockActions(() => actions$)],
     });
   });
 
@@ -110,8 +115,8 @@ describe('ImportItemsFacade', () => {
     });
   });
 
-  describe('confirmImport', () => {
-    it('should dispatch the confirm import action', () => {
+  describe('Confirm import', () => {
+    it('should dispatch a confirm import action when import confirmation requested', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
@@ -119,6 +124,17 @@ describe('ImportItemsFacade', () => {
       subject.confirmImport();
 
       expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.confirmImport());
+    });
+
+    it('should publish an event when confirming import fails', () => {
+      const subject = TestBed.inject(ImportItemsFacade);
+      const emits = [];
+
+      subject.confirmImportFailed$.subscribe((e) => emits.push(e));
+
+      actions$.next(ImportItemsActions.confirmingImportFailed());
+
+      expect(emits.length).toEqual(1);
     });
   });
 });
