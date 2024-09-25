@@ -257,13 +257,14 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   private displayUnableLoadDataWarning = () => {
     const component = this.resultsGrid.dxGrid.instance;
-    const noDataSpan = $(component?.element()).find('.dx-datagrid-nodata').empty();
+    const noDataSpan = component?.element().querySelector('.dx-datagrid-nodata');
+    noDataSpan.innerHTML = '';
 
     const view = this.viewContainerRef.createEmbeddedView(this.unableLoadDataTemplate);
 
     //Append the template content to the specified element
     view.rootNodes.forEach((node) => {
-      noDataSpan[0].appendChild(node);
+      noDataSpan.appendChild(node);
     });
   };
 
