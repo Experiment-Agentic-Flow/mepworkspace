@@ -1,7 +1,7 @@
-import { Component, computed, DestroyRef, effect, input, Signal } from '@angular/core';
+import { Component, DestroyRef, effect, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ExtendedKeyboardEvent, Hotkey, HotkeysService } from 'angular2-hotkeys';
-import { Observable } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 
 export interface KeyboardShortcutData {
@@ -23,8 +23,9 @@ export interface KeyboardShortcutData {
   template: '',
 })
 export class KeyboardShortcutsComponent {
-  dataSource = input<KeyboardShortcutData[]>([]);
-  private readonly previousDataSource: Signal<KeyboardShortcutData[]> = computed(() => this.dataSource());
+  readonly dataSource = input<KeyboardShortcutData[]>([]);
+
+  private readonly dataSourceChanged = new Subject<void>();
 
   constructor(
     private readonly destroyRef: DestroyRef,
@@ -32,16 +33,12 @@ export class KeyboardShortcutsComponent {
     private readonly toolHotkeyService: ToolHotkeyService
   ) {
     effect(() => {
-      const previousData: KeyboardShortcutData[] = this.previousDataSource();
-      if (previousData) {
-        previousData.forEach((data: KeyboardShortcutData) => {
-          this.removeExistingHotkeyByDescription(data.description);
-        });
-      }
-      const currentDataSource: KeyboardShortcutData[] = this.dataSource();
-      if (currentDataSource) {
-        currentDataSource.forEach((data) => {
-          data.combo$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      const dataSource = this.dataSource();
+      this.dataSourceChanged.next();
+
+      if (dataSource) {
+        dataSource.forEach((data) => {
+          data.combo$.pipe(takeUntil(this.dataSourceChanged), takeUntilDestroyed(this.destroyRef)).subscribe({
             next: (combo) => {
               this.addOrReplaceHotkey({ combo, description: data.description, callback: data.callback });
             },
