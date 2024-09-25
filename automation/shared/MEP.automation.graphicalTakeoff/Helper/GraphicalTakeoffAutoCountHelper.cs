@@ -49,6 +49,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAutoCountPage.ClickRotationOptionDropdown();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickRotationOption(rotationOption);
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickCreateSecondarySearchButton();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();

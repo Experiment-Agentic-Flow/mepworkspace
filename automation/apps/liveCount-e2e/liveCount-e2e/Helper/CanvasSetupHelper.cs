@@ -119,6 +119,7 @@ namespace liveCount_e2e.Helper
       _jobsPage.IsFirstJobDisplayed();
       _jobsPage.ClickFirstJobDisplayed();
       _jobsPage.DoubleClickFirstJobDisplayed();
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
       _drawingsHelper.UploadAnyDrawing(drawingName, FileExtension.Png);
       _drawingsHelper.WaitForDrawingToBeUploaded(drawingName);
       SetScale(scale, "drawingsPage");
