@@ -106,6 +106,7 @@ export class AssembliesHelper {
           calculationBase: item.calculationBase,
           quantity: item.quantity,
           frequency: item.frequency,
+          sanitizedProps: item.sanitizedProps,
         },
       };
       return itemRequest;

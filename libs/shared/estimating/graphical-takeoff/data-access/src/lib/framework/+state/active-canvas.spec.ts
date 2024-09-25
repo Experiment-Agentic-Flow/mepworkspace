@@ -724,15 +724,6 @@ describe('Active Canvas', () => {
 
   describe('setBackgroundImageAsync', () => {
     it('should set background image on active canvas', async () => {
-      const imageToLoad = {
-        opacity: 1,
-        name: ImageName.original,
-        top: 200,
-        left: 500,
-        originX: 'center',
-        originY: 'center',
-      } as fabric.Image;
-
       const options = { absolutePositioned: true } as IImageOptions;
 
       ActiveCanvas.backgroundCanvas = {
@@ -741,13 +732,38 @@ describe('Active Canvas', () => {
         }) as any,
       } as MepCanvas;
 
-      await ActiveCanvas.setBackgroundImageAsync(imageToLoad, options);
+      await ActiveCanvas.setBackgroundImageAsync('test-url', options);
 
       expect(ActiveCanvas.backgroundCanvas.setBackgroundImage).toHaveBeenCalledWith(
-        imageToLoad,
+        'test-url',
         jasmine.anything(),
         options
       );
+    });
+
+    it('should not set background image on active canvas if the image source hasnt changed', async () => {
+      const imageToLoad = {
+        opacity: 1,
+        name: ImageName.original,
+        top: 200,
+        left: 500,
+        originX: 'center',
+        originY: 'center',
+        getSrc(){return 'test-url';}
+      } as fabric.Image;
+
+      const options = { absolutePositioned: true } as IImageOptions;
+
+      ActiveCanvas.backgroundCanvas = {
+        backgroundImage: imageToLoad,
+        setBackgroundImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
+          callback();
+        }) as any,
+      } as MepCanvas;
+
+      await ActiveCanvas.setBackgroundImageAsync('test-url', options);
+
+      expect(ActiveCanvas.backgroundCanvas.setBackgroundImage).not.toHaveBeenCalled();
     });
 
     it('should remove textures of a previously loaded background image', async () => {
@@ -758,7 +774,8 @@ describe('Active Canvas', () => {
         originX: 'center',
         originY: 'center',
         cacheKey: 'previousImage-cache-key',
-        removeTexture: jasmine.createSpy('previousImage.removeTexture') as any,
+        getSrc(){return 'test-url';},
+        removeTexture: jasmine.createSpy('previousImage.removeTexture') as any,        
       } as fabric.Image;
       const imageToLoad = {
         opacity: 1,
@@ -767,6 +784,7 @@ describe('Active Canvas', () => {
         left: 500,
         originX: 'center',
         originY: 'center',
+        getSrc(){},
       } as fabric.Image;
 
       const options = { absolutePositioned: true } as IImageOptions;
@@ -778,14 +796,14 @@ describe('Active Canvas', () => {
         }) as any,
       } as MepCanvas;
 
-      await ActiveCanvas.setBackgroundImageAsync(imageToLoad, options);
+      await ActiveCanvas.setBackgroundImageAsync('new-test-url', options);
 
       expect(previousImage.removeTexture).toHaveBeenCalledTimes(2);
       expect(previousImage.removeTexture).toHaveBeenCalledWith('previousImage-cache-key');
       expect(previousImage.removeTexture).toHaveBeenCalledWith('previousImage-cache-key_filtered');
 
       expect(ActiveCanvas.backgroundCanvas.setBackgroundImage).toHaveBeenCalledWith(
-        imageToLoad,
+        'new-test-url',
         jasmine.anything(),
         options
       );
@@ -811,6 +829,7 @@ describe('Active Canvas', () => {
         left: 500,
         originX: 'center',
         originY: 'center',
+        getSrc(){},
       } as fabric.Image;
 
       ActiveCanvas.backgroundCanvas = {

@@ -9,6 +9,8 @@ const getToggleTreeView = createSelector(getSearchState, (state) => state.toggle
 const getSelectSchedule = createSelector(getSearchState, (state) => state.selectedSchedule);
 const getAllProducts = createSelector(getSearchState, (state) => state.products);
 const getGridColumnCount = createSelector(getSearchState, (state) => state.gridColumnCount);
+const getDownloadsList = createSelector(getSearchState, (state) => state.downloadsList);
+const getFilters = createSelector(getSearchState, (state) => state.filters);
 
 export const searchQuery = {
   getTreeData,
@@ -16,4 +18,6 @@ export const searchQuery = {
   getSelectSchedule,
   getAllProducts,
   getGridColumnCount,
+  getDownloadsList,
+  getFilters
 };
