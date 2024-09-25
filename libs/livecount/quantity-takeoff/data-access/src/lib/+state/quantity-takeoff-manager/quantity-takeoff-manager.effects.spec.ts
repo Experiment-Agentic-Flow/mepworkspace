@@ -275,6 +275,23 @@ describe('QuantityTakeoffManagerEffects', () => {
     expect(emits[0]).toEqual(QuantityTakeoffAction.restoreQuantitySuccess({ restoreStatus: true }));
   });
 
+  describe('loadColumnOptions$', () => {
+    it('should dispatch columnOptionsLoaded', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const serviceStub = TestBed.inject(QuantityTakeoffService);
+      const columnOptions = {
+        jobModelProperties: ['prop1,pset'],
+        defaultVisibleColumns: ['prop1,pset'],
+      };
+      spyOn(serviceStub, 'loadColumnOptions').and.returnValue(of(columnOptions));
+      effect.loadColumnOptions$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.loadColumnOptions({ estimateId: 'estimateId' }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.columnOptionsLoaded({ columnOptions }));
+    });
+  });
+
   afterAll(() => {
     TestBed.resetTestingModule();
   });

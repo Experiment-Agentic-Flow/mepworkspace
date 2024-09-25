@@ -17,9 +17,12 @@ import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { QuantityNames } from '../../../assets/default-data/quantity-names';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { QuantityTakeoffService, RequestOptions } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffManagerFacade,
+  QuantityTakeoffService,
+  RequestOptions,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Subject } from 'rxjs';
-import { ItemTypesQuantitiesMapping } from '../../../assets/default-data/item-types-quantities-mapping';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { QuantitiesUnitTypeMapping } from '../../../assets/default-data/quantities-unit-type-mapping';
@@ -37,6 +40,7 @@ export class TakeoffItemGridConfig {
   columnsToShow: string[] = [];
   selectedEstimateMeasurementSystem: MeasurementSystem;
   clearSelectedAnnotation: string = 'clearSelectedAnnotation';
+  selectedEstimateId: any;
 
   validEditOperations = [
     ValidEditOperations.filtering,
@@ -50,18 +54,18 @@ export class TakeoffItemGridConfig {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private quantityTakeoffService: QuantityTakeoffService,
-    private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping,
     private estimatesApi: EstimatesApi,
-    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping
+    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping,
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
   ) {
     this.estimatesApi.selectedEstimate$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((selectedEstimate) => selectedEstimate != undefined && selectedEstimate.measurementSystem != undefined),
-        map((selectedEstimate) => selectedEstimate.measurementSystem)
+        filter((selectedEstimate) => selectedEstimate != undefined && selectedEstimate.measurementSystem != undefined)
       )
-      .subscribe((measurementSystem) => {
-        this.selectedEstimateMeasurementSystem = measurementSystem;
+      .subscribe((selectedEstimate) => {
+        this.selectedEstimateId = selectedEstimate.id;
+        this.selectedEstimateMeasurementSystem = selectedEstimate.measurementSystem;
         const gridColumns = this.getGridColumns();
         this.options = createGridOptions({
           columns: gridColumns,
@@ -86,15 +90,13 @@ export class TakeoffItemGridConfig {
       displayExpr: 'translation',
     };
 
-    this.stateService.columnOptions$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((columnOptions) => columnOptions != undefined)
-      )
-      .subscribe((columnOptions) => {
+    this.quantityTakeoffManagerFacade.columnOptions$.pipe(takeUntil(this.unsubscribe$)).subscribe((columnOptions) => {
+      if (columnOptions === undefined) this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
+      else {
         this.jobModelProperties = columnOptions.jobModelProperties;
         this.columnsToShow = columnOptions.defaultVisibleColumns;
-      });
+      }
+    });
 
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
     this.quantityTakeoffItemDetailColumns = [
