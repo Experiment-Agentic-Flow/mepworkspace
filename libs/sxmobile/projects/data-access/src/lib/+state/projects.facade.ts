@@ -155,6 +155,10 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.updateQuickListDate({ projectId, date }));
   }
 
+  updateQuickListDeliveryAddress(projectId: string, address: string) {
+    this.store.dispatch(ProjectsActions.updateQuickListDeliveryAddress({ projectId, address }));
+  }
+
   submitQuickList(requisitionPayload: CreateRequisitionRequest) {
     this.store.dispatch(ProjectsActions.submitQuickList({ requisitionPayload }));
   }

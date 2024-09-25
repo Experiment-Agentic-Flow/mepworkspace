@@ -828,6 +828,82 @@ describe('Projects Reducer', () => {
         expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList);
       });
     });
+
+    describe('updateQuickListDeliveryAddress', () => {
+      it('should handle case where quickLists is undefined and add a new date entry', () => {
+        const initialStateWithoutQuickLists = {
+          ...initialState,
+          quickLists: undefined,
+        };
+
+        const action = ProjectsActions.updateQuickListDeliveryAddress({
+          projectId: mockProjectId,
+          address: 'address 1',
+        });
+
+        const result = projectsReducer(initialStateWithoutQuickLists, action);
+
+        const expectedQuickList = [];
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList);
+      });
+
+      it('should create an empty array for items if quickList entry exists without items', () => {
+        const initialStateWithEmptyQuickList = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [],
+              address: null,
+            },
+          },
+        };
+
+        const action = ProjectsActions.updateQuickListDeliveryAddress({
+          projectId: mockProjectId,
+          address: 'address 1',
+        });
+
+        const result = projectsReducer(initialStateWithEmptyQuickList, action);
+
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [],
+            address: 'address 1',
+          },
+        };
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
+      });
+
+      it('should update an existing quickList entry with a new address value', () => {
+        const initialStateWithExistingQuickList = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [{ ...mockProductItem }],
+              address: 'address 1',
+            },
+          },
+        };
+
+        const action = ProjectsActions.updateQuickListDeliveryAddress({
+          projectId: mockProjectId,
+          address: 'address 2',
+        });
+
+        const result = projectsReducer(initialStateWithExistingQuickList, action);
+
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [{ ...mockProductItem }],
+            address: 'address 2',
+          },
+        };
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
+      });
+    });
   });
 
   describe('submitQuickList', () => {

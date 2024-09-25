@@ -46,6 +46,8 @@ export class QuickListComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.initForm();
+    this.addressChangeHandler();
+
     this.selectedProjectChangeHandler();
 
     this.quickListsDataHandler();
@@ -136,6 +138,10 @@ export class QuickListComponent implements OnInit, OnDestroy {
               );
           }
 
+          if (quickLists[selectedProject?.id]?.address && quickLists[selectedProject?.id]?.address?.length > 0) {
+            this.form.get('deliverTo')?.patchValue(quickLists[selectedProject?.id]?.address);
+          }
+
           return [quickLists, selectedProject];
         }),
         map(([quickLists, selectedProject]) => {
@@ -202,6 +208,20 @@ export class QuickListComponent implements OnInit, OnDestroy {
     const customItem = { ...CUSTOM_ITEM, id: new Date().getTime().toString() };
 
     this.projectFacade.addToQuickList(this.selectedProject.id, customItem);
+  }
+
+  addressChangeHandler(): void {
+    this.form
+      .get('deliverTo')
+      ?.valueChanges.pipe(
+        takeUntil(this.unsubscribe$),
+        distinctUntilChanged(),
+        filter((address) => address && address.length > 0)
+      )
+      .subscribe((address) => {
+        console.log(address);
+        this.projectFacade.updateQuickListDeliveryAddress(this.selectedProject.id, address);
+      });
   }
 
   ngOnDestroy() {

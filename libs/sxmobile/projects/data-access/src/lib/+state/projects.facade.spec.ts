@@ -299,7 +299,6 @@ describe('ProjectsFacade', () => {
 
   describe('updateQuickListItemName', () => {
     it('should dispatch a updateQuickListItemName action', () => {
-      const timestamp = new Date().getTime();
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
       projectsFacade.updateCustomQuickListItemName('projectId', CUSTOM_ITEM, 'name');
 
@@ -321,6 +320,22 @@ describe('ProjectsFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(
         ProjectsActions.submitQuickList({
           requisitionPayload: mockRequisitionPayload,
+        })
+      );
+    });
+  });
+
+  describe('updateQuickListDeliveryAddress', () => {
+    it('should dispatch a updateQuickListDeliveryAddress action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const mockAddress = 'address';
+
+      projectsFacade.updateQuickListDeliveryAddress('projectId', mockAddress);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.updateQuickListDeliveryAddress({
+          projectId: 'projectId',
+          address: mockAddress,
         })
       );
     });

@@ -358,6 +358,27 @@ export const projectsReducer = createReducer(
     };
   }),
 
+  on(projectsActions.updateQuickListDeliveryAddress, (state, { projectId, address }) => {
+    const updatedQuickLists = state.quickLists || {};
+
+    let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
+
+    if (existingList.length) {
+      existingList = {
+        ...existingList[0],
+        address,
+      };
+    }
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList,
+      },
+    };
+  }),
+
   on(projectsActions.submitQuickListSuccess, (state, { projectId }) => {
     const updatedQuickLists = { ...state.quickLists };
 
@@ -381,7 +402,7 @@ export const projectsReducer = createReducer(
     listProducts: {
       ...initialState.listProducts,
       facets: state.listProducts.facets,
-    }
+    },
   })),
 
   on(projectsActions.updateCustomQuickListItemName, (state, { projectId, productItem, name }) => {
@@ -430,5 +451,5 @@ export const projectsReducer = createReducer(
       facets: initialState.facets,
     },
     facets: initialState.facets,
-  })),
+  }))
 );

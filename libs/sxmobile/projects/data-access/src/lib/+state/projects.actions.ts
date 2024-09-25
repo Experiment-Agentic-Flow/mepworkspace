@@ -140,6 +140,11 @@ export const updateQuickListDate = createAction(
   props<{ projectId: string; date: number }>()
 );
 
+export const updateQuickListDeliveryAddress = createAction(
+  '[Projects] Update quick list delivery address',
+  props<{ projectId: string; address: string }>()
+);
+
 export const submitQuickList = createAction(
   '[Projects] Submit Quick List',
   props<{
