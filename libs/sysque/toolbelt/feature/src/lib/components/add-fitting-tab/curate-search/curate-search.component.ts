@@ -31,12 +31,12 @@ export class CurateSearchComponent implements OnInit {
   ngOnInit(): void {
     this.curateSearchOptions$ = this.curateSearchFacade.getCreateSearchOptions(); 
     this.curateSearchOptionsSub = this.curateSearchOptions$.subscribe((data) => {
-      this.groups = data.groups;
-      this.installTypes = data.installTypes;
-      this.manufacturers = data.manufacturers;
-      this.productTypes = data.productTypes;
-      this.subProductTypes = data.subProductTypes;
-      this.materialTypes = data.materialTypes;
+      this.groups = data.groups.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+      this.installTypes = data.installTypes.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+      this.manufacturers = data.manufacturers.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+      this.productTypes = data.productTypes.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+      this.subProductTypes = data.subProductTypes.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+      this.materialTypes = data.materialTypes.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
     });
   }
 
