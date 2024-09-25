@@ -29,6 +29,11 @@ export class CableTrayComponent implements OnInit {
   }
 
   private getAnnotationData(): Annotation[] {
+    this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, GlobalConstants.CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, GlobalConstants.CONDUIT_SETTINGS_ITEM_NUMBER_DATA_SELECTION_NAME);
+    this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, GlobalConstants.CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME);
+  
     return [
       this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME),
       this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME),
@@ -77,8 +82,6 @@ export class CableTrayComponent implements OnInit {
     this.annotationSettingsFacade.getRevitInformationFromStore().subscribe((revitInformation: RevitInformation) => {
       revitVersion = revitInformation.revitVersion;
     });
-
-    this.annotationSettingsFacade.updateStorage(GlobalConstants.REVIT_VERSION, revitVersion);
 
     //save the state of the tags in the local storage
     this.annotationSettingsFacade.updateStorage(GlobalConstants.CABLE_TRAY_TAGS_STATE, this.tagsState);
