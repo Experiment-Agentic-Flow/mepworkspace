@@ -193,6 +193,7 @@ describe('TakeoffItemGridComponent', () => {
       defaultVisibleColumns: ['itemDescription', 'itemType', 'origin', 'documentName'],
       jobModelProperties: ['property (1),prop', 'property (2),prop'],
     });
+    quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
     stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('1');
     stateService.selectedView$ = of({ id: 'default', name: 'Default', isDefaultView: true });

@@ -1058,6 +1058,7 @@ namespace hcui_e2e.Helpers.Common
             {
                 _navigationMenuPage.WaitForNewItemLibraryMenuToBeVisible();
                 _navigationMenuPage.ClickNewItemLibraryMenu();
+                _itemLibraryPage.ClickCustomLibraryTab();
             }
         },
         { "Favorites Lists", () =>

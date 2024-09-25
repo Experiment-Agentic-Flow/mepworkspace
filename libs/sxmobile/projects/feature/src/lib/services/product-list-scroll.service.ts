@@ -39,6 +39,9 @@ export class ProductListScrollService {
   public getContainerHeight() {
     return this.itemHeight * this.rows + (this.rows - 1) * this.margin;
   }
+  public getRequiredHeight() {
+    return this.itemHeight * this.itemsLength / this.columns + (this.rows - 1) * this.margin;
+  }
   public getTotalHeight() {
     return (this.itemsLength / this.columns) * this.itemHeight;
   }

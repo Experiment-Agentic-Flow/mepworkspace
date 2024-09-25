@@ -133,6 +133,7 @@ export class JunctionBoxFamilyInformation implements OnInit {
         label: '',
         data: connectors.map((x) => x.connector),
         selectedValue: connectors?.find((x) => x.connector === selectedConnectors[i])?.connector,
+        width: '152'
       });
     }
   }

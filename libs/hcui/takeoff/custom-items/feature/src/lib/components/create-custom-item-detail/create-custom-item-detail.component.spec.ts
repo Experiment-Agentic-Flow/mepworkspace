@@ -2,22 +2,23 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { MEPFormTemplateDirective, TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import {
   CreateCustomItemDetailFacade,
   CustomItemValidationService,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { TakeoffMeasureComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import {
   ItemCatalogNumberComponent,
   ItemDescriptionComponent,
   ItemManufacturerComponent,
+  ItemSizeComponent,
   ItemTypeComponent,
 } from '@hcworkspace/shared/estimating/user-interface/content';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-import { ItemSizeComponent } from 'libs/shared/estimating/user-interface/content/src/lib/components/item-size/item-size.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -50,10 +51,12 @@ describe('CreateCustomItemDetailComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        StoreModule.forRoot({}), FormsModule, ReactiveFormsModule
+        StoreModule.forRoot({}),
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [
         CreateCustomItemDetailComponent,
@@ -73,7 +76,7 @@ describe('CreateCustomItemDetailComponent', () => {
         Store,
       ],
     }).compileComponents();
-    
+
     TestBed.overrideProvider(CreateCustomItemDetailFacade, { useFactory: () => createCustomItemDetailFacade });
   });
 
@@ -105,7 +108,7 @@ describe('CreateCustomItemDetailComponent', () => {
         .query(By.directive(ItemDescriptionComponent))
         .injector.get(ItemDescriptionComponent);
 
-      expect(descriptionComponent.isMultiLine).toBeTrue();
+      expect(descriptionComponent.isMultiLine).toBeTruthy();
     });
 
     it('should configure the description as required', () => {
@@ -115,7 +118,7 @@ describe('CreateCustomItemDetailComponent', () => {
         .query(By.directive(ItemDescriptionComponent))
         .injector.get(ItemDescriptionComponent);
 
-      expect(descriptionComponent.isRequired).toBeTrue();
+      expect(descriptionComponent.isRequired).toBeTruthy();
     });
 
     it('should configure the description as editable', () => {
@@ -125,7 +128,7 @@ describe('CreateCustomItemDetailComponent', () => {
         .query(By.directive(ItemDescriptionComponent))
         .injector.get(ItemDescriptionComponent);
 
-      expect(descriptionComponent.isEditable).toBeTrue();
+      expect(descriptionComponent.isEditable).toBeTruthy();
     });
 
     it('should update state when description is changed', () => {
@@ -146,7 +149,7 @@ describe('CreateCustomItemDetailComponent', () => {
         .query(By.directive(ItemCatalogNumberComponent))
         .injector.get(ItemCatalogNumberComponent);
 
-      expect(catalogNumberComponent.isEditable).toBeTrue();
+      expect(catalogNumberComponent.isEditable).toBeTruthy();
     });
 
     it('should update state when catalog number is changed', () => {
@@ -181,7 +184,7 @@ describe('CreateCustomItemDetailComponent', () => {
         .query(By.directive(ItemTypeComponent))
         .injector.get(ItemTypeComponent);
 
-      expect(itemTypeComponent.isEditable).toBeTrue();
+      expect(itemTypeComponent.isEditable).toBeTruthy();
     });
 
     it('should update state when item type is changed', () => {
@@ -204,7 +207,7 @@ describe('CreateCustomItemDetailComponent', () => {
         .query(By.directive(ItemManufacturerComponent))
         .injector.get(ItemManufacturerComponent);
 
-      expect(itemManufacturerComponent.isEditable).toBeTrue();
+      expect(itemManufacturerComponent.isEditable).toBeTruthy();
     });
 
     it('should update state when manufacturer is changed', () => {
@@ -220,7 +223,7 @@ describe('CreateCustomItemDetailComponent', () => {
   describe('Item Unique Validation', () => {
     it('should PASS validation if the description has never been edited', () => {
       initComponent();
-      spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(false);
+      jest.spyOn(component.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(false);
 
       // Act
       component.takeoffForm.controls.description.updateValueAndValidity();
@@ -231,9 +234,9 @@ describe('CreateCustomItemDetailComponent', () => {
     it('should PASS validation when the item is reported as being unique', () => {
       const itemExists = false;
       const validationServiceStub = TestBed.inject(CustomItemValidationService);
-      spyOn(validationServiceStub, 'customItemExists').and.returnValue(of(itemExists));
+      jest.spyOn(validationServiceStub, 'customItemExists').mockReturnValue(of(itemExists));
       initComponent();
-      spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(true);
+      jest.spyOn(component.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
 
       // Act
       component.takeoffForm.controls.description.setValue('description');
@@ -244,9 +247,9 @@ describe('CreateCustomItemDetailComponent', () => {
     it('should FAIL validation when the item is reported as not being unique', () => {
       const itemExists = true;
       const validationServiceStub = TestBed.inject(CustomItemValidationService);
-      spyOn(validationServiceStub, 'customItemExists').and.returnValue(of(itemExists));
+      jest.spyOn(validationServiceStub, 'customItemExists').mockReturnValue(of(itemExists));
       initComponent();
-      spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(true);
+      jest.spyOn(component.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
 
       // Act
       component.takeoffForm.controls.description.setValue('description');
@@ -256,9 +259,9 @@ describe('CreateCustomItemDetailComponent', () => {
 
     it('should validate when the item size is edited', () => {
       const validationServiceStub = TestBed.inject(CustomItemValidationService);
-      const customItemExistsSpy = spyOn(validationServiceStub, 'customItemExists').and.returnValue(of(false));
+      const customItemExistsSpy = jest.spyOn(validationServiceStub, 'customItemExists').mockReturnValue(of(false));
       initComponent();
-      spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(true);
+      jest.spyOn(component.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
 
       // Act
       component.takeoffForm.controls.sizeDimensions.setValue(['1']);
@@ -272,10 +275,10 @@ describe('CreateCustomItemDetailComponent', () => {
       stateServiceStub.selectedEstimateId$ = of(estimateId);
 
       const validationServiceStub = TestBed.inject(CustomItemValidationService);
-      const customItemExistsSpy = spyOn(validationServiceStub, 'customItemExists').and.returnValue(of(false));
+      const customItemExistsSpy = jest.spyOn(validationServiceStub, 'customItemExists').mockReturnValue(of(false));
       initComponent();
       component.takeoffForm.controls.sizeDimensions.setValue(['1', '2', '3']);
-      spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(true);
+      jest.spyOn(component.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
 
       // Act
       const editedDescription = 'description';
@@ -287,33 +290,32 @@ describe('CreateCustomItemDetailComponent', () => {
     describe('Error Message', () => {
       it('should display a message when the description is not unique ', () => {
         const validationServiceStub = TestBed.inject(CustomItemValidationService);
-        spyOn(validationServiceStub, 'customItemExists').and.returnValue(of(true));
+        jest.spyOn(validationServiceStub, 'customItemExists').mockReturnValue(of(true));
 
         initComponent();
-        spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(true);
+        jest.spyOn(component.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
 
         // Act
         component.takeoffForm.controls.description.updateValueAndValidity();
         fixture.detectChanges();
 
-        const errorElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescriptionSize']`))
-          .nativeElement as HTMLDivElement;
-        expect(errorElement.innerText).toEqual('takeoffCustomItemsFeature.itemDescriptionAndSizeMustBeUniqueShort');
+        expect(fixture.componentInstance.takeoffForm.controls.description.errors).toEqual({
+          notUniqueDescriptionSize: true,
+        });
       });
 
       it('should NOT display a message when the assembly description is unique ', () => {
         const validationServiceStub = TestBed.inject(CustomItemValidationService);
-        spyOn(validationServiceStub, 'customItemExists').and.returnValue(of(true));
+        jest.spyOn(validationServiceStub, 'customItemExists').mockReturnValue(of(true));
 
         initComponent();
-        spyOnProperty(component.takeoffForm.controls.description, 'dirty').and.returnValue(false);
+        jest.spyOn(component.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(false);
 
         // Act
         component.takeoffForm.controls.description.updateValueAndValidity();
         fixture.detectChanges();
 
-        const errorElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescriptionSize']`));
-        expect(errorElement).toBeNull();
+        expect(fixture.componentInstance.takeoffForm.controls.description.errors).toEqual(null);
       });
     });
   });

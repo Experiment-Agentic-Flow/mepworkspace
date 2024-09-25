@@ -1,15 +1,15 @@
 <div class="search-container" [ngClass]="{'search-container-big': showBigSearchBar}">
   <form (submit)="runSearch()">
-    <select class="search-dropdown" disabled>
-      <option value="category0">Pipe, Valves, & Fittings</option>
-      <option value="category1">Category 1</option>
-      <option value="category2">Category 2</option>
-      <option value="category3">Category 3</option>
-    </select>
-    <div class="search-separator"></div>
     <input type="text" class="search-input" placeholder="{{ placeHolder }}" [(ngModel)]="searchQuery" name="search" autocomplete="off">
+    <button
+      *ngIf="searchQuery"
+      class="clear-search-button"
+      (click)="clearSearch()"
+      type="button"
+    >&#x2715;</button>
+
     <button class="btn btn-primary search-button" [ngClass]="{'search-button-big': showBigSearchBar}" type="submit">
-      <img src="/assets/images/magnifying-glass-icon.svg" />
+      <img src="/assets/images/icons/magnifying-glass-icon.svg" />
 
       <ng-container *ngIf="showBigSearchBar">
         Search

@@ -20,9 +20,7 @@ import { of } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { ScalesService } from '../../../services/scales.service';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class DrawingGridColumnDefinition implements OnDestroy {
   isAlive = true;
   drawings: Drawing[];

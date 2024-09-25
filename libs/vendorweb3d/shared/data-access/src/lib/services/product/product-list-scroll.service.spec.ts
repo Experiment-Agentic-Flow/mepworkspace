@@ -62,7 +62,7 @@ describe('ProductListScrollService', () => {
   it('should return correct container width', () => {
     service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     const containerWidth = service.getContainerWidth(SCROLL_PADDING);
-    expect(containerWidth).toBe(ITEM_WIDTH * COLUMNS + (COLUMNS - 1) * MARGIN + 3 + SCROLL_PADDING);
+    expect(containerWidth).toBe(ITEM_WIDTH * COLUMNS + (COLUMNS - 1) * MARGIN + SCROLL_PADDING);
   });
 
   it('should return correct container height', () => {

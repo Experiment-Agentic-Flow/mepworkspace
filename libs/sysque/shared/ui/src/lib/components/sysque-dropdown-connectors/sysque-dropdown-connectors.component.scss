@@ -4,9 +4,6 @@
   .dropdown-connectors-title {
     display: inline-flex;
 
-    .image-info {
-      padding-bottom: 4px;
-    }
 
     .dropdown-label {
       color: $col_black;
@@ -16,18 +13,6 @@
       font-weight: $font-weight-semi-bold;
       line-height: 20px;
       margin-bottom: 12px;
-    }
-
-    .info-button {
-      width: 12px;
-      height: 16px;
-      overflow: hidden;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      display: inline-flex;
-      margin-left: 10px;
-      padding-top: 5px;
     }
   }
 
@@ -54,7 +39,7 @@
 
       .dropdown-connectors-select-box {
         min-width: 70px;
-        max-width: 126px;
+        max-width: 200px;
       }
     }
   }

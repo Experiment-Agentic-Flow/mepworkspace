@@ -5,9 +5,7 @@ import { ManageAnnotationLayersGridColumnDefinition } from './manage-annotation-
 /**
  * Wrapper class to inject the underlying grid view configuration
  **/
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class ManageAnnotationLayersGridConfig {
   options: MEPGridOptions;
   constructor(private columnDefinitions: ManageAnnotationLayersGridColumnDefinition) {

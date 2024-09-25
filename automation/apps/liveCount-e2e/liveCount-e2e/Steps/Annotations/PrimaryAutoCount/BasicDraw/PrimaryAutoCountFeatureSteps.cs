@@ -168,7 +168,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     {
       PointCoords[] xyPointCoords = { new(535, 501) };
 
-      DrawPrimaryAutoCountResultsAtConfidence(0, 47);
+      DrawPrimaryAutoCountResultsAtConfidence(0, 96);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
