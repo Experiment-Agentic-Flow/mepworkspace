@@ -191,7 +191,7 @@ describe('JobsComponent', () => {
       expect(component.selectedEstimate).toEqual(estimate);
     });
 
-    it("should set isOnManageEstimate to true if isEditJobClicked is true", () => {
+    it('should set isOnManageEstimate to true if isEditJobClicked is true', () => {
       createComponent();
       component.isOnManageEstimate = false;
       component.isOnEditJob$.next(true);
@@ -199,15 +199,14 @@ describe('JobsComponent', () => {
       expect(component.isOnManageEstimate).toBeTrue();
     });
 
-    it("isOnManageEstimate should remain as false if selectedEstimates$ is undefined", () => {
+    it('isOnManageEstimate should remain as false if selectedEstimates$ is undefined', () => {
       createComponent();
       component.isOnEditJob$.next(false);
       estimatesApi.selectedEstimate$ = of(undefined);
 
       expect(component.isOnManageEstimate).toBeFalse();
     });
-
-  })
+  });
 
   describe('onCreateEstimate', () => {
     it('should set isCreateJobPopUpVisible to true', () => {
@@ -326,5 +325,5 @@ describe('JobsComponent', () => {
 
       expect(component.canDeactivate()).toBeTrue();
     });
-  })
+  });
 });

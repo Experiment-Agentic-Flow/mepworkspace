@@ -7,16 +7,14 @@ import { EstimatesFacade } from '../+state/estimates.facade';
 import { MockService } from 'ng-mocks';
 
 describe('EstimatesApiService', () => {
-  let estimatefacade: EstimatesFacade
+  let estimatefacade: EstimatesFacade;
   beforeEach(() => {
     estimatefacade = MockService(EstimatesFacade, {
       editEstimate: jest.fn(),
       clearSelectedEstimate: jest.fn(),
     });
     TestBed.configureTestingModule({
-      providers: [{ provide: EstimatesFacade, useValue: estimatefacade },
-        EstimatesApiService, provideMockStore({})
-      ],
+      providers: [{ provide: EstimatesFacade, useValue: estimatefacade }, EstimatesApiService, provideMockStore({})],
     });
   });
 
@@ -40,14 +38,12 @@ describe('EstimatesApiService', () => {
   describe('selectedEstimate$', () => {
     it('should provide the currently selected estimate', () => {
       const storeMock = TestBed.inject(MockStore);
-      const selectedEstimateExpected =
-        {
-          id: 'PRODUCT-AAA',
-          name: 'name',
-        } as Estimate;
+      const selectedEstimateExpected = {
+        id: 'PRODUCT-AAA',
+        name: 'name',
+      } as Estimate;
 
-      storeMock.overrideSelector(estimatesQuery.getSelectedEstimate,
-        selectedEstimateExpected);
+      storeMock.overrideSelector(estimatesQuery.getSelectedEstimate, selectedEstimateExpected);
 
       const subject = TestBed.inject(EstimatesApiService);
       let selectedEstimate;
@@ -60,13 +56,13 @@ describe('EstimatesApiService', () => {
   describe('selectedSubJob$', () => {
     it('should provide the currently selected sub job', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(estimatesQuery.getSelectedSubJob, {id: 'sub-job-id', name: 'sub-job-name'});
+      storeMock.overrideSelector(estimatesQuery.getSelectedSubJob, { id: 'sub-job-id', name: 'sub-job-name' });
 
       const subject = TestBed.inject(EstimatesApiService);
       const emits = [];
       subject.selectedSubJob$.subscribe((estimateId) => emits.push(estimateId));
 
-      expect(emits[0]).toEqual({id: 'sub-job-id', name: 'sub-job-name'});
+      expect(emits[0]).toEqual({ id: 'sub-job-id', name: 'sub-job-name' });
     });
   });
 
@@ -77,28 +73,25 @@ describe('EstimatesApiService', () => {
       { laborUnits: LaborUnits.UKLabour, expectedLaborUnits: LaborUnits.TrimbleLabor },
       { laborUnits: LaborUnits.NECANormal, expectedLaborUnits: LaborUnits.NECANormal },
       { laborUnits: LaborUnits.NECADifficult, expectedLaborUnits: LaborUnits.NECADifficult },
-      { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborUnits: LaborUnits.NECAVeryDifficult },      
+      { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborUnits: LaborUnits.NECAVeryDifficult },
     ].forEach((testCase) => {
       it('should provide the labor units of the currently selected estimate', () => {
         const storeMock = TestBed.inject(MockStore);
-        const selectedEstimateExpected =
-          {
-            id: 'PRODUCT-AAA',
-            name: 'name',
-            laborUnits:  testCase.laborUnits,
-          } as Estimate;
-  
-        storeMock.overrideSelector(estimatesQuery.getSelectedEstimate,
-          selectedEstimateExpected);
-  
+        const selectedEstimateExpected = {
+          id: 'PRODUCT-AAA',
+          name: 'name',
+          laborUnits: testCase.laborUnits,
+        } as Estimate;
+
+        storeMock.overrideSelector(estimatesQuery.getSelectedEstimate, selectedEstimateExpected);
+
         const subject = TestBed.inject(EstimatesApiService);
         const emits = [];
         subject.laborUnits$.subscribe((units) => emits.push(units));
-  
+
         expect(emits).toEqual([testCase.expectedLaborUnits]);
       });
-  
-    });  
+    });
   });
 
   describe('editEstimate', () => {
@@ -120,12 +113,11 @@ describe('EstimatesApiService', () => {
   describe('clearSelectedEstimate', () => {
     it('should call the facade to clear the selected estimate', () => {
       const facade = TestBed.inject(EstimatesApiService);
-      const facadeSpy = jest.spyOn(facade.estimatefacade, 'clearSelectedEstimate');
+      const facadeSpy = jest.spyOn(facade.estimatesfacade, 'clearSelectedEstimate');
 
       facade.clearSelectedEstimate();
 
       expect(facadeSpy).toHaveBeenCalled();
     });
   });
-
 });
