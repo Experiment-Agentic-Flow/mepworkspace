@@ -6,7 +6,7 @@ import { Drawing, DrawingOverlay, RenameDrawingContext, StatusType, TransformMat
 import { Observable, switchMap } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
-import { VersionDrawingsFacade } from '../+state/version-drawings.facade';
+import { VersionDrawingsFacade } from '../+state/version-drawings/version-drawings.facade';
 
 /**
  * `DrawingsApiService`
@@ -30,10 +30,9 @@ export class DrawingsApiService implements DrawingsApi {
   readonly isDrawingsLoaded$ = this.drawingsFacade.loaded$;
 
   constructor(
-    private drawingsFacade: DrawingsFacade,
-    private versionDrawingFacade: VersionDrawingsFacade,
+    private drawingsFacade: DrawingsFacade,  
     private estimatesApi: EstimatesApi,
-    private drawingsService: DrawingsService
+    private drawingsService: DrawingsService,
   ) {}
 
   setRenameDrawingContext(context: RenameDrawingContext): void {
@@ -90,10 +89,6 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   }
 
-  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
-    this.drawingsFacade.orchestrateCopyAnnotations(originalDrawingId, revisedDrawingId, matrix);
-  }
-
   createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix) {
     this.drawingsFacade.createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
   }
@@ -108,13 +103,5 @@ export class DrawingsApiService implements DrawingsApi {
   
   editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType) {
     this.drawingsFacade.editDrawingStatus(drawingId, newStatus, oldStatus);
-  }
-
-  createVersionDrawingHubConnection(estimateId: string) {
-    this.versionDrawingFacade.createVersionDrawingHubConnection(estimateId);
-  }
-
-  disconnectVersionDrawingHub(estimateId: string) {
-    this.versionDrawingFacade.disconnectVersionDrawingHub(estimateId);
   }
 }

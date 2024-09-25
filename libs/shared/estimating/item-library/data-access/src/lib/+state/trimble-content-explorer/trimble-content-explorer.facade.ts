@@ -12,6 +12,7 @@ import { ExtendedDiscoveryItem, TrimbleContentListItemCreation, TrimbleContentPr
 export class TrimbleContentExplorerFacade {
   extendedData$ = this.store.select(trimbleContentExplorerQuery.getExtendedData);
   listId$ = this.store.select(trimbleContentExplorerQuery.getListId);
+  extendedDataLoadedSuccessfully$ = this.store.select(trimbleContentExplorerQuery.getExtendedDataLoadedSuccessfully);
   createExtendedDataItemSuccess$ = this.actions$.pipe(
     ofType(TrimbleContentExplorerActions.createExtendedDataItemSuccess)
   );
@@ -55,5 +56,9 @@ export class TrimbleContentExplorerFacade {
 
   deleteExtendedDataItem(itemId: string): void {
     this.store.dispatch(TrimbleContentExplorerActions.deleteExtendedDataItem({ itemId }));
+  }
+
+  resetLoadedExtendedDataSuccessfully() {
+    this.store.dispatch(TrimbleContentExplorerActions.resetLoadedExtendedDataSuccessfully());
   }
 }

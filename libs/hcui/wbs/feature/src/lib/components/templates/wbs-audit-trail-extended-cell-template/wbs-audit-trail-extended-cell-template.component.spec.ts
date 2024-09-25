@@ -108,4 +108,34 @@ describe('WbsAuditTrailExtendedCellTemplateComponent', () => {
     const chipElement = fixture.debugElement.nativeElement.querySelector('mep-chip') as HTMLDivElement;
     expect(chipElement.getAttribute('ng-reflect-color')).toEqual('#FFBE00');
   }));
+
+  it('should not display the chip when isHidden is true', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const wbs3Tag = 'wbs3';
+    const selectedItemData = {
+      workBreakdown3: wbs3Tag,
+      workBreakdown2: 'system',
+      id: '100',
+    };
+
+    component.dataSource = [selectedItemData];
+    component.columns = [
+      {
+        dataField: 'workBreakdown3',
+        cellTemplate: 'wbsAuditTrailExtendedCellTemplate',
+      },
+    ];
+    const cellLookupData = { isHidden: true };
+    fixture.componentInstance.extensionMethods = <WBSGridExtensionMethods>{
+      loadWbsLookUpData: () => cellLookupData,
+      customerForestId: 'customer_ForestId',
+    };
+
+    fixture.detectChanges();
+    tick(100);
+
+    const chipElement = fixture.debugElement.nativeElement.querySelector('mep-chip') as HTMLDivElement;
+    expect(chipElement).toBeNull();
+  }));
 });

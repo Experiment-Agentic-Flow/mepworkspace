@@ -4,17 +4,16 @@
     <hr />
   </h3>
 
-  <div class="dx-field">
-    <dx-slider
-      id="maximum-zoom-level-slider"
-      [min]="500"
-      [max]="1200"
-      [value]="value"
-      [rtlEnabled]="false"
-      (onValueChanged)="onZoomChanged($event)"
-    >
-      <dxo-tooltip [enabled]="true" [format]="formatZoom" showMode="always" position="top"></dxo-tooltip>
-    </dx-slider>
+  <div class="maximum-zoom-slider-container">
+    <input
+      id="maximumZoomLevelSlider"
+      type="range"
+      [min]="5"
+      [max]="12"
+      [(ngModel)]="value"
+      (change)="onZoomChanged($event.target.value)"
+    />
+    <div class="label-font">{{ value * 100 }}%</div>
   </div>
   <p class="warning">{{ t('maximumZoomLevelWarning') }}</p>
 </div>

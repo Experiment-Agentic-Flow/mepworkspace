@@ -1,18 +1,18 @@
-import { Component, computed, EventEmitter, Input, Output, signal, Signal } from '@angular/core';
+import { Component, computed, EventEmitter, Input, OnChanges, Output, Signal, SimpleChanges } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   ImportItemsFacade,
   UploadFile,
   ImportItemsStatus,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { filter, map, take } from 'rxjs';
+import { map } from 'rxjs';
 
 @Component({
   selector: 'mep-import-items',
   templateUrl: './import-items.component.html',
   styleUrls: ['./import-items.component.scss'],
 })
-export class ImportItemsComponent {
+export class ImportItemsComponent implements OnChanges{
   @Input() isPopupVisible: boolean;
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
@@ -23,11 +23,14 @@ export class ImportItemsComponent {
   importStatusMessageKey: Signal<string>;
   errorMessageKey: Signal<string>;
   isImportEnabled: Signal<boolean>;
-  ImportStatus = ImportItemsStatus
+  ImportStatus = ImportItemsStatus;
 
   constructor(private importItemFacade: ImportItemsFacade) {
     this.isFileProcessing = toSignal(
-      this.importItemFacade.importStatus$.pipe(takeUntilDestroyed(), map((status) => status > ImportItemsStatus.fileUploadCompleted))
+      this.importItemFacade.importStatus$.pipe(
+        takeUntilDestroyed(),
+        map((status) => status > ImportItemsStatus.fileUploadCompleted)
+      )
     );
 
     this.importItemFacade.selectedFile$.pipe(takeUntilDestroyed()).subscribe((file) => {
@@ -50,11 +53,20 @@ export class ImportItemsComponent {
     );
 
     this.isImportEnabled = toSignal(
-      this.importItemFacade.importStatus$.pipe(takeUntilDestroyed(), map((status) => status >= ImportItemsStatus.awaitingConfirmation))
+      this.importItemFacade.importStatus$.pipe(
+        takeUntilDestroyed(),
+        map((status) => status >= ImportItemsStatus.dataStaged)
+      )
     );
   }
 
-  uploadFile(event) {
+  ngOnChanges(changes: SimpleChanges) {
+    if(changes['isPopupVisible'] && !this.isPopupVisible ){
+      this.invalidFileFormat = false;
+    }
+  }
+
+  onFileUploadValueChanged(event) {
     if (event.value.length === 0) return;
 
     this.invalidFileFormat = event.value[0].type !== 'application/json';
@@ -63,17 +75,21 @@ export class ImportItemsComponent {
     this.importItemFacade.startImport(event.value[0]);
   }
 
-  cancelImport() {
+  onCancelClicked() {
     this.invalidFileFormat = false;
     this.importItemFacade.fileImportCancelled();
     this.cancelClicked.emit();
   }
 
-  cancelFileUpload() {
-    this.importItemFacade.fileUploadCancelled();
+  onDeleteClicked() {
+    if (this.isFileProcessing()) {
+      this.importItemFacade.fileImportCancelled();
+    } else {
+      this.importItemFacade.fileUploadCancelled();
+    }
   }
 
-  retryImport() {
+  onRetryClicked() {
     this.importItemFacade.retryImport();
   }
 

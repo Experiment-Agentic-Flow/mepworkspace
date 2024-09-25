@@ -98,14 +98,14 @@ const routes: Routes = [
     },
   },
   {
-    path: ROUTE_PATHS.ALL_JOBS,    
+    path: ROUTE_PATHS.ALL_JOBS,
     children: [...jobsRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard, FeatureFlagGuard], 
+    canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard, FeatureFlagGuard],
     data: {
       projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
       featureFlagGuard: { name: 'LC_AllJobsPage', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
-      menuItemIds: ['menuAllJobs'],      
+      menuItemIds: ['menuAllJobs'],
       showAllJobs: true,
     },
   },
@@ -147,7 +147,11 @@ const routes: Routes = [
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuGraphicalTakeoff'],
-      redirectFeatureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.QUANTITY_TAKEOFF, useDefaultRedirect: false },
+      redirectFeatureFlagGuard: {
+        name: 'LC_3dQuantityTakeoff',
+        redirectTo: ROUTE_PATHS.QUANTITY_TAKEOFF,
+        useDefaultRedirect: false,
+      },
     },
   },
   {
@@ -155,6 +159,7 @@ const routes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/livecount/quantity-takeoff/feature').then((m) => m.QuantityTakeoffFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, FeatureFlagGuard],
+    resolve: [ModelsResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
@@ -167,6 +172,7 @@ const routes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/livecount/quantity-takeoff/feature').then((m) => m.QuantityTakeoffFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, FeatureFlagGuard],
+    resolve: [ModelsResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,

@@ -73,6 +73,7 @@ describe('ManageModeComponent', () => {
   beforeEach(async () => {
     facade = {
       updateLocalStorage: jest.fn(),
+      executePasteItemsAction: jest.fn(),
     };
     await TestBed.configureTestingModule({
       declarations: [ManageModeComponent],
@@ -185,8 +186,9 @@ describe('ManageModeComponent', () => {
         isDestCustomContent: 'false',
       },
     ];
+    component.duplicateItemList = null;
     const duplicateItemsUpdateSpy = jest.spyOn(facade, 'updateLocalStorage');
-    const spy = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
+    const spy = jest.spyOn(copyPasteService, 'setDuplicateItemsList');
 
     // Act
     component.onShowDuplicateError(event);
@@ -215,6 +217,7 @@ describe('ManageModeComponent', () => {
     ];
     jest.spyOn(component, 'getAlertInfo');
     component.replaceAll = false;
+    component.duplicateItemList = null;
 
     // Act
     component.onShowDuplicateError(event);
@@ -281,8 +284,10 @@ describe('ManageModeComponent', () => {
       isDestCustomContent: 'false',
     };
     component.pasteItemInfoList = [mockItem1, mockItem2];
+    component.duplicateItemList = [mockItem1];
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
     const spy = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
+    jest.spyOn(facade, 'executePasteItemsAction');
 
     // Act
     component.executePasteLogic();
@@ -360,7 +365,9 @@ describe('ManageModeComponent', () => {
   it('should call updateItemsOnReplaceAllCheck method when replaceAll is true', () => {
     // Arrange
     component.replaceAll = true;
+    component.duplicateItemList = [];
     const updateItemsOnReplaceAllCheckSpy = jest.spyOn(component, 'updateItemsOnReplaceAllCheck');
+    const spy = jest.spyOn(facade,'executePasteItemsAction');
 
     // Act
     component.onReplaceClick();
@@ -489,6 +496,9 @@ describe('ManageModeComponent', () => {
       },
     ];
     const executePasteLogicSpy = jest.spyOn(component, 'executePasteLogic');
+    component.duplicateItemList = [];
+    jest.spyOn(facade, 'executePasteItemsAction');
+    const spy = jest.spyOn(facade,'executePasteItemsAction');
     // Act
     component.updateItemsOnReplaceAllCheck();
 

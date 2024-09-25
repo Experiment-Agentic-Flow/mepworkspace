@@ -39,8 +39,6 @@ export class FeatureFlagsFacade {
 
   featureDevTypicals$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Typicals  ?? false));
 
-  featureDevCreateEstimateIssue$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_CreateEstimateIssue  ?? false));
-
   constructor(private store: Store<fromFeatureFlags.FeatureFlagsPartialState>) { }
 
 }

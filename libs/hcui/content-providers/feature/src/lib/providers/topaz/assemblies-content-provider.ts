@@ -1,5 +1,4 @@
-import { Injectable } from '@angular/core';
-import { map } from 'rxjs/operators';
+import { inject, Injectable } from '@angular/core';
 import {
   Assembly,
   AssemblyType,
@@ -8,29 +7,40 @@ import {
   ContentProvider,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import {
   AssemblyComponent,
   LengthCountAssemblyComponent,
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/model';
-import { StateService } from '../../application-services/state.service';
+import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Observable } from 'rxjs';
+import { switchMap, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesContentProvider implements ContentProvider<Assembly> {
   providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
   private laborUnits: LaborUnits;
 
-  constructor(private assemblySearchService: AssemblySearchService, private stateService: StateService) {
+  constructor(
+    private assemblySearchService: AssemblySearchService,
+    private stateService: StateService,
+    private featureFlagsApi: FeatureFlagsApi,
+    private trimbleContentExplorerApi: TrimbleContentExplorerApi
+  ) {
     this.stateService.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
   }
 
-  getContentDetails(assemblyId: string) {
-    return this.assemblySearchService.getAssemblyDetails(assemblyId).pipe(
-      map((assembly: LengthCountAssemblyDetail) => {
+  getContentDetails(assemblyId: string): Observable<ContentItem> {
+    const itemDetails$ = this.assemblySearchService.getAssemblyDetails(assemblyId);
+    return itemDetails$.pipe(
+      withLatestFrom(this.featureFlagsApi.featureTopazUserPricing$),
+      switchMap(([assembly, featureTopazUserPricing]: [LengthCountAssemblyDetail, boolean]) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType as AssemblyType,
           itemId: assembly.assemblyId,
@@ -76,8 +86,16 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
             break;
           }
         }
-
-        return item;
+        return featureTopazUserPricing
+          ? this.trimbleContentExplorerApi
+              .updateContentItemsWithCustomProperties(item.children, this.laborUnits)
+              .then((updatedChildren) => {
+                return {
+                  ...item,
+                  children: updatedChildren,
+                };
+              })
+          : Promise.resolve(item);
       })
     );
   }

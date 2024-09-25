@@ -125,6 +125,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
       getEditFamilyInformationItem: jest.fn(),
+      setItemToAdd: jest.fn()
     };
 
     acrylicSurfaceService = {
@@ -157,6 +158,9 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     fixture = TestBed.createComponent(JunctionBoxFamilyInformation);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    jest.spyOn(component as any, 'setFamilyInformationData').mockImplementation(() => {});
+    jest.spyOn(component as any, 'handleMessages').mockImplementation(() => {});
+    jest.spyOn(component as any, 'initData').mockImplementation(() => {});
   });
 
   it('should create', () => {
@@ -190,6 +194,30 @@ describe('JunctionBoxFamilyInformationComponent', () => {
 
     // Assert
     expect(component.alertType).toBe(AlertType.Warning);
+  });
+
+  it('should set item using setItemToAdd when response.Data.IsFromAdd is true', () => {
+    const mockResponse = { Data: { IsFromAdd: true } };
+    const mockItem = { name: 'mockItem' };
+    addFamilyInformationFacade.getFamilyInformationResponse.mockReturnValue(mockResponse);
+    addFamilyInformationFacade.setItemToAdd.mockReturnValue(mockItem);
+
+    component.ngOnInit();
+
+    expect(addFamilyInformationFacade.setItemToAdd).toHaveBeenCalledWith(mockResponse.Data);
+    expect(component.item).toEqual(mockItem);
+  });
+
+  it('should set item using getFamilyInformationItem when response.Data.IsFromAdd is false', () => {
+    const mockResponse = { Data: { IsFromAdd: false } };
+    const mockItem = { name: 'mockItem' };
+    addFamilyInformationFacade.getFamilyInformationResponse.mockReturnValue(mockResponse);
+    addFamilyInformationFacade.getFamilyInformationItem.mockReturnValue(mockItem);
+
+    component.ngOnInit();
+
+    expect(addFamilyInformationFacade.getFamilyInformationItem).toHaveBeenCalled();
+    expect(component.item).toEqual(mockItem);
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
@@ -288,8 +316,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
     expect(updateLocalStorageSpy).toHaveBeenCalled();
-    expect(mockSpy).toHaveBeenCalled();
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();    
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {

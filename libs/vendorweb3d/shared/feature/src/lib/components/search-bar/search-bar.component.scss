@@ -1,0 +1,92 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+:host {
+  margin: 0 auto;
+  border-radius: 4px;
+}
+
+.search-container {
+  display: flex;
+  align-items: center;
+  margin: 0 auto;
+  background:$col_neutral_white;
+  border-radius: 4px;
+  width: 525px;
+  height: 48px;
+  border: 1px solid transparent;
+
+  &:focus-within {
+    border: 1px solid $buildable-content-primary;
+  }
+}
+
+form {
+  display: contents;
+}
+
+.search-input {
+  border: none;
+  border-radius: 4px;
+  padding: 16px;
+  flex-grow: 1;
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular;
+  font-family: $sans-serif;
+  height: 46px;
+  outline: none;
+
+  &::placeholder {
+    font-size: $font-size-14;
+    font-family: $sans-serif;
+    font-weight: $font-weight-regular;
+  }
+}
+
+.search-button {
+  border: none;
+  border-radius: 4px;
+  background-color: $buildable-content-primary;
+  color: white;
+  padding: 0 9px;
+  margin-right: 4px;
+  cursor: pointer;
+  outline: none;
+  width: 40px;
+  height: 40px;
+
+  &:hover {
+    background: $primary-prog-grey8 !important;
+  }
+
+  &:disabled {
+    background: rgba($primary-prog-grey7, 0.3) !important;
+  }
+
+  &:focus, &:visited, &:active {
+    background: $primary-prog-grey7 !important;
+  }
+}
+
+.search-container-big {
+  width: 864px;
+  height: 64px
+}
+
+.search-button-big {
+  width: 125px;
+  height: 48px;
+  margin-right: 8px;
+  padding: 12px 16px;
+  border-radius: 3px;
+}
+
+.clear-search-button {
+  background: transparent;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  font-size: 16px;
+  margin-right: 15px;
+  color: $primary-prog-grey7;
+}

@@ -1,11 +1,11 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SummaryFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { NotificationService } from './notification.service';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { NotificationService } from './notification.service';
 
 describe('Notification Service', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const translocoServceStub = {
       translate() {},
     };
@@ -23,7 +23,7 @@ describe('Notification Service', () => {
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
       ],
     });
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.inject(NotificationService);

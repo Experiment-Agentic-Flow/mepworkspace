@@ -15,31 +15,31 @@ describe('CustomItemGridUkConfig', () => {
     const customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService);
 
     const customItemGridColumnDefinition = MockService(CustomItemGridColumnDefinition);
-    spyOnProperty(customItemGridColumnDefinition, 'catalogNumber', 'get').and.returnValue({
+    jest.spyOn(customItemGridColumnDefinition, 'catalogNumber', 'get').mockReturnValue({
       dataField: 'catalogNumber',
     });
-    spyOnProperty(customItemGridColumnDefinition, 'itemDescription', 'get').and.returnValue({
+    jest.spyOn(customItemGridColumnDefinition, 'itemDescription', 'get').mockReturnValue({
       dataField: 'itemDescription',
     });
-    spyOnProperty(customItemGridColumnDefinition, 'size', 'get').and.returnValue({
+    jest.spyOn(customItemGridColumnDefinition, 'size', 'get').mockReturnValue({
       dataField: 'sizes',
     });
-    spyOnProperty(customItemGridColumnDefinition, 'itemType', 'get').and.returnValue({
+    jest.spyOn(customItemGridColumnDefinition, 'itemType', 'get').mockReturnValue({
       dataField: 'itemType',
     });
-    spyOnProperty(customItemGridColumnDefinition, 'manufacturer', 'get').and.returnValue({
+    jest.spyOn(customItemGridColumnDefinition, 'manufacturer', 'get').mockReturnValue({
       dataField: 'manufacturer',
     });
-    spyOnProperty(customItemGridColumnDefinition, 'price', 'get').and.returnValue({
+    jest.spyOn(customItemGridColumnDefinition, 'price', 'get').mockReturnValue({
       dataField: 'unitPrice',
     });
-    spyOnProperty(customItemGridColumnDefinition, 'labor', 'get').and.returnValue({
+    jest.spyOn(customItemGridColumnDefinition, 'labor', 'get').mockReturnValue({
       dataField: 'labor',
     });
-    spyOnProperty(customItemGridColumnDefinition, 'priceUnit', 'get').and.returnValue({
+    jest.spyOn(customItemGridColumnDefinition, 'priceUnit', 'get').mockReturnValue({
       dataField: 'priceQuantity',
     });
-    spyOnProperty(customItemGridColumnDefinition, 'laborUnit', 'get').and.returnValue({
+    jest.spyOn(customItemGridColumnDefinition, 'laborUnit', 'get').mockReturnValue({
       dataField: 'laborQuantity',
     });
 

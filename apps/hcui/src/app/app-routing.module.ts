@@ -12,7 +12,9 @@ import {
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
+import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 import { MainPageBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,
@@ -35,8 +37,9 @@ import {
   drawingRoutes,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
+import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
-import { AntiFeatureFlagGuard, FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
+import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import {
   CustomerResolverService,
   InvalidLicenseComponent,
@@ -54,9 +57,6 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
-import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
-import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
-import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -270,6 +270,7 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuFavorites', 'menuMycontent'],
     },
+    resolve: { TrimbleContentExplorerResolver },
   },
   {
     path: 'mycontent/item-library',
@@ -318,6 +319,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
     },
+    resolve: { TrimbleContentExplorerResolver },
   },
   {
     path: ROUTE_PATHS.ASSEMBLY_BUILDER,
@@ -360,7 +362,7 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
-      TrimbleContentExplorerResolver
+      TrimbleContentExplorerResolver,
     },
   },
   {
@@ -388,7 +390,7 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
-      TrimbleContentExplorerResolver
+      TrimbleContentExplorerResolver,
     },
   },
   {

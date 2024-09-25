@@ -1,11 +1,19 @@
 import { Component, forwardRef, OnDestroy, OnInit } from '@angular/core';
-import { Observable, skip, Subject, takeUntil } from 'rxjs';
+import { combineLatest, map, Observable, skip, Subject, takeUntil } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { ProcurementProject, ProductItem, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PRODUCT_MATERIALS, MOCK_PRODUCT_SIZES } from '../../assets/constants/product-info.contstans';
-import { FormBuilder, FormControl, FormGroup, NG_VALUE_ACCESSOR } from '@angular/forms';
+import {
+  PresetList,
+  ProcurementProject,
+  ProductItem,
+  PurchaseList,
+  QuantityUom
+} from '@hcworkspace/sxmobile/projects/model';
+import { MOCK_PRODUCT_MATERIALS, MOCK_PRODUCT_SIZES } from '@hcworkspace/sxmobile/projects/feature';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
+import { filter } from "rxjs/operators";
 
 @Component({
   selector: 'mep-product-details',
@@ -16,15 +24,17 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
   showSpinner = true;
   breadCrumbs$: Observable<Breadcrumb[]>;
   unsubscribe$ = new Subject<void>();
-  selectedPurchaseList: PurchaseList;
+  selectedList: PurchaseList | PresetList;
   selectedProject: ProcurementProject;
   selectedProduct: ProductItem;
   addedToQuickList = false;
   form: FormGroup;
+  quickList = [];
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private toastService: MepToastService,
   ) {}
 
   ngOnInit() {
@@ -34,17 +44,38 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
       this.showSpinner = false;
     });
 
-    this.projectsFacade.selectedPurchaseList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPurchaseList) => {
-      this.selectedPurchaseList = selectedPurchaseList;
+    this.projectsFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedList) => {
+      this.selectedList = selectedList;
     });
 
     this.projectsFacade.selectedProduct$.pipe(takeUntil(this.unsubscribe$)).subscribe((product) => {
       this.selectedProduct = product;
+      this.initForm();
+      this.patchProductFacets();
     });
 
     this.setBreadcrumbs();
 
-    this.initForm();
+    this.handleProductsAddedToQuickList();
+  }
+
+  handleProductsAddedToQuickList() {
+    this.showSpinner = true;
+    combineLatest([this.projectsFacade.getQuickLists$, this.projectsFacade.selectedProject$])
+      .pipe(
+        filter(([quickLists, selectedProject]) => {
+          return quickLists !== undefined && selectedProject !== undefined
+        }),
+        map(([quickLists, selectedProject]) => {
+          return quickLists[selectedProject.id]?.items || [];
+        }),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(entries => {
+        this.quickList = entries;
+        this.showSpinner = false;
+        this.addedToQuickList = !!this.findProductInQuickList(this.selectedProduct);
+      });
   }
 
   setBreadcrumbs() {
@@ -64,13 +95,13 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
         },
         {
           id: 'purchaseList',
-          name: this.selectedPurchaseList?.name,
-          path: `${this.selectedProject?.id}/${Urls.purchaseList}/${this.selectedPurchaseList?.id}`,
+          name: this.selectedList?.name,
+          path: `${this.selectedProject?.id}/${Urls.purchaseList}/${this.selectedList?.id}`,
         },
         {
           id: 'productDetails',
           name: this.selectedProduct?.productName,
-          path: `${this.selectedProject?.id}/${Urls.purchaseList}/${this.selectedPurchaseList?.id}/${this.selectedProduct?.id}`,
+          path: `${this.selectedProject?.id}/${Urls.purchaseList}/${this.selectedList?.id}/${this.selectedProduct?.id}`,
         },
       ]);
     });
@@ -82,15 +113,47 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-    this.projectsFacade.setSelectedProduct(null);
   }
 
   addToQuickList() {
     this.addedToQuickList = true;
+    this.projectsFacade.addToQuickList(this.selectedProject?.id, this.selectedProduct);
+    this.toastService.success(
+      'Product was added to the Quick List successfully',
+      null,
+      750
+    );
   }
 
   removeFromQuickList() {
     this.addedToQuickList = false;
+    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.selectedProduct.id);
+    this.toastService.success(
+      'Product was removed from Quick List successfully',
+      null,
+      750
+    );
+  }
+
+  findProductInQuickList(product: ProductItem) {
+    return this.quickList.find(item => product.id === item.id);
+  }
+
+  getCounterConfig(product: ProductItem) {
+    const quickListProduct = this.findProductInQuickList(product);
+    if (!quickListProduct) {
+      return {
+        counter: this.selectedProduct?.quantity || 100,
+        uom: this.selectedProduct?.quantityUom || QuantityUom.EA,
+        step: 100
+      };
+    }
+    const { quantity, quantityUom } = quickListProduct;
+    return { counter: quantity, uom: quantityUom, step: 100 };
+  }
+
+  handleCounterChange(quantity: number, product: ProductItem) {
+    this.projectsFacade.changeProductQuantity(this.selectedProject?.id, product.id, quantity);
   }
 
   initForm(): void {
@@ -100,6 +163,18 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
     });
   }
 
-  protected readonly MOCK_PRODUCT_SIZES = MOCK_PRODUCT_SIZES;
-  protected readonly MOCK_PRODUCT_MATERIALS = MOCK_PRODUCT_MATERIALS;
+  patchProductFacets() {
+    if (this.selectedProduct?.material) {
+      this.form.get('material')?.patchValue(this.selectedProduct.material);
+    } else {
+      this.form.get('material')?.patchValue('N/A');
+    }
+    if (this.selectedProduct?.size) {
+      this.form.get('size')?.patchValue(this.selectedProduct.size);
+    } else {
+      this.form.get('size')?.patchValue('N/A');
+    }
+    this.form.get('size')?.disable();
+    this.form.get('material')?.disable();
+  }
 }

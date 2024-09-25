@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { InitializeSystemInfo, sendPopupRoutingAction } from '../toolbelt.actions';
 import { Observable, of } from 'rxjs';
-import { selectCategories, selectFittings, selectSystemInfo } from '../tool-belt.selector';
+import { selectFittings, selectSystemInfo } from '../tool-belt.selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { AddFittingPanelFrameFacade } from './add-fitting-panel-frame-facade';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
@@ -138,21 +138,6 @@ describe('AddFittingPanelFrameFacade', () => {
     expect(backendService.messageHandler.sendRequestAsync).not.toHaveBeenCalled();
   });
 
-  it('should select categories when selectCategories is called', (done) => {
-    const categories = [
-      {
-        /* your TabDescription here */
-      },
-    ];
-    store.select = jest.fn().mockReturnValue(of(categories));
-
-    facade.selectCategories().subscribe((result) => {
-      expect(store.select).toHaveBeenCalledWith(selectCategories);
-      expect(result).toEqual(categories);
-      done();
-    });
-  });
-
   it('should update localStorage when updateLocalStorage is called', () => {
     const key = 'testKey';
     const value = 'testValue';
@@ -228,7 +213,7 @@ describe('AddFittingPanelFrameFacade', () => {
     resultObservable.subscribe((result) => {
       expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
         'GetFittingsBySystemNameAndCategory',
-        [systemName, categoryName]
+        [systemName, categoryName, false]
       );
       expect(result).toEqual(mockItems);
       done();
@@ -413,7 +398,7 @@ describe('AddFittingPanelFrameFacade', () => {
     backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(mockResult);
     const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockResolvedValue(mockResult);
     const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName, false]);
     expectedResult.subscribe((result) => {
       expect(result).toEqual(mockResult);
     });
@@ -448,7 +433,7 @@ describe('AddFittingPanelFrameFacade', () => {
     ];
     const fittingStatus: PastedItemsInfo[] = [];
     backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(fittingStatus);
-    facade.checkForDuplicateItems(pastedItemInfo).subscribe((result) => {
+    facade.checkForDuplicateItems(pastedItemInfo).then((result) => {
       expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
         GlobalConstants.CheckForDuplicateItems,
         [pastedItemInfo]

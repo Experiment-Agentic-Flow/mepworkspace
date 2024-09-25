@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ImportItemsComponent } from './import-items.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange } from '@angular/core';
 import { MockModule, MockService } from 'ng-mocks';
 import {
   DxFileUploaderComponent,
@@ -57,6 +57,12 @@ describe('ImportItemsComponent', () => {
   it('should create', () => {
     initComponent();
     expect(component).toBeTruthy();
+  });
+
+  it('ngOnChanges- on isPopupVisible changed', () => {
+    component.invalidFileFormat = true;
+    component.ngOnChanges({ isPopupVisible: new SimpleChange(true, false, false) });
+    expect(component.invalidFileFormat).toBeFalsy();
   });
 
   it('should show file uploader to choose or drop json file', () => {
@@ -154,6 +160,16 @@ describe('ImportItemsComponent', () => {
 
       expect(importItemsFacade.startImport).not.toHaveBeenCalled();
     });
+
+    it('should not peform an upload using the uploader native functionality', () => {
+      const fileUploader = fixture.debugElement
+        .query(By.directive(DxFileUploaderComponent))
+        .injector.get(DxFileUploaderComponent);
+
+        // Setting use buttons prevents the control from immediately starting an upload request
+        // In our case we only use the control for file handling / visual purposes and will handle the actual upload
+      expect(fileUploader.uploadMode).toEqual('useButtons');
+    });
   });
 
   describe('Upload Area', () => {
@@ -186,7 +202,7 @@ describe('ImportItemsComponent', () => {
     });
   });
 
-  describe('Uploading File Area', () => {
+  describe('Uploading File', () => {
     [undefined, ImportItemsStatus.awaitingFileUpload, ImportItemsStatus.fileUploadCompleted].forEach((importStatus) => {
       it(`should show message for uploading the file step for import status: ${importStatus}`, () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
@@ -274,14 +290,14 @@ describe('ImportItemsComponent', () => {
       expect(selectedFileName.innerHTML).toEqual('test.json');
     });
 
-    it('should emit event when cancel the selected file upload', () => {
+    it('should emit and event to signify the upload should be cancelled when the delete button is clicked during uploading', () => {
       const selectedFile = {
         id: '1',
         file: new File([''], 'test.json'),
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
-        importStatus: undefined,
+        importStatus: ImportItemsStatus.awaitingFileUpload,
         hasError: false,
       };
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
@@ -289,10 +305,8 @@ describe('ImportItemsComponent', () => {
       jest.spyOn(importItemsFacade, 'fileUploadCancelled');
       initComponent();
 
-      const cancelFileUpload = fixture.debugElement.query(
-        By.css('.uploading-file-area .selected-file-area .cancel-upload-file')
-      ).nativeElement as HTMLButtonElement;
-      cancelFileUpload.click();
+      const deleteButton = fixture.debugElement.query(By.css(`[data-test-button='deleteImport']`)).nativeElement as HTMLButtonElement;
+      deleteButton.click();
 
       expect(importItemsFacade.fileUploadCancelled).toHaveBeenCalled();
     });
@@ -395,7 +409,7 @@ describe('ImportItemsComponent', () => {
     it('should hide the estimated time remaining when awaiting confirmation i.e. processing complete', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile$ = of({ file: {} } as any);
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingConfirmation);
+      importItemsFacade.importStatus$ = of(ImportItemsStatus.dataStaged);
 
       initComponent();
 
@@ -418,7 +432,7 @@ describe('ImportItemsComponent', () => {
       expect(importItemsFacade.fileImportCancelled).toHaveBeenCalled();
     });
 
-    it('should emit event when cancel import', () => {
+    it('should emit event to signify the import should be cancelled when the cancel button is clicked', () => {
       initComponent();
       jest.spyOn(component.cancelClicked, 'emit');
 
@@ -427,6 +441,30 @@ describe('ImportItemsComponent', () => {
       cancelImportButton.click();
 
       expect(component.cancelClicked.emit).toHaveBeenCalled();
+    });
+
+    it('should emit event to signify the import should be cancelled when the delete button is clicked during processing', () => {
+      const selectedFile = {
+        id: '1',
+        file: new File([''], 'test.json'),
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+        importStatus: ImportItemsStatus.awaitingFileUpload,
+        hasError: false,
+      };
+
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      importItemsFacade.selectedFile$ = of(selectedFile);
+      importItemsFacade.importStatus$ = of(ImportItemsStatus.dataStagingInProgress);
+      jest.spyOn(importItemsFacade, 'fileImportCancelled');
+
+      initComponent();
+
+      const deleteButton = fixture.debugElement.query(By.css(`[data-test-button='deleteImport']`)).nativeElement as HTMLButtonElement;
+      deleteButton.click();
+
+      expect(importItemsFacade.fileImportCancelled).toHaveBeenCalled();
     });
   });
 
@@ -598,7 +636,7 @@ describe('ImportItemsComponent', () => {
       { status: ImportItemsStatus.fileExtractionFailed, isDisabled: true },
       { status: ImportItemsStatus.dataStagingInProgress, isDisabled: true },
       { status: ImportItemsStatus.dataStagingFailed, isDisabled: true },
-      { status: ImportItemsStatus.awaitingConfirmation, isDisabled: false },
+      { status: ImportItemsStatus.dataStaged, isDisabled: false },
 
     ].forEach((testCase) => {
       it('should ONLY enable the import button when processing is complete', () => {
@@ -616,7 +654,7 @@ describe('ImportItemsComponent', () => {
     it('should confirm the import when the import button is clicked', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile$ = of({ file: {} } as any);
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingConfirmation);
+      importItemsFacade.importStatus$ = of(ImportItemsStatus.dataStaged);
       jest.spyOn(importItemsFacade, 'confirmImport');
 
       initComponent();
@@ -630,7 +668,7 @@ describe('ImportItemsComponent', () => {
     it('should close the dialog when the import button is clicked', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile$ = of({ file: {} } as any);
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingConfirmation);
+      importItemsFacade.importStatus$ = of(ImportItemsStatus.dataStaged);
       initComponent();
       jest.spyOn(component.importClicked, 'emit');
 

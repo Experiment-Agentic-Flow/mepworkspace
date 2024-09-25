@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-item';
 
 export interface IPanelDataFacade {
-  initializeProjectData(): Observable<string[]>;
+  initializeProjectData(): Promise<string[]>;
   getPanelData(projectName: string, initialize: boolean): Promise<string[]>;
   getCircuitData(projectName: string, panelName: string): Promise<CircuitList[]>
   validateSelection(): Observable<any>;

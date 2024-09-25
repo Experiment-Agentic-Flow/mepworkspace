@@ -7,7 +7,6 @@ import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import {
   GetResultInformationFromTreeViewFolderSuccess,
   GetTreeViewRootDirectorySucces,
-  UpdateTreeViewNodeOnExpansionChangedSuccess,
 } from './fitting-tree-view-actions';
 import { ResultInformation } from '../../models/result-information';
 
@@ -26,12 +25,7 @@ export const initialFittingTreeViewState: FittingTreeViewState = {
 };
 
 export const FittingTreeViewReducer = createReducer(
-  initialFittingTreeViewState,
-
-  on(UpdateTreeViewNodeOnExpansionChangedSuccess, (state, action) => ({
-    ...state,
-    updatedTreeViewItem: action.updatedTreeViewItem,
-  })),
+  initialFittingTreeViewState,  
 
   on(GetResultInformationFromTreeViewFolderSuccess, (state, action) => ({
     ...state,

@@ -6,7 +6,6 @@ export * from './lib/+state/shared-graphical-takeoff.selectors';
 export * from './lib/application-services/image-annotation.processor';
 export * from './lib/application-services/state.service';
 export { default as ActiveCanvas } from './lib/framework/+state/active-canvas';
-export { CanvasMode } from './lib/framework/+state/active-mode';
 export * from './lib/framework/+state/active.canvas.service';
 export * from './lib/framework/canvas-manager';
 export * from './lib/framework/config/constants';
@@ -32,4 +31,3 @@ export * from './lib/framework/renderers/svg-renderer';
 export * from './lib/framework/renderers/symbol-point.renderer';
 export * from './lib/framework/utils/canvas-style-mapper';
 export * from './lib/shared-estimating-graphical-takeoff-data-access.module';
-

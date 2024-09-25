@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { filter, map, mergeMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
@@ -19,7 +19,6 @@ import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/mo
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -28,8 +27,7 @@ export class OrchestrationEffects {
     private router: Router,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private wbsFacade: WbsFacade,
-    private estimateFacade: EstimatesFacade,
-    private featureFlags: FeatureFlagsApi
+    private estimateFacade: EstimatesFacade
   ) {}
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(
@@ -131,12 +129,10 @@ export class OrchestrationEffects {
     )
   );
 
-  createEstimateJobSuccess$ = createEffect(() =>
+  createEstimateSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(HcuiEstimateActions.createEstimateJobSuccess),
-      withLatestFrom(this.featureFlags.featureDevCreateEstimateIssue$),
-      filter(([_, isNewSignalrFlow]) => !isNewSignalrFlow),
-      mergeMap(([action, _]) => {
+      ofType(HcuiEstimateActions.createEstimateSagaSuccess),
+      mergeMap((action) => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
         return [
           LayersActions.initializeEstimateTree(),

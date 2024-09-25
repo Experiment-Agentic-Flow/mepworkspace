@@ -1,9 +1,4 @@
 import { Injectable } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
-import { take, filter, map, takeWhile, switchMap } from 'rxjs/operators';
-import { featureScopeName } from '../../transloco.scope';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import {
   AssemblyType,
   Catalog,
@@ -11,18 +6,27 @@ import {
   ContentProvider,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { of } from 'rxjs';
-import cloneDeep from 'lodash/cloneDeep';
+import {
+  AssemblyComponent,
+  LengthCountAssemblyComponent,
+  LengthCountAssemblyDetail,
+} from '@hcworkspace/shared/content/provider/model';
 import {
   AssemblySearchAdapter,
   AssemblySearchAdapterFactory,
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
-import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
-import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { StateService } from '../../application-services/state.service';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+import { cloneDeep } from 'lodash';
+import { of } from 'rxjs';
+import { filter, map, switchMap, take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
+import { featureScopeName } from '../../transloco.scope';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesNAContentProvider implements ContentProvider {
@@ -80,9 +84,13 @@ export class AssembliesNAContentProvider implements ContentProvider {
     ]).pipe(
       switchMap((assembly) => {
         if (assembly[0]) {
-          return this.assemblySearchService.loadAssemblyComponentDetails(cloneDeep(assembly[0]));
+          return this.assemblySearchService.loadAssemblyComponentDetails(
+            cloneDeep(assembly[0]) as LengthCountAssemblyDetail
+          );
         } else if (assembly[1]) {
-          return this.assemblySearchService.loadAssemblyComponentDetails(cloneDeep(assembly[1]));
+          return this.assemblySearchService.loadAssemblyComponentDetails(
+            cloneDeep(assembly[1]) as LengthCountAssemblyDetail
+          );
         }
         return this.assemblySearchService.getAssemblyDetails(assemblyId);
       }),
@@ -107,10 +115,10 @@ export class AssembliesNAContentProvider implements ContentProvider {
           (item.assemblyType as string) === 'Count'
             ? AssemblyType.Count
             : (item.assemblyType as string) === 'Length'
-            ? AssemblyType.Length
-            : (item.assemblyType as string) === 'Length & Count'
-            ? AssemblyType.LengthAndCount
-            : item.assemblyType;
+              ? AssemblyType.Length
+              : (item.assemblyType as string) === 'Length & Count'
+                ? AssemblyType.LengthAndCount
+                : item.assemblyType;
         item.assemblyType = assemblyType;
 
         switch (item.assemblyType) {

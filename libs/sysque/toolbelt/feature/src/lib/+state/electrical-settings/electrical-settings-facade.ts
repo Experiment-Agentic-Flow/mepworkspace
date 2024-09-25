@@ -35,45 +35,46 @@ export class ElectricalSettingsFacade implements IElectricalSettingsFacade {
     private localStorage: LocalStorageService
   ) {}
 
-  getElectricalSystemsInformation(): Observable<ElectricalSettingsObjectInformation> {
+  public getElectricalSystemsInformation(): Observable<ElectricalSettingsObjectInformation> {
     this.store.dispatch(GetElectricalSystemsInformation());
     return this.store.select(selectElectricalInformation);
   }
 
-  getElectricalShortcutsModifiersInformation(): Observable<ElectricalSettingsObject> {
+  public getElectricalShortcutsModifiersInformation(): Observable<ElectricalSettingsObject> {
     this.store.dispatch(GetElectricalShortcutsModifiersInformation());
     return this.store.select(selectElectricalShortcuts);
   }
 
-  getInvalidShortcuts(
+  public getInvalidShortcuts(
     electricalSettingsChanges: ElectricalSettingsInformation
   ): Observable<ElectricalSettingsStatusResult> {
     this.store.dispatch(GetInvalidShortcuts({ electricalSettings: electricalSettingsChanges }));
     return this.store.select(selectInvalidShortcuts);
   }
 
-  applyPreferences(electricalSettingsChanges: ElectricalSettingsInformation): void {
+  public applyPreferences(electricalSettingsChanges: ElectricalSettingsInformation): void {
     this.backendService.onApplyPreferencesClick(electricalSettingsChanges);
   }
 
-  closeWindow(): void {
+  public closeWindow(): void {
     this.backendService.onCloseWindow();
   }
 
-  getFittings(systemName: string, categoryName: string): Observable<Item[]> {
+  public getFittings(systemName: string, categoryName: string): Observable<Item[]> {
     return from<Promise<Item[]>>(
       this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
         systemName,
         categoryName,
+        false
       ])
     );
   }
 
-  updateLocalStorage(key: string, value: any): void {
+  public updateLocalStorage(key: string, value: any): void {
     this.localStorage.updateStorage(key, value);
   }
 
-  getLocalStorage(key: string): any {
+  public getLocalStorage(key: string): any {
     return this.localStorage.getStorage(key);
   }
 }

@@ -140,7 +140,8 @@ describe('CableTrayFamilyInformation', () => {
       applyCreateServiceTypeChanges: jest.fn(),
       saveServiceType: jest.fn(),
       applyDeleteServiceTypeChanges: jest.fn(),
-      deleteServiceType: jest.fn()
+      deleteServiceType: jest.fn(),
+      setItemToAdd: jest.fn()
     };
 
     acrylicSurfaceService = {
@@ -181,6 +182,9 @@ describe('CableTrayFamilyInformation', () => {
     component = fixture.componentInstance;
     component.dataGrid = new SysqueSizeRangeVM();
     fixture.detectChanges();
+    jest.spyOn(component as any, 'setFamilyInformationData').mockImplementation(() => {});
+    jest.spyOn(component as any, 'handleMessages').mockImplementation(() => {});
+    jest.spyOn(component as any, 'initData').mockImplementation(() => {});
   });
 
   it('should create', () => {
@@ -192,30 +196,67 @@ describe('CableTrayFamilyInformation', () => {
     expect(component.warningMessage).toBe('');
   });
 
-  it('should call acrylicSurfaceService.hide when doneClick is called', () => {
+  it('should initialize connectors correctly', () => {
     // Arrange
-    const mockUpdatedProjectParameters = { updatedProjectParameters: 'value' };
-    jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue(mockUpdatedProjectParameters);
-    jest.spyOn(component, 'validateInput').mockReturnValue(true);
-    component.item = item;
-    component.isProjectDataBtnDisabled = false;
-  
+    const mockConnectors = [{ connector: 'Connector1' }, { connector: 'Connector2' }];
+    jest.spyOn(addFamilyInformationFacade, 'getCableTrayConnectors').mockReturnValue(mockConnectors);
+
+    component.item = item; 
+    component.item.connectorCount = 2,
+    component.item.connectors = 'Connector1 x Connector2'
+    component.connectorsItems = [];
+
     // Act
-    component.doneClick();
-  
+    component.connectorsInit();
+
     // Assert
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+    expect(component.connectorsTitle).toBe(GlobalConstants.CONNECTORS_LABEL);
+    expect(component.areConnectorsVisible).toBe(true);
+    expect(component.connectorsItems.length).toBe(2);
+    expect(component.connectorsItems[0].label).toBe('C1');
+    expect(component.connectorsItems[0].data).toEqual(['Connector1', 'Connector2']);
+    expect(component.connectorsItems[0].selectedValue).toBe('Connector1');
+    expect(component.connectorsItems[1].label).toBe('C2');
+    expect(component.connectorsItems[1].data).toEqual(['Connector1', 'Connector2']);
+    expect(component.connectorsItems[1].selectedValue).toBe('Connector2');
   });
 
-  it('should not call acrylicSurfaceService.hide if validateInput returns false', () => {
+  it('should not initialize connectors if connectorCount is 0', () => {
     // Arrange
-    jest.spyOn(component, 'validateInput').mockReturnValue(false);
+    component.item = item; 
+    component.item.connectorCount = 0,
+    component.item.connectors = ''
+    component.connectorsItems = [];
 
     // Act
-    component.doneClick();
+    component.connectorsInit();
 
     // Assert
-    expect(acrylicSurfaceService.hide).not.toHaveBeenCalled();
+    expect(component.connectorsItems.length).toBe(0);
+  });
+
+  it('should set item using setItemToAdd when response.Data.IsFromAdd is true', () => {
+    const mockResponse = { Data: { IsFromAdd: true } };
+    const mockItem = { name: 'mockItem' };
+    addFamilyInformationFacade.getFamilyInformationResponse.mockReturnValue(mockResponse);
+    addFamilyInformationFacade.setItemToAdd.mockReturnValue(mockItem);
+
+    component.ngOnInit();
+
+    expect(addFamilyInformationFacade.setItemToAdd).toHaveBeenCalledWith(mockResponse.Data);
+    expect(component.item).toEqual(mockItem);
+  });
+
+  it('should set item using getFamilyInformationItem when response.Data.IsFromAdd is false', () => {
+    const mockResponse = { Data: { IsFromAdd: false } };
+    const mockItem = { name: 'mockItem' };
+    addFamilyInformationFacade.getFamilyInformationResponse.mockReturnValue(mockResponse);
+    addFamilyInformationFacade.getFamilyInformationItem.mockReturnValue(mockItem);
+
+    component.ngOnInit();
+
+    expect(addFamilyInformationFacade.getFamilyInformationItem).toHaveBeenCalled();
+    expect(component.item).toEqual(mockItem);
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
@@ -816,7 +857,8 @@ describe('CableTrayFamilyInformation', () => {
       guid: '',
       model: '',
       nominalSize: '',
-      userCustomFamilyID: ''
+      userCustomFamilyID: '',
+      isFromAdd: false
     };
 
     // Act
