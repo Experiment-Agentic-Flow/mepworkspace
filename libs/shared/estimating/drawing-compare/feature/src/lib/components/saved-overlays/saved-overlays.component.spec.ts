@@ -62,6 +62,7 @@ describe('SavedOverlaysComponent', () => {
       getFeatureFlagStatus: () => of(false),
     });
 
+    TestBed.overrideProvider(SavedOverlaysService, { useFactory: () => savedOverlaysService }); // Required when overiding providers at component level.
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -405,7 +406,6 @@ describe('SavedOverlaysComponent', () => {
 
   describe('saved overlays service', () => {
     it('should update current overlay if notifyOverlayClosed$ emits', () => {
-      const overlaysService = TestBed.inject(SavedOverlaysService);
 
       let previousOverlayValue = true;
 
@@ -420,7 +420,7 @@ describe('SavedOverlaysComponent', () => {
         },
       };
 
-      overlaysService.notifyOverlayClosed$.next();
+      savedOverlaysService.notifyOverlayClosed$.next();
 
       expect(previousOverlayValue).toEqual(false);
     });
@@ -521,6 +521,16 @@ describe('SavedOverlaysComponent', () => {
 
       expect(component.currentToggledOnId).toBeUndefined();
       expect(component.showOverlayClicked.emit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should call next on the unsubscribe subject', () => {
+      jest.spyOn(component.unsubscribe, 'next');
+
+      component.ngOnDestroy();
+
+      expect(component.unsubscribe.next).toHaveBeenCalled();
     });
   });
 });

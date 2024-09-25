@@ -29,6 +29,7 @@ import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
+import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
 
 export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
@@ -36,6 +37,7 @@ export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
   selector: 'mep-drawing-grid',
   templateUrl: './drawing-grid.component.html',
   styleUrls: ['./drawing-grid.component.scss'],
+  providers: [DrawingGridConfig, DrawingGridColumnDefinition],
 })
 export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
@@ -118,7 +120,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private dialogService: MepDialogService,
     private router: Router
   ) {
-    this.stateService.featureBatchDrawingVersioning$.subscribe((flag) => {
+    this.stateService.featureBatchDrawingVersioning$.pipe(takeUntil(this.unsubscribe$)).subscribe((flag) => {
       this.batchDrawingVersioningIsEnabled = flag;
     });
     this.estimatesFacade.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {

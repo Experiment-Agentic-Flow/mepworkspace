@@ -4,4 +4,5 @@ export interface ItemUpsertRequest {
   calculationBase: string;
   quantity: number;
   frequency: number;
+  sanitizedProps: any;
 }

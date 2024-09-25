@@ -1,5 +1,4 @@
 @import 'trimbleThemes/theme.scss';
-
 .grid-container {
   p {
     font-size: $font-size-16;
@@ -12,12 +11,12 @@
   }
 
   .grid-table {
-    height: 485px;
+    height: calc(100vh - 250px);
     overflow-y: auto;
 
     .product-data-row {
       display: flex;
-      gap: 8px
+      gap: 8px;
     }
 
     &::-webkit-scrollbar {

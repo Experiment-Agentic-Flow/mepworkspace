@@ -48,9 +48,7 @@ describe('CustomItemsTakeoffEffects', () => {
       const emits = [];
       effect.contentLoading$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(
-        CoreTakeoffAction.contentLoading({ catalog: content.catalog, itemId: content.itemId })
-      );
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading({ catalog: content.catalog, itemId: content.itemId }));
     });
   });
 
@@ -143,9 +141,7 @@ describe('CustomItemsTakeoffEffects', () => {
       const emits = [];
       effect.loadingRecommendedCustomItem$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(
-        CoreTakeoffAction.contentLoading({ catalog: content.catalog, itemId: content.itemId })
-      );
+      expect(emits[0]).toEqual(CoreTakeoffAction.contentLoading({ catalog: content.catalog, itemId: content.itemId }));
     });
   });
 
@@ -339,35 +335,34 @@ describe('CustomItemsTakeoffEffects', () => {
   });
 
   describe('generateLineItem$', () => {
-    [
-      createCustomItemPanelActions.takeoffCommitted,
-      customItemTakeoffPanelActions.takeoffCommitted
-    ].forEach(commitAction => {
-      it('should dispatch the takeoff orchestrator generateLineItem action', () => {
-        const store = TestBed.inject(Store) as MockStore<CustomItemsTakeoffState>;
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === CustomItemsTakeoffQuery.getCustomItemsTakeoffState) {
-          return of({
-            contentSize: '123DIM',
-            sizeDimensions: ['1', '2', '3'],
-            contentCatalog: 'catalog',
-          } as CustomItemsTakeoffState);
-        }
-      });
-      actions$.next(commitAction);
-      const effect = TestBed.inject(CustomItemsTakeoffEffects);
+    [createCustomItemPanelActions.takeoffCommitted, customItemTakeoffPanelActions.takeoffCommitted].forEach(
+      (commitAction) => {
+        it('should dispatch the takeoff orchestrator generateLineItem action', () => {
+          const store = TestBed.inject(Store) as MockStore<CustomItemsTakeoffState>;
+          jest.spyOn(store, 'select').mockImplementation((selector) => {
+            if (selector === CustomItemsTakeoffQuery.getCustomItemsTakeoffState) {
+              return of({
+                contentSize: '123DIM',
+                sizeDimensions: ['1', '2', '3'],
+                contentCatalog: 'catalog',
+              } as CustomItemsTakeoffState);
+            }
+          });
+          actions$.next(commitAction);
+          const effect = TestBed.inject(CustomItemsTakeoffEffects);
 
-      const emits = [];
-      effect.generateLineItem$.subscribe((action) => emits.push(action));
+          const emits = [];
+          effect.generateLineItem$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(
-        jasmine.objectContaining(
-          TakeoffOrchestratorAction.generateLineItem({
-            estimateLineItem: { sizeString: '123DIM', sizes: ['1', '2', '3'], catalog: <Catalog>'catalog' },
-          })
-        )
-      );
-    });
-  });
+          expect(emits[0]).toEqual(
+            expect.objectContaining(
+              TakeoffOrchestratorAction.generateLineItem({
+                estimateLineItem: { sizeString: '123DIM', sizes: ['1', '2', '3'], catalog: <Catalog>'catalog' },
+              })
+            )
+          );
+        });
+      }
+    );
   });
 });

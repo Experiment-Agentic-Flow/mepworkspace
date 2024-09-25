@@ -6,24 +6,24 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, combineLatest } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { Observable, Subject, combineLatest } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
 import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
+import { ManageAnnotationLayersGridColumnDefinition } from './configuration/manage-annotation-layer.column.definition';
 
 @Component({
   selector: 'mep-manage-annotation-layer',
   templateUrl: './manage-annotation-layer.component.html',
   styleUrls: ['./manage-annotation-layer.component.scss'],
+  providers: [ManageAnnotationLayersGridConfig, ManageAnnotationLayersGridColumnDefinition],
 })
 export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   @Input() isSliderOpened: boolean;
   @Output() sliderClosed = new EventEmitter();
-
-  alive = true;
 
   toolbarItems: MEPToolbarItem[];
   isLayerSaving$: Observable<boolean>;
@@ -36,6 +36,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   selectionChangedRaised = false;
   layer: LayerNode;
+  unsubscribe = new Subject<void>();
 
   constructor(
     private translocoService: TranslocoService,
@@ -106,7 +107,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
 
     //Wanted to refresh the grid on any changes in layers or styles
     combineLatest([this.layersFacade.activeLayers$, this.stateService.jobStyles$])
-      .pipe(takeWhile(() => this.alive))
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe(([activeLayers, _]) => {
         this.gridOptions.dataSource = activeLayers;
         this.mepGrid?.dxGrid?.instance.refresh();
@@ -149,7 +150,8 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
 
   onDeleteLayer() {
     const deleteDialog = this.dialogService.deleteConfirmation();
-    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+    deleteDialog.afterClosed$
+    .pipe(takeUntil(this.unsubscribe)).subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         this.layersFacade.deleteLayer();
       }
@@ -174,6 +176,6 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.alive = false;
+    this.unsubscribe.next();
   }
 }

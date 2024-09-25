@@ -19,6 +19,7 @@
     "errorUploading": "Erreur de téléchargement. Veuillez réessayer",
     "errorProcessing": "Erreur de traitement du fichier",
     "importSuccess": "Les données ont été importées avec succès",
+    "confirmingImportFailed": "Erreur d'importation du fichier",
     "dataAlreadyExtractedError": "La même base de données ne peut pas être importée deux fois"
   },
   "columns": {

@@ -492,7 +492,25 @@ describe('Import Item Reduced', () => {
         },
         ImportItemsActions.confirmImportFailed()
       );
-      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.confirmingImportFailed);
+      expect(result.selectedFile).toBeUndefined();
+    });
+  });
+
+  describe('confirmingImportFailed', () => {
+    it('should clear the selected file', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 50,
+            importStatus: undefined,
+          } as any,
+        },
+        ImportItemsActions.confirmingImportFailed()
+      );
+      expect(result.selectedFile).toBeUndefined();
     });
   });
 
