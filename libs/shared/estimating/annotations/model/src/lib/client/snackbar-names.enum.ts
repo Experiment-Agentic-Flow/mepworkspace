@@ -18,5 +18,4 @@ export enum SnackbarNames {
   MultiPageRunInProgress = 'multiPageRunInProgress',
   MultiPageRunNoScale = 'multiPageRunNoScale',
   ManageSymbolPoints = 'manageSymbolPoints',
-  VersionDrawingsSuccess = 'versionDrawingsSuccess',
 }
