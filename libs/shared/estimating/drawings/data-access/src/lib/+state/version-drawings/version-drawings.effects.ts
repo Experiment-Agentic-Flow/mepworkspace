@@ -30,10 +30,8 @@ export const ngrxSignalr = {
 @Injectable()
 export class VersionDrawingsEffects {
   constructor(
-    private toastService: MepToastService,
     private actionsHub$: Actions<HubAction>,
     private actions$: Actions,
-    private estimatesApi: EstimatesApi,
     private versionDrawingsService: VersionDrawingsService,
     @Inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE) private versionDrawingsSagaHub
 ) { }
