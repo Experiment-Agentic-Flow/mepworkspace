@@ -695,23 +695,6 @@ export class ToolsProvider {
     };
   }
 
-  /** @return a combined tool that makes use of `CanvasCommand.commandsCombo` and `CanvasCommand.hotkeysCombo` */
-  combineTools(tools: [CanvasCommand, CanvasCommand, ...CanvasCommand[]]): CanvasCommand {
-    return {
-      id: `combo_${tools.map((tool) => tool.id).join('_')}`,
-      type: tools[0].type,
-      category: tools[0].category,
-      executeImmediately: tools[0].executeImmediately,
-      name: tools.map((tool) => tool.name).join(' + '),
-      enabled: tools[0].enabled,
-      active: tools[0].active,
-      state: tools[0].state,
-      invisible: tools[0].invisible,
-      commandsCombo: tools.map((tool) => tool.command),
-      hotkeysCombo: tools.map((tool) => tool.hotkey),
-    };
-  }
-
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in project.json
     return `/assets/estimation/images/${fileName}`;

@@ -124,10 +124,6 @@ export class ToolsService {
     const tools: CanvasCommand[] = [];
 
     tools.push(this.toolsProvider.cancelRun);
-    //TODO
-    //tools.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
-    //TODO
-    //tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
 
     if (this.enableAddersAndElevations) {
       !detached && tools.push(this.toolsProvider.toggleAddersAndElevations);

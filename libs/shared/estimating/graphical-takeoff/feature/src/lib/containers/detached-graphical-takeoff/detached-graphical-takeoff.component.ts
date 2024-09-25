@@ -25,6 +25,7 @@ import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { GraphicalTakeoffKeyboardShortcutConfig } from '../../components/keyboard-shortcuts/graphical-takeoff-keyboard-shortcut.config';
+import { KeyboardShortcutData } from '../../components/keyboard-shortcuts/keyboard-shortcuts.component';
 import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
 
@@ -56,16 +57,22 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isOpenAddImage = false;
 
   /** Keyboard shortcuts which don't have an equivalent toolbar button */
-  readonly keyboardShortcutsDataSource = [
+  readonly keyboardShortcutsDataSource: KeyboardShortcutData[] = [
     // this.keyboardShortcutConfig.cancelRun,
     this.keyboardShortcutConfig.copy,
     this.keyboardShortcutConfig.paste,
     this.keyboardShortcutConfig.undo,
     this.keyboardShortcutConfig.disconnect,
     this.keyboardShortcutConfig.uncount,
-    //this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
+    this.keyboardShortcutConfig.combineKeyboardShortcuts([
+      this.keyboardShortcutConfig.uncount,
+      this.keyboardShortcutConfig.disconnect,
+    ]),
     this.keyboardShortcutConfig.togglePolarOverride,
-    // result.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
+    this.keyboardShortcutConfig.combineKeyboardShortcuts([
+      this.keyboardShortcutConfig.togglePolarOverride,
+      this.keyboardShortcutConfig.uncount,
+    ]),
     this.keyboardShortcutConfig.addToRun,
   ];
 

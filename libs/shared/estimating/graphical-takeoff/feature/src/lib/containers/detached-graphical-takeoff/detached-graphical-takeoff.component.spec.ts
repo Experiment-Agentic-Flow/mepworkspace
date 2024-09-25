@@ -97,6 +97,11 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       togglePolarOverride: { description: 'togglePolarOverride' } as KeyboardShortcutData,
       addToRun: { description: 'addToRun' } as KeyboardShortcutData,
     });
+    spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts').and.callFake((shortcuts: KeyboardShortcutData[]) => {
+      return {
+        description: shortcuts.map((a) => a.description).join(' + '),
+      } as KeyboardShortcutData;
+    });
 
     TestBed.overrideComponent(DetachedGraphicalTakeoffComponent, {
       set: {
@@ -521,7 +526,9 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         keyboardShortcutConfig.undo,
         keyboardShortcutConfig.disconnect,
         keyboardShortcutConfig.uncount,
+        { description: 'uncount + disconnect' } as KeyboardShortcutData,
         keyboardShortcutConfig.togglePolarOverride,
+        { description: 'togglePolarOverride + uncount' } as KeyboardShortcutData,
         keyboardShortcutConfig.addToRun,
       ]);
     });
