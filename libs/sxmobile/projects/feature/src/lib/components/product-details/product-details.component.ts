@@ -177,7 +177,4 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
     this.form.get('size')?.disable();
     this.form.get('material')?.disable();
   }
-
-  protected readonly MOCK_PRODUCT_SIZES = MOCK_PRODUCT_SIZES;
-  protected readonly MOCK_PRODUCT_MATERIALS = MOCK_PRODUCT_MATERIALS;
 }
