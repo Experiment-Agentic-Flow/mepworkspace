@@ -9,7 +9,7 @@ import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextr
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
-import { when } from 'jquery';
+import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -173,11 +173,38 @@ describe('CellValidationComponent', () => {
     expect(cellTemplate.innerText).toEqual('266.53');
   }));
 
-  it('should display the restore icon when isManuallyEdited is true and parentId is not null', fakeAsync(() => {
+  it('should display the restore icon when isManuallyEdited is true and origin is set to 3D Model', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
     const dataSourceRow = {
-      parentId: 'parentId',
+      origin: OriginType.model3D,
+      count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
+    };
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'count.value',
+        name: 'count',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+    fixture.detectChanges();
+
+    const restoreIconContainer = fixture.debugElement.nativeElement.querySelector(
+      '#restoreIconContainer'
+    ) as HTMLDivElement;
+
+    expect(restoreIconContainer).toBeDefined();
+  }));
+
+  it('should display the restore icon when isManuallyEdited is true and origin is set to Varies', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {
+      origin: OriginType.varies,
       count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
     };
     component.dataSource = [dataSourceRow];
@@ -204,7 +231,7 @@ describe('CellValidationComponent', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
     const dataSourceRow = {
-      parentId: 'parentId',
+      origin: OriginType.varies,
       count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: false },
     };
     component.dataSource = [dataSourceRow];
@@ -220,18 +247,18 @@ describe('CellValidationComponent', () => {
     tick(100);
     fixture.detectChanges();
 
-    const manuallyEditedIcon = fixture.debugElement.nativeElement.querySelector(
-      '#manuallyEditedIcon'
+    const restoreIconContainer = fixture.debugElement.nativeElement.querySelector(
+      '#restoreIconContainer'
     ) as HTMLDivElement;
 
-    expect(manuallyEditedIcon).toBeNull();
+    expect(restoreIconContainer).toBeNull();
   }));
 
-  it('should not display the restore icon when parentId is null', fakeAsync(() => {
+  it('should not display the restore icon when origin is set to Manual', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
     const dataSourceRow = {
-      parentId: undefined,
+      origin: OriginType.manual,
       count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
     };
     component.dataSource = [dataSourceRow];
@@ -247,19 +274,19 @@ describe('CellValidationComponent', () => {
     tick(100);
     fixture.detectChanges();
 
-    const manuallyEditedIcon = fixture.debugElement.nativeElement.querySelector(
-      '#manuallyEditedIcon'
+    const restoreIconContainer = fixture.debugElement.nativeElement.querySelector(
+      '#restoreIconContainer'
     ) as HTMLDivElement;
 
-    expect(manuallyEditedIcon).toBeNull();
+    expect(restoreIconContainer).toBeNull();
   }));
 
-  it('should display tooltip on the restore icon when isManuallyEdited is true', fakeAsync(() => {
+  it('should display tooltip while hovering over the restore icon when isManuallyEdited is true and origin is set to 3D Model or Varies', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
 
     const component = fixture.componentInstance;
     const dataSourceRow = {
-      parentId: 'parentId',
+      origin: OriginType.model3D,
       count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
     };
     component.dataSource = [dataSourceRow];
@@ -278,12 +305,12 @@ describe('CellValidationComponent', () => {
     expect(restoreIconTooltip).toBeDefined();
   }));
 
-  it('should display tooltip on the updated value when isManuallyEdited is true', fakeAsync(() => {
+  it('should display tooltip while hovering over the updated value when isManuallyEdited is true and origin is set to 3D Model or Varies', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
 
     const component = fixture.componentInstance;
     const dataSourceRow = {
-      parentId: 'parentId',
+      origin: OriginType.varies,
       count: { isReadOnly: false, value: 10, hasAnnotation: false, isManuallyEdited: true },
     };
     component.dataSource = [dataSourceRow];
