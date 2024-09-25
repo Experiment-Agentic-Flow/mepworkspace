@@ -12,9 +12,9 @@ import {
   ProductItem,
   PurchaseList,
   QuantityUom,
+  SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
-import { SortOrder } from "@hcworkspace/sxmobile/projects/model";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -91,7 +91,7 @@ export const initialState: SxmobileProjectsState = {
     commodity: [],
     material: [],
     size: [],
-  }
+  },
 };
 
 export const mapFacets = (facets: FacetsItem[], active: boolean) =>
@@ -364,7 +364,7 @@ export const projectsReducer = createReducer(
     };
   }),
 
-  on(projectsActions.submitQuickList, (state, { projectId }) => {
+  on(projectsActions.submitQuickListSuccess, (state, { projectId }) => {
     const updatedQuickLists = { ...state.quickLists };
 
     delete updatedQuickLists[projectId];
