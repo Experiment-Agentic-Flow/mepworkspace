@@ -17,7 +17,6 @@ import { featureScopeFactory } from './transloco.scope';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 
 export const itemLibraryRoutes: Route[] = [
   {
@@ -44,7 +43,6 @@ export const itemLibraryRoutes: Route[] = [
     SharedEstimatingItemLibraryDataAccessModule,
     TrimbleContentExplorerContainerComponent,
     SharedUserInterfaceMepSpinnerModule,
-    DataLoadErrorComponent
   ],
   declarations: [ItemLibraryContainerComponent, ImportItemsComponent],
   exports: [ItemLibraryContainerComponent, ImportItemsComponent],
