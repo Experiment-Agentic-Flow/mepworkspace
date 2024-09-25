@@ -394,7 +394,7 @@ describe('HcuiEstimatesEffects', () => {
     });
   });
 
-  it('should stop the signalr hub and dispatch clearEstimateToCreate and openEstimateOnCreateSuccess actions on createEstimateSuccess when featureDevCreateEstimateIssue is true', () => {
+  it('should stop the signalr hub and dispatch clearEstimateToCreate and openEstimateOnCreateSuccess actions on createEstimateSagaSuccess', () => {
     const estimate = <Estimate>{
       id: 'estimate-1',
     };
@@ -442,7 +442,7 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('createEstimateFailed$', () => {
-    it('should stop the signalr hub, clear the estimateToCreate and show a toaster on createEstimateFailed', () => {
+    it('should stop the signalr hub, clear the estimateToCreate and show a toaster on createEstimateSagaFailed', () => {
       const errorMessage = <any>{ message: 'Create estimate failed' };
       const userId = 'userId';
       const transactionId = 'transactionId';
@@ -493,7 +493,7 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('hubError$', () => {
-    it('should return createEstimateFailed on signalrError', () => {
+    it('should return createEstimateSagaFailed on signalrError', () => {
       const errorMessage = <any>{ message: 'Create estimate failed' };
       const userId = 'userId';
       const transactionId = 'transactionId';

@@ -2598,7 +2598,6 @@ describe('ManageEstimateComponent', () => {
           const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
           const startCreateEstimateSpy = spyOn(estimatesFacade, 'startCreateEstimate');
           const stateServiceStub: StateService = TestBed.inject(StateService);
-          //featureFlagsApi.getFeatureFlagStatus = () => of(true);
 
           const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<CompanySettings>{
@@ -2644,11 +2643,10 @@ describe('ManageEstimateComponent', () => {
         { isNewEstimate: true, selectedEstimateForCopy: null },
         { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
       ].forEach((testData) => {
-        it('should call startCreateEstimateSpy function when the estimate is in an existing project', () => {
+        it('should call startCreateEstimate function when the estimate is in an existing project', () => {
           const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
           const startCreateEstimateSpy = spyOn(estimatesFacade, 'startCreateEstimate');
           const stateServiceStub: StateService = TestBed.inject(StateService);
-          //featureFlagsApi.getFeatureFlagStatus = () => of(true);
 
           const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<any>{
@@ -2705,7 +2703,6 @@ describe('ManageEstimateComponent', () => {
           const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
           const startCreateEstimateSpy = spyOn(estimatesFacade, 'startCreateEstimate');
           const stateServiceStub: StateService = TestBed.inject(StateService);
-          //featureFlagsApi.getFeatureFlagStatus = () => of(true);
 
           const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<any>{

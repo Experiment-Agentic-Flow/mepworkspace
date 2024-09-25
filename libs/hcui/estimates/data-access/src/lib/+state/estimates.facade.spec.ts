@@ -215,7 +215,7 @@ describe('HcuiEstimatesFacade', () => {
     );
   });
 
-  it('startCreateEstimate() should dispatch a startCreateEstimateJob action', () => {
+  it('startCreateEstimate() should dispatch a startCreateEstimate action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
     const estimateToCreate = {
