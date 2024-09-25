@@ -2,5 +2,6 @@ import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/dat
 import { Observable } from 'rxjs';
 
 export abstract class QuantityTakeoffApi {
-    objects3DToHighlight$: Observable<Objects3DIdentifier>;
+  objects3DToHighlight$: Observable<Objects3DIdentifier>;
+  abstract loadColumnOptions(estimateId: string);
 }

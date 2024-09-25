@@ -119,6 +119,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       });
 
     this.quantityTakeoffFacade.quantityTakeoffCommitted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
       this.takeoffItems.reload();
     });
 
@@ -138,8 +139,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           this.mepGrid.dxGrid.instance.instance().endCustomLoading();
           this.loaderEnabled = false;
         } else {
-          //once the takeoff manager items fetch call completes, populate the columns dynamically based on data and enable filter o the grid
-          if (!this.isGridLoaded) {
+          if (this.selectedView?.isDefaultView || !this.isGridLoaded) {
             this.setUpColumns();
           }
           // rowselector column needs to be fixed in order to show up as a first column
@@ -173,6 +173,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         takeUntil(this.unsubscribe$)
       )
       .subscribe((annotationtakeoffids) => {
+        this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
         this.hasAnnotation = annotationtakeoffids.length > 0;
         if (this.hasAnnotation) this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(annotationtakeoffids);
         this.takeoffItems.reload().then(() => {

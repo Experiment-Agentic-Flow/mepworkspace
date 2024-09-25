@@ -13,6 +13,7 @@ import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import $ from 'jquery';
 import {
+  ColumnOptions,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
   RestoreTakeoffQuantity,
@@ -270,5 +271,17 @@ describe('QuantityTakeoffService', () => {
     const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem/restoreQuantity`);
     expect(request.request.method).toEqual('PUT');
     expect(request.request.body).toEqual(restoreRequest);
+  });
+
+  it('should make a service call to load column options', () => {
+    const subject: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+    subject.loadColumnOptions('estimateId').subscribe((columnOptions: ColumnOptions) => {
+      expect(columnOptions.defaultVisibleColumns.length).toEqual(1);
+      expect(columnOptions.jobModelProperties.length).toEqual(1);
+    });
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/Connect3DModel/estimateId`);
+    expect(request.request.method).toEqual('GET');
   });
 });

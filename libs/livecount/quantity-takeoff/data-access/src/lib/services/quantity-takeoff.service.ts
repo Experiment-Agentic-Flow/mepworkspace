@@ -13,7 +13,12 @@ import {
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ItemType,
+  QuantityTakeoffItem,
+  RestoreTakeoffQuantity,
+  ColumnOptions,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
@@ -95,6 +100,10 @@ export class QuantityTakeoffService {
       `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/restoreQuantity`,
       restoreRequest
     );
+  }
+
+  loadColumnOptions(estimateId: string): Observable<ColumnOptions> {
+    return this.httpClient.get<ColumnOptions>(`${this.quantityTakeoffBaseURI}/Connect3DModel/${estimateId}`);
   }
 
   private onBeforeSend(method: any, options: any, requestOptions: RequestOptions) {
