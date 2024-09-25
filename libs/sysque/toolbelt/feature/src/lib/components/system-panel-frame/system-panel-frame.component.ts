@@ -201,7 +201,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     if (this.roothPath) {
       this.roothPath.rootPathChanged.pipe(takeUntil(this.closed$)).subscribe((value) => {
         if (value === true) {
-          this.checkIfMissingFamilies();
+          this.checkIfUnreferencedFamilies();
           this.cd.detectChanges();
         }
       });
@@ -215,7 +215,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.system = e.value;
     this.showApplyBtn = true;
     this.checkedCircuit = [];
-    this.checkIfMissingFamilies();
+    this.checkIfUnreferencedFamilies();
     this.facade.updateLocalStorage(GlobalConstants.SELECTED_SYSTEM_NAME, this.system);
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.isPanelSystem = !this.isPanelSystem;
@@ -261,6 +261,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       this.isClearanceNeed = data.value;
     });
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+
+    // After update the clearance checkbox, check if unreferenced families are missing
+    this.checkIfUnreferencedFamilies();
   }
 
   public async onProjectValueChanged(event: any): Promise<void> {
@@ -285,7 +288,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
-  public checkIfMissingFamilies(): void {
+  public checkIfUnreferencedFamilies(): void {
     from(this.facade.checkIfUnreferencedFamilies(this.system))
       .pipe(take(1))
       .subscribe((result) => {
