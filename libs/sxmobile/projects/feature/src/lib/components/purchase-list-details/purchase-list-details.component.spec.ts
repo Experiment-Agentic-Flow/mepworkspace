@@ -11,6 +11,7 @@ import {
   SortOrder,
 } from "@hcworkspace/sxmobile/projects/model";
 import { ProductsGridComponent } from "../product-grid/products-grid.component";
+import { DeviceWidth, PURCHASE_LIST_DROPDOWN_BUTTONS } from "@hcworkspace/sxmobile/projects/feature";
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -262,6 +263,16 @@ describe('PurchaseListDetailsComponent', () => {
     expect(component.showSpinner).toBeFalsy();
   }));
 
+  it('should set materialDropdown and sizeDropdown when dropdownButtons$ emits', fakeAsync(() => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    projectsFacade.dropdownButtons$ = of(PURCHASE_LIST_DROPDOWN_BUTTONS) as any;
+    component.ngOnInit();
+    tick();
+
+    expect(component.materialDropdown).toEqual(PURCHASE_LIST_DROPDOWN_BUTTONS[0]);
+    expect(component.sizeDropdown).toEqual(PURCHASE_LIST_DROPDOWN_BUTTONS[1]);
+  }));
+
   it('should update searchQuery when searchQuery$ emits a value', fakeAsync(() => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const searchQuery = 'test';
@@ -311,5 +322,90 @@ describe('PurchaseListDetailsComponent', () => {
 
     expect(applyDropdownFilterSpy).toHaveBeenCalledWith(facetsItem, 'dropdownId');
     expect(loadProductsDataSpy).toHaveBeenCalled();
+  });
+
+  it('should return ASC for sortSecondBtn when selectedSortOrder is DESC', () => {
+    component['selectedSortOrder'] = SortOrder.DESC;
+
+    expect(component.sortSecondBtn).toEqual(SortOrder.ASC);
+  });
+
+  it('should return DESC for sortSecondBtn when selectedSortOrder is ASC', () => {
+    component['selectedSortOrder'] = SortOrder.ASC;
+
+    expect(component.sortSecondBtn).toEqual(SortOrder.DESC);
+  });
+
+  it('should return sortAscTxt for sortFirstBtnTxt when selectedSortOrder is ASC', () => {
+    component['selectedSortOrder'] = SortOrder.ASC;
+    component['sortAscTxt'] = 'Ascending Text';
+    component['sortDescTxt'] = 'Descending Text';
+
+    expect(component.sortFirstBtnTxt).toEqual('Ascending Text');
+  });
+
+  it('should return sortDescTxt for sortFirstBtnTxt when selectedSortOrder is DESC', () => {
+    component['selectedSortOrder'] = SortOrder.DESC;
+    component['sortAscTxt'] = 'Ascending Text';
+    component['sortDescTxt'] = 'Descending Text';
+
+    expect(component.sortFirstBtnTxt).toEqual('Descending Text');
+  });
+
+  it('should return sortAscTxt for sortSecondBtnTxt when selectedSortOrder is DESC', () => {
+    component['selectedSortOrder'] = SortOrder.DESC;
+    component['sortAscTxt'] = 'Ascending Text';
+    component['sortDescTxt'] = 'Descending Text';
+
+    expect(component.sortSecondBtnTxt).toEqual('Ascending Text');
+  });
+
+  it('should return sortDescTxt for sortSecondBtnTxt when selectedSortOrder is ASC', () => {
+    component['selectedSortOrder'] = SortOrder.ASC;
+    component['sortAscTxt'] = 'Ascending Text';
+    component['sortDescTxt'] = 'Descending Text';
+
+    expect(component.sortSecondBtnTxt).toEqual('Descending Text');
+  });
+
+  it('should configure grid for card view on mobile', () => {
+    const mobileWidth = DeviceWidth.cardViewMobileMaxWidth - 1;
+    Object.defineProperty(window, 'innerWidth', { value: mobileWidth, writable: true });
+
+    component.setProductsGridConfig();
+
+    expect(component['productsGrid'].itemHeight).toEqual(312);
+    expect(component['productsGrid'].itemWidth).toEqual(mobileWidth - 48);
+    expect(component['productsGrid'].columns).toEqual(1);
+    expect(component['productsGrid'].cardImageWrapperHeight).toEqual(162);
+    expect(component['productsGrid'].mobileView).toBe(true);
+  });
+
+  it('should configure grid for card view on desktop', () => {
+    const desktopWidth = 1200;
+    Object.defineProperty(window, 'innerWidth', { value: desktopWidth, writable: true });
+    component['cardView'] = true;
+
+    component.setProductsGridConfig();
+
+    expect(component['productsGrid'].itemHeight).toEqual(368);
+    expect(component['productsGrid'].itemWidth).toEqual(235);
+    expect(component['productsGrid'].columns).toEqual(4); // Based on the width
+    expect(component['productsGrid'].cardImageWrapperHeight).toEqual(218);
+    expect(component['productsGrid'].mobileView).toBe(false);
+  });
+
+  it('should configure grid for list view on desktop', () => {
+    const desktopWidth = 1200;
+    Object.defineProperty(window, 'innerWidth', { value: desktopWidth, writable: true });
+    component['cardView'] = false;
+
+    component.setProductsGridConfig();
+
+    expect(component['productsGrid'].itemHeight).toEqual(116);
+    expect(component['productsGrid'].itemWidth).toEqual(1024 - 38);
+    expect(component['productsGrid'].columns).toEqual(1);
+    expect(component['productsGrid'].cardImageWrapperHeight).toEqual(0);
+    expect(component['productsGrid'].mobileView).toBe(false);
   });
 });
