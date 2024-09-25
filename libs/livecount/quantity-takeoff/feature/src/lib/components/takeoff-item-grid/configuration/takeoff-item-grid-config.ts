@@ -35,8 +35,8 @@ export class TakeoffItemGridConfig {
   private unsubscribe$ = new Subject<void>();
   jobModelProperties: string[];
   columnsToShow: string[] = [];
-  variesString = 'Varies';
   selectedEstimateMeasurementSystem: MeasurementSystem;
+  clearSelectedAnnotation: string = 'clearSelectedAnnotation';
 
   validEditOperations = [
     ValidEditOperations.filtering,
@@ -196,11 +196,11 @@ export class TakeoffItemGridConfig {
           return this.translocoService.translate(`quantityTakeoffFeature.origin.manual`);
         } else if (cell.value === OriginType.model3D) {
           return this.translocoService.translate(`quantityTakeoffFeature.origin.model3D`);
-        } else if (cell.value === this.variesString) {
+        } else if (cell.value === OriginType.varies) {
           return this.translocoService.translate(`quantityTakeoffFeature.origin.varies`);
         }
       case this.jobModelProperties.filter((property) => property === cell.column.dataField)[0]:
-        if (cell.value === this.variesString) {
+        if (cell.value === OriginType.varies) {
           return this.translocoService.translate(`quantityTakeoffFeature.varies`);
         }
       default:

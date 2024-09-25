@@ -16,7 +16,10 @@
     "continue": "Continue",
     "selectSystems": "Next: Systems",
     "nextTakeOff": "Next: Begin Takeoff",
-    "noScaleSet": "No Scale Set"
+    "noScaleSet": "No Scale Set",
+    "scaleDetected": "Scale was automatically detected",
+    "scaleNotDetected": "Scale could not be detected automatically",
+    "calibrateDrawing": "Calibrate Drawing"
   },
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
@@ -77,7 +80,11 @@
     "linkButton": "Link",
     "linkButtonTooltip": "Link the selected current drawing version to the selected new drawing version",
     "unlinkButtonTooltip": "Remove link",
-    "drawingVersioning": "Drawing Versioning"
+    "drawingVersioning": "Drawing Versioning",
+    "description": "Some of your drawings failed the versioning process. You can retry the failed versions here.",
+    "retryFailedVersions": "Retry Failed Versions",
+    "failures": "Failures",
+    "close": "Close"
   },
   "noDrawingList": {
     "title": "There are no drawings to display!",
@@ -196,5 +203,10 @@
     "automateTakeoffInProgress": "Automate Takeoff in progress",
     "automateTakeoffProcessCompleted": "Automate Takeoff process completed",
     "beta": "Beta"
+  },
+  "drawingAiScale": {
+    "scaleHeader": "Scale Detected",
+    "scaleMessage": "The scale of this drawing was automatically detected. Please verify that it is correct.",
+    "editDrawingAIScaleDetectionFailed": "Failed to update the scale detection status"
   }
 }

@@ -20,7 +20,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import FabricCanvasMock from 'libs/shared/estimating/graphical-takeoff/data-access/test/mocks/fabric-canvas-mock.spec';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
 import { AnnotationClipboard } from './annotation.clipboard';
 import { ClipboardRulesService } from './clipboard.rules.service';

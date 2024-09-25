@@ -22,7 +22,7 @@ import { IFamilyInformationItem } from '../add-family-information-types';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 import { Subscription } from 'rxjs';
 import { Guid } from 'guid-typescript';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 @Component({
   selector: 'sysque-user-custom-content-family-information',
@@ -60,19 +60,22 @@ export class UserCustomContentFamilyInformation implements OnInit {
   private selectedPath: string = '';
 
   constructor(
-    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
-            private acrylicSurfaceService: AcrylicSurfaceService
+    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
   ) {}
 
   public ngOnInit(): void {
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
     this.addFamilyInformationFacade.registerControllers();
-    this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
+    if (response.Data.IsFromAdd) {
+      this.item = this.addFamilyInformationFacade.setItemToAdd(response.Data);
+    } else {
+      this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
+    }
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   public ngOnDestroy(): void {
@@ -161,19 +164,25 @@ export class UserCustomContentFamilyInformation implements OnInit {
   }
 
   private connectorsInit(): void {
-    const itemConnectors = this.item.connectors;
-    if (!itemConnectors) {
+    if(this.item.connectorCount === 0) {
       return;
     }
+    const itemConnectors = this.item.connectors;
+    let selectedConnectors = [];
+    if (itemConnectors) {
+      selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
+    }
     this.connectorsTitle = '';
-    const selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     const connectors = this.addFamilyInformationFacade.getUserCustomContentConnectors();
     const connectorsCount = this.item.connectorCount;
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
         label: '',
         data: connectors.map((x) => x.connector),
-        selectedValue: connectors?.find((x) => x.connector === selectedConnectors[i])?.connector,
+        selectedValue: Array.isArray(selectedConnectors)
+        ? connectors?.find(x => x.connector === selectedConnectors[i])?.connector
+              : connectors?.find(x => x.connector === selectedConnectors)?.connector,    
+        width: '152'
       });
     }
   }
@@ -268,11 +277,13 @@ export class UserCustomContentFamilyInformation implements OnInit {
   }
 
   public onOpenPdf(): void {
-    this.openPdfSubscription = this.addFamilyInformationFacade.openPdfFile(this.item.pdfLocation).subscribe((response) => {
-      if (response == AddFamilyInformationReturnCodes.PdfDoesNotExist) {
-        this.showAlert(GlobalConstants.PDF_FILE_DOES_NOT_EXIST, AlertType.Warning);
-      }
-    });
+    this.openPdfSubscription = this.addFamilyInformationFacade
+      .openPdfFile(this.item.pdfLocation)
+      .subscribe((response) => {
+        if (response == AddFamilyInformationReturnCodes.PdfDoesNotExist) {
+          this.showAlert(GlobalConstants.PDF_FILE_DOES_NOT_EXIST, AlertType.Warning);
+        }
+      });
   }
 
   public onConnectorValueChanged($event: { value: string; label: string; index: number }): void {
@@ -291,7 +302,6 @@ export class UserCustomContentFamilyInformation implements OnInit {
     );
     //dispatch saveFamilyInformationInXml - call the backend to save the information in the xml file
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
-    this.acrylicSurfaceService.hide();
   }
 
   public handleStorageEvent(event: StorageEvent): void {

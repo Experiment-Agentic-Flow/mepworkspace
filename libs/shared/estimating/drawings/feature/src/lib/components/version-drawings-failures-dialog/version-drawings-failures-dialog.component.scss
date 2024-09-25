@@ -1,0 +1,178 @@
+@import 'trimbleThemes/theme.scss';
+
+#header-section{
+  display: flex;
+  flex-direction: column;  
+  padding: 0px 20px;
+  margin-top: 5px;
+}
+
+#results-modal-title{
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  line-height: 24px;
+  text-align: left;
+  gap: 16px;
+  height: 24px;
+  margin-bottom: 16px;
+}
+
+::ng-deep .dx-popup-content.dx-popup-content-scrollable {
+  padding-top: 0px;
+  padding-bottom: 0px;
+}
+
+#results-section{
+  padding: 0px 20px;
+  margin-top: 12px;
+}
+
+#success-section{
+  border-top: 1px solid $col_neutral_gray_1;
+  height: 40px;
+  border-bottom: 1px solid $col_neutral_gray_1;
+}
+
+
+::ng-deep #version-drawings-failures-dialog {
+
+  & .dx-overlay-content.dx-popup-normal.dx-resizable {
+    max-height: calc(100vh - 64px) !important;
+    border-radius: 8px !important;
+  }
+  & .dx-popup-content {
+    padding: 0px;
+  }
+  & .dx-popup-normal{
+    padding: 20px 0;
+  }
+  & .dx-popup-title.dx-toolbar .dx-toolbar-item:last-child{
+    padding-right: 10px;
+  }
+  * .dx-popup-title.dx-toolbar{
+    padding: 0px 20px;
+  }
+}
+  
+#failures-section{
+  min-height: 100px;
+}
+
+.failed-drawing-name{
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular;
+  line-height: 21px;
+  text-align: left;
+}
+
+.cancel-icon{
+  font-size: $font-size-22;
+  color: $col_red_dark;
+  margin-left: 16px;
+}
+
+#failures-text{
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+  line-height: 18px;
+  width: 410px;
+}
+
+#failures-header{
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  height: 40px;  
+  align-items: center;
+}
+
+#failure-details{
+  padding-left: 48px;
+  margin-bottom: 10px;
+  max-height: calc(100vh - 302px);
+  overflow: auto;
+}
+
+#progress-section-element{
+  flex-direction: column;
+}
+
+#total-failures { 
+  width: 30px; 
+  line-height: 20px; 
+  border-radius: 16px; 
+  text-align: center; 
+  background-color: $col_red; 
+  color:white; 
+  font-size: $font-size-12;
+  font-weight: $font-weight-bold;  
+  margin-top: 4px;
+} 
+
+#drawing-versioning-progress{
+  height: 144px;
+}
+
+#results-modal {
+  display: flex;
+  flex-direction: column;
+  padding: 0px;
+  height: 100%;
+
+  & .mep-spinner{
+    top: 40px !important;
+    height: 64px !important;
+    width: 64px !important;
+  }
+  & .mep-spinner-background{
+    background-color: none !important;
+    opacity: 0 !important;
+  }
+}
+
+#results-modal-description{
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular;
+  line-height: 21px;
+  text-align: left;
+  gap: 8px;
+  
+}
+
+#results-modal-progress {
+  margin-top: 125px;
+  font-family: Open Sans;
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  line-height: 24px;
+  text-align: left;
+  text-align: center;
+  color: $col_trimble_brand_neutral_gray;
+}
+
+#results-modal-buttons{
+  z-index: 20000;
+  text-align: right;
+  margin-top: auto;
+  padding-right: 20px;
+  padding-top: 20px;  
+  border-top: $col_neutral_gray_0 1px solid;
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+#header-section{
+  display: flex;
+  flex-direction: column;
+}
+
+#totals-section {
+  margin: 0px 20px; 
+  border-top: 1px solid $col_neutral_gray_2;
+}
+
+.button-radius{
+  border-radius: 4px;
+}

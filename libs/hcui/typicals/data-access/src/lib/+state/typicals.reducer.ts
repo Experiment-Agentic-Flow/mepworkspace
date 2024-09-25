@@ -5,6 +5,8 @@ export const TYPICALS_FEATURE_KEY = 'typicals';
 
 export interface TypicalsState {
   isTypicalSuccessfullyCreated: boolean;
+  isTypicalSuccessfullyUpdated: boolean;
+  isExistingTypical: boolean;
 }
 
 export interface TypicalsPartialState {
@@ -13,6 +15,8 @@ export interface TypicalsPartialState {
 
 export const initialState: TypicalsState = {
   isTypicalSuccessfullyCreated: false,
+  isTypicalSuccessfullyUpdated: false,
+  isExistingTypical: undefined
 };
 
 export const reducer = createReducer(
@@ -20,11 +24,25 @@ export const reducer = createReducer(
   on(TypicalsActions.createTypicalSuccess, (state) => ({
     ...state,
     isTypicalSuccessfullyCreated: true,
+    isExistingTypical: undefined
   })),
   on(TypicalsActions.resetTypicalCreated, (state) => ({
     ...state,
     isTypicalSuccessfullyCreated: false,
-  }))
+    isTypicalSuccessfullyUpdated: false
+  })),
+  on(TypicalsActions.checkIsExistingTypical, (state) => ({
+    ...state,
+    isExistingTypical: undefined
+  })),
+  on(TypicalsActions.isExistingTypical, (state, action) => ({
+    ...state,
+    isExistingTypical: action.typicalItemExists,
+  })),
+  on(TypicalsActions.editTypicalSuccess, (state) => ({
+    ...state,
+    isTypicalSuccessfullyUpdated: true
+  })),
 );
 
 export function typicalsReducer(state: TypicalsState | undefined, action: Action) {

@@ -111,12 +111,12 @@ export class BackendService {
     );
   }
 
-  public updateTreeViewNodeOnExpansionChanged(treeViewItem: FittingTreeView): Observable<FittingTreeView> {
-    return from(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateNodeOnExpansionChanged, [
+  public updateTreeViewNodeOnExpansionChanged(treeViewItem: FittingTreeView): Promise<FittingTreeView> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.UpdateNodeOnExpansionChanged, [
       convertTreeViewItemToFileOrFolder(treeViewItem)
-    ])).pipe(
-      take(1),
-      map(response => convertFileOrFolderItemToTreeView(response as FileOrFolder))
+    ]).then(
+      response => convertFileOrFolderItemToTreeView(response as FileOrFolder)
+     
     );
   }
 
@@ -128,12 +128,16 @@ export class BackendService {
     return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.DownloadMissingFamilies));
   }
 
-  public checkIfUnreferencedFamilies(system: string): Observable<DownloadFamiliesReturnCodes> {
-    return from<Promise<DownloadFamiliesReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.CheckUnreferencedFamilies, [system]));
+  public checkIfUnreferencedFamilies(system: string): Promise<DownloadFamiliesReturnCodes> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.CheckUnreferencedFamilies, [system]);
   }
 
   public downloadUnreferencedFamilies(system: string): Observable<boolean> {
     return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.DownloadUnreferencedFamilies, [system]));
+  }
+
+  public updateGenericFittings(): Observable<DownloadFamiliesReturnCodes>{
+    return from<Promise<DownloadFamiliesReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateGenericFittings));
   }
 
   // Apply ID

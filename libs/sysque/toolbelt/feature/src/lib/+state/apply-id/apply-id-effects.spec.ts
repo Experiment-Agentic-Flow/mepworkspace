@@ -11,8 +11,8 @@ import {
   ValidateSelectionSuccess,
   ApplyIdClick,
   ApplyIdClickSuccess,
-  ChangeDialogDimensions,
-  ChangeDialogDimensionsSuccess,
+  ChangeHeight,
+  ChangeHeightSuccess,
   ClosePopupAction,
   ClosePopupActionSuccess,
 } from './apply-id-actions';
@@ -68,11 +68,11 @@ describe('ApplyIdEffects', () => {
     });
   });
 
-  it('should dispatch ChangeDialogDimensionsSuccess action on successful ChangeDialogDimensions action', () => {
-    actions$ = of(ChangeDialogDimensions({ width: 100, height: 100 }));
+  it('should dispatch ChangeHeightSuccess action on successful ChangeHeight action', () => {
+    actions$ = of(ChangeHeight({ height: 100 }));
     const spy = jest.spyOn(backendService, 'changeDialogDimensions');
     effects.changeDialogDimensions$.subscribe((res) => {
-      expect(res).toEqual(ChangeDialogDimensionsSuccess({ response: 'ok' }));
+      expect(res).toEqual(ChangeHeightSuccess({ response: 'ok' }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

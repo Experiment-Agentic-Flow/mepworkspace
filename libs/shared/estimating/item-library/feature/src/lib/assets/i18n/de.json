@@ -19,6 +19,7 @@
     "errorUploading": "Error uploading. Please try again",
     "errorProcessing": "Error processing the file",
     "importSuccess": "Data has been successfully imported",
+    "confirmingImportFailed": "Error importing the file",
     "dataAlreadyExtractedError": "The same database cannot be imported twice"
   },
   "columns": {

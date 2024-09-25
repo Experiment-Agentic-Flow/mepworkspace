@@ -1,0 +1,52 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.home-page-header {
+  height: 280px;
+  background: $buildable-content-secondary;
+}
+
+.logo-container-wrapper {
+  padding: 20px 64px 36px 64px;
+}
+
+.controls-wrapper {
+  padding: 16px 64px 0 64px;
+  justify-content: end;
+  align-items: end;
+}
+
+.buildable-logo {
+  margin: 10px auto 0 auto;
+  cursor: pointer;
+}
+
+.list-icon {
+  margin-right: 20px;
+  cursor: pointer;
+}
+
+.sign-in {
+  font-size: $font-size-14;
+  font-weight: $font-weight-semi-bold;
+  cursor: pointer;
+  color: $buildable-content-primary;
+}
+
+.commercial-mep-content {
+  margin: 25px auto 16px auto;
+}
+
+.commercial-mep-content-title {
+  color: $buildable-content-primary;
+  font-size: $font-size-20;
+  font-weight: $font-weight-semi-bold;
+  text-align: center;
+}
+
+.commercial-mep-content-description {
+  color: $neutral-prog-grey10;
+  font-size: $font-size-16;
+  font-weight: $font-weight-regular;
+  text-align: center;
+}

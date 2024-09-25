@@ -1,15 +1,25 @@
+import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { ObjectUtils } from '../core/utilities.object';
 import { FabricNoteAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
+import { ObjectUtils } from '../core/utilities.object';
 import { AnnotationTool } from './tool.annotation';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class NoteAnnotationTool extends AnnotationTool {
   private note: FabricNoteAnnotation;
   private mouseStartCoord: any;
+
+  constructor(sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, utilities: Utilities) {
+    super(sharedGraphicalTakeoffFacade, utilities);
+  }
 
   protected getDefaultOptions() {
     return {
@@ -25,7 +35,13 @@ export class NoteAnnotationTool extends AnnotationTool {
   onMouseDown(ev: IEvent<Event>): void {
     this.mouseStartCoord = this.canvas.getPointer(ev.e);
     this.options.groupId = ObjectUtils.generateGuid();
-    this.note = ObjectFactory.buildNoteAnnotation(this.options, this.mouseStartCoord.y, this.mouseStartCoord.x, 300, 500);
+    this.note = ObjectFactory.buildNoteAnnotation(
+      this.options,
+      this.mouseStartCoord.y,
+      this.mouseStartCoord.x,
+      300,
+      500
+    );
     this.note.setCoords();
     this.canvas.add(this.note);
   }

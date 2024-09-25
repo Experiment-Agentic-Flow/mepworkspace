@@ -162,6 +162,31 @@ describe('ContentListItemFacade', () => {
         })
       );
     });
+
+    it('should expose a success stream that emits the id of the item that was successfully deleted', () => {
+      const subject = TestBed.inject(ContentListItemFacade);
+      const emits = [];
+      const deletedItemId = 'id';
+      subject.itemDeletedSuccess$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.itemDeletedSuccess({ itemId: deletedItemId }));
+
+      // Assert
+      expect(emits[0]).toEqual(deletedItemId);
+    });
+
+    it('should expose a failure stream that emits the id of the item that failed to be deleted', () => {
+      const subject = TestBed.inject(ContentListItemFacade);
+      const emits = [];
+      subject.itemDeletedFailure$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.itemDeletedFailure({ itemId: 'failed-item-id' }));
+
+      // Assert
+      expect(emits[0]).toEqual('failed-item-id');
+    });
   });
 
   describe('loadListItems', () => {

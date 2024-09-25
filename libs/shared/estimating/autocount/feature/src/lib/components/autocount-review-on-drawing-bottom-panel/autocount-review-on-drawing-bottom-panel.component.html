@@ -13,19 +13,17 @@
     </section>
 
     <section class="inputs">
-      @if (!isSubSearch) {
-        <mep-toggle-button
-          id="addMissedSymbolsToggle"
-          [labelValue]="t('addMissedSymbols')"
-          [value]="addingMissedSymbols$ | async"
-          (valueChanged)="onToggleAddingMissedSymbols($event)"
-        ></mep-toggle-button>
-      }
+      <mep-toggle-button
+        id="addMissedSymbolsToggle"
+        [labelValue]="t('addMissedSymbols')"
+        [value]="addingMissedSymbols$ | async"
+        (valueChanged)="onToggleAddingMissedSymbols($event)"
+      ></mep-toggle-button>
 
       <button
-        id="autoCountReviewSymbolsInGridButton"
+        id="autoCountReviewInGridButton"
         class="theme-button-outline-compact"
-        (click)="onReviewSymbolsInGrid()"
+        (click)="onReviewInGrid()"
       >
         <i class="modus-icons" aria-hidden="true">view_grid</i>
         <div>{{ t('reviewInGrid') }}</div>

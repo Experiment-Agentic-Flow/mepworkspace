@@ -8,6 +8,7 @@
     [showClearButton]="showClearButton"
     placeholder="Category Type"
     (valueChanged)="onValueChanged($event,groups, 'componentGroupID')"
+    [searchEnabled]="true"
   ></sysque-select-box>
 
   <sysque-select-box
@@ -18,6 +19,7 @@
   [showClearButton]="showClearButton"
   placeholder="Manufacturer"
   (valueChanged)="onValueChanged($event,manufacturers, 'manufacturerID')"
+  [searchEnabled]="true"
   ></sysque-select-box>
 
 <sysque-select-box
@@ -28,6 +30,7 @@ class="add-5-padding"
 [showClearButton]="showClearButton"
 placeholder="Product Type"
 (valueChanged)="onValueChanged($event,productTypes, 'productDisciplineID')"
+[searchEnabled]="true"
 ></sysque-select-box>
 
 <sysque-select-box
@@ -38,6 +41,7 @@ class="add-5-padding"
 [showClearButton]="showClearButton"
 placeholder="Material"
 (valueChanged)="onValueChanged($event,materialTypes, 'materialID')"
+[searchEnabled]="true"
 ></sysque-select-box>
 
 <sysque-select-box
@@ -48,6 +52,7 @@ class="add-5-padding"
 [showClearButton]="showClearButton"
 placeholder="Install Type"
 (valueChanged)="onValueChanged($event, installTypes, 'installTypeID')"
+[searchEnabled]="true"
 ></sysque-select-box>
 
   <modus-text-input

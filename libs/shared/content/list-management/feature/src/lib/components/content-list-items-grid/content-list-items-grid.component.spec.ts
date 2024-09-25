@@ -144,6 +144,8 @@ describe('ContentListItemsGridComponent', () => {
         cancelEditData: jest.fn(),
         refresh: jest.fn(),
         closeEditCell: jest.fn(),
+        deleteRow: jest.fn(),
+        getRowIndexByKey: jest.fn(),
       }),
     } as DxDataGridComponent;
   }
@@ -671,50 +673,49 @@ describe('ContentListItemsGridComponent', () => {
         );
       });
 
-      it('should call deleteItem on the facade when the dialog is confirmed', () => {
+      it('should call dxGrid deleteRow when the dialog is confirmed', () => {
         const mepDialogService = TestBed.inject(MepDialogService);
         jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
           afterClosed$: of(true),
         });
 
-        const contentListItemFacade = TestBed.inject(ContentListItemFacade);
         const contentListFacade = TestBed.inject(ContentListFacade);
-        const deleteItemSpy = jest.spyOn(contentListItemFacade, 'itemDeleted');
         contentListFacade.selectedList$ = of({
           id: '1234',
           description: 'test1',
         } as ContentList);
 
         initializeComponent();
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+        component.mepGrid.dxGrid.instance.getRowIndexByKey = jest.fn().mockReturnValue(0);
 
         component.gridOptions.onSelectionChanged({ selectedRowKeys: ['4567'] } as any);
         const deleteToolbarItem = queryDeleteToolbarItem();
         deleteToolbarItem.itemClicked({});
 
-        expect(deleteItemSpy).toHaveBeenCalledWith('1234', '4567');
+        expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(0);
       });
 
-      it('should NOT call deleteItem on the facade when the dialog is cancelled', () => {
+      it('should NOT call dxGrid deleteRow when the dialog is cancelled', () => {
         const mepDialogService = TestBed.inject(MepDialogService);
         jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
           afterClosed$: of(false),
         });
 
-        const contentListItemFacade = TestBed.inject(ContentListItemFacade);
         const contentListFacade = TestBed.inject(ContentListFacade);
-        const deleteItemSpy = jest.spyOn(contentListItemFacade, 'itemDeleted');
         contentListFacade.selectedList$ = of({
           id: '1234',
           description: 'test1',
         } as ContentList);
 
         initializeComponent();
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
 
         component.gridOptions.onSelectionChanged({ selectedRowKeys: ['4567'] } as any);
         const deleteToolbarItem = queryDeleteToolbarItem();
         deleteToolbarItem.itemClicked({});
 
-        expect(deleteItemSpy).not.toHaveBeenCalled();
+        expect(component.mepGrid.dxGrid.instance.deleteRow).not.toHaveBeenCalled();
       });
     });
 

@@ -30,9 +30,10 @@ describe('ImportItemsService', () => {
 
       subject.startImport('requestId').subscribe();
 
-      const expectedUrl = importItemsBaseURI + '/startImport/requestId';
+      const expectedUrl = importItemsBaseURI + '/startImport';
       const request = httpTestingController.expectOne(expectedUrl);
-      expect(request.request.method).toEqual('GET');
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toEqual({ requestId: 'requestId' });
     });
   });
 
@@ -45,6 +46,21 @@ describe('ImportItemsService', () => {
       subject.confirmImport('requestId').subscribe();
 
       const expectedUrl = importItemsBaseURI + '/confirmImport';
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toEqual({ requestId: 'requestId' });
+    });
+  });
+
+  describe('cancelImport', () => {
+    it('should call httpClient get with correct requestId', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ImportItemsService);
+      const importItemsBaseURI = TestBed.inject(IMPORT_ITEMS_BASE_URI);
+
+      subject.cancelImport('requestId').subscribe();
+
+      const expectedUrl = importItemsBaseURI + '/cancelImport';
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('POST');
       expect(request.request.body).toEqual({ requestId: 'requestId' });

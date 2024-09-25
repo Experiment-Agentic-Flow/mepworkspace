@@ -12,8 +12,8 @@ import { SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from "../../../../../../../
 import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem } from "../../../models/family-information-model";
 import { GlobalConstants } from "../../../constants/global-constants";
 import { HandAndMachineBendSizeRangeVM, IFamilyInformationItem } from "../add-family-information-types";
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
+import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
 
 @Component({
   selector: 'sysque-hand-and-machine-bend-family-information',
@@ -44,18 +44,21 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   private withoutAlertHeight = 765;
   public isProjectDataBtnDisabled = false;
 
-  constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
-              private acrylicSurfaceService: AcrylicSurfaceService) { }
+  constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) { }
 
   public ngOnInit(): void {
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
     this.addFamilyInformationFacade.registerControllers();
-    this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
+    if (response.Data.IsFromAdd) {
+      this.item = this.addFamilyInformationFacade.setItemToAdd(response.Data);
+    } else {
+      this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
+    }
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   ngOnDestroy(): void {
@@ -76,7 +79,7 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   }
 
   private titleInit(): void {
-    if (this.item.isFromDuplicate) {
+    if (this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd)) {
       this.title = GlobalConstants.NEW_CONDUIT_TITLE;
     } else {
       this.title = this.item.name;
@@ -90,8 +93,8 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   private propertiesInit(): void {
     this.propertiesListItems = [
       {
-        label: this.item.isFromDuplicate ? GlobalConstants.CONDUIT_NAME_LABEL : GlobalConstants.ITEM_TYPE_LABEL,
-        value: this.item.isFromDuplicate ? '' : this.item.fittingType,
+        label: this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd) ? GlobalConstants.CONDUIT_NAME_LABEL : GlobalConstants.ITEM_TYPE_LABEL,
+        value: this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd) ? '' : this.item.fittingType,
         isEditable: !this.item.isFromEdit
       },
       {
@@ -105,7 +108,7 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
         {
           label: GlobalConstants.MATERIAL_LABEL,
           value: this.item.material,
-          isEditable: !this.item.isFromEdit
+          isEditable: !this.item.isFromEdit && !this.item.isFromAdd
         })
     };
 
@@ -122,23 +125,31 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
         {
           label: GlobalConstants.ADDED_WIRE_LENGTH_LABEL,
           value: this.item.addedWireLength,
-          isEditable: !this.item.isFromEdit
+          isEditable: !this.item.isFromEdit && !this.item.isFromAdd
         });
     }
   }
 
-  private connectorsInit(): void {
-    const itemConnectors = this.item.connectors;
-    if (!itemConnectors) {
+  public connectorsInit(): void {
+    if(this.item.connectorCount === 0) {
       return;
     }
+    const itemConnectors = this.item.connectors;
+    let selectedConnectors = [];
+    if (itemConnectors) {
+      selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
+    }
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
-    const selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
     const connectors = this.addFamilyInformationFacade.getConduitConnectors();
     const connectorsCount = this.item.connectorCount;
     this.areConnectorsVisible = connectorsCount > 0;
     for (let i = 0; i < connectorsCount; i++) {
-      this.connectorsItems.push({ label: `C${i + 1}`, data: connectors.map(x => x.connector), selectedValue: connectors?.find(x => x.connector === selectedConnectors[i])?.connector });
+      this.connectorsItems.push({ 
+        label: `C${i + 1}`, data: connectors.map(x => x.connector), 
+        selectedValue: Array.isArray(selectedConnectors)
+        ? connectors?.find(x => x.connector === selectedConnectors[i])?.connector
+        : connectors?.find(x => x.connector === selectedConnectors)?.connector
+      });
     }
   }
 
@@ -237,7 +248,6 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   public doneClick(): void {
     new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);   
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
-    this.acrylicSurfaceService.hide();
   }
 
   public handleStorageEvent(event: StorageEvent): void {

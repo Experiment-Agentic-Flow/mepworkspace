@@ -1,9 +1,12 @@
-import { ObjectUtils } from '../core/utilities.object';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Constants, { MODES } from '../config/constants';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
@@ -11,6 +14,7 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
+import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import { LineHighlighterAnnotationTool } from './line-highlighter-annotation.tool';
 
@@ -20,6 +24,7 @@ describe('LineHighlighterAnnotationTool', () => {
   let canvas: Canvas;
   let dataSerializer: DataSerializer;
   let objectFactory: ObjectFactory;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
 
   beforeEach(() => {
@@ -31,6 +36,12 @@ describe('LineHighlighterAnnotationTool', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -84,10 +95,17 @@ describe('LineHighlighterAnnotationTool', () => {
 
     spyOn(ObjectUtils, 'generateGuid');
 
-    ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
 
-    tool = new LineHighlighterAnnotationTool(connection, dataSerializer, objectFactory, utilities);
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: Connection, useValue: connection },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: ObjectFactory, useValue: objectFactory },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(LineHighlighterAnnotationTool);
     tool.initialize(canvas);
   });
 
