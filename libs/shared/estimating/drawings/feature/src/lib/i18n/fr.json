@@ -208,7 +208,7 @@
     "scaleHeader": "Échelle détectée",
     "scaleMessage": "L'échelle de ce dessin a été détectée automatiquement. Veuillez vérifier qu'elle est correcte.",
     "scaleClose": "Annuler",
-    "scaleNotShow": "Ne plus afficher",
+    "scaleDoNotShowAgain": "Ne plus afficher",
     "editDrawingAIScaleDetectionFailed": "Échec de la mise à jour de l'état de détection de la balance"
   }
 }
