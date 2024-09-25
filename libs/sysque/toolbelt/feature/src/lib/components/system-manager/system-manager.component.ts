@@ -473,7 +473,9 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @param event - The event object containing details of the search event.
    */
   public handleSearch(event: any): void {
-    this.isSearching = event.fullName === 'searchValue' && event.value && event.value.length > 0;
+    if(event.fullName === 'searchValue'){
+      this.isSearching = event.value && event.value.length > 0;
+    }
   }
 
   /**
@@ -722,6 +724,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
         // If the import/create was successful, the visible and invisible systems will be updated
         this.getVisibleInvisibleSystems();
+        this.updateSpecificMenuSystems();
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
         // If the system was deleted, the all systems list and the specific menu systems will be updated
@@ -1086,6 +1089,22 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     this.rowTemplates.forEach(rowTemplate => {
       rowTemplate.contextMenu.hideContextMenu();
     });
+  }
+
+  /**
+   * Update the specific menu systems
+   */
+  private updateSpecificMenuSystems(): void {
+    const length = this.visibleInvisibleSystems.length;
+    const newShape = this.visibleInvisibleSystems[length - 1].shape;
+    const specificShape = this.specificMenuSystems[0]?.shape;
+    const newSystem = this.visibleInvisibleSystems[length - 1];
+
+    // If the shape of the last system from the visibleInvisibleSystems (the new added) is the same with the shape from the specificMenuSystems
+    // The new system will be added to the specificMenuSystems
+    if(specificShape === newShape && !this.specificMenuSystems.find((system) => system.label === newSystem.label)){
+      this.specificMenuSystems.push(this.visibleInvisibleSystems[length - 1]);
+    }
   }
 
   //#endregion
