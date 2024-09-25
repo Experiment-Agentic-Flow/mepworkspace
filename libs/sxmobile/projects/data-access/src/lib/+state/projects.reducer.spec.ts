@@ -830,7 +830,7 @@ describe('Projects Reducer', () => {
     });
 
     describe('updateQuickListDeliveryAddress', () => {
-      it('should handle case where quickLists is undefined and add a new date entry', () => {
+      it('should handle case where quickLists is undefined and add a new address entry', () => {
         const initialStateWithoutQuickLists = {
           ...initialState,
           quickLists: undefined,
