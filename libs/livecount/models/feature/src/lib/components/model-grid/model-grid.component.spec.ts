@@ -16,6 +16,8 @@ import { AddModelsComponent } from '../add-models/add-models.component';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Subject } from 'rxjs';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 
 describe('ModelGridComponent', () => {
   let component: ModelGridComponent;
@@ -23,7 +25,8 @@ describe('ModelGridComponent', () => {
   let modelsFacade: ModelsFacade;
   let mepDialogService: MepDialogService;
   let toastService: MepToastService;
-
+  let estimatesApi: EstimatesApi;
+  let quantityTakeoffApi: QuantityTakeoffApi;
   const router: Router = <any>{
     navigate() {},
   };
@@ -90,6 +93,16 @@ describe('ModelGridComponent', () => {
 
     mepDialogService = MockService(MepDialogService);
 
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId$: of('estimateId'),
+    });
+    spyOnAllFunctions(estimatesApi);
+
+    quantityTakeoffApi = MockService(QuantityTakeoffApi, {
+      loadColumnOptions(estimateId: string) {},
+    });
+    spyOnAllFunctions(quantityTakeoffApi);
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -113,6 +126,8 @@ describe('ModelGridComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: MepToastService, useValue: toastService },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: QuantityTakeoffApi, useValue: quantityTakeoffApi },
       ],
     }).compileComponents();
 
