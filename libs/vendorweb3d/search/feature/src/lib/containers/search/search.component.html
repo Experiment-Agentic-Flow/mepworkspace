@@ -21,20 +21,17 @@
         <ng-container *ngIf="!searchKey && !areProductsLoading"> All Products </ng-container>
       </div>
       <mep-filters></mep-filters>
-      <div class="container">
-        <ng-container *ngIf="!this.items.length && !areProductsLoading">
-          <mep-no-results></mep-no-results>
-        </ng-container>
-
-        <mep-products-grid
-          [items]="items"
-          [columns]="gridColumnCount$ | async"
-          [startFrom]="startFrom"
-          [searchKey]="searchKey"
-          [config]="productListConfig"
-          (loadProducts)="onLoadNextProducts()"
-        ></mep-products-grid>
-      </div>
+      <ng-container *ngIf="!this.items.length && !areProductsLoading">
+        <mep-no-results></mep-no-results>
+      </ng-container>
+      <mep-products-grid
+        [items]="items"
+        [columns]="gridColumnCount$ | async"
+        [startFrom]="startFrom"
+        [searchKey]="searchKey"
+        [config]="productListConfig"
+        (loadProducts)="onLoadNextProducts()"
+      ></mep-products-grid>
     </div>
   </div>
 </div>
