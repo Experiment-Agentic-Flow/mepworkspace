@@ -1,13 +1,12 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, LinkedDrawingItem, VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
-import { filter, Subject, take, takeUntil } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { DrawingVersioningFailure } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExtendedDrawing } from '../../models/extended-drawing';
 import { Guid } from 'guid-typescript';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
-import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-version-drawings-link',
@@ -18,7 +17,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
   @Input() selectedDrawings: Drawing[]; 
   unsubscribe$ = new Subject<void>();
-  versionDrawingsSuccess: SnackbarConfig = null;
   
   selectedCurrentDrawing: Drawing;
   drawingsSelectedQuantity: string;
@@ -36,6 +34,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     private drawingsFacade: DrawingsFacade, 
     private versionDrawingsFacade: VersionDrawingsFacade,
     private estimatesApi: EstimatesApi,
+    private toastService: MepToastService,
   ) {
       this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => { 
         this.estimateId = selectedEstimateId;       
@@ -66,11 +65,12 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       .subscribe((requestsInProgress) => {
         if (requestsInProgress.filter(r => r.completedSuccesfully === null).length === 0) {
           this.inProgressDialogVisible = false;
-          this.showDrawingVersioningResults(requestsInProgress);
+          if (requestsInProgress.length > 0){
+            this.showDrawingVersioningResults(requestsInProgress);
+          }
         }
         else{
           //code to update the spinner with the count of drawings that have been successfully versioned
-
         }
         
     });
@@ -180,12 +180,8 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     });
 
     if (results.length > 0 && drawingVersioningResults.totalSuccesses === results.length) {
-      this.versionDrawingsSuccess = {
-        id: SnackbarNames.AutoAlignSuccess,
-        content: `${drawingVersioningResults.totalSuccesses} drawings successfully versioned and annotations copied.`,
-        type: 'snack-success',
-        icon: 'fa fa-check-circle',
-      };
+      //To be updated in task HON-27175
+      this.toastService.success('Version Drawing Completed');
     }
     else{
       this.failures = drawingVersioningResults.failures;
