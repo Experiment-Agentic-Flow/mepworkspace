@@ -7,6 +7,7 @@ import { MockComponent, MockProvider, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
 import { UserSettingsMenuComponent } from './user-settings-menu.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('UserSettingsMenuComponent', () => {
   let navigationFacade: NavigationFacade;
@@ -20,13 +21,15 @@ describe('UserSettingsMenuComponent', () => {
     navigationFacade.userSettings$ = EMPTY;
 
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule.forRoot({
+      imports: [
+        RouterTestingModule,
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       declarations: [UserSettingsMenuComponent, MockComponent(DxTooltipComponent)],
       providers: [
@@ -201,13 +204,13 @@ describe('UserSettingsMenuComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.returnValue({
+    const confirmSpy = (component.dialogFns.custom = jest.fn().mockReturnValue({
       show() {
         return Promise.resolve(true);
       },
     }));
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
-    stateService.logout = jasmine.createSpy('logout', () => {});
+    stateService.logout = jest.fn();
 
     component.logout();
     flush();
@@ -221,13 +224,13 @@ describe('UserSettingsMenuComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.returnValue({
+    const confirmSpy = (component.dialogFns.custom = jest.fn().mockReturnValue({
       show() {
         return Promise.resolve(false);
       },
     }));
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
-    stateService.logout = jasmine.createSpy('logout', () => {});
+    stateService.logout = jest.fn();
 
     component.logout();
     flush();
@@ -253,8 +256,7 @@ describe('UserSettingsMenuComponent', () => {
     component.navSettingsIconsVisible = true;
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
     const navSettingsIconsSubject = new BehaviorSubject<{ path: string; name: string }[]>([]);
-    stateService.getNavSettingsIcons = jasmine.createSpy('getNavSettingsIcons').and.returnValue(navSettingsIconsSubject);
-
+    stateService.getNavSettingsIcons = jest.fn().mockReturnValue(navSettingsIconsSubject);
 
     component.ngOnInit();
 
@@ -266,7 +268,7 @@ describe('UserSettingsMenuComponent', () => {
     const component = fixture.componentInstance;
 
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
-    stateService.iconClick = jasmine.createSpy('iconClick', () => {});
+    stateService.iconClick = jest.fn();
 
     component.iconClick('cart');
 

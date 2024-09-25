@@ -13,8 +13,8 @@ describe('XngBreadcrumbTemplateComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       declarations: [XngBreadcrumbTemplateComponent],
     }).compileComponents();
@@ -70,26 +70,26 @@ describe('XngBreadcrumbTemplateComponent', () => {
     expect(breadcrumbs.length).toEqual(component.breadCrumbs.length);
   });
 
-  it('should display the breadcrumb.name', () => {
+  it('should display the breadcrumb.name', async () => {
     const fixture = TestBed.createComponent(XngBreadcrumbTemplateComponent);
     const component = fixture.componentInstance;
     component.breadCrumbs = [
       {
         name: 'Projects',
-        path: '/projects'
+        path: '/projects',
       },
     ];
-
+    await fixture.whenStable();
     fixture.detectChanges();
 
-    const breadcrumbText = fixture.debugElement.query(By.css('.breadcrumb')).nativeElement.innerText;
+    const breadcrumbText = fixture.debugElement.query(By.css('.breadcrumb')).nativeElement.textContent.trim();
 
     expect(breadcrumbText).toEqual(component.breadCrumbs[0].name);
   });
 
   it('breadcrumbNavigateTo should call router navigate if parentUrl is undefined', () => {
     const router = TestBed.inject(Router);
-    const navigateSpy = spyOn(router, 'navigate');
+    const navigateSpy = jest.spyOn(router, 'navigate');
 
     const url = '/estimates';
     const fixture = TestBed.createComponent(XngBreadcrumbTemplateComponent);
@@ -101,8 +101,8 @@ describe('XngBreadcrumbTemplateComponent', () => {
 
   it('breadcrumbNavigateTo should call router navigateByUrl and then navigate if parentUrl is defined', fakeAsync(() => {
     const router = TestBed.inject(Router);
-    const navigateSpy = spyOn(router, 'navigate');
-    const navigateByUrlSpy = spyOn(router, 'navigateByUrl').and.returnValue(Promise.resolve(true));
+    const navigateSpy = jest.spyOn(router, 'navigate');
+    const navigateByUrlSpy = jest.spyOn(router, 'navigateByUrl').mockReturnValue(Promise.resolve(true));
 
     const url = '/estimates';
     const parentUrl = '/parentUrl';
