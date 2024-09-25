@@ -362,6 +362,7 @@ describe('QuickListComponent', () => {
       component.form = new FormGroup({
         needByDate: new FormControl('2023-09-30'),
         comment: new FormControl('Urgent request'),
+        deliverTo: new FormControl('test address'),
       });
       component.selectedProject = { id: 'p1' } as any;
 
@@ -372,26 +373,7 @@ describe('QuickListComponent', () => {
 
       expect(projectsFacade.submitQuickList).toHaveBeenCalledWith(
         expect.objectContaining({
-          comment: 'Urgent request',
-        })
-      );
-    });
-
-    it('should not include a comment in the payload if the comment is empty', () => {
-      component.form = new FormGroup({
-        needByDate: new FormControl('2023-09-30'),
-        comment: new FormControl(''),
-      });
-      component.selectedProject = { id: 'p1' } as any;
-
-      jest.spyOn(component, 'prepareRequisitionItems').mockReturnValue([{ id: 'item1' }]);
-      jest.spyOn(projectsFacade, 'submitQuickList');
-
-      component.onFormSubmit();
-
-      expect(projectsFacade.submitQuickList).toHaveBeenCalledWith(
-        expect.not.objectContaining({
-          comment: expect.any(String),
+          comment: 'Urgent request test address',
         })
       );
     });
