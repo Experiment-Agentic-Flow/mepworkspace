@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { ICON_PATHS, TOGGLE_TEXT } from '@hcworkspace/vendorweb3d/search/model';
@@ -9,6 +9,7 @@ import { ICON_PATHS, TOGGLE_TEXT } from '@hcworkspace/vendorweb3d/search/model';
   styleUrl: './toolbar.component.scss',
 })
 export class ToolbarComponent implements OnInit {
+  @Input() isHideCategoriesBtnAvailable?: boolean = true;
   isToggled = true;
   icon: string;
   text: string;

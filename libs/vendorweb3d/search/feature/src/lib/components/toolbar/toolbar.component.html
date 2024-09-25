@@ -1,14 +1,24 @@
 <div class="button-container">
-  <dx-button [icon]="icon" [text]="text" type="normal" class="action-btn hide-categories" stylingMode="text" (onClick)="toggleButton()">
+  <dx-button
+    *ngIf="isHideCategoriesBtnAvailable"
+    [icon]="icon"
+    [text]="text"
+    type="normal"
+    class="action-btn hide-categories"
+    stylingMode="text"
+    (onClick)="toggleButton()">
   </dx-button>
-  <div class="vertical-line"></div>
+
+  <div class="vertical-line" *ngIf="isHideCategoriesBtnAvailable"></div>
+
   <dx-button
     icon="/assets/images/icons/homepage-icon.svg"
     text="Home Page"
     type="normal"
     class="action-btn"
+    [ngClass]="{'remove-left-padding' : !isHideCategoriesBtnAvailable}"
     stylingMode="text"
-    (onClick)="navigateToHomePage()"
-  >
+    (onClick)="navigateToHomePage()">
   </dx-button>
 </div>
+
