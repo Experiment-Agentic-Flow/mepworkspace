@@ -156,7 +156,7 @@ export class QuickListComponent implements OnInit, OnDestroy {
     const dateCreation = date.toLocaleDateString();
     const timeCreation = date.toLocaleTimeString();
 
-    const requisitionName = `Field requisition + ${dateCreation} + ${timeCreation}`;
+    const requisitionName = `Field requisition ${dateCreation} ${timeCreation}`;
 
     let payload: CreateRequisitionRequest = {
       projectId: this.selectedProject.id,
@@ -168,6 +168,11 @@ export class QuickListComponent implements OnInit, OnDestroy {
     if (this.form.get('comment')?.value?.trim() !== '') {
       payload = { ...payload, comment: this.form.get('comment')?.value };
     }
+
+    // merge comment field with selected address
+    const selectedAddress = this.form.get('deliverTo')?.value;
+
+    payload = { ...payload, comment: `${payload.comment || ''} ${selectedAddress}` };
 
     this.projectFacade.submitQuickList(payload);
   }
