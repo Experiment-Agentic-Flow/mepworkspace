@@ -5,6 +5,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { SysqueDropdownConnectorsVM } from '../../models/sysque-dropdown-connectors-vm';
 import { DropDownOptions } from '../../models/sysque-dropdown-vm';
+import { getMaxContentWidth } from '../../utils/common.utils';
 
 @Component({
   selector: 'sysque-dropdown-connectors',
@@ -25,7 +26,7 @@ export class SysqueDropdownConnectorsComponent implements OnInit {
   public ngOnInit(): void {
     this.hasTitle = this.title !== undefined && this.title !== ''; 
     for (const item of this.connectors) {
-      this.calculatedWidth = this.getMaxContentWidth(item.data); 
+      this.calculatedWidth = getMaxContentWidth(item.data); 
       this.dropDownOptions = {
         width: this.calculatedWidth, 
         resizeEnabled: true,
@@ -50,31 +51,5 @@ export class SysqueDropdownConnectorsComponent implements OnInit {
 
   public onValueChanged($event: string, label: string, index: number): void {
     this.valueChanged.emit({ value: $event, label: label, index: index });
-  }
-
-  private getMaxContentWidth(items: string[]): string {
-    let maxWidth = 0;
-
-    // Create a temporary element to measure text width
-    const tempElement = document.createElement('div');
-    tempElement.style.position = 'absolute';
-    tempElement.style.visibility = 'hidden';
-    tempElement.style.whiteSpace = 'nowrap';
-    document.body.appendChild(tempElement);
-
-    // Iterate through all items and calculate the widest one
-    items.forEach(item => {
-      tempElement.innerText = item;
-      const itemWidth = tempElement.offsetWidth;
-      if (itemWidth > maxWidth) {
-        maxWidth = itemWidth;
-      }
-    });
-
-    // Remove the temporary element after calculation
-    document.body.removeChild(tempElement);
-
-    // Return the maximum width with some padding
-    return (maxWidth + 30).toString(); // Add padding if necessary
   }
 }

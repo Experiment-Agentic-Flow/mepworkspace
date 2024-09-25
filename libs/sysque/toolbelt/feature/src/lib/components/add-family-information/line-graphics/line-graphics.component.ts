@@ -4,6 +4,7 @@
 
 import { Component, Input, OnInit } from '@angular/core';
 import { LineGraphicsDialogConfig } from './types';
+import { getMaxContentWidth } from '../../../../../../../shared/ui/src/lib/utils/common.utils';
 
 @Component({
   selector: 'sysque-line-graphics',
@@ -28,7 +29,7 @@ export class LineGraphicsComponent implements OnInit {
     this.patterns = this.config.patterns;
     this.currentPattern = this.config.currentPattern;
     this.currentLineWeight = this.config.lineWeight;
-    this.calculatedWidth = this.getMaxContentWidth(this.patterns); 
+    this.calculatedWidth = getMaxContentWidth(this.patterns); 
   }
 
   /**
@@ -128,36 +129,5 @@ export class LineGraphicsComponent implements OnInit {
     // Convert the hex color to rgb
     const result = hexPattern.exec(color);
     return result ? [parseInt(result[1], 16), parseInt(result[2], 16), parseInt(result[3], 16)].join(',') : null;
-  }
-
-  /**
-   * Get the maximum content width
-   * @param items - the items to calculate the width
-   * @returns - the maximum width
-   */
-  private getMaxContentWidth(items: string[]): string {
-    let maxWidth = 0;
-
-    // Create a temporary element to measure text width
-    const tempElement = document.createElement('div');
-    tempElement.style.position = 'absolute';
-    tempElement.style.visibility = 'hidden';
-    tempElement.style.whiteSpace = 'nowrap';
-    document.body.appendChild(tempElement);
-
-    // Iterate through all items and calculate the widest one
-    items.forEach(item => {
-      tempElement.innerText = item;
-      const itemWidth = tempElement.offsetWidth;
-      if (itemWidth > maxWidth) {
-        maxWidth = itemWidth;
-      }
-    });
-
-    // Remove the temporary element after calculation
-    document.body.removeChild(tempElement);
-
-    // Return the maximum width with some padding
-    return (maxWidth + 30).toString(); // Add padding if necessary
   }
 }
