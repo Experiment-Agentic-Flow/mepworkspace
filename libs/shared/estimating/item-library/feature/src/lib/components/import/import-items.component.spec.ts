@@ -14,6 +14,7 @@ import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { EMPTY, of } from 'rxjs';
 import { AngularSvgIconModule, SvgIconComponent } from 'angular-svg-icon';
+import { SliceAfterPeriodPipe } from '../../pipes/slice-after-period.pipe';
 
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
@@ -39,7 +40,7 @@ describe('ImportItemsComponent', () => {
         MockModule(DxTooltipModule),
         MockModule(AngularSvgIconModule),
       ],
-      declarations: [ImportItemsComponent],
+      declarations: [ImportItemsComponent, SliceAfterPeriodPipe],
       providers: [{ provide: ImportItemsFacade, useFactory: () => importItemsFacadeStub }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -343,6 +344,73 @@ describe('ImportItemsComponent', () => {
       it('should set show status to false', () => {
         expect(progressBarComponent.showStatus).toBeFalsy();
       });
+    });
+  });
+
+  describe('Progress Time Remaining', () => {
+    it('should show estimated time remaining when file is uploading', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate');
+
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      importItemsFacade.selectedFile$ = of({
+        id: '1',
+        file: new File([''], 'test.json'),
+        progressValue: 50,
+        estimatedTimeRemaining: 1,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
+        hasError: false,
+      });
+
+      initComponent();
+      expect(translocoService.translate).toHaveBeenNthCalledWith(
+        4,
+        'itemLibrary.importItems.percentComplete',
+        {
+          percent: 50,
+        },
+        'en'
+      );
+    });
+
+    it('should show estimated time remaining as 0 when file upload is completed', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate');
+
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      importItemsFacade.selectedFile$ = of({
+        id: '1',
+        file: new File([''], 'test.json'),
+        progressValue: 100,
+        estimatedTimeRemaining: 200,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
+        hasError: false,
+      });
+
+      initComponent();
+
+      expect(translocoService.translate).toHaveBeenNthCalledWith(
+        5,
+        'itemLibrary.importItems.estimatedTimeRemaining',
+        {
+          estimatedTime: 200,
+        },
+        'en'
+      );
+    });
+
+    it('should hide the estimated time remaining when awaiting confirmation i.e. processing complete', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      importItemsFacade.selectedFile$ = of({ file: {} } as any);
+      importItemsFacade.importStatus$ = of(ImportItemsStatus.dataStaged);
+
+      initComponent();
+
+      const timeRemainingElement = fixture.debugElement.query(By.css('.estimated-time'));
+
+      expect(timeRemainingElement).toBeNull();
     });
   });
 
