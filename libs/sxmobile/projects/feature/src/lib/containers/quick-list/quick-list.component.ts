@@ -46,7 +46,6 @@ export class QuickListComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.initForm();
-    this.addressChangeHandler();
 
     this.selectedProjectChangeHandler();
 
@@ -71,6 +70,8 @@ export class QuickListComponent implements OnInit, OnDestroy {
 
       this.showSpinner = false;
     });
+
+    this.addressChangeHandler();
   }
 
   initForm(): void {
@@ -219,7 +220,6 @@ export class QuickListComponent implements OnInit, OnDestroy {
         filter((address) => address && address.length > 0)
       )
       .subscribe((address) => {
-        console.log(address);
         this.projectFacade.updateQuickListDeliveryAddress(this.selectedProject.id, address);
       });
   }
