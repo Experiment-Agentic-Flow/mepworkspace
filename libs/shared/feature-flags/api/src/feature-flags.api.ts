@@ -32,7 +32,6 @@ export abstract class FeatureFlagsApi {
   featureTopazUserPricing$: Observable<boolean>;
 
   featureDevTypicals$: Observable<boolean>;
-  featureDevCreateEstimateIssue$: Observable<boolean>;
 
   /**
    * Return the feature flag data for the given feature flag keys

@@ -1,9 +1,9 @@
-import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 import { flags } from '@hcworkspace/shared/estimating/drawing-compare/flags';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { combineLatest, map, take, withLatestFrom } from 'rxjs';
+import { combineLatest, map, Subject, take, takeUntil, withLatestFrom } from 'rxjs';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -12,8 +12,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   selector: 'mep-saved-overlays',
   templateUrl: './saved-overlays.component.html',
   styleUrls: ['./saved-overlays.component.scss'],
+  providers: [SavedOverlaysService]
 })
-export class SavedOverlaysComponent implements OnChanges {
+export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   @Input() overlaysForDrawing: DrawingOverlay[];
   @Output() selectedItemChanged = new EventEmitter<DrawingOverlay>();
   @Output() compareDrawingClicked = new EventEmitter();
@@ -28,6 +29,7 @@ export class SavedOverlaysComponent implements OnChanges {
   currentToggledOnId : string;
   featureRealignDrawingsEnabled: boolean = false;
   showNewVersionOverlay: boolean = false;
+  unsubscribe = new Subject<void>();
 
   constructor(
     private savedOverlaysService: SavedOverlaysService,
@@ -37,7 +39,7 @@ export class SavedOverlaysComponent implements OnChanges {
   ) {
 
     // this gets invoked, at minimum, when the user clicks the Close Overlay button on the Alert that appears above the drawing window
-    this.savedOverlaysService.notifyOverlayClosed$.subscribe(x => {
+    this.savedOverlaysService.notifyOverlayClosed$.pipe(takeUntil(this.unsubscribe)).subscribe(x => {
       this.resetActiveOverlay();
     })
 
@@ -56,7 +58,7 @@ export class SavedOverlaysComponent implements OnChanges {
     .subscribe(({ toggleState, selectedDrawing, activeDrawings }) => {
       this.showNewVersionOverlay = toggleState;
       const newOverlay = this.overlaysForDrawing?.find((overlay) =>
-        overlay.revisedDrawingId === selectedDrawing.id
+        overlay?.revisedDrawingId === selectedDrawing?.id
         && !activeDrawings.some((activeDrawing) => activeDrawing.id === overlay.initialDrawingId)
       );
 
@@ -186,5 +188,9 @@ export class SavedOverlaysComponent implements OnChanges {
     this.selectedItem = null;
     this.setCurrentOverlayToggleState(false);
     this.currentOverlayToggleComponent = null;
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }

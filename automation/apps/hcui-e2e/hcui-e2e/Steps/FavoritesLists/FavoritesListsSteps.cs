@@ -132,7 +132,6 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     [When(@"the estimator creates a new list")]
     public void WhenTheEstimatorCreatesANewList()
     {
-      _itemLibraryPage.ClickCustomLibraryTab();
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
     }
