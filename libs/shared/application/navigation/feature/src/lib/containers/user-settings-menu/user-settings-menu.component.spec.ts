@@ -1,4 +1,4 @@
-import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -199,7 +199,8 @@ describe('UserSettingsMenuComponent', () => {
     expect(navigationFacade.setGainsightPopover).not.toHaveBeenCalled();
   });
 
-  it('should logout using the state service logout method when dialog is confirmed', fakeAsync(() => {
+  it('should logout using the state service logout method when dialog is confirmed', () => {
+    jest.useFakeTimers();
     const fixture = TestBed.createComponent(UserSettingsMenuComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -213,13 +214,15 @@ describe('UserSettingsMenuComponent', () => {
     stateService.logout = jest.fn();
 
     component.logout();
-    flush();
+    jest.advanceTimersByTime(1000);
+    
+    return Promise.resolve().then(() => {
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(stateService.logout).toHaveBeenCalled();
+    });
+  });
 
-    expect(confirmSpy).toHaveBeenCalled();
-    expect(stateService.logout).toHaveBeenCalled();
-  }));
-
-  it('should not logout using the state service logout method when dialog is canceled', fakeAsync(() => {
+  it('should not logout using the state service logout method when dialog is canceled', (() => {
     const fixture = TestBed.createComponent(UserSettingsMenuComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -233,10 +236,12 @@ describe('UserSettingsMenuComponent', () => {
     stateService.logout = jest.fn();
 
     component.logout();
-    flush();
-
-    expect(confirmSpy).toHaveBeenCalled();
-    expect(stateService.logout).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1000);
+    
+    return Promise.resolve().then(() => {
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(stateService.logout).not.toHaveBeenCalled();
+    });
   }));
 
   it('should toggle the popover', () => {
