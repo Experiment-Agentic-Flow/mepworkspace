@@ -1,10 +1,10 @@
-import { SliceAfterPeriodPipe } from './slice-after-period.pipe';
+import { SliceAfterLastPeriodPipe } from './slice-after-last-period.pipe';
 
 describe('SliceAfterPeriodPipe', () => {
-  let pipe: SliceAfterPeriodPipe;
+  let pipe: SliceAfterLastPeriodPipe;
 
   beforeEach(() => {
-    pipe = new SliceAfterPeriodPipe();
+    pipe = new SliceAfterLastPeriodPipe();
   });
 
   it('create an instance', () => {
@@ -33,7 +33,7 @@ describe('SliceAfterPeriodPipe', () => {
 
   it('should handle multiple periods correctly', () => {
     const result = pipe.transform('example.string.with.multiple.periods');
-    expect(result).toBe('example');
+    expect(result).toBe('example.string.with.multiple');
   });
 
   it('should handle a period at the beginning of the string', () => {

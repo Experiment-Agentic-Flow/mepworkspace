@@ -14,7 +14,7 @@ import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { EMPTY, of } from 'rxjs';
 import { AngularSvgIconModule, SvgIconComponent } from 'angular-svg-icon';
-import { SliceAfterPeriodPipe } from '../../pipes/slice-after-period.pipe';
+import { SliceAfterLastPeriodPipe } from '../../pipes/slice-after-last-period.pipe';
 
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
@@ -40,7 +40,7 @@ describe('ImportItemsComponent', () => {
         MockModule(DxTooltipModule),
         MockModule(AngularSvgIconModule),
       ],
-      declarations: [ImportItemsComponent, SliceAfterPeriodPipe],
+      declarations: [ImportItemsComponent, SliceAfterLastPeriodPipe],
       providers: [{ provide: ImportItemsFacade, useFactory: () => importItemsFacadeStub }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
