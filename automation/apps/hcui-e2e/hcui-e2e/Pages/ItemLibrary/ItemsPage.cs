@@ -118,7 +118,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void DoubleClickItemListDisplayed() => ActionsHelper.DoubleClick(_byItemListNameDisplayed);
 
     public void DoubleClickSecondItemListDisplayed() => ActionsHelper.DoubleClick(_bySecondItemListNameDisplayed);
-    
+
     public void EnterCatalogNumber(string catalogNumber) => ActionsHelper.SendKeys(_byTextBox, catalogNumber);
 
     public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data);
@@ -128,56 +128,68 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void EnterItemDescription(string itemDescription)
     {
       ActionsHelper.Click(_byItemDescription);
+      IsDeleteButtonEnabled();
+      ActionsHelper.SendKeys(_byTextBox, itemDescription);
+    }
+
+    public void EditItemWithValidation(string itemDescription)
+    {
       ActionsHelper.SendKeys(_byTextBox, itemDescription);
     }
 
     public void EnterItemType(string itemType)
     {
       ActionsHelper.Click(_byItemType);
+      IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, itemType);
     }
 
     public void EnterLabor(string labor)
     {
       ActionsHelper.Click(_byLabor);
+      IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, labor);
     }
 
     public void EnterLaborUnit(string laborUnit)
     {
       ActionsHelper.Click(_byLaborUnit);
+      IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, laborUnit);
     }
 
     public void EnterManufacturer(string manufacturer)
     {
       ActionsHelper.Click(_byManufacturer);
+      IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, manufacturer);
     }
 
     public void EnterMaterial(string material)
     {
       ActionsHelper.Click(_byMaterial);
+      IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, material);
     }
 
     public void EnterPrice(string price)
     {
       ActionsHelper.Click(_byPrice);
+      IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, price);
     }
-
 
     public void EnterPriceUnit(string priceUnit)
     {
       ActionsHelper.Click(_byPriceUnit);
+      IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, priceUnit);
     }
-
 
     public void EnterSize(string size)
     {
       ActionsHelper.Click(_bySize);
+      IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, size);
     }
 
@@ -185,7 +197,7 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void IsCreateItemButtonEnabled() => ActionsHelper.IsElementDisplayed(_byCreateItemButton, Times.THREE_SECONDS);
 
-    public void IsDeleteButtonEnabled() => ActionsHelper.IsElementDisplayed(_byDeleteButton, Times.FIVE_SECONDS);    // set the time to 5 seconds because the button is not always enabled
+    public void IsDeleteButtonEnabled() => ActionsHelper.IsElementDisplayed(_byDeleteButton, Times.ONE_SECOND);    // set the time to 5 seconds because the button is not always enabled
 
     public bool IsNoItemsMessageDisplayed() => ActionsHelper.IsElementDisplayed(_byNoItemsMessage);
 
@@ -365,6 +377,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     {
       ActionsHelper.Click(_byMeasureType);
       ActionsHelper.Click(_byDropdownArrow);
+      IsDeleteButtonEnabled();
       ActionsHelper.ClickOnEqualText(_bySelectMeasureTypeFromDropDown, measureType);
     }
 
