@@ -126,6 +126,14 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('takeoff.footer.activatePolarMode'),
   };
 
+  readonly cancelRun: KeyboardShortcutData = {
+    callback: () => {
+      this.sharedGraphicalTakeoffFacade.cancelRun(false);
+    },
+    combo$: this.combos$.pipe(map((combos) => combos.cancelRun)),
+    description: this.translocoService.translate('canvas.cancelRun'),
+  };
+
   constructor(
     private autocountApi: AutocountApi,
     private drawingsApi: DrawingsApi,
