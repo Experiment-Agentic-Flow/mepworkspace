@@ -25,7 +25,7 @@ export class TypicalsEffects {
             if (result) {
               return TypicalsActions.createTypicalSuccess({ response: result });
             } else {
-              return of(TypicalsActions.createTypicalError());
+              return TypicalsActions.createTypicalError();
             }
           }),
           catchError((error) => {
