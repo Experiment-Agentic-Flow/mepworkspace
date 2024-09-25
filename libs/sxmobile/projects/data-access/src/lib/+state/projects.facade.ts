@@ -6,15 +6,16 @@ import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import {
+  CreateRequisitionRequest,
   FacetsItem,
   IndustryType,
   PresetList,
   ProcurementProject,
   ProductItem,
   PurchaseList,
-  SortOrder
+  SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
-import { Subject } from "rxjs";
+import { Subject } from 'rxjs';
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -48,12 +49,14 @@ export class SxmobileProjectsFacade {
   isLoadProjectsCalled$ = this.actions$.pipe(ofType(ProjectsActions.loadProjects));
   isLoadProjectsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsSuccess));
   isLoadProjectsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadProjectsFailure));
-  searchQuery$ = this.store.select(projectsQuery.getSearchQuery)
+  searchQuery$ = this.store.select(projectsQuery.getSearchQuery);
   startProductsLoad$ = new Subject<boolean>();
   isLoadProductsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadListProductsFailure));
   isLoadProductsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadListProductsSuccess));
   isLoadProductsLoadStarted$ = this.actions$.pipe(ofType(ProjectsActions.loadListProducts));
   isRefreshListProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshListProducts));
+  isSubmitRequisitionSuccess$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListSuccess));
+  isSubmitRequisitionFailure$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListFailure));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -152,8 +155,12 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.updateQuickListDate({ projectId, date }));
   }
 
-  submitQuickList(projectId: string) {
-    this.store.dispatch(ProjectsActions.submitQuickList({ projectId }));
+  updateQuickListDeliveryAddress(projectId: string, address: string) {
+    this.store.dispatch(ProjectsActions.updateQuickListDeliveryAddress({ projectId, address }));
+  }
+
+  submitQuickList(requisitionPayload: CreateRequisitionRequest) {
+    this.store.dispatch(ProjectsActions.submitQuickList({ requisitionPayload }));
   }
 
   refreshListProducts() {
@@ -174,5 +181,9 @@ export class SxmobileProjectsFacade {
 
   setupProductsFacets() {
     this.store.dispatch(ProjectsActions.setupProductsFacets());
+  }
+
+  refreshFacets() {
+    this.store.dispatch(ProjectsActions.refreshFacets());
   }
 }

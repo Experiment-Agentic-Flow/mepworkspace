@@ -6,7 +6,7 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-eslint/builder:lint",
+      "executor": "@nx/jest:jest",
       "options": {
         "lintFilePatterns": [
           "libs/shared/platform/mep-contacts/ui/**/*.ts",
@@ -15,13 +15,19 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/platform/mep-contacts/ui/src/test.ts",
+        "jestConfig": "libs/shared/platform/mep-contacts/ui/jest.config.ts",
         "tsConfig": "libs/shared/platform/mep-contacts/ui/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/platform/mep-contacts/ui/karma.conf.js"
+        "passWithNoTests": true
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-contacts-ui"]
+      "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-contacts-ui"],
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
     }
   },
   "generators": {

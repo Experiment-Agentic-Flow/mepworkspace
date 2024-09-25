@@ -349,4 +349,14 @@ describe('ManageAnnotationLayerComponent', () => {
       expect(component.toolbarItems.map((item) => item.template)).toContain('customAction');
     });
   });
+
+  describe('ngOnDestroy', () => {
+    it('should call next on the unsubscribe subject', () => {
+      spyOn(component.unsubscribe, 'next');
+
+      component.ngOnDestroy();
+
+      expect(component.unsubscribe.next).toHaveBeenCalled();
+    });
+  });
 });
