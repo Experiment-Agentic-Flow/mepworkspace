@@ -55,17 +55,17 @@ export interface FamilyInformationItem {
 }
 
 export interface AddFamilyInformationData {
-  ItemType?: string;
-  Shape?: string;
-  IsHanger?: string;
-  SystemName?: string;
+  ItemType: string;
+  Shape: string;
+  IsHanger: string;
+  SystemName: string;
   PathItem: any;
-  Category?: string;
-  Name?: string;
-  IsFromEdit?: boolean;
-  IsFromDuplicate?: boolean;
-  IsFromAdd?: boolean;
-  SpecId?: string;
+  Category: string;
+  Name: string;
+  IsFromEdit: boolean;
+  IsFromDuplicate: boolean;
+  IsFromAdd: boolean;
+  SpecId: string;
   Connector: string;
   Image: string;
   ServiceTypes: ServiceType[];

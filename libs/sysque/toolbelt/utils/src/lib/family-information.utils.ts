@@ -9,12 +9,14 @@ import {
   KickHandAndMachineBendSizeRangeVM,
 } from '../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
 import {
+  AddFamilyInformationData,
   ServiceType,
   connectorDescription,
 } from 'libs/sysque/toolbelt/feature/src/lib/models/family-information-model';
 import { IFamilyInformationItem } from '../../../feature/src/lib/components/add-family-information/add-family-information-types';
 import { LineGraphicsDialogConfig } from '../../../feature/src/lib/components/add-family-information/line-graphics';
 import { CreateServiceTypeDialogConfig } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type';
+import { ImageDescriptionType } from 'libs/sysque/shared/ui/src/lib/enums/image-description-type';
 
 //#region CableTray
 export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): SysqueSizeRangeItemsVM[] {
@@ -42,6 +44,34 @@ export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): 
   }
 
   return result;
+}
+
+export function setItem(item: AddFamilyInformationData){
+  let itemToAdd = {} as IFamilyInformationItem;
+  Object.assign(itemToAdd, {
+    itemType : item.ItemType,
+    fittingType : item.FittingType,
+    shape : item.Shape,
+    isHanger : item.IsHanger,
+    systemName : item.SystemName,
+    itemPath : decodeURIComponent(item.PathItem),
+    isFromAdd : item.IsFromAdd,
+    category : item.Category,
+    name : item.Name,
+    isFromEdit : item.IsFromEdit,
+    isFromDuplicate : item.IsFromDuplicate,
+    specId : item.SpecId,
+    image : item.Image,
+    manufacturer : item.Manufacturer,
+    sizeRange : item.SizeRange,
+    connectors : item.Connector,
+    bendRadius : item.BendRadius,
+    leadLength : item.LeadLength,
+    leadOutLength : item.LeadOutLength,
+    takeUp : item.TakeUp,
+    id : item.Id
+    });
+    return itemToAdd;
 }
 
 export function convertCableTraySysqueSizeRangeVMToString(sysqueSizeRangeItems: SysqueSizeRangeItemsVM[]): string {

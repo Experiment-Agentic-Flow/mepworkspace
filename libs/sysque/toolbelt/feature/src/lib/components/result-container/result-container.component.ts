@@ -276,8 +276,6 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.localStorageService.updateDispatchLocalStorage('AddToSystem', "true");
-
     this.resultContainerFacade.addToSystem(
       itemInfo,
       this.addFittingState.selectedSystem,
