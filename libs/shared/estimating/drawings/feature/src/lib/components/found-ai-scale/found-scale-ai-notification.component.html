@@ -6,13 +6,12 @@
       <p>{{ t('scaleMessage') }}</p>
       <div id="scaleDetectionFooterContainer">
         <label>
-        <input
-            type="checkbox"
-            (change)="onChecked()"
-          />
-          Don't show again
+          <input type="checkbox" (change)="onChecked()" />
+          {{t('scaleDoNotShowAgain')}}
         </label>
-        <button id="scaleDetectionCloseBtn" class="btn btn-primary" (click)="onCancelClicked()">{{ t('scaleClose') }}</button>
+        <button id="scaleDetectionCloseBtn" class="btn btn-primary" (click)="onCancelClicked()">
+          {{ t('scaleClose') }}
+        </button>
       </div>
     </div>
   </div>
