@@ -207,6 +207,8 @@
   "drawingAiScale": {
     "scaleHeader": "Schaal herkend",
     "scaleMessage": "De schaal van deze tekening is automatisch herkend. Controleer of deze correct is.",
+    "scaleClose": "Annuleren",
+    "scaleNotShow": "Niet meer tonen",
     "editDrawingAIScaleDetectionFailed": "Het is niet gelukt om de status van de schaaldetectie bij te werkenalance"
   }
 }
