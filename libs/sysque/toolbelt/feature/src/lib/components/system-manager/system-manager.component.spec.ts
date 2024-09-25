@@ -16,7 +16,7 @@ import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/
 import { GlobalConstants } from '../../constants/global-constants';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
-import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
+import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
@@ -38,6 +38,7 @@ describe('SystemManagerComponent', () => {
   let fixture: ComponentFixture<SystemManagerComponent>;
   let systemManagerFacade: ISystemManagerFacade;
   let event: Event;
+  let cd: { detectChanges: jest.Mock };
 
   beforeEach(() => {
     systemManagerFacade = {
@@ -66,7 +67,10 @@ describe('SystemManagerComponent', () => {
         SystemManagerRowTemplateModule,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: SYSTEM_MANAGER_FACADE_TOKEN, useValue: systemManagerFacade }],
+      providers: [
+        { provide: SYSTEM_MANAGER_FACADE_TOKEN, useValue: systemManagerFacade },
+        { provide: ChangeDetectorRef, useValue: cd }
+      ],
     }).compileComponents();
 
     systemManagerFacade = TestBed.inject(SYSTEM_MANAGER_FACADE_TOKEN);
@@ -1153,12 +1157,38 @@ describe('SystemManagerComponent', () => {
   it('should set draggedItemIndex on drag start', () => {
     // Arrange
     const mockEvent = { fromIndex: 2 } as any;
+    const rowTemplates = new QueryList<SystemManagerRowTemplateComponent>();
+    const rowTemplate1 = new SystemManagerRowTemplateComponent();
+    const rowTemplate2 = new SystemManagerRowTemplateComponent();
+    rowTemplate1.contextMenu = {
+      hideContextMenu: jest.fn(),
+      contextMenuVisibility: jest.fn(),
+      emitEvent: jest.fn(),
+      menuItems: [],
+      contextMenuItemSelected: null,
+      contextMenuOpened: null,
+      isContextMenuVisible: false,
+    };
+
+    rowTemplate2.contextMenu = {
+      hideContextMenu: jest.fn(),
+      contextMenuVisibility: jest.fn(),
+      emitEvent: jest.fn(),
+      menuItems: [],
+      contextMenuItemSelected: null,
+      contextMenuOpened: null,
+      isContextMenuVisible: false,
+    };
+    rowTemplates.reset([rowTemplate1, rowTemplate2]);
+    component.rowTemplates = rowTemplates;
 
     // Act
     component.onDragStart(mockEvent);
 
     // Assert
     expect(component.draggedItemIndex).toBe(2);
+    expect(rowTemplate1.contextMenu.hideContextMenu).toHaveBeenCalled();
+    expect(rowTemplate2.contextMenu.hideContextMenu).toHaveBeenCalled();
   });
 
   it('should do nothing if start position is same with end position', () => {
