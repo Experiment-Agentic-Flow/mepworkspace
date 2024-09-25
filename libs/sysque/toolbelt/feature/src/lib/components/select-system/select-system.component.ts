@@ -24,6 +24,7 @@ import {
 } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysqueSelectBoxComponent } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
+import { getMaxContentWidth } from '../../../../../../shared/ui/src/lib/utils/common.utils';
 
 @Component({
   selector: 'sysque-select-system',
@@ -146,26 +147,7 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
   }
 
   private getMaxContentWidth(items: string[]): string {
-    let maxWidth = 0;
-
-    // Create a temporary element to measure text width
-    const tempElement = document.createElement('div');
-    tempElement.style.position = 'absolute';
-    tempElement.style.visibility = 'hidden';
-    tempElement.style.whiteSpace = 'nowrap';
-    document.body.appendChild(tempElement);
-
-    // Iterate through all items and calculate the widest one
-    items.forEach((item) => {
-      tempElement.innerText = item;
-      const itemWidth = tempElement.offsetWidth;
-      if (itemWidth > maxWidth) {
-        maxWidth = itemWidth;
-      }
-    });
-
-    // Remove the temporary element after calculation
-    document.body.removeChild(tempElement);
+    let maxWidth = Number(getMaxContentWidth(items));
 
     const selectBoxWidth = this.selectBox?.getSelectBoxWidth();
 

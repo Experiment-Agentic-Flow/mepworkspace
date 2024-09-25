@@ -6,6 +6,7 @@ import { Component, ElementRef, EventEmitter, HostListener, Input, NgZone, OnIni
 import { CheckBoxConfig } from 'libs/sysque/shared/ui/src/lib/models/check-box-config';
 import { PanelDetails } from '../../../models/panel-detail';
 import { DxSelectBoxComponent } from 'devextreme-angular';
+import { getMaxContentWidth } from '../../../../../../../shared/ui/src/lib/utils/common.utils';
 
 @Component({
   selector: 'sysque-panel-system',
@@ -73,26 +74,7 @@ export class PanelSystemComponent {
   }
 
   private getMaxContentWidth(items: string[]): string {
-    let maxWidth = 0;
-
-    // Create a temporary element to measure text width
-    const tempElement = document.createElement('div');
-    tempElement.style.position = 'absolute';
-    tempElement.style.visibility = 'hidden';
-    tempElement.style.whiteSpace = 'nowrap';
-    document.body.appendChild(tempElement);
-
-    // Iterate through all items and calculate the widest one
-    items.forEach((item) => {
-      tempElement.innerText = item;
-      const itemWidth = tempElement.offsetWidth;
-      if (itemWidth > maxWidth) {
-        maxWidth = itemWidth;
-      }
-    });
-
-    // Remove the temporary element after calculation
-    document.body.removeChild(tempElement);
+    let maxWidth = Number(getMaxContentWidth(items));
 
     const selectBoxWidth = this.panelDxSelectBox?.instance?.element()?.getBoundingClientRect()?.width;
 
