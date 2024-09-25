@@ -4,7 +4,12 @@ import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { SearchService } from '../../services/search.service';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { ProductCore, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
-import { GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import {
+  FILTER_INITIAL_STATE,
+  FiltersType,
+  GRID_COLUMN_COUNT_FOUR,
+  GRID_COLUMN_COUNT_THREE,
+} from '@hcworkspace/vendorweb3d/search/model';
 
 @Component({
   selector: 'mep-search',
@@ -35,6 +40,7 @@ export class SearchComponent implements OnInit {
 
   ngOnInit() {
     this.searchService.loadTreeData();
+    this.setDefaultFilters();
     this.searchFacade.selectSchedule$
       .pipe(
         takeUntil(this.unsubscribe),
@@ -96,5 +102,12 @@ export class SearchComponent implements OnInit {
 
   getColumnsCount(browseCategory) {
     return browseCategory ? GRID_COLUMN_COUNT_THREE : GRID_COLUMN_COUNT_FOUR;
+  }
+
+  setDefaultFilters() {
+    const filtersModified: FiltersType = {
+      ...FILTER_INITIAL_STATE,
+    };
+    this.searchFacade.setFilters(filtersModified);
   }
 }
