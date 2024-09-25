@@ -1,11 +1,12 @@
 import { Component, Input, Output, OnChanges, SimpleChanges, EventEmitter, OnDestroy } from '@angular/core';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Subject } from "rxjs";
+import { OverlaySettingsService } from '../../services/overlay-settings.service';
 
 @Component({
   selector: 'mep-overlay-settings',
   templateUrl: './overlay-settings.component.html',
   styleUrls: ['./overlay-settings.component.scss'],
+  providers: [OverlaySettingsService]
 })
 export class OverlaySettingsComponent implements OnChanges, OnDestroy {
   readonly activeTransparencyDefault = 0;
@@ -59,8 +60,7 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
 
   unsubscribe$ = new Subject<void>();
 
-  constructor(
-    private canvasManager: CanvasManager) {}
+  constructor(private overlaySettingsService: OverlaySettingsService) {}
   
   ngOnChanges(changes: SimpleChanges) {
     this.loadEntries();
@@ -91,10 +91,10 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
       this.entries[index].isDisabled = hide;
 
       if (hide) {
-        this.canvasManager.hideImage(isOverlayImage);
+        this.overlaySettingsService.hideImage(isOverlayImage);
       } else {
         const opacity = this.transparencyToOpacity(this.entries[index].transparency);
-        this.canvasManager.showImage(isOverlayImage, opacity);
+        this.overlaySettingsService.showImage(isOverlayImage, opacity);
       }
 
       if (isOverlayImage){
@@ -114,7 +114,7 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
     const opacity = this.transparencyToOpacity(newTransparency);
     
     // update image immediately
-    this.canvasManager.changeImageOpacity(isOverlayImage, opacity);
+    this.overlaySettingsService.changeImageOpacity(isOverlayImage, opacity);
 
     // emit result so parent can save the change somewhere
     this.changedOverlaySettings.emit({isOverlayImage: isOverlayImage, transparency: newTransparency});
@@ -126,7 +126,7 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
     this.entries[index].color = newColor;
 
     // update image immediately
-    this.canvasManager.changeImageColor(isOverlayImage, newColor);
+    this.overlaySettingsService.changeImageColor(isOverlayImage, newColor);
 
     // emit result so parent can save the change somewhere
     this.changedOverlaySettings.emit({isOverlayImage: isOverlayImage, color: newColor});

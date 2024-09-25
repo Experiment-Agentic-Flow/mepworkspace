@@ -840,7 +840,7 @@ export class GlobalConstants {
 
   public static ConvertSystemBody = 'The object data will migrate to:';
   public static RetainTheExistingObjectData = 'Retain the following existing object data';
-  public static AlertNameConvertSystem = 'Caution1';
+  public static AlertNameConvertSystem = 'Caution';
   public static IgnoreMessageForSysQueSession = 'Ignore this message for this SysQue session';
   public static ServiceTypeNameAndColor = 'Service Type Name and Color';
   public static ConduitIdNumberAndFilter = 'Conduit ID, Conduit Number, and Conduit Filter';
@@ -990,7 +990,7 @@ export class GlobalConstants {
 
   //#region Dockable Error Messages
 
-  public static DUPLICATE = 'Duplicate';
+  public static NO_DUPLICATE_TYPE = 'NoDuplicateType';
   public static WORKSHARING_SYNC = 'WorksharingSync';
   public static PROCESSING_NO_ACCESS = 'ProcessingNoAccess';
   public static PROCESSING_NO_ACTIVE_DOCUMENT = 'ProcessingNoActiveDocument';

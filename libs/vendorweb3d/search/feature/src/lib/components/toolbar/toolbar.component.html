@@ -1,22 +1,14 @@
 <div class="button-container">
+  <dx-button [icon]="icon" [text]="text" type="normal" class="action-btn hide-categories" stylingMode="text" (onClick)="toggleButton()">
+  </dx-button>
+  <div class="vertical-line"></div>
   <dx-button
-  icon="/assets/images/icons/view-grid-black.svg"
-  text="Hide Categories"
-  type="normal"
-  class="action-btn"
-  stylingMode="text"
-  (onClick)="toggleButton()"
->
-</dx-button>
-<div class="vertical-line"></div>
-<dx-button
-  icon="/assets/images/icons/homepage-icon.svg"
-  text="Home Page"
-  type="normal"
-  class="action-btn"
-  stylingMode="text"
-  (onClick)="navigateToHomePage()"
->
-</dx-button>
+    icon="/assets/images/icons/homepage-icon.svg"
+    text="Home Page"
+    type="normal"
+    class="action-btn"
+    stylingMode="text"
+    (onClick)="navigateToHomePage()"
+  >
+  </dx-button>
 </div>
-

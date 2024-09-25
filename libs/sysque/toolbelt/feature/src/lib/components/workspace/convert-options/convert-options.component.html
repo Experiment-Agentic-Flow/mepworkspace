@@ -11,7 +11,7 @@
 
     <hr class="divider"/>
 
-    <div class="coupling-aligment-container">
+    <div *ngIf="showAlignmentOptions" class="coupling-aligment-container">
       <label class="alignment-label">{{ selectCouplingAlignmentLabel }}</label>
       <div class="radio-button-container">
         <mat-radio-group [(ngModel)]="selectedAlignment" (change)="alignmentChange($event)">

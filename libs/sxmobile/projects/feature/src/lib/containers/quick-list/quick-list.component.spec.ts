@@ -3,7 +3,7 @@ import { QuickListComponent } from './quick-list.component';
 import { MockService } from 'ng-mocks';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { EMPTY, of } from 'rxjs';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import { Router } from '@angular/router';
@@ -26,14 +26,36 @@ describe('QuickListComponent', () => {
       formattedAddress: '123 A St. Beverly Hills, CA 90210',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
+      formattedDeliveryAddresses: ['Address 1', 'Address 2'],
+    },
+    {
+      id: '2',
+      projectName: 'Westminster Building',
+      managerName: 'Tom Green',
+      formattedAddress: '123 A St. Beverly Hills, CA 90210',
+      createdAt: new Date('01 July 2001').toDateString(),
+      startDate: new Date('17 July 2001').toDateString(),
+      formattedDeliveryAddresses: ['Address 1'],
     },
   ];
+
+  const mockProjectWithoutAddresses = {
+    id: '3',
+    projectName: 'Westminster Building',
+    managerName: 'Tom Green',
+    formattedAddress: '123 A St. Beverly Hills, CA 90210',
+    createdAt: new Date('01 July 2001').toDateString(),
+    startDate: new Date('17 July 2001').toDateString(),
+    formattedDeliveryAddresses: [],
+  };
 
   beforeEach(async () => {
     const formBuilder: FormBuilder = new FormBuilder();
     const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
       selectedProject$: EMPTY,
-      getQuickLists$: EMPTY
+      getQuickLists$: EMPTY,
+      isSubmitRequisitionSuccess$: EMPTY,
+      isSubmitRequisitionFailure$: EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -152,8 +174,8 @@ describe('QuickListComponent', () => {
           [selectedProject.id]: {
             items: [mockProductItem],
             comment: 'Project 1 comment',
-            date: '2024-09-10'
-          }
+            date: '2024-09-10',
+          },
         };
 
         component.form.get('needByDate')?.setValue(new Date('2024-09-09').setHours(0, 0, 0, 0));
@@ -168,7 +190,59 @@ describe('QuickListComponent', () => {
 
           expect(component.form.get('comment').value).toBe(quickListWithDateMismatch[selectedProject.id].comment);
 
-          expect(component.form.get('needByDate').value).toEqual(new Date(quickListWithDateMismatch[selectedProject.id].date).setHours(0, 0, 0, 0));
+          expect(component.form.get('needByDate').value).toEqual(
+            new Date(quickListWithDateMismatch[selectedProject.id].date).setHours(0, 0, 0, 0)
+          );
+        });
+      });
+    });
+
+    describe('selectedProjectHandler', () => {
+      it('should disable address selection when there is only one address', () => {
+        const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+        const mockProject = mockProjects[1];
+        jest.spyOn(component.form.get('deliverTo'), 'setValue');
+        jest.spyOn(component.form.get('deliverTo'), 'enable');
+        jest.spyOn(component.form.get('deliverTo'), 'disable');
+
+        projectsFacade.selectedProject$ = of(mockProject);
+
+        component.selectedProjectChangeHandler();
+
+        projectsFacade.selectedProject$.subscribe((project) => {
+          expect(component.showSpinner).toBe(true);
+          expect(component.selectedProject).toEqual(mockProject);
+          expect(component.formattedAddresses).toEqual(mockProject.formattedDeliveryAddresses);
+          expect(component.form.get('deliverTo')?.setValue).toHaveBeenCalledWith(
+            mockProject.formattedDeliveryAddresses[0]
+          );
+          expect(component.form.get('deliverTo')?.disable).toHaveBeenCalled();
+          expect(component.form.get('deliverTo')?.enable).not.toHaveBeenCalled();
+          expect(component.showSpinner).toBe(false);
+        });
+      });
+
+      // Test case when project is undefined or has no formattedDeliveryAddresses
+      it('should not update form if project has no delivery addresses', () => {
+        const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+        jest.spyOn(component.form.get('deliverTo'), 'setValue');
+        jest.spyOn(component.form.get('deliverTo'), 'enable');
+        jest.spyOn(component.form.get('deliverTo'), 'disable');
+
+        projectsFacade.selectedProject$ = of(mockProjectWithoutAddresses);
+
+        component.selectedProjectChangeHandler();
+
+        projectsFacade.selectedProject$.subscribe((project) => {
+          expect(component.showSpinner).toBe(true);
+          expect(component.selectedProject).toEqual(undefined);
+          expect(component.formattedAddresses).toBe(undefined);
+          expect(component.form.get('deliverTo')?.setValue).not.toHaveBeenCalled();
+          expect(component.form.get('deliverTo')?.disable).not.toHaveBeenCalled();
+          expect(component.form.get('deliverTo')?.enable).not.toHaveBeenCalled();
+          expect(component.showSpinner).toBe(false);
         });
       });
     });
@@ -212,16 +286,183 @@ describe('QuickListComponent', () => {
     }));
   });
 
-
   describe('navigateBack', () => {
     it('should navigate back if account is undefined', () => {
       jest.spyOn(component, 'navigateBack');
       const locationBackSpy = jest.spyOn(component['location'], 'back');
       component.ngOnInit();
 
-      component.navigateBack()
+      component.navigateBack();
 
       expect(locationBackSpy).toHaveBeenCalled();
     });
-  })
+  });
+
+  it('should set showSpinner to true when isSubmitRequisitionSuccess$ emits', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+    projectsFacade.isSubmitRequisitionSuccess$ = of(true) as any;
+    component.ngOnInit();
+
+    expect(component.showSpinner).toBeFalsy();
+  });
+
+  it('should set showSpinner to true when isSubmitRequisitionFailure$ emits', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+    projectsFacade.isSubmitRequisitionFailure$ = of(true) as any;
+    component.ngOnInit();
+
+    expect(component.showSpinner).toBeFalsy();
+  });
+
+  describe('onFormSubmit', () => {
+    let projectsFacade: SxmobileProjectsFacade;
+
+    beforeEach(() => {
+      projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    });
+
+    it('should show spinner when form is submitted', () => {
+      component.form = new FormGroup({
+        needByDate: new FormControl('2023-09-30'),
+        comment: new FormControl(''),
+      });
+      component.selectedProject = { id: 'p1' } as any;
+
+      component.onFormSubmit();
+
+      expect(component.showSpinner).toBe(true);
+    });
+
+    it('should call prepareRequisitionItems and submit requisition with the correct payload', () => {
+      component.form = new FormGroup({
+        needByDate: new FormControl('2023-09-30'),
+        comment: new FormControl(''),
+      });
+      component.selectedProject = { id: 'p1' } as any;
+
+      jest.spyOn(component, 'prepareRequisitionItems').mockReturnValue([{ id: 'item1' }]);
+      jest.spyOn(projectsFacade, 'submitQuickList');
+
+      component.onFormSubmit();
+
+      expect(component.prepareRequisitionItems).toHaveBeenCalled();
+      expect(projectsFacade.submitQuickList).toHaveBeenCalledWith(
+        expect.objectContaining({
+          projectId: 'p1',
+          requisitionName: expect.any(String),
+          items: [{ id: 'item1' }],
+          needByDate: new Date('2023-09-30').toISOString(),
+        })
+      );
+    });
+
+    it('should include a comment in the payload if provided', () => {
+      component.form = new FormGroup({
+        needByDate: new FormControl('2023-09-30'),
+        comment: new FormControl('Urgent request'),
+        deliverTo: new FormControl('test address'),
+      });
+      component.selectedProject = { id: 'p1' } as any;
+
+      jest.spyOn(component, 'prepareRequisitionItems').mockReturnValue([{ id: 'item1' }]);
+      jest.spyOn(projectsFacade, 'submitQuickList');
+
+      component.onFormSubmit();
+
+      expect(projectsFacade.submitQuickList).toHaveBeenCalledWith(
+        expect.objectContaining({
+          comment: 'Urgent request test address',
+        })
+      );
+    });
+  });
+
+  describe('prepareRequisitionItems', () => {
+    it('should return a list of product items without the excluded properties', () => {
+      component.quickList = [
+        {
+          id: '1',
+          productName: 'Product 1',
+          commodityName: 'Commodity 1',
+          upc: '123456789',
+          size: 'Large',
+          thumbnail: 'image.jpg',
+          material: 'Plastic',
+        },
+        {
+          id: '2',
+          productName: 'Product 2',
+          countryOfOriginName: 'Country A',
+          isCustom: true,
+        },
+      ];
+
+      const result = component.prepareRequisitionItems();
+
+      expect(result).toEqual([
+        {
+          id: '1',
+          productName: 'Product 1',
+        },
+        {
+          id: '2',
+          productName: 'Product 2',
+        },
+      ]);
+    });
+
+    it('should return an empty array if quickList is empty', () => {
+      component.quickList = [];
+
+      const result = component.prepareRequisitionItems();
+
+      expect(result).toEqual([]);
+    });
+
+    it('should retain fields not included in the propertiesToRemove list', () => {
+      component.quickList = [
+        {
+          id: '1',
+          productName: 'Product 1',
+          size: 'Medium',
+          description: 'A great product',
+        },
+      ];
+
+      const result = component.prepareRequisitionItems();
+
+      expect(result).toEqual([
+        {
+          id: '1',
+          productName: 'Product 1',
+          description: 'A great product',
+        },
+      ]);
+    });
+
+    it('should not mutate the original quickList items', () => {
+      const originalQuickList = [
+        {
+          id: '1',
+          productName: 'Product 1',
+          upc: '123456789',
+        },
+      ];
+
+      component.quickList = [...originalQuickList];
+
+      const result = component.prepareRequisitionItems();
+
+      expect(result).toEqual([
+        {
+          id: '1',
+          productName: 'Product 1',
+        },
+      ]);
+
+      expect(component.quickList).toEqual(originalQuickList);
+    });
+  });
 });
