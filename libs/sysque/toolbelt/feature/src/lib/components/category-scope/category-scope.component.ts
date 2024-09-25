@@ -125,7 +125,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     if (
       this.categoryFacade.getSysqueConnectState() &&
       this.dockedState.selectedCategory !== GlobalConstants.Conduit &&
-      this.dockedState.selectedCategory !== GlobalConstants.CableTray
+      !this.isTrayItem(this.dockedState.selectedCategory)
     ) {
       return;
     }
@@ -149,6 +149,21 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
     this.acrylicSurfaceService.show();
     this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
+  }
+
+  /**
+   * Checks if the given shape is a tray item.
+   * @param shape - The shape to check.
+   * @returns `true` if the shape is a tray item, `false` otherwise.
+   */
+  private isTrayItem(shape: string): boolean {
+    return (
+      shape === GlobalConstants.WireWay ||
+      shape === GlobalConstants.ChannelCableTray ||
+      shape === GlobalConstants.LadderCableTray ||
+      shape === GlobalConstants.WireMeshCableTray ||
+      shape === GlobalConstants.BusWay
+    );
   }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
@@ -331,7 +346,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       case GlobalConstants.Edit: {
         const famInfoItem = item as IFamilyInformationItem;
         famInfoItem.isFromEdit = true;
-        famInfoItem.isFromDuplicate = false;
+        famInfoItem.isFromDuplicate = false;       
         this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         this.acrylicSurfaceService.show();
         break;
