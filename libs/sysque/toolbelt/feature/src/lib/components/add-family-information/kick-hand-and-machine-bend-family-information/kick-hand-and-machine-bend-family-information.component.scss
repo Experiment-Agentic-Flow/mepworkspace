@@ -10,6 +10,11 @@
   word-wrap: break-word
 }
 
+::ng-deep .dx-tabpanel-tabs-position-top .dx-tabs-wrapper {
+  background: transparent !important;
+  width: 280px !important;
+}
+
 .sysque-alert {
   width: 100%;
   padding-left: 20px;

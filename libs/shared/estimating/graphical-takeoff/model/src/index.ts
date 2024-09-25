@@ -3,6 +3,7 @@ export * from './lib/canvas-command.model';
 export * from './lib/canvas-style';
 export * from './lib/canvas-tool';
 export * from './lib/canvasCommand';
+export * from './lib/enums/canvas-mode.enum';
 export * from './lib/fabric-objects/annotation/fabric.annotation';
 export * from './lib/fabric-objects/annotation/fabric.area-takeoff-annotation';
 export * from './lib/fabric-objects/annotation/fabric.arrow-annotation';

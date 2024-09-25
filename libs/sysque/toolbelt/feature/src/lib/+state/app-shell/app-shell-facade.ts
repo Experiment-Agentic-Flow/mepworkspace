@@ -55,12 +55,7 @@ export class AppShellFacade implements IAppShellFacade {
     this.receiveMessageHandler.registerController(
       new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService, this.dockableMessagesService, this.acrylicSurfaceService)
     );
-  }
-
-  public getExistingFittings(): Item[] | undefined {
-   const result = this.localStorageService.getStorage(GlobalConstants.EXISTING_DOCK_STATE) as SysqueElectricalState;
-   return result?.fittingList ;
-  }
+  } 
 
   public dispatchShowSysquePopupAction(action: any): void {
     this.store.dispatch(ShowSysquePopupAction(action));
@@ -120,12 +115,12 @@ export class AppShellFacade implements IAppShellFacade {
     this.store.dispatch(InitializeRootPath());
   }
 
-  public downloadMissingFamilies(): Observable<boolean> {
-    return this.backendService.downloadMissingFamilies();
-  }
-
   public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
     return this.backendService.checkIfMissingFamilies();
+  }
+
+  public downloadMissingFamilies(): Observable<boolean> {
+    return this.backendService.downloadMissingFamilies();
   }
 
   public checkInvalidShortcuts(): Observable<ElectricalSettingsReturnCodes> {
@@ -135,5 +130,21 @@ export class AppShellFacade implements IAppShellFacade {
 
   public updateLocalStorage(key: string, value: any): void {
     this.localStorageService.updateDispatchLocalStorage(key, value);
+  }
+
+  public updateGenericFittings(): Observable<DownloadFamiliesReturnCodes>{
+    return this.backendService.updateGenericFittings();
+  }
+
+  public downloadUnreferencedFamilies(systemName: string): Observable<boolean> {
+    return this.backendService.downloadUnreferencedFamilies(systemName);
+  }
+
+  public checkIfUnreferencedFamilies(systemName: string): Promise<DownloadFamiliesReturnCodes> {
+    return this.backendService.checkIfUnreferencedFamilies(systemName);
+  }
+
+  public getLocalStorage(key: string): any {
+    return this.localStorageService.getStorage(key);
   }
 }

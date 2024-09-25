@@ -4,9 +4,6 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElectricalToolbeltComponent } from './electrical-toolbelt.component';
-import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
-import { RotateElementComponent } from '../rotate-element/rotate-element.component';
-import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
 import { provideMockStore } from '@ngrx/store/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { RotateElementDirection } from '../models/rotate-element-direction';
@@ -36,7 +33,6 @@ const initialState = {
 describe('ElectricalToolbeltComponent', () => {
   let component: ElectricalToolbeltComponent;
   let fixture: ComponentFixture<ElectricalToolbeltComponent>;
-  let store: Store<ToolBeltState>;
   let facade: IToolbeltFacade;
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
 
@@ -54,6 +50,7 @@ describe('ElectricalToolbeltComponent', () => {
   facade.rotateElement = jest.fn();
   facade.shiftElement = jest.fn();
   facade.sendPopupRoutingAction = jest.fn();
+  facade.updateDispatchLocalStorage = jest.fn();
 
   beforeEach(async () => {
     acrylicSurfaceService = {
@@ -75,7 +72,6 @@ describe('ElectricalToolbeltComponent', () => {
   });
 
   beforeEach(() => {
-    store = TestBed.inject(Store);
     fixture = TestBed.createComponent(ElectricalToolbeltComponent);
     component = fixture.componentInstance;
     acrylicSurfaceService = TestBed.inject(AcrylicSurfaceService) as jest.Mocked<AcrylicSurfaceService>;
@@ -173,7 +169,7 @@ describe('ElectricalToolbeltComponent', () => {
     });
 
     component.handleStorageEvent(event);
-    expect(component.selectionExist).toBe(true);
+    expect(component.selectionExists).toBe(true);
   });
 
   it('should show SysquePopup for "Add Data Parameters"', () => {
@@ -183,27 +179,11 @@ describe('ElectricalToolbeltComponent', () => {
       items: [{ itemName: 'Add Data SubMenu', itemIcon: 'Add Data SubMenu Icon', disabled: false }],
     };
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
-    component.selectionExist = true;
+    component.selectionExists = true;
 
     component.showSysquePopup(item);
 
     expect(item.items[0].disabled).toBe(false);
-    expect(component.itemName).toBe(item.itemName);
-    expect(sendPopupRoutingActionSpy).not.toHaveBeenCalled();
-  });
-
-  it('should show SysquePopup for "Add Data Parameters" with disabled submenu item', () => {
-    const item: ToolItem = {
-      itemName: 'Add Data Parameters',
-      itemIcon: 'Add Data ParametersIcon',
-      items: [{ itemName: 'Add Data SubMenu', itemIcon: 'Add Data SubMenu Icon', disabled: true }],
-    };
-    const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
-    component.selectionExist = false;
-
-    component.showSysquePopup(item);
-
-    expect(item.items[0].disabled).toBe(true);
     expect(component.itemName).toBe(item.itemName);
     expect(sendPopupRoutingActionSpy).not.toHaveBeenCalled();
   });
@@ -255,7 +235,7 @@ describe('ElectricalToolbeltComponent', () => {
   it('should not disable item if selection and selected system exist', () => {
     const dockedState = new SysqueElectricalState();
     dockedState.selectedSystem = 'test';
-    component.selectionExist = true;
+    component.selectionExists = true;
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
     const item: MenuItem = {
       itemName: 'Convert System',
@@ -264,12 +244,12 @@ describe('ElectricalToolbeltComponent', () => {
     expect(component.isItemDisabled(item)).toBe(false);
   });
 
-  it('should not disable item if it is not in the specified list', () => {
+  it('should disable item if selection does not exist', () => {
     const item: MenuItem = {
       itemName: 'Go To System',
       itemIcon: '',
     };
-    expect(component.isItemDisabled(item)).toBe(false);
+    expect(component.isItemDisabled(item)).toBe(true);
   });
 
   it('should show acrylic surface for item names not in the list', () => {
@@ -338,4 +318,35 @@ describe('ElectricalToolbeltComponent', () => {
     expect(acrylicSurfaceService.show).not.toHaveBeenCalled();
   });
 
+  it('should update local storage with DOWNLOAD_MISSING_FAMILIES key', () => {
+    // Arrange
+    const item: ToolItem = {
+      itemName: GlobalConstants.DownloadMissingFamiliesToolbelt,
+      itemIcon: '',
+      items: [],
+    };
+    jest.spyOn(facade, 'updateDispatchLocalStorage');
+
+    // Act
+    component.showSysquePopup(item);
+
+    // Assert
+    expect(facade.updateDispatchLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_MISSING_FAMILIES, 'true');
+  });
+
+  it('should update local storage with UPDATE_FAMILIES key', () => {
+    // Arrange
+    const item: ToolItem = {
+      itemName: GlobalConstants.UpdateFamilies,
+      itemIcon: '',
+      items: [],
+    };
+    jest.spyOn(facade, 'updateDispatchLocalStorage');
+
+    // Act
+    component.showSysquePopup(item);
+
+    // Assert
+    expect(facade.updateDispatchLocalStorage).toHaveBeenCalledWith(GlobalConstants.UPDATE_FAMILIES, 'true');
+  });
 });

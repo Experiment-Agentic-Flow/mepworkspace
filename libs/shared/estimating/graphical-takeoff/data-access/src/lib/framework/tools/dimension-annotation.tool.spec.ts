@@ -1,8 +1,11 @@
-import { DecorationSpecialTypes } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { DecorationSpecialTypes, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
-import Constants, { MODES } from '../config/constants';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
@@ -22,6 +25,7 @@ describe('DimensionLineTool', () => {
   let canvas: Canvas;
   let dataSerializer: DataSerializer;
   let objectFactory: ObjectFactory;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
 
   let spyResults;
@@ -35,6 +39,12 @@ describe('DimensionLineTool', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -100,17 +110,19 @@ describe('DimensionLineTool', () => {
 
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
 
-    ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
 
-    subject = new DimensionAnnotationTool(
-      connection,
-      dataSerializer,
-      decoration,
-      objectFactory,
-      workspaceUtil,
-      utilities
-    );
+    subject = TestBed.configureTestingModule({
+      providers: [
+        { provide: Connection, useValue: connection },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: Decoration, useValue: decoration },
+        { provide: ObjectFactory, useValue: objectFactory },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(DimensionAnnotationTool);
     subject.initialize(canvas);
   });
 

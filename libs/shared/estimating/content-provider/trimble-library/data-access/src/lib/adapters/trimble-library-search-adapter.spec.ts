@@ -7,10 +7,15 @@ import {
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import { TrimbleContentListItem } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
+
+import {
+  ExtendedDiscoveryItem,
+  TrimbleContentListItem,
+} from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { TrimbleLibrarySearchAdapter } from './trimble-library-search-adapter';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 describe('TrimbleLibrarySearchAdapter', () => {
   let adapter: TrimbleLibrarySearchAdapter;
@@ -18,8 +23,15 @@ describe('TrimbleLibrarySearchAdapter', () => {
   let discoverySearchAdapter: DiscoverySearchAdapter;
 
   beforeEach(() => {
-    trimbleContentExplorerApi = MockService(TrimbleContentExplorerApi, { getExtendedData: () => of([]) });
-    trimbleContentExplorerApi.extendedData$ = new BehaviorSubject<TrimbleContentListItem[]>([]);
+    trimbleContentExplorerApi = MockService(TrimbleContentExplorerApi, {
+      updateDiscoveryItemsWithCustomProperties(discoveryItems, laborUnits) {
+        return Promise.resolve(
+          discoveryItems.map((item) => ({
+            ...item,
+          }))
+        );
+      },
+    });
 
     discoverySearchAdapter = MockService(DiscoverySearchAdapter, {
       laborUnits: LaborUnits.TrimbleLabor,
@@ -34,7 +46,10 @@ describe('TrimbleLibrarySearchAdapter', () => {
         { provide: DiscoverySearchAdapter, useValue: discoverySearchAdapter },
       ],
     });
-    adapter = new TrimbleLibrarySearchAdapter(trimbleContentExplorerApi, discoverySearchAdapter);
+    adapter = new TrimbleLibrarySearchAdapter(
+      discoverySearchAdapter,
+      trimbleContentExplorerApi
+    );
   });
 
   it('should create an instance', () => {
@@ -63,7 +78,6 @@ describe('TrimbleLibrarySearchAdapter', () => {
         const pagedSearchParams = { pageNumber: 1, pageSize: 10, searchTerm: 'cable' } as PagedSearchParams;
 
         jest.spyOn(discoverySearchAdapter, 'runPagedSearchQuery').mockReturnValue(of(searchResult));
-        (trimbleContentExplorerApi.extendedData$ as BehaviorSubject<TrimbleContentListItem[]>).next([]);
 
         const result = [];
         adapter.runPagedSearchQuery(pagedSearchParams).subscribe((results) => {
@@ -75,8 +89,10 @@ describe('TrimbleLibrarySearchAdapter', () => {
       }));
     });
 
-    it('should return input list with same items and properties when no custom data was found', fakeAsync(async () => {
-      const topazItem = {
+    it('should call updateDiscoveryItemsWithCustomProperties from trimbleContentExplorerApi with corect data', fakeAsync(async () => {
+      const pagedSearchParams = { pageNumber: 1, pageSize: 10, searchTerm: 'cable' } as PagedSearchParams;
+
+      const discoveryItem: DiscoveryItem = {
         catalogNumber: 'catalog-number-1',
         id: 'component-id-1',
         itemDescription: 'description-1',
@@ -95,15 +111,10 @@ describe('TrimbleLibrarySearchAdapter', () => {
         color: 'color-1',
         finish: 'finish-1',
       };
-      const pagedSearchParams = { pageNumber: 1, pageSize: 10, searchTerm: 'cable' } as PagedSearchParams;
 
-      jest
-        .spyOn(discoverySearchAdapter, 'runPagedSearchQuery')
-        .mockReturnValue(of({ totalCount: 1, data: [topazItem] } as PagedSearchResults));
-
-      (trimbleContentExplorerApi.extendedData$ as BehaviorSubject<TrimbleContentListItem[]>).next([
-        { sourceIdentifier: 'component-id-1-no', itemProps: { netPrice: 900 } } as TrimbleContentListItem,
-      ]);
+      jest.spyOn(discoverySearchAdapter, 'runPagedSearchQuery').mockReturnValue(of({ totalCount: 1, data: [discoveryItem] } as PagedSearchResults));
+      
+      const explorerSpy = jest.spyOn(trimbleContentExplorerApi, 'updateDiscoveryItemsWithCustomProperties');
 
       const result = [];
       adapter.runPagedSearchQuery(pagedSearchParams).subscribe((results) => {
@@ -111,304 +122,8 @@ describe('TrimbleLibrarySearchAdapter', () => {
       });
       tick(100);
 
-      await expect(result[0].totalCount).toEqual(1);
-      await expect(result[0].data[0]).toEqual(topazItem);
+      await expect(explorerSpy).toHaveBeenCalledWith([discoveryItem], LaborUnits.TrimbleLabor);
     }));
-
-    it('should return item with updated unitPrice when custom data was found', fakeAsync(async () => {
-      const topazItem = {
-        catalogNumber: 'catalog-number-1',
-        id: 'component-id-1',
-        itemDescription: 'description-1',
-        itemType: 'class-1',
-        installationType: 'installation-type-1',
-        laborHours: 1000,
-        laborQuantity: 0,
-        manufacturerName: 'manufacturer-name-1',
-        measureType: 'measure-type-1',
-        size: 'component-name-1',
-        priceQuantity: 0,
-        unitPrice: 1000,
-        modelSources: [],
-        laborValues: {},
-        material: 'material-1',
-        color: 'color-1',
-        finish: 'finish-1',
-      };
-      const expectedItem = {
-        catalogNumber: 'catalog-number-1',
-        id: 'component-id-1',
-        itemDescription: 'description-1',
-        itemType: 'class-1',
-        installationType: 'installation-type-1',
-        laborHours: 1000,
-        laborQuantity: 0,
-        manufacturerName: 'manufacturer-name-1',
-        measureType: 'measure-type-1',
-        size: 'component-name-1',
-        priceQuantity: 0,
-        unitPrice: 900,
-        modelSources: [],
-        laborValues: {},
-        material: 'material-1',
-        color: 'color-1',
-        finish: 'finish-1',
-      };
-      const pagedSearchParams = { pageNumber: 1, pageSize: 10, searchTerm: 'cable' } as PagedSearchParams;
-
-      jest
-        .spyOn(discoverySearchAdapter, 'runPagedSearchQuery')
-        .mockReturnValue(of({ totalCount: 1, data: [topazItem] } as PagedSearchResults));
-
-      (trimbleContentExplorerApi.extendedData$ as BehaviorSubject<TrimbleContentListItem[]>).next([
-        { sourceIdentifier: 'component-id-1', itemProps: { netPrice: 900 } } as TrimbleContentListItem,
-      ]);
-
-      const result = [];
-      adapter.runPagedSearchQuery(pagedSearchParams).subscribe((results) => {
-        result.push(results);
-      });
-      tick(100);
-
-      await expect(result[0].totalCount).toEqual(1);
-      await expect(result[0].data[0]).toEqual(expectedItem);
-    }));
-
-    it('should return item with updated laborHours from custom data when labor units from discoverySearch is TrimbleLabor', fakeAsync(async () => {
-      const topazItem = {
-        catalogNumber: 'catalog-number-1',
-        id: 'component-id-1',
-        itemDescription: 'description-1',
-        itemType: 'class-1',
-        installationType: 'installation-type-1',
-        laborHours: 1000,
-        laborQuantity: 0,
-        manufacturerName: 'manufacturer-name-1',
-        measureType: 'measure-type-1',
-        size: 'component-name-1',
-        priceQuantity: 0,
-        unitPrice: 1000,
-        modelSources: [],
-        laborValues: {},
-        material: 'material-1',
-        color: 'color-1',
-        finish: 'finish-1',
-      };
-      const expectedItem = {
-        catalogNumber: 'catalog-number-1',
-        id: 'component-id-1',
-        itemDescription: 'description-1',
-        itemType: 'class-1',
-        installationType: 'installation-type-1',
-        laborHours: 15,
-        laborQuantity: 0,
-        manufacturerName: 'manufacturer-name-1',
-        measureType: 'measure-type-1',
-        size: 'component-name-1',
-        priceQuantity: 0,
-        unitPrice: 900,
-        modelSources: [],
-        laborValues: {},
-        material: 'material-1',
-        color: 'color-1',
-        finish: 'finish-1',
-      };
-      const pagedSearchParams = { pageNumber: 1, pageSize: 10, searchTerm: 'cable' } as PagedSearchParams;
-
-      jest
-        .spyOn(discoverySearchAdapter, 'runPagedSearchQuery')
-        .mockReturnValue(of({ totalCount: 1, data: [topazItem] } as PagedSearchResults));
-
-      (trimbleContentExplorerApi.extendedData$ as BehaviorSubject<TrimbleContentListItem[]>).next([
-        { sourceIdentifier: 'component-id-1', itemProps: { netPrice: 900, customLabor: 15 } } as TrimbleContentListItem,
-      ]);
-
-      const result = [];
-      adapter.runPagedSearchQuery(pagedSearchParams).subscribe((results) => {
-        result.push(results);
-      });
-      tick(100);
-
-      await expect(result[0].totalCount).toEqual(1);
-      await expect(result[0].data[0]).toEqual(expectedItem);
-    }));
-
-    ['123', '0'].forEach((laborHours) => {
-      it('should return laborHours as number from topaz item when labor units is TrimbleLabor and item has no customLabor (in custom properties)', fakeAsync(async () => {
-        const topazItem = {
-          catalogNumber: 'catalog-number-1',
-          id: 'component-id-1',
-          itemDescription: 'description-1',
-          itemType: 'class-1',
-          installationType: 'installation-type-1',
-          laborHours: laborHours,
-          laborQuantity: 0,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: 'measure-type-1',
-          size: 'component-name-1',
-          priceQuantity: 0,
-          unitPrice: 1000,
-          modelSources: [],
-          laborValues: {},
-          material: 'material-1',
-          color: 'color-1',
-          finish: 'finish-1',
-        };
-        const expectedItem = {
-          catalogNumber: 'catalog-number-1',
-          id: 'component-id-1',
-          itemDescription: 'description-1',
-          itemType: 'class-1',
-          installationType: 'installation-type-1',
-          laborHours: Number(laborHours),
-          laborQuantity: 0,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: 'measure-type-1',
-          size: 'component-name-1',
-          priceQuantity: 0,
-          unitPrice: 900,
-          modelSources: [],
-          laborValues: {},
-          material: 'material-1',
-          color: 'color-1',
-          finish: 'finish-1',
-        };
-        const pagedSearchParams = { pageNumber: 1, pageSize: 10, searchTerm: 'cable' } as PagedSearchParams;
-
-        jest
-          .spyOn(discoverySearchAdapter, 'runPagedSearchQuery')
-          .mockReturnValue(of({ totalCount: 1, data: [topazItem] } as PagedSearchResults));
-
-        (trimbleContentExplorerApi.extendedData$ as BehaviorSubject<TrimbleContentListItem[]>).next([
-          { sourceIdentifier: 'component-id-1', itemProps: { netPrice: 900 } } as TrimbleContentListItem,
-        ]);
-
-        const result = [];
-        adapter.runPagedSearchQuery(pagedSearchParams).subscribe((results) => {
-          result.push(results);
-        });
-        tick(100);
-
-        await expect(result[0].totalCount).toEqual(1);
-        await expect(result[0].data[0]).toEqual(expectedItem);
-      }));
-    });
-
-    [null, undefined].forEach((laborHours) => {
-      it(`should return laborHours=${laborHours} when topaz labor cannot be converted to number and labor units is TrimbleLabor and item has no customLabor(in custom properties)`, fakeAsync(async () => {
-        const topazItem = {
-          catalogNumber: 'catalog-number-1',
-          id: 'component-id-1',
-          itemDescription: 'description-1',
-          itemType: 'class-1',
-          installationType: 'installation-type-1',
-          laborHours: laborHours,
-          laborQuantity: 0,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: 'measure-type-1',
-          size: 'component-name-1',
-          priceQuantity: 0,
-          unitPrice: 1000,
-          modelSources: [],
-          laborValues: {},
-          material: 'material-1',
-          color: 'color-1',
-          finish: 'finish-1',
-        };
-        const expectedItem = {
-          catalogNumber: 'catalog-number-1',
-          id: 'component-id-1',
-          itemDescription: 'description-1',
-          itemType: 'class-1',
-          installationType: 'installation-type-1',
-          laborHours: laborHours,
-          laborQuantity: 0,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: 'measure-type-1',
-          size: 'component-name-1',
-          priceQuantity: 0,
-          unitPrice: 900,
-          modelSources: [],
-          laborValues: {},
-          material: 'material-1',
-          color: 'color-1',
-          finish: 'finish-1',
-        };
-        const pagedSearchParams = { pageNumber: 1, pageSize: 10, searchTerm: 'cable' } as PagedSearchParams;
-
-        jest
-          .spyOn(discoverySearchAdapter, 'runPagedSearchQuery')
-          .mockReturnValue(of({ totalCount: 1, data: [topazItem] } as PagedSearchResults));
-
-        (trimbleContentExplorerApi.extendedData$ as BehaviorSubject<TrimbleContentListItem[]>).next([
-          { sourceIdentifier: 'component-id-1', itemProps: { netPrice: 900 } } as TrimbleContentListItem,
-        ]);
-
-        const result = [];
-        adapter.runPagedSearchQuery(pagedSearchParams).subscribe((results) => {
-          result.push(results);
-        });
-        tick(100);
-
-        await expect(result[0].totalCount).toEqual(1);
-        await expect(result[0].data[0]).toEqual(expectedItem);
-      }));
-    });
-
-    [
-      LaborUnits.Labor2,
-      LaborUnits.Labor3,
-      LaborUnits.MCAALabor,
-      LaborUnits.NECANormal,
-      LaborUnits.NECADifficult,
-      LaborUnits.NECAVeryDifficult,
-      LaborUnits.UKLabour,
-    ].forEach((laborUnit) => {
-      it('should return laborHours from topazItem received from discoveryAdapter search result when labor units is not TrimbleLabor', fakeAsync(async () => {
-        const expectedLaborHours = 100;
-        const topazItem = {
-          catalogNumber: 'catalog-number-1',
-          id: 'component-id-1',
-          itemDescription: 'description-1',
-          itemType: 'class-1',
-          installationType: 'installation-type-1',
-          laborHours: expectedLaborHours,
-          laborQuantity: 0,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: 'measure-type-1',
-          size: 'component-name-1',
-          priceQuantity: 0,
-          unitPrice: 1000,
-          modelSources: [],
-          laborValues: { NECANormal: 200 },
-          material: 'material-1',
-          color: 'color-1',
-          finish: 'finish-1',
-        };
-
-        const pagedSearchParams = { pageNumber: 1, pageSize: 10, searchTerm: 'cable' } as PagedSearchParams;
-
-        discoverySearchAdapter = MockService(DiscoverySearchAdapter, { laborUnits: laborUnit });
-        adapter = new TrimbleLibrarySearchAdapter(trimbleContentExplorerApi, discoverySearchAdapter);
-
-        jest
-          .spyOn(discoverySearchAdapter, 'runPagedSearchQuery')
-          .mockReturnValue(of({ totalCount: 1, data: [topazItem] } as PagedSearchResults));
-
-        (trimbleContentExplorerApi.extendedData$ as BehaviorSubject<TrimbleContentListItem[]>).next([
-          { sourceIdentifier: 'component-id-1', itemProps: { netPrice: 900 } } as TrimbleContentListItem,
-        ]);
-
-        const result = [];
-        adapter.runPagedSearchQuery(pagedSearchParams).subscribe((results) => {
-          result.push(results);
-        });
-        tick(100);
-
-        await expect(result[0].totalCount).toEqual(1);
-        await expect(result[0].data[0].laborHours).toEqual(100);
-      }));
-    });
   });
 
   describe('loadResultFilters', () => {

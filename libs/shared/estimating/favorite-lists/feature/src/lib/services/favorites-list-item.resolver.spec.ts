@@ -3,7 +3,7 @@ import { FavoritesListItemResolver } from './favorites-list-item.resolver';
 import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
 import { of } from 'rxjs';
-import * as cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 
@@ -148,7 +148,9 @@ describe('FavoritesListItemResolver', () => {
 
       // Act
       let result;
-      subject.resolveSearchItem(TOPAZ_ASSEMBLIES_PROVIDER_KEY, 'item-id').subscribe((resolvedItem) => (result = resolvedItem));
+      subject
+        .resolveSearchItem(TOPAZ_ASSEMBLIES_PROVIDER_KEY, 'item-id')
+        .subscribe((resolvedItem) => (result = resolvedItem));
 
       // Assert
       expect(result).toEqual(null);

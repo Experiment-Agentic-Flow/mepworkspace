@@ -12,7 +12,11 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import $ from 'jquery';
-import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  QuantityTakeoffItem,
+  QuantityTakeoffItemType,
+  RestoreTakeoffQuantity,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Guid } from 'guid-typescript';
 import { takeoffManagerLoadedSuccess } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
@@ -220,23 +224,51 @@ describe('QuantityTakeoffService', () => {
     expect(request.request.body).toEqual(newTakeoffItem);
   });
   it('should make a service call to delete takeoff item', () => {
-    const takeoffItem = {
-      id: Guid.create().toString(),
-      estimateId: '1',
-      itemDescription: 'item desc',
-      itemType: QuantityTakeoffItemType.other,
-      properties:[]
-    } as QuantityTakeoffItem;
-  
+    const id = '1';
     const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
-  
+
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-  
+
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    service.deleteTakeoffItem(takeoffItem).subscribe();
-  
-    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem`);
+    service.deleteTakeoffItem(id).subscribe();
+
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem/${id}`);
     expect(request.request.method).toEqual('DELETE');
-    expect(request.request.body).toEqual(takeoffItem);
+  });
+
+  it('should make a service call to update takeoff item', () => {
+    const estimateId = '1';
+    const itemId = '2';
+
+    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+    service.getModel3DIndicesAssociatedWithTakeoffItem(estimateId, itemId).subscribe();
+
+    const request = httpTestingController.expectOne(
+      `${quantityTakeoffURI}/QuantityTakeoffItem/3DModelElements?estimateId=1&itemId=2`
+    );
+    expect(request.request.method).toEqual('GET');
+  });
+
+  it('should make a service call to restore takeoff quantity', () => {
+    const restoreRequest = {
+      id: '1',
+      fieldName: 'count',
+      updatedQtyValue: '3',
+    } as RestoreTakeoffQuantity;
+
+    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+    service.restoreTakeoffQuantity(restoreRequest).subscribe();
+
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem/restoreQuantity`);
+    expect(request.request.method).toEqual('PUT');
+    expect(request.request.body).toEqual(restoreRequest);
   });
 });

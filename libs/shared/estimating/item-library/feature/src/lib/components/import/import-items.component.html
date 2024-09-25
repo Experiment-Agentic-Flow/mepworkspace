@@ -29,7 +29,8 @@
       [multiple]="false"
       accept=".json"
       [visible]="false"
-      (onValueChanged)="uploadFile($event)"
+      uploadMode="useButtons"
+      (onValueChanged)="onFileUploadValueChanged($event)"
     ></dx-file-uploader>
   </div>
 
@@ -45,7 +46,7 @@
           #retryImportButton
           class="theme-input-icon retry-import"
           data-test-button="retryImport"
-          (click)="retryImport()"
+          (click)="onRetryClicked()"
           *ngIf="selectedFile?.hasError && !isFileProcessing()"
         >
           <i class="modus-icons">refresh</i>
@@ -62,11 +63,11 @@
           </div>
         </dx-tooltip>
 
-        <button #cancelFileUploadButton class="theme-input-icon cancel-upload-file" (click)="cancelFileUpload()">
+        <button #deleteButton data-test-button="deleteImport" class="theme-input-icon delete-button" (click)="onDeleteClicked()">
           <i class="modus-icons">delete</i>
         </button>
         <dx-tooltip
-          [target]="cancelFileUploadButton"
+          [target]="deleteButton"
           position="top"
           showEvent="dxhoverstart"
           hideEvent="dxhoverend"
@@ -111,7 +112,7 @@
     </div>
   </div>
   <div class="buttons-area">
-    <button id="cancel" class="theme-button-outline" (click)="cancelImport()">
+    <button id="cancel" class="theme-button-outline" (click)="onCancelClicked()">
       {{ t('cancel') }}
     </button>
     <button

@@ -2,8 +2,12 @@ import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-mode
 import * as CoreTakeoffAction from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Action } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
-import { EstimateAssembliesTakeoffState, estimateAssembliesTakeoffReducer, initialState } from './estimate-assemblies-takeoff.reducer';
+import { cloneDeep } from 'lodash';
+import {
+  EstimateAssembliesTakeoffState,
+  estimateAssembliesTakeoffReducer,
+  initialState,
+} from './estimate-assemblies-takeoff.reducer';
 
 describe('EstimateAssembliesTakeoffReducer', () => {
   let state: EstimateAssembliesTakeoffState;
@@ -38,4 +42,3 @@ describe('EstimateAssembliesTakeoffReducer', () => {
     });
   });
 });
-

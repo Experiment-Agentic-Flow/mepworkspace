@@ -1,26 +1,28 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
-
-import { TrimbleLibraryContentProvider } from './trimble-library-content-provider';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import {
-  ExtendedDiscoveryItem,
-  TrimbleContentListItem,
-} from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { TopazComponentContentProvider } from './topaz-component-content-provider';
-import { TrimbleContentExplorerHelperService } from '../../../../../../../shared/estimating/item-library/feature/src/lib/services/trimble-content-explorer-helper.service';
+import { TrimbleLibraryContentProvider } from './trimble-library-content-provider';
 
 describe('TrimbleLibraryContentProvider', () => {
-  let trimbleContentExplorerApi: TrimbleContentExplorerApi;
   let topazComponentProvider: TopazComponentContentProvider;
-  let trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService;
+  let trimbleContentExplorerApi: TrimbleContentExplorerApi;
+  let estimateApi: EstimatesApi;
 
   beforeEach(() => {
+
+    estimateApi = MockService(EstimatesApi);
+    estimateApi.selectedEstimate$ = of({
+      id: '1111',
+      name: 'test',
+      physicalDrawings: [],
+      version: 2,
+    } as Estimate);
+
     topazComponentProvider = MockService(TopazComponentContentProvider, {
       getContentDetails() {
         return EMPTY;
@@ -28,24 +30,25 @@ describe('TrimbleLibraryContentProvider', () => {
     });
 
     trimbleContentExplorerApi = MockService(TrimbleContentExplorerApi, {
-      getExtendedData() {
-        return EMPTY;
-      },
+      updateContentItemsWithCustomProperties(contentItems, laborUnits) {
+        return Promise.resolve(
+          contentItems.map((item) => ({
+            ...item,
+          }))
+        );
+      }
     });
-    trimbleContentExplorerApi.extendedData$ = new BehaviorSubject<TrimbleContentListItem[]>([]);
 
-    trimbleContentExplorerHelperService = MockService(TrimbleContentExplorerHelperService, {
-      calculateCustomProperties(topazData, foundExtendedAttributesItem) {
-        return { netPrice: 1000, discountMultiplier: 1, isCompanyDefined: false } as ExtendedDiscoveryItem;
-      },
-    });
+    estimateApi = MockService(EstimatesApi);
+    spyOnAllFunctions(estimateApi);
+    estimateApi.laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
 
     TestBed.configureTestingModule({
       providers: [
         TrimbleLibraryContentProvider,
-        { provide: TrimbleContentExplorerApi, useValue: trimbleContentExplorerApi },
         { provide: TopazComponentContentProvider, useValue: topazComponentProvider },
-        { provide: TrimbleContentExplorerHelperService, useValue: trimbleContentExplorerHelperService },
+        { provide: EstimatesApi, useValue: estimateApi },
+        { provide: TrimbleContentExplorerApi, useValue: trimbleContentExplorerApi }
       ],
     });
   });
@@ -64,88 +67,30 @@ describe('TrimbleLibraryContentProvider', () => {
 
       spyOn(topazComponentProvider, 'getContentDetails').and.returnValue(of(contentItem));
 
-      spyOn(trimbleContentExplorerApi, 'getExtendedData');
-
       subject.getContentDetails('id-1').subscribe(() => {
         expect(topazComponentProvider.getContentDetails).toHaveBeenCalledWith('id-1');
         done();
       });
     });
 
-    it('should call get extended data from trimble content explorer api', (done) => {
+    it('should call update content items with custom properties from trimble content explorer api', (done) => {
       const subject = TestBed.inject(TrimbleLibraryContentProvider);
-
+      (estimateApi.laborUnits$ as BehaviorSubject<LaborUnits>).next(LaborUnits.NECADifficult);
       const contentItem = { itemId: 'id-1' } as ContentItem;
 
       spyOn(topazComponentProvider, 'getContentDetails').and.returnValue(of(contentItem));
 
-      spyOn(trimbleContentExplorerApi, 'getExtendedData');
+      spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(
+        Promise.resolve([])
+      );
 
       subject.getContentDetails('id-1').subscribe(() => {
-        expect(trimbleContentExplorerApi.getExtendedData).toHaveBeenCalledWith(['id-1']);
+        expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties).toHaveBeenCalledOnceWith(
+          [contentItem],
+          LaborUnits.NECADifficult
+        );
         done();
       });
-    });
-  });
-
-  it('should return the correctly mapped content item', (done) => {
-    const subject = TestBed.inject(TrimbleLibraryContentProvider);
-
-    const contentItem = {
-      catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
-      catalogNumber: 'catalog-number-1',
-      itemId: 'id-1',
-      itemDescription: 'item-description-1',
-      itemType: 'item-type-1',
-      installationType: 'installation-type-1',
-      material: 'material-1',
-      color: 'color-1',
-      finish: 'finish-1',
-      laborHours: 10,
-      laborQuantity: 100,
-      manufacturerName: 'manufacturer-name-1',
-      measureType: ItemMeasureType.Length,
-      priceQuantity: 100,
-      size: 'size-1',
-      unitPrice: 1000,
-      itemProps: { componentProp: 'value' },
-    } as ContentItem;
-
-    spyOn(topazComponentProvider, 'getContentDetails').and.returnValue(of(contentItem));
-    spyOn(trimbleContentExplorerApi, 'getExtendedData');
-
-    spyOn(trimbleContentExplorerHelperService, 'calculateCustomProperties').and.returnValue({
-      netPrice: 2000,
-      discountMultiplier: 2,
-      isCompanyDefined: true,
-    } as ExtendedDiscoveryItem);
-
-    subject.getContentDetails('id-1').subscribe((item) => {
-      expect(item).toEqual(
-        jasmine.objectContaining({
-          catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
-          catalogNumber: 'catalog-number-1',
-          itemDescription: 'item-description-1',
-          itemId: 'id-1',
-          itemType: 'item-type-1',
-          installationType: 'installation-type-1',
-          material: 'material-1',
-          color: 'color-1',
-          finish: 'finish-1',
-          laborHours: 10,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: ItemMeasureType.Length,
-          priceQuantity: 100,
-          laborQuantity: 100,
-          size: 'size-1',
-          unitPrice: 1000,
-          netPrice: 2000,
-          itemProps: { componentProp: 'value' },
-          discountMultiplier: 2,
-          priceOrigin: PriceOrigin.CompanyDefined,
-        })
-      );
-      done();
     });
   });
 });

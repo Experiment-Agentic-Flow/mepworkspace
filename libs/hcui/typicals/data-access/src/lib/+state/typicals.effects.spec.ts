@@ -18,6 +18,8 @@ describe('TypicalsEffects', () => {
 
   let typicalsServiceStub: TypicalsService = <any>{
     createTypical() {},
+    checkIsExistingTypical() {},
+    editTypical() {}
   };
 
   let toastServiceStub: MepToastService = <any>{
@@ -84,16 +86,71 @@ describe('TypicalsEffects', () => {
     });
   });
 
-  it('should show success toast message on createTypicalSuccess action', () => {
-    actions$ = of(TypicalsActions.createTypicalSuccess);
+  [
+    { name:'createTypicalSuccess', action: TypicalsActions.createTypicalSuccess },
+    { name: 'editTypicalSuccess', action: TypicalsActions.editTypicalSuccess }
+  ].forEach((testCase) => {
+    it(`should show success toast message on ${testCase.name} action`, () => {
+      actions$ = of(testCase.action);
 
-    const toastService = TestBed.inject(MepToastService);
-    jest.spyOn(toastService, 'success');
+      const toastService = TestBed.inject(MepToastService);
+      jest.spyOn(toastService, 'success');
+
+      const resultData: any = [];
+      effects.saveTypicalSuccess$.subscribe((result) => resultData.push(result));
+
+      expect(toastService.success).toHaveBeenCalled();
+      expect(resultData[0]).not.toBeNull();
+    });
+  });
+
+  it('should call checkIsExistingTypical() method and dispatch isExistingTypical action', () => {
+    actions$ = of(TypicalsActions.checkIsExistingTypical);
+
+    const typicalsServiceStub = TestBed.inject(TypicalsService);
+    const serviceSpy = jest.spyOn(typicalsServiceStub, 'checkIsExistingTypical').mockReturnValue(of(true));
+
+    const effects = TestBed.inject(TypicalsEffects);
 
     const resultData: any = [];
-    effects.createTypicalSuccess$.subscribe((result) => resultData.push(result));
 
-    expect(toastService.success).toHaveBeenCalled();
-    expect(resultData[0]).not.toBeNull();
+    effects.checkIsExistingTypical$.subscribe((result) => resultData.push(result));
+
+    expect(serviceSpy).toHaveBeenCalledTimes(1);
+    expect(resultData[0]).toEqual(TypicalsActions.isExistingTypical({ typicalItemExists: true }));
+  });
+
+  describe('editTypicals$', () => {
+    it('should call editTypical() method and dispatch typicalEditSuccess action when service result is Ok', () => {
+      actions$ = of(TypicalsActions.editTypical);
+
+      const typicalsServiceStub = TestBed.inject(TypicalsService);
+      const serviceSpy = jest.spyOn(typicalsServiceStub, 'editTypical').mockReturnValue(of(true));
+
+      const effects = TestBed.inject(TypicalsEffects);
+
+      const resultData: any = [];
+
+      effects.editTypical$.subscribe((result) => resultData.push(result));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(resultData[0]).toEqual(TypicalsActions.editTypicalSuccess({ response: true }));
+    });
+
+    it('should call editTypical() method and not dispatch any action when service result is not Ok', () => {
+      actions$ = of(TypicalsActions.editTypical);
+
+      const typicalsServiceStub = TestBed.inject(TypicalsService);
+      const serviceSpy = jest.spyOn(typicalsServiceStub, 'editTypical').mockReturnValue(of(false));
+
+      const effects = TestBed.inject(TypicalsEffects);
+
+      const resultData: any = [];
+
+      effects.editTypical$.subscribe((result) => resultData.push(result));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(2);
+      expect(resultData[0]).toEqual(undefined);
+    });
   });
 });

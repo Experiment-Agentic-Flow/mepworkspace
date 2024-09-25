@@ -1,10 +1,14 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemLibraryGridColumnDefinition } from './item-library-grid-column-definition';
+import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockService } from 'ng-mocks';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 describe('ItemLibraryGridColumnDefinition', () => {
   let subject: ItemLibraryGridColumnDefinition;
   beforeEach(waitForAsync(() => {
+    const translocoLocaleService = MockService(TranslocoLocaleService);
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -15,18 +19,24 @@ describe('ItemLibraryGridColumnDefinition', () => {
           },
         }),
       ],
-      providers: [ItemLibraryGridColumnDefinition],
+      providers: [
+        ItemLibraryGridColumnDefinition,
+        {
+          provide: TranslocoLocaleService,
+          useFactory: () => translocoLocaleService,
+        },
+      ],
     });
 
     subject = TestBed.inject(ItemLibraryGridColumnDefinition);
   }));
 
   const getColumnForTest = (dataField: string) => {
-    return subject.getColumns(false).find((col) => col.dataField === dataField);
+    return subject.getColumns(false, false).find((col) => col.dataField === dataField);
   };
 
   const getMultiLaborColumnForTest = (dataField: string) => {
-    return subject.getColumns(true).find((col) => col.dataField === dataField);
+    return subject.getColumns(true, false).find((col) => col.dataField === dataField);
   };
 
   it('should create', () => {
@@ -34,7 +44,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
   });
 
   it('should provide columns with correct data fields', () => {
-    const columns = subject.getColumns(false);
+    const columns = subject.getColumns(false, false);
     const expectedDataFields = [
       'description',
       'itemProps.catalogNumber',
@@ -56,12 +66,12 @@ describe('ItemLibraryGridColumnDefinition', () => {
   });
 
   it('should provide columns that are editable', () => {
-    const columns = subject.getColumns(false);
+    const columns = subject.getColumns(false, false);
     expect(columns.every((c) => c.allowEditing)).toBeTruthy();
   });
 
   it('should provide columns with correct data fields - multiple labor', () => {
-    const columns = subject.getColumns(true)
+    const columns = subject.getColumns(true, false);
     const expectedDataFields = [
       'description',
       'itemProps.catalogNumber',
@@ -88,7 +98,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
   });
 
   it('should provide columns that are editable - multiple labor', () => {
-    const columns = subject.getColumns(true);
+    const columns = subject.getColumns(true, false);
     expect(columns.every((c) => c.allowEditing)).toBeTruthy();
   });
 
@@ -176,6 +186,82 @@ describe('ItemLibraryGridColumnDefinition', () => {
           ],
         })
       );
+    });
+  });
+
+  describe('Net price', () => {
+    let column: MEPColumnOptions;
+
+    beforeEach(() => {
+      column = subject.getColumns(true, true).find((col) => col.dataField === 'itemProps.netPrice');
+    });
+
+    it('should have a translated caption', () => {
+      expect(column).toEqual(
+        expect.objectContaining({
+          caption: 'itemLibrary.columns.price.caption',
+        })
+      );
+    });
+
+    it('should be configured as a number column and display right aligned', () => {
+      expect(column).toEqual(
+        expect.objectContaining({
+          alignment: 'right',
+          dataType: 'number',
+        })
+      );
+    });
+
+    it('should only allow postive numbers to be entered, up to a maximum of 2dp', () => {
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
+        })
+      );
+    });
+
+    it('should display numbers in the cell as 2dp when not editing', () => {
+      expect(column).toEqual(
+        expect.objectContaining({
+          cellTemplate: 'precisionTwoCell',
+        })
+      );
+    });
+
+    it('should allow only numbers with maximum value of 99999', () => {
+      expect(column).toEqual(
+        expect.objectContaining({
+          validationRules: [
+            {
+              type: 'range',
+              min: 0,
+              max: 99999,
+              message: 'itemLibrary.columns.price.maxRangeError',
+            },
+          ],
+        })
+      );
+    });
+
+    it('should set discount multiplier when net price is changed', () => {
+      const newData = {} as any;
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+      jest.spyOn(translocoLocaleService, 'localizeNumber').mockReturnValue(2 as any);
+      column.setCellValue(newData, 80, { itemProps: { unitPrice: 40 } });
+      expect(newData.itemProps.discountMultiplier).toEqual(2);
+      expect(newData.itemProps.netPrice).toEqual(80);
+      expect(translocoLocaleService.localizeNumber).toHaveBeenCalledWith(2, 'decimal', undefined, {
+        maximumFractionDigits: 8,
+      });
+    });
+
+    it('should set discount multiplier and assign unit price value same as net price when net price is changed and unit price is zero', () => {
+      const newData = {} as any;
+      column.setCellValue(newData, 80, { itemProps: { unitPrice: 0 } });
+      expect(newData.itemProps.discountMultiplier).toEqual(1)
+      expect(newData.itemProps.netPrice).toEqual(80);
+      expect(newData.itemProps.unitPrice).toEqual(80);
     });
   });
 
@@ -407,7 +493,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
     describe('Lookup', () => {
       it('should be configured with measure key values', () => {
         const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
-        const measureColumn = subject.getColumns(false).find((col) => col.dataField === 'itemProps.measureType');
+        const measureColumn = subject.getColumns(false, false).find((col) => col.dataField === 'itemProps.measureType');
 
         expect(measureColumn.lookup).toEqual(
           expect.objectContaining({
@@ -422,7 +508,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
       it('should be configured to display translated measure values', () => {
         const subject = TestBed.inject(ItemLibraryGridColumnDefinition);
-        const measureColumn = subject.getColumns(false).find((col) => col.dataField === 'itemProps.measureType');
+        const measureColumn = subject.getColumns(false, false).find((col) => col.dataField === 'itemProps.measureType');
 
         expect(measureColumn.lookup).toEqual(
           expect.objectContaining({

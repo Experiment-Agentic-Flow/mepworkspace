@@ -69,6 +69,7 @@ describe('TakeoffItemGridComponent', () => {
     },
     setCurrentGridState: () => {},
     setGridEdited: () => {},
+    isQuantityRestored$: EMPTY,
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -185,8 +186,9 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.other);
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
-    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[{ id: '1' }]);
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>{ id: '1' });
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(undefined);
+    quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
     stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('1');
     stateService.selectedView$ = of({ id: 'default', name: 'Default', isDefaultView: true });
@@ -310,7 +312,7 @@ describe('TakeoffItemGridComponent', () => {
           columnMinWidth: 16,
           editing: jasmine.objectContaining({
             mode: 'cell',
-            trimValues: true
+            trimValues: true,
           }),
           stateStoring: jasmine.objectContaining({
             type: 'custom',
@@ -370,7 +372,7 @@ describe('TakeoffItemGridComponent', () => {
         origin: OriginType.manual,
         estimateId: '1',
       };
-      component.gridOptions.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: row } as any);
+      component.gridOptions.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [row] } as any);
 
       expect(spy).toHaveBeenCalledWith(row);
     });
@@ -550,14 +552,14 @@ describe('TakeoffItemGridComponent', () => {
   });
 
   it('should select the row item when the store is updated', () => {
-    const rows = [{ id: '1' }];
+    const row = { id: '1' };
     let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>rows);
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>row);
     createComponent();
 
     fixture.detectChanges();
 
-    expect(component.selectedRow).toEqual(<any>rows[0]);
+    expect(component.selectedRow).toEqual(<any>row);
   });
 
   describe('No Data Text', () => {
@@ -591,6 +593,7 @@ describe('TakeoffItemGridComponent', () => {
       };
 
       createComponent();
+      quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
       fixture.detectChanges();
 
       const optionChangedArgs = <any>{
@@ -630,7 +633,7 @@ describe('TakeoffItemGridComponent', () => {
       itemType: QuantityTakeoffItemType.window,
       estimateId: 'estId',
       origin: OriginType.manual,
-      properties:[]
+      properties: [],
     };
     let deleteTakeoffItemDialog = {
       isCloseDisabled: false,
@@ -655,7 +658,7 @@ describe('TakeoffItemGridComponent', () => {
         selectedRowsData: [{ id: '123456' }],
       });
       row1['parentId'] = null;
-      deleteTakeoffItemDialog["message"] = 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffMessage';
+      deleteTakeoffItemDialog['message'] = 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffMessage';
       component.selectedRow = row1;
       dataSource = new DataSource({
         store: new ArrayStore({
@@ -675,11 +678,11 @@ describe('TakeoffItemGridComponent', () => {
       fixture.detectChanges();
 
       expect(dialogServiceSpy).toHaveBeenCalledWith(deleteTakeoffItemDialog);
-      expect(deleteTakeoffItemSpy).toHaveBeenCalledWith(row1);
+      expect(deleteTakeoffItemSpy).toHaveBeenCalledWith(row1.id);
     });
     it('should delete the takeoff element when it is selected', () => {
       row1['parentId'] = 'parentId';
-      deleteTakeoffItemDialog["message"] = 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffElementMessage';
+      deleteTakeoffItemDialog['message'] = 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffElementMessage';
       createComponent();
       const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
       const deleteTakeoffElementSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
@@ -688,7 +691,7 @@ describe('TakeoffItemGridComponent', () => {
 
       component.deleteTakeoffItem();
 
-      expect(deleteTakeoffElementSpy).toHaveBeenCalledWith(component.selectedRow);
+      expect(deleteTakeoffElementSpy).toHaveBeenCalledWith(row1.id);
       expect(dialogServiceSpy).toHaveBeenCalledWith(deleteTakeoffItemDialog);
     });
   });
@@ -748,7 +751,7 @@ describe('TakeoffItemGridComponent', () => {
       itemType: 'window',
       count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' },
     };
-    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>row);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(['item1', 'item2']);
 
     dataSource = new DataSource({
@@ -781,7 +784,7 @@ describe('TakeoffItemGridComponent', () => {
       origin: OriginType.manual,
       count: { value: 1, annotationId: '1234' },
     };
-    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[]);
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>{});
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of([]);
 
     dataSource = new DataSource({
@@ -816,7 +819,7 @@ describe('TakeoffItemGridComponent', () => {
       origin: OriginType.manual,
       count: { value: 1, annotationId: '1234' },
     };
-    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>row);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(['item1', 'item2']);
 
     dataSource = new DataSource({
@@ -850,7 +853,7 @@ describe('TakeoffItemGridComponent', () => {
       origin: OriginType.manual,
       count: { value: 1, annotationId: '1234' },
     };
-    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>row);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(['item1', 'item2']);
 
     dataSource = new DataSource({
@@ -942,15 +945,16 @@ describe('TakeoffItemGridComponent', () => {
     expect(emitterSpy).toHaveBeenCalledWith('1');
   });
 
-  it('On Cell click it should do nothing, if the select filed does not have annotation linked', () => {
+  it('On Cell click it should emit clearSelectedAnnotation, if the select filed does not have annotation linked', () => {
     createComponent();
     let emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
+    let gridConfig = TestBed.inject(TakeoffItemGridConfig);
 
     component.onCellClick({
       column: { name: 'width' },
       data: { count: { annotationId: '1234', quantityTakeoffId: '1' } },
     } as any);
-    expect(emitterSpy).toHaveBeenCalledWith('');
+    expect(emitterSpy).toHaveBeenCalledWith(gridConfig.clearSelectedAnnotation);
   });
 
   it('should get Application Settings Group if exists', () => {
@@ -1328,6 +1332,7 @@ describe('TakeoffItemGridComponent', () => {
   describe('onCellPrepared', () => {
     it('should show loader if the item row is expanded', fakeAsync(() => {
       createComponent();
+      quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
       let event = {
         rowType: 'data',
         row: { isExpanded: true, key: '1', data: { id: '1' } },
@@ -1400,7 +1405,7 @@ describe('TakeoffItemGridComponent', () => {
       count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' },
       parentId: null,
     } as QuantityTakeoffItem;
-    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(row);
     component.ngOnInit();
 
     expect(component.selectedRow).toEqual(row);
@@ -1428,7 +1433,7 @@ describe('TakeoffItemGridComponent', () => {
 
     spyOn(component.takeoffItems, 'items').and.returnValue([parentRow]);
 
-    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>row);
     component.ngOnInit();
 
     expect(component.selectedRow).toEqual(row);
@@ -1473,7 +1478,7 @@ describe('TakeoffItemGridComponent', () => {
         estimateId: '1',
         parentId: null,
       };
-      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>row);
       component.ngOnInit();
 
       expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(0);
@@ -1490,7 +1495,7 @@ describe('TakeoffItemGridComponent', () => {
         estimateId: '1',
         parentId: '2',
       };
-      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>row);
       component.ngOnInit();
 
       expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(1);
@@ -1515,6 +1520,8 @@ describe('TakeoffItemGridComponent', () => {
   describe('on grid horizontal Scroll', () => {
     it('should update scrollLeft on scroll', fakeAsync(() => {
       createComponent();
+      quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
+
       fixture.detectChanges();
 
       const mockScrollable = {
@@ -1588,7 +1595,7 @@ describe('TakeoffItemGridComponent', () => {
     it('should disable download takeoff data button if there are no takeoff items', () => {
       createComponent();
       let buttonIsDisabled = false;
-
+      quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'downloadTakeoffDataButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
       fixture.detectChanges();
@@ -1710,5 +1717,76 @@ describe('TakeoffItemGridComponent', () => {
         });
       });
     });
+  });
+
+  it('should emit the selected element takeoff id when the cell is selected in element grid', () => {
+    createComponent();
+    let selectedTakeoffIdSpy = spyOn(component.selectedTakeoffId, 'emit');
+    component.selectedElementTakeoffId('1');
+    expect(selectedTakeoffIdSpy).toHaveBeenCalledWith('1');
+  });
+
+  it('should reload the dataSource when the quantity is restored', () => {
+    createComponent();
+    const dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [{ id: '1' }],
+      }),
+    });
+    component.mepGrid.dxGrid.dataSource = dataSource;
+    const reloadSpy = spyOn(dataSource, 'reload');
+    quantityTakeoffManagerFacade.isQuantityRestored$ = of(true);
+    component.ngOnInit();
+    expect(reloadSpy).toHaveBeenCalled();
+  });
+
+  it('should not reload the dataSource when the quantity is not restored', () => {
+    createComponent();
+    const dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [{ id: '1' }],
+      }),
+    });
+    component.mepGrid.dxGrid.dataSource = dataSource;
+    const reloadSpy = spyOn(dataSource, 'reload');
+    quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
+    expect(reloadSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it('should include estimateId in selector of dataSource and reload the dataSource on columns Change', () => {
+    createComponent();
+
+    let visibleColumnsList = [
+      { id: 'itemDescription', text: 'Item Description' },
+      { id: 'itemType', text: 'Item Type' },
+      { id: 'count', text: 'count' },
+    ];
+    let dataSource = new DataSource({ load: () => Promise.resolve([]) });
+    component.mepGrid.dxGrid = <any>{
+      instance: <any>{
+        getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
+          { id: 'itemDescription', text: 'Item Description' },
+          { id: 'itemType', text: 'Item Type' },
+          { id: 'documentName', text: 'Document Name' },
+        ]),
+      },
+    };
+    component.mepGrid.dxGrid.dataSource = dataSource;
+    const reloadDataSourceSpy = spyOn(dataSource, 'reload');
+    fixture.detectChanges();
+
+    component.onApplyChanges({ visibleList: visibleColumnsList });
+
+    component.mepGrid.dxGrid.dataSource = dataSource;
+    expect(component.mepGrid.dxGrid.dataSource.loadOptions().select).toEqual([
+      'id',
+      'estimateId',
+      'itemDescription',
+      'itemType',
+      'count',
+    ]);
+    expect(reloadDataSourceSpy).toHaveBeenCalledTimes(1);
   });
 });

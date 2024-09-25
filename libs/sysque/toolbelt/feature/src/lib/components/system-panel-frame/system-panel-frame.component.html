@@ -12,7 +12,7 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      min-height: 96vh;
+      min-height: 98vh;
       width: -webkit-fill-available;
     "
   >
@@ -39,15 +39,14 @@
       </div>
 
       <div *ngIf="isLoading" class="loading-overlay">
-        <sysque-alert
-          class="info-bar"
-          [alertType]="alertType"
-          [message]="alertMessage"
-          [showAlertName]="false"
-          [isDissmisible]="showClose"
-        >
-        </sysque-alert>
-        <dx-progress-bar [min]="0" [max]="100" [value]="downloadProgress" [showStatus]="false"> </dx-progress-bar>
+        <div style="z-index: 2; width: 70%">
+          <sysque-progress-bar
+            #sysqueProgress
+            [actionName]="progressBarTitle"
+            [actionText]="progressBarBody"
+            [value]="false"
+          ></sysque-progress-bar>
+        </div>
       </div>
 
       <div *ngIf="areMissing || isError" class="loading-overlay">
@@ -67,7 +66,7 @@
       *ngIf="showAddFittingBtn && !manageMode && !addFittingMode"
       [checked]="dockedState.isHangerNeeded"
       (checkboxClick)="onHangertValueChanged($event)"
-      class="modus-checkbox-r"
+      class="modus-checkbox-r hanger-check"
       checked
       [label]="hangerNeededLabel"
     ></modus-checkbox>
@@ -93,11 +92,10 @@
         [isClearance]="dockedState.isCableTrayClearanceNeeded"
         (numberBoxItemsChanged)="onTextInputChanged($event)"
         (onWireFillChanged)="onWireFillValueChanged($event)"
-        (updateIsClearance)="updateIsClearance($event)"
         [needToShow]="showClearance"
       ></sysque-cable-tray-system>
 
-      <div class="apply-container" *ngIf="isPanelSystem">
+      <div class="apply-container mt-2" *ngIf="isPanelSystem">
         <dx-button
           class="button-apply apply-section"
           [text]="applyToSelectionButton"
@@ -119,8 +117,7 @@
         [manageMode]="false"
         [categoryList$]="stateCategoryList$"
         [fittingList]="dockedState.fittingList"
-        [selectedCategory]="this.dockedState.selectedCategory"
-        (categoryChanged)="onCategoryChanged($event)"
+        [selectedCategory]="dockedState.selectedCategory"
         (categoryChanged)="onCategoryChanged($event)"
         (copiedItemListChanged)="updateCopiedItemList($event)"
       >

@@ -1,5 +1,5 @@
 import { QuantityAnnotationType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import { initialDetailState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
 import { initialQuantitiesState } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
 import { initialPanelState } from './quantity-takeoff-panel/quantity-takeoff-panel.reducer';
@@ -25,7 +25,7 @@ describe('Takeoff Selectors', () => {
       quantityTakeoffItemDetails: { ...initialDetailState },
       quantityTakeoffPanel: { ...initialPanelState },
       quantityTakeoffItemQuantities: { ...initialQuantitiesState },
-    });
+    } as QuantityTakeoffState);
     storeState = {
       [QUANTITY_TAKEOFF_FEATURE_KEY]: featureState,
     };
@@ -39,7 +39,7 @@ describe('Takeoff Selectors', () => {
         itemType: QuantityTakeoffItemType.other,
         referenceId: 'referenceId',
         jobModelId: 'jobModelId',
-        parentId: 'parentId'
+        parentId: 'parentId',
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
       featureState.quantityTakeoffItemQuantities = {
@@ -85,7 +85,7 @@ describe('Takeoff Selectors', () => {
         itemType: QuantityTakeoffItemType.other,
         referenceId: 'referenceId',
         jobModelId: 'jobModelId',
-        parentId: 'parentId'
+        parentId: 'parentId',
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
       featureState.quantityTakeoffItemQuantities = {
@@ -128,7 +128,7 @@ describe('Takeoff Selectors', () => {
         parentId: featureState.quantityTakeoffItemDetails.parentId,
         ...featureState.quantityTakeoffItemQuantities,
         estimateId: undefined,
-        origin: undefined
+        origin: undefined,
       });
     });
   });
@@ -141,7 +141,7 @@ describe('Takeoff Selectors', () => {
         itemType: QuantityTakeoffItemType.other,
         referenceId: 'referenceId',
         jobModelId: 'jobModelId',
-        parentId: 'parentId'
+        parentId: 'parentId',
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
       featureState.quantityTakeoffItemQuantities = {

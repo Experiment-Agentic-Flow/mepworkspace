@@ -1,12 +1,14 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_CALLBACK_NAME, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
-import { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -18,6 +20,7 @@ import { LinkedViewAnnotationTool } from './linked-view-annotation.tool';
 describe('LinkedViewAnnotationTool', () => {
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let tool: LinkedViewAnnotationTool;
   let toolPrototype;
@@ -29,18 +32,30 @@ describe('LinkedViewAnnotationTool', () => {
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasMode() {
+        return signal(MODES.select);
+      },
+    });
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
-    tool = new LinkedViewAnnotationTool(dataSerializer, utilities);
+
+    tool = TestBed.configureTestingModule({
+      providers: [
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+      ],
+    }).inject(LinkedViewAnnotationTool);
     tool.initialize(ActiveCanvas.canvas);
     toolPrototype = Object.getPrototypeOf(tool);
     spyOn(toolPrototype, 'resetToolState');
 
     ActiveTool.setDefaultTool();
-    ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
     ActiveTool.tool.name = AnnotationGroupType.linkedView;
     ActiveTool.tool.paused = false;
@@ -66,7 +81,7 @@ describe('LinkedViewAnnotationTool', () => {
 
     describe('if main button (left click) was pressed', () => {
       it('should do nothing if in pan mode', () => {
-        ActiveMode.mode.name = MODES.pan;
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
         const event = { e: { button: 0 } };
         spyOn(tool, 'addLink');
 

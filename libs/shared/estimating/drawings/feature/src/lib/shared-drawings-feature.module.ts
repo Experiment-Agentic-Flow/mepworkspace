@@ -70,6 +70,8 @@ import { VersionDrawingsComponent } from './components/version-drawings/version-
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
 import { VersionDrawingsProgressDialogComponent } from './components/version-drawings-progress-dialog/version-drawings-progress-dialog.component';
+import { VersionDrawingsFailuresDialogComponent } from './components/version-drawings-failures-dialog/version-drawings-failures-dialog.component';
+import { FoundScaleAiNotificationComponent} from './components/found-ai-scale/found-scale-ai-notification.component';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -146,7 +148,9 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     VersionDrawingsLinkComponent,
     VersionDrawingsLinkedGridComponent,
     VersionDrawingsSelectionGridComponent,
-    VersionDrawingsProgressDialogComponent
+    VersionDrawingsProgressDialogComponent,
+    VersionDrawingsFailuresDialogComponent,
+    FoundScaleAiNotificationComponent,
   ],
   exports: [
     AddDrawingsComponent,
@@ -165,6 +169,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     VersionDrawingsLinkComponent,
     VersionDrawingsLinkedGridComponent,
     VersionDrawingsSelectionGridComponent,
+    FoundScaleAiNotificationComponent,
   ],
   providers: [
     {

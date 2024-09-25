@@ -44,7 +44,7 @@ describe('GainsightHelpCenterComponent', () => {
     navigationFacade.isGainsightBotPopoverVisible$ = of(false);
 
     const aptrinsicService = TestBed.inject(AptrinsicService);
-    const aptrinsicBotSpy = spyOn(aptrinsicService, 'aptrinsicBot').and.callFake(() => {});
+    const aptrinsicBotSpy = jest.spyOn(aptrinsicService, 'aptrinsicBot').mockImplementation(() => {});
 
     const fixture = TestBed.createComponent(GainsightHelpCenterComponent);
     fixture.detectChanges();
@@ -57,7 +57,7 @@ describe('GainsightHelpCenterComponent', () => {
     navigationFacade.isGainsightBotPopoverVisible$ = of(true);
 
     const aptrinsicService = TestBed.inject(AptrinsicService);
-    const aptrinsicBotSpy = spyOn(aptrinsicService, 'aptrinsicBot').and.callFake(() => {});
+    const aptrinsicBotSpy = jest.spyOn(aptrinsicService, 'aptrinsicBot').mockImplementation(() => {});
 
     const fixture = TestBed.createComponent(GainsightHelpCenterComponent);
     fixture.detectChanges();
@@ -67,7 +67,7 @@ describe('GainsightHelpCenterComponent', () => {
 
   it('should close the gainsight bot if it is started and shown', () => {
     const navigationFacade = TestBed.inject(NavigationFacade);
-    const setGainsightPopoverSpy = spyOn(navigationFacade, 'setGainsightPopover').and.callFake(() => {});
+    const setGainsightPopoverSpy = jest.spyOn(navigationFacade, 'setGainsightPopover').mockImplementation(() => {});
 
     const fixture = TestBed.createComponent(GainsightHelpCenterComponent);
     const component = fixture.componentInstance;
@@ -84,11 +84,13 @@ describe('GainsightHelpCenterComponent', () => {
     const navigationFacade = TestBed.inject(NavigationFacade);
     navigationFacade.isGainsightBotPopoverVisible$ = of(false);
 
-    const setUserSettingsPopoverSpy = spyOn(navigationFacade, 'setUserSettingsPopover').and.callFake(() => {});
-    const setGainsightPopoverSpy = spyOn(navigationFacade, 'setGainsightPopover').and.callFake(() => {});
+    const setUserSettingsPopoverSpy = jest
+      .spyOn(navigationFacade, 'setUserSettingsPopover')
+      .mockImplementation(() => {});
+    const setGainsightPopoverSpy = jest.spyOn(navigationFacade, 'setGainsightPopover').mockImplementation(() => {});
 
     const aptrinsicService = TestBed.inject(AptrinsicService);
-    const aptrinsicBotSpy = spyOn(aptrinsicService, 'aptrinsicBot').and.callFake(() => {});
+    const aptrinsicBotSpy = jest.spyOn(aptrinsicService, 'aptrinsicBot').mockImplementation(() => {});
 
     const fixture = TestBed.createComponent(GainsightHelpCenterComponent);
     const component = fixture.componentInstance;

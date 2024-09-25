@@ -125,3 +125,14 @@ Scenario: Estimator takeoff and commit a Length based Item Library from takeoff 
 		  | regionIndustry |
 		  | USElec         |
 
+Scenario: Estimator takeoff item from context menu in Primary Drawing Window and check updated quantity and annotation after changing drawing scale
+   Given the estimator for <regionIndustry> has logged in
+   And the estimator creates a project, estimate and uploads a drawing
+   And the estimator takeoff and commit a length based Trade Service from context menu in Primary Drawing Window
+   When the estimator changes the drawing scale in the Primary Drawing Window
+   Then the annotation is updated in the Primary Drawing Window
+   And the Audit Trail grid contains the updated length based Trade Service item in Primary Application Window
+
+     Examples:
+		  | regionIndustry |
+		  | USElec         |

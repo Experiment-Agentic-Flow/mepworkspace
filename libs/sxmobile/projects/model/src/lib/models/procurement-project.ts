@@ -5,4 +5,6 @@ export interface ProcurementProject {
   formattedAddress: string;
   createdAt: string;
   startDate: string;
+  quickList?: [];
+  formattedDeliveryAddresses?: string[];
 }

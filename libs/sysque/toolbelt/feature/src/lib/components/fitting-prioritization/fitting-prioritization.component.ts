@@ -52,8 +52,11 @@ export class FittingPrioritizationComponent implements OnInit {
   public alertType: string;
   public warningMessage = '';
   public showWarning = false;
-  public alertHeight = 772;
+  public alertHeight = 800;
   public nonAlertHeight = 712;
+
+  // The following variables are used for drag and drop functionality
+  public draggedItemIndex: number | null = null;
 
   //#endregion
 
@@ -141,10 +144,24 @@ export class FittingPrioritizationComponent implements OnInit {
   }
 
   /**
+   * When the user starts dragging an item, the index of the dragged item will be stored
+   * @param e - The event emitted by the sortable component
+   */
+  public onDragStart: DxoItemDraggingProperties['onDragStart'] = (e) => {
+    this.draggedItemIndex = e.fromIndex;
+  };
+
+  /**
    * Reorder the fittings after drag and drop
    * @param e - The event emitted by the sortable component
    */
   public reorderLogic: DxoItemDraggingProperties['onReorder'] = (e) => {
+    // If the item is dropped in the same place, do nothing
+    if (e.toIndex === this.draggedItemIndex) {
+      this.draggedItemIndex = null;
+      return;
+    }
+
     // Get the start and end index of the dragged item
     const startIndex = e.fromIndex;
     const endIndex = e.toIndex;
@@ -156,6 +173,9 @@ export class FittingPrioritizationComponent implements OnInit {
       // Update list of fittings after drag and drop from bottom to top
       this.dragAndDropFromBottomToTop(startIndex, endIndex);
     }
+
+    // Reset the dragged item index
+    this.draggedItemIndex = null;
   };
 
   /**
@@ -266,7 +286,6 @@ export class FittingPrioritizationComponent implements OnInit {
 
     // Get the first item
     const firstItem = selectedItems.shift();
-    const firstIndex = firstItem.index;
     const firstOrder = firstItem.order;
 
     // Update first item with index and order from last item
@@ -276,12 +295,10 @@ export class FittingPrioritizationComponent implements OnInit {
     // Update the rest of the items
     const selectedItemsCopy = JSON.parse(JSON.stringify(selectedItems));
     for (let index = 1; index < selectedItems.length; index++) {
-      selectedItems[index].index = selectedItemsCopy[index - 1]?.index;
       selectedItems[index].order = selectedItemsCopy[index - 1]?.order;
     }
 
     // Update second item with index and order from first item
-    selectedItems[0].index = firstIndex;
     selectedItems[0].order = firstOrder;
 
     // Add the updated first item to the end of the array
@@ -289,6 +306,9 @@ export class FittingPrioritizationComponent implements OnInit {
 
     // Update the fittingPrioritizationRows array
     this.fittingPrioritizationRows.splice(startIndex, endIndex - startIndex + 1, ...selectedItems);
+
+    // Change the position of the fittings based on the order
+    this.changePositionOfFittings();
   }
 
   /**
@@ -333,6 +353,18 @@ export class FittingPrioritizationComponent implements OnInit {
 
     // Update the fittingPrioritizationRows array
     this.fittingPrioritizationRows.splice(endIndex, startIndex - endIndex + 1, ...selectedItems);
+
+    // Change the position of the fittings based on the order
+    this.changePositionOfFittings();
+  }
+
+  /**
+   * Change the position of the fittings based on the order
+   */
+  private changePositionOfFittings(): void {
+    this.fittingPrioritizationRows.forEach((fitting) => {
+      fitting.index = fitting.order;
+    });
   }
 
   /**

@@ -1,5 +1,5 @@
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash';
 import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
 import {
   QuantityTakeoffItemQuantitiesState,
@@ -67,7 +67,7 @@ describe('quantityTakeoffItemQuantitiesReducer', () => {
         count: { value: 1, annotationId: '1' },
       };
 
-      const updatedCount = { quantityTakeoffId: '1', value: 123, annotationId: '1'};
+      const updatedCount = { quantityTakeoffId: '1', value: 123, annotationId: '1' };
 
       const result = quantityTakeoffItemQuantitiesReducer(
         currentState,
@@ -80,7 +80,10 @@ describe('quantityTakeoffItemQuantitiesReducer', () => {
 
   it('should commit annotation group', () => {
     const annotationGroup = <any>{ id: '1', name: 'group 1', annotations: [] };
-    const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.commitAnnotationGroup({ annotationGroup }));
+    const result = quantityTakeoffItemQuantitiesReducer(
+      state,
+      quantityTakeoffItemQuantitiesAction.commitAnnotationGroup({ annotationGroup })
+    );
 
     expect(result.annotationGroups).toEqual([annotationGroup]);
   });

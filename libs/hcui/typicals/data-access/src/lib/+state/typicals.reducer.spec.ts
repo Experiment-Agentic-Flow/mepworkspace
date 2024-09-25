@@ -16,10 +16,47 @@ describe('Typicals Reducer', () => {
     expect(state.isTypicalSuccessfullyCreated).toBe(false);
   });
 
-  it('should set isTypicalSuccessfullyCreated to true on createTypicalSuccess action', () => {
+  it('should set isTypicalSuccessfullyCreated to true and isExistingTypical to undefined on createTypicalSuccess action', () => {
     const action = TypicalsActions.createTypicalSuccess({ response: true });
     const state = typicalsReducer(initialState, action);
 
     expect(state.isTypicalSuccessfullyCreated).toBe(true);
+    expect(state.isExistingTypical).toBe(undefined);
+  });
+
+  it('should set isExistingTypical to undefined on checkIsExistingTypical action', () => {
+    const typicalData = { estimateId: '111', name: 'room1' };
+    const action = TypicalsActions.checkIsExistingTypical({ typicalData });
+    const state = typicalsReducer(initialState, action);
+
+    expect(state.isExistingTypical).toBe(undefined);
+  });
+
+  it('should set isExistingTypical to true on isExistingTypical action if typical exists', () => {
+    const action = TypicalsActions.isExistingTypical({ typicalItemExists: true });
+    const state = typicalsReducer(initialState, action);
+
+    expect(state.isExistingTypical).toBe(true);
+  });
+
+  it('should set isExistingTypical to false on isExistingTypical action if typical not exists', () => {
+    const action = TypicalsActions.isExistingTypical({ typicalItemExists: false });
+    const state = typicalsReducer(initialState, action);
+
+    expect(state.isExistingTypical).toBe(false);
+  });
+
+  it('should set isTypicalSuccessfullyUpdated to true on editTypicalSuccess action', () => {
+    const action = TypicalsActions.editTypicalSuccess({ response: true });
+    const state = typicalsReducer(initialState, action);
+
+    expect(state.isTypicalSuccessfullyUpdated).toBe(true);
+  });
+
+  it('should set isTypicalSuccessfullyUpdated to false on resetTypicalCreated action', () => {
+    const action = TypicalsActions.resetTypicalCreated();
+    const state = typicalsReducer(initialState, action);
+
+    expect(state.isTypicalSuccessfullyUpdated).toBe(false);
   });
 });

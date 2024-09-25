@@ -26,9 +26,7 @@ import {
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import {
-  SharedFeatureFlagsDataAccessModule,
-} from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
@@ -81,6 +79,11 @@ import {
   SharedLegacyUtilsCommonModule,
 } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
+import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
+import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
+import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
+import { SharedEstimatingItemLibraryDataAccessModule } from '@hcworkspace/shared/estimating/item-library/data-access';
 
 if (environment.production) {
   enableProdMode();
@@ -130,8 +133,10 @@ bootstrapApplication(AppComponent, {
       AssemblyItemsUpdateMonitor,
       SharedLegacyUiModule,
       SharedApplicationNavigationFeatureModule,
+      SharedContentListManagementFeatureModule,
       SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
       SharedPlatformGainsightUtilModule,
+      SharedEstimatingItemLibraryDataAccessModule,      
       SharedAssembliesDataAccessModule,
       SharedContentProviderTopazDiscoveryDataAccessModule,
       CtuiContentProvidersFeatureModule,
@@ -139,7 +144,7 @@ bootstrapApplication(AppComponent, {
       SharedEstimatingContentProviderTopazComponentFeatureModule,
       SharedEstimatingUtilitiesRegionsIndustriesModule,
       SharedLegacyUtilsCommonModule,
-      SharedEstimatesDataAccessModule
+      SharedEstimatesDataAccessModule,      
     ),
     {
       provide: ENVIRONMENT_TYPE,
@@ -174,5 +179,7 @@ bootstrapApplication(AppComponent, {
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
+    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },    
+    { provide: CONTENT_LIST_ITEM_RESOLVER, useValue:{} }
   ],
 }).catch((err) => console.error(err));

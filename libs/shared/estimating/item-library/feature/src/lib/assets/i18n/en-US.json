@@ -19,6 +19,7 @@
     "errorUploading": "Error uploading. Please try again",
     "errorProcessing": "Error processing the file",
     "importSuccess": "Data has been successfully imported",
+    "confirmingImportFailed": "Error importing the file",
     "dataAlreadyExtractedError": "The same database cannot be imported twice"
   },
   "columns": {
@@ -60,11 +61,12 @@
     "gridColumns": {
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
-      "customLabor": "Custom Labor (Hrs)",
+      "customLabor": "Labor 1 (Hrs)",
       "laborUnit": "Labor Unit",
       "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
       "netPriceGreater": "Net price must be between 0.00 and 99999.00",
-      "laborGreater": "Labor must be a value of 0.000 or greater"
+      "laborGreater": "Labor must be a value of 0.000 or greater",
+      "laborHours": "Trimble Labor (Hrs)"
     },
     "errors": {
       "unableLoadData": "<b>Unable to Load Data</b>",

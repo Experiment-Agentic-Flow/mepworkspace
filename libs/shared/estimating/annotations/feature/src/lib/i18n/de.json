@@ -106,16 +106,7 @@
     "cannotDeleteMessage": "Sie können diese Zeichnung nicht aus diesem Kostenvoranschlag entfernen, da dieser Zeichnung bereits Abnahmen oder Anmerkungen zugeordnet sind.",
     "cannotDeleteHeader": "Zeichnung kann nicht gelöscht werden",
     "sureToDelete": "Möchten Sie die Zeichnung \"{{drawingName}}\" wirklich löschen?",
-    "delete": "Löschen",
-    "calibrate": {
-      "title": "Zeichnung kalibrieren",
-      "titleWorkspace": "Arbeitsbereich kalibrieren",
-      "message": "Klicken Sie auf die Zeichnung, um die Entfernung zwischen zwei bekannten Punkten einzuzeichnen.",
-      "labelUS": "Entfernung in Fuss",
-      "labelMetric": "Entfernung in Metern",
-      "placeholder": "Entfernung eingeben",
-      "setScale": "Masstab setzen"
-    }
+    "delete": "Löschen"
   },
   "workspaceProperties": {
     "createWorkspace": "Arbeitsbereich erstellen",
@@ -142,7 +133,6 @@
     "scale": "Massstab",
     "uploaded": "Hochgeladen",
     "noDrawings": "Keine Zeichnungen",
-    "noScaleSet": "Kein Massstab gesetzt",
     "autoAlignSuccessToastMsg": "Ergebnisse der automatischen Ausrichtung werden oben angezeigt, Anmerkungen können nun in die neue Zeichnung kopiert werden.\nManuelles Ausrichten kann verwendet werden, um die Zeichnungsausrichtung anzupassen.",
     "manualAlignSuccessToastMsg": "Die Zeichnungen werden anhand der gewählten Ausrichtungspunkte ausgerichtet. Kopieren Sie Ihre Anmerkungen in die neue Zeichnung oder klicken Sie auf Erneut manuell ausrichten, um die Ausrichtung der Zeichnung zu verfeinern.",
     "firstManualAlignToastMsg": "Zeichnung 1: Setzen Sie zwei Ausrichtungspunkte auf die erste Zeichnung. Es ist wichtig, auf jeder Zeichnung die gleichen zwei Punkte zu wählen.",

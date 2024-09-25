@@ -1,7 +1,6 @@
 export * from './lib/models/connect-file-or-folder-item';
 export * from './lib/models/conversion';
 export * from './lib/models/document-to-convert';
-export * from './lib/models/drawing-list.model';
 export * from './lib/models/drawing-model';
 export * from './lib/models/drawing-overlay.model';
 export * from './lib/models/drawings-selection';
@@ -10,3 +9,6 @@ export * from './lib/models/linked-drawing-item';
 export * from './lib/models/rename-drawing-context';
 export * from './lib/models/status-type';
 export * from './lib/models/upload-request';
+export * from './lib/models/drawing-versioning-results.model';
+export * from './lib/models/drawing-versioning-failure.model';
+export * from './lib/models/version-drawing-request.model';

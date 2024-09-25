@@ -7,11 +7,9 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { FittingTreeViewFacade } from './fitting-tree-view-facade';
 import {
   GetResultInformationFromTreeViewFolder,
-  UpdateTreeViewNodeOnExpansionChanged,
 } from './fitting-tree-view-actions';
 import { ADD_FITTING_TAB_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
 import { BehaviorSubject, of } from 'rxjs';
-import { selectUpdatedTreeViewItem } from './fitting-tree-view-selector';
 import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { FittingTreeViewService } from '../../../../../../toolbelt/utils/src/lib/fitting-tree-view.service';
 import { FittingTreeViewComponent } from '../../components/add-fitting-tab/fitting-tree-view/fitting-tree-view.component';
@@ -51,24 +49,20 @@ describe('FittingTreeViewFacade', () => {
     facade.setFittingTreeViewInstance = jest.fn();
     facade.getResultInformationFromTreeViewFolder(validItems);
     expect(store.dispatch).toHaveBeenCalledWith(GetResultInformationFromTreeViewFolder({ treeViewItems: validItems }));
-  });
+  }); 
 
-  it('should dispatch UpdateTreeViewNodeOnExpansionChanged action and select selectUpdatedTreeViewItem when updateTreeViewNodeOnExpansionChanged is called', (done) => {
-    const itemData = new FittingTreeView();
-    const updatedTreeViewItem = {
-      /* your updated tree view item here */
-    };
+  it('should call notifySelectorChange.next and backendService.updateTreeViewNodeOnExpansionChanged when updateTreeViewNodeOnExpansionChanged is called', async () => {
+    const itemData = { id: 1, name: 'Test Item' };
+    const updatedItemData = { id: 1, name: 'Updated Test Item' };
 
-    addFittingTabFacade.addFittingTabFacade.notifySelectorChange.next = jest.fn().mockReturnValue('treeView');
-    store.dispatch = jest.fn();
-    store.select = jest.fn().mockReturnValue(of(updatedTreeViewItem));
-    facade.setFittingTreeViewInstance = jest.fn();
-    facade.updateTreeViewNodeOnExpansionChanged(itemData).subscribe((result) => {
-      expect(store.dispatch).toHaveBeenCalledWith(UpdateTreeViewNodeOnExpansionChanged({ treeViewItem: itemData }));
-      expect(store.select).toHaveBeenCalledWith(selectUpdatedTreeViewItem);
-      expect(result).toEqual(updatedTreeViewItem);
-      done();
-    });
+    addFittingTabFacade.notifySelectorChange.next = jest.fn();
+    facade['backendService'].updateTreeViewNodeOnExpansionChanged = jest.fn().mockResolvedValue(updatedItemData);
+
+    const result = await facade.updateTreeViewNodeOnExpansionChanged(itemData);
+
+    expect(addFittingTabFacade.notifySelectorChange.next).toHaveBeenCalledWith('treeView');
+    expect(facade['backendService'].updateTreeViewNodeOnExpansionChanged).toHaveBeenCalledWith(itemData);
+    expect(result).toEqual(updatedItemData);
   });
 
   it('should select selectTreeViewItems when getTreeViewItems is called', () => {
@@ -97,5 +91,4 @@ describe('FittingTreeViewFacade', () => {
     facade.setFittingTreeViewInstance(fittingTreeView);
     expect(fittingTreeViewServiceMock.setFittingTreeViewInstance).toHaveBeenCalledWith(fittingTreeView);
   });
-
 });

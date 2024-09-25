@@ -1,1 +1,47 @@
-<h1>works</h1>
+<div class="search-container">
+  <div [mepSpinner]="areProductsLoading" mepSpinnerSize="large"></div>
+  <mep-general-page-header>
+    <mep-search-bar
+      [searchQuery]="searchKey"
+      [placeHolder]="'Search for name, description, manufacturer'"
+      (startSearch)="startSearchProcess($event)">
+    </mep-search-bar>
+  </mep-general-page-header>
+  <div class="search-view-container">
+    <div *ngIf="toggleTreeView$ | async" class="tree-container">
+      <mep-tree-view></mep-tree-view>
+    </div>
+    <div class="categories-container">
+      <div class="toolbar-container">
+        <mep-toolbar></mep-toolbar>
+      </div>
+      <div>
+        <div class="page-title">
+          <ng-container *ngIf="searchKey && !areProductsLoading"> Search Results for "{{ searchKey }}" </ng-container>
+
+          <ng-container *ngIf="!searchKey && !areProductsLoading"> All Products </ng-container>
+        </div>
+        <mep-filters
+          [columns]="gridColumnCount$ | async"
+          [itemWidth]="productListConfig.itemWidth"
+          [margin]="productListConfig.margin"
+        ></mep-filters>
+        <ng-container *ngIf="!this.items.length && !areProductsLoading">
+          <mep-no-results></mep-no-results>
+        </ng-container>
+        <mep-products-grid
+          [items]="items"
+          [columns]="gridColumnCount$ | async"
+          [startFrom]="startFrom"
+          [searchKey]="searchKey"
+          [config]="productListConfig"
+          (loadProducts)="onLoadNextProducts()"
+        ></mep-products-grid>
+      </div>
+    </div>
+  </div>
+</div>
+<mep-product-popup></mep-product-popup>
+<mep-download-list-popup></mep-download-list-popup>
+<mep-download-history-popup></mep-download-history-popup>
+<mep-sign-in-popup></mep-sign-in-popup>

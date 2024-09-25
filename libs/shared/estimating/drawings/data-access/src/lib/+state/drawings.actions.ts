@@ -175,19 +175,6 @@ export const editDrawingStatus = createAction(
   props<{ drawingId: string; newStatus: number; oldStatus: number }>()
 );
 
-export const orchestrateCopyAnnotationsToNewDrawingSuccess = createAction(
-  '[Drawings] [Drawings] Orchestrate Copy Annotations Success'
-);
-
-export const orchestrateCopyAnnotationsToNewDrawingError = createAction(
-  '[Drawings] [Drawings] Orchestrate Copy Annotations Error'
-);
-
-export const orchestrateCopyAnnotationsToNewDrawing = createAction(
-  '[Drawings] Orchestrate Copy Annotations',
-  props<{ originalDrawingId: string; revisedDrawingId: string; matrix: TransformMatrix }>()
-);
-
 export const editDrawingStatusSuccess = createAction('[Drawings] Edit Drawing Status Success');
 
 export const editDrawingStatusError = createAction(
@@ -231,6 +218,12 @@ export const editDrawingScaleError = createAction(
   '[Drawings] Edit Drawing Scale Error',
   props<{ drawingId: string; oldScaleId: string }>()
 );
+
+export const setScaleDetectionVerified = createAction('[Drawings] Set Scale Detection Verified', props<{ drawingId: string; status: boolean }>());
+
+export const setScaleDetectionVerifiedSuccess = createAction('[Drawings] Set Scale Detection Verified Success');
+
+export const setScaleDetectionVerifiedError = createAction('[Drawings] Set Scale Detection Verified Error');
 
 export const editMultipleDrawingsScale = createAction(
   '[Drawings] Edit Multiple Drawings Scale',

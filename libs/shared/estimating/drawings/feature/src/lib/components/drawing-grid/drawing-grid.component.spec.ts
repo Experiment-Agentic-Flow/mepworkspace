@@ -39,6 +39,7 @@ import {
   DrawingGridComponent,
   GridRowDrawing,
 } from './drawing-grid.component';
+import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -76,7 +77,7 @@ describe('DrawingGridComponent', () => {
     component = undefined;
     fixture = undefined;
 
-    const scalesGridConfigMock = {
+    const drawingGridConfigMock = {
       getGridOptions() {
         return {
           sorting: {
@@ -159,6 +160,8 @@ describe('DrawingGridComponent', () => {
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
+    TestBed.overrideProvider(DrawingGridConfig, { useFactory: () => drawingGridConfigMock }); // Required when overiding providers at component level.
+    TestBed.overrideProvider(DrawingGridColumnDefinition, { useFactory: () => {} }); // Required when overiding providers at component level.
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -189,7 +192,7 @@ describe('DrawingGridComponent', () => {
         { provide: AutocountApi, useValue: autocountApi },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: DrawingGridConfig, useFactory: () => scalesGridConfigMock },
+        { provide: DrawingGridConfig, useFactory: () => drawingGridConfigMock },
         { provide: TranslocoService },
         { provide: ToastService, useValue: toastService },
         { provide: StateService, useFactory: () => stateService },

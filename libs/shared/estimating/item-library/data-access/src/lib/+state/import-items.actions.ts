@@ -16,15 +16,13 @@ export const dataStagingInProgress = createAction('[ImportItems] Data Staging In
 
 export const dataStagingFailed = createAction('[ImportItems] Data Staging Failed');
 
-export const awaitingConfirmation = createAction('[ImportItems] Awaiting Confirmation');
+export const dataStaged = createAction('[ImportItems] Data Staged');
 
 export const confirmingImport = createAction('[ImportItems] Confirming Import');
 
 export const confirmingImportFailed = createAction('[ImportItems] Confirming Import Failed');
 
-export const importSuccess = createAction('[ImportItems] Import Success');
-
-export const fileImportCancelled = createAction('[ImportItems] File Import Cancelled');
+export const importCompletedSuccess = createAction('[ImportItems] Import Completed Success');
 
 export const fileUploadCancelled = createAction('[ImportItems] File Upload Cancelled');
 
@@ -34,9 +32,9 @@ export const fileUploadFailed = createAction('[ImportItems] File Upload Failed')
 
 export const fileUploadProgressChanged = createAction('[ImportItems] File Upload Progress Changed', props<{ loadedBytes: number; bytesTotal: number }>());
 
-export const fileUploadCompleted = createAction('[ImportItems] Upload File Completed');
+export const fileUploadCompleted = createAction('[ImportItems] File Upload Completed');
 
-export const startImportSuccess = createAction('[ImportItems] Start Import Success', props<{ url: string }>());
+export const startImportSuccess = createAction('[ImportItems] Start Import Success', props<{ fileUploadUrl: string }>());
 
 export const startImport = createAction('[ImportItems] Start Import', props<{ file: File }>());
 
@@ -55,3 +53,9 @@ export const confirmImport = createAction('[ImportItems] Confirm Import');
 export const confirmImportSuccess = createAction('[ImportItems] Confirm Import Success');
 
 export const confirmImportFailed = createAction('[ImportItems] Confirm Import Failed');
+
+export const importCancelRequested = createAction('[ImportItems] Import Cancel Requested');
+
+export const importCancelSuccess = createAction('[ImportItems] Import Cancel Success', props<{ importRequestId?: string }>());
+
+export const importCancelFailed = createAction('[ImportItems] Import Cancel Failed', props<{ importRequestId: string }>());

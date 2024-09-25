@@ -101,7 +101,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       deleted: {
         stream$: this.contentListItemFacade.itemDeletedSuccess$,
         translationKey: 'contentListsGrid.itemDeletedSuccess',
-        action: () => this.refreshGrid(),
       },
       updated: {
         stream$: this.contentListItemFacade.itemUpdatedSuccess$,
@@ -118,11 +117,11 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       this.mepGrid?.dxGrid.instance.cancelEditData();
       this.selectedListId = list?.id;
       this.isReadonlyContentList.set(list?.isSeeded);
-      this.refreshGrid();
+      this.reloadGrid();
     });
 
     this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.refreshGrid();
+      this.reloadGrid();
     });
   }
 
@@ -209,7 +208,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
     result.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.contentListItemFacade.itemDeleted(this.selectedListId, this.selectedItemId());
+        this.mepGrid.dxGrid.instance.deleteRow(this.mepGrid.dxGrid.instance.getRowIndexByKey(this.selectedItemId()));
       }
     });
   }
@@ -232,7 +231,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     }
   }
 
-  private refreshGrid() {
+  private reloadGrid() {
     this.mepGrid?.dxGrid?.instance.refresh();
   }
 
@@ -340,5 +339,4 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
-  
 }

@@ -6,7 +6,7 @@ import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
 
 export interface IApplyIdFacade {
-  windowResize(height: number, width: number): void;
+  windowResize(height: number): void;
   validateApplySelection(): Observable<any>;
   applyIdClick(id: string): void;
   closePopupAction(): void;
