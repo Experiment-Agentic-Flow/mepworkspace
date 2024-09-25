@@ -163,6 +163,7 @@
           padding-left: 3px;
           align-items: center;
           gap: 43px;
+          margin-right: 10px;
             .service-type-number-box{
              margin-left: 0px !important;
             }
@@ -175,7 +176,7 @@
         .connectors-container {
             display: flex;
             padding-top: 20px;
-            padding-right: 3px;
+            padding-right: 5px;
             padding-bottom: 10px;
             gap: 26px;
         }
@@ -198,9 +199,11 @@
         .panel-circuit-project-data-container{
             display: flex;
             margin-top: 20px;
-            justify-content: end;
+            .panel-circuit-container{
+              width: 105px;
+            }
             .project-data-container {
-                margin-left: 230px;
+                margin-left: 228px;
             }
         }
     }
