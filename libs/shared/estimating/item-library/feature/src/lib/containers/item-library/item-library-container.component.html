@@ -21,7 +21,7 @@
       (onHiding)="onImportPopupHiding()"
       [wrapperAttr]="{ class: 'import-items-dialog' }"
     >
-      <mep-import-items (cancelClicked)="onCancelImportClicked()" (importClicked)="onImportClicked()"></mep-import-items>
+      <mep-import-items [isPopupVisible]="isImportItemsPopupVisible" (cancelClicked)="onCancelImportClicked()" (importClicked)="onImportClicked()"></mep-import-items>
     </dx-popup>
   </div>
   <div class="h-100" *ngIf="activeToolbarItem === toolbarOptions.TrimbleLibrary">

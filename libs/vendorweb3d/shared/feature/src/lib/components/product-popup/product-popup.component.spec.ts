@@ -3,6 +3,8 @@ import { ProductPopupComponent } from './product-popup.component';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { BehaviorSubject } from 'rxjs';
 import { PRODUCT_CORE, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { MockService } from 'ng-mocks';
 import { DxButtonModule, DxDataGridModule, DxPopupModule } from 'devextreme-angular';
 import { PopupActionsComponent } from '../popup-actions/popup-actions.component';
 import { PopupTitleComponent } from '../popup-title/popup-title.component';
@@ -15,8 +17,13 @@ describe('ProductPopupComponent', () => {
   let popupControlService: PopupControlService;
   let showPopupSubject: BehaviorSubject<boolean>;
   let dataSubject: BehaviorSubject<ProductCore>;
+  let searchFacade: Vendorweb3dSearchFacade;
 
   beforeEach(async () => {
+    const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
+      addDownloads: jest.fn()
+    });
+
     showPopupSubject = new BehaviorSubject<boolean>(false);
     dataSubject = new BehaviorSubject<ProductCore>(null);
 
@@ -36,12 +43,19 @@ describe('ProductPopupComponent', () => {
         PopupFilesComponent,
       ],
       imports: [DxPopupModule, DxButtonModule, DxDataGridModule],
-      providers: [{ provide: PopupControlService, useValue: popupControlServiceMock }],
+      providers: [
+        { provide: PopupControlService, useValue: popupControlServiceMock },
+        {
+          provide: Vendorweb3dSearchFacade,
+          useFactory: () => searchFacadeStub,
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductPopupComponent);
     component = fixture.componentInstance;
     popupControlService = TestBed.inject(PopupControlService);
+    searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
     fixture.detectChanges();
   });
 
@@ -72,7 +86,7 @@ describe('ProductPopupComponent', () => {
 
   it('should handle popup hiding', () => {
     component.handlePopupHiding();
-    expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, component.popupTitleType);
+    expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, component.popupType);
     expect(popupControlService.setData).toHaveBeenCalledWith(null);
   });
 
@@ -83,5 +97,15 @@ describe('ProductPopupComponent', () => {
     ];
     component.setSelectedFiles(mockFiles);
     expect(component.selectedFiles).toEqual(mockFiles);
+  });
+
+  it('should add selected files to download list', () => {
+    const mockFiles: ProductFile[] = [
+      { id: 1, fileName: 'file1', fileType: '', size: '60' },
+      { id: 2, fileName: 'file2', fileType: '', size: '60' },
+    ];
+    component.setSelectedFiles(mockFiles);
+    component.addToDownloadList();
+    expect(searchFacade.addDownloads).toHaveBeenCalledWith(mockFiles);
   });
 });
