@@ -1,4 +1,4 @@
-import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -99,7 +99,8 @@ describe('XngBreadcrumbTemplateComponent', () => {
     expect(navigateSpy).toHaveBeenCalledWith([url]);
   });
 
-  it('breadcrumbNavigateTo should call router navigateByUrl and then navigate if parentUrl is defined', fakeAsync(() => {
+  it('breadcrumbNavigateTo should call router navigateByUrl and then navigate if parentUrl is defined', () => {
+    jest.useFakeTimers();
     const router = TestBed.inject(Router);
     const navigateSpy = jest.spyOn(router, 'navigate');
     const navigateByUrlSpy = jest.spyOn(router, 'navigateByUrl').mockReturnValue(Promise.resolve(true));
@@ -109,9 +110,11 @@ describe('XngBreadcrumbTemplateComponent', () => {
     const fixture = TestBed.createComponent(XngBreadcrumbTemplateComponent);
     const component = fixture.componentInstance;
     component.breadcrumbNavigateTo(url, parentUrl);
-    flush();
+    jest.advanceTimersByTime(1000);
 
-    expect(navigateByUrlSpy).toHaveBeenCalledWith(parentUrl, { skipLocationChange: true });
-    expect(navigateSpy).toHaveBeenCalledWith([url]);
-  }));
+    return Promise.resolve().then(() => {
+      expect(navigateByUrlSpy).toHaveBeenCalledWith(parentUrl, { skipLocationChange: true });
+      expect(navigateSpy).toHaveBeenCalledWith([url]);
+    });
+  });
 });
