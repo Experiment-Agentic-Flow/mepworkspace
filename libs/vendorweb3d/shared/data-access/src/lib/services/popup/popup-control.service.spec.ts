@@ -48,6 +48,11 @@ describe('PopupControlService', () => {
     service.showDownloadHistoryPopup.subscribe((value) => {
       expect(value).toBe(true);
     });
+
+    service.switchPopup(true, PopupType.SignIn);
+    service.showSignInPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
   });
 
   it('should have initial data value as null', () => {

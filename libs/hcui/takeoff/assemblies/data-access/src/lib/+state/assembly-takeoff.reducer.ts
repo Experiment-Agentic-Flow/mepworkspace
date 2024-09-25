@@ -230,6 +230,7 @@ export const assemblyTakeoffReducer = createReducer(
   on(AssemblyItemsAction.assemblyItemDetailsLoaded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
 
+    action.item.calculationBase = getCalculationBase(action.item);
     alignCalculationBase(
       action.item,
       state.assemblyType,
@@ -349,3 +350,17 @@ const alignCalculationBase = (
   }
 };
 
+// this method is used to determine the calculation base of an assembly item  
+const getCalculationBase = (assemblyItem: AssemblyItem): CalculationBaseType => {
+  //Fallback to Count
+  let calculationBase = CalculationBaseType.Count;
+  if (assemblyItem.calculationBase) {
+    calculationBase = assemblyItem.calculationBase;
+  } else {
+    if (assemblyItem.measureType === ItemMeasureType.Length) {
+      calculationBase = CalculationBaseType.Length;
+    }
+  }
+
+  return calculationBase;
+};

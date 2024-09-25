@@ -10,7 +10,7 @@ import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
 
-export const ASSEMBLIES_FEATURE_KEY = 'assemblies'; 
+export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
 export interface AssembliesState {
   selectedCategories: ListCategories;
@@ -69,12 +69,12 @@ function getDefaultConfigAssemblyBuilder(): SplitterConfig {
     name: 'AssemblyBuilder',
     columns: [
       {
-        size: 29, 
+        size: 29,
         minSize: 29,
         rows: [],
       },
       {
-        size: 71, 
+        size: 71,
         minSize: 25,
         rows: [
           {
@@ -104,8 +104,8 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.setSelectedCategories, (state, action) => {
     return {
       ...state,
-      selectedCategories: action.categories
-    }
+      selectedCategories: action.categories,
+    };
   }),
   on(AssembliesActions.resetError, (state) => ({
     ...state,
@@ -136,7 +136,7 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       selectedList: action.selectedList,
-      selectedAssembly: null // Reset selected assembly when the list has changed
+      selectedAssembly: null, // Reset selected assembly when the list has changed
     };
   }),
   on(AssembliesActions.selectAssembly, (state, action) => ({
@@ -168,11 +168,15 @@ const assembliesReducer = createReducer(
   })),
   on(AssembliesActions.updateAssemblyItem, (state, action) => {
     const updatedItems = state.assemblyItems.map((item) =>
-      item.id === action.assemblyItemUpdate.id ? 
-    { ...item,
-      calculationBase: action.assemblyItemUpdate.calculationBase,
-      quantity: action.assemblyItemUpdate.quantity,
-      frequency: action.assemblyItemUpdate.frequency } : item
+      item.id === action.assemblyItemUpdate.id
+        ? {
+            ...item,
+            calculationBase: action.assemblyItemUpdate.calculationBase,
+            quantity: action.assemblyItemUpdate.quantity,
+            frequency: action.assemblyItemUpdate.frequency,
+            sanitizedProps: action.assemblyItemUpdate.sanitizedProps,
+          }
+        : item
     );
     return {
       ...state,
@@ -212,13 +216,10 @@ const assembliesReducer = createReducer(
       isSpinnerVisible: false,
     };
   }),
-  on(
-    AssembliesActions.saveAssembly,
-    AssembliesActions.saveNewAssembly,
-    (state) => ({
-      ...state,
-      isSpinnerVisible: true,
-    })),
+  on(AssembliesActions.saveAssembly, AssembliesActions.saveNewAssembly, (state) => ({
+    ...state,
+    isSpinnerVisible: true,
+  })),
   on(AssembliesActions.saveAssemblyFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,

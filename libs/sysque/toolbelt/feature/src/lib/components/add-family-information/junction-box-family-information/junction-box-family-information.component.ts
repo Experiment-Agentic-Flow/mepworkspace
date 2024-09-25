@@ -241,7 +241,9 @@ export class JunctionBoxFamilyInformation implements OnInit {
         data: connectors.map((x) => x.connector),
         selectedValue: Array.isArray(selectedConnectors)
         ? connectors?.find(x => x.connector === selectedConnectors[i])?.connector
-        : connectors?.find(x => x.connector === selectedConnectors)?.connector,      });
+              : connectors?.find(x => x.connector === selectedConnectors)?.connector,
+          width: '152'
+      });
     }
   }
 

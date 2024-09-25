@@ -19,7 +19,6 @@ import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/mo
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -28,8 +27,7 @@ export class OrchestrationEffects {
     private router: Router,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private wbsFacade: WbsFacade,
-    private estimateFacade: EstimatesFacade,
-    private featureFlags: FeatureFlagsApi
+    private estimateFacade: EstimatesFacade
   ) {}
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(
@@ -131,12 +129,10 @@ export class OrchestrationEffects {
     )
   );
 
-  createEstimateJobSuccess$ = createEffect(() =>
+  createEstimateSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(HcuiEstimateActions.createEstimateJobSuccess),
-      withLatestFrom(this.featureFlags.featureDevCreateEstimateIssue$),
-      filter(([_, isNewSignalrFlow]) => !isNewSignalrFlow),
-      mergeMap(([action, _]) => {
+      ofType(HcuiEstimateActions.createEstimateSagaSuccess),
+      mergeMap((action) => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
         return [
           LayersActions.initializeEstimateTree(),
