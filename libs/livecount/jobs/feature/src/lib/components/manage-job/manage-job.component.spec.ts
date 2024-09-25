@@ -243,14 +243,20 @@ describe('ManageJobComponent', () => {
     it('should pre populate the values of selected estimate when edit icon is clicked', () => {
       const component = createComponent();
       component.isNewJob = false;
-      component.selectedEstimate = {name: 'test', measurementSystem: MeasurementSystem.UsScale, projectId: 'test', industry: DiscriminatorIndustry.Mechanical, status: 'InProgress'} as Estimate;
+      component.selectedEstimate = {
+        name: 'test',
+        measurementSystem: MeasurementSystem.UsScale,
+        projectId: 'test',
+        industry: DiscriminatorIndustry.Mechanical,
+        status: 'InProgress',
+      } as Estimate;
 
       component.onShowing();
 
       expect(component.jobForm.controls.name.value).toEqual('test');
       expect(component.selectedStatusId).toEqual('InProgress');
-     
-    })
+      expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
+    });
   });
 
   describe('onSubmit', () => {
@@ -284,7 +290,13 @@ describe('ManageJobComponent', () => {
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
       component.isNewJob = false;
-      component.selectedEstimate = {name: 'test', measurementSystem: MeasurementSystem.UsScale, projectId: 'test', industry: DiscriminatorIndustry.Mechanical, status: 'InProgress'} as Estimate;
+      component.selectedEstimate = {
+        name: 'test',
+        measurementSystem: MeasurementSystem.UsScale,
+        projectId: 'test',
+        industry: DiscriminatorIndustry.Mechanical,
+        status: 'InProgress',
+      } as Estimate;
 
       component.onSubmit();
 
@@ -592,5 +604,5 @@ describe('ManageJobComponent', () => {
       expect(component.selectedEstimate.status).toEqual('InProgress');
       expect(component.selectedEstimate.version).toEqual(2);
     });
-  })
+  });
 });

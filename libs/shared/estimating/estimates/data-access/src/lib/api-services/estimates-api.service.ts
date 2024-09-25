@@ -22,7 +22,10 @@ export class EstimatesApiService implements EstimatesApi {
   selectedSubJob$: Observable<SubJob>;
   laborUnits$: Observable<LaborUnits>;
 
-  constructor(store: Store, public estimatefacade: EstimatesFacade) {
+  constructor(
+    store: Store,
+    public estimatesfacade: EstimatesFacade
+  ) {
     this.selectedEstimateId$ = store.select(estimatesQuery.getSelectedId);
     this.selectedEstimate$ = store.select(estimatesQuery.getSelectedEstimate);
     this.selectedSubJob$ = store.select(estimatesQuery.getSelectedSubJob);
@@ -35,12 +38,11 @@ export class EstimatesApiService implements EstimatesApi {
     );
   }
 
-  editEstimate(estimate: Estimate){
-    this.estimatefacade.editEstimate(estimate);
+  editEstimate(estimate: Estimate) {
+    this.estimatesfacade.editEstimate(estimate);
   }
 
-  clearSelectedEstimate(){
-    this.estimatefacade.clearSelectedEstimate();
+  clearSelectedEstimate() {
+    this.estimatesfacade.clearSelectedEstimate();
   }
-
 }

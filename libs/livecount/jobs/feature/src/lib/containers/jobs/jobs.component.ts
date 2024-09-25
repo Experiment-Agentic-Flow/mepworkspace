@@ -44,7 +44,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   constructor(
     private jobsPageConfig: JobsPageConfig,
     private stateService: StateService,
-    public estimatesApi: EstimatesApi,
+    public estimatesApi: EstimatesApi
   ) {
     this.gridOptions = this.jobsPageConfig.gridOptions;
     this.showAllJobs = this.jobsPageConfig.showAllJobs;
@@ -76,14 +76,13 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   }
 
   ngOnInit(): void {
-    combineLatest([this.estimatesApi.selectedEstimate$,this.isOnEditJob$])
+    combineLatest([this.estimatesApi.selectedEstimate$, this.isOnEditJob$])
       .pipe(
-        filter(([selectedEstimate,isEditJobClicked]) => !!selectedEstimate && isEditJobClicked),
+        filter(([selectedEstimate, isEditJobClicked]) => !!selectedEstimate && isEditJobClicked),
         takeUntilDestroyed(this.destroy)
       )
       .subscribe(([estimate, isEditJobClicked]) => {
-        const selectedEstimate = cloneDeep(estimate);
-        this.selectedEstimate = selectedEstimate;
+        this.selectedEstimate = { ...estimate };
         this.isOnManageEstimate = isEditJobClicked;
         this.isCreateJobPopUpVisible = true;
       });

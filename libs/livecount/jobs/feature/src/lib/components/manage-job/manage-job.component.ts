@@ -129,8 +129,9 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   onShowing() {
     this.selectedProjectId = this.projectId;
     this.setDefaultValues();
-    if(!this.isNewJob) {
+    if (!this.isNewJob) {
       this.jobForm.controls.name.setValue(this.selectedEstimate.name);
+      this.jobForm.controls.measurementSystem.setValue(this.selectedEstimate.measurementSystem);
       this.selectedStatusId = this.selectedEstimate.status;
     }
   }
@@ -156,27 +157,25 @@ export class ManageJobComponent implements OnInit, OnDestroy {
 
       if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {
         this.livecountJobsFacade.manageJobWithNewProject(job);
-      }
-      else if(!this.isNewJob){
+      } else if (!this.isNewJob) {
         this.mapFormFieldsToSelectedEstimate();
         this.estimatesApi.editEstimate(this.selectedEstimate);
-      }
-      else {
+      } else {
         this.stateService.createEstimate(job);
       }
-      
+
       this.isNoProjectSelected = false;
       this.close.emit(true);
     }
   }
 
   mapFormFieldsToSelectedEstimate() {
-      this.selectedEstimate.name = this.jobForm.controls.name.value;
-      this.selectedEstimate.projectId = this.selectedProjectId;
-      this.selectedEstimate.industry = this.currentIndustry.type;
-      this.selectedEstimate.version = 2;
-      this.selectedEstimate.status = this.selectedStatusId;
-      this.selectedEstimate.measurementSystem = this.jobForm.controls.measurementSystem.value;
+    this.selectedEstimate.name = this.jobForm.controls.name.value;
+    this.selectedEstimate.projectId = this.selectedProjectId;
+    this.selectedEstimate.industry = this.currentIndustry.type;
+    this.selectedEstimate.version = 2;
+    this.selectedEstimate.status = this.selectedStatusId;
+    this.selectedEstimate.measurementSystem = this.jobForm.controls.measurementSystem.value;
   }
 
   whitespaceValidator(control: AbstractControl) {
