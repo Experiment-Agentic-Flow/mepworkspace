@@ -1,6 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
 import { Component, NgZone } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -143,7 +143,8 @@ describe('LayoutComponent', () => {
   });
 
   describe('Constructor', () => {
-    it('should set activeMenu and isSidebarShown to undefined if the route has no data', fakeAsync(async () => {
+    it('should set activeMenu and isSidebarShown to undefined if the route has no data', () => {
+      jest.useFakeTimers();
       const router: Router = TestBed.inject(Router);
       const ngZone = TestBed.inject(NgZone);
 
@@ -154,14 +155,15 @@ describe('LayoutComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      ngZone.run(async () => router.navigate(['/default_route']));
-      flush();
-      tick();
+      ngZone.run(() => router.navigate(['/default_route']));
+      jest.runAllTimers();
+
       expect(component.activeMenu).toBeUndefined();
       expect(component.isSidebarShown).toBeFalsy();
-    }));
+    });
 
-    it('should set activeMenu and isSidebarShown to undefined if the activatedRoute has no child', fakeAsync(async () => {
+    it('should set activeMenu and isSidebarShown to undefined if the activatedRoute has no child', () => {
+      jest.useFakeTimers();
       const router: Router = TestBed.inject(Router);
       const ngZone = TestBed.inject(NgZone);
       const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
@@ -172,13 +174,14 @@ describe('LayoutComponent', () => {
       fixture.detectChanges();
 
       ngZone.run(async () => router.navigate(['/default_route']));
-      flush();
-      tick();
+      jest.runAllTimers();
+
       expect(component.activeMenu).toBeUndefined();
       expect(component.isSidebarShown).toBeFalsy();
-    }));
+    });
 
-    it('should set isSidebarShown to true when it is specified in route', fakeAsync(() => {
+    it('should set isSidebarShown to true when it is specified in route', () => {
+      jest.useFakeTimers();
       const router: Router = TestBed.inject(Router);
       const ngZone = TestBed.inject(NgZone);
       const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
@@ -195,13 +198,12 @@ describe('LayoutComponent', () => {
       ngZone.run(() => {
         router.navigate(['/custom_route']);
       });
+      jest.runAllTimers();
 
-      flush();
-      tick();
       expect(component.isSidebarShown).toBeTruthy();
-    }));
+    });
 
-    it('should set sidebar width to 229px when it isSidebarExpanded is true', fakeAsync(() => {
+    it('should set sidebar width to 229px when it isSidebarExpanded is true', () => {
       const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
       navigationFacade.isSidebarExpanded$ = of(true);
 
@@ -211,10 +213,10 @@ describe('LayoutComponent', () => {
 
       expect(component.isSidebarExpanded).toBeTruthy();
       expect(component.sidebarWidth).toEqual('229px');
-    }));
+    });
 
-    it('should set sidebar width to 56px when it isSidebarExpanded is false', fakeAsync(() => {
-      const router: Router = TestBed.inject(Router);
+    it('should set sidebar width to 56px when it isSidebarExpanded is false', () => {
+      jest.useFakeTimers();
       const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
       navigationFacade.isSidebarExpanded$ = of(false);
 
@@ -224,7 +226,7 @@ describe('LayoutComponent', () => {
 
       expect(component.isSidebarExpanded).toBeFalsy();
       expect(component.sidebarWidth).toEqual('56px');
-    }));
+    });
   });
 
   it('should check loadDxMessage', () => {
