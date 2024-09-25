@@ -6,8 +6,8 @@ import {
   VirtualProduct
 } from "@hcworkspace/sxmobile/projects/model";
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
-import { filter } from "rxjs/operators";
-import { combineLatest, Subject, takeUntil } from "rxjs";
+import { filter, withLatestFrom } from "rxjs/operators";
+import { Subject, takeUntil } from "rxjs";
 import { ProductListScrollService } from "../../services/product-list-scroll.service";
 
 @Component({
@@ -39,9 +39,9 @@ export class ProductsGridComponent {
 
   currentPage = 1;
   totalPages = 0;
+  firstLoadCompleted = false;
   private searchQuery: string = '';
   private readonly unsubscribe$ = new Subject<void>();
-  private firstLoadCompleted = false;
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductTilePosition = ProductTilePosition;
@@ -134,9 +134,10 @@ export class ProductsGridComponent {
   }
 
   subscribeOnSearch() {
-    combineLatest(this.projectsFacade.startProductsLoad$, this.projectsFacade.searchQuery$)
+    this.projectsFacade.startProductsLoad$
       .pipe(
-        filter(([startProductsLoad, searchQuery]) => startProductsLoad && searchQuery !== undefined && searchQuery !== null),
+        filter(startProductsLoad => startProductsLoad),
+        withLatestFrom(this.projectsFacade.searchQuery$.pipe(filter(searchQuery => searchQuery !== undefined && searchQuery !== null))),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([, searchQuery]) => {

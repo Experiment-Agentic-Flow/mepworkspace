@@ -24,7 +24,7 @@ describe('CustomItemsTakeoffDetailFacade', () => {
 
   it('contentSize$ should return contentSize value', () => {
     const expected = '1x2x3';
-    const getContentSizeSpy = spyOn(store, 'select').and.callFake((selector) => {
+    const getContentSizeSpy = jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === CustomItemsTakeoffSelectors.getContentSize) {
         return of(expected);
       }

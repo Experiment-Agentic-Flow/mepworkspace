@@ -36,9 +36,11 @@
 
           .card-image {
             object-fit: none;
+            width: 100%;
           }
 
           .card-title {
+            height: 24px;
             font-size: $font-size-16;
             font-style: normal;
             font-weight: 600;

@@ -21,7 +21,6 @@ import { ScalesService } from '../../services/scales.service';
   styleUrls: ['./annotation-details.component.scss'],
 })
 export class AnnotationDetailsComponent implements OnInit, OnDestroy {
-  alive = true;
   annotationCount: { counted: number; totalCount: number };
   annotationGroupDetails: AnnotationGroup;
   annotationLength$: Observable<number>;
@@ -97,7 +96,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroup) => {
+    this.annotationsFacade.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroup) => {
       this.annotationGroupDetails = annotationGroup;
 
       const firstAnnotation = this.annotationGroupDetails?.annotations[0];
@@ -117,16 +116,16 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe((activeDrawing) => {
+    this.stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((activeDrawing) => {
       this.annotationLengthUom = activeDrawing?.scale?.drawingUoM?.abbreviation;
     });
 
-    this.annotationsFacade.annotationCount$.pipe(takeWhile(() => this.alive)).subscribe((annotationCount) => {
+    this.annotationsFacade.annotationCount$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationCount) => {
       this.annotationCount = annotationCount;
     });
 
     this.annotationsFacade.selectedAnnotationSegmentsCount$
-      .pipe(takeWhile(() => this.alive))
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe((annotationSegmentsCount) => {
         this.annotationSegmentsCount = annotationSegmentsCount;
       });
@@ -137,7 +136,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
     this.updateNoteTextValue$
       .pipe(
-        takeWhile(() => this.alive),
+        takeUntil(this.unsubscribe),
         distinctUntilChanged(),
         debounceTime(1000)
       )
@@ -147,7 +146,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
     this.updateCustomDescriptionTextValue$
       .pipe(
-        takeWhile(() => this.alive),
+        takeUntil(this.unsubscribe),
         distinctUntilChanged(),
         debounceTime(1000)
       )
@@ -160,7 +159,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
     this.updateSourceNameValue$
       .pipe(
-        takeWhile(() => this.alive),
+        takeUntil(this.unsubscribe),
         distinctUntilChanged(),
         debounceTime(1000)
       )
@@ -171,9 +170,9 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         });
       });
 
-    this.annotationsFacade.selectedAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe((annotationId) => {
+    this.annotationsFacade.selectedAnnotationId$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationId) => {
       if (annotationId) {
-        this.annotationsFacade.countedValueByAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe((counted) => {
+        this.annotationsFacade.countedValueByAnnotationId$.pipe(takeUntil(this.unsubscribe)).subscribe((counted) => {
           this.includeInCount = this.annotationCount?.counted === 0 ? false : counted;
         });
       }
@@ -212,12 +211,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   onWorkspaceDetailScaleChanged(event: Scale) {
     this.annotationsFacade.selectedAnnotationWorkspaceDetailScaleChanged(event);
   }
-
-  ngOnDestroy(): void {
-    this.alive = false;
-    this.unsubscribe.next();
-  }
-
+  
   onIncludeInCountChange(e) {
     this.annotationsFacade.includeInCount(e.target.checked);
   }
@@ -257,5 +251,9 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       AnnotationGroupType.manualCountTakeoff,
       AnnotationGroupType.areaTakeoff,
     ].includes(this.annotationType);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }

@@ -351,7 +351,12 @@ describe('Assemblies Reducer', () => {
           price: 10,
           labor: 5,
           priceUnit: 2,
-          laborUnit: 1
+          laborUnit: 1,
+          sanitizedProps: {
+            frequency: 'NULL',
+            quantity: 'NULL',
+            calculationBase: 'NULL',
+          }
         }
       ];
 
@@ -360,6 +365,11 @@ describe('Assemblies Reducer', () => {
         quantity: 12.34,
         frequency: 1.23,
         calculationBase: CalculationBaseType.Length,
+        sanitizedProps: {
+          frequency: 'NULL',
+          quantity: 'NULL',
+          calculationBase: null,
+        }
       };
 
       const expectedAssemblyItem: AssemblyItemUi =
@@ -368,6 +378,7 @@ describe('Assemblies Reducer', () => {
           quantity: assemblyUpdate.quantity,
           frequency: assemblyUpdate.frequency,
           calculationBase: assemblyUpdate.calculationBase,
+          sanitizedProps: assemblyUpdate.sanitizedProps
       };
 
       const expectedAssemblyItems = [expectedAssemblyItem];
