@@ -22,8 +22,8 @@
 }
 
 :host ::ng-deep {
-  .dx-button.hide-categories .dx-button-content {
-    padding-left: 0;
+  .dx-button .dx-button-content {
+    padding: 8px;
   }
 }
 
