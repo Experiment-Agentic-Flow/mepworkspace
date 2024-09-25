@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Inject, OnDestroy, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
 import {
   ISystemManagerFacade,
   SYSTEM_MANAGER_FACADE_TOKEN,
@@ -78,7 +78,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
 
   //#endregion
 
-  constructor(@Inject(SYSTEM_MANAGER_FACADE_TOKEN) private systemManagerFacade: ISystemManagerFacade) {}
+  constructor(@Inject(SYSTEM_MANAGER_FACADE_TOKEN) private systemManagerFacade: ISystemManagerFacade, private cdr: ChangeDetectorRef,) {}
 
   //#region Public methods
 
@@ -460,6 +460,11 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @param e - The event emitted by the sortable component
    */
   public onDragStart: DxoItemDraggingProperties['onDragStart'] = (e) => {
+    // When the user starts dragging an item, the context menu will be closed
+    this.hideContextMenu();
+    this.cdr.detectChanges();
+
+    // The index of the dragged item will be stored
     this.draggedItemIndex = e.fromIndex;
   };
 
@@ -1070,6 +1075,16 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   private changePositionOfSystems(): void {
     this.visibleInvisibleSystems.forEach((fitting) => {
       fitting.index = fitting.order;
+    });
+  }
+
+  /**
+   * Hide the context menu for all systems
+   */
+  private hideContextMenu(){
+    // For each row template, the context menu will be closed
+    this.rowTemplates.forEach((rowTemplate) => {
+      rowTemplate.contextMenu.hideContextMenu();
     });
   }
 
