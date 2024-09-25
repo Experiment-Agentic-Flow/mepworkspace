@@ -428,6 +428,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       openLayerSelector: { description: 'openLayerSelector' } as KeyboardShortcutData,
       openStyleSelector: { description: 'openStyleSelector' } as KeyboardShortcutData,
     });
+    jest
+      .spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts')
+      .mockImplementation((shortcuts: KeyboardShortcutData[]) => {
+        return {
+          description: shortcuts.map((a) => a.description).join(' + '),
+        } as KeyboardShortcutData;
+      });
 
     @Directive({ selector: '[mepSpinner]' })
     class MepSpinnerDirectiveStub {
@@ -4108,7 +4115,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         keyboardShortcutConfig.undo,
         keyboardShortcutConfig.disconnect,
         keyboardShortcutConfig.uncount,
+        { description: 'uncount + disconnect' } as KeyboardShortcutData,
         keyboardShortcutConfig.togglePolarOverride,
+        { description: 'togglePolarOverride + uncount' } as KeyboardShortcutData,
         keyboardShortcutConfig.autoCountSearch,
         keyboardShortcutConfig.addToRun,
         keyboardShortcutConfig.nextDrawing,

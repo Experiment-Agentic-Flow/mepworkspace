@@ -6,7 +6,9 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { GraphicalTakeoffKeyboardShortcutConfig } from './graphical-takeoff-keyboard-shortcut.config';
+import { KeyboardShortcutData } from './keyboard-shortcuts.component';
 
 describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   let autocountApi: AutocountApi;
@@ -14,6 +16,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   let stateService: StateService;
   let translocoService: TranslocoService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let toolHotkeyService: ToolHotkeyService;
 
   beforeEach(() => {
     autocountApi = MockService(AutocountApi, {
@@ -37,14 +40,20 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
+    toolHotkeyService = MockService(ToolHotkeyService);
+    spyOn(toolHotkeyService, 'buildHotkeyBindingFromMultipleBindings').and.callFake((bindings: string[]) =>
+      bindings.join(' + ')
+    );
+
     TestBed.configureTestingModule({
       providers: [
         GraphicalTakeoffKeyboardShortcutConfig,
         { provide: AutocountApi, useValue: autocountApi },
         { provide: DrawingsApi, useValue: drawingsApi },
-        { provide: StateService, useValue: stateService },
-        { provide: TranslocoService, useValue: translocoService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: StateService, useValue: stateService },
+        { provide: ToolHotkeyService, useValue: toolHotkeyService },
+        { provide: TranslocoService, useValue: translocoService },
       ],
     });
   });
@@ -275,6 +284,40 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
 
       expect(await firstValueFrom(togglePolarOverride.combo$)).toBe('Ctrl');
       expect(togglePolarOverride.description).toBe('takeoff.footer.activatePolarMode');
+    });
+  });
+
+  describe('combineKeyboardShortcuts', () => {
+    it('should combine keyboard shortcuts', async () => {
+      const keyboardShortcutConfig = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      const shortcut1: KeyboardShortcutData = {
+        callback: jasmine.createSpy('shortcut1.callback'),
+        combo$: of('Ctrl+shortcut1'),
+        description: 'shortcut1',
+      };
+      const shortcut2: KeyboardShortcutData = {
+        callback: jasmine.createSpy('shortcut2.callback'),
+        combo$: of('Shift+shortcut2'),
+        description: 'shortcut2',
+      };
+
+      const shortcut3: KeyboardShortcutData = {
+        callback: jasmine.createSpy('shortcut3.callback'),
+        combo$: of('Alt+shortcut3'),
+        description: 'shortcut3',
+      };
+
+      const combined = keyboardShortcutConfig.combineKeyboardShortcuts([shortcut1, shortcut2, shortcut3]);
+
+      combined.callback();
+
+      expect(shortcut1.callback).toHaveBeenCalled();
+      expect(shortcut2.callback).toHaveBeenCalled();
+      expect(shortcut3.callback).toHaveBeenCalled();
+
+      expect(await firstValueFrom(combined.combo$)).toEqual('Ctrl+shortcut1 + Shift+shortcut2 + Alt+shortcut3');
+      expect(combined.description).toBe([shortcut1, shortcut2, shortcut3].map((s) => s.description).join(' + '));
     });
   });
 });

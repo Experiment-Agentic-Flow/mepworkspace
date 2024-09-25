@@ -336,40 +336,46 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isOpenAddImage = false;
 
   /** Keyboard shortcuts which don't have an equivalent toolbar button */
-  readonly keyboardShortcutsDataSource$ = this.stateService.enableAddersElevation$.pipe(
-    map((enableAddersAndElevations) => {
-      const result: KeyboardShortcutData[] = [];
+  readonly keyboardShortcutsDataSource$: Observable<KeyboardShortcutData[]> =
+    this.stateService.enableAddersElevation$.pipe(
+      map((enableAddersAndElevations) => {
+        const result: KeyboardShortcutData[] = [];
 
-      // result.push(this.keyboardShortcutConfig.cancelRun);
-      result.push(this.keyboardShortcutConfig.copy);
-      result.push(this.keyboardShortcutConfig.paste);
-      result.push(this.keyboardShortcutConfig.undo);
-      result.push(this.keyboardShortcutConfig.disconnect);
-      result.push(this.keyboardShortcutConfig.uncount);
+        // result.push(this.keyboardShortcutConfig.cancelRun);
+        result.push(this.keyboardShortcutConfig.copy);
+        result.push(this.keyboardShortcutConfig.paste);
+        result.push(this.keyboardShortcutConfig.undo);
+        result.push(this.keyboardShortcutConfig.disconnect);
+        result.push(this.keyboardShortcutConfig.uncount);
+        result.push(
+          this.keyboardShortcutConfig.combineKeyboardShortcuts([
+            this.keyboardShortcutConfig.uncount,
+            this.keyboardShortcutConfig.disconnect,
+          ])
+        );
+        result.push(this.keyboardShortcutConfig.togglePolarOverride);
+        result.push(
+          this.keyboardShortcutConfig.combineKeyboardShortcuts([
+            this.keyboardShortcutConfig.togglePolarOverride,
+            this.keyboardShortcutConfig.uncount,
+          ])
+        );
+        result.push(this.keyboardShortcutConfig.autoCountSearch);
+        result.push(this.keyboardShortcutConfig.addToRun);
+        result.push(this.keyboardShortcutConfig.nextDrawing);
+        result.push(this.keyboardShortcutConfig.previousDrawing);
+        result.push(this.keyboardShortcutConfig.previouslySelectedDrawing);
+        result.push(this.keyboardShortcutConfig.nextSelectedDrawing);
+        result.push(this.keyboardShortcutConfig.openLayerSelector);
+        result.push(this.keyboardShortcutConfig.openStyleSelector);
 
-      // result.push(
-      //   this.keyboardShortcutConfig.combineTools([
-      //     this.keyboardShortcutConfig.uncount,
-      //     this.keyboardShortcutConfig.disconnect,
-      //   ])
-      // );
-      result.push(this.keyboardShortcutConfig.togglePolarOverride);
-      // result.push(this.keyboardShortcutConfig.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount])));
-      result.push(this.keyboardShortcutConfig.autoCountSearch);
-      result.push(this.keyboardShortcutConfig.addToRun);
-      result.push(this.keyboardShortcutConfig.nextDrawing);
-      result.push(this.keyboardShortcutConfig.previousDrawing);
-      result.push(this.keyboardShortcutConfig.previouslySelectedDrawing);
-      result.push(this.keyboardShortcutConfig.nextSelectedDrawing);
-      result.push(this.keyboardShortcutConfig.openLayerSelector);
-      result.push(this.keyboardShortcutConfig.openStyleSelector);
-      if (enableAddersAndElevations) {
-        //   !result.push(this.keyboardShortcutConfig.toggleAddersAndElevations));
-      }
+        if (enableAddersAndElevations) {
+          //   !result.push(this.keyboardShortcutConfig.toggleAddersAndElevations));
+        }
 
-      return result;
-    })
-  );
+        return result;
+      })
+    );
 
   constructor(
     private activeCanvasService: ActiveCanvasService,

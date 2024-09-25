@@ -3,8 +3,9 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { map } from 'rxjs';
+import { combineLatest, map } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { KeyboardShortcutData } from './keyboard-shortcuts.component';
 
 @Injectable({
@@ -128,8 +129,21 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
   constructor(
     private autocountApi: AutocountApi,
     private drawingsApi: DrawingsApi,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    private toolHotkeyService: ToolHotkeyService,
+    private translocoService: TranslocoService
   ) {}
+
+  combineKeyboardShortcuts(keyboardShortcuts: KeyboardShortcutData[]): KeyboardShortcutData {
+    return {
+      callback: () => {
+        keyboardShortcuts.forEach((shortcut) => shortcut.callback());
+      },
+      combo$: combineLatest(keyboardShortcuts.map((shortcut) => shortcut.combo$)).pipe(
+        map((shortcuts) => this.toolHotkeyService.buildHotkeyBindingFromMultipleBindings(shortcuts))
+      ),
+      description: keyboardShortcuts.map((shortcut) => shortcut.description).join(' + '),
+    };
+  }
 }

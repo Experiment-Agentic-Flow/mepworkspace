@@ -204,12 +204,7 @@ describe('ToolsService', () => {
 
       const tools = TestBed.inject(ToolsService).getShortcutTools();
 
-      expect(tools).toEqual([
-        toolsProvider.cancelRun,
-        //        toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
-        //      toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
-        toolsProvider.toggleAddersAndElevations,
-      ]);
+      expect(tools).toEqual([toolsProvider.cancelRun, toolsProvider.toggleAddersAndElevations]);
     });
 
     it('should only include tools that work on detached if requested', () => {
@@ -217,11 +212,7 @@ describe('ToolsService', () => {
 
       const tools = TestBed.inject(ToolsService).getShortcutTools(true);
 
-      expect(tools).toEqual([
-        toolsProvider.cancelRun,
-        //        toolsProvider.combineTools([toolsProvider.uncount, toolsProvider.disconnect]),
-        //      toolsProvider.combineTools([toolsProvider.togglePolarOverride, toolsProvider.uncount]),
-      ]);
+      expect(tools).toEqual([toolsProvider.cancelRun]);
     });
 
     it('should not include toggle Adders/Elevations if not enabled', () => {
