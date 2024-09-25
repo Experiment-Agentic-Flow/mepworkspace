@@ -179,8 +179,7 @@ describe('SysqueDatagridSizeRangeComponent', () => {
 
   it('should emit cellValueChanged event', () => {
     // Arrange
-    const event = {
-      row: undefined };
+    const event = {row: undefined };
     jest.spyOn(component.cellValueChanged, 'emit');
 
     // Act
