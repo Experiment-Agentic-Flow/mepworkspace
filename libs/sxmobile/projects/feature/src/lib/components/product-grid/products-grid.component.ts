@@ -165,6 +165,10 @@ export class ProductsGridComponent {
     this.totalHeight += this.productListScrollService.getTotalHeight();
     this.containerWidth = this.productListScrollService.getContainerWidth();
     this.containerHeight = this.productListScrollService.getContainerHeight();
+    const requiredHeight = this.productListScrollService.getRequiredHeight();
+    if (this.containerHeight > requiredHeight) {
+      this.containerHeight = requiredHeight;
+    }
     this.setVirtualItems(this.startIndex, this.endIndex);
   }
 
