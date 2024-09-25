@@ -156,7 +156,6 @@ export class QuickListComponent implements OnInit, OnDestroy {
       )
       .subscribe((quickList) => {
         this.quickList = [...quickList];
-        console.log(this.quickList);
         this.showSpinner = false;
       });
   }
