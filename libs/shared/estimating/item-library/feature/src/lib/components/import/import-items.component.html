@@ -40,7 +40,7 @@
     </div>
     <div class="progress-bar-area">
       <div class="selected-file-area">
-        <div class="name" title="{{ selectedFile.file.name | sliceAfterPeriod }}">{{ selectedFile.file.name | sliceAfterPeriod }}</div>
+        <div class="name" title="{{ selectedFile.file.name | sliceAfterLastPeriod }}">{{ selectedFile.file.name | sliceAfterLastPeriod }}</div>
 
         <button
           #retryImportButton

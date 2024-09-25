@@ -1,14 +1,14 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'sliceAfterPeriod'
+  name: 'sliceAfterLastPeriod'
 })
-export class SliceAfterPeriodPipe implements PipeTransform {
+export class SliceAfterLastPeriodPipe implements PipeTransform {
   transform(value: string): string {
     if (!value) {
       return value;
     }
-    const index = value.indexOf('.');
+    const index = value.lastIndexOf('.');
     return index !== -1 ? value.substring(0, index) : value;
   }
 }

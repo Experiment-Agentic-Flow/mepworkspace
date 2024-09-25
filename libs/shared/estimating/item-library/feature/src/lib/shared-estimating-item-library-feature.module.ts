@@ -17,7 +17,7 @@ import { featureScopeFactory } from './transloco.scope';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { SliceAfterPeriodPipe } from './pipes/slice-after-period.pipe';
+import { SliceAfterLastPeriodPipe } from './pipes/slice-after-last-period.pipe';
 
 export const itemLibraryRoutes: Route[] = [
   {
@@ -45,7 +45,7 @@ export const itemLibraryRoutes: Route[] = [
     TrimbleContentExplorerContainerComponent,
     SharedUserInterfaceMepSpinnerModule
   ],
-  declarations: [ItemLibraryContainerComponent, ImportItemsComponent, SliceAfterPeriodPipe],
+  declarations: [ItemLibraryContainerComponent, ImportItemsComponent, SliceAfterLastPeriodPipe],
   exports: [ItemLibraryContainerComponent, ImportItemsComponent],
   providers: [
     {
