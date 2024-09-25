@@ -49,12 +49,10 @@ export class DockableReceiveController {
   }
 
   public DownloadGenericFittingsStart(): void{
-    console.log('start');
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'true');
   }
 
   public DownloadGenericFittingsEnd(): void{
-    console.log('end: ', new Date());
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'false');
   }
 

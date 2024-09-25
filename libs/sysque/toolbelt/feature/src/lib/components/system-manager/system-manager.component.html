@@ -11,7 +11,7 @@
             (onItemClick)="handleItemClick($event)"
           >
             <div class="menu-item" *dxTemplate="let item of 'items'">
-              <div class="menu-item-container" [ngClass]="{ selected: item.name === selectedItem }">
+              <div class="menu-item-container" [ngClass]="{ 'selected': item.name === selectedItem }">
                 <div *ngIf="item.name === selectedItem" class="selected-item-border"></div>
                 <img class="item-icon" src="assets/img/IconmenuItems.png" alt="logo" />
                 {{ item.name }}
@@ -22,7 +22,7 @@
                   class="subItems-container"
                   (click)="handleSubItemClick($event, subItem)"
                 >
-                  <div class="menu-item-container" [ngClass]="{ selected: subItem === selectedItem }">
+                  <div class="menu-item-container" [ngClass]="{ 'selected': subItem === selectedItem }">
                     <div *ngIf="subItem === selectedItem" class="selected-item-border"></div>
                     <img class="item-icon" src="assets/img/IconmenuItems.png" alt="logo" />
                     {{ subItem }}
