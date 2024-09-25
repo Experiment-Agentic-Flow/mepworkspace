@@ -204,15 +204,7 @@ describe('ToolsService', () => {
 
       const tools = TestBed.inject(ToolsService).getShortcutTools();
 
-      expect(tools).toEqual([toolsProvider.cancelRun, toolsProvider.toggleAddersAndElevations]);
-    });
-
-    it('should only include tools that work on detached if requested', () => {
-      stateService.enableAddersElevation$ = of(true);
-
-      const tools = TestBed.inject(ToolsService).getShortcutTools(true);
-
-      expect(tools).toEqual([toolsProvider.cancelRun]);
+      expect(tools).toEqual([toolsProvider.toggleAddersAndElevations]);
     });
 
     it('should not include toggle Adders/Elevations if not enabled', () => {

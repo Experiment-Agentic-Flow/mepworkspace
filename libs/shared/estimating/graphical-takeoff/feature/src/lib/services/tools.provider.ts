@@ -663,22 +663,6 @@ export class ToolsProvider {
     };
   }
 
-  get cancelRun(): CanvasCommand {
-    return {
-      id: 'cancelRun',
-      type: TOOL_TYPE.simple,
-      category: TOOL_CATEGORY.modes,
-      command: COMMAND.cancelRun,
-      executeImmediately: true,
-      name: this.translocoService.translate('canvas.cancelRun'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      hotkey: KEY_BINDING_ACTION.cancelRun,
-    };
-  }
-
   get toggleAddersAndElevations(): CanvasCommand {
     return {
       id: 'toggleAddersAndElevations',

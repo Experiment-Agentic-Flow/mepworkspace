@@ -73,7 +73,6 @@ export enum COMMAND {
   toggleAddersAndElevations = 'toggleAddersAndElevations',
   toolActivationRequested = 'toolActivationRequested',
   endCurrentPageRun = 'endCurrentPageRun',
-  cancelRun = 'cancelRun',
   updateObjectAdderElevationValue = 'updateObjectAdderElevationValue',
   updateObjectText = 'updateObjectText',
   updateObjectLabel = 'updateObjectLabel',

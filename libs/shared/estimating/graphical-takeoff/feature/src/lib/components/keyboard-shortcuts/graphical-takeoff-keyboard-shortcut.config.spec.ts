@@ -287,6 +287,22 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
     });
   });
 
+  describe('cancelRun', () => {
+    it('should cancel run', async () => {
+      stateService.keyboardShortcuts$ = of({
+        cancelRun: 'Esc',
+      });
+
+      const { cancelRun } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      cancelRun.callback();
+      expect(sharedGraphicalTakeoffFacade.cancelRun).toHaveBeenCalled();
+
+      expect(await firstValueFrom(cancelRun.combo$)).toBe('Esc');
+      expect(cancelRun.description).toBe('canvas.cancelRun');
+    });
+  });
+
   describe('combineKeyboardShortcuts', () => {
     it('should combine keyboard shortcuts', async () => {
       const keyboardShortcutConfig = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);

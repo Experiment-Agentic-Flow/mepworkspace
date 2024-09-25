@@ -955,7 +955,7 @@ describe('CanvasComponent', () => {
   it('should process a simple command', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.simple,
-      command: COMMAND.cancelRun,
+      command: COMMAND.setActualSize,
       commandArgs: 'args',
       category: TOOL_CATEGORY.commands,
       name: 'mockymock',
@@ -963,7 +963,7 @@ describe('CanvasComponent', () => {
 
     component.processCommand(mockModeCommand);
 
-    expect(component.canvasManager.cancelRun).toHaveBeenCalled();
+    expect(component.canvasManager.setActualSize).toHaveBeenCalled();
   });
 
   it('should process an annotation command', () => {

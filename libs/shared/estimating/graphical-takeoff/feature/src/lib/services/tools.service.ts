@@ -123,8 +123,6 @@ export class ToolsService {
   getShortcutTools(detached = false): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
 
-    tools.push(this.toolsProvider.cancelRun);
-
     if (this.enableAddersAndElevations) {
       !detached && tools.push(this.toolsProvider.toggleAddersAndElevations);
     }

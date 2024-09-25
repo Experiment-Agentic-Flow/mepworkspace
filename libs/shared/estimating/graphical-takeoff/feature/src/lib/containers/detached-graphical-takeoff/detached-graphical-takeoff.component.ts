@@ -58,7 +58,7 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   /** Keyboard shortcuts which don't have an equivalent toolbar button */
   readonly keyboardShortcutsDataSource: KeyboardShortcutData[] = [
-    // this.keyboardShortcutConfig.cancelRun,
+    this.keyboardShortcutConfig.cancelRun,
     this.keyboardShortcutConfig.copy,
     this.keyboardShortcutConfig.paste,
     this.keyboardShortcutConfig.undo,
