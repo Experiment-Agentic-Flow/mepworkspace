@@ -234,6 +234,10 @@ export class DockableReceiveController {
 
   public CloseAction(): void {
     this.acrylicSurfaceService.hide();
+  }
+
+  public CloseActionAddFittings(): void {
+    this.acrylicSurfaceService.hide();
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DockableKey, true);
   }
 
