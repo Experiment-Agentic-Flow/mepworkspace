@@ -2,7 +2,7 @@ import {
   initialState,
   mapFacets,
   projectsReducer,
-  SxmobileProjectsState
+  SxmobileProjectsState,
 } from '@hcworkspace/sxmobile/projects/data-access';
 import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -15,10 +15,10 @@ import {
   ProcurementProject,
   PurchaseList,
   QuantityUom,
-  SortOrder
+  SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
-import { MOCK_FACETS } from "../../../../feature/src/lib/assets/constants/mock-facets.constants";
+import { MOCK_FACETS } from '../../../../feature/src/lib/assets/constants/mock-facets.constants';
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [
@@ -189,7 +189,7 @@ describe('Projects Reducer', () => {
           commodity: [],
           material: [],
           size: [],
-        }
+        },
       },
       action
     );
@@ -845,7 +845,7 @@ describe('Projects Reducer', () => {
         },
       };
 
-      const action = ProjectsActions.submitQuickList({
+      const action = ProjectsActions.submitQuickListSuccess({
         projectId: mockProjectId,
       });
 
@@ -944,11 +944,13 @@ describe('Projects Reducer', () => {
       const result = mapFacets(MOCK_FACETS.material, true);
 
       expect(result).toEqual(
-        MOCK_FACETS.material.filter((item: FacetsItem) => item.name).map((item, i) => ({
-          ...item,
-          id: i,
-          active: true,
-        }))
+        MOCK_FACETS.material
+          .filter((item: FacetsItem) => item.name)
+          .map((item, i) => ({
+            ...item,
+            id: i,
+            active: true,
+          }))
       );
       expect(result.length).toBe(5);
     });
@@ -978,9 +980,12 @@ describe('Projects Reducer', () => {
     it('should update the active state of a commodity filter', () => {
       const initialFacets = {
         ...initialState.facets,
-        commodity: [{ ...MOCK_FACETS.commodity[0], active: false }]
+        commodity: [{ ...MOCK_FACETS.commodity[0], active: false }],
       };
-      const action = ProjectsActions.setCommodityActive({ commodityFilter: MOCK_FACETS.commodity[0].value, active: true });
+      const action = ProjectsActions.setCommodityActive({
+        commodityFilter: MOCK_FACETS.commodity[0].value,
+        active: true,
+      });
       const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
 
       expect(state.facets.commodity[0].active).toBe(true);
@@ -991,11 +996,11 @@ describe('Projects Reducer', () => {
     it('should update the active state of a facet in a dropdown', () => {
       const initialFacets = {
         ...initialState.facets,
-        material: [{ ...MOCK_FACETS.material[0], active: false }]
+        material: [{ ...MOCK_FACETS.material[0], active: false }],
       };
       const action = ProjectsActions.applyDropdownFilter({
         item: { ...MOCK_FACETS.material[0], active: true },
-        dropdownId: 'material'
+        dropdownId: 'material',
       });
       const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
 
@@ -1003,9 +1008,7 @@ describe('Projects Reducer', () => {
     });
   });
 
-
   describe('setupProductsFacets', () => {
-
     it('should map facets correctly when facets are available', () => {
       const facets = MOCK_FACETS;
 
@@ -1014,8 +1017,8 @@ describe('Projects Reducer', () => {
         ...initialState,
         listProducts: {
           ...initialState.listProducts,
-          facets
-        }
+          facets,
+        },
       };
 
       const state = projectsReducer(stateWithFacets, action);
@@ -1023,7 +1026,7 @@ describe('Projects Reducer', () => {
       expect(state.facets).toEqual({
         commodity: mapFacets(MOCK_FACETS.commodity, false),
         material: mapFacets(MOCK_FACETS.material, true),
-        size: mapFacets(MOCK_FACETS.size, true)
+        size: mapFacets(MOCK_FACETS.size, true),
       });
     });
 
