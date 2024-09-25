@@ -4,9 +4,9 @@
     <div *transloco="let t; read: 'drawingsFeature.drawingAiScale'">
       <h3>{{ t('scaleHeader') }} <i class="modus-icons">stars</i></h3>
       <p>{{ t('scaleMessage') }}</p>
-      <footer>
-        <button id="scaleDetectionButton" (click)="onCancelClicked()">Close</button>
-      </footer>
+      <div id="scaleDetectionFooterContainer">
+        <button id="scaleDetectionCloseBtn" class="btn btn-primary" (click)="onCancelClicked()">Close</button>
+      </div>
     </div>
   </div>
 }
