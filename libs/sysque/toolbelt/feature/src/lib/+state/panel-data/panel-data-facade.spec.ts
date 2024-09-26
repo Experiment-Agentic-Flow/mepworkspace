@@ -17,6 +17,8 @@ import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/pa
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { CircuitList } from '../../models/paneldata-info';
+import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
+import { of } from 'rxjs';
 
 describe('PanelDataFacade', () => {
   let facade: PanelDataFacade;
@@ -40,6 +42,7 @@ describe('PanelDataFacade', () => {
       { circuitName: 'Circuit 2', isSelected: false },
       { circuitName: 'Circuit 3', isSelected: true },
     ]),
+    ApplyPanelData: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.ValidSelection)),
   });
 
   beforeEach(() => {
@@ -118,4 +121,50 @@ describe('PanelDataFacade', () => {
     facade.windowResize(height);
     expect(dispatchSpy).toHaveBeenCalledWith(ChangeApplyPanelDialogSize({ height: height }));
   });
+
+  it('should apply panel data', () => {
+    const item: SelectedPanelDataItem = {
+      selectedProjectName: '',
+      selectedPanelName: '',
+      selectedCircuitLists: [],
+      selectedSystemName: '',
+      selectedCategory: '',
+      selectedWireFillSpec: ''
+    };
+    const mockResponse = PanelCircuitDataReturnCodes.ValidSelection;
+    jest.spyOn(panelServiceMock, 'ApplyPanelData').mockReturnValue(of(mockResponse));
+
+    facade.applyPanelData(item).subscribe((result) => {
+      expect(result).toEqual(mockResponse);
+    });
+
+    expect(panelServiceMock.ApplyPanelData).toHaveBeenCalledWith(item);
+  });
+
+  it('should update local storage', () => {
+    const key = 'testKey';
+    const value = 'testValue';
+    facade.localStorageUpdate(key, value);
+    expect(localStorage.updateStorage).toHaveBeenCalledWith(key, value);
+  });
+
+  it('should get item from local storage', () => {
+    const key = 'testKey';
+    const expectedValue = 'test';
+    const result = facade.localStorageGetItem(key);
+    expect(result).toBe(expectedValue);
+    expect(localStorage.getStorage).toHaveBeenCalledWith(key);
+  });
+
+  it('should close the window', () => {
+    const mockResponse = true;
+    jest.spyOn(panelServiceMock, 'OnCloseWindow').mockReturnValue(of(mockResponse));
+
+    facade.closeWindow().subscribe((result) => {
+      expect(result).toBe(mockResponse);
+    });
+
+    expect(panelServiceMock.OnCloseWindow).toHaveBeenCalled();
+  });
+  
 });
