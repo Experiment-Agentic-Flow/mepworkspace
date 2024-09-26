@@ -17,12 +17,14 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byActualSizeButton = By.CssSelector("#sidePanelToolbar .side-bar:not(.toolbar-disabled) #canvasToolZoomActualSize");
     private By _byCanvasDrawingListDrawingName = By.ClassName("drawing-name");
     private By _byCanvasDrawingListDrawingScale = By.ClassName("scale-name");
-    private By _byCanvasDrawingListDrawingStatus = By.ClassName("drawing-status");
+    private By _byCanvasDrawingListDrawingStatus = By.CssSelector("#status-selector .drawing-status-badge-drop-down-label");
     private By _byCanvasDrawingsList = By.Id("drawingsList");
     private By _byCanvasPanButton = By.Id("canvasToolPan");
     private By _byCloseLeftHandPanelButton = By.Id("closeLeftCanvasPanelBtn");
     private By _byDisabledLeftHandNavigationToolBar = By.CssSelector("[class=\"side-bar toolbar-disabled vertical-center\"]");
     private By _byDrawingHasAnnotationsIcon = By.CssSelector("[src='assets/images/has_annotations.svg']");
+    private By _byDrawingStatusDropdown = By.Id("status-selector");
+    private By _byDrawingStatusDropdownOptions = By.CssSelector("[class=\"drawing-status-badge-drop-down-option\"]");
     private By _byDuplicatedNamedViewWarning = By.CssSelector("[class=\"theme-input-error-message\"]");
     private By _byEstimatingFiltersEnabledWarning = By.Id("estimating-filters-enabled-warning");
     private By _byFilterAnnotationsPanelButton = By.Id("filterAnnotations");
@@ -36,6 +38,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byNamedViewsTextField = By.Id("view-name");
     private By _bySavedNamedViewRow = By.CssSelector("[class=\"view-container\"]");
     private By _bySavedNamedViewText = By.CssSelector("[class=\"name\"]");
+    private By _bySelectedDrawingStatus = By.CssSelector("#status-selector .drawing-status-badge-drop-down-label");
 
     #endregion By Locators
 
@@ -50,6 +53,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickCloseLeftHandSidePanelButton() => ActionsHelper.Click(_byCloseLeftHandPanelButton);
 
     public void ClickDeleteNamedViewButton(int index) => ActionsHelper.Click(_byNamedViewsDeleteButton, index: index);
+
+    public void ClickDrawingStatusDropdown() => ActionsHelper.Click(_byDrawingStatusDropdown);
+
+    public void ClickDrawingStatusDropdownOptions(int index) => ActionsHelper.Click(_byDrawingStatusDropdownOptions, index: index);
 
     public void ClickFilterAnnotationsPanelButton() => ActionsHelper.Click(_byFilterAnnotationsPanelButton);
 
@@ -75,11 +82,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public int ReturnCountOfAllCanvasDrawingListDrawingName() => ActionsHelper.ReturnCount(_byCanvasDrawingListDrawingName);
 
+    public string ReturnSelectedDrawingStatus() => ActionsHelper.ReturnText(_bySelectedDrawingStatus);
+
     public string ReturnTextCanvasDrawingListDrawingName(int index) => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingName, index: index);
 
     public string ReturnTextCanvasDrawingListDrawingScale(int index) => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingScale, index: index);
 
-    public string ReturnTextCanvasDrawingListDrawingStatus(int index) => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingStatus, index: index);
+    public string ReturnTextCanvasDrawingListDrawingStatus() => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingStatus);
 
     public string ReturnTextDuplicatedNamedViewWarning() => ActionsHelper.ReturnText(_byDuplicatedNamedViewWarning);
 

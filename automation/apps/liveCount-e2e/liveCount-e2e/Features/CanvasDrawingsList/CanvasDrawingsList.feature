@@ -1,70 +1,22 @@
-@CanvasDrawingsList @ignore
+@CanvasDrawingsList
 Feature: Canvas Drawings List Left Hand Panel
 
-@canvasDrawingsListDrawingScale
-Scenario: Set Scale on Drawings Page 
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator expands the canvas left hand panel drawing list
-  Then the estimator validates the drawing scale on canvas drawing list for '<unitOfMeasure>'
+@canvasSidePanelDrawingsList
+  Scenario: Set Drawing Status and verify on canvas side panel drawing list
+  Given the estimator for LcSelenium has logged in
+  When the estimator sets the drawing status to In Progress on the canvas and verifies the drawings page
+  Then the estimator sets the drawing status to Completed on the drawings page and verifies the canvas side panel drawing List
 
-      Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |   
+ @canvasSidePanelDrawingsList
+  Scenario: Draw Annotation then update scale canvas scale and verify on canvas side panel drawing list
+  Given the estimator for LcSelenium has logged in
+  When the estimator draws a five point unlinked manual count annotation on default layer with default style
+  Then estimator updates the scale on the canvas
+  And the estimator verifies the canvas side panel drawing list for updated scale and annotation indicator
 
-  @canvasDrawingsListDrawingScale
-  Scenario: Update Scale on canvas 
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator expands the canvas left hand panel drawing list
-  And the estimator updates drawing scale on the canvas for '<unitOfMeasure>'
-  Then the estimator validates the updated drawing scale on canvas drawing list for '<unitOfMeasure>'
-
-      Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
-
-@canvasDrawingsListDrawingStatus
-  Scenario: Set In Progress status on Drawings Page 
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  And the estimator sets status to In Progress
-  When the estimator expands the canvas left hand panel drawing list
-  Then the estimator validates the In Progress status on canvas drawing list
-
-      Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) | 
-
-@canvasDrawingsListDrawingStatus
-  Scenario: Set Completed status on Drawings Page 
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  And the estimator sets status to Completed
-  When the estimator expands the canvas left hand panel drawing list
-  Then the estimator validates the Completed status on canvas drawing list
-
-      Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
-
-@canvasDrawingsListDrawingHasAnnotations
-  Scenario: Drawing has annotations icon present
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws one segment unlinked length annotation on default layer with default style 
-  Then the estimator validates the drawing has annotation icon is present
-
-      Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
+ @canvasSidePanelDrawingsList
+ Scenario: Upload multi page drawing and verify all drawing are present with detached window icon on canvas side panel drawing list
+  Given the estimator for LcSelenium has logged in
+  When the estimator verifies the active drawing receives focus on the canvas side panel drawing list
+  Then estimator verifies all drawings are present on the canvas side panel drawing list
+  And the estimator that the detached drawing window icon is present on the canvas side panel drawing list
