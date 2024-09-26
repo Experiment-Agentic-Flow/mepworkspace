@@ -11,7 +11,7 @@ import { ResultInformation } from '../../../../feature/src/lib/models/result-inf
 import { Discipline } from '../../../../feature/src/lib/models/result-information';
 import { Observable, forkJoin } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { FittingTreeView } from '@hcworkspace/sysque/toolbelt/feature';
+import { FittingTreeView, GlobalConstants } from '@hcworkspace/sysque/toolbelt/feature';
 import { LocalStorageService } from '../local-storage/local-storage.service';
 
 @Injectable({ providedIn: 'root' })
@@ -95,6 +95,7 @@ export class CurateSearchService {
               resultInformation.push(resultInfo);
               this.localStorageService.updateStorage('resultLength', resultInformation.length % 100);
             }
+            this.localStorageService.updateStorage('resultLength', 50);
           }
         }
 
@@ -103,6 +104,10 @@ export class CurateSearchService {
           page = 0;
           this.localStorageService.updateStorage('resultLength', resultInformation.length % 100);
 
+          break;
+        }
+
+        if (page >= 10) {
           break;
         }
 
@@ -116,6 +121,15 @@ export class CurateSearchService {
     return resultInformation;
   }
 
+  private validateTypeOfProject(fittingData: DocumentResult): boolean {
+    const state = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    const typeOfProject = state.systemList[0].unitType;
+    if(fittingData.fittingUnitsName.toLocaleLowerCase() === typeOfProject.toLocaleLowerCase()){
+      return true;
+    }
+    return false;
+  }
+
   public async getResultInformation(fittingData: DocumentResult): Promise<ResultInformation | null> {
     const discipline: Discipline = this.getDiscipline(
       fittingData.installType,
@@ -125,7 +139,7 @@ export class CurateSearchService {
 
     const resultInfo: ResultInformation = new ResultInformation();
 
-    if ([Discipline.Electrical, Discipline.Hangers, Discipline.CableTray].includes(discipline)) {
+    if ([Discipline.Electrical, Discipline.Hangers, Discipline.CableTray].includes(discipline) && this.validateTypeOfProject(fittingData)) {
       let path: string = fittingData.catalogLocation;
       resultInfo.ManufacturerResult = fittingData.manufacturerName;
       resultInfo.NameResult = fittingData.sysQueLongDescription;
@@ -208,7 +222,9 @@ export class CurateSearchService {
     return Promise.all(items);
   }
 
-  public async convertTreeViewItemToResultInformation(treeViewItem: FittingTreeView): Promise<ResultInformation | null> {
+  public async convertTreeViewItemToResultInformation(
+    treeViewItem: FittingTreeView
+  ): Promise<ResultInformation | null> {
     let resultInformation = new ResultInformation();
     resultInformation.ManufacturerResult = treeViewItem.manufacturerName;
     resultInformation.NameResult = treeViewItem.text;

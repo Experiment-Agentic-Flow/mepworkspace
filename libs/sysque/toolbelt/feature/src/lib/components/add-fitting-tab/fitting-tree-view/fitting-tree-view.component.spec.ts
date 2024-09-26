@@ -3,7 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxTreeViewModule } from 'devextreme-angular';
+import { DxTreeViewComponent, DxTreeViewModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { FittingTreeViewComponent } from './fitting-tree-view.component';
 import { Store } from '@ngrx/store';
@@ -42,14 +42,56 @@ describe('FittingTreeViewComponent', () => {
 
     }).compileComponents();
     store = TestBed.inject(Store);
+  });
+
+  beforeEach(() => {
     fixture = TestBed.createComponent(FittingTreeViewComponent);
     component = fixture.componentInstance;
     component.subscription = { unsubscribe: jest.fn() } as any;
+
+    const mockTreeViewInstance = {
+      on: jest.fn()
+    };
+    const mockTreeViewComponent = {
+      instance: { on: jest.fn() } 
+    } as any;
+
+    component.treeView = mockTreeViewComponent;
+
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should set up itemExpanded and itemCollapsed event handlers in ngAfterViewInit', () => {
+    component.ngAfterViewInit();
+
+    expect(component.treeView.instance.on).toHaveBeenCalledWith('itemExpanded', expect.any(Function));
+    expect(component.treeView.instance.on).toHaveBeenCalledWith('itemCollapsed', expect.any(Function));
+  });
+
+  it('should call handleItemAction with correct arguments when itemExpanded event is triggered', () => {
+    const handleItemActionSpy = jest.spyOn(component, 'handleItemAction');
+    component.ngAfterViewInit();
+    const itemExpandedCallback = (component.treeView.instance.on as jest.Mock).mock.calls[0][1];
+
+    const mockEvent = { item: 'mockItem' };
+    itemExpandedCallback(mockEvent);
+
+    expect(handleItemActionSpy).toHaveBeenCalledWith(mockEvent, 'expand');
+  });
+
+  it('should call handleItemAction with correct arguments when itemCollapsed event is triggered', () => {
+    const handleItemActionSpy = jest.spyOn(component, 'handleItemAction');
+    component.ngAfterViewInit();
+    const itemCollapsedCallback = (component.treeView.instance.on as jest.Mock).mock.calls[1][1];
+
+    const mockEvent = { item: 'mockItem' };
+    itemCollapsedCallback(mockEvent);
+
+    expect(handleItemActionSpy).toHaveBeenCalledWith(mockEvent, 'collapse');
   });
 
   it('should call getLocalStorageUpdate on init', () => {
