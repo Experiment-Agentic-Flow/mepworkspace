@@ -397,11 +397,16 @@ describe('DockableReceiveController', () => {
     expect(spy).toHaveBeenCalledWith(true);
   });
 
-  it('should call hide on acrylicSurfaceService when CloseAction is called', () => {
+  it('should call hide on acrylicSurfaceService when CloseAction is called', () => {   
     controller.CloseAction();
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
+  it('should update local storage when CloseAction is called', () => {
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+    controller.CloseActionAddFittings();
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DockableKey, true);
+  });
 
   it('should update local storage with SYSQUE_CONNECT_RESULT', () => {
     const response: SysQueGaugeReturnCodes = SysQueGaugeReturnCodes.Success;
@@ -428,9 +433,9 @@ describe('DockableReceiveController', () => {
     const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
 
     // Act
-    controller.DownloadGenericFittingsEnd();
+    controller.DownloadGenericFittingsEnd(false);
 
     // Assert
-    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'false');
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.CHECK_MISSING_FAMILIES, false);
   });
 });

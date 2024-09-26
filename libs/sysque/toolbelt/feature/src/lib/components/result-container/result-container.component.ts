@@ -6,6 +6,7 @@ import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CurateSearchVm } from '../../models/curate-search-vm';
 import { ResultInformation } from '../../models/result-information';
+import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import {
   IResultContainerFacade,
   RESULT_CONTAINER_FACADE_TOKEN,
@@ -171,7 +172,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
 
   constructor(
     @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade,
-    public sysqueStateService: SysQueStateService
+    public sysqueStateService: SysQueStateService, private localStorageService: LocalStorageService
   ) {}
 
   ngOnInit(): void {
@@ -294,12 +295,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
 
     let result = parseInt(JSON.parse(event.newValue));
 
-    if (result === 0) {
-      const itemToAdd = this.setItemProperties();
-      this.addFittingState.fittingList.push(itemToAdd);
-      this.sysqueStateService.updateProperty('fittingList', this.addFittingState.fittingList);
-      this.sysqueStateService.setElectricalState(this.addFittingState);
-    } else {
+    if (result !== 0) {
       this.getWarningMessage(result);
     }
     localStorage.removeItem(GlobalConstants.ADD_FITTING_INFO);

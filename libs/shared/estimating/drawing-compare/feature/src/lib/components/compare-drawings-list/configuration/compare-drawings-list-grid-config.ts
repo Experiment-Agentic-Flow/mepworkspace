@@ -4,9 +4,7 @@ import { ScalesWithoutDropdownCellTemplateComponent } from '@hcworkspace/shared/
 import { createGridOptions, createToolbarOptions, MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class CompareDrawingsListGridConfig {
   options: MEPGridOptions;
 

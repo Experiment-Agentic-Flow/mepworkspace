@@ -69,16 +69,16 @@ namespace hcui_e2e.Pages.ContentSearch
 
     #endregion By locators
 
-    #region methods    
+    #region methods
 
     public void AppendCustomToDescription() => ActionsHelper.SendKeys(_byDescription, ActionsHelper.ReturnText(_byDescription) + " Custom");
 
     public string CatalogNumber() => ActionsHelper.ReturnText(_byCatalogNumber);
 
-    public void ClickAnyDataRow(int index) => ActionsHelper.Click(_byFirstDataTestRow, index);    
+    public void ClickAnyDataRow(int index) => ActionsHelper.Click(_byFirstDataTestRow, index);
 
     public void ClickAssembliesLink() => ActionsHelper.Click(_byAssemblyLink);
-    
+
     public void ClickAssemblySourcesDropdownArrow() => ActionsHelper.Click(_byAssemblySources);
 
     public void ClickAuditTrailLink() => ActionsHelper.Click(_byEstimateTakeoffAuditTrail);
@@ -105,7 +105,7 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesTakeoff);
 
-    public void ClickFirstDataRow() => ActionsHelper.Click(_byFirstDataTestRow);    
+    public void ClickFirstDataRow() => ActionsHelper.Click(_byFirstDataTestRow);
 
     public void ClickFirstDataRowForAssemblies() => ActionsHelper.Click(_byFirstDataRowAssembliesName);
 

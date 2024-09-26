@@ -1207,6 +1207,7 @@ describe('AssembliesEffects', () => {
           source: undefined,
           calculationBase: undefined,
           frequency: undefined,
+          sanitizedProps: undefined,
         },
       };
 
@@ -1269,6 +1270,7 @@ describe('AssembliesEffects', () => {
           source: undefined,
           calculationBase: undefined,
           frequency: undefined,
+          sanitizedProps: undefined,
         },
       };
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
@@ -1398,6 +1400,7 @@ describe('AssembliesEffects', () => {
           source: undefined,
           calculationBase: undefined,
           frequency: undefined,
+          sanitizedProps: undefined,
         },
       };
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
@@ -1462,6 +1465,7 @@ describe('AssembliesEffects', () => {
           source: undefined,
           calculationBase: undefined,
           frequency: undefined,
+          sanitizedProps: undefined,
         },
       };
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
@@ -1531,6 +1535,7 @@ describe('AssembliesEffects', () => {
           source: undefined,
           calculationBase: undefined,
           frequency: undefined,
+          sanitizedProps: undefined,
         },
       };
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
@@ -1613,6 +1618,7 @@ describe('AssembliesEffects', () => {
           source: undefined,
           calculationBase: undefined,
           frequency: undefined,
+          sanitizedProps: undefined,
         },
       };
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
@@ -1736,6 +1742,7 @@ describe('AssembliesEffects', () => {
           source: undefined,
           calculationBase: undefined,
           frequency: undefined,
+          sanitizedProps: undefined,
         },
       };
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
