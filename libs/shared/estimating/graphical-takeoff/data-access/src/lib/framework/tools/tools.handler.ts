@@ -4,7 +4,7 @@ import { ActiveCanvasService } from '../+state/active.canvas.service';
 import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';
-import { CanvasToolHandler } from './tool.annotation';
+import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
   providedIn: 'root',
