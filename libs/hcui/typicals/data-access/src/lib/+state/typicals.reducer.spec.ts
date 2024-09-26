@@ -9,13 +9,6 @@ describe('Typicals Reducer', () => {
     expect(state).toBe(initialState);
   });
 
-  it('should set isTypicalSuccessfullyCreated to false on resetTypicalCreated action', () => {
-    const action = TypicalsActions.resetTypicalCreated();
-    const state = typicalsReducer(initialState, action);
-
-    expect(state.isTypicalSuccessfullyCreated).toBe(false);
-  });
-
   it('should set isTypicalSuccessfullyCreated to true and isExistingTypical to undefined on createTypicalSuccess action', () => {
     const action = TypicalsActions.createTypicalSuccess({ response: true });
     const state = typicalsReducer(initialState, action);
@@ -53,11 +46,25 @@ describe('Typicals Reducer', () => {
     expect(state.isTypicalSuccessfullyUpdated).toBe(true);
   });
 
+  it('should set isTypicalSuccessfullyCreated to false on resetTypicalCreated action', () => {
+    const action = TypicalsActions.resetTypicalCreated();
+    const state = typicalsReducer(initialState, action);
+
+    expect(state.isTypicalSuccessfullyCreated).toBe(false);
+  });
+
   it('should set isTypicalSuccessfullyUpdated to false on resetTypicalCreated action', () => {
     const action = TypicalsActions.resetTypicalCreated();
     const state = typicalsReducer(initialState, action);
 
     expect(state.isTypicalSuccessfullyUpdated).toBe(false);
+  });
+
+  it('should set isErrorOnTypical to false on resetTypicalCreated action', () => {
+    const action = TypicalsActions.resetTypicalCreated();
+    const state = typicalsReducer(initialState, action);
+
+    expect(state.isErrorOnTypical).toBe(false);
   });
 
   it('should set isErrorOnTypical to true on typicalError action', () => {
