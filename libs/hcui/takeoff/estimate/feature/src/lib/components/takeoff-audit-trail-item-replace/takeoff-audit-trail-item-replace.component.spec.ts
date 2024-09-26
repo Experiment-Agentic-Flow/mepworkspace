@@ -759,6 +759,7 @@ describe('TakeoffReplaceItemComponent', () => {
         component.selectedReplacementItem,
         false
       );
+      expect(estimateTakeoffFacade.replaceEstimateLineItem).toHaveBeenCalledTimes(1);
     });
 
     it('should call replaceEstimateLineItem when replace item on custom item', () => {
@@ -800,6 +801,7 @@ describe('TakeoffReplaceItemComponent', () => {
         component.selectedReplacementItem,
         true
       );
+      expect(estimateTakeoffFacade.replaceEstimateLineItem).toHaveBeenCalledTimes(1);
     });
 
     it('should emit replacementSuccess and close the panel when replace line item is successfully', () => {

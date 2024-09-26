@@ -235,6 +235,7 @@ describe('TakeoffAuditTrailComponent', () => {
       duplicatePanel.isOpenChange.emit(true);
 
       expect(duplicatePanelOpenSpy).toHaveBeenCalledWith(true);
+      expect(duplicatePanelOpenSpy).toHaveBeenCalledTimes(1);
       expect(duplicatePanel.duplicateItem).toEqual(<any>{ description: 'item-description' });
     });
 
@@ -255,6 +256,7 @@ describe('TakeoffAuditTrailComponent', () => {
       duplicatePanel.isOpenChange.emit(false);
 
       expect(duplicatePanelOpenSpy).toHaveBeenCalledWith(false);
+      expect(duplicatePanelOpenSpy).toHaveBeenCalledTimes(1);
       expect(component.duplicateItem).toBeUndefined();
     });
 

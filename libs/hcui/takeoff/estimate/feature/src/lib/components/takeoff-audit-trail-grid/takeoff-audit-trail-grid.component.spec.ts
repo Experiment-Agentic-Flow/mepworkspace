@@ -1619,6 +1619,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.openCreateTypicalsDialog();
 
       expect(routerSpy).toHaveBeenCalledWith([{ outlets: { aux: 'takeoff-typicals' } }]);
+      expect(routerSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should set selected items from the grid', () => {
@@ -1650,6 +1651,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.openCreateTypicalsDialog();
 
       expect(estimateTakeoffFacade.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
+      expect(estimateTakeoffFacade.setSelectedItems).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -2422,6 +2424,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         estimateId: selectedRow.estimateId,
         annotationGroupId: selectedRow.annotationGroupId,
       });
+      expect(unlinkLineItemAnnotationSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should show the spinner while unlinking is done on the server', () => {
@@ -2440,6 +2443,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(spinner.mepSpinnerSize).toEqual('large');
       expect(spinner.mepSpinnerPosition).toEqual('centre');
       expect(onToggleSpinnerSpy).toHaveBeenCalledWith(true);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
     });
 
     [
@@ -2499,6 +2503,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
         expect(spinner.mepSpinner).toEqual(false);
         expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
+        expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -2553,6 +2558,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
       expect(spinner.mepSpinner).toEqual(false);
       expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
     });
 
     it('unlink button should be disabled if unlink succeeded', () => {
@@ -2758,6 +2764,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           'description',
           AnnotationGroupType.manualCountTakeoff
         );
+        expect(estimateTakeoffFacade.linkAnnotation).toBeCalledTimes(1);
       });
 
       it(`should call linkAnnotation with Count Takeoff Annotation when the icon is clicked and
@@ -2788,6 +2795,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           'description',
           AnnotationGroupType.manualCountTakeoff
         );
+        expect(estimateTakeoffFacade.linkAnnotation).toHaveBeenCalledTimes(1);
       });
 
       it(`should call linkAnnotation with Length Takeoff Annotation when the icon is clicked and
@@ -2818,6 +2826,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           'description',
           AnnotationGroupType.lengthTakeoff
         );
+        expect(estimateTakeoffFacade.linkAnnotation).toHaveBeenCalledTimes(1);
       });
 
       [AssemblyType.Length, AssemblyType.LengthAndCount].forEach((assemblyType) => {
@@ -2849,6 +2858,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
             'description',
             AnnotationGroupType.lengthTakeoff
           );
+          expect(estimateTakeoffFacade.linkAnnotation).toHaveBeenCalledTimes(1);
         });
       });
 
@@ -2906,6 +2916,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
       expect(spinner.mepSpinner).toEqual(false);
       expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should not call refreshGrid and stop the spinner when isDeleteTakeoffSuccessfully$ is false', () => {
@@ -2961,6 +2972,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       };
       expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
       expect(onToggleSpinnerSpy).toHaveBeenCalledWith(true);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should call startDeleteTakeoff and start the spinner when estimateLineItem.isAutomaticFitting is true but has no annotation on deleteSelectedRow', () => {
@@ -3000,6 +3012,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       };
       expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
       expect(onToggleSpinnerSpy).toHaveBeenCalledWith(true);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
     });
 
     it(`should call startDeleteTakeoff when estimateLineItem.isAutomaticFitting is true on deleteSelectedRow`, () => {
@@ -3061,6 +3074,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
     expect(spinner.mepSpinner).toEqual(false);
     expect(onToggleSpinnerSpy).toHaveBeenCalledWith(false);
+    expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
   });
 
   [
