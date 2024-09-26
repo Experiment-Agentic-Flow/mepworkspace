@@ -52,7 +52,9 @@ input {
   margin-top: 72px;
   padding: 24px;
   height: 100%;
-  box-shadow: 0 1px 1px 0 rgba(54, 53, 69, 0.26), 0 1px 1px 0 rgba(54, 53, 69, 0.16);
+  box-shadow:
+    0 1px 1px 0 rgba(54, 53, 69, 0.26),
+    0 1px 1px 0 rgba(54, 53, 69, 0.16);
 }
 
 .btn-circle.btn-xl {
@@ -263,4 +265,14 @@ input {
   100% {
     transform: rotate(360deg);
   }
+}
+
+// checkbox overrides for Chrome 67 used in Classic 15 - see HON-28311
+.dx-checkbox-indeterminate .dx-checkbox-icon::before {
+  -webkit-margin-start: 5%;
+  margin-inline-start: -0.2727275em;
+}
+.dx-checkbox-checked .dx-checkbox-icon::before {
+  -webkit-margin-start: 5%;
+  margin-inline-start: -0.5em;
 }
