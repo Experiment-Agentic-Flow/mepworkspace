@@ -3,18 +3,12 @@ import { EstimatesApiService } from './estimates-api.service';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { estimatesQuery } from '../+state/estimates.selectors';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimatesFacade } from '../+state/estimates.facade';
-import { MockService } from 'ng-mocks';
+import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 describe('EstimatesApiService', () => {
-  let estimatefacade: EstimatesFacade;
   beforeEach(() => {
-    estimatefacade = MockService(EstimatesFacade, {
-      editEstimate: jest.fn(),
-      clearSelectedEstimate: jest.fn(),
-    });
     TestBed.configureTestingModule({
-      providers: [{ provide: EstimatesFacade, useValue: estimatefacade }, EstimatesApiService, provideMockStore({})],
+      providers: [EstimatesApiService, provideMockStore({})],
     });
   });
 
@@ -95,29 +89,30 @@ describe('EstimatesApiService', () => {
   });
 
   describe('editEstimate', () => {
-    it('should call the facade to edit the estimate', () => {
+    it('should dispatch the editEstimate action', () => {
       const estimate = {
         id: 'PRODUCT-AAA',
         name: 'name',
       } as Estimate;
+      const storeMock = TestBed.inject(MockStore);
+      const subject = TestBed.inject(EstimatesApiService);
+      let storeSpy = jest.spyOn(storeMock, 'dispatch');
 
-      const facade = TestBed.inject(EstimatesApiService);
-      const facadeSpy = jest.spyOn(estimatefacade, 'editEstimate');
+      subject.editEstimate(estimate);
 
-      facade.editEstimate(estimate);
-
-      expect(facadeSpy).toHaveBeenCalledWith(estimate);
+      expect(storeSpy).toHaveBeenCalledWith(EstimateActions.editEstimate({ estimate }));
     });
   });
 
   describe('clearSelectedEstimate', () => {
-    it('should call the facade to clear the selected estimate', () => {
-      const facade = TestBed.inject(EstimatesApiService);
-      const facadeSpy = jest.spyOn(facade.estimatesfacade, 'clearSelectedEstimate');
+    it('should dispatch the clearSelectedEstimate action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const subject = TestBed.inject(EstimatesApiService);
+      let storeSpy = jest.spyOn(storeMock, 'dispatch');
 
-      facade.clearSelectedEstimate();
+      subject.clearSelectedEstimate();
 
-      expect(facadeSpy).toHaveBeenCalled();
+      expect(storeSpy).toHaveBeenCalledWith(EstimateActions.clearSelectedEstimate());
     });
   });
 });
