@@ -25,12 +25,12 @@ export class TypicalsEffects {
             if (result) {
               return TypicalsActions.createTypicalSuccess({ response: result });
             } else {
-              return TypicalsActions.createTypicalError();
+              return TypicalsActions.typicalError();
             }
           }),
           catchError((error) => {
             console.error(error.message);
-            return of(TypicalsActions.createTypicalError());
+            return of(TypicalsActions.typicalError());
           })
         );
       })
@@ -46,10 +46,10 @@ export class TypicalsEffects {
     { dispatch: false }
   );
 
-  createTypicalError$ = createEffect(
+  typicalError$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(TypicalsActions.createTypicalError),
+        ofType(TypicalsActions.typicalError),
         map(() => this.toastService.error(this.translocoService.translate('typicals.savedTypicalFailed')))
       ),
     { dispatch: false }

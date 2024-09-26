@@ -56,9 +56,9 @@ describe('Typicals Actions', () => {
     expect(action.response).toBe(true);
   });
 
-  it('should create an action to create typical Error', () => {
-    const action = TypicalsActions.createTypicalError();
+  it('should create an action to typical Error', () => {
+    const action = TypicalsActions.typicalError();
 
-    expect(action.type).toBe('[Typicals] Create typical Error');
+    expect(action.type).toBe('[Typicals] Typical Error');
   });
 });
