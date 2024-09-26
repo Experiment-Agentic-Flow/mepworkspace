@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -470,6 +470,33 @@ describe('AppComponent', () => {
       expect(mockRenderer.setStyle).toHaveBeenCalledWith(projectsDropdownMock, 'display', 'block');
       expect(component.searchVisible).toBe(false);
     });
+
+    it('should focus on searchBox when searchVisible is true', fakeAsync(() => {
+      const searchIconMock = { parentNode: {} };
+      const projectsDropdownMock = {};
+      mockElementRef.nativeElement.querySelector.mockImplementation((selector) => {
+        if (selector === '#search') return searchIconMock;
+        if (selector === '#projectsDropdown') return projectsDropdownMock;
+        return null;
+      });
+      const mockSetStyle = jest.spyOn(component['renderer'], 'setStyle');
+      component.searchBox = {
+        nativeElement: {
+          focus: jest.fn(),
+        },
+      } as any;
+      component.onSearchIconClick(true);
+      expect(component.searchVisible).toBe(true);
+
+      tick(500);
+      fixture.detectChanges();
+
+      fixture.whenStable().then(() => {
+        expect(component.searchBox.nativeElement.focus).toHaveBeenCalledTimes(1);
+        expect(mockSetStyle).toHaveBeenCalledWith(searchIconMock.parentNode, 'display', 'none');
+        expect(mockSetStyle).toHaveBeenCalledWith(projectsDropdownMock, 'display', 'none');
+      })
+    }));
   });
 
   describe('onSearchCloseIconClick', () => {
@@ -655,5 +682,15 @@ describe('AppComponent', () => {
 
       expect(component['mobileView']).toBe(false);
     });
+  });
+
+  it('should return true when the current route is /projects', () => {
+    component['router'] = { url: '/projects' } as any;
+    expect(component.isProjectsRoute).toBe(true);
+  });
+
+  it('should return false when the current route is not /projects', () => {
+    component['router'] = { url: '/other-route' } as any;
+    expect(component.isProjectsRoute).toBe(false);
   });
 });

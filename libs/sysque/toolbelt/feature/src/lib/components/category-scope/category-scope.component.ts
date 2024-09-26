@@ -98,6 +98,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   ) {}
 
   public ngOnDestroy(): void {
+    window.removeEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     this.dialogTypeSubscription?.unsubscribe();
     this.closed$.next();
     this.closed$.complete();
@@ -282,7 +283,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       case GlobalConstants.Edit: {
         const famInfoItem = item as IFamilyInformationItem;
         famInfoItem.isFromEdit = true;
-        famInfoItem.isFromDuplicate = false;       
+        famInfoItem.isFromDuplicate = false;
+        famInfoItem.isFromAdd = false;
         this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         this.acrylicSurfaceService.show();
         break;

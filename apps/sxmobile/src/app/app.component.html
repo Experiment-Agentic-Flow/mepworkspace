@@ -16,7 +16,7 @@
       </div>
     </dx-select-box>
   </ng-container>
-  <ng-container *ngIf="searchVisible">
+  <ng-container *ngIf="searchVisible && navigationStateService?.searchIconVisible">
     <input
       #searchBox
       (keyup)="onSearch($event)"
