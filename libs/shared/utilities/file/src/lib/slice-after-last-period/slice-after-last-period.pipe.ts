@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'sliceAfterLastPeriod'
+  name: 'sliceAfterLastPeriod',
+  standalone: true
 })
 export class SliceAfterLastPeriodPipe implements PipeTransform {
   transform(value: string): string {
