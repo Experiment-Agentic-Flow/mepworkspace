@@ -32,6 +32,10 @@ export function isDetectedScaleInUse(drawing: Drawing): boolean {
   return status === 'detectedInUseNotVerified' || status === 'detectedInUseVerified';
 }
 
+export function isDetectedInUseNotVerified(drawing: Drawing): boolean {
+  return  getDrawingScaleDetectionStatus(drawing) === 'detectedInUseNotVerified';
+}
+
 export function isDetectedScaleNotFound(drawing: Drawing): boolean {
   return getDrawingScaleDetectionStatus(drawing) === 'notDetected';
 }

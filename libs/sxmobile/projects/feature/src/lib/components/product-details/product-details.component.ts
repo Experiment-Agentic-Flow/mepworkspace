@@ -10,8 +10,8 @@ import {
   PurchaseList,
   QuantityUom
 } from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PRODUCT_MATERIALS, MOCK_PRODUCT_SIZES } from '../../assets/constants/product-info.contstans';
-import { FormBuilder, FormControl, FormGroup, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { MOCK_PRODUCT_MATERIALS, MOCK_PRODUCT_SIZES } from '@hcworkspace/sxmobile/projects/feature';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 import { filter } from "rxjs/operators";
 
@@ -50,11 +50,12 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
 
     this.projectsFacade.selectedProduct$.pipe(takeUntil(this.unsubscribe$)).subscribe((product) => {
       this.selectedProduct = product;
+      this.initForm();
+      this.patchProductFacets();
     });
 
     this.setBreadcrumbs();
 
-    this.initForm();
     this.handleProductsAddedToQuickList();
   }
 
@@ -162,6 +163,18 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
     });
   }
 
-  protected readonly MOCK_PRODUCT_SIZES = MOCK_PRODUCT_SIZES;
-  protected readonly MOCK_PRODUCT_MATERIALS = MOCK_PRODUCT_MATERIALS;
+  patchProductFacets() {
+    if (this.selectedProduct?.material) {
+      this.form.get('material')?.patchValue(this.selectedProduct.material);
+    } else {
+      this.form.get('material')?.patchValue('N/A');
+    }
+    if (this.selectedProduct?.size) {
+      this.form.get('size')?.patchValue(this.selectedProduct.size);
+    } else {
+      this.form.get('size')?.patchValue('N/A');
+    }
+    this.form.get('size')?.disable();
+    this.form.get('material')?.disable();
+  }
 }

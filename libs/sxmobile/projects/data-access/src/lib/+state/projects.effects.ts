@@ -129,14 +129,31 @@ export class SxmobileProjectsEffects {
   loadProducts$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.loadListProducts),
-      withLatestFrom(this.projectsFacade.selectedList$, this.projectsFacade.selectedPresetListsIndustry$),
-      concatMap(([action, selectedList, industry]) => {
+      withLatestFrom(
+        this.projectsFacade.selectedList$,
+        this.projectsFacade.selectedPresetListsIndustry$,
+        this.projectsFacade.selectedSortOrder$,
+        this.projectsFacade.getActiveCommodity$,
+        this.projectsFacade.getActiveMaterial$,
+        this.projectsFacade.getActiveSize$
+      ),
+      concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters]) => {
         return this.projectsService
-          .getProducts(action.searchQuery, selectedList.id, action.pageNumber, action.pageSize, industry)
+          .getProducts(
+            action.searchQuery.trim(),
+            selectedList.id,
+            action.pageNumber,
+            action.pageSize,
+            industry,
+            sortOrder,
+            commodityFilters,
+            materialFilters,
+            sizeFilters
+          )
           .pipe(
             map((response) => {
               if (response.status === 204) {
-                return ProjectsActions.loadListProductsSuccess({ listProducts: mockProductsResponse });
+                return ProjectsActions.refreshListProducts();
               }
               return ProjectsActions.loadListProductsSuccess({ listProducts: response.body as any });
             }),
@@ -166,6 +183,26 @@ export class SxmobileProjectsEffects {
           catchError((error) => {
             return of(
               ProjectsActions.loadProjectByIdFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  submitRequisition$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.submitQuickList),
+      switchMap(({ requisitionPayload }) => {
+        return this.projectsService.submitRequisition(requisitionPayload).pipe(
+          map(() => {
+            return ProjectsActions.submitQuickListSuccess({ projectId: requisitionPayload.projectId });
+          }),
+          catchError((error) => {
+            return of(
+              ProjectsActions.submitQuickListFailure({
                 errorMessage: error,
               })
             );

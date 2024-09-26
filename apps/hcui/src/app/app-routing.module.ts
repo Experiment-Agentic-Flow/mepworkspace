@@ -270,6 +270,7 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuFavorites', 'menuMycontent'],
     },
+    resolve: { TrimbleContentExplorerResolver },
   },
   {
     path: 'mycontent/item-library',

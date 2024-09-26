@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ProductListScrollService } from './product-list-scroll.service';
 import { ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
+import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('ProductListScrollService', () => {
   let service: ProductListScrollService;
@@ -8,7 +9,7 @@ describe('ProductListScrollService', () => {
   const PER_PAGE = 100;
   const ITEM_HEIGHT = 100;
   const ITEM_WIDTH = 50;
-  const COLUMNS = 5;
+  const COLUMNS = 3;
   const ROWS = 10;
   const MARGIN = 10;
   const SCROLL_PADDING = 20;
@@ -16,7 +17,6 @@ describe('ProductListScrollService', () => {
     perPage: PER_PAGE,
     itemHeight: ITEM_HEIGHT,
     itemWidth: ITEM_WIDTH,
-    columns: COLUMNS,
     rows: ROWS,
     margin: MARGIN,
   };
@@ -38,7 +38,7 @@ describe('ProductListScrollService', () => {
   });
 
   it('should initialize with correct values', () => {
-    service.init(CONFIG, ITEMS_LENGTH);
+    service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     expect(service['itemHeight']).toBe(ITEM_HEIGHT + MARGIN);
     expect(service['itemWidth']).toBe(ITEM_WIDTH);
     expect(service['columns']).toBe(COLUMNS);
@@ -48,74 +48,74 @@ describe('ProductListScrollService', () => {
   });
 
   it('should return correct end index', () => {
-    service.init(CONFIG, ITEMS_LENGTH);
+    service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     const endIndex = service.getEndIndex(RANGE_END);
     expect(endIndex).toBe(Math.ceil(RANGE_END / ITEM_HEIGHT) * COLUMNS);
   });
 
   it('should return correct start index', () => {
-    service.init(CONFIG, ITEMS_LENGTH);
+    service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     const startIndex = service.getStartIndex(RANGE_START);
     expect(startIndex).toBe(Math.floor(RANGE_START / ITEM_HEIGHT) * COLUMNS);
   });
 
   it('should return correct container width', () => {
-    service.init(CONFIG, ITEMS_LENGTH);
+    service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     const containerWidth = service.getContainerWidth(SCROLL_PADDING);
-    expect(containerWidth).toBe(ITEM_WIDTH * COLUMNS + (COLUMNS - 1) * MARGIN + 3 + SCROLL_PADDING);
+    expect(containerWidth).toBe(ITEM_WIDTH * COLUMNS + (COLUMNS - 1) * MARGIN + SCROLL_PADDING);
   });
 
   it('should return correct container height', () => {
-    service.init(CONFIG, ITEMS_LENGTH);
+    service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     const containerHeight = service.getContainerHeight();
     expect(containerHeight).toBe((ITEM_HEIGHT + MARGIN) * ROWS + (ROWS - 1));
   });
 
   it('should return correct total height', () => {
-    service.init(CONFIG, ITEMS_LENGTH);
+    service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     const totalHeight = service.getTotalHeight();
     expect(totalHeight).toBe((ITEMS_LENGTH / COLUMNS) * (ITEM_HEIGHT + MARGIN));
   });
 
   it('should return correct offset left', () => {
-    service.init(CONFIG, ITEMS_LENGTH);
+    service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     const offsetLeft = service.getOffsetLeft(COL);
     const expectedOffsetLeft = ITEM_WIDTH * COL + MARGIN * COL;
     expect(offsetLeft).toBe(expectedOffsetLeft);
   });
 
   it('should return correct offset left when col is 0', () => {
-    service.init(CONFIG, ITEMS_LENGTH);
+    service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     const offsetLeft = service.getOffsetLeft(0);
     expect(offsetLeft).toBe(0);
   });
 
   it('should return correct offset top', () => {
-    service.init(CONFIG, ITEMS_LENGTH);
+    service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     const offsetTop = service.getOffsetTop(ROW);
     expect(offsetTop).toBe(ROW * (ITEM_HEIGHT + MARGIN));
   });
 
   it('should return correct row', () => {
-    service.init(CONFIG, ITEMS_LENGTH);
+    service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     const row = service.getRow(INDEX);
     expect(row).toBe(Math.floor(INDEX / COLUMNS));
   });
 
   it('should return correct col', () => {
-    service.init(CONFIG, ITEMS_LENGTH);
+    service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     const col = service.getCol(INDEX);
     expect(col).toBe(INDEX % COLUMNS);
   });
 
   it('should return correct end index when rangeEnd is exactly divisible by itemHeight', () => {
-    service.init(CONFIG, ITEMS_LENGTH);
+    service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     const endIndex = service.getEndIndex(ITEM_HEIGHT * 3);
     expect(endIndex).toBe(COLUMNS * 3);
   });
 
   it('should return correct start index when rangeStart is exactly divisible by itemHeight', () => {
-    service.init(CONFIG, ITEMS_LENGTH);
+    service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     const startIndex = service.getStartIndex((ITEM_HEIGHT + MARGIN) * 2);
     expect(startIndex).toBe(COLUMNS * 2);
   });

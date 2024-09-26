@@ -326,8 +326,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       },
     ].forEach((testCase) => {
       it('should update duplicating line item children with assembly contents', () => {
-        const assemblyCalculationService = TestBed.inject(AssemblyCalculationService);
-        jest.spyOn(assemblyCalculationService, 'getCalculationBase').mockImplementation((item) => item.assemblyProperties.calculationBase);
         const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
         const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
         component = fixture.componentInstance;
@@ -357,8 +355,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
 
     it('should update duplicating line item assembly type and assembly count quantity when selecting old assembly', () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-      const assemblyCalculationService = TestBed.inject(AssemblyCalculationService);
-      jest.spyOn(assemblyCalculationService, 'getCalculationBase').mockImplementation((item) => item.assemblyProperties.calculationBase);
 
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;

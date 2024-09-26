@@ -3,7 +3,7 @@ import { Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { combineLatest, debounceTime, distinctUntilChanged, map, Subject, takeUntil, tap } from 'rxjs';
-import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/projects/model';
+import { CreateRequisitionRequest, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/projects/model';
 import { filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -27,6 +27,10 @@ export class QuickListComponent implements OnInit, OnDestroy {
   isTablet: boolean = false;
   formattedAddresses: string[] = [];
 
+  get isSubmitDisabled(): boolean {
+    return this.quickList.some((item) => item?.quantity <= 0);
+  }
+
   constructor(
     private location: Location,
     private fb: FormBuilder,
@@ -46,6 +50,7 @@ export class QuickListComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.initForm();
+
     this.selectedProjectChangeHandler();
 
     this.quickListsDataHandler();
@@ -57,6 +62,20 @@ export class QuickListComponent implements OnInit, OnDestroy {
         this.isMobile = result.breakpoints[Breakpoints.Handset];
         this.isTablet = result.breakpoints[Breakpoints.Tablet];
       });
+
+    this.projectFacade.isSubmitRequisitionSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.success('Request was submitted successfully.', null, 1000);
+
+      this.showSpinner = false;
+    });
+
+    this.projectFacade.isSubmitRequisitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.error('Failed to submit request. PLease try again', null, 1000);
+
+      this.showSpinner = false;
+    });
+
+    this.addressChangeHandler();
   }
 
   initForm(): void {
@@ -89,7 +108,7 @@ export class QuickListComponent implements OnInit, OnDestroy {
         this.selectedProject = project;
         this.form.get('deliverTo')?.setValue(project?.formattedDeliveryAddresses[0]);
         this.formattedAddresses = project?.formattedDeliveryAddresses;
-        
+
         if (project?.formattedDeliveryAddresses.length <= 1) {
           this.form.get('deliverTo')?.disable();
         } else {
@@ -124,6 +143,10 @@ export class QuickListComponent implements OnInit, OnDestroy {
               );
           }
 
+          if (quickLists[selectedProject?.id]?.address && quickLists[selectedProject?.id]?.address?.length > 0) {
+            this.form.get('deliverTo')?.patchValue(quickLists[selectedProject?.id]?.address);
+          }
+
           return [quickLists, selectedProject];
         }),
         map(([quickLists, selectedProject]) => {
@@ -138,16 +161,72 @@ export class QuickListComponent implements OnInit, OnDestroy {
   }
 
   onFormSubmit(): void {
-    this.projectFacade.submitQuickList(this.selectedProject.id);
+    this.showSpinner = true;
 
-    //TODO: replace with API call response action
-    this.toastService.success('Request was submitted successfully.', null, 1000);
+    const date = new Date();
+    const dateCreation = date.toLocaleDateString();
+    const timeCreation = date.toLocaleTimeString();
+
+    const requisitionName = `Field requisition ${dateCreation} ${timeCreation}`;
+
+    let payload: CreateRequisitionRequest = {
+      projectId: this.selectedProject.id,
+      requisitionName: requisitionName,
+      items: this.prepareRequisitionItems(),
+      needByDate: new Date(this.form.get('needByDate')?.value).toISOString(),
+    };
+
+    if (this.form.get('comment')?.value?.trim() !== '') {
+      payload = { ...payload, comment: this.form.get('comment')?.value };
+    }
+
+    // merge comment field with selected address
+    const selectedAddress = this.form.get('deliverTo')?.value;
+
+    payload = { ...payload, comment: `${payload.comment?.trim() || ''} ${selectedAddress}` };
+
+    this.projectFacade.submitQuickList(payload);
+  }
+
+  prepareRequisitionItems(): ProductItem[] {
+    const propertiesToRemove = [
+      'commodityName',
+      'upc',
+      'countryOfOriginName',
+      'size',
+      'material',
+      'thumbnail',
+      'isCustom',
+    ];
+
+    return this.quickList.map((item) => {
+      return Object.keys(item)
+        .filter((key) => !propertiesToRemove.includes(key))
+        .reduce((obj, key) => {
+          obj[key] = item[key];
+          return obj;
+        }, {} as ProductItem);
+    });
   }
 
   addCustomItemToQuickList(): void {
     const customItem = { ...CUSTOM_ITEM, id: new Date().getTime().toString() };
 
     this.projectFacade.addToQuickList(this.selectedProject.id, customItem);
+  }
+
+  addressChangeHandler(): void {
+    this.form
+      .get('deliverTo')
+      ?.valueChanges.pipe(
+        takeUntil(this.unsubscribe$),
+        debounceTime(100),
+        distinctUntilChanged(),
+        filter((address) => address && address.length > 0)
+      )
+      .subscribe((address) => {
+        this.projectFacade.updateQuickListDeliveryAddress(this.selectedProject.id, address);
+      });
   }
 
   ngOnDestroy() {

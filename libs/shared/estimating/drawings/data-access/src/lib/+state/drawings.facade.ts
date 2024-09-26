@@ -29,6 +29,7 @@ import {
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
+  setScaleDetectionVerified,
   editDrawingStatus,
   editDrawingVersionText,
   editMultipleDrawingsScale,
@@ -248,6 +249,10 @@ export class DrawingsFacade {
 
   editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string) {
     this.store.dispatch(editDrawingScale({ drawingId, newScale, oldScaleId }));
+  }
+
+  setScaleDetectionVerified(drawingId: string, status: boolean) {
+    this.store.dispatch(setScaleDetectionVerified({ drawingId, status }));
   }
 
   editMultipleDrawingsScale(drawingIds: string[], newScale: Scale) {

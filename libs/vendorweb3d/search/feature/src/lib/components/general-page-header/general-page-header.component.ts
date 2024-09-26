@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-general-page-header',
@@ -6,6 +8,9 @@ import { Component } from '@angular/core';
   styleUrl: './general-page-header.component.scss',
 })
 export class GeneralPageHeaderComponent {
+  constructor(private popupControlService: PopupControlService) {}
 
-  constructor() {}
+  openPopup() {
+    this.popupControlService.switchPopup(true, PopupType.DownloadList);
+  }
 }

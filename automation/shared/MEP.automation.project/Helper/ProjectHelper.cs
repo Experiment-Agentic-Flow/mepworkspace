@@ -1,9 +1,9 @@
-using System;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
+using System;
 
 namespace MEP.automation.project.Helper
 {
@@ -27,7 +27,7 @@ namespace MEP.automation.project.Helper
     public void CancelCreateProject(string projectName, bool navigate = false)
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      if(navigate) NavigateToProjects();
+      if (navigate) NavigateToProjects();
       _projectsPage.ClickCreateProjectButton();
       _waitHelper.PowerNap();
       _projectsPage.EnterProjectName(projectName);
@@ -52,7 +52,7 @@ namespace MEP.automation.project.Helper
     public void CreateProject(string projectName, ProjectFields projectFields = null, bool navigate = false)
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      if(navigate) NavigateToProjects();
+      if (navigate) NavigateToProjects();
       _projectsPage.ClickCreateProjectButton();
       _waitHelper.PowerNap();
       _projectsPage.EnterProjectName(projectName);
@@ -80,7 +80,7 @@ namespace MEP.automation.project.Helper
 
       for (int i = 0; i < count; i++)
       {
-        if(_projectsPage.ReturnGridName() != "VicoNext")
+        if (_projectsPage.ReturnGridName() != "VicoNext")
         {
           _projectsPage.WaitUntilCreateButtonVisible();
           _projectsPage.WaitUntilProjectNameVisible();
@@ -166,7 +166,7 @@ namespace MEP.automation.project.Helper
     public void ExtendedProjectPopUpPage(ProjectFields projectFields, bool navigate = false)
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      if(navigate) NavigateToProjects();
+      if (navigate) NavigateToProjects();
       _projectsPage.ClickCreateProjectButton();
       _waitHelper.PowerNap();
       _projectsPage.EnterProjectName(projectFields.Name);

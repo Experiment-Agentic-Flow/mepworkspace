@@ -53,8 +53,7 @@ describe('CustomItemsTakeoffSearchFacade', () => {
 
   describe('takeoffContentSelected', () => {
     it('should dispatch the contentSelected action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
 
       const content = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
       const subject = TestBed.inject(CustomItemsTakeoffSearchFacade);
@@ -66,8 +65,7 @@ describe('CustomItemsTakeoffSearchFacade', () => {
 
   describe('createCustomItem', () => {
     it('should dispatch the createCustomItem action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(CustomItemsTakeoffSearchFacade);
       subject.createCustomItem();
 
@@ -78,8 +76,7 @@ describe('CustomItemsTakeoffSearchFacade', () => {
   describe('initiateReplaceItem', () => {
     it('should dispatch the initiateReplaceItem action', () => {
       const expected = mockLineItem;
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(CustomItemsTakeoffSearchFacade);
       subject.initiateReplaceItem(expected);
 

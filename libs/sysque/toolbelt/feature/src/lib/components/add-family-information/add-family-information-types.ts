@@ -8,6 +8,7 @@ import { ServiceType } from "../../models/family-information-model"
 export interface IFamilyInformationItem extends Item {
   isFromEdit: boolean
   isFromDuplicate: boolean
+  isFromAdd: boolean
   systemName: string
   electricalType: string
   isClearence: boolean
