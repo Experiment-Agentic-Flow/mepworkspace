@@ -11,7 +11,7 @@ import WorkspaceUtil from '../core/utilities.workspace';
 import { ArrowAnnotationToolHandler } from './arrow-annotation.tool';
 import { AutoCountTakeoffAnnotationToolHandler } from './auto-count-takeoff-annotation.tool';
 import { AutocountMissedSymbolsToolHandler } from './autocount-missed-symbols.tool';
-import { CanvasToolHandlersProvider } from './canvas-tools.provider';
+import { CanvasToolHandlersProvider } from './canvas-tool-handlers.provider';
 import { CircleAnnotationToolHandler } from './circle-annotation.tool';
 import { DimensionAnnotationToolHandler } from './dimension-annotation.tool';
 import { FreehandHighlighterAnnotationToolHandler } from './freehand-highlighter-annotation.tool';
