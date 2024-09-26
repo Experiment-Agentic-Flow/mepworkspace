@@ -36,6 +36,7 @@ export const reducer = createReducer(
     ...state,
     isTypicalSuccessfullyCreated: false,
     isTypicalSuccessfullyUpdated: false,
+    isErrorOnTypical: false,
   })),
   on(TypicalsActions.checkIsExistingTypical, (state) => ({
     ...state,
