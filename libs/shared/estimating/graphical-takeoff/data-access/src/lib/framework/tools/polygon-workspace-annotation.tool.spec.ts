@@ -20,10 +20,10 @@ import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly-vertex';
-import { PolygonWorkspaceAnnotationTool } from './polygon-workspace-annotation.tool';
+import { PolygonWorkspaceAnnotationToolHandler } from './polygon-workspace-annotation.tool';
 
-describe('PolygonWorkspaceAnnotationTool', () => {
-  let tool: PolygonWorkspaceAnnotationTool;
+describe('PolygonWorkspaceAnnotationToolHandler', () => {
+  let tool: PolygonWorkspaceAnnotationToolHandler;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -71,7 +71,7 @@ describe('PolygonWorkspaceAnnotationTool', () => {
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
-    }).inject(PolygonWorkspaceAnnotationTool);
+    }).inject(PolygonWorkspaceAnnotationToolHandler);
     const proto = Object.getPrototypeOf(tool);
     spyOn(proto, 'endWorkspaceRun');
 

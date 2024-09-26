@@ -16,10 +16,10 @@ import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
-import { LineHighlighterAnnotationTool } from './line-highlighter-annotation.tool';
+import { LineHighlighterAnnotationToolHandler } from './line-highlighter-annotation.tool';
 
-describe('LineHighlighterAnnotationTool', () => {
-  let tool: LineHighlighterAnnotationTool;
+describe('LineHighlighterAnnotationToolHandler', () => {
+  let tool: LineHighlighterAnnotationToolHandler;
   let connection: Connection;
   let canvas: Canvas;
   let dataSerializer: DataSerializer;
@@ -105,7 +105,7 @@ describe('LineHighlighterAnnotationTool', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
-    }).inject(LineHighlighterAnnotationTool);
+    }).inject(LineHighlighterAnnotationToolHandler);
     tool.initialize(canvas);
   });
 

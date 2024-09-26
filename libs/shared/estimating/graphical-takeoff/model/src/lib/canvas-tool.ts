@@ -2,7 +2,9 @@ import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/mo
 import { MultiPageRunInfo } from './multi-page-run-info';
 import { ToolStyle } from './tool-style';
 
-export interface CanvasTool {
+// export type
+
+export type CanvasTool = {
   name?: string;
   selectMode?: boolean;
   groupMode?: boolean;
@@ -23,4 +25,4 @@ export interface CanvasTool {
   scaleFull?: boolean;
   hoverCursor?: string;
   source?: any;
-}
+};

@@ -4,9 +4,9 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import Utilities from '../core/utilities';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
-export abstract class WorkspaceAnnotationTool extends AnnotationTool {
+export abstract class WorkspaceAnnotationToolHandler extends CanvasToolHandler {
   constructor(sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, utilities: Utilities) {
     super(sharedGraphicalTakeoffFacade, utilities);
   }

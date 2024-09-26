@@ -17,15 +17,15 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { CircleAnnotationTool } from './circle-annotation.tool';
+import { CircleAnnotationToolHandler } from './circle-annotation.tool';
 
-describe('CircleAnnotationTool', () => {
+describe('CircleAnnotationToolHandler', () => {
   let spyResult: any;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let tool: CircleAnnotationTool;
+  let tool: CircleAnnotationToolHandler;
   let canvas: fabric.Canvas;
   let calculate: Calculate;
 
@@ -81,7 +81,7 @@ describe('CircleAnnotationTool', () => {
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
-    }).inject(CircleAnnotationTool);
+    }).inject(CircleAnnotationToolHandler);
     tool.initialize(canvas);
 
     ActiveTool.tool.name = AnnotationGroupType.circle;

@@ -16,7 +16,7 @@ import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 /**
  * Captures the distance in pixels between 2 points and calculates the ratio for use by the scale setting feature.
@@ -26,7 +26,7 @@ import { AnnotationTool } from './tool.annotation';
 @Injectable({
   providedIn: 'root',
 })
-export class ScaleCalibrationTool extends AnnotationTool {
+export class ScaleCalibrationToolHandler extends CanvasToolHandler {
   private line: FabricScaleCalibrationLine;
   private circle: FabricScaleCalibrationCircle;
   private circle2: FabricScaleCalibrationCircle;

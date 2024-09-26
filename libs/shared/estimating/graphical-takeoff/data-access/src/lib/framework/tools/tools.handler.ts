@@ -4,20 +4,20 @@ import { ActiveCanvasService } from '../+state/active.canvas.service';
 import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { CancelRunCallBackData } from '../core/callback.data';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 @Injectable({
   providedIn: 'root',
 })
-export class AnnotationToolsHandler {
+export class CanvasToolsHandler {
   constructor(private readonly activeCanvasService: ActiveCanvasService) {}
 
-  bindTools(canvas: Canvas, tools: AnnotationTool[]) {
+  bindTools(canvas: Canvas, tools: CanvasToolHandler[]) {
     tools.forEach((tool) => this.bindSimpleHandlers(canvas, tool));
     this.bindCancelRunHandlers(canvas, tools);
   }
 
-  private bindCancelRunHandlers(canvas: Canvas, tools: AnnotationTool[]) {
+  private bindCancelRunHandlers(canvas: Canvas, tools: CanvasToolHandler[]) {
     canvas.on(Constants.EVENTS.cancelRun, (args: any) => {
       const allData: CancelRunCallBackData[] = [];
       tools.forEach((tool) => {
@@ -46,7 +46,7 @@ export class AnnotationToolsHandler {
     });
   }
 
-  private bindSimpleHandlers(canvas: Canvas, tool: AnnotationTool) {
+  private bindSimpleHandlers(canvas: Canvas, tool: CanvasToolHandler) {
     tool.initialize(canvas);
 
     if (tool.onMouseDown) {
@@ -90,7 +90,7 @@ export class AnnotationToolsHandler {
   /**
    * Creates event handler (function) for this tool.
    */
-  private createSimpleHandler(tool: AnnotationTool, methodName: keyof AnnotationTool): (arg) => void {
+  private createSimpleHandler(tool: CanvasToolHandler, methodName: keyof CanvasToolHandler): (arg) => void {
     const simpleHandler = (eventArg) => {
       if (tool.isActive(methodName)) {
         (tool[methodName] as (...args: any) => any)(eventArg);

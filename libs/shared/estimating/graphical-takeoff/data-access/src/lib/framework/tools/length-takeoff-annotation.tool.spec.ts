@@ -37,11 +37,11 @@ import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
-import { LengthTakeoffAnnotationTool } from './length-takeoff-annotation.tool';
+import { LengthTakeoffAnnotationToolHandler } from './length-takeoff-annotation.tool';
 
-describe('LengthTakeoffAnnotationTool', () => {
+describe('LengthTakeoffAnnotationToolHandler', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
-  let tool: LengthTakeoffAnnotationTool;
+  let tool: LengthTakeoffAnnotationToolHandler;
   let calculate: Calculate;
   let connection: Connection;
   let cursorEventsProcessor: CursorEventsProcessor;
@@ -129,7 +129,7 @@ describe('LengthTakeoffAnnotationTool', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
-    }).inject(LengthTakeoffAnnotationTool);
+    }).inject(LengthTakeoffAnnotationToolHandler);
 
     spyResults = {
       canvas: {
@@ -325,7 +325,7 @@ describe('LengthTakeoffAnnotationTool', () => {
       expect(result).toBe(true);
     });
 
-    it('should return true if active tool is connected line and AnnotationTool active method is `cancelRun`', () => {
+    it('should return true if active tool is connected line and CanvasToolHandler active method is `cancelRun`', () => {
       ActiveTool.tool.name = AnnotationGroupType.lengthTakeoff;
       const result = tool.isActive('cancelRun');
       expect(result).toBe(true);

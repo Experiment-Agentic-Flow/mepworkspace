@@ -13,12 +13,12 @@ import { CancelRunCallBackData } from '../core/callback.data';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ManualDrawingAlignTool extends AnnotationTool {
+export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
   constructor(sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, utilities: Utilities) {
     super(sharedGraphicalTakeoffFacade, utilities);
   }

@@ -9,7 +9,7 @@ import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { WorkspaceAnnotationTool } from './workspace-annotation.tool';
+import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool';
 
 /**
  * Rectangle Workspace Tool:
@@ -19,7 +19,7 @@ import { WorkspaceAnnotationTool } from './workspace-annotation.tool';
 @Injectable({
   providedIn: 'root',
 })
-export class RectangularWorkspaceAnnotationTool extends WorkspaceAnnotationTool {
+export class RectangularWorkspaceAnnotationToolHandler extends WorkspaceAnnotationToolHandler {
   private mouseStartCoord: { x: number; y: number };
   private mouseState: 'up' | 'down';
   private rectangle: FabricRectangularWorkspaceAnnotation;

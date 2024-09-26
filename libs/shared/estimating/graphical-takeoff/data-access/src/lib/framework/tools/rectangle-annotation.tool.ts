@@ -10,7 +10,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 /**
  * Draws a simple rectangle with no connecting lines. Area and perimeter are calculated and displayed.
@@ -19,7 +19,7 @@ import { AnnotationTool } from './tool.annotation';
 @Injectable({
   providedIn: 'root',
 })
-export class RectangleAnnotationTool extends AnnotationTool {
+export class RectangleAnnotationToolHandler extends CanvasToolHandler {
   private mouseState: 'up' | 'down';
   private rectangle: FabricRectangleAnnotation;
   private mouseStartCoord: { x: number; y: number };

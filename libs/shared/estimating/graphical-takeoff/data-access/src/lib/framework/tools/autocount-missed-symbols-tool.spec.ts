@@ -13,11 +13,11 @@ import Constants, { REVIEW_COLOR } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
-import { AutocountMissedSymbolsTool } from './autocount-missed-symbols.tool';
+import { AutocountMissedSymbolsToolHandler } from './autocount-missed-symbols.tool';
 
 describe('AutoCountMissedSymbolTool', () => {
   let utilities: Utilities;
-  let tool: AutocountMissedSymbolsTool;
+  let tool: AutocountMissedSymbolsToolHandler;
   let autocountApi: AutocountApi;
   let objectFactory: ObjectFactory;
   let injector: Injector;
@@ -66,7 +66,7 @@ describe('AutoCountMissedSymbolTool', () => {
 
     injector = TestBed.inject(Injector);
 
-    tool = new AutocountMissedSymbolsTool(injector);
+    tool = new AutocountMissedSymbolsToolHandler(injector);
     tool.initialize(canvas);
 
     ActiveTool.tool.name = MiscFabricGroupType.autocountMissedSymbol;

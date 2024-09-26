@@ -18,12 +18,12 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ArrowAnnotationTool extends AnnotationTool {
+export class ArrowAnnotationToolHandler extends CanvasToolHandler {
   private runStarted = false;
   private line: FabricArrowLineAnnotation;
   private triangle: FabricArrowTriangleAnnotation;

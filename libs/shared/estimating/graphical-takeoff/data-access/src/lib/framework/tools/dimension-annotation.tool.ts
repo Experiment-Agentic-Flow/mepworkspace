@@ -20,7 +20,7 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 /**
  *  Tool that measures between 2 points;
@@ -30,7 +30,7 @@ import { AnnotationTool } from './tool.annotation';
 @Injectable({
   providedIn: 'root',
 })
-export class DimensionAnnotationTool extends AnnotationTool {
+export class DimensionAnnotationToolHandler extends CanvasToolHandler {
   private runStarted = false;
   private line: FabricDimensionLineAnnotation = null;
   private endVertex: FabricDimensionVertexAnnotation = null;

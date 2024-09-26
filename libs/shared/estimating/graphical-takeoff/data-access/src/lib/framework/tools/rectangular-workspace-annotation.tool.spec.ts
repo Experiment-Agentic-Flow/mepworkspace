@@ -14,10 +14,10 @@ import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { RectangularWorkspaceAnnotationTool } from './rectangular-workspace-annotation.tool';
+import { RectangularWorkspaceAnnotationToolHandler } from './rectangular-workspace-annotation.tool';
 
 describe('RectangleWorkspaceTool', () => {
-  let tool: RectangularWorkspaceAnnotationTool;
+  let tool: RectangularWorkspaceAnnotationToolHandler;
   let annotationObjectStyler: AnnotationObjectStyler;
   let canvas: fabric.Canvas;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -93,7 +93,7 @@ describe('RectangleWorkspaceTool', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
-    }).inject(RectangularWorkspaceAnnotationTool);
+    }).inject(RectangularWorkspaceAnnotationToolHandler);
     const proto = Object.getPrototypeOf(tool);
     spyOn(proto, 'endWorkspaceRun');
     tool.initialize(canvas);

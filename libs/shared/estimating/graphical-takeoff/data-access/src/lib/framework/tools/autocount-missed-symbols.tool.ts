@@ -10,12 +10,12 @@ import Calculate from '../core/calculate';
 import { CancelRunCallBackData } from '../core/callback.data';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 @Injectable({
   providedIn: 'root',
 })
-export class AutocountMissedSymbolsTool extends AnnotationTool {
+export class AutocountMissedSymbolsToolHandler extends CanvasToolHandler {
   protected readonly addedMissedSymbols: FabricReviewCircle[] = [];
 
   private readonly autocountApi = this.injector.get(AutocountApi);

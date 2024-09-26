@@ -4,10 +4,10 @@ import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Utilities from '../core/utilities';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
-describe('AnnotationTool', () => {
-  class BaseTestTool extends AnnotationTool {
+describe('CanvasToolHandler', () => {
+  class BaseTestTool extends CanvasToolHandler {
     protected getDefaultOptions() {
       return {};
     }

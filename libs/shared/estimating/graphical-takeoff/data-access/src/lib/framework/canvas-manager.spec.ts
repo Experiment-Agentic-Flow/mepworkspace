@@ -87,9 +87,9 @@ import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
-import { CanvasToolsProvider } from './tools/canvas-tools.provider';
-import { AnnotationTool } from './tools/tool.annotation';
-import { AnnotationToolsHandler } from './tools/tools.handler';
+import { CanvasToolHandlersProvider } from './tools/canvas-tools.provider';
+import { CanvasToolHandler } from './tools/tool.annotation';
+import { CanvasToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
 
@@ -100,11 +100,11 @@ describe('CanvasManager', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectLoader: AnnotationObjectLoader;
   let annotationSplitProcessor: AnnotationSplitProcessor;
-  let annotationToolsHandler: AnnotationToolsHandler;
+  let canvasToolsHandler: CanvasToolsHandler;
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasManager: CanvasManager;
   let canvasStyleMapper: CanvasStyleMapper;
-  let canvasToolsProvider: CanvasToolsProvider;
+  let canvasToolHandlersProvider: CanvasToolHandlersProvider;
   let connection: Connection;
   let cursorEventsHandler: CursorEventsHandler;
   let dataSerializer: DataSerializer;
@@ -143,8 +143,8 @@ describe('CanvasManager', () => {
     annotationSplitProcessor = MockService(AnnotationSplitProcessor);
     spyOnAllFunctions(annotationSplitProcessor);
 
-    annotationToolsHandler = MockService(AnnotationToolsHandler);
-    spyOnAllFunctions(annotationToolsHandler);
+    canvasToolsHandler = MockService(CanvasToolsHandler);
+    spyOnAllFunctions(canvasToolsHandler);
 
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
@@ -154,8 +154,8 @@ describe('CanvasManager', () => {
 
     canvasStyleMapper = MockService(CanvasStyleMapper);
 
-    canvasToolsProvider = MockService(CanvasToolsProvider);
-    spyOnAllFunctions(canvasToolsProvider);
+    canvasToolHandlersProvider = MockService(CanvasToolHandlersProvider);
+    spyOnAllFunctions(canvasToolHandlersProvider);
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
@@ -319,11 +319,11 @@ describe('CanvasManager', () => {
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationObjectLoader, useValue: annotationObjectLoader },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
-        { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
         { provide: Calculate, useValue: calculate },
+        { provide: CanvasToolsHandler, useValue: canvasToolsHandler },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
-        { provide: CanvasToolsProvider, useValue: canvasToolsProvider },
+        { provide: CanvasToolHandlersProvider, useValue: canvasToolHandlersProvider },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsHandler, useValue: cursorEventsHandler },
         { provide: DataSerializer, useValue: dataSerializer },
@@ -393,11 +393,11 @@ describe('CanvasManager', () => {
         annotationObjectInfo,
         annotationObjectLoader,
         annotationSplitProcessor,
-        annotationToolsHandler,
         calculate,
+        canvasToolsHandler,
         canvasBackgroundManager,
         canvasStyleMapper,
-        canvasToolsProvider,
+        canvasToolHandlersProvider,
         connection,
         cursorEventsHandler,
         dataSerializer,
@@ -431,18 +431,22 @@ describe('CanvasManager', () => {
     });
 
     it('should bind tools', () => {
-      const foregroundAnnotationTool: AnnotationTool = { onMouseUp: (ev: IEvent<MouseEvent>) => {} } as AnnotationTool;
-      const mainAnnotationTool: AnnotationTool = { onKeyDown(ev: IEvent) {} } as AnnotationTool;
+      const foregroundAnnotationTool: CanvasToolHandler = {
+        onMouseUp: (ev: IEvent<MouseEvent>) => {},
+      } as CanvasToolHandler;
+      const mainAnnotationTool: CanvasToolHandler = { onKeyDown(ev: IEvent) {} } as CanvasToolHandler;
 
-      (canvasToolsProvider.getForegroundCanvasTools as jasmine.Spy).and.returnValue([foregroundAnnotationTool]);
-      (canvasToolsProvider.getMainCanvasTools as jasmine.Spy).and.returnValue([mainAnnotationTool]);
+      (canvasToolHandlersProvider.getForegroundCanvasToolHandlers as jasmine.Spy).and.returnValue([
+        foregroundAnnotationTool,
+      ]);
+      (canvasToolHandlersProvider.getMainCanvasToolHandlers as jasmine.Spy).and.returnValue([mainAnnotationTool]);
 
       canvasManager.init(initOptions);
 
-      expect(annotationToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
+      expect(canvasToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
         foregroundAnnotationTool,
       ]);
-      expect(annotationToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.canvas, [mainAnnotationTool]);
+      expect(canvasToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.canvas, [mainAnnotationTool]);
     });
 
     it('should set canvasBackgroundManager viewport', async () => {

@@ -15,10 +15,10 @@ import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
-import { ArrowAnnotationTool } from './arrow-annotation.tool';
+import { ArrowAnnotationToolHandler } from './arrow-annotation.tool';
 
 describe('ArrowLineTool', () => {
-  let tool: ArrowAnnotationTool;
+  let tool: ArrowAnnotationToolHandler;
   let dataSerializer: DataSerializer;
   let connection: Connection;
   let objectFactory: ObjectFactory;
@@ -106,7 +106,7 @@ describe('ArrowLineTool', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
-    }).inject(ArrowAnnotationTool);
+    }).inject(ArrowAnnotationToolHandler);
     tool.initialize(canvas);
 
     ActiveTool.tool.name = AnnotationGroupType.arrow;

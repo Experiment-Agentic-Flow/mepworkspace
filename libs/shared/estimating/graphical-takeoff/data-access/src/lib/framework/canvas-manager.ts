@@ -81,8 +81,8 @@ import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
-import { CanvasToolsProvider } from './tools/canvas-tools.provider';
-import { AnnotationToolsHandler } from './tools/tools.handler';
+import { CanvasToolHandlersProvider } from './tools/canvas-tools.provider';
+import { CanvasToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
 
@@ -125,11 +125,11 @@ export class CanvasManager {
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectLoader: AnnotationObjectLoader,
     private annotationSplitProcessor: AnnotationSplitProcessor,
-    private annotationToolsHandler: AnnotationToolsHandler,
     private calculate: Calculate,
+    private canvasToolsHandler: CanvasToolsHandler,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
-    private canvasToolsProvider: CanvasToolsProvider,
+    private canvasToolHandlersProvider: CanvasToolHandlersProvider,
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
     private dataSerializer: DataSerializer,
@@ -327,11 +327,11 @@ export class CanvasManager {
   }
 
   private bindTools() {
-    this.annotationToolsHandler.bindTools(
+    this.canvasToolsHandler.bindTools(
       ActiveCanvas.foregroundCanvas,
-      this.canvasToolsProvider.getForegroundCanvasTools()
+      this.canvasToolHandlersProvider.getForegroundCanvasToolHandlers()
     );
-    this.annotationToolsHandler.bindTools(ActiveCanvas.canvas, this.canvasToolsProvider.getMainCanvasTools());
+    this.canvasToolsHandler.bindTools(ActiveCanvas.canvas, this.canvasToolHandlersProvider.getMainCanvasToolHandlers());
   }
 
   setShowSegmentLength(segmentLength: boolean) {
