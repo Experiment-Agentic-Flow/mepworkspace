@@ -21,10 +21,16 @@
   }
 }
 
+:host ::ng-deep {
+  .dx-button .dx-button-content {
+    padding: 8px;
+  }
+}
+
 .vertical-line {
   width: 1px;
-  background-color: #b7b7b7; 
-  height: 24px; 
+  background-color: #b7b7b7;
+  height: 24px;
   margin: 0 5px;
 }
 

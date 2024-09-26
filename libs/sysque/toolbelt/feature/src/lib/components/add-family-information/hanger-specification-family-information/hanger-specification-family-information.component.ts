@@ -8,7 +8,6 @@ import {
   ADD_FAMILY_INFORMATION_FACADE_TOKEN,
   IAddFamilyInformationFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { GlobalConstants } from '../../../constants/global-constants';
 import {
   AddFamilyInformationData,
@@ -20,6 +19,7 @@ import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysqu
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { PropertiesListItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-properties-list-vm';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
+import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 @Component({
   selector: 'sysque-hanger-specification-family-information',
@@ -100,19 +100,22 @@ export class HangerSpecificationFamilyInformation {
   }
 
   constructor(
-    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
-    private acrylicSurfaceService: AcrylicSurfaceService
+    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
   ) {}
 
   public ngOnInit(): void {
+    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     this.addFamilyInformationFacade.registerControllers();
-    this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
+    if (response.Data.IsFromAdd) {
+      this.item = this.addFamilyInformationFacade.setItemToAdd(response.Data);
+    } else {
+      this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
+    }
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
-    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
   //#region Data initialization

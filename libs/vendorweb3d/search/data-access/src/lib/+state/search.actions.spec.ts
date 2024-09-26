@@ -6,8 +6,9 @@ import {
   MOCK_RECORD_COUNT,
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
+  ProductFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_INITIAL_STATE, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Actions', () => {
   it('should create loadTreeData action', () => {
@@ -154,5 +155,34 @@ describe('Search Actions', () => {
     const action = SearchActions.setGridColumnCount({ count: gridColumnCount });
     expect(action.type).toBe('[Search] Grid Column Count');
     expect(action.count).toBe(gridColumnCount);
+  });
+
+  it('should addDownloads action with payload', () => {
+    const productFiles: ProductFile[] = [
+      { id: 1, fileName: 'file1', fileType: '', size: '60' },
+      { id: 2, fileName: 'file2', fileType: '', size: '60' },
+    ];
+    const action = SearchActions.addDownloads({ productFiles });
+    expect(action.type).toBe('[Downloads] Add Download');
+    expect(action.productFiles).toEqual(productFiles);
+  });
+
+  it('should removeDownload action with payload', () => {
+    const productFileId = 1;
+    const action = SearchActions.removeDownload({ productFileId });
+    expect(action.type).toBe('[Downloads] Remove Download');
+    expect(action.productFileId).toEqual(productFileId);
+  });
+
+  it('should clearDownloadsList action with payload', () => {
+    const action = SearchActions.clearDownloadsList();
+    expect(action.type).toBe('[Downloads] Clear Downloads List');
+  });
+
+  it('should set filters action with payload', () => {
+    const filters = FILTER_INITIAL_STATE;
+    const action = SearchActions.setFilters({ filters: filters });
+    expect(action.type).toBe('[Filter] Set Filters');
+    expect(action.filters).toBe(filters);
   });
 });

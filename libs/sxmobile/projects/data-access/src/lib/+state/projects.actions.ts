@@ -1,6 +1,7 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { createAction, props } from '@ngrx/store';
 import {
+  CreateRequisitionRequest,
   FacetsItem,
   IndustryType,
   Paginated,
@@ -92,19 +93,16 @@ export const changeSelectedSortOrder = createAction(
   props<{ selectedSortOrder: SortOrder }>()
 );
 
-export const setSearchQuery = createAction(
-  '[Projects] Set search query',
-  props<{ searchQuery: string }>()
-);
+export const setSearchQuery = createAction('[Projects] Set search query', props<{ searchQuery: string }>());
 
 export const setCommodityActive = createAction(
   '[Projects] Set commodity active',
-  props<{ commodityFilter: string, active: boolean }>()
+  props<{ commodityFilter: string; active: boolean }>()
 );
 
 export const applyDropdownFilter = createAction(
   '[Projects] Apply dropdown filter',
-  props<{ item: FacetsItem, dropdownId: string }>()
+  props<{ item: FacetsItem; dropdownId: string }>()
 );
 
 export const addToQuickList = createAction(
@@ -142,7 +140,31 @@ export const updateQuickListDate = createAction(
   props<{ projectId: string; date: number }>()
 );
 
-export const submitQuickList = createAction('[Projects] Submit Quick List', props<{ projectId: string }>());
+export const updateQuickListDeliveryAddress = createAction(
+  '[Projects] Update quick list delivery address',
+  props<{ projectId: string; address: string }>()
+);
+
+export const submitQuickList = createAction(
+  '[Projects] Submit Quick List',
+  props<{
+    requisitionPayload: CreateRequisitionRequest;
+  }>()
+);
+
+export const submitQuickListSuccess = createAction(
+  '[Projects] Submit Quick List Success',
+  props<{
+    projectId: string;
+  }>()
+);
+
+export const submitQuickListFailure = createAction(
+  '[Projects] Submit Quick List Failure',
+  props<{
+    errorMessage: any;
+  }>()
+);
 
 export const loadListProducts = createAction(
   '[Projects] Load List Products',
@@ -176,3 +198,4 @@ export const loadProjectByIdFailure = createAction(
 );
 
 export const setupProductsFacets = createAction('[Projects] Setup products facets');
+export const refreshFacets = createAction('[Projects] Refresh facets');

@@ -236,6 +236,11 @@ export class DockableReceiveController {
     this.acrylicSurfaceService.hide();
   }
 
+  public CloseActionAddFittings(): void {
+    this.acrylicSurfaceService.hide();
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DockableKey, true);
+  }
+
   public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
   }

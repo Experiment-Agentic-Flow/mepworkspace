@@ -12,9 +12,9 @@ import {
   ProductItem,
   PurchaseList,
   QuantityUom,
+  SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
-import { SortOrder } from "@hcworkspace/sxmobile/projects/model";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -29,9 +29,6 @@ export interface SxmobileProjectsState {
   selectedPresetListsIndustry: IndustryType;
   selectedSortOrder: SortOrder;
   searchQuery: string;
-  commodityFilters: string[];
-  materialFilters: string[];
-  sizeFilters: string[];
   selectedProject: ProcurementProject;
   selectedList: PurchaseList | PresetList;
   selectedProduct: ProductItem;
@@ -72,9 +69,6 @@ export const initialState: SxmobileProjectsState = {
   selectedPresetListsIndustry: null,
   selectedSortOrder: SortOrder.ASC,
   searchQuery: null,
-  commodityFilters: [],
-  materialFilters: [],
-  sizeFilters: [],
   selectedProject: null,
   selectedList: null,
   selectedProduct: null,
@@ -91,7 +85,7 @@ export const initialState: SxmobileProjectsState = {
     commodity: [],
     material: [],
     size: [],
-  }
+  },
 };
 
 export const mapFacets = (facets: FacetsItem[], active: boolean) =>
@@ -364,7 +358,28 @@ export const projectsReducer = createReducer(
     };
   }),
 
-  on(projectsActions.submitQuickList, (state, { projectId }) => {
+  on(projectsActions.updateQuickListDeliveryAddress, (state, { projectId, address }) => {
+    const updatedQuickLists = state.quickLists || {};
+
+    let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
+
+    if (existingList.length) {
+      existingList = {
+        ...existingList[0],
+        address,
+      };
+    }
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList,
+      },
+    };
+  }),
+
+  on(projectsActions.submitQuickListSuccess, (state, { projectId }) => {
     const updatedQuickLists = { ...state.quickLists };
 
     delete updatedQuickLists[projectId];
@@ -384,7 +399,10 @@ export const projectsReducer = createReducer(
 
   on(projectsActions.refreshListProducts, (state) => ({
     ...state,
-    listProducts: initialState.listProducts,
+    listProducts: {
+      ...initialState.listProducts,
+      facets: state.listProducts.facets,
+    },
   })),
 
   on(projectsActions.updateCustomQuickListItemName, (state, { projectId, productItem, name }) => {
@@ -425,5 +443,13 @@ export const projectsReducer = createReducer(
         size: mapFacets(facets.size, true),
       },
     };
-  })
+  }),
+  on(projectsActions.refreshFacets, (state, action) => ({
+    ...state,
+    listProducts: {
+      ...state.listProducts,
+      facets: initialState.facets,
+    },
+    facets: initialState.facets,
+  }))
 );

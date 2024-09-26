@@ -72,27 +72,7 @@ describe('HcuiEstimatesReducer', () => {
     });
   });
 
-  describe('createEstimate', () => {
-    it('should set createEstimateInformation to undefined and start the spinner', () => {
-      const initialState = {
-        createEstimateInformation: { success: true },
-        isSpinnerVisible: false,
-      } as HcuiEstimatesState;
-
-      const result = reducer(
-        initialState,
-        HcuiEstimateActions.createEstimateJob({
-          estimate: { id: 'test' } as Estimate,
-          isNewProject: false,
-        })
-      );
-
-      expect(result.createEstimateInformation).toBeUndefined();
-      expect(result.isSpinnerVisible).toEqual(true);
-    });
-  });
-
-  describe('createEstimateJobSuccess', () => {
+  describe('createEstimateSuccess', () => {
     it('should set createEstimateInformation with success on true and the estimate, set selectedEstimate and stop the spinner, add the create estimate to allEstimatesInfo, reset selectedPhysicalDrawingId and set isActionResultSuccessfull on true', () => {
       const initialState = {
         allEstimatesInfo: [
@@ -100,17 +80,19 @@ describe('HcuiEstimatesReducer', () => {
           { id: 'id-2', name: 'Estimate 2' },
         ] as Estimate[],
         isSpinnerVisible: true,
-        createEstimateInformation: null,
+        createEstimateInformation: { success: true },
         selectedEstimate: null,
         selectedEstimateLoaded: false,
         loaded: true,
         estimatesNavigationList: {},
         isActionResultSuccessfull: false,
       } as EstimatesState;
+
       const estimate = {
         id: 'id-create',
         name: 'create',
       } as Estimate;
+
       const expectedAllEstimatesInfo = [
         { id: 'id-1', name: 'First Estimate' },
         { id: 'id-2', name: 'Estimate 2' },
@@ -119,7 +101,7 @@ describe('HcuiEstimatesReducer', () => {
 
       const result = reducer(
         initialState,
-        HcuiEstimateActions.createEstimateJobSuccess({
+        HcuiEstimateActions.createEstimateSagaSuccess({
           createEstimateInformation: { success: true, estimate: estimate },
         })
       );
@@ -133,7 +115,7 @@ describe('HcuiEstimatesReducer', () => {
     });
   });
 
-  describe('createEstimateJobFailed', () => {
+  describe('createEstimateFailed', () => {
     it('should stop the spinner and set createEstimateInformation with success on false and the error message', () => {
       const initialState = {
         createEstimateInformation: null,
@@ -142,7 +124,7 @@ describe('HcuiEstimatesReducer', () => {
 
       const result = reducer(
         initialState,
-        HcuiEstimateActions.createEstimateJobFailed({
+        HcuiEstimateActions.createEstimateSagaFailed({
           createEstimateInformation: { success: false, errorMessage: 'unknown' },
         })
       );
@@ -174,7 +156,7 @@ describe('HcuiEstimatesReducer', () => {
     });
   });
 
-  describe('startCreateEstimateJob', () => {
+  describe('startCreateEstimate', () => {
     it('should set createEstimateInformation to undefined, estimateToCreate in state and start the spinner', () => {
       const initialState = {
         estimateToCreate: undefined,
@@ -184,7 +166,7 @@ describe('HcuiEstimatesReducer', () => {
 
       const result = reducer(
         initialState,
-        HcuiEstimateActions.startCreateEstimateJob({
+        HcuiEstimateActions.startCreateEstimate({
           estimateToCreate: {
             transactionId: 'test',
             estimateViewModel: { id: 'test' } as Estimate,
