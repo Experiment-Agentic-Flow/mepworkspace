@@ -35,6 +35,10 @@
       "caption": "Price",
       "maxRangeError": "Price must be between 0.00 and 99999.00"
     },
+    "netPrice": {
+      "caption": "Net Price",
+      "maxRangeError": "Net Price must be between 0.00 and 99999.00"
+    },
     "laborHours": "Labor 1",
     "labor2Hours": "Labor 2",
     "labor3Hours": "Labor 3",
