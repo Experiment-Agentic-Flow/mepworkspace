@@ -283,7 +283,7 @@ describe('Active Canvas', () => {
       expect(mockImage.set).toHaveBeenCalledWith({ angle: 0, scaleX: 1.5, scaleY: 2, skewX: 0.4, skewY: 0.7 });
     });
 
-    it('should apply the matrix to the image if angle is >= 90 indicating a full rotation', () => {
+    it('should apply the matrix to the image if angle is >= 90 indicating a full rotation (scenario of HON-28300)', () => {
       const mockImage = <any>{
         width: 4032,
         height: 2880,
