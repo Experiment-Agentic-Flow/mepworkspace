@@ -64,9 +64,10 @@ describe('LineGraphicsComponent', () => {
     expect(component.currentLineWeight).toBe(1);
   });
 
-  it('should close dialog correctly', () => {
-    component.closeDialog();
-
-    expect(mockConfig.close).toHaveBeenCalled();
+  it('should change the current pattern on onPatternChange', () => {
+    const newPattern = 'test';
+    component.onPatternChange(newPattern);
+    expect(component.currentPattern).toBe(newPattern);
   });
+
 });

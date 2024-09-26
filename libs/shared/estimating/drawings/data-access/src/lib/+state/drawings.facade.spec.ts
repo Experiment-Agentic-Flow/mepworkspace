@@ -27,6 +27,7 @@ import {
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
+  setScaleDetectionVerified,
   editDrawingStatus,
   editDrawingVersionText,
   editMultipleDrawingsScale,
@@ -595,6 +596,20 @@ describe('DrawingsFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         editDrawingScale({ drawingId: 'drawing-id', newScale: <Scale>{ id: 'new-scale' }, oldScaleId: 'old-scale' })
+      );
+    });
+  });
+
+  describe('setScaleDetectionVerified', () => {
+    it('should dispatch a setScaleDetectionVerified action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.setScaleDetectionVerified('drawing-id', true);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        setScaleDetectionVerified({ drawingId: 'drawing-id', status: true })
       );
     });
   });

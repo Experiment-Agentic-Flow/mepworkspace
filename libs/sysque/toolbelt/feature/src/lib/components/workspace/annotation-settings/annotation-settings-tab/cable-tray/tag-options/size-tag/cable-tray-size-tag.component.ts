@@ -136,10 +136,10 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
     ];
 
     //Location initialization from xml file
-    this.locationPath = data.active === GlobalConstants.FALSE ? "" : data.tagPath;
+    this.locationPath = data.tagPath;
 
     //Fitting Location initialization from xml file
-    this.fittingLocationPath = data.active === GlobalConstants.FALSE ? "" : data.fittingTagPath;
+    this.fittingLocationPath = data.fittingTagPath;
 
     //load image and labels
     const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(

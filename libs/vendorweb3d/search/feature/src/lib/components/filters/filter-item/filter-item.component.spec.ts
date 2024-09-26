@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FilterItemComponent } from './filter-item.component';
 import { DxSelectBoxModule, DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
-import { fittingFilters } from '@hcworkspace/vendorweb3d/search/model';
+import { manufacturerFilters } from '@hcworkspace/vendorweb3d/search/model';
 import { By } from '@angular/platform-browser';
 
 describe('FilterItemComponent', () => {
@@ -18,7 +18,7 @@ describe('FilterItemComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(FilterItemComponent);
     component = fixture.componentInstance;
-    component.activeValue = fittingFilters[0];
+    component.activeValue = manufacturerFilters[0];
     fixture.detectChanges();
   });
 
@@ -47,7 +47,7 @@ describe('FilterItemComponent', () => {
   });
 
   it('should render select box with correct filters', () => {
-    component.filters = fittingFilters;
+    component.filters = manufacturerFilters;
     fixture.detectChanges();
 
     const selectBox = fixture.debugElement.query(By.css('dx-select-box'));
@@ -55,7 +55,7 @@ describe('FilterItemComponent', () => {
   });
 
   it('should bind activeValue to select box', () => {
-    component.activeValue = fittingFilters[0];
+    component.activeValue = manufacturerFilters[0];
     fixture.detectChanges();
 
     const selectBox = fixture.debugElement.query(By.css('dx-select-box')).componentInstance;

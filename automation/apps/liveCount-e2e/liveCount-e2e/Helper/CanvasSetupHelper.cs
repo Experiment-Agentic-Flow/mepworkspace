@@ -7,6 +7,7 @@ using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
 using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using MEP.automation.settings.Helper;
@@ -32,7 +33,9 @@ namespace liveCount_e2e.Helper
     #region Private Variables
 
     private readonly bool _isMetric;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLayerHelper _canvasLayerHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
@@ -50,7 +53,9 @@ namespace liveCount_e2e.Helper
 
     public CanvasSetupHelper
       (
+      CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasLayerHelper canvasLayerHelper,
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasScaleDropdownPage canvasScaleDropdownPage,
       DrawingsHelper drawingsHelper,
       HeaderPage headerPage,
@@ -64,7 +69,9 @@ namespace liveCount_e2e.Helper
       GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper
       )
     {
+      _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLayerHelper = canvasLayerHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasScaleDropdownPage = canvasScaleDropdownPage;
       _drawingsHelper = drawingsHelper;
       _headerPage = headerPage;
@@ -184,6 +191,12 @@ namespace liveCount_e2e.Helper
       _waitHelper.PowerNap("large");
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+    }
+
+    public void PanCanvasToLocation(RectangleCoords xyPanCoords)
+    {
+      _canvasLeftHandNavigationToolbarPage.ClickCanvasPanButton();
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyPanCoords);
     }
 
     public void SetScale(string scale, string scaleLocation)
