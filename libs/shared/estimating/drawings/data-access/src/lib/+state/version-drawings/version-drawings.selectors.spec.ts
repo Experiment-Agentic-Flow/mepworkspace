@@ -7,28 +7,28 @@ describe('VersionDrawingsSelectors', () => {
   beforeEach(() => {
     storeState = {
       [VERSION_DRAWINGS_FEATURE_KEY]: {
-        completedVersionDrawingRequest: {
+        requestsInProgress: [{
           correlationId: 'corr_567',
           originalDrawingId: 'orig_567',
           revisedDrawingId: 'rev_567',
-          matrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+          transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
           estimateId: 'estimateId',
           completedSuccesfully: true
-        }
+        }]
       } 
     }
   });
 
   it('getCompletedVersionDrawingRequest should return the completedVersionDrawingRequest', () => {
-    const result = versionDrawingsSelectors.getCompletedVersionDrawingRequest(storeState);
+    const result = versionDrawingsSelectors.getRequestsInProgress(storeState);
 
-    expect(result).toEqual({
+    expect(result).toEqual([{
       correlationId: 'corr_567',
       originalDrawingId: 'orig_567',
       revisedDrawingId: 'rev_567',
-      matrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
+      transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
       estimateId: 'estimateId',
       completedSuccesfully: true
-    });
+    }]);
   });
 });

@@ -1,4 +1,4 @@
-import { TransformMatrix, VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
+import { VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
 import { createAction, props } from "@ngrx/store";
 
 //A single request was completed successfully
