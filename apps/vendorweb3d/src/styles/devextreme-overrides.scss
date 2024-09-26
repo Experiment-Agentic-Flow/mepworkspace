@@ -51,12 +51,6 @@
   color: $gray_6;
 }
 
-.dx-widget input::placeholder {
-  /* Chrome, Firefox, Opera, Safari 10.1+ */
-  color: $gray_3;
-  opacity: 1; /* Firefox */
-}
-
 .dx-widget {
   font-family: $primary-font;
   font-size: $font-size-small;

@@ -55,7 +55,7 @@ import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/draw
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { LinkedViewStep, View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingTabComponent, RenameDrawingPopupComponent } from '@hcworkspace/shared/estimating/drawings/feature';
+import { DrawingTabComponent, FoundScaleAiNotificationComponent, RenameDrawingPopupComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import {
   Drawing,
   DrawingOverlay,
@@ -438,6 +438,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AddImageComponent),
         MockComponent(AutoCountContainerComponent),
         MockComponent(DeleteTakeOffPopupComponent),
+        MockComponent(FoundScaleAiNotificationComponent)
       ],
       imports: [
         TranslocoTestingModule.forRoot({

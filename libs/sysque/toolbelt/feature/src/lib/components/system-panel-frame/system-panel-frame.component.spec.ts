@@ -203,12 +203,12 @@ describe('SystemPanelFrameComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should subscribe to rootPathChanged and call checkIfMissingFamilies when it emits true', () => {
-    const checkIfMissingFamiliesSpy = jest.spyOn(component, 'checkIfUnreferencedFamilies');
+  it('should subscribe to rootPathChanged and call checkIfUnreferencedFamilies when it emits true', () => {
+    const checkIfUnreferencedFamiliesSpy = jest.spyOn(component, 'checkIfUnreferencedFamilies');
 
     component.ngAfterViewInit();
 
-    expect(checkIfMissingFamiliesSpy).toHaveBeenCalledTimes(0);
+    expect(checkIfUnreferencedFamiliesSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should handle category changes and update local storage', (done) => {
