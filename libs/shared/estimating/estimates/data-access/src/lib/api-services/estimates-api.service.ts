@@ -22,9 +22,7 @@ export class EstimatesApiService implements EstimatesApi {
   selectedSubJob$: Observable<SubJob>;
   laborUnits$: Observable<LaborUnits>;
 
-  constructor(
-    private store: Store,
-  ) {
+  constructor(private store: Store) {
     this.selectedEstimateId$ = store.select(estimatesQuery.getSelectedId);
     this.selectedEstimate$ = store.select(estimatesQuery.getSelectedEstimate);
     this.selectedSubJob$ = store.select(estimatesQuery.getSelectedSubJob);
