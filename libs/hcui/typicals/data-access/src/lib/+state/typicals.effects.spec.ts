@@ -71,7 +71,7 @@ describe('TypicalsEffects', () => {
       expect(resultData[0]).toEqual(TypicalsActions.createTypicalSuccess({ response: true }));
     });
 
-    it('should call createTypical() method and dispatch createTypicalError action when service result is not Ok', () => {
+    it('should call createTypical() method and dispatch typicalError action when service result is not Ok', () => {
       actions$ = of(TypicalsActions.createTypical);
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
@@ -84,13 +84,13 @@ describe('TypicalsEffects', () => {
       effects.createTypical$.subscribe((result) => resultData.push(result));
 
       expect(serviceSpy).toHaveBeenCalledTimes(2);
-      expect(resultData[0]).toEqual(TypicalsActions.createTypicalError());
+      expect(resultData[0]).toEqual(TypicalsActions.typicalError());
     });
 
     it('createTypical should return a failure action on error', () => {
       const action = TypicalsActions.createTypical({ typicalData: { estimateId: '123', name: 'Sample Name' } });
       const error = new Error('Error');
-      const outcome = TypicalsActions.createTypicalError();
+      const outcome = TypicalsActions.typicalError();
       const expected = cold('b', { b: outcome });
 
       actions$ = hot('a', { a: action });
@@ -171,14 +171,14 @@ describe('TypicalsEffects', () => {
     });
   });
 
-  it(`should show error toast message on createTypicalError action`, () => {
-    actions$ = of(TypicalsActions.createTypicalError);
+  it(`should show error toast message on typicalError action`, () => {
+    actions$ = of(TypicalsActions.typicalError);
 
     const toastService = TestBed.inject(MepToastService);
     jest.spyOn(toastService, 'error');
 
     const resultData: any = [];
-    effects.createTypicalError$.subscribe((result) => resultData.push(result));
+    effects.typicalError$.subscribe((result) => resultData.push(result));
 
     expect(toastService.error).toHaveBeenCalled();
     expect(resultData[0]).not.toBeNull();

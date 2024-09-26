@@ -6,7 +6,7 @@ describe('Typicals Selectors', () => {
       isTypicalSuccessfullyCreated: boolean;
       isTypicalSuccessfullyUpdated: boolean;
       isExistingTypical: boolean;
-      isErrorOnTypicalCreation: boolean;
+      isErrorOnTypical: boolean;
     };
   };
 
@@ -16,7 +16,7 @@ describe('Typicals Selectors', () => {
         isTypicalSuccessfullyCreated: false,
         isTypicalSuccessfullyUpdated: false,
         isExistingTypical: true,
-        isErrorOnTypicalCreation: false,
+        isErrorOnTypical: false,
       },
     };
   });
@@ -39,8 +39,8 @@ describe('Typicals Selectors', () => {
     expect(result).toEqual(false);
   });
 
-  it('getIsErrorOnTypicalCreation should return isErrorOnTypicalCreation', () => {
-    const result = typicalsQuery.getIsErrorOnTypicalCreation(storeState);
+  it('getIsErrorOnTypical should return isErrorOnTypical', () => {
+    const result = typicalsQuery.getIsErrorOnTypical(storeState);
 
     expect(result).toEqual(false);
   });

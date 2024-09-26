@@ -7,7 +7,7 @@ export interface TypicalsState {
   isTypicalSuccessfullyCreated: boolean;
   isTypicalSuccessfullyUpdated: boolean;
   isExistingTypical: boolean;
-  isErrorOnTypicalCreation: boolean;
+  isErrorOnTypical: boolean;
 }
 
 export interface TypicalsPartialState {
@@ -18,7 +18,7 @@ export const initialState: TypicalsState = {
   isTypicalSuccessfullyCreated: false,
   isTypicalSuccessfullyUpdated: false,
   isExistingTypical: undefined,
-  isErrorOnTypicalCreation: undefined,
+  isErrorOnTypical: undefined,
 };
 
 export const reducer = createReducer(
@@ -28,9 +28,9 @@ export const reducer = createReducer(
     isTypicalSuccessfullyCreated: true,
     isExistingTypical: undefined,
   })),
-  on(TypicalsActions.createTypicalError, (state) => ({
+  on(TypicalsActions.typicalError, (state) => ({
     ...state,
-    isErrorOnTypicalCreation: true,
+    isErrorOnTypical: true,
   })),
   on(TypicalsActions.resetTypicalCreated, (state) => ({
     ...state,

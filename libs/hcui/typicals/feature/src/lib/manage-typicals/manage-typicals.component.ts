@@ -153,14 +153,14 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     combineLatest([
       this.typicalsFacade.isTypicalSuccessfullyCreated$,
       this.typicalsFacade.isTypicalSuccessfullyUpdated$,
-      this.typicalsFacade.isErrorOnTypicalCreation$,
+      this.typicalsFacade.isErrorOnTypical$,
     ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([isTypicalCreated, isTypicalUpdated, isErrorOnTypicalCreation]) => {
+      .subscribe(([isTypicalCreated, isTypicalUpdated, isErrorOnTypical]) => {
         if (isTypicalCreated || isTypicalUpdated) {
           this.isSpinnerVisible$ = of(false);
           this.closePopUp();
-        } else if (isErrorOnTypicalCreation) {
+        } else if (isErrorOnTypical) {
           this.isSpinnerVisible$ = of(false);
         }
       });

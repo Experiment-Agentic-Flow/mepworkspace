@@ -31,7 +31,7 @@ describe('ManageTypicalsComponent', () => {
       isTypicalSuccessfullyCreated$: of(false),
       isTypicalSuccessfullyUpdated$: of(false),
       isExistingTypical$: of(false),
-      isErrorOnTypicalCreation$: of(false),
+      isErrorOnTypical$: of(false),
       createTypical() {},
       editTypical() {},
       resetTypicalCreated() {},
@@ -356,7 +356,7 @@ describe('ManageTypicalsComponent', () => {
 
   it(`should not close PopUp and stop spinner when create typical is failed`, () => {
     const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
-    typicalsFacade.isErrorOnTypicalCreation$ = of(true);
+    typicalsFacade.isErrorOnTypical$ = of(true);
     const spy = jest.spyOn(component, 'closePopUp');
 
     component.ngOnInit();
