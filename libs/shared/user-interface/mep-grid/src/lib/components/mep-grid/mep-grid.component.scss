@@ -27,6 +27,14 @@
   padding-left: 8px;
 }
 
+:host ::ng-deep #mepGrid .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
+  border-bottom-width: 1px;
+}
+
+:host ::ng-deep #mepGrid .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2)>td {
+  border-bottom-width: 1px;
+}
+
 :host ::ng-deep #mepGrid .dx-datagrid-total-footer .dx-datagrid-table.dx-datagrid-table-fixed {
   height: 38px;
 }
