@@ -136,7 +136,7 @@ function spyOnAllFunctions(obj: any) {
   });
 }
 
-fdescribe('MainGraphicalTakeoffComponent', () => {
+describe('MainGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationLayersApi: AnnotationLayersApi;
   let annotationsApi: AnnotationsApi;
