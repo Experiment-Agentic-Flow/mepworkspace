@@ -224,6 +224,10 @@ export class ElectricalToolbeltComponent implements OnInit {
       if(item.itemName === GlobalConstants.DirectTakeOff) {
         this.acrylicSurfaceService.show();
       }
+      
+      if (item.itemName === GlobalConstants.ApplyPanelCircuitData) {
+        this.facade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
+      }
       return;
     }
 
