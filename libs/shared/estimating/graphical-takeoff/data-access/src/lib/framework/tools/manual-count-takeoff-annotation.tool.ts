@@ -21,7 +21,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
-import { CanvasToolHandler } from './tool.annotation';
+import { CanvasToolHandler } from './tool.handler';
 
 /**
  *  Creates a collection of points used to count items on the canvas.

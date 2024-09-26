@@ -10,7 +10,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { CanvasToolHandler } from './tool.annotation';
+import { CanvasToolHandler } from './tool.handler';
 
 /**
  * Draws a simple circle with no connecting lines. Circle area and perimeter are calculated and displayed.

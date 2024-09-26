@@ -13,7 +13,7 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { CanvasToolHandler } from './tool.annotation';
+import { CanvasToolHandler } from './tool.handler';
 
 /**
  * Creates a link between annotations on the same or different drawings. This tool creates a hover status for the link

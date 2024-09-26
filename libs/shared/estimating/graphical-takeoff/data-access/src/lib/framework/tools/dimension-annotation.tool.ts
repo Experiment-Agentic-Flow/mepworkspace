@@ -20,7 +20,7 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { CanvasToolHandler } from './tool.annotation';
+import { CanvasToolHandler } from './tool.handler';
 
 /**
  *  Tool that measures between 2 points;

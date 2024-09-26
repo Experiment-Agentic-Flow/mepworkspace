@@ -12,7 +12,7 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { CanvasToolHandler } from './tool.annotation';
+import { CanvasToolHandler } from './tool.handler';
 
 /**
  *  Freehand highlighting tool, remains active until enter is hit or right click end run

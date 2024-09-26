@@ -17,7 +17,7 @@ import { PolygonWorkspaceAnnotationToolHandler } from './polygon-workspace-annot
 import { RectangleAnnotationToolHandler } from './rectangle-annotation.tool';
 import { RectangularWorkspaceAnnotationToolHandler } from './rectangular-workspace-annotation.tool';
 import { ScaleCalibrationToolHandler } from './scale-calibration.tool';
-import { CanvasToolHandler } from './tool.annotation';
+import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
   providedIn: 'root',
