@@ -1,17 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import {
-  fittingFilters,
   manufacturerFilters,
-  productLineFilters,
   materialFilters,
-  classScheduleFilters,
-  installTypeFilters,
-  fileFormatFilters,
   productFilters,
   FilterItem,
   FiltersType,
   FILTER_INITIAL_STATE,
   FILTERS_TYPES,
+  categoriesFilters,
+  installTypeFilters,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
@@ -21,22 +18,29 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
   templateUrl: './filters.component.html',
   styleUrl: './filters.component.scss',
 })
-export class FiltersComponent implements OnInit {
+export class FiltersComponent implements OnInit, OnChanges {
+  @Input() columns: number;
+  @Input() itemWidth: number;
+  @Input() margin: number;
   filtersData = [
-    { type: 'fitting', data: fittingFilters },
     { type: 'manufacturer', data: manufacturerFilters },
-    { type: 'productLine', data: productLineFilters },
+    { type: 'categories', data: categoriesFilters },
     { type: 'material', data: materialFilters },
-    { type: 'classSchedule', data: classScheduleFilters },
     { type: 'installType', data: installTypeFilters },
-    { type: 'fileFormat', data: fileFormatFilters },
     { type: 'product', data: productFilters },
   ];
   filters: FiltersType;
   defaultValue: FilterItem;
   showClearBtn = false;
+  containerWidth: number;
 
   constructor(private searchFacade: Vendorweb3dSearchFacade) {}
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.columns) {
+      this.calculateContainerWidth();
+    }
+  }
 
   ngOnInit() {
     this.searchFacade.filters$.subscribe((filters) => {
@@ -66,5 +70,9 @@ export class FiltersComponent implements OnInit {
       ...FILTER_INITIAL_STATE,
     };
     this.searchFacade.setFilters(filtersModified);
+  }
+
+  calculateContainerWidth() {
+    this.containerWidth = this.columns * this.itemWidth + this.margin * (this.columns - 1);
   }
 }

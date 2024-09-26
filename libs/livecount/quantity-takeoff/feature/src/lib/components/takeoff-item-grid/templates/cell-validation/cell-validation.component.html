@@ -80,7 +80,7 @@
                 hideEvent="dxhoverend"
               >
                 <div *dxTemplate="let data of 'content'" class="takeoff-quantity-floating-tooltip">
-                  {{ t('restoreQuantities') }}
+                  {{ cell.data.parentId ? t('restoreQuantities') : t('recalculateQuantities') }}
                 </div>
               </dx-tooltip>
             </button>
