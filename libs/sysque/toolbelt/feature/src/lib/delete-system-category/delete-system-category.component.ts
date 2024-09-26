@@ -70,9 +70,9 @@ export class DeleteSystemCategoryComponent {
   public closeWindow(): void {
     this.deleteSystemCategoryFacade.closeWindow();
     this.close.emit();
-    if(localStorage.getItem('ShowAcrylicSurface')){
+    if(localStorage.getItem(GlobalConstants.ACRYLIC_SURFACE)){
       this.acrylicSurfaceService.hide();
-      localStorage.removeItem('ShowAcrylicSurface');
+      localStorage.removeItem(GlobalConstants.ACRYLIC_SURFACE);
     }
   }
 

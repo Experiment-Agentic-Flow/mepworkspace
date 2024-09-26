@@ -1,4 +1,4 @@
-<div class="row-scope" [ngClass]= "{'drag-handle': rowVm.selected && allSystemsSelected}">
+<div class="row-scope" [ngClass]= "{'drag-handle': rowVm.selected && allSystemsSelected  && !isSearching}">
   <div *ngIf="rowVm.selected" class="selected-item-border"></div>
   <div class="column-1">
     <span class="column-1-t">{{ rowVm.order }}</span>
