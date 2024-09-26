@@ -36,16 +36,12 @@ describe('SearchComponent', () => {
       resetToggleTreeView: jest.fn(),
       loadProducts: jest.fn(),
       clearSearchResults: jest.fn(),
+      setFilters: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      declarations: [
-        SearchComponent,
-        GeneralPageHeaderComponent,
-        ProductsGridComponent,
-        MepSpinnerDirectiveStub,
-      ],
+      declarations: [SearchComponent, GeneralPageHeaderComponent, ProductsGridComponent, MepSpinnerDirectiveStub],
       providers: [
         {
           provide: Vendorweb3dSearchFacade,

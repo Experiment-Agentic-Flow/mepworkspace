@@ -145,6 +145,32 @@ describe('NavigationStateService', () => {
     subject.setNavSettingsIcons();
   });
 
+  it('should update navSettingsIcons$ based on projectsDropdownVisible and searchIconVisible', () => {
+    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+    const path = '../assets/images/';
+    const search = {
+      path: path + 'search.svg',
+      name: 'search',
+    };
+    const quickList = {
+      path: path + 'quick-list-black.svg',
+      name: 'quick-list',
+    };
+    const navSettingsIconsSpy = jest.spyOn(subject.navSettingsIcons$, 'next');
+    subject.projectsDropdownVisible = true;
+    subject.searchIconVisible = true;
+    subject.setNavSettingsIcons();
+    expect(navSettingsIconsSpy).toHaveBeenCalledWith([search, quickList]);
+    subject.searchIconVisible = false;
+    subject.setNavSettingsIcons();
+    expect(navSettingsIconsSpy).toHaveBeenCalledWith([quickList]);
+    subject.projectsDropdownVisible = false;
+    subject.setNavSettingsIcons();
+    expect(navSettingsIconsSpy).toHaveBeenCalledWith([]);
+    expect(navSettingsIconsSpy).toHaveBeenCalledTimes(3);
+    navSettingsIconsSpy.mockRestore();
+  });
+
   describe('router events', () => {
     const eventSubject = new ReplaySubject<RouterEvent | ActivationEnd>(1);
     const router: Router = {
