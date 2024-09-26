@@ -79,6 +79,10 @@ export class TypicalsEffects {
         return this.typicalsService.checkIsExistingTypical(action.typicalData).pipe(
           map((result) => {
             return TypicalsActions.isExistingTypical({ typicalItemExists: result });
+          }),
+          catchError((error) => {
+            console.error(error.message);
+            return of(TypicalsActions.typicalError());
           })
         );
       })

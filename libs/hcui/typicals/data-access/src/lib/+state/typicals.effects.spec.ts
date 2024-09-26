@@ -71,7 +71,7 @@ describe('TypicalsEffects', () => {
       expect(resultData[0]).toEqual(TypicalsActions.createTypicalSuccess({ response: true }));
     });
 
-    it('should call createTypical() method and dispatch typicalError action when service result is not Ok', () => {
+    it('should call createTypical() method and dispatch typicalError action when service result is not Ok on create', () => {
       actions$ = of(TypicalsActions.createTypical);
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
@@ -121,20 +121,40 @@ describe('TypicalsEffects', () => {
     });
   });
 
-  it('should call checkIsExistingTypical() method and dispatch isExistingTypical action', () => {
-    actions$ = of(TypicalsActions.checkIsExistingTypical);
+  [
+    true,
+    false,
+  ].forEach((testCase) => {
+    it(`should call checkIsExistingTypical() method and dispatch isExistingTypical action when service result is ${testCase}`, () => {
+      actions$ = of(TypicalsActions.checkIsExistingTypical);
 
+      const typicalsServiceStub = TestBed.inject(TypicalsService);
+      const serviceSpy = jest.spyOn(typicalsServiceStub, 'checkIsExistingTypical').mockReturnValue(of(testCase));
+
+      const effects = TestBed.inject(TypicalsEffects);
+
+      const resultData: any = [];
+
+      effects.checkIsExistingTypical$.subscribe((result) => resultData.push(result));
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(resultData[0]).toEqual(TypicalsActions.isExistingTypical({ typicalItemExists: testCase }));
+    });
+  });
+
+  it('checkIsExistingTypical should return a failure action on error', () => {
+    const action = TypicalsActions.checkIsExistingTypical({ typicalData: { estimateId: '123', name: 'Sample Name' } });
+    const error = new Error('Error');
+    const outcome = TypicalsActions.typicalError();
+    const expected = cold('b', { b: outcome });
+
+    actions$ = hot('a', { a: action });
     const typicalsServiceStub = TestBed.inject(TypicalsService);
-    const serviceSpy = jest.spyOn(typicalsServiceStub, 'checkIsExistingTypical').mockReturnValue(of(true));
+    typicalsServiceStub.checkIsExistingTypical = jest.fn(() => cold('#', {}, error));
 
-    const effects = TestBed.inject(TypicalsEffects);
+    effects = TestBed.inject(TypicalsEffects);
 
-    const resultData: any = [];
-
-    effects.checkIsExistingTypical$.subscribe((result) => resultData.push(result));
-
-    expect(serviceSpy).toHaveBeenCalledTimes(1);
-    expect(resultData[0]).toEqual(TypicalsActions.isExistingTypical({ typicalItemExists: true }));
+    expect(effects.checkIsExistingTypical$).toBeObservable(expected);
   });
 
   describe('editTypicals$', () => {
