@@ -20,10 +20,10 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PatternUtils } from '../core/utilities.pattern';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { PatternSearchTool } from './pattern-search.tool';
+import { PatternSearchToolHandler } from './pattern-search.tool';
 
-describe('PatternSearchTool', () => {
-  let patternSearchTool: PatternSearchTool;
+describe('PatternSearchToolHandler', () => {
+  let patternSearchTool: PatternSearchToolHandler;
   let translocoService: TranslocoService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
@@ -98,7 +98,7 @@ describe('PatternSearchTool', () => {
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
-    }).inject(PatternSearchTool);
+    }).inject(PatternSearchToolHandler);
     patternSearchTool.initialize(canvas);
   });
 

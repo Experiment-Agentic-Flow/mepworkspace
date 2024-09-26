@@ -13,7 +13,7 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 /**
  * Creates a link between annotations on the same or different drawings. This tool creates a hover status for the link
@@ -25,7 +25,7 @@ import { AnnotationTool } from './tool.annotation';
 @Injectable({
   providedIn: 'root',
 })
-export class LinkedViewAnnotationTool extends AnnotationTool {
+export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
   private currentLinkAnnotations: FabricLinkedViewAnnotation[] = [];
 
   constructor(

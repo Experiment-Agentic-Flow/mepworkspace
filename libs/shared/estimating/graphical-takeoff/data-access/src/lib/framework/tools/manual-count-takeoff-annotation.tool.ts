@@ -21,7 +21,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 /**
  *  Creates a collection of points used to count items on the canvas.
@@ -31,7 +31,7 @@ import { AnnotationTool } from './tool.annotation';
 @Injectable({
   providedIn: 'root',
 })
-export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
+export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
   protected readonly objectsToSave: FabricManualCountTakeoffAnnotation[] = [];
   private isDraggedPoint = false;
   private additionStarted = false;
@@ -328,7 +328,7 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
     return data;
   }
 
-  isActive(methodName?: keyof AnnotationTool): boolean {
+  isActive(methodName?: keyof CanvasToolHandler): boolean {
     return (
       super.isActive() &&
       ActiveTool.tool &&

@@ -5,7 +5,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import { CancelRunCallBackData } from '../core/callback.data';
 import Utilities from '../core/utilities';
 
-export abstract class AnnotationTool {
+export abstract class CanvasToolHandler {
   protected canvas: Canvas;
 
   protected options = this.resetOptions();

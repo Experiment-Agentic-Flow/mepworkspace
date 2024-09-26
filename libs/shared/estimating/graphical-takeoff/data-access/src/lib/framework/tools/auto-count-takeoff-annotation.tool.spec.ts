@@ -18,10 +18,10 @@ import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { AutoCountTakeoffAnnotationTool } from './auto-count-takeoff-annotation.tool';
+import { AutoCountTakeoffAnnotationToolHandler } from './auto-count-takeoff-annotation.tool';
 
-describe('AutoCountTakeoffAnnotationTool', () => {
-  let tool: AutoCountTakeoffAnnotationTool;
+describe('AutoCountTakeoffAnnotationToolHandler', () => {
+  let tool: AutoCountTakeoffAnnotationToolHandler;
   let spyResults: any;
 
   let dataSerializer: DataSerializer;
@@ -69,7 +69,7 @@ describe('AutoCountTakeoffAnnotationTool', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
-    }).inject(AutoCountTakeoffAnnotationTool);
+    }).inject(AutoCountTakeoffAnnotationToolHandler);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     tool.initialize(ActiveCanvas.canvas);

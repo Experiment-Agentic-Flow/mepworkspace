@@ -15,14 +15,14 @@ import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { LinkedViewAnnotationTool } from './linked-view-annotation.tool';
+import { LinkedViewAnnotationToolHandler } from './linked-view-annotation.tool';
 
-describe('LinkedViewAnnotationTool', () => {
+describe('LinkedViewAnnotationToolHandler', () => {
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
-  let tool: LinkedViewAnnotationTool;
+  let tool: LinkedViewAnnotationToolHandler;
   let toolPrototype;
 
   beforeEach(() => {
@@ -50,7 +50,7 @@ describe('LinkedViewAnnotationTool', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
-    }).inject(LinkedViewAnnotationTool);
+    }).inject(LinkedViewAnnotationToolHandler);
     tool.initialize(ActiveCanvas.canvas);
     toolPrototype = Object.getPrototypeOf(tool);
     spyOn(toolPrototype, 'resetToolState');

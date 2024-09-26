@@ -8,12 +8,12 @@ import Constants from '../config/constants';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 @Injectable({
   providedIn: 'root',
 })
-export class NoteAnnotationTool extends AnnotationTool {
+export class NoteAnnotationToolHandler extends CanvasToolHandler {
   private note: FabricNoteAnnotation;
   private mouseStartCoord: any;
 

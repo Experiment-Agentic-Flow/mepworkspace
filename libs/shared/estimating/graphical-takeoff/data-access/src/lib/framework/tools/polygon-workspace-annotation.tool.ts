@@ -16,12 +16,12 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { WorkspaceAnnotationTool } from './workspace-annotation.tool';
+import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool';
 
 @Injectable({
   providedIn: 'root',
 })
-export class PolygonWorkspaceAnnotationTool extends WorkspaceAnnotationTool {
+export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationToolHandler {
   private checkedDetailScale = false;
   private line: fabric.Line;
   private objectsToRemove: fabric.Object[] = [];

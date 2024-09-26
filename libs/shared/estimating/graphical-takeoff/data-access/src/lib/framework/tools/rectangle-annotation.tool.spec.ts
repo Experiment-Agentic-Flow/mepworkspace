@@ -15,14 +15,14 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { RectangleAnnotationTool } from './rectangle-annotation.tool';
+import { RectangleAnnotationToolHandler } from './rectangle-annotation.tool';
 
 describe('RectangleTool', () => {
   let spyResult: any;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let tool: RectangleAnnotationTool;
+  let tool: RectangleAnnotationToolHandler;
   let canvas: fabric.Canvas;
   let calculate: Calculate;
 
@@ -75,7 +75,7 @@ describe('RectangleTool', () => {
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
-    }).inject(RectangleAnnotationTool);
+    }).inject(RectangleAnnotationToolHandler);
     tool.initialize(canvas);
 
     ActiveTool.tool.name = AnnotationGroupType.rectangle;

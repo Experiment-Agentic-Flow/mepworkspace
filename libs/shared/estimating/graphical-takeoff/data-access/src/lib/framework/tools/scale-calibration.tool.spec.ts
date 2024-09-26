@@ -15,10 +15,10 @@ import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
-import { ScaleCalibrationTool } from './scale-calibration.tool';
+import { ScaleCalibrationToolHandler } from './scale-calibration.tool';
 
 describe('CalibrateScaleTool', () => {
-  let tool: ScaleCalibrationTool;
+  let tool: ScaleCalibrationToolHandler;
   let connection: Connection;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -94,7 +94,7 @@ describe('CalibrateScaleTool', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
-    }).inject(ScaleCalibrationTool);
+    }).inject(ScaleCalibrationToolHandler);
     tool.initialize(canvas);
 
     ActiveMode.isPanning = false;

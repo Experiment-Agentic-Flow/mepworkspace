@@ -22,15 +22,15 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
-import { ManualCountTakeoffAnnotationTool } from './manual-count-takeoff-annotation.tool';
+import { ManualCountTakeoffAnnotationToolHandler } from './manual-count-takeoff-annotation.tool';
 
-describe('ManualCountTakeoffAnnotationTool', () => {
+describe('ManualCountTakeoffAnnotationToolHandler', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let dataSerializer: DataSerializer;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
-  let tool: ManualCountTakeoffAnnotationTool;
+  let tool: ManualCountTakeoffAnnotationToolHandler;
   let decoration: Decoration;
 
   let spyResults: any;
@@ -85,7 +85,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
-    }).inject(ManualCountTakeoffAnnotationTool);
+    }).inject(ManualCountTakeoffAnnotationToolHandler);
     tool.initialize(ActiveCanvas.canvas);
 
     ActiveTool.setDefaultTool();
@@ -160,7 +160,7 @@ describe('ManualCountTakeoffAnnotationTool', () => {
       expect(result).toBe(true);
     });
 
-    it('should return true if active tool is point group and AnnotationTool active method is `cancelRun`', () => {
+    it('should return true if active tool is point group and CanvasToolHandler active method is `cancelRun`', () => {
       ActiveTool.tool.name = AnnotationGroupType.manualCountTakeoff;
       const result = tool.isActive('cancelRun');
       expect(result).toBe(true);

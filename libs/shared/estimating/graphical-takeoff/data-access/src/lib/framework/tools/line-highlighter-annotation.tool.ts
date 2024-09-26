@@ -19,12 +19,12 @@ import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 @Injectable({
   providedIn: 'root',
 })
-export class LineHighlighterAnnotationTool extends AnnotationTool {
+export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
   private runStarted = false;
   private readonly lines: FabricLineHighlighterLineAnnotation[] = [];
   private readonly objectsToSave: FabricLineHighlighterAnnotation[] = [];

@@ -22,11 +22,11 @@ import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly-vertex';
-import { PolygonAnnotationTool } from './polygon-annotation.tool';
+import { PolygonAnnotationToolHandler } from './polygon-annotation.tool';
 
-describe('PolygonAnnotationTool', () => {
+describe('PolygonAnnotationToolHandler', () => {
   let addedPolygonOnCanvas;
-  let tool: PolygonAnnotationTool;
+  let tool: PolygonAnnotationToolHandler;
   let dataSerializer: DataSerializer;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
@@ -108,7 +108,7 @@ describe('PolygonAnnotationTool', () => {
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
-    }).inject(PolygonAnnotationTool);
+    }).inject(PolygonAnnotationToolHandler);
     tool.initialize(canvas);
 
     ActiveTool.setDefaultTool();

@@ -18,14 +18,14 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { FreehandHighlighterAnnotationTool } from './freehand-highlighter-annotation.tool';
+import { FreehandHighlighterAnnotationToolHandler } from './freehand-highlighter-annotation.tool';
 
 describe('HighlighterTool', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
   let dataSerializer: DataSerializer;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
-  let tool: FreehandHighlighterAnnotationTool;
+  let tool: FreehandHighlighterAnnotationToolHandler;
 
   beforeEach(() => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
@@ -54,7 +54,7 @@ describe('HighlighterTool', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
-    }).inject(FreehandHighlighterAnnotationTool);
+    }).inject(FreehandHighlighterAnnotationToolHandler);
     tool.initialize(ActiveCanvas.foregroundCanvas);
 
     ActiveTool.setDefaultTool();

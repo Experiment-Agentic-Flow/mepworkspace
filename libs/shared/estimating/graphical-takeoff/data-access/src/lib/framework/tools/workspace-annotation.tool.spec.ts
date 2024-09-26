@@ -8,10 +8,10 @@ import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { SaveWorkspaceCallbackData } from '../core/callback.data';
 import Utilities from '../core/utilities';
-import { WorkspaceAnnotationTool } from './workspace-annotation.tool';
+import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool';
 
-describe('WorkspaceAnnotationTool', () => {
-  class BaseWorkspaceTool extends WorkspaceAnnotationTool {
+describe('WorkspaceAnnotationToolHandler', () => {
+  class BaseWorkspaceTool extends WorkspaceAnnotationToolHandler {
     isActive(): boolean {
       return false;
     }

@@ -14,12 +14,12 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PatternUtils } from '../core/utilities.pattern';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 @Injectable({
   providedIn: 'root',
 })
-export class PatternSearchTool extends AnnotationTool {
+export class PatternSearchToolHandler extends CanvasToolHandler {
   private mouseState: 'down' | 'up';
   private rectangle: fabric.Rect;
   private mouseStartCoord: { x: number; y: number };

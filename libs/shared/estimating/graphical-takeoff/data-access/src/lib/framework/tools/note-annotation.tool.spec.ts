@@ -12,10 +12,10 @@ import Constants from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
-import { NoteAnnotationTool } from './note-annotation.tool';
+import { NoteAnnotationToolHandler } from './note-annotation.tool';
 
-describe('NoteAnnotationTool', () => {
-  let noteAnnotationTool: NoteAnnotationTool;
+describe('NoteAnnotationToolHandler', () => {
+  let noteAnnotationTool: NoteAnnotationToolHandler;
   let canvas: fabric.Canvas;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
@@ -62,7 +62,7 @@ describe('NoteAnnotationTool', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
-    }).inject(NoteAnnotationTool);
+    }).inject(NoteAnnotationToolHandler);
     noteAnnotationTool.initialize(canvas);
 
     ActiveTool.tool.name = AnnotationGroupType.note;

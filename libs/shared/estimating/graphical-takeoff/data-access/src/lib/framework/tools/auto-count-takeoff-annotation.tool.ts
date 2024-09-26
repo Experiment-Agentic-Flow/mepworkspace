@@ -18,12 +18,12 @@ import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 @Injectable({
   providedIn: 'root',
 })
-export class AutoCountTakeoffAnnotationTool extends AnnotationTool {
+export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
   protected readonly objectsToSave: FabricAutoCountTakeoffAnnotation[] = [];
   private additionStarts = 0;
   private additionStarted = false;

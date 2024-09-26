@@ -19,10 +19,10 @@ import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { ManualDrawingAlignTool } from './manual-drawing-align.tool';
+import { ManualDrawingAlignToolHandler } from './manual-drawing-align.tool';
 
-describe('ManualDrawingAlignTool', () => {
-  let tool: ManualDrawingAlignTool;
+describe('ManualDrawingAlignToolHandler', () => {
+  let tool: ManualDrawingAlignToolHandler;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
 
@@ -43,7 +43,7 @@ describe('ManualDrawingAlignTool', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
-    }).inject(ManualDrawingAlignTool);
+    }).inject(ManualDrawingAlignToolHandler);
     tool.initialize(ActiveCanvas.canvas);
 
     ActiveTool.setDefaultTool();

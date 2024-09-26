@@ -20,12 +20,12 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 @Injectable({
   providedIn: 'root',
 })
-export class PolygonAnnotationTool extends AnnotationTool {
+export class PolygonAnnotationToolHandler extends CanvasToolHandler {
   private line: fabric.Line;
   private runStarted = false;
   private readonly objectsToSave: (FabricPolygonAnnotation | FabricAreaTakeoffAnnotation)[] = [];

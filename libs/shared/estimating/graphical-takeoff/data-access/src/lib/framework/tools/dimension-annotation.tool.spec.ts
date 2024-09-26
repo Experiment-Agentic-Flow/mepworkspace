@@ -15,10 +15,10 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { DimensionAnnotationTool } from './dimension-annotation.tool';
+import { DimensionAnnotationToolHandler } from './dimension-annotation.tool';
 
 describe('DimensionLineTool', () => {
-  let subject: DimensionAnnotationTool;
+  let subject: DimensionAnnotationToolHandler;
   let connection: Connection;
   let decoration: Decoration;
   let workspaceUtil: WorkspaceUtil;
@@ -125,7 +125,7 @@ describe('DimensionLineTool', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
-    }).inject(DimensionAnnotationTool);
+    }).inject(DimensionAnnotationToolHandler);
     subject.initialize(canvas);
   });
 

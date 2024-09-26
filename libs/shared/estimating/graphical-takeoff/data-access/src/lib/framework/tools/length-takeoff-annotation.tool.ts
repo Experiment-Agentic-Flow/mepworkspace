@@ -34,12 +34,12 @@ import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 @Injectable({
   providedIn: 'root',
 })
-export class LengthTakeoffAnnotationTool extends AnnotationTool {
+export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   private additionStarts = 0;
   private checkedDetailScale = false;
   private readonly isoLengthEntries: any[] = [];
@@ -63,7 +63,7 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
     super(sharedGraphicalTakeoffFacade, utilities);
   }
 
-  isActive(methodName?: keyof AnnotationTool) {
+  isActive(methodName?: keyof CanvasToolHandler) {
     return (
       super.isActive() &&
       ActiveTool.tool &&

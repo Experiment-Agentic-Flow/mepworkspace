@@ -12,7 +12,7 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.annotation';
 
 /**
  *  Freehand highlighting tool, remains active until enter is hit or right click end run
@@ -20,7 +20,7 @@ import { AnnotationTool } from './tool.annotation';
 @Injectable({
   providedIn: 'root',
 })
-export class FreehandHighlighterAnnotationTool extends AnnotationTool {
+export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler {
   private objectsToSave: FabricFreehandHighlighterAnnotation[] = [];
 
   constructor(
