@@ -143,6 +143,50 @@ describe('AlertComponent', () => {
       expect(component.hideAlert).toBeDefined();
       // nu e implementat inca
     });
+
+    it('should emit alertClosed event when hideAlert() is called', () => {
+      // Arrange
+      const spy = jest.spyOn(component.alertClosed, 'emit');
+  
+      // Act
+      component.hideAlert();
+  
+      // Assert
+      expect(spy).toHaveBeenCalled();
+    });
   });
+
+  describe('hasMaxHeight', () => {
+    it('should return true if maxHeight is defined', () => {
+      // Arrange
+      component.alert = {
+        type: AlertStatus.Info,
+        message: 'This is an info alert',
+        maxHeight: "300px" // maxHeight is defined
+      };
+
+      // Act
+      const result = component.hasMaxHeight;
+
+      // Assert
+      expect(result).toBe(true);
+    });
+
+    it('should return false if maxHeight is not defined', () => {
+      // Arrange
+      component.alert = {
+        type: AlertStatus.Warning,
+        message: 'This is a warning alert'
+        // maxHeight is not defined
+      };
+
+      // Act
+      const result = component.hasMaxHeight;
+
+      // Assert
+      expect(result).toBe(false);
+    });
+  });
+
 });
 
