@@ -2,17 +2,18 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AlertStatus, IAlert } from './alert-types';
 
 @Component({
-  selector: 'new-alert',
+  selector: 'alert',
   templateUrl: './alert.component.html',
   styleUrl: './alert.component.scss'
 })
 
 export class AlertComponent {
   @Input() alert: IAlert;
+  @Output() alertClosed = new EventEmitter<void>();
 
   public get alertClass(): { [key: string]: boolean } {
     return {
@@ -64,8 +65,13 @@ export class AlertComponent {
     return this.alert.isDismissable ?? false;
   }
 
+  public get hasMaxHeight(): boolean {
+    return this.alert.maxHeight !== undefined;
+  }
+  
   constructor() { }
 
   public hideAlert(): void {
+    this.alertClosed.emit();
   }
 }

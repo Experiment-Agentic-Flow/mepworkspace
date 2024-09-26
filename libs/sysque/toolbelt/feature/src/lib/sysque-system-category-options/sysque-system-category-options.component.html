@@ -35,7 +35,8 @@
     </dx-select-box>
 
     <div style="margin-top: 20px; width: 100%">
-      <sysque-alert
+      <alert *ngIf="isAlertOn" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
+      <!-- <sysque-alert
         [alertType]="alertType"
         [message]="alertMessage"
         [isDissmisible]="showClose"
@@ -43,7 +44,7 @@
         [showAlertName]="true"
         *ngIf="isAlertOn"
         (closeButtonClicked)="onDismissClick()"
-      ></sysque-alert>
+      ></sysque-alert> -->
     </div>
   </div>
 

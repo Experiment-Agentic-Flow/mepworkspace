@@ -14,7 +14,6 @@ import { ContainmentTypes } from '../../../../../../shared/ui/src/lib/enums/cont
 import { SystemManagerInfo } from '../../models/system-manager-model';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
@@ -30,9 +29,10 @@ import { MockModule } from 'ng-mocks';
 import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu';
 import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysqueTextButtonModule } from '../../../../../../shared/ui/src/lib/components/sysque-text-button';
-import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { SystemManagerRowTemplateModule } from './system-manager-row-template';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('SystemManagerComponent', () => {
   let component: SystemManagerComponent;
@@ -69,7 +69,7 @@ describe('SystemManagerComponent', () => {
         MockModule(DxListModule),
         SysqueFrameModule,
         SysqueTextButtonModule,
-        SysqueAlertModule,
+        AlertModule,
         SysqueContextMenuModule,
         SystemManagerRowTemplateModule,
       ],
@@ -411,7 +411,7 @@ describe('SystemManagerComponent', () => {
     component.onExportClick();
 
     // Assert
-    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.SystemExportSuccess, AlertType.Success);
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.SystemExportSuccess, AlertStatus.Success);
   });
 
   it('should call showAlert with warning message when export is not successful', () => {
@@ -426,7 +426,7 @@ describe('SystemManagerComponent', () => {
     component.onExportClick();
 
     // Assert
-    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.NoSysQueSystem, AlertType.Warning);
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.NoSysQueSystem, AlertStatus.Warning);
   });
 
   it('should set exportButtonClicked to false when onCancelRequestClick is called', () => {
@@ -495,7 +495,7 @@ describe('SystemManagerComponent', () => {
     component.alertHeight = 200;
 
     // Act
-    component.showAlert(message, alertType);
+    component.showAlert(message, AlertStatus.Warning);
 
     // Assert
     expect(component.warningMessage).toBe(message);
@@ -504,7 +504,7 @@ describe('SystemManagerComponent', () => {
 
     expect(spy).toHaveBeenCalledWith(component.alertHeight);
     expect(component.warningMessage).toBe('');
-    expect(component.alertType).toBe(alertType);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
   }));
 
   it('should return add button object with the correct properties', () => {
@@ -589,7 +589,7 @@ describe('SystemManagerComponent', () => {
 
     component.onImportClick();
 
-    expect(spy).toHaveBeenCalledWith('Please select a valid SYSELECTRICAL file', AlertType.Warning);
+    expect(spy).toHaveBeenCalledWith('Please select a valid SYSELECTRICAL file', AlertStatus.Warning);
     expect(systemManagerFacade.updateLocalStorage).not.toHaveBeenCalledWith(GlobalConstants.IMPORT_SYSTEMS_FILE, component.filePath);
   });
 
@@ -1126,7 +1126,7 @@ describe('SystemManagerComponent', () => {
     component.onSaveChangesClick();
 
     // Assert
-    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.ChangesSaveSuccessfully, AlertStatus.Success);
     expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
   });
 
@@ -1148,7 +1148,7 @@ describe('SystemManagerComponent', () => {
     component.onSaveChangesClick();
 
     // Assert
-    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.ReorderingSystemsFailed, AlertType.Warning);
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.ReorderingSystemsFailed, AlertStatus.Warning);
   });
 
   it('should set isSearcing value to true when search event is emitted', () => {

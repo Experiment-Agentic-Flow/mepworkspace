@@ -1,8 +1,10 @@
-<div class="d-flex flex-row" [ngClass]="alertClass">
-  <i class="modus-icons" aria-hidden="true">{{icon}}</i>
-  <div>
-    <h4>{{title}}</h4>
-    <p>{{message}}</p>
+<div class="d-flex flex-row align-items-center" [ngClass]="alertClass">
+  <div class="d-flex p-3">
+    <i class="modus-icons icon-size" aria-hidden="true">{{icon}}</i>
+    <div class="flex-grow-1">
+      <h4 class="alert-title pl-3 mb-1">{{title}}</h4>
+      <p class="alert-message pl-3" [ngStyle]="{'max-height': hasMaxHeight ? alert.maxHeight : null}">{{message}}</p>
+    </div>
+    <i *ngIf="isCloseButtonVisible" (click)="hideAlert()" class="modus-icons close-button" aria-hidden="true">close</i>
   </div>
-  <i *ngIf="isCloseButtonVisible" (click)="hideAlert()" class="modus-icons" aria-hidden="true">close</i>
 </div>
