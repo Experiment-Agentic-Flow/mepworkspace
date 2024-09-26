@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   ActiveCanvasService,
@@ -22,7 +23,7 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
@@ -45,6 +46,7 @@ describe('CanvasContextMenuComponent', () => {
   let keyboardEventsHandler: KeyboardEventsHandler;
   let stateService: StateService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let drawingsApi: DrawingsApi;
 
   beforeEach(() => {
     stateService = {
@@ -53,7 +55,6 @@ describe('CanvasContextMenuComponent', () => {
       enableMergeSplitAnnotations$: of(true),
       enableMultiPageRuns$: of(true),
       linkAnnotationGroup: jasmine.createSpy('stateService.linkAnnotationGroup') as any,
-      selectedDrawing$: of(undefined),
     } as StateService;
 
     activeCanvasService = MockService(ActiveCanvasService);
@@ -90,6 +91,12 @@ describe('CanvasContextMenuComponent', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
+    drawingsApi = MockService(DrawingsApi, {
+      get activeDrawingScale$() {
+        return EMPTY;
+      },
+    });
+
     TestBed.configureTestingModule({
       declarations: [
         CanvasContextMenuComponent,
@@ -109,16 +116,17 @@ describe('CanvasContextMenuComponent', () => {
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationAddPointProcessor, useValue: annotationAddPointProcessor },
-        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ContextProcessor, useValue: contextProcessor },
         { provide: CursorEventsProcessor, useValue: cursorProcessor },
+        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
-        { provide: StateService, useValue: stateService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
   });
@@ -303,7 +311,7 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.adder.enable');
 
               item.callback();
-              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalled();
             });
 
             it('should not show adders item if canToggleAddersAndElevations is false', () => {
@@ -314,7 +322,7 @@ describe('CanvasContextMenuComponent', () => {
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).not.toBeDefined();
 
-              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).not.toHaveBeenCalled();
             });
 
             it('should not show adders item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
@@ -326,7 +334,7 @@ describe('CanvasContextMenuComponent', () => {
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).not.toBeDefined();
 
-              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).not.toHaveBeenCalled();
             });
 
             it('should show disable adders item if canToggleAddersAndElevations is true and adderElevationPaneOpen is true', () => {
@@ -341,7 +349,7 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.adder.disable');
 
               item.callback();
-              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalled();
             });
           });
 
@@ -363,7 +371,7 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.elevation.enable');
 
               item.callback();
-              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalled();
             });
 
             it('should not show elevations menu-item if canToggleAddersAndElevations is false', () => {
@@ -374,7 +382,7 @@ describe('CanvasContextMenuComponent', () => {
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
               expect(item).not.toBeDefined();
 
-              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).not.toHaveBeenCalled();
             });
 
             it('should not show elevations menu-item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
@@ -386,7 +394,7 @@ describe('CanvasContextMenuComponent', () => {
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
               expect(item).not.toBeDefined();
 
-              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).not.toHaveBeenCalled();
             });
 
             it('should show disable elevations menu-item if canToggleAddersAndElevations is true and adderElevationPaneOpen is true', () => {
@@ -400,33 +408,33 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.elevation.disable');
 
               item.callback();
-              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalled();
             });
           });
         });
 
-        describe('selectedDrawing$', () => {
+        describe('activeDrawingScale$', () => {
           it('should return isIsometric as true when scale type is NoScale ', () => {
-            const stateServiceStub = TestBed.inject(StateService);
-            stateServiceStub.selectedDrawing$ = of(<any>{
-              scaleId: '123',
-              scale: { id: '123', scaleType: ScaleType.NoScale },
-            });
+            spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(
+              of({ scaleType: ScaleType.NoScale } as Scale)
+            );
 
             createComponent();
 
             expect(component.isIsometric).toBeTruthy();
           });
-          it('should return isIsometric as false when selectedDrawing$ is undefined ', () => {
-            const stateServiceStub = TestBed.inject(StateService);
-            stateServiceStub.selectedDrawing$ = of(<any>undefined);
+
+          it('should return isIsometric as false when scale type is not NoScale', () => {
+            spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(
+              of({ scaleType: ScaleType.Imperial } as Scale)
+            );
 
             createComponent();
             expect(component.isIsometric).toBeFalsy();
           });
+
           it('should return isIsometric as false when scale is undefined', () => {
-            const stateServiceStub = TestBed.inject(StateService);
-            stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '123', scale: undefined });
+            spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(of(undefined));
 
             createComponent();
             expect(component.isIsometric).toBeFalsy();

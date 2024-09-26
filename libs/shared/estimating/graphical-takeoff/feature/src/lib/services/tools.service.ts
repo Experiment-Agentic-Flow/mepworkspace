@@ -12,7 +12,6 @@ export class ToolsService {
   private enableAreaTool = false;
   private enableAddImageTool = false;
   private enableDebugTool = false;
-  private enableAddersAndElevations = false;
 
   constructor(
     private toolsProvider: ToolsProvider,
@@ -29,9 +28,6 @@ export class ToolsService {
     });
     stateService.enableDebugTool$.pipe(takeUntilDestroyed()).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
-    });
-    stateService.enableAddersElevation$.pipe(takeUntilDestroyed()).subscribe((enableAddersElevation) => {
-      this.enableAddersAndElevations = enableAddersElevation;
     });
   }
 
@@ -113,19 +109,6 @@ export class ToolsService {
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);
     tools.push(this.toolsProvider.polar);
-
-    return tools;
-  }
-
-  /**
-   * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
-   */
-  getShortcutTools(detached = false): CanvasCommand[] {
-    const tools: CanvasCommand[] = [];
-
-    if (this.enableAddersAndElevations) {
-      !detached && tools.push(this.toolsProvider.toggleAddersAndElevations);
-    }
 
     return tools;
   }

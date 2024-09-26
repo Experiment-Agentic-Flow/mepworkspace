@@ -663,22 +663,6 @@ export class ToolsProvider {
     };
   }
 
-  get toggleAddersAndElevations(): CanvasCommand {
-    return {
-      id: 'toggleAddersAndElevations',
-      type: TOOL_TYPE.toggle,
-      category: TOOL_CATEGORY.modes,
-      executeImmediately: true,
-      name: this.translocoService.translate('canvas.keyboardShortcut.toggleAddersAndElevations'),
-      enabled: true,
-      active: false,
-      state: false,
-      invisible: true,
-      command: COMMAND.toggleAddersAndElevations,
-      hotkey: KEY_BINDING_ACTION.toggleAddersAndElevations,
-    };
-  }
-
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in project.json
     return `/assets/estimation/images/${fileName}`;

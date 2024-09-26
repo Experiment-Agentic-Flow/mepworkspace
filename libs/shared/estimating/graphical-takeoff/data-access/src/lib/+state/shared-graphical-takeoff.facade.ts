@@ -155,4 +155,8 @@ export class SharedGraphicalTakeoffFacade {
   togglePolarOverride() {
     this.store.dispatch(SharedGraphicalTakeoffActions.togglePolarOverride());
   }
+
+  toggleAddersAndElevations() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddersAndElevations());
+  }
 }

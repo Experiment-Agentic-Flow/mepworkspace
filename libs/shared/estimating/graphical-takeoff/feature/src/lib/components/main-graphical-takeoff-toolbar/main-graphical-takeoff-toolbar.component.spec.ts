@@ -89,7 +89,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
 
     stateService = MockService(StateService, {
-      selectedDrawing$: of(drawing),
       setActiveLayer: jasmine.createSpy('stateService.setActiveLayer'),
       setActiveStyle: jasmine.createSpy('stateService.setActiveStyle'),
     });
@@ -110,7 +109,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     (toolsService.getModeTools as jasmine.Spy).and.returnValue([{ id: 'mode-tool' } as CanvasCommand]);
     (toolsService.getDrawingTools as jasmine.Spy).and.returnValue([{ id: 'drawing-tool' } as CanvasCommand]);
     (toolsService.getDebugTools as jasmine.Spy).and.returnValue([{ id: 'debug-tool' } as CanvasCommand]);
-    (toolsService.getShortcutTools as jasmine.Spy).and.returnValue([{ id: 'shortcut-tool' } as CanvasCommand]);
 
     await TestBed.configureTestingModule({
       imports: [FormsModule],
@@ -163,7 +161,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     expect(component.modeTools).toEqual([{ id: 'mode-tool' } as CanvasCommand]);
     expect(component.drawingTools).toEqual([{ id: 'drawing-tool' } as CanvasCommand]);
     expect(component.debugTools).toEqual([{ id: 'debug-tool' } as CanvasCommand]);
-    expect(component.shortcutTools).toEqual([{ id: 'shortcut-tool' } as CanvasCommand]);
   });
 
   it('should set rename drawing tool state based on rename drawing context', () => {

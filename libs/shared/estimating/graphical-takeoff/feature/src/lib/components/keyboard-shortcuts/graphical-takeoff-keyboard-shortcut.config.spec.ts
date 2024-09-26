@@ -303,6 +303,22 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
     });
   });
 
+  describe('toggleAddersAndElevations', () => {
+    it('should toggle adders and elevations', async () => {
+      stateService.keyboardShortcuts$ = of({
+        toggleAddersAndElevations: 'Space',
+      });
+
+      const { toggleAddersAndElevations } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      toggleAddersAndElevations.callback();
+      expect(sharedGraphicalTakeoffFacade.toggleAddersAndElevations).toHaveBeenCalled();
+
+      expect(await firstValueFrom(toggleAddersAndElevations.combo$)).toBe('Space');
+      expect(toggleAddersAndElevations.description).toBe('canvas.keyboardShortcut.toggleAddersAndElevations');
+    });
+  });
+
   describe('combineKeyboardShortcuts', () => {
     it('should combine keyboard shortcuts', async () => {
       const keyboardShortcutConfig = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);

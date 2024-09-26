@@ -24,7 +24,6 @@ export abstract class StateService {
   abstract enableTrimbleConnectProjects$: Observable<boolean>;
   abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
   abstract polarSettings$: Observable<PolarSettings>;
-  abstract selectedDrawing$: Observable<Drawing>;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
   abstract selectedSubJob$: Observable<SubJob>;

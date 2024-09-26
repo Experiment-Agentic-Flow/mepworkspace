@@ -7,7 +7,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, Subject, of } from 'rxjs';
+import { EMPTY, Observable, of, Subject } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 
 import {
@@ -29,6 +29,7 @@ import {
   selectAnnotationsByGroupIds,
   selectAnnotationsByTakeoffIds,
   setPendingCalibration,
+  toggleAddersAndElevations,
   toggleAddImageNoProjectPopup,
   togglePolarOverride,
   uncountAnnotation,
@@ -474,6 +475,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.togglePolarOverride();
       expect(dispatchSpy).toHaveBeenCalledOnceWith(togglePolarOverride());
+    });
+  });
+
+  describe('toggleAddersAndElevations', () => {
+    it('should dispatch action to toggle adders and elevations', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.toggleAddersAndElevations();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(toggleAddersAndElevations());
     });
   });
 });

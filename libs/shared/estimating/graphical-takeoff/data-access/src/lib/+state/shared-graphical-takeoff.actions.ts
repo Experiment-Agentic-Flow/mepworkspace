@@ -96,3 +96,5 @@ export const uncountAnnotation = createAction('[SharedGraphicalTakeoff Page] Unc
 export const disconnect = createAction('[SharedGraphicalTakeoff Page] Disconnect');
 
 export const togglePolarOverride = createAction('[SharedGraphicalTakeoff Page] Toggle Polar Override');
+
+export const toggleAddersAndElevations = createAction('[SharedGraphicalTakeoff Page] Toggle Adders And Elevations');

@@ -48,9 +48,6 @@
     </mep-canvas-toolbar>
   </div>
 
-  <mep-canvas-toolbar [readOnly]="noScaleSet()" [tools]="shortcutTools" (toolSelectedEvent)="onToolSelected($event)">
-  </mep-canvas-toolbar>
-
   <div class="debug-tool-icon" *ngIf="debugTools.length > 0">
     <mep-canvas-toolbar [tools]="debugTools" (toolSelectedEvent)="onToolSelected($event)"> </mep-canvas-toolbar>
   </div>

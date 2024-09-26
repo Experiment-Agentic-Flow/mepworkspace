@@ -8,6 +8,8 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -40,6 +42,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let canvasManager: CanvasManager;
   let activeCanvasService: ActiveCanvasService;
   let featureFlagsApi: FeatureFlagsApi;
+  let drawingsApi: DrawingsApi;
 
   beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
@@ -57,10 +60,22 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
-    activeCanvasService = MockService(ActiveCanvasService);
+    activeCanvasService = MockService(ActiveCanvasService, {
+      get activeTool() {
+        return {};
+      },
+    });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
-      featureFlagData$: EMPTY,
+      get featureFlagData$() {
+        return EMPTY;
+      },
+    });
+
+    drawingsApi = MockService(DrawingsApi, {
+      get activeDrawingScale$() {
+        return EMPTY;
+      },
     });
 
     TestBed.configureTestingModule({
@@ -72,9 +87,15 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSelectionManager, useValue: annotationSelectionManager },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
+  });
+
+  beforeEach(() => {
+    DisconnectUtils.isDisconnectIsActive = false;
+    PolarUtils.override = false;
   });
 
   it('should be created', () => {
@@ -335,7 +356,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
   describe('activateAddToRunTool$', () => {
     it('should not activate add to run tool if are selected multiple annotations groups', () => {
-      featureFlagsApi.featureFlagData$ = of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData);
+      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
+        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
+      );
 
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([{ annotations: [], id: '1' } as AnnotationGroup, { annotations: [], id: '2' } as AnnotationGroup])
@@ -354,7 +377,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
 
     it('should not activate add to run tool if there is an annotation in progress', () => {
-      featureFlagsApi.featureFlagData$ = of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData);
+      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
+        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
+      );
 
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([
@@ -384,7 +409,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
 
     it('should not activate add to run tool if the next takeoff is a link to estimating step', () => {
-      featureFlagsApi.featureFlagData$ = of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData);
+      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
+        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
+      );
 
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([
@@ -417,7 +444,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
 
     it('should not activate add to run tool if the annotation does not support add to run', () => {
-      featureFlagsApi.featureFlagData$ = of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData);
+      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
+        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
+      );
 
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([
@@ -452,7 +481,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
 
     it('should activate add to run tool for lengthTakeoff', () => {
-      featureFlagsApi.featureFlagData$ = of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData);
+      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
+        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
+      );
 
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([
@@ -496,7 +527,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
 
     it('should activate add to run tool for manualCountTakeoff', () => {
-      featureFlagsApi.featureFlagData$ = of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData);
+      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
+        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
+      );
 
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([
@@ -540,7 +573,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
 
     it('should activate add to run tool for autoCountTakeoff', () => {
-      featureFlagsApi.featureFlagData$ = of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData);
+      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
+        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
+      );
 
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([
@@ -584,7 +619,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
 
     it('should activate add to run tool without additionStartId if the "TruEst_LC_BranchLengthTakeoff" feature flag is disabled', () => {
-      featureFlagsApi.featureFlagData$ = of({ TruEst_LC_BranchLengthTakeoff: false } as FeatureToggleData);
+      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
+        of({ TruEst_LC_BranchLengthTakeoff: false } as FeatureToggleData)
+      );
 
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([
@@ -627,7 +664,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
 
     it('should activate add to run tool with additionStartId if the "TruEst_LC_BranchLengthTakeoff" feature flag is enable and selected annotation is circle', () => {
-      featureFlagsApi.featureFlagData$ = of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData);
+      spyOnProperty(featureFlagsApi, 'featureFlagData$', 'get').and.returnValue(
+        of({ TruEst_LC_BranchLengthTakeoff: true } as FeatureToggleData)
+      );
 
       spyOnProperty(annotationsApi, 'selectedAnnotationGroups$', 'get').and.returnValue(
         of([
@@ -689,7 +728,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   });
 
   describe('disconnect$', () => {
-    it('should set is disconnect active to true', () => {
+    it('should set DisconnectUtils.isDisconnectIsActive to true', () => {
       expect(DisconnectUtils.isDisconnectIsActive).toBeFalse();
 
       actions$ = hot('-a', {
@@ -719,6 +758,73 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       getTestScheduler().flush();
 
       expect(PolarUtils.override).toBeTrue();
+    });
+  });
+
+  describe('toggleAddersAndElevations$', () => {
+    it('should not call canvasManager.toggleAddersAndElevations if the active drawing scale is Isometric', () => {
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
+      });
+
+      spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(
+        of({
+          scaleType: ScaleType.NoScale,
+        } as Scale)
+      );
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.toggleAddersAndElevations$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+    });
+
+    it('should not call canvasManager.toggleAddersAndElevations if the active tool is not length takeoff', () => {
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
+      });
+
+      spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(
+        of({
+          scaleType: ScaleType.Imperial,
+        } as Scale)
+      );
+
+      spyOnProperty(activeCanvasService, 'activeTool', 'get').and.returnValue({
+        name: 'test',
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.toggleAddersAndElevations$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+    });
+
+    it('should call canvasManager.toggleAddersAndElevations if the active drawing scale is not Isometric and the active tool is length takeoff', () => {
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
+      });
+
+      spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(
+        of({
+          scaleType: ScaleType.Imperial,
+        } as Scale)
+      );
+
+      spyOnProperty(activeCanvasService, 'activeTool', 'get').and.returnValue({
+        name: AnnotationGroupType.lengthTakeoff,
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.toggleAddersAndElevations$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
     });
   });
 });

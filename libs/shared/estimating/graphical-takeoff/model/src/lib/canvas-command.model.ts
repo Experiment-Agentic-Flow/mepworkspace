@@ -70,7 +70,6 @@ export enum COMMAND {
   toggleLegend = 'toggleLegend',
   togglePolar = 'togglePolar',
   togglePointText = 'togglePointText',
-  toggleAddersAndElevations = 'toggleAddersAndElevations',
   toolActivationRequested = 'toolActivationRequested',
   endCurrentPageRun = 'endCurrentPageRun',
   updateObjectAdderElevationValue = 'updateObjectAdderElevationValue',
