@@ -162,6 +162,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           this.closePopUp();
         } else if (isErrorOnTypical) {
           this.isSpinnerVisible$ = of(false);
+          this.typicalsFacade.resetTypicalCreated();
         }
       });
   }
