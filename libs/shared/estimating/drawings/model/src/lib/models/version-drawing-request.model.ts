@@ -7,5 +7,5 @@ import { TransformMatrix } from "./drawing-model"
     revisedDrawingId: string;   
     transformMatrix?: TransformMatrix;
     estimateId: string;
-    completedSuccesfully?: boolean;
+    completedSuccessfully?: boolean;
 }

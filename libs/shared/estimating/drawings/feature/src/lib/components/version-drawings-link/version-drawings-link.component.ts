@@ -63,7 +63,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     this.versionDrawingsFacade.requestsInProgress$.pipe(
       takeUntil(this.unsubscribe$))
       .subscribe((requestsInProgress) => {
-        if (requestsInProgress.filter(r => r.completedSuccesfully === null).length === 0) {
+        if (requestsInProgress.filter(r => r.completedSuccessfully === null).length === 0) {
           this.inProgressDialogVisible = false;
           if (requestsInProgress.length > 0){
             this.showDrawingVersioningResults(requestsInProgress);
@@ -153,7 +153,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
         revisedDrawingId: sld.newDrawing.id,        
         transformMatrix: null,
         estimateId: this.estimateId,
-        completedSuccesfully: null
+        completedSuccessfully: null
       }
     });
 
@@ -163,12 +163,12 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
   showDrawingVersioningResults(results: VersionDrawingRequest[]) {
     const drawingVersioningResults = {      
-      totalSuccesses: results.filter(r => r.completedSuccesfully === true).length,
-      totalFailures: results.filter(r => r.completedSuccesfully === false).length,
+      totalSuccesses: results.filter(r => r.completedSuccessfully === true).length,
+      totalFailures: results.filter(r => r.completedSuccessfully === false).length,
       failures: []
     };
     results.forEach(result => {
-      if (!result.completedSuccesfully){
+      if (!result.completedSuccessfully){
         drawingVersioningResults.failures.push({ 
           correlationId: result.correlationId,
           originalDrawingId: result.originalDrawingId, 
@@ -193,8 +193,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       //will need to be moved to only clear down the requests on success when retry functionality is implemented
       this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
     }
-}
-
+  }
 
   onCancelDrawingVersioning(){
     this.inProgressDialogVisible = false;

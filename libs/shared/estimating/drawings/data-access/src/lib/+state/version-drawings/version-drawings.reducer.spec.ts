@@ -8,7 +8,7 @@ import {
 
 describe('versionDrawingsReducer', () => {
   describe('orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully', () => {
-    it(`should find the request with the returned correlation Id and set completedSuccesfully to true `, () => {
+    it(`should find the request with the returned correlation Id and set completedSuccessfully to true `, () => {
       const state = {
         ...initialVersionDrawingsState,
       };
@@ -20,7 +20,7 @@ describe('versionDrawingsReducer', () => {
             revisedDrawingId: 'rev_123',
             transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
             estimateId: 'estimateId',
-            completedSuccesfully: null
+            completedSuccessfully: null
         },
         {
           correlationId: 'corr_567',
@@ -28,7 +28,7 @@ describe('versionDrawingsReducer', () => {
           revisedDrawingId: 'rev_567',
           transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
           estimateId: 'estimateId',
-          completedSuccesfully: null
+          completedSuccessfully: null
         },
       ];
       
@@ -43,7 +43,7 @@ describe('versionDrawingsReducer', () => {
             revisedDrawingId: 'rev_123',
             transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
             estimateId: 'estimateId',
-            completedSuccesfully: null
+            completedSuccessfully: null
         },
         {
           correlationId: 'corr_567',
@@ -51,7 +51,7 @@ describe('versionDrawingsReducer', () => {
           revisedDrawingId: 'rev_567',
           transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
           estimateId: 'estimateId',
-          completedSuccesfully: true
+          completedSuccessfully: true
         },
       ]);
     });
@@ -68,7 +68,7 @@ describe('versionDrawingsReducer', () => {
             revisedDrawingId: 'rev_123',
             transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
             estimateId: 'estimateId',
-            completedSuccesfully: null
+            completedSuccessfully: null
         },
         {
           correlationId: 'corr_567',
@@ -76,7 +76,7 @@ describe('versionDrawingsReducer', () => {
           revisedDrawingId: 'rev_567',
           transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
           estimateId: 'estimateId',
-          completedSuccesfully: null
+          completedSuccessfully: null
         },
       ];
       
@@ -91,7 +91,7 @@ describe('versionDrawingsReducer', () => {
             revisedDrawingId: 'rev_123',
             transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
             estimateId: 'estimateId',
-            completedSuccesfully: null
+            completedSuccessfully: null
         },
         {
           correlationId: 'corr_567',
@@ -99,14 +99,14 @@ describe('versionDrawingsReducer', () => {
           revisedDrawingId: 'rev_567',
           transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
           estimateId: 'estimateId',
-          completedSuccesfully: null
+          completedSuccessfully: null
         },
       ]);
     });
   });
 
   describe('orchestrateCopyAnnotationsToNewDrawingRequestError', () => {
-    it(`should find the request with the returned correlation Id and set completedSuccesfully to false `, () => {
+    it(`should find the request with the returned correlation Id and set completedSuccessfully to false `, () => {
       const state = {
         ...initialVersionDrawingsState,
       };
@@ -118,7 +118,7 @@ describe('versionDrawingsReducer', () => {
             revisedDrawingId: 'rev_123',
             transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
             estimateId: 'estimateId',
-            completedSuccesfully: null
+            completedSuccessfully: null
         },
         {
           correlationId: 'corr_567',
@@ -126,7 +126,7 @@ describe('versionDrawingsReducer', () => {
           revisedDrawingId: 'rev_567',
           transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
           estimateId: 'estimateId',
-          completedSuccesfully: null
+          completedSuccessfully: null
         },
       ];
       
@@ -141,7 +141,7 @@ describe('versionDrawingsReducer', () => {
             revisedDrawingId: 'rev_123',
             transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
             estimateId: 'estimateId',
-            completedSuccesfully: null
+            completedSuccessfully: null
         },
         {
           correlationId: 'corr_567',
@@ -149,7 +149,7 @@ describe('versionDrawingsReducer', () => {
           revisedDrawingId: 'rev_567',
           transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
           estimateId: 'estimateId',
-          completedSuccesfully: false
+          completedSuccessfully: false
         },
       ]);
     });
@@ -214,7 +214,7 @@ describe('versionDrawingsReducer', () => {
             revisedDrawingId: 'rev_123',
             transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
             estimateId: 'estimateId',
-            completedSuccesfully: null
+            completedSuccessfully: null
         },
         {
           correlationId: 'corr_567',
@@ -222,7 +222,7 @@ describe('versionDrawingsReducer', () => {
           revisedDrawingId: 'rev_567',
           transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
           estimateId: 'estimateId',
-          completedSuccesfully: null
+          completedSuccessfully: null
         },
       ];
       

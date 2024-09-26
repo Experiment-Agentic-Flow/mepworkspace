@@ -47,14 +47,14 @@ const reducer = createReducer(
   })
 );
 
-function updateRequestsInProgress(requestsInProgress: VersionDrawingRequest[], correlationId: string, completedSuccesfully: boolean) {
+function updateRequestsInProgress(requestsInProgress: VersionDrawingRequest[], correlationId: string, completedSuccessfully: boolean) {
   const updateRequestsState = [...requestsInProgress]
   const requestIndex = updateRequestsState.findIndex(request => request.correlationId === correlationId);
   if (requestIndex === -1) {
     return updateRequestsState;
   }
   const request = {...updateRequestsState.splice(requestIndex, 1)[0]};
-  request.completedSuccesfully = completedSuccesfully;
+  request.completedSuccessfully = completedSuccessfully;
   updateRequestsState.push(request);
   return updateRequestsState;
 }

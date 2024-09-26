@@ -258,7 +258,7 @@ describe('CompareDrawingsComponent', () => {
         };
 
         versionDrawingsApi.requestsInProgress$ = of([<any>{        
-          completedSuccesfully: true,
+          completedSuccessfully: true,
           originalDrawingId: '123456'        
         }]);
 
@@ -286,7 +286,7 @@ describe('CompareDrawingsComponent', () => {
         };
 
         versionDrawingsApi.requestsInProgress$ = of([<any>{        
-          completedSuccesfully: false,
+          completedSuccessfully: false,
           originalDrawingId: '123456'        
         }]);
 
@@ -306,7 +306,7 @@ describe('CompareDrawingsComponent', () => {
         component.featureDrawingVersioningSagaEnabled = false;
 
         versionDrawingsApi.requestsInProgress$ = of([<any>{        
-          completedSuccesfully: true,
+          completedSuccessfully: true,
           originalDrawingId: '123456' ,
           estimatedId: 'Est_1234'
         }]);
@@ -334,7 +334,7 @@ describe('CompareDrawingsComponent', () => {
         jest.spyOn(drawingsApi, 'selectDrawing').mockReturnValue();
 
         versionDrawingsApi.requestsInProgress$ = of([<any>{        
-          completedSuccesfully: 'completed',
+          completedSuccessfully: 'completed',
           originalDrawingId: '' ,
           estimatedId: ''
         }]);
@@ -363,7 +363,7 @@ describe('CompareDrawingsComponent', () => {
         };
 
         versionDrawingsApi.requestsInProgress$ = of([<any>{        
-          completedSuccesfully: null,
+          completedSuccessfully: null,
           originalDrawingId: '123456'        
         }]);
 
@@ -1522,7 +1522,7 @@ describe('CompareDrawingsComponent', () => {
         revisedDrawingId: 'rev_5678',
         transformMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
         estimateId: 'Est_56789',
-        completedSuccesfully: null
+        completedSuccessfully: null
       })]);
     });
 

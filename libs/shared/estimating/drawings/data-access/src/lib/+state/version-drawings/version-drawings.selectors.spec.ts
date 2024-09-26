@@ -13,7 +13,7 @@ describe('VersionDrawingsSelectors', () => {
           revisedDrawingId: 'rev_567',
           transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
           estimateId: 'estimateId',
-          completedSuccesfully: true
+          completedSuccessfully: true
         }]
       } 
     }
@@ -28,7 +28,7 @@ describe('VersionDrawingsSelectors', () => {
       revisedDrawingId: 'rev_567',
       transformMatrix: {a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6},
       estimateId: 'estimateId',
-      completedSuccesfully: true
+      completedSuccessfully: true
     }]);
   });
 });
