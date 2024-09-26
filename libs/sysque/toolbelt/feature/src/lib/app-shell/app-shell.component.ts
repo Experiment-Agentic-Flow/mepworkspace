@@ -188,25 +188,25 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public getPopupMessageType(): string {
     if (this.isProcessingNoAccess) {
-      return 'ProcessingNoAccess';
+      return GlobalConstants.PROCESSING_NO_ACCESS;
     }
     if (this.isProcessingNoActiveDocument) {
-      return 'ProcessingNoActiveDocument';
+      return GlobalConstants.PROCESSING_NO_ACTIVE_DOCUMENT;
     }
     if (this.isWorksharingSyncNecessary) {
-      return 'SyncNecessary';
+      return GlobalConstants.WORKSHARING_SYNC;
     }
     if (this.isDuplicateTypeNotFound) {
-      return 'NoDuplicateType';
+      return GlobalConstants.NO_DUPLICATE_TYPE;
     }
     if (this.isProcessingExtendTrimError) {
-      return 'ProcessingExtendTrimError';
+      return GlobalConstants.PROCESSING_EXTEND_TRIM_ERROR;
     }
     if (this.isProcessingConduitRunsBendAngleError) {
-      return 'ProcessingConduitRunsBendAngleError';
+      return GlobalConstants.PROCESSING_CONDUIT_RUNS_BEND_ANGLE_ERROR;
     }
     if (this.isProcessingConduitRunsAngleError) {
-      return 'ProcessingConduitRunsAngleError';
+      return GlobalConstants.PROCESSING_CONDUIT_RUNS_ANGLE_ERROR;
     }
     if (this.isSelectionMismatchCableTray) {
       return GlobalConstants.SELECTION_MISMATCH_CABLETRAY;
@@ -238,7 +238,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     if (this.isConduitFillExceeds40PercentCheckingOrNotError) {
       return GlobalConstants.CONDUITFILL_EXCEEDING_40PERCENT_CHECKING;
     }
-    if(this.isUnableToProcessFittingsError){
+    if (this.isUnableToProcessFittingsError){
       return GlobalConstants.UNABLE_TO_PROCESS_FITTINGS_ERROR;
     }
   }
@@ -397,7 +397,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public okClickPopupMessage(messageType: string): void {
     switch (messageType) {
-      case GlobalConstants.DUPLICATE:
+      case GlobalConstants.NO_DUPLICATE_TYPE:
         this.worksharingService.setDefaultTypeNotFoundForDuplicate(false);
         break;
       case GlobalConstants.WORKSHARING_SYNC:
@@ -409,7 +409,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
       case GlobalConstants.PROCESSING_NO_ACTIVE_DOCUMENT:
         this.processingService.setProcessingNoActiveDocument(false);
         break;
-
       case GlobalConstants.PROCESSING_EXTEND_TRIM_ERROR:
         this.processingService.setProcessingExtendTrimError(false);
         break;
@@ -520,16 +519,17 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
 
     if(event.key === GlobalConstants.DOWNLOAD_GENERIC_FAMILIES){
-      const response = JSON.parse(event.newValue);
-      if(response === 'true') {
-        this.isLoading = true;
-        this.progressBarTitle = GlobalConstants.Downloading;
-        this.progressBarBody = GlobalConstants.GenericFamilies;
-        this.cd.detectChanges();
-      } else if(response === 'false') {
-        this.isLoading = false;
-        this.checkIfMissingFamilies();
-      }
+      this.isLoading = true;
+      this.progressBarTitle = GlobalConstants.Downloading;
+      this.progressBarBody = GlobalConstants.GenericFamilies;
+      this.cd.detectChanges();
+    }
+
+    if(event.key === GlobalConstants.CHECK_MISSING_FAMILIES){
+      this.isLoading = false;
+      this.cd.detectChanges();
+      let response = event.newValue === 'true' ? DownloadFamiliesReturnCodes.Download : DownloadFamiliesReturnCodes.NotDownload;
+      this.checkIfMissingFamilies(response);
     }
 
     if (event.key === GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE) {
@@ -1106,38 +1106,25 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   //#region Download logic
 
-  private checkIfMissingFamilies(): void {
-    this.facade
-      .checkIfMissingFamilies()
-      .pipe(takeUntil(this.closed$))
-      .subscribe((downloadResponse) => {
-        switch (downloadResponse) {
-          case DownloadFamiliesReturnCodes.Download:
-            this.areMissing = true;
-            this.isError = false;
-            this.confirmationButton = GlobalConstants.Yes;
-            this.isDisapprovalButtonDisabled = false;
-            this.disapprovalButton = GlobalConstants.No;
-            this.dialogTitle = GlobalConstants.DownloadMissingFamiliesTitle;
-            this.dialogBody = GlobalConstants.DownloadMissingFamiliesBody;
-            this.downloadType = GlobalConstants.MissingFamiliesType;
-            break;
-          case DownloadFamiliesReturnCodes.NotDownload:
-            this.areMissing = false;
-            this.isError = false;
-            this.checkInvalidShortcuts();
-            break;
-          case DownloadFamiliesReturnCodes.Error:
-            this.areMissing = false;
-            this.isError = true;
-            this.dialogTitle = GlobalConstants.TitleForUnableToDownloadMissingFamilies;
-            this.dialogBody = GlobalConstants.BodyForUnableToDownloadMissingFamilies;
-            this.confirmationButton = GlobalConstants.Dismiss;
-            this.isDisapprovalButtonDisabled = true;
-            break;
-        }
-        this.cd.detectChanges();
-      });
+  private checkIfMissingFamilies(downloadResponse: DownloadFamiliesReturnCodes): void {
+    switch (downloadResponse) {
+      case DownloadFamiliesReturnCodes.Download:
+        this.areMissing = true;
+        this.isError = false;
+        this.confirmationButton = GlobalConstants.Yes;
+        this.isDisapprovalButtonDisabled = false;
+        this.disapprovalButton = GlobalConstants.No;
+        this.dialogTitle = GlobalConstants.DownloadMissingFamiliesTitle;
+        this.dialogBody = GlobalConstants.DownloadMissingFamiliesBody;
+        this.downloadType = GlobalConstants.MissingFamiliesType;
+        break;
+      case DownloadFamiliesReturnCodes.NotDownload:
+        this.areMissing = false;
+        this.isError = false;
+        this.checkInvalidShortcuts();
+        break;
+    }
+    this.cd.detectChanges();
   }
 
   /**

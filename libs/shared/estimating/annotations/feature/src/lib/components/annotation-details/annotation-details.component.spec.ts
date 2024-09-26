@@ -100,6 +100,17 @@ describe('AnnotationDetailsComponent', () => {
     expect(createComponent()).toBeTruthy();
   });
 
+  describe('ngOnDestroy', () => {
+    it('should call next on the unsubscribe subject', () => {
+      createComponent();
+      jest.spyOn(component.unsubscribe, 'next');
+
+      component.ngOnDestroy();
+
+      expect(component.unsubscribe.next).toHaveBeenCalled();
+    });
+  });
+
   describe('adderInfo$', () => {
     it('should be used to display list of adder info', () => {
       stateService.selectedDrawing$ = of({

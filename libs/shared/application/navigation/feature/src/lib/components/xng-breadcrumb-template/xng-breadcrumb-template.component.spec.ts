@@ -1,4 +1,4 @@
-import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -13,8 +13,8 @@ describe('XngBreadcrumbTemplateComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       declarations: [XngBreadcrumbTemplateComponent],
     }).compileComponents();
@@ -76,20 +76,19 @@ describe('XngBreadcrumbTemplateComponent', () => {
     component.breadCrumbs = [
       {
         name: 'Projects',
-        path: '/projects'
+        path: '/projects',
       },
     ];
-
     fixture.detectChanges();
 
-    const breadcrumbText = fixture.debugElement.query(By.css('.breadcrumb')).nativeElement.innerText;
+    const breadcrumbText = fixture.debugElement.query(By.css('.breadcrumb')).nativeElement.textContent.trim();
 
     expect(breadcrumbText).toEqual(component.breadCrumbs[0].name);
   });
 
   it('breadcrumbNavigateTo should call router navigate if parentUrl is undefined', () => {
     const router = TestBed.inject(Router);
-    const navigateSpy = spyOn(router, 'navigate');
+    const navigateSpy = jest.spyOn(router, 'navigate');
 
     const url = '/estimates';
     const fixture = TestBed.createComponent(XngBreadcrumbTemplateComponent);
@@ -99,19 +98,22 @@ describe('XngBreadcrumbTemplateComponent', () => {
     expect(navigateSpy).toHaveBeenCalledWith([url]);
   });
 
-  it('breadcrumbNavigateTo should call router navigateByUrl and then navigate if parentUrl is defined', fakeAsync(() => {
+  it('breadcrumbNavigateTo should call router navigateByUrl and then navigate if parentUrl is defined', () => {
+    jest.useFakeTimers();
     const router = TestBed.inject(Router);
-    const navigateSpy = spyOn(router, 'navigate');
-    const navigateByUrlSpy = spyOn(router, 'navigateByUrl').and.returnValue(Promise.resolve(true));
+    const navigateSpy = jest.spyOn(router, 'navigate');
+    const navigateByUrlSpy = jest.spyOn(router, 'navigateByUrl').mockReturnValue(Promise.resolve(true));
 
     const url = '/estimates';
     const parentUrl = '/parentUrl';
     const fixture = TestBed.createComponent(XngBreadcrumbTemplateComponent);
     const component = fixture.componentInstance;
     component.breadcrumbNavigateTo(url, parentUrl);
-    flush();
+    jest.advanceTimersByTime(1000);
 
-    expect(navigateByUrlSpy).toHaveBeenCalledWith(parentUrl, { skipLocationChange: true });
-    expect(navigateSpy).toHaveBeenCalledWith([url]);
-  }));
+    return Promise.resolve().then(() => {
+      expect(navigateByUrlSpy).toHaveBeenCalledWith(parentUrl, { skipLocationChange: true });
+      expect(navigateSpy).toHaveBeenCalledWith([url]);
+    });
+  });
 });

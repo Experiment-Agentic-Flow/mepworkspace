@@ -70,7 +70,6 @@ describe('AppShellComponent', () => {
     sendPopupRoutingAction: jest.fn(),
     updateLocalStorage: jest.fn(),
     getExistingFittings: jest.fn(),
-    checkIfMissingFamilies: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
     checkIfUnreferencedFamilies: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
     downloadUnreferencedFamilies: jest.fn().mockReturnValue(true),
     updateGenericFittings: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Error))
@@ -2133,6 +2132,21 @@ describe('AppShellComponent', () => {
   });
 
   it('should handle storage event for MSG_TITLE', () => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE
+    });
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(component.isTetherConfiguration).toBeTruthy();
+    expect(component.popupDialogTitle).toBe(GlobalConstants.TetherConfigurationTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.TetherConfigurationText);
+  });
+
+  it('should handle storage event for MSG_TITLE', () => {
     const alertMessage = 'Test warning message';
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.MSG_TITLE,
@@ -2563,13 +2577,12 @@ describe('AppShellComponent', () => {
     expect(component.progressBarBody).toBe(GlobalConstants.GenericFamilies);
   }));
 
-  it('should handle ENDED_DOWNLOADING_GENERIC_FAMILIES event with status Download', fakeAsync(() => {
+  it('should handle CHECK_MISSING_FAMILIES event with status Download', fakeAsync(() => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES,
-      newValue: JSON.stringify('false')
+      key: GlobalConstants.CHECK_MISSING_FAMILIES,
+      newValue: 'true'
     });
-    jest.spyOn(appShellFacade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
     
     // Act
     component.handleStorageEvent(event);
@@ -2585,14 +2598,13 @@ describe('AppShellComponent', () => {
     expect(component.dialogBody).toBe(GlobalConstants.DownloadMissingFamiliesBody);
   }));
 
-  it('should handle ENDED_DOWNLOADING_GENERIC_FAMILIES event with status NotDownload', fakeAsync(() => {
+  it('should handle CHECK_MISSING_FAMILIES event with status NotDownload', fakeAsync(() => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES,
-      newValue: JSON.stringify('false')
+      key: GlobalConstants.CHECK_MISSING_FAMILIES,
+      newValue: 'false'
     });
-    const spy = jest.spyOn(appShellFacade, 'checkInvalidShortcuts').mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
-    jest.spyOn(appShellFacade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.NotDownload));
+    jest.spyOn(appShellFacade, 'checkInvalidShortcuts').mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
     
     // Act
     component.handleStorageEvent(event);
@@ -2604,29 +2616,7 @@ describe('AppShellComponent', () => {
     // Assert
     expect(component.isLoading).toBeFalsy();
     expect(component.areMissing).toBeFalsy();
-    expect(spy).toHaveBeenCalled();
-  }));
-
-  it('should handle ENDED_DOWNLOADING_GENERIC_FAMILIES event with status Error', fakeAsync(() => {
-    // Arrange
-    const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.DOWNLOAD_GENERIC_FAMILIES,
-      newValue: JSON.stringify('false')
-    });
-    jest.spyOn(appShellFacade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Error));
-    
-    // Act
-    component.handleStorageEvent(event);
-
-    tick(1501);
-    discardPeriodicTasks();
-    fixture.detectChanges();
-    
-    // Assert
-    expect(component.isLoading).toBeFalsy();
-    expect(component.isError).toBeTruthy();
-    expect(component.dialogTitle).toBe(GlobalConstants.TitleForUnableToDownloadMissingFamilies);
-    expect(component.dialogBody).toBe(GlobalConstants.BodyForUnableToDownloadMissingFamilies);
+    expect(appShellFacade.checkInvalidShortcuts).toHaveBeenCalled();
   }));
 
   it('should download missing families', fakeAsync(() => {
@@ -2824,4 +2814,47 @@ describe('AppShellComponent', () => {
     expect(component.dialogTitle).toBe(GlobalConstants.TitleForEditDuplicateElectricalItem);
     expect(component.dialogBody).toBe(GlobalConstants.BodyForEditDuplicateElectricalItem);
    });
+   it('should return PROCESSING_NO_ACCESS when isProcessingNoAccess is true', () => {
+    component.isProcessingNoAccess = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.PROCESSING_NO_ACCESS);
+  });
+
+  it('should return PROCESSING_NO_ACTIVE_DOCUMENT when isProcessingNoActiveDocument is true', () => {
+    component.isProcessingNoActiveDocument = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.PROCESSING_NO_ACTIVE_DOCUMENT);
+  });
+
+  it('should return WORKSHARING_SYNC when isWorksharingSyncNecessary is true', () => {
+    component.isWorksharingSyncNecessary = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.WORKSHARING_SYNC);
+  });
+
+  it('should return NO_DUPLICATE_TYPE when isDuplicateTypeNotFound is true', () => {
+    component.isDuplicateTypeNotFound = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.NO_DUPLICATE_TYPE);
+  });
+
+  it('should return PROCESSING_EXTEND_TRIM_ERROR when isProcessingExtendTrimError is true', () => {
+    component.isProcessingExtendTrimError = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.PROCESSING_EXTEND_TRIM_ERROR);
+  });
+
+  it('should return PROCESSING_CONDUIT_RUNS_BEND_ANGLE_ERROR when isProcessingConduitRunsBendAngleError is true', () => {
+    component.isProcessingConduitRunsBendAngleError = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.PROCESSING_CONDUIT_RUNS_BEND_ANGLE_ERROR);
+  });
+
+  it('should reset elementMovementDialog and hide element movement dialog on onShiftValueOk call', () => {
+    // Arrange
+    component.elementMovementDialog = 'Some dialog text';
+    component.showElementMovement = true;
+
+    // Act
+    component.onShiftValueOk();
+
+    // Assert
+    expect(component.elementMovementDialog).toBe('');
+    expect(component.showElementMovement).toBe(false);
+  });
+
 });

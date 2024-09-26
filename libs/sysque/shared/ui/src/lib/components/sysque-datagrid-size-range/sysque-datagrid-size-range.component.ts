@@ -93,8 +93,11 @@ export class SysqueDatagridSizeRangeComponent implements OnInit {
   }
 
   public onCellPrepared(event: any): void {
-        event.row.data[event.dataField] = event.displayValue ?? 0;
-        this.dataGrid = { ...this.dataGrid, sizeRangeItems: this.dataGrid.sizeRangeItems };
-        this.cellValueChanged.emit();
+    if (event.row === undefined) {
+      return;
+    }
+    event.row.data[event.dataField] = event.displayValue ?? 0;
+    this.dataGrid = { ...this.dataGrid, sizeRangeItems: this.dataGrid.sizeRangeItems };
+    this.cellValueChanged.emit();
   }
 }

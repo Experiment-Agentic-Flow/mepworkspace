@@ -6,11 +6,12 @@
 @import 'trimbleThemes/core/inputs.scss';
 
 @import './styles/theme.scss';
+@import './styles/ferguson-colors';
 
 html,
 body {
   color: $col_trimble_gray;
-  background-color: $col_gray_0;
+  background-color: $primary-prog-grey1;
   font-family: $primary-font;
   font-size: $font-size-regular;
   position: relative;

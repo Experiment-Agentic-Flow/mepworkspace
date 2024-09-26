@@ -63,7 +63,7 @@ export class EstimateDataService {
     return this.httpClient.put<Estimate>(this.estimateDataURI + '/estimate', estimate, this.requestOptions);
   }
 
-  createEstimateJob(
+  createEstimateSaga(
     estimate: Estimate,
     isNewProject: boolean,
     projectInfo: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
