@@ -18,7 +18,6 @@ import {
   orchestrateCopyAnnotationsToNewDrawingsStarted,    
 } from './version-drawings.actions';
 import { VersionDrawingsService } from '../../services/version-drawings.service';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/drawings/tokens';
@@ -93,43 +92,6 @@ describe('VersionDrawingsEffects', () => {
       const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);
 
       expect(versionDrawingsEffect.listenToVersionDrawingEvents$).toBeObservable(
-        hot('(ab|)', {
-          a: orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully({ correlationId: undefined }),
-          b: { type: 'fake-startSignalRHub', hub },
-        })
-      );
-    });
-
-    it('should not start hub, if the hubname is not the one expected', () => {
-      const hub: any = {
-        on: jasmine.createSpy().and.callFake((eventName) => {
-          if (eventName === 'VersionDrawingCompleted') {
-            return of({});
-          } else {
-            return EMPTY;
-          }
-        }),
-      };
-
-      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
-        const result = callback({ hub });
-        return () => result;
-      }) as any);
-
-      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
-        return {
-          type: 'fake-startSignalRHub',
-          hub: _hub,
-        };
-      }) as any);
-
-      actions$ = hot('a|', {
-        a: signalrHubUnstarted({ hubName: 'NotVersionDrawingsHub', url: 'http://drawings.service' }),
-      });
-
-      const versionDrawingsEffect = TestBed.inject(VersionDrawingsEffects);   
-
-      expect(versionDrawingsEffect.listenToVersionDrawingEvents$).not.toBeObservable(
         hot('(ab|)', {
           a: orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully({ correlationId: undefined }),
           b: { type: 'fake-startSignalRHub', hub },

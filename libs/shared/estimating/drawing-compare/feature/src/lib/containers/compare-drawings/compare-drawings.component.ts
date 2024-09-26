@@ -135,8 +135,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         this.versionDrawingsApi.requestsInProgress$.pipe(
           takeUntil(this.unsubscribe$))
           .subscribe((requestsInProgress) => {
-            if (requestsInProgress.length > 0 && requestsInProgress.filter(r => r.completedSuccesfully === null).length === 0) {
-              if (requestsInProgress[0].completedSuccesfully) {  
+            if (requestsInProgress.length > 0 && requestsInProgress.filter(r => r.completedSuccessfully === null).length === 0) {
+              if (requestsInProgress[0].completedSuccessfully) {  
                 //wait for drawings to refresh before deactivating drawing compare mode
                 this.drawingsApi.allActiveDrawings$.pipe(
                   skip(1),
@@ -214,7 +214,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           revisedDrawingId: revisedDrawing.id,
           transformMatrix: this.currentMatrix,
           estimateId: this.estimateId,
-          completedSuccesfully: null
+          completedSuccessfully: null
         }]
         );
       }
