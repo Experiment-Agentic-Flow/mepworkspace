@@ -2,9 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
-import { Subscription, take } from 'rxjs';
+import { Subscription } from 'rxjs';
 import {
   FITTING_TREE_VIEW_FACADE_TOKEN,
   IFittingTreeViewFacade,
@@ -17,10 +17,12 @@ import { GlobalConstants } from '../../../constants/global-constants';
   templateUrl: './fitting-tree-view.component.html',
   styleUrls: ['./fitting-tree-view.component.scss'],
 })
-export class FittingTreeViewComponent implements OnInit, OnDestroy {
-  @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
+export class FittingTreeViewComponent implements OnInit, OnDestroy, AfterViewInit {
+  @ViewChild(DxTreeViewComponent) treeView: DxTreeViewComponent;
+  @ViewChild('treeContainer', { static: false }) treeContainer: ElementRef;
   dataSource: FittingTreeView[] = [];
   subscription: Subscription;
+  private previousScrollPosition: number = 0;
 
   constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade) {}
 
@@ -36,6 +38,29 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy {
     });
 
     this.fittingTreeViewFacade.setFittingTreeViewInstance(this);
+  }
+
+  public ngAfterViewInit(): void {
+    this.treeView.instance.on('itemExpanded', (e) => this.handleItemAction(e, 'expand'));
+    this.treeView.instance.on('itemCollapsed', (e) => this.handleItemAction(e, 'collapse'));
+  }
+
+  public handleItemAction(e: any, action: 'expand' | 'collapse'): void {
+    this.previousScrollPosition = this.treeContainer.nativeElement.scrollTop;
+
+    if (action === 'expand') {
+      this.onItemExpanded(e.node);
+    } else if (action === 'collapse') {
+      this.onItemCollapsed(e.node);
+    }
+
+    setTimeout(() => {
+      this.restoreScrollPosition();
+    }, 0);
+  }
+
+  private restoreScrollPosition(): void {
+    this.treeContainer.nativeElement.scrollTop = this.previousScrollPosition;
   }
 
   public async onItemExpanded(e: any): Promise<void> {
