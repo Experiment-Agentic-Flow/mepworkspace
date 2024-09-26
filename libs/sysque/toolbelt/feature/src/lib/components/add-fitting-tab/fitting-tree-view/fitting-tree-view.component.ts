@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { AfterViewInit, Component, ElementRef, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
 import { Subscription } from 'rxjs';
 import {
@@ -17,7 +17,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
   templateUrl: './fitting-tree-view.component.html',
   styleUrls: ['./fitting-tree-view.component.scss'],
 })
-export class FittingTreeViewComponent implements OnInit, OnDestroy, AfterViewInit {
+export class FittingTreeViewComponent implements OnInit, OnDestroy {
   @ViewChild(DxTreeViewComponent) treeView: DxTreeViewComponent;
   @ViewChild('treeContainer', { static: false }) treeContainer: ElementRef;
   dataSource: FittingTreeView[] = [];
@@ -35,14 +35,12 @@ export class FittingTreeViewComponent implements OnInit, OnDestroy, AfterViewIni
       if (key === GlobalConstants.SELECTED_TAB_TREE_VIEW) {
         this.treeView.instance.collapseAll();
       }
+      this.fittingTreeViewFacade.setFittingTreeViewInstance(this);
+      if (this.treeView && this.treeView.instance) {
+        this.treeView.instance.on('itemExpanded', (e) => this.handleItemAction(e, 'expand'));
+        this.treeView.instance.on('itemCollapsed', (e) => this.handleItemAction(e, 'collapse'));
+      }
     });
-
-    this.fittingTreeViewFacade.setFittingTreeViewInstance(this);
-  }
-
-  public ngAfterViewInit(): void {
-    this.treeView.instance.on('itemExpanded', (e) => this.handleItemAction(e, 'expand'));
-    this.treeView.instance.on('itemCollapsed', (e) => this.handleItemAction(e, 'collapse'));
   }
 
   public handleItemAction(e: any, action: 'expand' | 'collapse'): void {
