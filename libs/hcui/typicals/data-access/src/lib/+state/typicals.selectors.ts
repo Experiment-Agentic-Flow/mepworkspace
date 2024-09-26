@@ -11,5 +11,5 @@ export const typicalsQuery = {
   getIsTypicalSuccessfullyCreated,
   getIsExistingTypical,
   getIsTypicalSuccessfullyUpdated,
-  getIsErrorOnTypical: getIsErrorOnTypical,
+getIsErrorOnTypical,
 };
