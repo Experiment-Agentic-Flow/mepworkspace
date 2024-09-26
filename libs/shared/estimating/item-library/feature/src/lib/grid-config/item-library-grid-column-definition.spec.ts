@@ -70,6 +70,29 @@ describe('ItemLibraryGridColumnDefinition', () => {
     expect(columns.every((c) => c.allowEditing)).toBeTruthy();
   });
 
+  it('should provide columns with correct data fields - isMigrateLegacyItemsEnabled set on true', () => {
+    const columns = subject.getColumns(false, true);
+    const expectedDataFields = [
+      'description',
+      'itemProps.catalogNumber',
+      'itemProps.itemType',
+      'itemProps.laborHours',
+      'itemProps.laborQuantity',
+      'itemProps.manufacturer',
+      'itemProps.material',
+      'itemProps.measureType',
+      'itemProps.unitPrice',
+      'itemProps.netPrice',
+      'itemProps.priceQuantity',
+      'itemProps.size',
+    ];
+    const actualDataFields = columns.map((c) => c.dataField);
+
+    actualDataFields.sort();
+    expectedDataFields.sort();
+    expect(expectedDataFields).toEqual(expect.arrayContaining(actualDataFields));
+  });
+
   it('should provide columns with correct data fields - multiple labor', () => {
     const columns = subject.getColumns(true, false);
     const expectedDataFields = [
@@ -101,6 +124,35 @@ describe('ItemLibraryGridColumnDefinition', () => {
     const columns = subject.getColumns(true, false);
     expect(columns.every((c) => c.allowEditing)).toBeTruthy();
   });
+
+  it('should provide columns with correct data fields - multiple labor and isMigrateLegacyItemsEnabled set on true', () => {
+    const columns = subject.getColumns(true, false);
+    const expectedDataFields = [
+      'description',
+      'itemProps.catalogNumber',
+      'itemProps.itemType',
+      'itemProps.laborHours',
+      'itemProps.labor2Hours',
+      'itemProps.labor3Hours',
+      'itemProps.necaNormal',
+      'itemProps.necaDifficult',
+      'itemProps.necaVeryDifficult',
+      'itemProps.laborQuantity',
+      'itemProps.manufacturer',
+      'itemProps.material',
+      'itemProps.measureType',
+      'itemProps.unitPrice',
+      'itemProps.netPrice',
+      'itemProps.priceQuantity',
+      'itemProps.size',
+    ];
+    const actualDataFields = columns.map((c) => c.dataField);
+
+    actualDataFields.sort();
+    expectedDataFields.sort();
+    expect(expectedDataFields).toEqual(expect.arrayContaining(actualDataFields));
+  });
+
 
   describe('Description', () => {
     const descriptionField = 'description';
@@ -199,7 +251,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
     it('should have a translated caption', () => {
       expect(column).toEqual(
         expect.objectContaining({
-          caption: 'itemLibrary.columns.price.caption',
+          caption: 'itemLibrary.columns.netPrice.caption',
         })
       );
     });
@@ -237,7 +289,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
               type: 'range',
               min: 0,
               max: 99999,
-              message: 'itemLibrary.columns.price.maxRangeError',
+              message: 'itemLibrary.columns.netPrice.maxRangeError',
             },
           ],
         })
