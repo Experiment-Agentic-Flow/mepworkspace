@@ -37,7 +37,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   constructor(
     private router: Router,
-    private navigationStateService: NavigationStateService,
+    public navigationStateService: NavigationStateService,
     private projectsFacade: SxmobileProjectsFacade,
     private projectsService: ProjectsService,
     private renderer: Renderer2,
@@ -65,6 +65,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.handleSearchIconVisibility();
     this.subscribeOnSearch();
     this.subscribeOnQuickListItemCount();
+    this.updateBadge(0);
   }
 
   private subscribeOnProjectId() {
@@ -127,6 +128,9 @@ export class AppComponent implements OnInit, OnDestroy {
       )
       .subscribe((data) => {
         this.navigationStateService.searchIconVisible = data['searchIconVisible'];
+        if (!this.navigationStateService.searchIconVisible) {
+          this.searchVisible = false;
+        }
         this.navigationStateService.projectsDropdownVisible =
           this.navigationStateService.projectsDropdownHiddenUrls.every((url) => this.router.url !== url);
         this.navigationStateService.setNavSettingsIcons();

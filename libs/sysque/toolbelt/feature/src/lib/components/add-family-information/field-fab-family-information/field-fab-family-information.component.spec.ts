@@ -143,6 +143,7 @@ describe('FieldFabFamilyInformation', () => {
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
       getEditFamilyInformationItem: jest.fn(),
+      setItemToAdd: jest.fn()
     };
 
     acrylicSurfaceService = {
@@ -183,6 +184,9 @@ describe('FieldFabFamilyInformation', () => {
     fixture = TestBed.createComponent(FieldFabFamilyInformation);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    jest.spyOn(component as any, 'setFamilyInformationData').mockImplementation(() => {});
+    jest.spyOn(component as any, 'handleMessages').mockImplementation(() => {});
+    jest.spyOn(component as any, 'initData').mockImplementation(() => {});
   });
 
   it('should create', () => {
@@ -192,6 +196,45 @@ describe('FieldFabFamilyInformation', () => {
   it('should have the correct initial properties', () => {
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe('');
+  });
+
+  it('should initialize connectors correctly', () => {
+    // Arrange
+    const mockConnectors = [{ connector: 'Connector1' }, { connector: 'Connector2' }];
+    jest.spyOn(addFamilyInformationFacade, 'getConduitConnectors').mockReturnValue(mockConnectors);
+
+    component.item = item; 
+    component.item.connectorCount = 2,
+    component.item.connectors = 'Connector1 x Connector2'
+    component.connectorsItems = [];
+
+    // Act
+    component.connectorsInit();
+
+    // Assert
+    expect(component.connectorsTitle).toBe(GlobalConstants.CONNECTORS_LABEL);
+    expect(component.areConnectorsVisible).toBe(true);
+    expect(component.connectorsItems.length).toBe(2);
+    expect(component.connectorsItems[0].label).toBe('C1');
+    expect(component.connectorsItems[0].data).toEqual(['Connector1', 'Connector2']);
+    expect(component.connectorsItems[0].selectedValue).toBe('Connector1');
+    expect(component.connectorsItems[1].label).toBe('C2');
+    expect(component.connectorsItems[1].data).toEqual(['Connector1', 'Connector2']);
+    expect(component.connectorsItems[1].selectedValue).toBe('Connector2');
+  });
+
+  it('should not initialize connectors if connectorCount is 0', () => {
+    // Arrange
+    component.item = item; 
+    component.item.connectorCount = 0,
+    component.item.connectors = ''
+    component.connectorsItems = [];
+
+    // Act
+    component.connectorsInit();
+
+    // Assert
+    expect(component.connectorsItems.length).toBe(0);
   });
 
   it('should call getUpdatedProjectParameters when doneClick is called', () => {
@@ -222,6 +265,71 @@ describe('FieldFabFamilyInformation', () => {
   
     // Assert
     expect(mockSpy).toHaveBeenCalled();
+  });
+
+  it('should return false and show alert if item name is empty', () => {
+    component.item.name = '' ;
+    jest.spyOn(component, 'showAlert');
+
+    const result = component.validateInput();
+
+    expect(result).toBe(false);
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.PLEASE_ENTER_CONDUIT_NAME, AlertType.Warning);
+  });
+
+  it('should return false and show alert if length is visible and item length is less than or equal to 0', () => {
+    component.item.name = 'Test'
+    component.item.length = '0';
+    component.isLengthVisible = true;
+    jest.spyOn(component, 'showAlert');
+
+    const result = component.validateInput();
+
+    expect(result).toBe(false);
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
+  });
+
+  it('should return true if item name is not empty and length is valid', () => {
+    component.item.name = 'Test'
+    component.item.length = '10';
+    component.isLengthVisible = true;
+
+    const result = component.validateInput();
+
+    expect(result).toBe(true);
+  });
+
+  it('should return true if length is not visible and item name is not empty', () => {
+    component.item.name = 'Test'
+    component.isLengthVisible = false;
+
+    const result = component.validateInput();
+
+    expect(result).toBe(true);
+  });
+
+  it('should set item using setItemToAdd when response.Data.IsFromAdd is true', () => {
+    const mockResponse = { Data: { IsFromAdd: true } };
+    const mockItem = { name: 'mockItem' };
+    addFamilyInformationFacade.getFamilyInformationResponse.mockReturnValue(mockResponse);
+    addFamilyInformationFacade.setItemToAdd.mockReturnValue(mockItem);
+
+    component.ngOnInit();
+
+    expect(addFamilyInformationFacade.setItemToAdd).toHaveBeenCalledWith(mockResponse.Data);
+    expect(component.item).toEqual(mockItem);
+  });
+
+  it('should set item using getFamilyInformationItem when response.Data.IsFromAdd is false', () => {
+    const mockResponse = { Data: { IsFromAdd: false } };
+    const mockItem = { name: 'mockItem' };
+    addFamilyInformationFacade.getFamilyInformationResponse.mockReturnValue(mockResponse);
+    addFamilyInformationFacade.getFamilyInformationItem.mockReturnValue(mockItem);
+
+    component.ngOnInit();
+
+    expect(addFamilyInformationFacade.getFamilyInformationItem).toHaveBeenCalled();
+    expect(component.item).toEqual(mockItem);
   });
 
   it('should call showWindow on the facade when ngOnInit is called', () => {
@@ -823,7 +931,8 @@ describe('FieldFabFamilyInformation', () => {
       guid: '',
       model: '',
       nominalSize: '',
-      userCustomFamilyID: ''
+      userCustomFamilyID: '',
+      isFromAdd: false
     };
 
     jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(patterns));
