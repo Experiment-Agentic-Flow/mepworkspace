@@ -22,6 +22,7 @@ import { SystemManagerRowTemplateComponent } from './system-manager-row-template
 import { DxoItemDraggingProperties } from './system-manager-types';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
+import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 // This component contains the implementation of the System Manager dialog
 @Component({
   selector: 'system-manager',
@@ -71,24 +72,32 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   private isShapeInfoNeeded = true;
 
   //Members used for the import button
+  public filePath: string;
   private selectedFileName: string;
   private validFileName: string;
-  private filePath: string;
   private readonly closed$ = new Subject<void>();
 
   //#endregion
 
-  constructor(@Inject(SYSTEM_MANAGER_FACADE_TOKEN) private systemManagerFacade: ISystemManagerFacade, private cdr: ChangeDetectorRef,) {}
+  constructor(
+    @Inject(SYSTEM_MANAGER_FACADE_TOKEN) private systemManagerFacade: ISystemManagerFacade,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   //#region Public methods
 
   public ngOnInit(): void {
+    // Set dockable key to false
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.DockableKey, false);
+
+    // Set system manager info
     this.data.addButton = GlobalConstants.AddSystemButton;
     this.data.importButton = GlobalConstants.ImportSystemsButton;
     this.data.columnsName = GlobalConstants.ColumnsName;
     this.data.exportButton = GlobalConstants.ExportButton;
     this.data.cancelRequestButton = GlobalConstants.CancelRequestButton;
     this.componentTitle = GlobalConstants.SYSTEM_MANAGER_DIALOG;
+
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
 
     // Get the visible and invisible systems
@@ -463,6 +472,12 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     // When the user starts dragging an item, the context menu will be closed
     this.hideContextMenu();
     this.cdr.detectChanges();
+    
+    // Prevent dragging when searching
+    if (this.isSearching) {
+      e.cancel = true; 
+      return;
+    }
 
     // The index of the dragged item will be stored
     this.draggedItemIndex = e.fromIndex;
@@ -473,8 +488,9 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @param event - The event object containing details of the search event.
    */
   public handleSearch(event: any): void {
-    if(event.fullName === 'searchValue'){
+    if (event.fullName === 'searchValue') {
       this.isSearching = event.value && event.value.length > 0;
+      this.cdr.detectChanges();
     }
   }
 
@@ -722,7 +738,9 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     switch (event.key) {
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
-        // If the import/create was successful, the visible and invisible systems will be updated
+      case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
+      case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
+        // If the create/import was successful, the visible and invisible systems and specific systems will be updated
         this.getVisibleInvisibleSystems();
         this.updateSpecificMenuSystems();
         break;
@@ -733,26 +751,8 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
         );
         this.specificMenuSystems = this.specificMenuSystems.filter((system) => system.label !== this.deletedSystemName);
         break;
-      case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
-        // If the system was renamed, the all systems list and the specific menu systems will be updated
-        this.getVisibleInvisibleSystems();
-        this.specificMenuSystems.forEach((specificSystem) => {
-          const matchingSystem = this.visibleInvisibleSystems.find((system) => system.order === specificSystem.order);
-          if (matchingSystem) {
-            specificSystem.label = matchingSystem.label;
-          }
-        });
-        break;
-      case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
-        // If the system was duplicated, the all systems list and the specific menu systems will be updated
-        this.getVisibleInvisibleSystems();
-        if (this.specificMenuSystems[0]?.shape === this.duplicateSystemShape) {
-          this.specificMenuSystems = this.visibleInvisibleSystems.filter(
-            (system) => system.shape === this.duplicateSystemShape
-          );
-        }
-        break;
     }
+    this.cdr.detectChanges();
   }
 
   /**
@@ -1027,14 +1027,14 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       this.visibleInvisibleSystems = this.visibleInvisibleSystems.map((system) => {
         return {
           ...system,
-          switchValue: this.systemsSwitched[this.isLabelInSystemsSwitched(system.label)].isSwitched
+          switchValue: this.systemsSwitched[this.isLabelInSystemsSwitched(system.label)].isSwitched,
         };
       });
     } else {
       this.specificMenuSystems = this.specificMenuSystems.map((system) => {
         return {
           ...system,
-          switchValue: this.systemsSwitched[this.isLabelInSystemsSwitched(system.label)].isSwitched
+          switchValue: this.systemsSwitched[this.isLabelInSystemsSwitched(system.label)].isSwitched,
         };
       });
     }
@@ -1059,7 +1059,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @returns - The index of the system in the systemsSwitched array
    */
   private isLabelInSystemsSwitched(label: string): number {
-    return this.systemsSwitched?.findIndex(system => system.label === label);
+    return this.systemsSwitched?.findIndex((system) => system.label === label);
   }
 
   /**
@@ -1076,7 +1076,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * Change the position of the systems based on the order
    */
   private changePositionOfSystems(): void {
-    this.visibleInvisibleSystems.forEach(fitting => {
+    this.visibleInvisibleSystems.forEach((fitting) => {
       fitting.index = fitting.order;
     });
   }
@@ -1084,9 +1084,9 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   /**
    * Hide the context menu for all systems
    */
-  private hideContextMenu(){
+  private hideContextMenu() {
     // For each row template, the context menu will be closed
-    this.rowTemplates.forEach(rowTemplate => {
+    this.rowTemplates.forEach((rowTemplate) => {
       rowTemplate.contextMenu.hideContextMenu();
     });
   }
@@ -1095,16 +1095,18 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * Update the specific menu systems
    */
   private updateSpecificMenuSystems(): void {
-    const length = this.visibleInvisibleSystems.length;
-    const newShape = this.visibleInvisibleSystems[length - 1].shape;
-    const specificShape = this.specificMenuSystems[0]?.shape;
-    const newSystem = this.visibleInvisibleSystems[length - 1];
-
-    // If the shape of the last system from the visibleInvisibleSystems (the new added) is the same with the shape from the specificMenuSystems
-    // The new system will be added to the specificMenuSystems
-    if(specificShape === newShape && !this.specificMenuSystems.find((system) => system.label === newSystem.label)){
-      this.specificMenuSystems.push(this.visibleInvisibleSystems[length - 1]);
+    if(this.allSystemsSelected){
+      return;
     }
+    const shape = this.specificMenuSystems[0]?.shape;
+
+    this.specificMenuSystems = [];
+    
+    this.visibleInvisibleSystems.forEach((system) => {
+      if(system.shape === shape){
+        this.specificMenuSystems.push({ ...system });
+      }
+    });
   }
 
   //#endregion

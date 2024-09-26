@@ -32,15 +32,22 @@ import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/component
 import { SysqueTextButtonModule } from '../../../../../../shared/ui/src/lib/components/sysque-text-button';
 import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { SystemManagerRowTemplateModule } from './system-manager-row-template';
+import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 
 describe('SystemManagerComponent', () => {
   let component: SystemManagerComponent;
   let fixture: ComponentFixture<SystemManagerComponent>;
   let systemManagerFacade: ISystemManagerFacade;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
   let event: Event;
   let cd: { detectChanges: jest.Mock };
 
   beforeEach(() => {
+    acrylicSurfaceService = {
+      show: jest.fn(),
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
+    
     systemManagerFacade = {
       getVisibleInvisibleSystems: jest.fn().mockReturnValue(of([])),
       onExportClick: jest.fn(),
@@ -69,16 +76,15 @@ describe('SystemManagerComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: SYSTEM_MANAGER_FACADE_TOKEN, useValue: systemManagerFacade },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
         { provide: ChangeDetectorRef, useValue: cd }
       ],
     }).compileComponents();
 
     systemManagerFacade = TestBed.inject(SYSTEM_MANAGER_FACADE_TOKEN);
-  });
-
-  beforeEach(() => {
     fixture = TestBed.createComponent(SystemManagerComponent);
     component = fixture.componentInstance;
+    acrylicSurfaceService = TestBed.inject(AcrylicSurfaceService) as jest.Mocked<AcrylicSurfaceService>;
     component.data = new SystemManagerInfo();
     component.visibleInvisibleSystems = [new SystemManagerRowVm('1', 'Shape1', false, 'System1', '1')];
     event = new Event('click');
@@ -569,7 +575,7 @@ describe('SystemManagerComponent', () => {
 
     component.onImportClick();
 
-    expect(systemManagerFacade.updateLocalStorage).not.toHaveBeenCalled();
+    expect(systemManagerFacade.updateLocalStorage).not.toHaveBeenCalledWith(GlobalConstants.IMPORT_SYSTEMS_FILE, component.filePath);
     expect(systemManagerFacade.onSystemManagerItemClick).not.toHaveBeenCalled();
   });
 
@@ -584,7 +590,7 @@ describe('SystemManagerComponent', () => {
     component.onImportClick();
 
     expect(spy).toHaveBeenCalledWith('Please select a valid SYSELECTRICAL file', AlertType.Warning);
-    expect(systemManagerFacade.updateLocalStorage).not.toHaveBeenCalled();
+    expect(systemManagerFacade.updateLocalStorage).not.toHaveBeenCalledWith(GlobalConstants.IMPORT_SYSTEMS_FILE, component.filePath);
   });
 
   it('should proceed with a valid .SYSELECTRICAL file', () => {
@@ -886,9 +892,10 @@ describe('SystemManagerComponent', () => {
         order: '1',
         switchValue: false,
         index: '',
-        shape: '',
+        shape: 'Conduit',
       },
     ];
+    component.allSystemsSelected = false;
 
     // Act
     component.storageEventListener(event);
@@ -1035,6 +1042,7 @@ describe('SystemManagerComponent', () => {
         shape: 'Conduit',
       },
     ];
+    component.allSystemsSelected = false;
 
     // Act
     component.storageEventListener(event);

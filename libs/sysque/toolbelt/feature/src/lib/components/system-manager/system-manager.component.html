@@ -63,7 +63,7 @@
             <dxo-item-dragging
               group="tasks"
               [allowReordering]="!isSearching && !exportButtonClicked"
-              [handle]="exportButtonClicked ? '' : '.drag-handle'"
+              [handle]="exportButtonClicked || isSearching ? '' : '.drag-handle'"
               [onReorder]="reorderLogic"
               [onDragStart]="onDragStart"
             ></dxo-item-dragging>
