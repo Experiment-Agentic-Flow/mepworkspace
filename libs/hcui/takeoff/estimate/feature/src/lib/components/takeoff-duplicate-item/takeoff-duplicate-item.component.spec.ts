@@ -621,7 +621,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityLabel = fixture.debugElement.query(By.css('#duplicateItemQuantityLabel'))
         .nativeElement as HTMLLabelElement;
 
-      expect(quantityLabel.innerText).toContain('translated-quantity');
+      expect(quantityLabel.innerHTML).toContain('translated-quantity');
     });
 
     it('should set duplicate item quantity to quantity text box by default', () => {
@@ -662,7 +662,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         .nativeElement as HTMLElement;
 
       expect(component.quantity.invalid).toBeTruthy();
-      expect(quantityErrorDiv.innerText).toContain('translated-quantityValidationRangeMessage');
+      expect(quantityErrorDiv.innerHTML).toContain('translated-quantityValidationRangeMessage');
     });
 
     it('should add invlaid class to quantityNumberbox when there is a Range Validation Error', () => {
@@ -752,7 +752,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       const quantityLabel = fixture.debugElement.query(By.css('#duplicateItemDrawingLabel'))
         .nativeElement as HTMLLabelElement;
 
-      expect(quantityLabel.innerText).toContain('translated-drawing');
+      expect(quantityLabel.innerHTML).toContain('translated-drawing');
     });
 
     it('should set selectedDrawingID from duplicateItem', () => {

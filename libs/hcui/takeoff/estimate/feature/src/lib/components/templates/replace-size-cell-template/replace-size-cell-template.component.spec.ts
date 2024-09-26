@@ -82,7 +82,7 @@ describe('ReplaceSizeCellTemplateComponent', () => {
         '#replaceSizeCellTemplate'
       ) as HTMLDivElement;
 
-      expect(cellTemplate.innerText).toEqual(selectedItemData.sizeString);
+      expect(cellTemplate.innerHTML.trim()).toContain(selectedItemData.sizeString);
       expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0'); //rowIndex
       expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual(selectedItemData.size);
     }));

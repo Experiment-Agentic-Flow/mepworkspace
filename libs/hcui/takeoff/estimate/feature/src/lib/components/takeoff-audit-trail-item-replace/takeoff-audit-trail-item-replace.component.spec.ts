@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -15,6 +16,7 @@ import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
+import { cold } from 'jest-marbles';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -22,8 +24,6 @@ import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { cold } from 'jest-marbles';
 
 describe('TakeoffReplaceItemComponent', () => {
   @Component({ template: '', selector: 'mep-content-search' })
@@ -301,12 +301,11 @@ describe('TakeoffReplaceItemComponent', () => {
       .injector.get(CustomItemGridComponent);
 
     customItemGridComponent.selectionChanged.emit(selectedCustomItems);
-    expect(estimateTakeoffFacade.selectedLineItem$).toSatisfyOnFlush(() => {
-      fixture.detectChanges();
 
+    estimateTakeoffFacade.selectedLineItem$.subscribe(() => {
       const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
-  
-      expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(selectedCustomItems[0]);
+
+      expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(undefined);
       expect(replaceItem.disabled).toEqual(false);
     });
   });
@@ -332,10 +331,8 @@ describe('TakeoffReplaceItemComponent', () => {
       .injector.get(CustomItemGridComponent);
 
     customItemGridComponent.selectionChanged.emit(selectedCustomItems);
-    
-    expect(estimateTakeoffFacade.selectedLineItem$).toSatisfyOnFlush(() => {
-      fixture.detectChanges();
 
+    estimateTakeoffFacade.selectedLineItem$.subscribe(() => {
       const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
 
       expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(undefined);

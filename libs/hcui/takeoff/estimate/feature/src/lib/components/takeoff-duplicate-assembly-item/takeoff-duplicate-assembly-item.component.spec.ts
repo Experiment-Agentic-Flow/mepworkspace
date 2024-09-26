@@ -1169,7 +1169,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       const quantityLabel = fixture.debugElement.query(By.css('#duplicateItemDrawingLabel'))
         .nativeElement as HTMLLabelElement;
 
-      expect(quantityLabel.innerText).toContain('translated-drawing');
+      expect(quantityLabel.innerHTML).toContain('translated-drawing');
     });
 
     it('should set selectedDrawingId from duplicateItem', () => {

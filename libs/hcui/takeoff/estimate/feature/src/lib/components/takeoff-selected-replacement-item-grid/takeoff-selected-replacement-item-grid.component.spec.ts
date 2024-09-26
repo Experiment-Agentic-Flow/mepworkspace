@@ -86,7 +86,7 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
   });
 
   it('ngOnChanges() should call updateDataSource', () => {
-    const updateDataSourceSpy = jest.spyOn(component, 'updateDataSource');
+    const updateDataSourceSpy = jest.spyOn(component, 'updateDataSource').mockImplementation();
     component.ngOnChanges();
     expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
   });
