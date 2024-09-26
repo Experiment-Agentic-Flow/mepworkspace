@@ -6,8 +6,9 @@ export enum AlertStatus {
 }
 
 export interface IAlert {
-  title: string;
   message: string;
   type: AlertStatus;
+  title?: string;
   isDismissable?: boolean;
+  maxHeight?: string;
 }

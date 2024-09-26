@@ -3,7 +3,6 @@
  */
 
 import { Component, Inject } from '@angular/core';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
   ADD_FAMILY_INFORMATION_FACADE_TOKEN,
   IAddFamilyInformationFacade,
@@ -19,7 +18,7 @@ import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysqu
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { PropertiesListItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-properties-list-vm';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
-import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
   selector: 'sysque-hanger-specification-family-information',
@@ -27,7 +26,7 @@ import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enu
   styleUrl: './hanger-specification-family-information.component.scss',
 })
 export class HangerSpecificationFamilyInformation {
-  public alertType = AlertType.Warning;
+  public alertStatus = AlertStatus.Warning;
   public warningMessage = '';
   public title = '';
   public item: IFamilyInformationItem;
@@ -84,6 +83,16 @@ export class HangerSpecificationFamilyInformation {
   private alertHeight = 755;
   private withoutAlertHeight = 685;
   public systemShape: string;
+
+  public isAlertVisible = false;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   private get isMetric(): boolean {
     return this.item.unit === GlobalConstants.METRIC;
@@ -404,9 +413,9 @@ export class HangerSpecificationFamilyInformation {
         this.addFamilyInformationFacade.updateItem(this.item);
         this.addFamilyInformationFacade.sendClosePopupAction();
       } else if (response === AddFamilyInformationReturnCodes.HangerDiameterAlreadyExists) {
-        this.showAlert(GlobalConstants.DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertType.Warning);
+        this.showAlert(GlobalConstants.DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertStatus.Warning);
       } else if (response === AddFamilyInformationReturnCodes.HangerWidthAndDepthAlreadyExists) {
-        this.showAlert(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertType.Warning);
+        this.showAlert(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertStatus.Warning);
       }
     }
   }
@@ -435,9 +444,9 @@ export class HangerSpecificationFamilyInformation {
     ) {
       this.hideAlert();
     } else if (response.ReturnCode == AddFamilyInformationReturnCodes.HangerDiameterAlreadyExists) {
-      this.showAlert(GlobalConstants.DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertType.Warning);
+      this.showAlert(GlobalConstants.DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertStatus.Warning);
     } else if (response.ReturnCode == AddFamilyInformationReturnCodes.HangerWidthAndDepthAlreadyExists) {
-      this.showAlert(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertType.Warning);
+      this.showAlert(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertStatus.Warning);
     }
   }
 
@@ -445,41 +454,41 @@ export class HangerSpecificationFamilyInformation {
     if (this.isConduit && Number(this.item.diameter) <= 0) {
       this.showAlert(
         GlobalConstants.MAX_DIAMETER_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO,
-        AlertType.Warning
+        AlertStatus.Warning
       );
       return false;
     }
     if (this.isCableTray && Number(this.item.width) <= 0) {
-      this.showAlert(GlobalConstants.MAX_WIDTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
+      this.showAlert(GlobalConstants.MAX_WIDTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO, AlertStatus.Warning);
       return false;
     }
     if (this.isCableTray && Number(this.item.depth) <= 0) {
-      this.showAlert(GlobalConstants.MAX_DEPTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
+      this.showAlert(GlobalConstants.MAX_DEPTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO, AlertStatus.Warning);
       return false;
     }
     if (Number(this.item.spacing) <= 0) {
       this.showAlert(
         GlobalConstants.HANGER_SPACING_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO,
-        AlertType.Warning
+        AlertStatus.Warning
       );
       return false;
     }
     if (Number(this.item.distFromFittings) < 0) {
       this.showAlert(
         GlobalConstants.DISTANCE_FROM_FITTINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_OR_EQUAL_TO_ZERO,
-        AlertType.Warning
+        AlertStatus.Warning
       );
       return false;
     }
     if (Number(this.item.distFromCoupling) < 0) {
       this.showAlert(
         GlobalConstants.DISTANCE_FROM_COUPLINGS_LABEL + GlobalConstants.SHOULD_BE_GREATER_OR_EQUAL_TO_ZERO,
-        AlertType.Warning
+        AlertStatus.Warning
       );
       return false;
     }
     if (Number(this.item.errorHangerRodLength) <= 0) {
-      this.showAlert(GlobalConstants.ROD_LENGTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
+      this.showAlert(GlobalConstants.ROD_LENGTH_LABEL + GlobalConstants.SHOULD_BE_GREATER_THAN_ZERO, AlertStatus.Warning);
       return false;
     }
     return true;
@@ -504,20 +513,17 @@ export class HangerSpecificationFamilyInformation {
   }
 
   //#region Alert
-  private showAlert(message: string, alertType: AlertType): void {
+  private showAlert(message: string, alertStatus: AlertStatus): void {
     this.addFamilyInformationFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
+    this.isAlertVisible = true;
   }
 
-  private hideAlert(): void {
+  public hideAlert(): void {
     this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
     this.warningMessage = '';
-  }
-
-  public onAlertCloseButtonClick(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
-    this.warningMessage = '';
+    this.isAlertVisible = false;
   }
 
   //#endregion

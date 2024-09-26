@@ -4,7 +4,6 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FieldFabFamilyInformation } from './field-fab-family-information.component';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
 import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
@@ -30,6 +29,7 @@ import { CommonModule } from '@angular/common';
 import { DxButtonModule, DxTabPanelModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('FieldFabFamilyInformation', () => {
   let component: FieldFabFamilyInformation;
@@ -194,7 +194,7 @@ describe('FieldFabFamilyInformation', () => {
   });
 
   it('should have the correct initial properties', () => {
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe('');
   });
 
@@ -358,7 +358,7 @@ describe('FieldFabFamilyInformation', () => {
     component.ngOnInit();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
   });
 
   it('should unsubscribe from selectedPathSubscription when ngOnDestroy is called', () => {
@@ -486,9 +486,9 @@ describe('FieldFabFamilyInformation', () => {
     expect(component.item.panelCircuitChecked).toEqual(true);
   });
 
-  it('should call onAlertCloseButtonClick when onAlertCloseButtonClick is called', () => {
+  it('should call hideAlert when hideAlert is called', () => {
     // Act
-    component.onAlertCloseButtonClick();
+    component.hideAlert();
 
     // Assert
     expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
@@ -633,7 +633,7 @@ describe('FieldFabFamilyInformation', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);
   });
 
@@ -649,7 +649,7 @@ describe('FieldFabFamilyInformation', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_ID_FIELD);
   });
 
@@ -665,7 +665,7 @@ describe('FieldFabFamilyInformation', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM);
   });
 
@@ -681,7 +681,7 @@ describe('FieldFabFamilyInformation', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT);
   });
 
@@ -697,7 +697,7 @@ describe('FieldFabFamilyInformation', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM);
   });
 

@@ -1,15 +1,37 @@
 .alert-error {
-  background-color: #FDE7E9;
+  background-color: #fde7e9;
 }
 
 .alert-warning {
-  background-color: #FFF4CE;
+  background-color: #fff4ce;
 }
 
 .alert-info {
-  background-color: #F6F6F6;
+  background-color: #f6f6f6;
 }
 
 .alert-success {
-  background-color: #DFF6DD;
+  background-color: #dff6dd;
+}
+
+.icon-size {
+  font-size: 18px;
+}
+
+.alert-title {
+  font-size: 14px;
+  transform: translateY(-2px);
+}
+
+.alert-message {
+  margin-bottom: unset;
+  white-space: normal;
+  word-break: break-word;
+  overflow-y: auto;
+}
+
+.close-button {
+  cursor: pointer;
+  transform: translate(2px, -2px);
+  font-size: 20px;
 }
