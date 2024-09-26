@@ -17,7 +17,7 @@ import { featureScopeFactory } from './transloco.scope';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { SliceAfterLastPeriodPipe } from 'shared/utilities/file';
+import { SliceAfterLastPeriodPipe } from '@hcworkspace/shared/utilities/file';
 
 export const itemLibraryRoutes: Route[] = [
   {
