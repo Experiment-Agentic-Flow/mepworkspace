@@ -1,5 +1,9 @@
 <div id="trimbleItemLibraryResultsView" class="mep-grid mep-grid-compact">
-  <mep-grid [hidden]="showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage" #mepGrid [gridOptions]="gridOptions"></mep-grid>
+  <mep-grid [hidden]="showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage" #mepGrid [gridOptions]="gridOptions">
+    <ng-template #unableLoadDataTemplate>
+      <mep-data-load-error-component></mep-data-load-error-component>
+    </ng-template>
+  </mep-grid>
 
   <div id="begin-your-search" [hidden]="!showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage">
     <div class="search-infographic">
@@ -47,7 +51,3 @@
     </div>
   </div>
 </div>
-
-<ng-template #unableLoadDataTemplate>
-  <mep-data-load-error-component></mep-data-load-error-component>
-</ng-template>

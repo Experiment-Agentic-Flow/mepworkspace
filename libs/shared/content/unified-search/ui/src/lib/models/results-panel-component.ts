@@ -22,4 +22,5 @@ export interface ISearchResultsPanelComponent {
   showBeginYourSearchImage: boolean;
   showNothingToSearchForImage: boolean;
   showSelectedItemHasNoResultsImage: boolean;
+  showDataLoadErrorComponent?: boolean;
 }

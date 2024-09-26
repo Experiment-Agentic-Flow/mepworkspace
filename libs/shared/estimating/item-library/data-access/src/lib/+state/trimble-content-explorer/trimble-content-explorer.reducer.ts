@@ -17,7 +17,7 @@ export interface TrimbleContentExplorerPartialState {
 export const initialTrimbleContentExplorerState: TrimbleContentExplorerState = {
   extendedData: [],
   listId: undefined,
-  extendedDataLoadedSuccessfully: undefined
+  extendedDataLoadedSuccessfully: false
 };
 
 const reducer = createReducer(
@@ -60,7 +60,7 @@ const reducer = createReducer(
   })),
   on(TrimbleContentExplorerActions.resetLoadedExtendedDataSuccessfully, (state, action) => ({
     ...state,
-    extendedDataLoadedSuccessfully: undefined
+    extendedDataLoadedSuccessfully: false
   })),
 );
 
