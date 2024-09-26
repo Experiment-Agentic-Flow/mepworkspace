@@ -300,13 +300,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
-            map((rows) =>
-              rows?.length == 1 &&
-              rows.every((row) => row.annotationGroupId !== null && row.catalog !== Catalog.Typical)
-                ? rows.every((row) => row.isAutomaticFitting)
-                  ? this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip')
-                  : this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip')
-                : this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
+            map((rows) => {
+              if( rows?.length == 1 && rows.every((row) => row.annotationGroupId !== null && row.catalog !== Catalog.Typical)) {
+                if(rows.every((row) => row.isAutomaticFitting)) {
+                  return this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip')
+                }
+                else {
+                  return  this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip')
+                }
+              }
+              else {
+                return this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
+              }
+             }
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
@@ -345,12 +351,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
-            map((rows) =>
-              rows.length == 1 && rows.every((row) => row.catalog !== Catalog.Typical)
-                ? rows.every((row) => row.isAssembly)
-                  ? this.translocoService.translate('estimateTakeoffFeature.disabledReplaceAssemblyTooltip')
-                  : this.translocoService.translate('estimateTakeoffFeature.enabledReplaceButtonTooltip')
-                : this.translocoService.translate('estimateTakeoffFeature.disabledReplaceButtonTooltip')
+            map((rows) => {
+              if(rows.length == 1 && rows.every((row) => row.catalog !== Catalog.Typical)) {
+                if(rows.every((row) => row.isAssembly)) {
+                  return this.translocoService.translate('estimateTakeoffFeature.disabledReplaceAssemblyTooltip');
+                }
+                else {
+                  return this.translocoService.translate('estimateTakeoffFeature.enabledReplaceButtonTooltip')
+                }
+              }
+              else {
+                return this.translocoService.translate('estimateTakeoffFeature.disabledReplaceButtonTooltip')
+              }
+             }
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {

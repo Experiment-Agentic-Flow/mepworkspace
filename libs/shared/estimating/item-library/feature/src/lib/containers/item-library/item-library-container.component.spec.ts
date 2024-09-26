@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
-import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { ImportItemsFacade, ImportItemsStatus, TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -24,6 +24,7 @@ describe('ItemLibraryContainerComponent', () => {
   let fixture: ComponentFixture<ItemLibraryContainerComponent>;
   let stateService: StateService;
   let featureFlagsApi: FeatureFlagsApi;
+  let trimbleContentExplorerFacade: TrimbleContentExplorerFacade;
 
   beforeEach(waitForAsync(() => {
     stateService = stateService = MockService(StateService, {
@@ -51,9 +52,14 @@ describe('ItemLibraryContainerComponent', () => {
 
     const importItemsFacade = MockService(ImportItemsFacade, {
       importStatus$: EMPTY,
+      confirmImportFailed$: EMPTY
     });
 
     const toastService = MockService(MepToastService);
+
+    trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade, {
+      listId$: of(undefined),
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -95,6 +101,10 @@ describe('ItemLibraryContainerComponent', () => {
           provide: MepToastService,
           useFactory: () => toastService,
         },
+        {
+          provide: TrimbleContentExplorerFacade,
+          useValue: trimbleContentExplorerFacade,
+        },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
@@ -129,12 +139,22 @@ describe('ItemLibraryContainerComponent', () => {
       expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.CustomLibrary);
     });
 
-    it('should set the active toolbar item to TrimbleLibrary if featureTopazUserPricing is true', () => {
+    it('should set the active toolbar item to TrimbleLibrary if featureTopazUserPricing is true and listId is loaded', () => {
       stateService.featureTopazUserPricing$ = of(true);
+      trimbleContentExplorerFacade.listId$ = of('loadedListId');
 
       initComponent();
 
       expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.TrimbleLibrary);
+    });
+
+    it('should set the active toolbar item to CustomLibrary if featureTopazUserPricing is true and listId is not loaded', () => {
+      stateService.featureTopazUserPricing$ = of(true);
+      trimbleContentExplorerFacade.listId$ = of(null);
+
+      initComponent();
+
+      expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.CustomLibrary);
     });
   });
 
@@ -356,6 +376,21 @@ describe('ItemLibraryContainerComponent', () => {
       expect(toastService.success).toHaveBeenCalledWith('itemLibrary.importItems.importSuccess');
     });
   });
+
+  describe('Confirm Import Failure', () => {
+    it('should show error toast message when confirming the import failed', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      const importFailedSubject = new BehaviorSubject<any>({});
+      importItemsFacade.confirmImportFailed$ = importFailedSubject.asObservable();
+      const toastService = TestBed.inject(MepToastService);
+      jest.spyOn(toastService, 'error');
+      initComponent();
+
+      importFailedSubject.next(ImportItemsStatus.confirmingImportFailed);
+
+      expect(toastService.error).toHaveBeenCalledWith('itemLibrary.importItems.confirmingImportFailed');
+    });
+  })
 
   describe('onActiveToolbarItemChange', () => {
     it('should set the active toolbar item', () => {

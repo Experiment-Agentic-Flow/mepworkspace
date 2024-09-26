@@ -1,0 +1,120 @@
+@import 'ferguson-colors.scss';
+@import 'trimbleThemes/theme.scss';
+
+::ng-deep .sign-in-popup {
+  .dx-overlay-content {
+    background: $neutral-prog-grey1;
+    border-radius: 8px !important;
+  }
+
+  .dx-popup-title.dx-toolbar {
+    border-bottom: 0;
+    height: 30px;
+    margin-top: 25px;
+    padding: 0px 1rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .dx-toolbar-before {
+    left: 180px;
+  }
+
+  .dx-item-content {
+    color: $buildable-content-primary;
+  }
+
+  .dx-button-has-icon .dx-button-content {
+    padding: 0;
+  }
+}
+
+.popup-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.popup-content h3 {
+  margin-bottom: 20px;
+  font-size: $font-size-14;
+  line-height: 21px;
+  font-weight: $font-weight-regular;
+}
+
+.option-card {
+  width: 570px;
+  background-color: $col-white;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: row;
+}
+
+.image-container {
+  width: 36px;
+}
+
+.main-container {
+  width: 450px;
+  p {
+    width: 340px;
+    font-size: $font-size-12;
+    line-height: 18px;
+  }
+}
+
+.button-container {
+  width: 50px;
+  display: flex;
+  justify-content: end;
+}
+
+.option-header {
+  display: flex;
+  align-items: center;
+}
+
+.option-header h4 {
+  margin-bottom: 4px;
+  font-size: $font-size-16;
+  line-height: 24px;
+  font-weight: $font-weight-semi-bold;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin-top: 16px;
+}
+
+ul li {
+  img {
+    margin-right: 8px;
+  }
+  margin-bottom: 8px;
+  font-size: $font-size-12;
+  line-height: 18px;
+  font-weight: $font-weight-regular;
+}
+
+::ng-deep .arrow-btn {
+  img {
+    margin: 4px;
+  }
+  width: 32px;
+  height: 32px;
+  background: $buildable-content-primary;
+  border-radius: 4px;
+}
+
+.free-label {
+  padding: 3px;
+  border-radius: 4px;
+  background-color: $blue-prog-pale;
+  color: $blue-prog-dark;
+  font-size: $font-size-10;
+  line-height: 15px;
+  font-weight: $font-weight-bold;
+}

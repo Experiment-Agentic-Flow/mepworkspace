@@ -1,0 +1,12 @@
+import jestConfigBuilder from '../../../../../jest.config-builder';
+
+export default jestConfigBuilder('shared/application/navigation/feature', {
+  coverageThreshold: {
+    global: {
+      statements: 99,
+      branches: 92,
+      functions: 97,
+      lines: 98,
+    },
+  },
+});

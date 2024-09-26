@@ -43,6 +43,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   private readonly closed$ = new Subject<void>();
 
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) {
+    this.annotationSettingsFacade.getRevitInformation();
     this.loadData();
   }
 
@@ -62,7 +63,11 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
       .pipe(
         switchMap((data) => {
           this.annotationSettingsFacade.updateStorage(GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME, data);
-          this.annotationSettingsFacade.getRevitInformation();
+          let revitVersion = '';
+          this.annotationSettingsFacade.getRevitInformationFromStore().subscribe(data => {
+            revitVersion = data.revitVersion;
+          });
+          this.annotationSettingsFacade.updateStorage(GlobalConstants.REVIT_VERSION, revitVersion);
           return this.annotationSettingsFacade.isCurrentSelectionValid();
         }),
         takeUntil(this.closed$)
