@@ -933,7 +933,8 @@ describe('CategoryScopeFacade', () => {
       guid: '',
       model: '',
       nominalSize: '',
-      userCustomFamilyID: ''
+      userCustomFamilyID: '',
+      isFromAdd: false
     };
 
     jest.spyOn(storeMock, 'dispatch');

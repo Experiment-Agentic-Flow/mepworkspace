@@ -1,4 +1,5 @@
 @import '../../../styles.scss';
+@import '../closeout-devextreme-overrides/closeout-overrides.scss';
 
 .genexpenses-content {
   padding: 12px 24px 24px 24px;
@@ -91,6 +92,10 @@
 
 :host ::ng-deep #gridGeneralExpense .dx-highlight-outline::after {
   border-color: transparent;
+}
+
+:host ::ng-deep #gridGeneralExpense .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
+  border-bottom-width: 1px;
 }
 
 // Addded during HON-3551, leaving here in case we need to do col header wrapping based on language
