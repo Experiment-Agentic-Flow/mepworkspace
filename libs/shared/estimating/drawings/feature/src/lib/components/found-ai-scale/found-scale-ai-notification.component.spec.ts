@@ -5,7 +5,7 @@ import { MockService } from 'ng-mocks';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 
-fdescribe('FoundScaleAiNotificationComponent', () => {
+describe('FoundScaleAiNotificationComponent', () => {
   let component: FoundScaleAiNotificationComponent;
   let fixture: ComponentFixture<FoundScaleAiNotificationComponent>;
   let drawingFacade: DrawingsFacade;
@@ -47,7 +47,7 @@ fdescribe('FoundScaleAiNotificationComponent', () => {
 
     component.onCancelClicked();
 
-    expect(sessionStorage.set).toHaveBeenCalledWith('skipCreateFoundAIScalePopup', false);
+    expect(sessionStorage.set).toHaveBeenCalledWith('skipFoundAIScalePopup', false);
     expect(drawingFacade.setScaleDetectionVerified).toHaveBeenCalledWith(drawingId, true);
   });
 
@@ -60,7 +60,7 @@ fdescribe('FoundScaleAiNotificationComponent', () => {
     component.onChecked();
     component.onCancelClicked();
 
-    expect(sessionStorage.set).toHaveBeenCalledWith('skipCreateFoundAIScalePopup', true);
+    expect(sessionStorage.set).toHaveBeenCalledWith('skipFoundAIScalePopup', true);
     expect(drawingFacade.setScaleDetectionVerified).toHaveBeenCalledWith(drawingId, true);
   });
 });

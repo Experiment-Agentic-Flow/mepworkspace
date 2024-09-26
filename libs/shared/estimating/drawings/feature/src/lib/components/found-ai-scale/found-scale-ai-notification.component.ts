@@ -11,7 +11,7 @@ import { isDetectedInUseNotVerified } from '../../services/scale-detection.utils
   styleUrl: './found-scale-ai-notification.component.scss',
 })
 export class FoundScaleAiNotificationComponent {
-  private readonly SKIP_STORAGE_KEY = 'skipCreateFoundAIScalePopup';
+  private readonly SKIP_STORAGE_KEY = 'skipFoundAIScalePopup';
   private readonly showAgain = !this.sessionStorage.get<boolean>(this.SKIP_STORAGE_KEY);
   private checked = false;
 
