@@ -2,12 +2,11 @@ import { Inject, Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import {
   HubAction,
-  signalrDisconnected,
   signalrHubUnstarted,
   startSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { catchError, concatMap, filter, map, merge, of, switchMap, withLatestFrom } from "rxjs";
+import { catchError, filter, map, merge, of, switchMap } from "rxjs";
 import { 
   orchestrateCopyAnnotationsToNewDrawing, 
   orchestrateCopyAnnotationsToNewDrawingsError, 
@@ -15,11 +14,8 @@ import {
   orchestrateCopyAnnotationsToNewDrawingRequestCompletedSuccessfully,
   orchestrateCopyAnnotationsToNewDrawingRequestError
 } from '../version-drawings/version-drawings.actions';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
-import { EstimatesApi } from "@hcworkspace/shared/estimating/estimates/api";
 import { VersionDrawingsService } from "../../services/version-drawings.service";
-import { Guid } from "guid-typescript";
 import { VersionDrawingRequest } from "@hcworkspace/shared/estimating/drawings/model";
 
 export const ngrxSignalr = {

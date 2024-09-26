@@ -1182,6 +1182,17 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.isBottomPanelOpen).toBe(false);
     });
+
+    it('should not open panel if activeDrawing is null', () => {
+      createComponent();
+      component.isBottomPanelOpen = false;
+      component.activeDrawing = null;
+      fixture.detectChanges();
+
+      component.openAndEnableBottomPanel();
+
+      expect(component.isBottomPanelOpen).toBe(false);
+    });
   });
 
   describe('Slider size', () => {
