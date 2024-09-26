@@ -223,7 +223,7 @@ describe('CountLengthEditCellTemplateComponent', () => {
     fixture.detectChanges();
 
     const cellText = fixture.debugElement.nativeElement.querySelector('.cell-text') as HTMLDivElement;
-    expect(cellText.innerText).toEqual('3');
+    expect(cellText.innerHTML.trim()).toEqual('3');
   }));
 
   it('should display the cellText when isReadOnly is fasle', fakeAsync(() => {

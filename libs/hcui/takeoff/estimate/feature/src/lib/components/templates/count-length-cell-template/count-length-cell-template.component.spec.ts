@@ -295,7 +295,7 @@ describe('CountLengthCellTemplateComponent', () => {
 
     const cellText = fixture.debugElement.nativeElement.querySelector('.text-truncate') as HTMLDivElement;
 
-    expect(cellText.innerText).toEqual('3');
+    expect(cellText.innerHTML.trim()).toEqual('3');
   }));
 
   it('should display the cellText when showAnnotationIcon is false', fakeAsync(() => {
@@ -321,6 +321,6 @@ describe('CountLengthCellTemplateComponent', () => {
     fixture.detectChanges();
 
     const cellText = fixture.debugElement.nativeElement.querySelector('#unlinkedCellText') as HTMLElement;
-    expect(cellText.innerText).toEqual('12');
+    expect(cellText.innerHTML.trim()).toEqual('12');
   }));
 });

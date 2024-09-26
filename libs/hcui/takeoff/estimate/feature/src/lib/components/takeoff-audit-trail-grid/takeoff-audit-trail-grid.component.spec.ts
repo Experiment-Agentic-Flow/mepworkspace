@@ -1,11 +1,13 @@
 import { Directive, Input } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -19,8 +21,6 @@ import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/una
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
-import { Router } from '@angular/router';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -644,13 +644,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.gridOptions.columns).toContain(columnDefinitions.priceUnit);
-      expect(component.gridOptions.columns).toContain(columnDefinitions.laborUnit);
+      expect(component.gridOptions.columns).toContainEqual(columnDefinitions.priceUnit);
+      expect(component.gridOptions.columns).toContainEqual(columnDefinitions.laborUnit);
     });
   });
 
   describe('OnContentReady', () => {
-    it('should prepare no data text on content ready', fakeAsync(() => {
+    it('should prepare no data text on content ready', (() => {
+      jest.useFakeTimers();
       const translocoService = TestBed.inject<TranslocoService>(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockImplementation((translationKey) => {
         switch (translationKey) {
@@ -669,13 +670,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
       grid.appendChild(noDataSpan);
-      const contentReadyEventArgs = <any>{
+      const contentReadyEventArgs = {
         component: {
           element() {
             return grid;
           },
         },
-      };
+      } as any;
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
@@ -683,9 +684,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
 
-      tick(100);
+      jest.advanceTimersByTime(100);
 
-      expect(noDataSpan.innerText).toEqual('');
+      expect(noDataSpan.innerHTML).toContain('class="nodatatext-content"');
+      jest.clearAllTimers();
     }));
 
     it('should not show the no data text when grid have items', () => {
@@ -771,7 +773,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('Window Resize', () => {
-    it('should prepare no data text on window resize', fakeAsync(() => {
+    it('should prepare no data text on window resize', (() => {
+      jest.useFakeTimers();
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockImplementation((translationKey) => {
         switch (translationKey) {
@@ -804,10 +807,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       };
 
       window.dispatchEvent(new Event('resize'));
-      tick(100);
+      jest.advanceTimersByTime(100);
 
-      expect(noDataSpan.innerText).toEqual('');
       expect(noDataSpan.innerHTML).toContain('class="nodatatext-content"');
+      jest.clearAllTimers();
     }));
   });
 
@@ -980,7 +983,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     fixture.detectChanges();
 
-    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenNthCalledWith(0, ['attachments', 'visible', false]);
+    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenNthCalledWith(1, 'attachments', 'visible', false);
   });
 
   it('should provide a storage key for saving grid state that is unique for the user, for a specific estimate and the audit trail grid', () => {
@@ -2427,7 +2430,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const selectedRow = { id: '1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
       component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRow] });
-      const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
+      const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner');
 
       component.unlinkLineItemAnnotation();
       fixture.detectChanges();

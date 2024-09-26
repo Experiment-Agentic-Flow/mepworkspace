@@ -112,7 +112,7 @@ describe('TakeoffAuditTrailComponent', () => {
     jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of(estimateId));
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    const getDataSourceConfigurationSpy = spyOn(estimateLineItemService, 'getDataSourceConfiguration');
+    const getDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getDataSourceConfiguration');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     fixture.detectChanges();
@@ -480,7 +480,8 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(createTakeoffHubConnectionSpy).toHaveBeenCalledTimes(1);
   });
 
-  it(`should not call createTakeoffHubConnection  hasGraphicalTakeoff is true`, () => {
+  it(`should not call createTakeoffHubConnection hasGraphicalTakeoff is true`, () => {
+    jest.clearAllMocks()
     const stateService: StateService = TestBed.inject(StateService);
     const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
     jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of('estimate112'));
@@ -517,6 +518,7 @@ describe('TakeoffAuditTrailComponent', () => {
     });
 
     it(`should not call disconnectTakeoffHub when hasGraphicalTakeoff is true`, () => {
+      jest.clearAllMocks();
       const stateService: StateService = TestBed.inject(StateService);
       const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of('estimate112'));
