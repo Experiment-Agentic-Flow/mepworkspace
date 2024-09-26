@@ -370,7 +370,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         result.push(this.keyboardShortcutConfig.openStyleSelector);
 
         if (enableAddersAndElevations) {
-          //   !result.push(this.keyboardShortcutConfig.toggleAddersAndElevations));
+          result.push(this.keyboardShortcutConfig.toggleAddersAndElevations);
         }
 
         return result;
@@ -804,16 +804,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (command.command === COMMAND.measurementSummary) {
       const measurementReportRequestObject: MeasurementReportRequest = this.buildMeasurementReportRequestObject();
       this.annotationsFacade.getMeasurementReportData(measurementReportRequestObject, this.selectedEstimateName);
-      return;
-    }
-
-    if (
-      command.command === COMMAND.toggleAddersAndElevations &&
-      this.activeCanvasToolName === 'connectedLine' &&
-      this.isAddersAndElevationsEnabled &&
-      !this.isIsometric
-    ) {
-      this.handleAddersAndElevations();
       return;
     }
 

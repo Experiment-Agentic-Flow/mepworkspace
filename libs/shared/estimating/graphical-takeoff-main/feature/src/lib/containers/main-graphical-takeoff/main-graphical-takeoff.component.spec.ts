@@ -428,6 +428,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       nextSelectedDrawing: { description: 'nextSelectedDrawing' } as KeyboardShortcutData,
       openLayerSelector: { description: 'openLayerSelector' } as KeyboardShortcutData,
       openStyleSelector: { description: 'openStyleSelector' } as KeyboardShortcutData,
+      toggleAddersAndElevations: { description: 'toggleAddersAndElevations' } as KeyboardShortcutData,
     });
     jest
       .spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts')
@@ -1539,89 +1540,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.ngOnInit();
           fixture.detectChanges();
           expect(component.selectedEstimateName).toEqual('estimateName');
-        });
-
-        describe('toggleAddersAndElevations command', () => {
-          it(`should call toggleAdderElevationPane`, () => {
-            const dummyCanvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.toggleAddersAndElevations,
-            };
-            jest.spyOn(component, 'toggleAdderElevationPane');
-
-            component.activeCanvasToolName = 'connectedLine';
-            component.isIsometric = false;
-            component.onToolSelected(dummyCanvasCommand);
-
-            expect(component.toggleAdderElevationPane).toHaveBeenCalledTimes(1);
-            expect(component.processCommand).not.toHaveBeenCalled();
-          });
-
-          it(`should not call toggleAdderElevationPane when enableAddersElevation is false`, () => {
-            const dummyCanvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.toggleAddersAndElevations,
-            };
-            jest.spyOn(component, 'toggleAdderElevationPane');
-
-            stateService.enableAddersElevation$ = of(false);
-            component.ngOnInit();
-            component.activeCanvasToolName = 'connectedLine';
-            component.isIsometric = false;
-            component.onToolSelected(dummyCanvasCommand);
-
-            expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
-            expect(component.processCommand).toHaveBeenCalledTimes(1);
-          });
-
-          it(`should toggle the adder-elevation pane visibility`, () => {
-            const dummyCanvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.toggleAddersAndElevations,
-            };
-            const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
-
-            component.activeCanvasToolName = 'connectedLine';
-            component.isIsometric = false;
-            component.showAdderElevationPane = false;
-            component.onToolSelected(dummyCanvasCommand);
-
-            expect(showPaneSpy).toHaveBeenCalledWith(true);
-          });
-
-          it(`should toggle the adder mode if Adder Mode`, () => {
-            const dummyCanvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.toggleAddersAndElevations,
-            };
-            const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-
-            component.activeCanvasToolName = 'connectedLine';
-            component.isIsometric = false;
-            component.adderElevationMode = 'Adder';
-            component.isInAdderMode = false;
-
-            component.onToolSelected(dummyCanvasCommand);
-
-            expect(adderModeSpy).toHaveBeenCalledWith(true);
-          });
-
-          it(`should set adder mode to false if in Elevation Mode`, () => {
-            const dummyCanvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.toggleAddersAndElevations,
-            };
-            const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-
-            component.activeCanvasToolName = 'connectedLine';
-            component.isAddersAndElevationsEnabled = true;
-            component.isIsometric = false;
-            component.adderElevationMode = 'Elevation';
-
-            component.onToolSelected(dummyCanvasCommand);
-
-            expect(adderModeSpy).toHaveBeenCalledWith(false);
-          });
         });
 
         describe('autoCountSearch tool', () => {
@@ -4105,7 +4023,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('keyboardShortcutsDataSource', () => {
-    it('should include keyboard shortcuts in order', async () => {
+    it('should include keyboard shortcuts in order when enableAddersElevation$ is true', async () => {
       createComponent();
 
       const keyboardShortcutsDataSource = await firstValueFrom(component.keyboardShortcutsDataSource$);
@@ -4128,7 +4046,18 @@ describe('MainGraphicalTakeoffComponent', () => {
         keyboardShortcutConfig.nextSelectedDrawing,
         keyboardShortcutConfig.openLayerSelector,
         keyboardShortcutConfig.openStyleSelector,
+        keyboardShortcutConfig.toggleAddersAndElevations,
       ]);
+    });
+
+    it('should not include toggleAddersAndElevations shortcuts when enableAddersElevation$ is false', async () => {
+      stateService.enableAddersElevation$ = of(false);
+
+      createComponent();
+
+      const keyboardShortcutsDataSource = await firstValueFrom(component.keyboardShortcutsDataSource$);
+
+      expect(keyboardShortcutsDataSource).not.toContain(keyboardShortcutConfig.toggleAddersAndElevations);
     });
   });
 });

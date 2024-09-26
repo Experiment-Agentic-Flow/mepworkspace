@@ -364,8 +364,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       case COMMAND.toggleLegend:
         this.toggleLegend();
         break;
-      case COMMAND.toggleAddersAndElevations: // Handled by MainGraphicalTakeoffComponent onToolSelected()
-        break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
         break;

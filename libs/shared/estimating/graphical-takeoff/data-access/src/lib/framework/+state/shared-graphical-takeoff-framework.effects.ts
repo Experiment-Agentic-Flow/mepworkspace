@@ -3,6 +3,8 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CanvasCommand,
@@ -32,6 +34,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     private readonly annotationsApi: AnnotationsApi,
     private readonly annotationSelectionManager: AnnotationSelectionManager,
     private readonly canvasManager: CanvasManager,
+    private readonly drawingsApi: DrawingsApi,
     private readonly featureFlagsApi: FeatureFlagsApi
   ) {}
 
@@ -261,6 +264,23 @@ export class SharedGraphicalTakeoffFrameworkEffects {
         ofType(SharedGraphicalTakeoffActions.togglePolarOverride),
         tap((_) => {
           PolarUtils.override = true;
+        })
+      ),
+    { dispatch: false }
+  );
+
+  toggleAddersAndElevations$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.toggleAddersAndElevations),
+        withLatestFrom(this.drawingsApi.activeDrawingScale$),
+        tap(([_, activeDrawingScale]) => {
+          const activeTool = this.activeCanvasService.activeTool;
+          const isIsometric = activeDrawingScale?.scaleType === ScaleType.NoScale;
+
+          if (activeTool?.name === AnnotationGroupType.lengthTakeoff && !isIsometric) {
+            this.canvasManager.toggleAddersAndElevationsMode();
+          }
         })
       ),
     { dispatch: false }

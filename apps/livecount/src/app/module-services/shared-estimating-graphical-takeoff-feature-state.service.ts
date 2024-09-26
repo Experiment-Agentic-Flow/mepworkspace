@@ -56,7 +56,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
   );
   polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
-  selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
   selectedOrDefaultStyle$ = combineLatest([this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
     map(([style, layerId]) => {

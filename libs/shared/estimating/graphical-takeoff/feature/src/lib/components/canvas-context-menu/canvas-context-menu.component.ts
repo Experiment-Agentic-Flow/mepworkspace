@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
   ActiveCanvasService,
@@ -41,16 +42,17 @@ export class CanvasContextMenuComponent {
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationAddPointProcessor: AnnotationAddPointProcessor,
-    private annotationsApi: AnnotationsApi,
     private annotationClipboard: AnnotationClipboard,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
+    private annotationsApi: AnnotationsApi,
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
     private cursorProcessor: CursorEventsProcessor,
+    private drawingsApi: DrawingsApi,
     private keyboardEventsHandler: KeyboardEventsHandler,
-    private stateService: StateService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private stateService: StateService,
     private translocoService: TranslocoService
   ) {
     combineLatest([
@@ -67,8 +69,8 @@ export class CanvasContextMenuComponent {
         this.canvasSettings = canvasSettings;
       });
 
-    this.stateService.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((activeDrawing) => {
-      this.isIsometric = !!activeDrawing?.scaleId && activeDrawing.scale?.scaleType === ScaleType.NoScale;
+    this.drawingsApi.activeDrawingScale$.pipe(takeUntilDestroyed()).subscribe((activeDrawingScale) => {
+      this.isIsometric = activeDrawingScale && activeDrawingScale.scaleType === ScaleType.NoScale;
     });
   }
 
@@ -297,14 +299,14 @@ export class CanvasContextMenuComponent {
           id: 'toggleAddersMenuItem',
           text: this.getAdderMenuItemText(),
           disabled: this.isIsometric,
-          callback: () => this.canvasManager.toggleAddersAndElevationsMode(),
+          callback: () => this.sharedGraphicalTakeoffFacade.toggleAddersAndElevations(),
         });
       } else if (this.canvasSettings.verticalLength === 'Elevation') {
         this.items.push({
           id: 'toggleElevationMenuItem',
           text: this.getElevationMenuItemText(),
           disabled: this.isIsometric,
-          callback: () => this.canvasManager.toggleAddersAndElevationsMode(),
+          callback: () => this.sharedGraphicalTakeoffFacade.toggleAddersAndElevations(),
         });
       }
     }

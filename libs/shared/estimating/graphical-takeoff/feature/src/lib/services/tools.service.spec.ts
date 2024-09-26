@@ -19,7 +19,6 @@ describe('ToolsService', () => {
       enableTrimbleConnectProjects$: EMPTY,
       canvasSettings$: EMPTY,
       enableDebugTool$: EMPTY,
-      selectedDrawing$: EMPTY,
     });
 
     translocoService = {
@@ -187,32 +186,6 @@ describe('ToolsService', () => {
         toolsProvider.crosshair,
         toolsProvider.polar,
       ]);
-    });
-
-    it('should not include toggle Adders/Elevations if not enabled', () => {
-      stateService.enableAddersElevation$ = of(false);
-
-      const tools = TestBed.inject(ToolsService).getModeTools();
-
-      expect(tools).not.toContain(toolsProvider.toggleAddersAndElevations);
-    });
-  });
-
-  describe('getShortcutTools()', () => {
-    it('should return all mode tools if all features are enabled', () => {
-      stateService.enableAddersElevation$ = of(true);
-
-      const tools = TestBed.inject(ToolsService).getShortcutTools();
-
-      expect(tools).toEqual([toolsProvider.toggleAddersAndElevations]);
-    });
-
-    it('should not include toggle Adders/Elevations if not enabled', () => {
-      stateService.enableAddersElevation$ = of(false);
-
-      const tools = TestBed.inject(ToolsService).getShortcutTools();
-
-      expect(tools).not.toContain(toolsProvider.toggleAddersAndElevations);
     });
   });
 

@@ -823,35 +823,6 @@ describe('CanvasComponent', () => {
     });
   });
 
-  //TODO:
-  // it('should process a toggle polar and uncount commands combo', () => {
-  //   const command: CanvasCommand = {
-  //     category: TOOL_CATEGORY.modes,
-  //     type: TOOL_TYPE.toggle,
-  //     commandsCombo: [COMMAND.togglePolarOverride, COMMAND.toggleUncounted],
-  //   };
-
-  //   component.processCommand(command);
-
-  //   expect(component.canvasManager.togglePolarModeOverride).toHaveBeenCalled();
-  //   expect(component.canvasManager.toggleDisconnect).not.toHaveBeenCalled();
-  //   expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
-  // });
-
-  // it('should process a toggle disconnect and uncount commands combo', () => {
-  //   const command: CanvasCommand = {
-  //     category: TOOL_CATEGORY.modes,
-  //     type: TOOL_TYPE.toggle,
-  //     commandsCombo: [COMMAND.toggleDisconnect, COMMAND.toggleUncounted],
-  //   };
-
-  //   component.processCommand(command);
-
-  //   expect(component.canvasManager.togglePolarModeOverride).not.toHaveBeenCalled();
-  //   expect(component.canvasManager.toggleDisconnect).toHaveBeenCalled();
-  //   expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
-  // });
-
   describe('Drawing compare command', () => {
     it('should turn on drawing compare mode if commandArgs is true', () => {
       const command: CanvasCommand = {

@@ -134,6 +134,14 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('canvas.cancelRun'),
   };
 
+  readonly toggleAddersAndElevations: KeyboardShortcutData = {
+    callback: () => {
+      this.sharedGraphicalTakeoffFacade.toggleAddersAndElevations();
+    },
+    combo$: this.combos$.pipe(map((combos) => combos.toggleAddersAndElevations)),
+    description: this.translocoService.translate('canvas.keyboardShortcut.toggleAddersAndElevations'),
+  };
+
   constructor(
     private autocountApi: AutocountApi,
     private drawingsApi: DrawingsApi,

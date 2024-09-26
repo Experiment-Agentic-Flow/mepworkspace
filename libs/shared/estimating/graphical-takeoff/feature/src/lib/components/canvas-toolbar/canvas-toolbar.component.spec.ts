@@ -41,7 +41,6 @@ describe('CanvasToolbarComponent', () => {
 
     stateService = MockService(StateService);
     stateService.keyboardShortcuts$ = NEVER;
-    stateService.selectedDrawing$ = NEVER;
 
     toolHotkeyService = MockService(ToolHotkeyService);
     spyOnAllFunctions(toolHotkeyService);
