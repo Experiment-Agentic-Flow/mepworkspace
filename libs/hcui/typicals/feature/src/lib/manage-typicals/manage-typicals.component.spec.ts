@@ -370,6 +370,22 @@ describe('ManageTypicalsComponent', () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
+  it('should stop spinner when create typical is failed and call resetTypicalCreated from facade', () => {
+    const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+    typicalsFacade.isErrorOnTypical$ = of(true);
+    const resetTypicalCreatedSpy = jest.spyOn(typicalsFacade, 'resetTypicalCreated');
+
+    component.ngOnInit();
+
+    const result = [];
+    component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
+      result.push(isSpinnerVisible);
+    });
+    expect(result[0]).toEqual(false);
+
+    expect(resetTypicalCreatedSpy).toHaveBeenCalled();
+  });
+
   it('should set selectedWbsCategory when the category is changed', () => {
     const newCategory = { id: '1234', name: 'categoryName' };
     component.onCategoryChanged(newCategory);
