@@ -60,17 +60,20 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       this.searchFacade.pageNumber$,
       this.searchFacade.totalResultsCount$,
       this.searchFacade.searchResults$,
+      this.searchFacade.searchFailed$
     ])
       .pipe(
         takeUntil(this.componentSubscriptionActive),
         withLatestFrom(this.searchProviderFacade.selectedSearchProvider$)
       )
-      .subscribe(([[pageNumber, totalCount, searchResults], provider]) => {
+      .subscribe(([[pageNumber, totalCount, searchResults, searchFailed], provider]) => {
         if (provider.searchAdapter.paginationMode === 'server') {
           component.setPagedSearchResults(searchResults, pageNumber, totalCount);
         } else {
           component.setSearchResults(searchResults);
         }
+
+        component.showDataLoadErrorComponent = searchFailed;
         
         if (component.config?.enableSelectedItemHasNoResultsImage) {
           component.showSelectedItemHasNoResultsImage = this.filterCategoryHasBeenSelected && (! searchResults || searchResults.length === 0);

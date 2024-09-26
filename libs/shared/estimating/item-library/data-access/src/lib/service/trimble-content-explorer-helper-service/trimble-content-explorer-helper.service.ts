@@ -88,14 +88,6 @@ export class TrimbleContentExplorerHelperService {
     return item;
   }
 
-  isExtendedDataLoadedSuccessfully(){
-    return this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$;
-  }
-
-  reset() {
-    this.trimbleContentExplorerFacade.resetLoadedExtendedDataSuccessfully();
-  }
-
   updateContentItemsWithCustomProperties(contentItems: ContentItem[], laborUnit: LaborUnits): Promise<ContentItem[]> {
     const itemIds = contentItems.map((item) => item.itemId);
     this.trimbleContentExplorerFacade.getExtendedData(itemIds);

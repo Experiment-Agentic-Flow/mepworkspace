@@ -1,14 +1,22 @@
-import { Component, EventEmitter, Input, OnInit, Output, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  TemplateRef,
+  ViewChild,
+  ViewContainerRef,
+} from '@angular/core';
 import { MEPGridComponent, createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject } from 'rxjs';
-import {  filter, map, take, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
 import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
 import { cloneDeep } from 'lodash';
-import { TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/data-access';
 
 @Component({
   selector: 'mep-content-search-results',
@@ -27,6 +35,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() showNothingToSearchForImage = false;
   @Input() showSelectedItemHasNoResultsImage = false;
   @Input() enableMultiSelect = false;
+  @Input() showDataLoadErrorComponent = false;
 
   private _selectedItems: Array<{ id: string }>;
   get selectedItems(): Array<{ id: string }> {
@@ -47,9 +56,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private isPageLoading = false;
   gridOptions: MEPGridOptions;
 
-  constructor(private translocoService: TranslocoService,
-    private viewContainerRef: ViewContainerRef,
-    private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService
+  constructor(
+    private translocoService: TranslocoService,
+    private viewContainerRef: ViewContainerRef
   ) {}
 
   ngOnInit(): void {
@@ -70,32 +79,11 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
             this.pageChanged.emit({ pageNumber: pageToLoad, pageSize: options.take });
           }
 
-          // const data = this.results$
-          //   .pipe(
-          //     filter(
-          //       (result) =>
-          //         // always propagate data when dealing with full dataset i.e client side paging
-          //         this.paginationMode === 'client' ||
-          //         // wait for latest page data to have been published before propagating, unless this is the first page, in which case propagate immediately
-          //         result.pageNumber === pageToLoad ||
-          //         pageToLoad === 1
-          //     ),
-          //     take(1)
-          //   )
-          //   .toPromise()
-          //   .then((result) => {
-          //     return {
-          //       data: [...result.data],
-          //       totalCount: result.totalCount,
-          //     };
-          //   });
-
-            const data = new Promise((resolve, reject) => {
-              this.results$
+          const data = new Promise((resolve, reject) => {
+            this.results$
               .pipe(
-                withLatestFrom(this.trimbleContentExplorerHelperService.isExtendedDataLoadedSuccessfully()),
                 filter(
-                  ([result, _]) =>
+                  (result) =>
                     // always propagate data when dealing with full dataset i.e client side paging
                     this.paginationMode === 'client' ||
                     // wait for latest page data to have been published before propagating, unless this is the first page, in which case propagate immediately
@@ -103,30 +91,26 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
                     pageToLoad === 1
                 ),
                 take(1),
-                map(([result, extendedDataLoaded]) => {
-                  if(extendedDataLoaded === false) {
+                map((result) => {
+                  if (this.showDataLoadErrorComponent) {
                     this.displayUnableLoadDataWarning();
-                    throw new Error();
+                    throw new Error('Unable to load data');
                   }
                   return result;
                 })
               )
               .subscribe({
                 next: (result) => {
-                  resolve(result)
+                  resolve(result);
                 },
-                error: () => {
-                  this.trimbleContentExplorerHelperService.reset();
-                  reject()
-                }
-              })
-            }).then((result: any) => {
-              this.trimbleContentExplorerHelperService.reset();
-              return {
-                data: [...result.data],
-                totalCount: result.totalCount
-              }
-            })
+                error: () => reject(),
+              });
+          }).then((result: any) => {
+            return {
+              data: [...result.data],
+              totalCount: result.totalCount,
+            };
+          });
           return data;
         },
         onLoaded: () => {
@@ -207,7 +191,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
     // When data is received due to actions from outside of the component i.e. not from having changed page,
     // we need to notify the grid to load the data into the store.
-    if (!this.isPageLoading) { 
+    if (!this.isPageLoading) {
       this.gridDataSource.reload();
     }
   }
