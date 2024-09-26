@@ -1,3 +1,5 @@
+@import '../closeout-devextreme-overrides/closeout-overrides.scss';
+
 :host ::ng-deep tr.dx-header-row>td.dx-datagrid-action {
     text-align: left !important;
 }
@@ -93,4 +95,8 @@
 
 :host ::ng-deep #gridRentalEquipment .dx-datagrid-headers table td div.dx-datagrid-text-content {
   white-space: normal;
+}
+
+:host ::ng-deep #gridRentalEquipment .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
+  border-bottom-width: 1px;
 }

@@ -7,14 +7,13 @@ import {
   IPanelDataFacade,
   PANEL_DATA_FACADE_TOKEN,
 } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade-interface';
-import { Observable, Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
 import { CircuitList } from '../../../models/paneldata-info';
 import { SelectedPanelDataItem } from '../../../models/selected-panel-data-item';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { DxSelectBoxComponent } from 'devextreme-angular';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-apply-panel-data',
@@ -45,8 +44,7 @@ export class ApplyPanelDataComponent implements OnInit {
   public selectedPanel: string = '';
   @ViewChild('panelSelectBoxRef', { static: false }) selectBox: DxSelectBoxComponent;
   constructor(
-    @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade,
-    private acrylicSurfaceService: AcrylicSurfaceService
+    @Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade
   ) {}
 
   /**
@@ -62,7 +60,7 @@ export class ApplyPanelDataComponent implements OnInit {
     this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_TITLE, '');
     this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_CONTENT, '');
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
-
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
     this.initializeProjectData();
   }
 
@@ -86,6 +84,7 @@ export class ApplyPanelDataComponent implements OnInit {
         setTimeout(() => {
           this.closeWindow();
         }, 2000);
+        this.panelDataFacade.localStorageUpdate(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
       }
     }
   }
@@ -167,7 +166,7 @@ export class ApplyPanelDataComponent implements OnInit {
   public closeWindow(): void  {
     this.panelDataFacade.closeWindow();
     this.close.emit();
-    this.acrylicSurfaceService.hide();
+    this.panelDataFacade.localStorageUpdate(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
   }
 
   /**
