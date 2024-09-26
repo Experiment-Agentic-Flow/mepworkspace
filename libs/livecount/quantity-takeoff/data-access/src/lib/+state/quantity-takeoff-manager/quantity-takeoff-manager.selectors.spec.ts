@@ -136,6 +136,7 @@ describe('Takeoff Labor Selectors', () => {
       quantityTakeoffManagerState.columnOptions = {
         defaultVisibleColumns: ['column1', 'column2', 'column3'],
         jobModelProperties: ['property1', 'property2', 'property3'],
+        itemTypes: ['door', 'window', 'other'],
       };
       const result = quantityTakeoffManagerQuery.getColumnOptions(storeState);
 

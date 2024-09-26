@@ -554,4 +554,28 @@ describe('ModelGridComponent', () => {
     component.toggleAddModelModal();
     component.isAddModelsModalVisible = false;
   });
+
+  it('should call loadColumnOptions on models$ change', () => {
+    createComponent();
+    modelsFacade.models$ = of([
+      {
+        id: 'modelID',
+        estimateId: 'estimateId',
+        connectFileId: 'fileId',
+        name: '3D Model File Name',
+        thumbnailPath: '',
+        createdDate: '',
+        status: '',
+        groupProperties: [],
+        itemTypes: [],
+        modelProperties: [],
+        customerId: 'CustomerId',
+        projectId: 'ProjectId',
+        versionId: '1',
+      },
+    ]);
+    fixture.detectChanges();
+    component.ngOnInit();
+    expect(quantityTakeoffApi.loadColumnOptions).toHaveBeenCalledWith('estimateId');
+  });
 });

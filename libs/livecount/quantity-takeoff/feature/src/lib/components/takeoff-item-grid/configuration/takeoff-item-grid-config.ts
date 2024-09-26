@@ -41,7 +41,7 @@ export class TakeoffItemGridConfig {
   selectedEstimateMeasurementSystem: MeasurementSystem;
   clearSelectedAnnotation: string = 'clearSelectedAnnotation';
   selectedEstimateId: any;
-
+  jobItemTypes: string[];
   validEditOperations = [
     ValidEditOperations.filtering,
     ValidEditOperations.orderChange,
@@ -95,6 +95,7 @@ export class TakeoffItemGridConfig {
       else {
         this.jobModelProperties = columnOptions.jobModelProperties;
         this.columnsToShow = columnOptions.defaultVisibleColumns;
+        this.jobItemTypes = columnOptions.itemTypes;
       }
     });
 
