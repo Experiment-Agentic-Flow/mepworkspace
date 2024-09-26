@@ -73,6 +73,9 @@ import {
   getDrawingsWithAnnotations,
   getDrawingsWithAnnotationsError,
   getDrawingsWithAnnotationsSuccess,
+  setScaleDetectionVerified,
+  setScaleDetectionVerifiedSuccess,
+  setScaleDetectionVerifiedError,
   loadDrawings,
   lowPriorityRefreshDrawings,
   nextDrawing,
@@ -346,6 +349,21 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
+  updateDrawingAIScaleDetectionStatus$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(setScaleDetectionVerified),
+      concatMap(({ drawingId, status }) => {
+        return this.drawingService.updateDrawingAIScaleDetectionStatus(drawingId, status).pipe(
+          map(() => setScaleDetectionVerifiedSuccess()),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('drawingAiScale.editDrawingAIScaleDetectionStatus'));
+            return of(setScaleDetectionVerifiedError());
+          })
+        );
+      })
+    )
+  );
+
   createDrawingVersion$ = createEffect(() =>
     this.actions$.pipe(
       ofType(createDrawingVersion),
@@ -383,8 +401,6 @@ export class DrawingsEffects implements OnInitEffects {
       })
     )
   );
-
-  
 
   editDrawingStatus$ = createEffect(() =>
     this.actions$.pipe(

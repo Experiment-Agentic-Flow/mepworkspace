@@ -71,6 +71,4 @@ describe('SysqueDropdownConnectorsComponent', () => {
     component.onClick();
     expect(spy).toHaveBeenCalled();
   });
-
-
 });

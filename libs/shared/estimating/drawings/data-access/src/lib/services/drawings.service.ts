@@ -74,6 +74,12 @@ export class DrawingsService {
     ]);
   }
 
+  updateDrawingAIScaleDetectionStatus(drawingId: string, isScaleDetectionVerified: boolean) {
+    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
+      { op: 'replace', path: '/isScaleDetectionVerified', value: isScaleDetectionVerified },
+    ]);
+  }
+
   createDrawingVersion(
     originalDrawingId: string,
     revisedDrawingId: string,

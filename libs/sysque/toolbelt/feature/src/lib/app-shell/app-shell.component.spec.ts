@@ -2814,10 +2814,39 @@ describe('AppShellComponent', () => {
     expect(component.dialogTitle).toBe(GlobalConstants.TitleForEditDuplicateElectricalItem);
     expect(component.dialogBody).toBe(GlobalConstants.BodyForEditDuplicateElectricalItem);
    });
+   it('should return PROCESSING_NO_ACCESS when isProcessingNoAccess is true', () => {
+    component.isProcessingNoAccess = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.PROCESSING_NO_ACCESS);
+  });
 
-   it('should set elementMovementDialog to an empty string and showElementMovement to false', () => {
+  it('should return PROCESSING_NO_ACTIVE_DOCUMENT when isProcessingNoActiveDocument is true', () => {
+    component.isProcessingNoActiveDocument = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.PROCESSING_NO_ACTIVE_DOCUMENT);
+  });
+
+  it('should return WORKSHARING_SYNC when isWorksharingSyncNecessary is true', () => {
+    component.isWorksharingSyncNecessary = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.WORKSHARING_SYNC);
+  });
+
+  it('should return NO_DUPLICATE_TYPE when isDuplicateTypeNotFound is true', () => {
+    component.isDuplicateTypeNotFound = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.NO_DUPLICATE_TYPE);
+  });
+
+  it('should return PROCESSING_EXTEND_TRIM_ERROR when isProcessingExtendTrimError is true', () => {
+    component.isProcessingExtendTrimError = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.PROCESSING_EXTEND_TRIM_ERROR);
+  });
+
+  it('should return PROCESSING_CONDUIT_RUNS_BEND_ANGLE_ERROR when isProcessingConduitRunsBendAngleError is true', () => {
+    component.isProcessingConduitRunsBendAngleError = true;
+    expect(component.getPopupMessageType()).toBe(GlobalConstants.PROCESSING_CONDUIT_RUNS_BEND_ANGLE_ERROR);
+  });
+
+  it('should reset elementMovementDialog and hide element movement dialog on onShiftValueOk call', () => {
     // Arrange
-    component.elementMovementDialog = 'some value';
+    component.elementMovementDialog = 'Some dialog text';
     component.showElementMovement = true;
 
     // Act
@@ -2827,4 +2856,5 @@ describe('AppShellComponent', () => {
     expect(component.elementMovementDialog).toBe('');
     expect(component.showElementMovement).toBe(false);
   });
+
 });

@@ -333,4 +333,49 @@ describe('ApplyIdComponent', () => {
     // Assert
     expect(component.warningMessage).toEqual('Equipment/Device ID successfully applied.');
   });
+
+  it('should handle storage event correctly for ApplyConduitIdReturnCodes', () => {
+    // Arrange
+    createComponent();
+    const event = new StorageEvent('storage', {
+      key: 'applyIdResponse',
+      newValue: JSON.stringify(ApplyConduitIdReturnCodes.NoSelection),
+    });
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(component.warningMessage).toEqual(GlobalConstants.SelectionInvalidSelectSomething);
+  });
+
+  it('should handle storage event correctly for ApplyConduitIdReturnCodes', () => {
+    // Arrange
+    createComponent();
+    const event = new StorageEvent('storage', {
+      key: 'applyIdResponse',
+      newValue: JSON.stringify(ApplyConduitIdReturnCodes.NoConduitSelection),
+    });
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(component.warningMessage).toEqual(GlobalConstants.SelectionInvalidSelectConduit);
+  });
+
+  it('should handle storage event correctly for ApplyEquipmentDeviceIdReturnCodes', () => {
+    // Arrange
+    createComponent();
+    const event = new StorageEvent('storage', {
+      key: 'applyIdResponse',
+      newValue: JSON.stringify(ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection),
+    });
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(component.warningMessage).toEqual(GlobalConstants.SelectionInvalidSelectEquipment);
+  });
 });

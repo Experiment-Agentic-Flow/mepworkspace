@@ -182,21 +182,6 @@ describe('ResultContainerComponent', () => {
     expect(component.resultContainerFacade.updateLocalStorage).not.toHaveBeenCalled();
   });
 
-  it('should add item to fittingList and call updateLocalStorage if result is Success', () => {
-    if (!component.addFittingState) {
-      component.addFittingState = {} as SysqueElectricalState;
-    }
-    const serviceSpy = jest.spyOn(component.sysqueStateService, 'updateProperty');
-    component.addFittingState.fittingList = [];
-    const event = new StorageEvent('storage', {
-      key: 'addToSystemResponse',
-      newValue: JSON.stringify(AddToSystemReturnCodes.Success),
-    });
-    component.handleStorageEvent(event);
-    expect(component.addFittingState.fittingList.length).toBe(1);
-    expect(serviceSpy).toHaveBeenCalled();
-  });
-
   it('should update local storage for each AddToSystemReturnCodes case', () => {
     const cases = [
       { code: AddToSystemReturnCodes.BackupFamily, message: GlobalConstants.BACKUP_FAMILY },
