@@ -22,6 +22,10 @@
 }
 
 :host ::ng-deep {
+  .remove-left-padding .dx-button-content {
+    padding-left: 0;
+  }
+
   .dx-button .dx-button-content {
     padding: 8px;
   }
