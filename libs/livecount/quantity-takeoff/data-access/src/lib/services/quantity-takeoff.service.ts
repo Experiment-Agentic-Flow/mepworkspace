@@ -69,12 +69,10 @@ export class QuantityTakeoffService {
     return createStore(options);
   }
 
-  addTakeoffItem(takeoffItem: QuantityTakeoffItem): Observable<QuantityTakeoffItem> {
-    return this.httpClient.post<QuantityTakeoffItem>(
-      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`,
-      takeoffItem,
-      { headers: this.getHeaders() }
-    );
+  addTakeoffItem(takeoffItem: QuantityTakeoffItem): Observable<boolean> {
+    return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`, takeoffItem, {
+      headers: this.getHeaders(),
+    });
   }
 
   getItemTypes(): ItemType[] {

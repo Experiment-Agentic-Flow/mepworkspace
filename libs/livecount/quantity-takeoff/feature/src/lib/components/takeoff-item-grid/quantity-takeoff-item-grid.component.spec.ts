@@ -70,7 +70,6 @@ describe('TakeoffItemGridComponent', () => {
     },
     setCurrentGridState: () => {},
     setGridEdited: () => {},
-    // loadColumnOptions: () => {},
     isQuantityRestored$: EMPTY,
   });
 
@@ -192,6 +191,7 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffManagerFacade.columnOptions$ = of({
       defaultVisibleColumns: ['itemDescription', 'itemType', 'origin', 'documentName'],
       jobModelProperties: ['property (1),prop', 'property (2),prop'],
+      itemTypes: ['window', 'door', 'other'],
     });
     quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
     stateService = TestBed.inject(StateService);
@@ -1790,34 +1790,48 @@ describe('TakeoffItemGridComponent', () => {
     ]);
     expect(reloadDataSourceSpy).toHaveBeenCalledTimes(1);
   });
-  it('should load the column options when the takeoff item is committed', () => {
+
+  it('should not load the column options when the takeoff item is committed with existing item type', () => {
     createComponent();
-    const dataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: [{ id: '1' }],
-      }),
+    let gridConfig = TestBed.inject(TakeoffItemGridConfig);
+    gridConfig.jobItemTypes = ['Window'];
+
+    let takeoffItem = {
+      id: '1',
+      itemDescription: 'item',
+      itemType: QuantityTakeoffItemType.window,
+      origin: OriginType.manual,
+      estimateId: '1',
+    } as QuantityTakeoffItem;
+    quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of({
+      payload: takeoffItem,
+      type: 'quantityTakeoffCommitted',
     });
-    component.mepGrid.dxGrid.dataSource = dataSource;
-    quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of(undefined);
     const spy = spyOn(quantityTakeoffManagerFacade, 'loadColumnOptions');
     fixture.detectChanges();
     component.ngOnInit();
-    expect(spy).toHaveBeenCalledWith('1');
+    expect(spy).toHaveBeenCalledTimes(0);
   });
-  it('should load the column options when the takeoff item is deleted', () => {
+
+  it('should load the column options when new takeoff item is committed with item type not present in the existing items', () => {
     createComponent();
-    const dataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: [{ id: '1' }],
-      }),
+    let gridConfig = TestBed.inject(TakeoffItemGridConfig);
+    gridConfig.jobItemTypes = ['window'];
+
+    let takeoffItem = {
+      id: '1',
+      itemDescription: 'item',
+      itemType: QuantityTakeoffItemType.other,
+      origin: OriginType.manual,
+      estimateId: '1',
+    } as QuantityTakeoffItem;
+    quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of({
+      payload: takeoffItem,
+      type: 'quantityTakeoffCommitted',
     });
-    component.mepGrid.dxGrid.dataSource = dataSource;
-    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(['ANID1', 'ANID2']);
     const spy = spyOn(quantityTakeoffManagerFacade, 'loadColumnOptions');
     fixture.detectChanges();
     component.ngOnInit();
-    expect(spy).toHaveBeenCalledWith('1');
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });

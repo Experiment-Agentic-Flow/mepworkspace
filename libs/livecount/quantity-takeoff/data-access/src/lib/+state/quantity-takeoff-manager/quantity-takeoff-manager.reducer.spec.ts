@@ -174,7 +174,11 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
     it('should set columnOptions', () => {
       const state = { columnOptions: [] };
-      const columnOptions: ColumnOptions = { defaultVisibleColumns: ['column1'], jobModelProperties: ['property1'] };
+      const columnOptions: ColumnOptions = {
+        defaultVisibleColumns: ['column1'],
+        jobModelProperties: ['property1'],
+        itemTypes: ['door'],
+      };
       const action = quantityTakeoffManagerAction.columnOptionsLoaded({ columnOptions });
       const result: QuantityTakeoffManagerState = quantityTakeoffManagerReducer(<any>state, action);
       expect(result.columnOptions).toBe(columnOptions);

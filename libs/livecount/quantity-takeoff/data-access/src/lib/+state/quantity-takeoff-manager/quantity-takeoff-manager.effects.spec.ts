@@ -283,6 +283,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const columnOptions = {
         jobModelProperties: ['prop1,pset'],
         defaultVisibleColumns: ['prop1,pset'],
+        itemTypes: ['door', 'slab'],
       };
       spyOn(serviceStub, 'loadColumnOptions').and.returnValue(of(columnOptions));
       effect.loadColumnOptions$.subscribe((action) => emits.push(action));

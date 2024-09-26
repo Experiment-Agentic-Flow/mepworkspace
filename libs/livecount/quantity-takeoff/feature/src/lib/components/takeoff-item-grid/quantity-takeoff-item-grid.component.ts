@@ -118,10 +118,19 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.setUpGridOptions();
       });
 
-    this.quantityTakeoffFacade.quantityTakeoffCommitted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
+    this.quantityTakeoffManagerFacade.columnOptions$.pipe(takeUntil(this.unsubscribe$)).subscribe((columnOptions) => {
       this.takeoffItems.reload();
     });
+
+    this.quantityTakeoffFacade.quantityTakeoffCommitted$
+      .pipe(
+        filter((item) => item != undefined),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((item) => {
+        if (this.gridConfig.jobItemTypes.includes(item.payload.itemType)) this.takeoffItems.reload();
+        else this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
+      });
 
     this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
       .pipe(
@@ -173,7 +182,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         takeUntil(this.unsubscribe$)
       )
       .subscribe((annotationtakeoffids) => {
-        this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
         this.hasAnnotation = annotationtakeoffids.length > 0;
         if (this.hasAnnotation) this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(annotationtakeoffids);
         this.takeoffItems.reload().then(() => {
