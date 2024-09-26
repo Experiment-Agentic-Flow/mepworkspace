@@ -35,8 +35,6 @@ import { ProcessingService } from '../../../../../utils/src/lib/sysque-processin
 import { DockableMessagesService } from '../../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { GlobalConstants } from '../../constants/global-constants';
 
 @Injectable({
   providedIn: 'root',
@@ -113,10 +111,6 @@ export class AppShellFacade implements IAppShellFacade {
 
   public InitializeRootPath(): void {
     this.store.dispatch(InitializeRootPath());
-  }
-
-  public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
-    return this.backendService.checkIfMissingFamilies();
   }
 
   public downloadMissingFamilies(): Observable<boolean> {

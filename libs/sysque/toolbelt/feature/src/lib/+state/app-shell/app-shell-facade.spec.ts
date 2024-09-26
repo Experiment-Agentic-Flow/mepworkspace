@@ -24,9 +24,6 @@ import { BackendService } from '../../../../../utils/src/lib/sysque-backend/back
 import { jest } from '@jest/globals';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { ImageDescriptionType }  from '../../../../../../shared/ui/src/lib/enums/image-description-type';
-import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-return-codes';
 
 describe('AppShellFacade', () => {
@@ -39,7 +36,6 @@ describe('AppShellFacade', () => {
   });
   let backendServiceMock = <BackendService>(<unknown>{
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
-    checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
     updateGenericFittings: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
     checkIfUnreferencedFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
     downloadUnreferencedFamilies: jest.fn().mockReturnValue(true)
@@ -196,19 +192,6 @@ describe('AppShellFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(InitializeRootPath());
   });
 
-  it('should call backendService.checkIfMissingFamilies and return the result', (done) => {
-    // Arrange
-    const spy = jest.spyOn(backendServiceMock, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
-  
-    // Act
-    facade.checkIfMissingFamilies().subscribe(result => {
-      // Assert
-      expect(spy).toHaveBeenCalled();
-      expect(result).toBe(DownloadFamiliesReturnCodes.Download);
-      done();
-    });
-  });
-
   it('should call backendService.downloadMissingFamilies and return the result', (done) => {
     // Arrange
     const spy = jest.spyOn(backendServiceMock, 'downloadMissingFamilies').mockReturnValue(of(true));
@@ -295,16 +278,6 @@ describe('AppShellFacade', () => {
     facade.downloadMissingFamilies().subscribe(result => {
       expect(spy).toHaveBeenCalled();
       expect(result).toBe(true);
-      done();
-    });
-  });
-
-  it('should call backendService.checkIfMissingFamilies and return the result', (done) => {
-    const spy = jest.spyOn(backendServiceMock, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
-
-    facade.checkIfMissingFamilies().subscribe(result => {
-      expect(spy).toHaveBeenCalled();
-      expect(result).toBe(DownloadFamiliesReturnCodes.Download);
       done();
     });
   });

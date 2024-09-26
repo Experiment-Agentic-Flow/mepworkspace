@@ -43,7 +43,7 @@ describe('NavigationFacade', () => {
   });
 
   it('menuType$ is updated with the status from the store', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === navigationQuery.getMenuType) {
         return of('Home');
       }
@@ -53,6 +53,7 @@ describe('NavigationFacade', () => {
     let menyType;
     facade.menuType$.subscribe((receivedMenuType) => (menyType = receivedMenuType));
     expect(menyType).toEqual('Home');
+
   });
 
   it('topbarElements$ is updated with the status from the store', () => {
@@ -62,7 +63,7 @@ describe('NavigationFacade', () => {
       isGainsightHidden: true,
       isUserSettingsHidden: false,
     };
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === navigationQuery.getTopbarElements) {
         return of(expectedTopbarElements);
       }
@@ -75,7 +76,7 @@ describe('NavigationFacade', () => {
   });
 
   it('activeMenu$ is updated with the status from the store', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === navigationQuery.getActiveMenu) {
         return of('menuCloseout');
       }
@@ -85,10 +86,11 @@ describe('NavigationFacade', () => {
     let activeMenu;
     facade.activeMenu$.subscribe((receivedActiveMenu) => (activeMenu = receivedActiveMenu));
     expect(activeMenu).toEqual('menuCloseout');
+
   });
 
   it('isSidebarExpanded$ is updated with the status from the store', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === navigationQuery.getIsSidebarExpanded) {
         return of(true);
       }
@@ -107,7 +109,7 @@ describe('NavigationFacade', () => {
   });
 
   it('isSidebarShown$ is updated with the status from the store', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === navigationQuery.getIsSidebarShown) {
         return of(true);
       }
@@ -120,7 +122,7 @@ describe('NavigationFacade', () => {
   });
 
   it('title$ is updated with the status from the store', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === navigationQuery.getTitle) {
         return of('title');
       }
@@ -130,10 +132,11 @@ describe('NavigationFacade', () => {
     let title;
     facade.title$.subscribe((receivedTitle) => (title = receivedTitle));
     expect(title).toEqual('title');
+
   });
 
   it('homeRoute$ is updated with the status from the store', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === navigationQuery.getHomeRoute) {
         return of('');
       }
@@ -146,7 +149,7 @@ describe('NavigationFacade', () => {
   });
 
   it('shouldChangeExpanded$ is updated with the status from the store', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === navigationQuery.getShouldChangeExpanded) {
         return of(true);
       }
@@ -167,7 +170,7 @@ describe('NavigationFacade', () => {
         isVisible: true,
       },
     ];
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === navigationQuery.getUserSettings) {
         return of(expectedUserSettings);
       }
@@ -180,7 +183,7 @@ describe('NavigationFacade', () => {
   });
 
   it('isMenuTypeLoaded$ is updated with the status from the store', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === navigationQuery.getIsMenuTypeLoaded) {
         return of(true);
       }
@@ -190,10 +193,11 @@ describe('NavigationFacade', () => {
     let isMenuTypeLoaded;
     facade.isMenuTypeLoaded$.subscribe((receivedStatus) => (isMenuTypeLoaded = receivedStatus));
     expect(isMenuTypeLoaded).toEqual(true);
+
   });
 
   it('isTopbarElementsLoaded$ is updated with the status from the store', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === navigationQuery.getIsTopbarElementsLoaded) {
         return of(true);
       }
@@ -206,7 +210,7 @@ describe('NavigationFacade', () => {
   });
 
   it('isSidebarShownLoaded$ is updated with the status from the store', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === navigationQuery.getIsSidebarShownLoaded) {
         return of(true);
       }
@@ -219,7 +223,7 @@ describe('NavigationFacade', () => {
   });
 
   it('isUserSettingsPopoverVisible$ is updated with the status from the store', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === navigationQuery.getIsUserSettingsPopoverVisible) {
         return of(true);
       }
@@ -232,7 +236,7 @@ describe('NavigationFacade', () => {
   });
 
   it('isGainsightBotPopoverVisible$ is updated with the status from the store', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === navigationQuery.getIsGainsightBotPopoverVisible) {
         return of(true);
       }
@@ -245,19 +249,19 @@ describe('NavigationFacade', () => {
   });
 
   it('setMenuType() should dispatch a setMenuType action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new NavigationFacade(store);
     const menuType = 'Home';
 
     facade.setMenuType(menuType);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(NavigationActions.setMenuType({ menuType }));
   });
 
   it('setTopbarElements() should dispatch a setTopbarElements action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new NavigationFacade(store);
     const topbarElements: TopBarElements = {
@@ -268,120 +272,119 @@ describe('NavigationFacade', () => {
     };
 
     facade.setTopbarElements(topbarElements);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(NavigationActions.setTopbarElements({ topbarElements }));
   });
 
   it('setActiveMenu() should dispatch a setActiveMenu action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new NavigationFacade(store);
     const activeMenu: string[] = ['menuCloseout'];
 
     facade.setActiveMenu(activeMenu);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(NavigationActions.setActiveMenu({ activeMenu }));
   });
 
   it('setIsSidebarExpanded() should dispatch a setIsSidebarExpanded action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch')
 
     const facade = new NavigationFacade(store);
     const isSidebarExpanded = true;
 
     facade.setIsSidebarExpanded(isSidebarExpanded);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(NavigationActions.setIsSidebarExpanded({ isSidebarExpanded }));
   });
 
   it('setIsSidebarShown() should dispatch a setIsSidebarShown action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new NavigationFacade(store);
     const isSidebarShown = true;
 
     facade.setIsSidebarShown(isSidebarShown);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(NavigationActions.setIsSidebarShown({ isSidebarShown }));
   });
 
   it('setTitle() should dispatch a setTitle action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new NavigationFacade(store);
     const title = 'title';
 
     facade.setTitle(title);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(NavigationActions.setTitle({ title }));
   });
 
   it('setHomeRoute() should dispatch a setHomeRoute action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new NavigationFacade(store);
     const homeRoute = 'homeRoute';
 
     facade.setHomeRoute(homeRoute);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(NavigationActions.setHomeRoute({ homeRoute }));
   });
 
   it('setShouldChangeExpanded() should dispatch a setShouldChangeExpanded action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new NavigationFacade(store);
     const shouldChangeExpanded = true;
 
     facade.setShouldChangeExpanded(shouldChangeExpanded);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(NavigationActions.setShouldChangeExpanded({ shouldChangeExpanded }));
   });
 
   it('setUserSettingsPopover() should dispatch a setUserSettingsPopover action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new NavigationFacade(store);
     const isUserSettingsPopoverVisible = true;
 
     facade.setUserSettingsPopover(isUserSettingsPopoverVisible);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(NavigationActions.setUserSettingsPopover({ isUserSettingsPopoverVisible }));
   });
 
   it('setGainsightPopover() should dispatch a setGainsightPopover action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new NavigationFacade(store);
     const isGainsightBotPopoverVisible = true;
 
     facade.setGainsightPopover(isGainsightBotPopoverVisible);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(NavigationActions.setGainsightPopover({ isGainsightBotPopoverVisible }));
   });
 
   it('toggleUserSettingsPopover() should dispatch a toggleUserSettingsPopover action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new NavigationFacade(store);
 
     facade.toggleUserSettingsPopover();
-    const action = dispatchSpy.calls.first().args[0];
-
+    const action = dispatchSpy.mock.calls[0][0];
     expect(action).toEqual(NavigationActions.toggleUserSettingsPopover());
   });
 
   it('setUserSettings() should dispatch a setUserSettings action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new NavigationFacade(store);
     const userSettings: UserSetting[] = [
@@ -394,7 +397,7 @@ describe('NavigationFacade', () => {
     ];
 
     facade.setUserSettings(userSettings);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(NavigationActions.setUserSettings({ userSettings }));
   });
