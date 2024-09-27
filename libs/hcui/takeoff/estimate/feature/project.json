@@ -17,7 +17,6 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/takeoff/estimate/feature/src/test.ts",
         "tsConfig": "libs/hcui/takeoff/estimate/feature/tsconfig.spec.json",
         "jestConfig": "libs/hcui/takeoff/estimate/feature/jest.config.ts",
         "styles": ["apps/hcui/src/styles.scss"],
