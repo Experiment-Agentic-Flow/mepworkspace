@@ -34,8 +34,6 @@ export class RegionSelectionComponent implements OnInit {
 
   mousedownEvent = new Event('mousedown');
 
-  industries = [];
-  isIndustrySelectionEnabled = true;
   preSelectedIndustries: DiscriminatorIndustry[] = [];
   isRegionSaved = false;
   isSubmitEnabled = false;
@@ -63,11 +61,6 @@ export class RegionSelectionComponent implements OnInit {
 
     const regionAndIndustriesRouteSnapshot = this.activatedRoute.snapshot.data['regionAndIndustries'];
     if (regionAndIndustriesRouteSnapshot) {
-      if (regionAndIndustriesRouteSnapshot.isIndustrySelectionEnabled === false) {
-        // The industry selection is enabled by default, so disable it if explicitly requested by the app
-        this.isIndustrySelectionEnabled = regionAndIndustriesRouteSnapshot.isIndustrySelectionEnabled;
-      }
-
       if (regionAndIndustriesRouteSnapshot.preSelectedIndustries) {
         this.preSelectedIndustries = regionAndIndustriesRouteSnapshot.preSelectedIndustries;
       }
@@ -100,10 +93,6 @@ export class RegionSelectionComponent implements OnInit {
       this.isRegionSaved = Boolean(appSettings.region);
     });
 
-    this.appSettingsStateService.hvacIndustryEnabled$.pipe(take(1)).subscribe((isHvacEnabled) => {
-      this.initIndustries(isHvacEnabled);
-    });
-
     this.initRegions();
   }
 
@@ -123,27 +112,6 @@ export class RegionSelectionComponent implements OnInit {
           this.regions.sort((a, b) => a.localisedRegion.localeCompare(b.localisedRegion));
         });
     });
-  }
-
-  initIndustries(isHvacEnabled: boolean) {
-    for (const industry in DiscriminatorIndustry) {
-      if (industry !== DiscriminatorIndustry.HVAC || isHvacEnabled) {
-        this.translocoService
-          .selectTranslate(`${industry.toLowerCase()}`, {}, this.translationScope)
-          .pipe(
-            map((localizedTranslation) => ({
-              industry: industry as DiscriminatorIndustry,
-              localisedIndustry: localizedTranslation,
-              checked: false,
-            })),
-            take(1)
-          )
-          .subscribe((translationMap) => {
-            translationMap.checked = this.applicationSettingsModel.selectedIndustries.includes(translationMap.industry);
-            this.industries.push(translationMap);
-          });
-      }
-    }
   }
 
   // Added to simplify testing by providing a means of opening the select elements
