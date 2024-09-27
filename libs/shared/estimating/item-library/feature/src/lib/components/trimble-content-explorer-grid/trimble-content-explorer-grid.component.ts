@@ -258,6 +258,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private displayUnableLoadDataWarning = () => {
     const component = this.resultsGrid.dxGrid.instance;
     const noDataSpan = component?.element().querySelector('.dx-datagrid-nodata');
+    noDataSpan.classList.remove('dx-hidden');
     noDataSpan.innerHTML = '';
 
     const view = this.viewContainerRef.createEmbeddedView(this.unableLoadDataTemplate);
