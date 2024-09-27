@@ -6,6 +6,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueSelectBoxComponent } from './sysque-select-box.component';
 import { DxSelectBoxComponent, DxSelectBoxModule } from 'devextreme-angular';
 
+// Mocking DxSelectBoxComponent
+class MockDxSelectBoxComponent {
+  instance = {
+    element: () => ({
+      getBoundingClientRect: () => ({ width: 500 }) // Mock width value
+    })
+  };
+}
 describe('SysqueSelectBoxComponent', () => {
   let component: SysqueSelectBoxComponent;
   let fixture: ComponentFixture<SysqueSelectBoxComponent>;
@@ -13,7 +21,10 @@ describe('SysqueSelectBoxComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DxSelectBoxModule],
-      declarations: [SysqueSelectBoxComponent, DxSelectBoxComponent],
+      declarations: [SysqueSelectBoxComponent],
+      providers: [
+        { provide: DxSelectBoxComponent, useClass: MockDxSelectBoxComponent }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueSelectBoxComponent);
@@ -37,5 +48,35 @@ describe('SysqueSelectBoxComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should return the correct width from getSelectBoxWidth', () => {
+    // Arrange: Mock the ViewChild to use the mock DxSelectBoxComponent
+    component.dxSelectBox = new MockDxSelectBoxComponent() as any;
+
+    // Act: Call the method and check the result
+    const width = component.getSelectBoxWidth();
+
+    // Assert
+    expect(width).toBe(500); 
+  });
+
+  it('should return undefined if dxSelectBox or instance is not available', () => {
+    // Arrange: Set dxSelectBox as undefined or without instance
+    component.dxSelectBox = undefined as any;
+
+    // Act
+    const width = component.getSelectBoxWidth();
+
+    // Assert
+    expect(width).toBeUndefined();
+
+    // Arrange: If instance is undefined
+    component.dxSelectBox = { instance: undefined } as any;
+
+    // Act
+    const widthWithoutInstance = component.getSelectBoxWidth();
+
+    // Assert
+    expect(widthWithoutInstance).toBeUndefined();
+  });
 
 });

@@ -3,6 +3,7 @@ import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access
 import { PopupActionsConfig, PopupType, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable } from 'rxjs';
 import { files } from '@hcworkspace/vendorweb3d/shared/model';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 @Component({
   selector: 'mep-product-popup',
@@ -18,9 +19,12 @@ export class ProductPopupComponent implements OnInit {
     icon: '/assets/images/icons/list-alt-add-24.svg',
     text: 'Add to Download List',
   };
-  popupTitleType: string = PopupType.Product;
+  popupType: string = PopupType.Product;
 
-  constructor(private PopupControlService: PopupControlService) {}
+  constructor(
+    private PopupControlService: PopupControlService,
+    private searchFacade: Vendorweb3dSearchFacade
+  ) {}
 
   ngOnInit() {
     this.initPopup();
@@ -42,5 +46,9 @@ export class ProductPopupComponent implements OnInit {
 
   setSelectedFiles(event: ProductFile[]) {
     this.selectedFiles = event;
+  }
+
+  addToDownloadList() {
+    this.searchFacade.addDownloads(this.selectedFiles);
   }
 }

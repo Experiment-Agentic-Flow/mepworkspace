@@ -31,6 +31,30 @@ describe('PanelSystemComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should call calculateMaxWidth on ngAfterViewInit', () => {
+    // Arrange
+    component.panelsList = [{ PanelName: 'Test Panel', ProjectName: 'Test Project' }];
+
+    // Mock panelDxSelectBox.instance with element and getBoundingClientRect functions
+    component.panelDxSelectBox = {
+      instance: {
+        element: jest.fn(() => ({
+          getBoundingClientRect: jest.fn(() => ({
+            width: 500,
+          })),
+        })),
+      },
+    } as any; // Cast as `any` to bypass strict type checks if necessary
+
+    jest.spyOn(component, 'calculateMaxWidth');
+
+    // Act: Trigger ngOnInit
+    component.ngAfterViewInit();
+
+    // Assert
+    expect(component.calculateMaxWidth).toHaveBeenCalled();
+  });
+
   it('should emit panel value changes', () => {
     // Arrange
     component.items = { PanelName: '', ProjectName: '' };

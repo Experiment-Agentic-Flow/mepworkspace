@@ -110,7 +110,8 @@ describe('AddFamilyProjectDataInfo', () => {
     guid: '',
     model: '',
     nominalSize: '',
-    userCustomFamilyID: ''
+    userCustomFamilyID: '',
+    isFromAdd: false
   };
   const param: Param = {
     name: 'param1',

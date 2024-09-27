@@ -30,6 +30,7 @@ import {
   editDrawingRotationError,
   editDrawingScale,
   editDrawingScaleError,
+  setScaleDetectionVerified,
   editDrawingStatus,
   editDrawingStatusError,
   editDrawingVersionText,
@@ -807,6 +808,19 @@ describe('Drawings Reducer', () => {
       const state = { drawingsList: drawings };
       const result = drawingsReducer(<any>state, editDrawingScaleError({ drawingId: 'drawing-1', oldScaleId: 'a' }));
       expect(result.drawingsList[0].scaleId).toBe('a');
+    });
+
+    it('setScaleDetectionVerified - should set verified scale', () => {
+      const drawings = [
+        { id: 'drawing-1', isScaleDetectionVerified: false },
+      ];
+
+      const state = { drawingsList: drawings };
+      const result = drawingsReducer(
+        <any>state,
+        setScaleDetectionVerified({ drawingId: 'drawing-1', status: true })
+      );
+      expect(result.drawingsList[0].isScaleDetectionVerified).toBe(true);
     });
 
     it('editMultipleDrawingsScale - should set the scale on multiple drawings', () => {

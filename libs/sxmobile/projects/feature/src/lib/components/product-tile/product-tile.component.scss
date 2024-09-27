@@ -36,15 +36,20 @@
 
           .card-image {
             object-fit: none;
+            width: 100%;
           }
 
           .card-title {
+            height: 24px;
             font-size: $font-size-16;
             font-style: normal;
             font-weight: 600;
             line-height: 24px;
             letter-spacing: 0.15px;
             margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
           }
 
           .card-manufacturer, .card-catalog-code {

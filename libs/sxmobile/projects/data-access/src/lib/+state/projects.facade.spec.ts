@@ -6,7 +6,12 @@ import { SxmobileProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProjectsActions from './projects.actions';
-import { IndustryType, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import {
+  CreateRequisitionRequest,
+  IndustryType,
+  ProcurementProject,
+  PurchaseList,
+} from '@hcworkspace/sxmobile/projects/model';
 import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 
 describe('ProjectsFacade', () => {
@@ -43,6 +48,14 @@ describe('ProjectsFacade', () => {
       description: 'A collection of office supplies including pens, notepads, and staplers.',
     },
   ];
+
+  const mockRequisitionPayload: CreateRequisitionRequest = {
+    projectId: '1',
+    requisitionName: 'test requisition name',
+    items: MOCK_PURCHASE_LIST_ITEMS,
+    needByDate: new Date().toISOString(),
+    comment: 'test comment',
+  };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -286,7 +299,6 @@ describe('ProjectsFacade', () => {
 
   describe('updateQuickListItemName', () => {
     it('should dispatch a updateQuickListItemName action', () => {
-      const timestamp = new Date().getTime();
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
       projectsFacade.updateCustomQuickListItemName('projectId', CUSTOM_ITEM, 'name');
 
@@ -303,11 +315,27 @@ describe('ProjectsFacade', () => {
   describe('submitQuickList', () => {
     it('should dispatch a submitQuickList action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.submitQuickList('projectId');
+      projectsFacade.submitQuickList(mockRequisitionPayload);
 
       expect(store.dispatch).toHaveBeenCalledWith(
         ProjectsActions.submitQuickList({
+          requisitionPayload: mockRequisitionPayload,
+        })
+      );
+    });
+  });
+
+  describe('updateQuickListDeliveryAddress', () => {
+    it('should dispatch a updateQuickListDeliveryAddress action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const mockAddress = 'address';
+
+      projectsFacade.updateQuickListDeliveryAddress('projectId', mockAddress);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.updateQuickListDeliveryAddress({
           projectId: 'projectId',
+          address: mockAddress,
         })
       );
     });

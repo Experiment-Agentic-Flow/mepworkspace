@@ -55,10 +55,10 @@
     "Overhead": "3",
     "Markup": "4",
     "MaterialSubTotal": "$444.00",
-    "MaterialTotal": "$824.24",
+    "MaterialTotal": "$485.13",
     "PricedItemsTotalCost": "$444.00",
     "TotalLaborHours": "999.900",
-    "ProjectTotal": "$824.24"
+    "ProjectTotal": "$485.13"
   },
   // 8 Labor Calculation
   {
@@ -76,12 +76,12 @@
     "Overhead": "3",
     "Markup": "4",
     "LaborSubTotal": "$17,918.32",
-    "LaborTotal": "$33,263.57",
+    "LaborTotal": "$17,918.32",
     "DirectLaborTotalCost": "$8,419.16",
     "BreakdownFactoringTotalCost": "$8,419.16",
     "IndirectLaborTotalCost": "$1,080.00",
     "TotalLaborHours": "2,019.800",
-    "ProjectTotal": "$33,707.57"
+    "ProjectTotal": "$18,403.45"
   },
   // 10 Final Pricing Data
   {

@@ -1,10 +1,18 @@
 <div class="search-container" [ngClass]="{'search-container-big': showBigSearchBar}">
   <form (submit)="runSearch()">
-    <input type="text" class="search-input" placeholder="{{ placeHolder }}" [(ngModel)]="searchQuery" name="search" autocomplete="off">
+    <input
+      type="text"
+      class="search-input"
+      placeholder="{{ placeHolder }}"
+      [(ngModel)]="searchQuery"
+      name="search"
+      autocomplete="off"
+      #searchInput>
+
     <button
       *ngIf="searchQuery"
       class="clear-search-button"
-      (click)="clearSearch()"
+      (click)="clearSearch(); searchInput.focus();"
       type="button"
     >&#x2715;</button>
 
