@@ -1,4 +1,8 @@
-import { AnnotationGroup, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationFilterState,
+  AnnotationGroup,
+  OrderDirection,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Observable } from 'rxjs';
 
 /**
@@ -42,6 +46,11 @@ export abstract class AnnotationsApi {
    * Send an empty array to clear the filter.
    */
   abstract updateFilterTakeoffIds(takeoffIds: string[]): void;
+
+  /**
+   * Updates the base filters to filter the annotations groups when user does not filter via desktop application.
+   */
+  abstract updateAnnotationBaseFilters(baseFilters: AnnotationFilterState): void;
 
   abstract setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void;
 

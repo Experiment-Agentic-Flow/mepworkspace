@@ -185,9 +185,9 @@ describe('SystemPanelFrameFacade', () => {
     const value = 'testValue';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.notifyGetFittingsListAction(system, value);
+    facade.notifyGetFittingsListAction(system, value, false);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(getFittingsListAction({ systemName: system, category: value }));
+    expect(dispatchSpy).toHaveBeenCalledWith(getFittingsListAction({ systemName: system, category: value, isSysQueConnect: false }));
   });
 
   it('should dispatch getCategoryListAction when notifyGetCategoryListAction is called', () => {
@@ -472,9 +472,9 @@ describe('SystemPanelFrameFacade', () => {
       .spyOn(backendServiceMock.messageHandler, 'sendRequestAsync')
       .mockReturnValue(Promise.resolve(mockResult));
 
-    const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName);
+    const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName,);
 
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName, false]);
 
     expectedResult.subscribe((actualResult) => {
       expect(actualResult).toEqual(mockResult);

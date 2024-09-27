@@ -8,6 +8,11 @@
     [height]="height"
     (valueChanged)="onValueChanged($event.value)"
     [value]="serviceTypeName"
+    [dropDownOptions]="{
+      width: this.calculatedWidth,
+      resizeEnabled: true,
+      maxWidth: 500
+    }"
   >
   </sysque-select-box>
 

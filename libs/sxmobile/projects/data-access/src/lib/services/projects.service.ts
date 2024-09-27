@@ -1,16 +1,18 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
+  CreateRequisitionRequest,
   IndustryType,
   ListSearchRequest,
   Paginated,
   PresetList,
   ProcurementProject,
-  PurchaseList
+  Property,
+  PurchaseList,
+  SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { Observable } from 'rxjs';
-import { Property } from "@hcworkspace/sxmobile/projects/model";
 
 @Injectable({
   providedIn: 'root',
@@ -48,7 +50,17 @@ export class SxmobileProjectsService {
     });
   }
 
-  getProducts(searchQuery: string, listId: string, pageNumber: number, pageSize: number, industryType: IndustryType) {
+  getProducts(
+    searchQuery: string,
+    listId: string,
+    pageNumber: number,
+    pageSize: number,
+    industryType: IndustryType,
+    sortOrder: SortOrder,
+    commodityFilters: string[],
+    materialFilters: string[],
+    sizeFilters: string[]
+  ) {
     const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
 
@@ -56,20 +68,47 @@ export class SxmobileProjectsService {
     if (searchQuery) {
       filters.push({
         property: Property.D,
-        values: [searchQuery]
+        values: [searchQuery],
+      });
+    }
+    if (commodityFilters?.length) {
+      filters.push({
+        property: Property.C,
+        values: commodityFilters,
+      });
+    }
+    if (materialFilters?.length) {
+      filters.push({
+        property: Property.M,
+        values: materialFilters,
+      });
+    }
+    if (sizeFilters?.length) {
+      filters.push({
+        property: Property.S,
+        values: sizeFilters,
       });
     }
 
     const payload: ListSearchRequest = {
       industryType,
       filters,
-      returnFacets: true
+      sortOrder,
+      returnFacets: true,
     };
 
-    return this.httpClient.post(
-      `${this.baseUri}/lists/${listId}/searches?${searchParams.toString()}`,
-      payload,
-      { observe: 'response' }
-    );
+    return this.httpClient.post(`${this.baseUri}/lists/${listId}/searches?${searchParams.toString()}`, payload, {
+      observe: 'response',
+    });
+  }
+
+  getProjectById(projectId: string): Observable<HttpResponse<ProcurementProject>> {
+    return this.httpClient.get<ProcurementProject>(`${this.baseUri}/projects/${projectId}`, {
+      observe: 'response',
+    });
+  }
+
+  submitRequisition(body: CreateRequisitionRequest) {
+    return this.httpClient.post(`${this.baseUri}/requisitions`, body, { observe: 'response' });
   }
 }

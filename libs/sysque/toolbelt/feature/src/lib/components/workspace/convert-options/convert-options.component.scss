@@ -96,7 +96,7 @@
   flex-direction: row;
   align-items: flex-start;
   justify-content: flex-start;
-  padding: 5px 40px;
+  padding: 8px 0px 0px 40px;
 }
 
 .icon-and-text {
@@ -105,7 +105,7 @@
   flex-direction: row;
   align-items: center;
   justify-content: flex-end;
-  padding: 0px 18px;
+  padding: 0px 28px;
 }
 
 .side-nav-parts-divider {
@@ -191,7 +191,6 @@
 }
 
 .alert-container {
-  margin-top: 20px;
   width: 100%;
 }
 
@@ -507,13 +506,14 @@
   align-self: stretch;
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
-  justify-content: flex-start;
+  align-items: center;
+  justify-content: center;
   padding: 28px;
   gap: 18px;
   font-size: 12px;
   background: rgba(243, 243, 243, 0.5);
   color: #fff;
+  height: 80px;
 }
 
 .dialog-base-fill-stroke {

@@ -32,8 +32,9 @@ import {
   patchSearchSuccess,
   pendingMissedSymbolsChanged,
   rerunSearch,
+  review,
+  reviewInGrid,
   reviewOnDrawing,
-  reviewSymbolsInGrid,
   runAIForSelectedDrawingsSuccess,
   setSelectedSearchId,
   setTranslationLoaded,
@@ -48,6 +49,8 @@ export const AUTOCOUNT_FEATURE_KEY = 'autocount';
 
 export interface AutocountState {
   activeContext: AutocountContext;
+  lastReviewContextType: AutocountContextType.ReviewingInGrid | AutocountContextType.ReviewingOnDrawing;
+
   activeDrawingUrl: string;
   activeDrawingSearches: SearchResult[];
   deletedSearchIds: Array<string>;
@@ -71,6 +74,8 @@ export interface AutocountPartialState {
 
 export const initialState: AutocountState = {
   activeContext: { type: AutocountContextType.None },
+  lastReviewContextType: AutocountContextType.ReviewingInGrid,
+
   activeDrawingUrl: null,
   activeDrawingSearches: [],
   deletedSearchIds: [],
@@ -345,7 +350,26 @@ const reducer = createReducer(
     return state;
   }),
   on(reviewOnDrawing, (state) => {
-    state = { ...state, activeContext: { type: AutocountContextType.ReviewingOnDrawing } };
+    state = {
+      ...state,
+      activeContext: { type: AutocountContextType.ReviewingOnDrawing },
+      lastReviewContextType: AutocountContextType.ReviewingOnDrawing,
+    };
+    return state;
+  }),
+  on(reviewInGrid, (state) => {
+    state = {
+      ...state,
+      activeContext: { type: AutocountContextType.ReviewingInGrid },
+      lastReviewContextType: AutocountContextType.ReviewingInGrid,
+    };
+    return state;
+  }),
+  on(review, (state) => {
+    state = {
+      ...state,
+      activeContext: { type: state.lastReviewContextType },
+    };
     return state;
   }),
   on(toggleAddingMissedSymbols, (state) => {
@@ -416,10 +440,6 @@ const reducer = createReducer(
       activeDrawingSearches,
       selectedMatches,
     };
-    return state;
-  }),
-  on(reviewSymbolsInGrid, (state) => {
-    state = { ...state, activeContext: { type: AutocountContextType.ReviewingInGrid } };
     return state;
   }),
   on(deletePatternSearchMatches, (state, action) => {

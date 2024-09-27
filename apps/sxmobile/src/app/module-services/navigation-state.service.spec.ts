@@ -132,6 +132,7 @@ describe('NavigationStateService', () => {
     };
 
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+    subject.projectsDropdownVisible = true;
     subject.navSettingsIcons$.next( [search, quickList]);
 
     subject.getNavSettingsIcons().subscribe(result => {
@@ -142,6 +143,32 @@ describe('NavigationStateService', () => {
     });
 
     subject.setNavSettingsIcons();
+  });
+
+  it('should update navSettingsIcons$ based on projectsDropdownVisible and searchIconVisible', () => {
+    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+    const path = '../assets/images/';
+    const search = {
+      path: path + 'search.svg',
+      name: 'search',
+    };
+    const quickList = {
+      path: path + 'quick-list-black.svg',
+      name: 'quick-list',
+    };
+    const navSettingsIconsSpy = jest.spyOn(subject.navSettingsIcons$, 'next');
+    subject.projectsDropdownVisible = true;
+    subject.searchIconVisible = true;
+    subject.setNavSettingsIcons();
+    expect(navSettingsIconsSpy).toHaveBeenCalledWith([search, quickList]);
+    subject.searchIconVisible = false;
+    subject.setNavSettingsIcons();
+    expect(navSettingsIconsSpy).toHaveBeenCalledWith([quickList]);
+    subject.projectsDropdownVisible = false;
+    subject.setNavSettingsIcons();
+    expect(navSettingsIconsSpy).toHaveBeenCalledWith([]);
+    expect(navSettingsIconsSpy).toHaveBeenCalledTimes(3);
+    navSettingsIconsSpy.mockRestore();
   });
 
   describe('router events', () => {
@@ -164,30 +191,6 @@ describe('NavigationStateService', () => {
           {provide: Router, useValue: routerMock}
         ]
       });
-    });
-
-    [
-      {
-        expected: false,
-        route: '/projects'
-      },
-      {
-        expected: true,
-        route: '/other-route'
-      },
-    ].forEach(next => {
-      it('should update projectsDropdownVisible on NavigationEnd', fakeAsync(() => {
-        const service = TestBed.inject(NavigationStateService);
-        const router = TestBed.inject(Router);
-        jest.spyOn(router, 'navigate');
-        const mockUrl = next.route;
-        jest.spyOn(router, 'url', "get").mockReturnValue(mockUrl);
-
-        eventSubject.next(new NavigationEnd(1, mockUrl, mockUrl));
-        tick();
-
-        expect(service.projectsDropdownVisible).toBe(next.expected);
-      }));
     });
 
     it('should update projectId$ on ActivationEnd with params', fakeAsync(() => {
@@ -218,6 +221,32 @@ describe('NavigationStateService', () => {
       service.iconClick(iconName);
 
       expect(clickedIconSpy).toHaveBeenCalledWith(iconName);
+    });
+  });
+
+  describe('icons', () => {
+    let service: NavigationStateService;
+
+    beforeEach(() => {
+      service = TestBed.inject(NavigationStateService);
+    });
+
+    it('should return the correct searchIcon object', () => {
+      const expectedSearchIcon = {
+        path: '../assets/images/search.svg',
+        name: 'search'
+      };
+
+      expect(service.searchIcon).toEqual(expectedSearchIcon);
+    });
+
+    it('should return the correct quickListIcon object', () => {
+      const expectedQuickListIcon = {
+        path: '../assets/images/quick-list-black.svg',
+        name: 'quick-list'
+      };
+
+      expect(service.quickListIcon).toEqual(expectedQuickListIcon);
     });
   });
 });

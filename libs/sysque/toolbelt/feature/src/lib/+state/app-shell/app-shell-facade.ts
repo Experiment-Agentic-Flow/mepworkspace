@@ -35,8 +35,6 @@ import { ProcessingService } from '../../../../../utils/src/lib/sysque-processin
 import { DockableMessagesService } from '../../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { GlobalConstants } from '../../constants/global-constants';
 
 @Injectable({
   providedIn: 'root',
@@ -55,12 +53,7 @@ export class AppShellFacade implements IAppShellFacade {
     this.receiveMessageHandler.registerController(
       new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService, this.dockableMessagesService, this.acrylicSurfaceService)
     );
-  }
-
-  public getExistingFittings(): Item[] | undefined {
-   const result = this.localStorageService.getStorage(GlobalConstants.EXISTING_DOCK_STATE) as SysqueElectricalState;
-   return result?.fittingList ;
-  }
+  } 
 
   public dispatchShowSysquePopupAction(action: any): void {
     this.store.dispatch(ShowSysquePopupAction(action));
@@ -118,10 +111,6 @@ export class AppShellFacade implements IAppShellFacade {
 
   public InitializeRootPath(): void {
     this.store.dispatch(InitializeRootPath());
-  }
-
-  public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
-    return this.backendService.checkIfMissingFamilies();
   }
 
   public downloadMissingFamilies(): Observable<boolean> {

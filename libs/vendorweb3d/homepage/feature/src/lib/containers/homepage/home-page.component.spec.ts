@@ -3,6 +3,7 @@ import { HomePageComponent } from './home-page.component';
 import { HomePageHeaderComponent } from '../../components/home-page-header/home-page-header.component';
 import { HomePageFooterComponent } from '../../components/home-page-footer/home-page-footer.component';
 import { HomePageContentComponent } from '../../components/home-page-content/home-page-content.component';
+import { HomePageBannerComponent } from '../../components/home-page-banner/home-page-banner.component';
 import { SearchBarComponent } from '../../../../../../shared/feature/src/lib/components/search-bar/search-bar.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
@@ -12,7 +13,9 @@ describe('HomePageComponent', () => {
   let component: HomePageComponent;
   let fixture: ComponentFixture<HomePageComponent>;
   let searchFacade: Vendorweb3dSearchFacade;
-  let router: Router;
+  const routerStub: Router = <any>{
+    navigateByUrl() {},
+  };
 
   beforeEach(async () => {
     const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
@@ -27,14 +30,12 @@ describe('HomePageComponent', () => {
         MockComponent(HomePageHeaderComponent),
         MockComponent(HomePageFooterComponent),
         MockComponent(HomePageContentComponent),
-        MockComponent(SearchBarComponent)
+        MockComponent(SearchBarComponent),
+        MockComponent(HomePageBannerComponent),
       ],
       providers: [
-        {
-          provide: Vendorweb3dSearchFacade,
-          useFactory: () => searchFacadeStub,
-        },
-        Router
+        { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
+        { provide: Router, useFactory: () => MockService(Router, routerStub) },
       ],
     }).compileComponents();
   });
@@ -43,7 +44,6 @@ describe('HomePageComponent', () => {
     fixture = TestBed.createComponent(HomePageComponent);
     component = fixture.componentInstance;
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
-    router = TestBed.inject(Router);
     fixture.detectChanges();
   });
 
@@ -53,7 +53,7 @@ describe('HomePageComponent', () => {
 
   it('should not call "loadProducts" if searchQuery is empty string', () => {
     const loadProductsSpy = jest.spyOn(searchFacade, 'loadProducts');
-    const navigateByUrlSpy = jest.spyOn(router, 'navigateByUrl');
+    const navigateByUrlSpy = jest.spyOn(routerStub, 'navigateByUrl');
 
     const searchQuery = ' ';
 
@@ -65,7 +65,7 @@ describe('HomePageComponent', () => {
 
   it('should call "loadProducts" if searchQuery is not empty string', () => {
     const loadProductsSpy = jest.spyOn(searchFacade, 'loadProducts');
-    const navigateByUrlSpy = jest.spyOn(router, 'navigateByUrl');
+    const navigateByUrlSpy = jest.spyOn(routerStub, 'navigateByUrl');
 
     const searchQuery = 'test';
 

@@ -55,7 +55,7 @@ import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/draw
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { LinkedViewStep, View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingTabComponent, RenameDrawingPopupComponent } from '@hcworkspace/shared/estimating/drawings/feature';
+import { DrawingTabComponent, FoundScaleAiNotificationComponent, RenameDrawingPopupComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import {
   Drawing,
   DrawingOverlay,
@@ -231,8 +231,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       activeContext$: of({ type: AutocountContextType.None } as AutocountContext),
       drawResults$: EMPTY,
       activeContextRequiresCanvas$: of(false),
-      reviewOnDrawing$: EMPTY,
-      reviewSymbolsInGrid$: EMPTY,
       selectedSearchId$: EMPTY,
       selectedSearch$: of({ searchId: 'searchId', isAutomated: false } as SearchResult),
     });
@@ -456,6 +454,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AnnotationFiltersPanelComponent),
         MockComponent(AnnotationFlyoutComponent),
         MockComponent(AnnotationPropertiesComponent),
+        MockComponent(CalibrateScalePaneComponent),
         MockComponent(CanvasAlertComponent),
         MockComponent(CanvasComponent),
         MockComponent(CanvasLayoutComponent),
@@ -482,6 +481,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(DeleteTakeOffPopupComponent),
         MockComponent(CalibrateScalePaneComponent),
         MockComponent(KeyboardShortcutsComponent),
+        MockComponent(FoundScaleAiNotificationComponent)
       ],
       imports: [
         TranslocoTestingModule.forRoot({

@@ -326,8 +326,6 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       },
     ].forEach((testCase) => {
       it('should update duplicating line item children with assembly contents', () => {
-        const assemblyCalculationService = TestBed.inject(AssemblyCalculationService);
-        spyOn(assemblyCalculationService, 'getCalculationBase').and.callFake((item) => item.assemblyProperties.calculationBase);
         const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
         const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
         component = fixture.componentInstance;
@@ -356,10 +354,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
     });
 
     it('should update duplicating line item assembly type and assembly count quantity when selecting old assembly', () => {
-      const stateService = TestBed.inject(StateService);
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-      const assemblyCalculationService = TestBed.inject(AssemblyCalculationService);
-      spyOn(assemblyCalculationService, 'getCalculationBase').and.callFake((item) => item.assemblyProperties.calculationBase);
 
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
       component = fixture.componentInstance;

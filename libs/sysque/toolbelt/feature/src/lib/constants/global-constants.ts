@@ -115,15 +115,17 @@ export class GlobalConstants {
   public static IS_DIRECT_TAKEOFF_ENABLED = 'isDirectTakeOffEnabled';
   public static SYSQUE_CONNECT_RESULT = 'sysQueConnectResult';
   public static SHOW_ACRYLIC_SURFACE = 'showAcrylicSurface';
-  public static EXISTING_DOCK_STATE = 'existingDockState';
   public static DOWNLOAD_MISSING_FAMILIES = 'downloadMissingFamilies';
   public static UPDATE_FAMILIES = 'updateFamilies';
   public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
   public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
+  public static CHECK_MISSING_FAMILIES = 'checkMissingFamilies';
   public static PANEL_DATA_VALIDATION_RESPONSE = 'applyPanelDataValidationResponse';
   public static SYSTEM_NAME_GO_TO_SYSTEM = 'sendSystemNameForGoToSystem';
   public static UPDATE_PROJECT_LIST = 'updateProjectList';
   public static UPDATE_PANEL_LIST = 'updatePanelList';
+  public static SYSQUE_CONNECT_SYSTEM_NAME = 'sysQueConnectSystem';
+  public static RELOAD_FITTINGS = 'reloadFittings';
 
   //#region Annotation Settings data
 
@@ -452,7 +454,6 @@ export class GlobalConstants {
   public static DrawingCommand = 'OnDrawingCommand';
   public static CheckCustomContentFamilies = 'CheckIfMissingCustomFamilies';
   public static DownloadCustomContentFamilies = 'DownloadCustomContentFamilies';
-  public static CheckMissingFamilies = 'CheckIfMissingFamilies';
   public static DownloadMissingFamilies = 'DownloadMissingFamilies';
   public static CheckUnreferencedFamilies = 'CheckIfUnreferencedFamilies';
   public static DownloadUnreferencedFamilies = 'DownloadUnreferencedFamilies';
@@ -555,6 +556,7 @@ export class GlobalConstants {
   public static InitializeSysQueGauge = 'InitializeSysQueGauge';
   public static GetSysQueConnectFittingVariables = 'GetSysQueConnectFittingVariables';
   public static OpenUrl = 'OpenUrl';
+  public static GetSelectedElementSystemName = 'GetSelectedElementSystemName';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -838,7 +840,7 @@ export class GlobalConstants {
 
   public static ConvertSystemBody = 'The object data will migrate to:';
   public static RetainTheExistingObjectData = 'Retain the following existing object data';
-  public static AlertNameConvertSystem = 'Caution1';
+  public static AlertNameConvertSystem = 'Caution';
   public static IgnoreMessageForSysQueSession = 'Ignore this message for this SysQue session';
   public static ServiceTypeNameAndColor = 'Service Type Name and Color';
   public static ConduitIdNumberAndFilter = 'Conduit ID, Conduit Number, and Conduit Filter';
@@ -988,7 +990,7 @@ export class GlobalConstants {
 
   //#region Dockable Error Messages
 
-  public static DUPLICATE = 'Duplicate';
+  public static NO_DUPLICATE_TYPE = 'NoDuplicateType';
   public static WORKSHARING_SYNC = 'WorksharingSync';
   public static PROCESSING_NO_ACCESS = 'ProcessingNoAccess';
   public static PROCESSING_NO_ACTIVE_DOCUMENT = 'ProcessingNoActiveDocument';

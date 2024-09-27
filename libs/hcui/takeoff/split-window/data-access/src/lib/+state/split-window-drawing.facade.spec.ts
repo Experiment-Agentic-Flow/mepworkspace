@@ -7,7 +7,7 @@ import {
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Store } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, ReplaySubject, of } from 'rxjs';
 import * as SplitWindowDrawingBroadcastedActions from './split-window-drawing-broadcast.actions';
@@ -19,7 +19,7 @@ import { windowDrawingQuery } from './split-window-drawing.selector';
 describe('WindowDrawingFacade', () => {
   let facade: SplitWindowDrawingFacade;
   let store: MockStore<WindowDrawingPartialState>;
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<Action>;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -36,7 +36,7 @@ describe('WindowDrawingFacade', () => {
   });
 
   it('should select isWindowDrawingDetached$', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === windowDrawingQuery.getIsWindowDrawingDetached) {
         return of(true);
       }
@@ -60,7 +60,7 @@ describe('WindowDrawingFacade', () => {
       takeoffIdValue: '2',
     };
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === windowDrawingQuery.getActiveTakeoff) {
         return of(activeTakeoff);
       }
@@ -147,7 +147,7 @@ describe('WindowDrawingFacade', () => {
 
   it('should dispatch splitWindowDrawing action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
 
     facade.splitWindowDrawing();
 
@@ -156,7 +156,7 @@ describe('WindowDrawingFacade', () => {
 
   it('should dispatch combineWindowDrawing action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
 
     facade.combineWindowDrawing();
 
@@ -165,7 +165,7 @@ describe('WindowDrawingFacade', () => {
 
   it('should dispatch setIsWindowDrawingDetached action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
 
     facade.setIsWindowDrawingDetached();
 
@@ -174,7 +174,7 @@ describe('WindowDrawingFacade', () => {
 
   it('should dispatch linkLineItemAnnotation action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
     const linkItem = {
       annotationGroupId: 'annotationGroupId1',
       count: 3,
@@ -192,7 +192,7 @@ describe('WindowDrawingFacade', () => {
 
   it('should dispatch updateScale action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
 
     facade.updateScale('drawingId', 1.4);
 
@@ -203,7 +203,7 @@ describe('WindowDrawingFacade', () => {
 
   it('should dispatch startDeleteTakeoff action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
 
     facade.startDeleteTakeoff('estimateLineItemId', 'annotationGroupId', 'estimateId');
 
@@ -261,7 +261,7 @@ describe('WindowDrawingFacade', () => {
 
   it('should dispatch updateLineItemByChangingAnnotationGroup action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
 
     facade.updateLineItemByChangingAnnotationGroup(['1'], {
       annotationGroup: null,
@@ -313,7 +313,7 @@ describe('WindowDrawingFacade', () => {
     } as AnnotationGroup;
 
     facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
 
     facade.setCurrentAnnotationGroup(annotation);
 
@@ -326,7 +326,7 @@ describe('WindowDrawingFacade', () => {
 
   it('should dispatch cancelTakeoff action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
 
     facade.cancelTakeoff();
 
@@ -335,7 +335,7 @@ describe('WindowDrawingFacade', () => {
 
   it('should dispatch cancelLinkAnnotation action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
 
     facade.cancelLinkAnnotation();
 
@@ -344,7 +344,7 @@ describe('WindowDrawingFacade', () => {
 
   it('should dispatch toggleTakeoff action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
 
     facade.toggleTakeoff(true);
 
@@ -354,7 +354,7 @@ describe('WindowDrawingFacade', () => {
   describe('commitTakeoff$', () => {
     it('should dispatch commitTakeoff action', () => {
       facade = TestBed.inject(SplitWindowDrawingFacade);
-      const spy = spyOn(store, 'dispatch');
+      const spy = jest.spyOn(store, 'dispatch');
 
       facade.commitTakeoff();
 
@@ -364,7 +364,7 @@ describe('WindowDrawingFacade', () => {
 
   it('should dispatch saveAnnotationGroups action', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = spyOn(store, 'dispatch');
+    const spy = jest.spyOn(store, 'dispatch');
 
     const linkedGroupToSave1 = {
       id: 'linked-group-to-save-id-1',
@@ -396,9 +396,7 @@ describe('WindowDrawingFacade', () => {
       facade = TestBed.inject(SplitWindowDrawingFacade);
       const emits = [];
 
-      facade.broadcastedSetIsWindowDrawingDisabled$.subscribe((windowDrawingStatus) =>
-        emits.push(windowDrawingStatus)
-      );
+      facade.broadcastedSetIsWindowDrawingDisabled$.subscribe((windowDrawingStatus) => emits.push(windowDrawingStatus));
 
       actions$.next(
         SplitWindowDrawingBroadcastedActions.broadcastSetIsWindowDrawingDisabled({
@@ -417,7 +415,7 @@ describe('WindowDrawingFacade', () => {
     [true, false].forEach((testCase) => {
       it('should dispatch SplitWindowDrawingActions.setIsWindowDrawingLoaded with correct data when called', () => {
         const storeMock = TestBed.inject(Store);
-        storeMock.dispatch = jasmine.createSpy('dispatch');
+        storeMock.dispatch = jest.fn(() => 'dispatch');
         const subject = TestBed.inject(SplitWindowDrawingFacade);
 
         subject.setIsWindowDrawingLoaded(testCase);
@@ -431,7 +429,7 @@ describe('WindowDrawingFacade', () => {
 
   it('selectAnnotationByEstimateLineItemId should dispatch an action to select the annotations corresponding to the selected audit trail item id', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(SplitWindowDrawingFacade);
     const selectedLineItemId = 'id';
 
@@ -446,7 +444,7 @@ describe('WindowDrawingFacade', () => {
     [true, false].forEach((testCase) => {
       it('should dispatch EstimateTakeoffActions.setIsWindowDrawingDisabled with correct data when called', () => {
         const storeMock = TestBed.inject(Store);
-        storeMock.dispatch = jasmine.createSpy('dispatch');
+        storeMock.dispatch = jest.fn(() => 'dispatch');
         const subject = TestBed.inject(SplitWindowDrawingFacade);
 
         subject.setIsWindowDrawingDisabled(testCase);
@@ -463,11 +461,11 @@ describe('WindowDrawingFacade', () => {
       const subject = TestBed.inject(SplitWindowDrawingFacade);
       const emits = [];
 
-      subject.broadcastedSetIsWindowDrawingLoaded$.subscribe((windowDrawingLoaded) =>
-        emits.push(windowDrawingLoaded)
-      );
+      subject.broadcastedSetIsWindowDrawingLoaded$.subscribe((windowDrawingLoaded) => emits.push(windowDrawingLoaded));
 
-      actions$.next(SplitWindowDrawingBroadcastedActions.broadcastSetIsWindowDrawingLoaded({ isWindowDrawingLoaded: testCase }));
+      actions$.next(
+        SplitWindowDrawingBroadcastedActions.broadcastSetIsWindowDrawingLoaded({ isWindowDrawingLoaded: testCase })
+      );
 
       expect(emits[0]).toEqual({
         type: '[Split Window Drawing Broadcast] Set Is Window Drawing Loaded',

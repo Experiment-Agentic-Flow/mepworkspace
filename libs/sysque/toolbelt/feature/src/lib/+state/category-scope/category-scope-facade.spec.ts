@@ -616,7 +616,8 @@ describe('CategoryScopeFacade', () => {
       .then((result) => {
         expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [
           systemName,
-          categoryName
+          categoryName,
+          false
         ]);
         expect(result).toEqual(mockResult);
         done();
@@ -932,7 +933,8 @@ describe('CategoryScopeFacade', () => {
       guid: '',
       model: '',
       nominalSize: '',
-      userCustomFamilyID: ''
+      userCustomFamilyID: '',
+      isFromAdd: false
     };
 
     jest.spyOn(storeMock, 'dispatch');

@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { Subject, takeUntil } from 'rxjs';
+import { PopupActionsConfig, PopupType, ProductCore, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { Observable } from 'rxjs';
 import { files } from '@hcworkspace/vendorweb3d/shared/model';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 @Component({
   selector: 'mep-product-popup',
@@ -10,11 +11,20 @@ import { files } from '@hcworkspace/vendorweb3d/shared/model';
   styleUrl: './product-popup.component.scss',
 })
 export class ProductPopupComponent implements OnInit {
-  private unsubscribe$ = new Subject<void>();
-  showPopup: boolean;
-  product: ProductCore;
+  showPopup$: Observable<boolean>;
+  product$: Observable<ProductCore>;
   files: ProductFile[] = files;
-  constructor(private popupControlService: PopupControlService) {}
+  selectedFiles: ProductFile[] = [];
+  buttonConfig: PopupActionsConfig = {
+    icon: '/assets/images/icons/list-alt-add-24.svg',
+    text: 'Add to Download List',
+  };
+  popupType: string = PopupType.Product;
+
+  constructor(
+    private PopupControlService: PopupControlService,
+    private searchFacade: Vendorweb3dSearchFacade
+  ) {}
 
   ngOnInit() {
     this.initPopup();
@@ -22,23 +32,23 @@ export class ProductPopupComponent implements OnInit {
   }
 
   private initPopup() {
-    this.popupControlService.showPopup.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.showPopup = value;
-    });
+    this.showPopup$ = this.PopupControlService.showProductPopup;
   }
 
   private initProduct() {
-    this.popupControlService.data.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.product = value;
-    });
+    this.product$ = this.PopupControlService.data;
   }
 
   handlePopupHiding() {
-    this.popupControlService.switchPopup(false);
-    this.popupControlService.setData(null);
+    this.PopupControlService.switchPopup(false, PopupType.Product);
+    this.PopupControlService.setData(null);
   }
 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
+  setSelectedFiles(event: ProductFile[]) {
+    this.selectedFiles = event;
+  }
+
+  addToDownloadList() {
+    this.searchFacade.addDownloads(this.selectedFiles);
   }
 }
