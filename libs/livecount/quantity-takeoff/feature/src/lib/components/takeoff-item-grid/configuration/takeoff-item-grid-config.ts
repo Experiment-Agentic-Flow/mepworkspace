@@ -40,7 +40,7 @@ export class TakeoffItemGridConfig {
   columnsToShow: string[] = [];
   selectedEstimateMeasurementSystem: MeasurementSystem;
   clearSelectedAnnotation: string = 'clearSelectedAnnotation';
-  selectedEstimateId: any;
+  selectedEstimateId: string;
   jobItemTypes: string[];
   validEditOperations = [
     ValidEditOperations.filtering,
