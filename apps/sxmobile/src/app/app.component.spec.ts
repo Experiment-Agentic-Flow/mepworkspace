@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -146,6 +146,22 @@ describe('AppComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should return truncated searchPlaceholderTxt when in mobile view', () => {
+    const searchPlaceholderTxt = 'This is a long search placeholder text for testing purposes';
+    component['mobileView'] = true;
+    component['searchPlaceholderTxt'] = searchPlaceholderTxt;
+
+    expect(component.searchPlaceholder).toEqual('This is a long searc...');
+  });
+
+  it('should return full searchPlaceholderTxt when not in mobile view', () => {
+    const searchPlaceholderTxt = 'This is a long search placeholder text for testing purposes';
+    component['mobileView'] = false;
+    component['searchPlaceholderTxt'] = searchPlaceholderTxt;
+
+    expect(component.searchPlaceholder).toEqual(searchPlaceholderTxt);
+  });
+
   describe('Project dropdown change', () => {
     it('it should change Project', () => {
       const router = TestBed.inject(Router);
@@ -223,7 +239,7 @@ describe('AppComponent', () => {
       const setPropertySpy = jest.spyOn((component as any).renderer, 'setProperty');
       const addClassSpy = jest.spyOn((component as any).renderer, 'addClass');
 
-      component['updateBadge'](mockElement, 5);
+      component['updateBadge'](5);
 
       expect(addClassSpy).toHaveBeenCalledWith(expect.any(HTMLElement), 'quick-list-badge');
       expect(setPropertySpy).toHaveBeenCalledWith(badgeElement, 'textContent', '5');
@@ -243,7 +259,7 @@ describe('AppComponent', () => {
       const setPropertySpy = jest.spyOn((component as any).renderer, 'setProperty');
       const addClassSpy = jest.spyOn((component as any).renderer, 'addClass');
 
-      component['updateBadge'](mockElement, 0);
+      component['updateBadge'](0);
 
       expect(addClassSpy).toHaveBeenCalledWith(expect.any(HTMLElement), 'quick-list-badge');
       expect(setPropertySpy).toHaveBeenCalledWith(badgeElement, 'textContent', '0');
@@ -261,9 +277,10 @@ describe('AppComponent', () => {
       };
       projectsFacade.getQuickListItemCount$ = of(5);
 
-      component.ngOnInit();
+      component['subscribeOnQuickListItemCount']();
+      expect(component['itemCount']).toEqual(5);
 
-      expect(updateBadgeSpy).toHaveBeenCalledWith(mockElement, 5);
+      expect(updateBadgeSpy).toHaveBeenCalledWith(5);
     });
   });
 
@@ -314,7 +331,7 @@ describe('AppComponent', () => {
     });
 
     it('should update SearchIconVisibility based on router data', () => {
-      component.handleSearchIconVisibility();
+      component['handleSearchIconVisibility']();
       mockRouter.events.next(new NavigationEnd(1, '/path', '/path'));
 
       expect(component['navigationStateService']['searchIconVisible']).toEqual(true);
@@ -332,7 +349,7 @@ describe('AppComponent', () => {
         data: mockData
       };
 
-      component.handleSearchIconVisibility();
+      component['handleSearchIconVisibility']();
       mockRouter.events.next(new NavigationEnd(1, '/projects', '/projects'));
 
       expect(component['navigationStateService']['searchIconVisible']).toEqual(true);
@@ -344,7 +361,7 @@ describe('AppComponent', () => {
         data: of(null)
       };
 
-      component.handleSearchIconVisibility();
+      component['handleSearchIconVisibility']();
       mockRouter.events.next(new NavigationEnd(1, '/invalid-route', '/invalid-route'));
 
       expect(component['navigationStateService']['searchIconVisible']).toBeUndefined();
@@ -380,26 +397,12 @@ describe('AppComponent', () => {
 
     it('should set searchQuery when searchSubject$ emits', () => {
       const searchValue = 'Test Search';
-
       jest.useFakeTimers();
+      component['subscribeOnSearch']();
       (component as any).searchSubject$.next(searchValue);
-
-      jest.advanceTimersByTime(300);
+      jest.advanceTimersByTime(1000);
 
       expect(component['searchQuery']).toEqual(searchValue);
-      jest.useRealTimers();
-    });
-
-    it('should call refreshListProducts and startProductsLoad$.next when subscribeOnSearch', () => {
-      // component['navigationStateService']['searchIconVisible'] = true;
-      const searchValue = 'Product Search';
-      // const startProductsLoadSpy = jest.spyOn(component['projectsFacade'].startProductsLoad$, 'next');
-
-      jest.useFakeTimers();
-      (component as any).searchSubject$.next(searchValue);
-
-      jest.advanceTimersByTime(300);
-
       expect(mockProjectsFacade.refreshListProducts).toHaveBeenCalled();
       expect(mockProjectsFacade.setSearchQuery).toHaveBeenCalledWith(searchValue);
       expect(mockProjectsFacade.startProductsLoad$.next).toHaveBeenCalledWith(true);
@@ -467,6 +470,33 @@ describe('AppComponent', () => {
       expect(mockRenderer.setStyle).toHaveBeenCalledWith(projectsDropdownMock, 'display', 'block');
       expect(component.searchVisible).toBe(false);
     });
+
+    it('should focus on searchBox when searchVisible is true', fakeAsync(() => {
+      const searchIconMock = { parentNode: {} };
+      const projectsDropdownMock = {};
+      mockElementRef.nativeElement.querySelector.mockImplementation((selector) => {
+        if (selector === '#search') return searchIconMock;
+        if (selector === '#projectsDropdown') return projectsDropdownMock;
+        return null;
+      });
+      const mockSetStyle = jest.spyOn(component['renderer'], 'setStyle');
+      component.searchBox = {
+        nativeElement: {
+          focus: jest.fn(),
+        },
+      } as any;
+      component.onSearchIconClick(true);
+      expect(component.searchVisible).toBe(true);
+
+      tick(500);
+      fixture.detectChanges();
+
+      fixture.whenStable().then(() => {
+        expect(component.searchBox.nativeElement.focus).toHaveBeenCalledTimes(1);
+        expect(mockSetStyle).toHaveBeenCalledWith(searchIconMock.parentNode, 'display', 'none');
+        expect(mockSetStyle).toHaveBeenCalledWith(projectsDropdownMock, 'display', 'none');
+      })
+    }));
   });
 
   describe('onSearchCloseIconClick', () => {
@@ -652,5 +682,15 @@ describe('AppComponent', () => {
 
       expect(component['mobileView']).toBe(false);
     });
+  });
+
+  it('should return true when the current route is /projects', () => {
+    component['router'] = { url: '/projects' } as any;
+    expect(component.isProjectsRoute).toBe(true);
+  });
+
+  it('should return false when the current route is not /projects', () => {
+    component['router'] = { url: '/other-route' } as any;
+    expect(component.isProjectsRoute).toBe(false);
   });
 });

@@ -24,6 +24,8 @@ export class AppComponent implements OnInit, OnDestroy {
   private searchQuery: string = '';
   private mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
   private searchPlaceholderTxt: string = 'Search for item description within your list';
+  private itemCount: number;
+  private badgeElement: HTMLElement;
 
   tabletView = false;
   selectedProjectId: string;
@@ -31,15 +33,11 @@ export class AppComponent implements OnInit, OnDestroy {
   showSpinner: boolean;
   searchVisible: boolean = false;
 
-  get searchPlaceholder() {
-    return this.mobileView ? `${this.searchPlaceholderTxt.substring(0, 20)}...` : this.searchPlaceholderTxt;
-  }
-
   @ViewChild('searchBox') searchBox: ElementRef;
 
   constructor(
     private router: Router,
-    private navigationStateService: NavigationStateService,
+    public navigationStateService: NavigationStateService,
     private projectsFacade: SxmobileProjectsFacade,
     private projectsService: ProjectsService,
     private renderer: Renderer2,
@@ -51,8 +49,26 @@ export class AppComponent implements OnInit, OnDestroy {
     return this.router.url === `/projects/${this.selectedProjectId}/quick-list`;
   }
 
+  get isProjectsRoute(): boolean {
+    return this.router.url === '/projects';
+  }
+
+  get searchPlaceholder() {
+    return this.mobileView ? `${this.searchPlaceholderTxt.substring(0, 20)}...` : this.searchPlaceholderTxt;
+  }
+
   ngOnInit() {
     this.tabletView = this.navigationStateService.tabletView;
+    this.subscribeOnProjectId();
+    this.subscribeOnProjectsItems();
+    this.subscribeOnClickedIcon();
+    this.handleSearchIconVisibility();
+    this.subscribeOnSearch();
+    this.subscribeOnQuickListItemCount();
+    this.updateBadge(0);
+  }
+
+  private subscribeOnProjectId() {
     this.navigationStateService.projectId$.subscribe((projectId) => {
       if (projectId) {
         this.showSpinner = true;
@@ -64,7 +80,9 @@ export class AppComponent implements OnInit, OnDestroy {
         this.selectedProjectId = projectId;
       }
     });
+  }
 
+  private subscribeOnProjectsItems() {
     this.projectsFacade.allUserProjectsItems$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((projects: ProcurementProject[]) => {
@@ -74,14 +92,9 @@ export class AppComponent implements OnInit, OnDestroy {
         this.projectsFacade.setSelectedProject(selectedProject);
         this.showSpinner = false;
       });
+  }
 
-    this.projectsFacade.getQuickListItemCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemCount) => {
-      const iconElement = this.el.nativeElement.querySelector('#quick-list');
-      if (iconElement) {
-        this.updateBadge(iconElement, itemCount);
-      }
-    });
-
+  private subscribeOnClickedIcon() {
     this.navigationStateService.clickedIcon$.subscribe((iconName) => {
       if (iconName === 'quick-list' && !this.isQuickListRoute) {
         this.router.navigate([`/projects/${this.selectedProjectId}/quick-list`]);
@@ -90,11 +103,9 @@ export class AppComponent implements OnInit, OnDestroy {
         this.onSearchIconClick();
       }
     });
-    this.handleSearchIconVisibility();
-    this.subscribeOnSearch();
   }
 
-  handleSearchIconVisibility() {
+  private handleSearchIconVisibility() {
     this.router.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),
@@ -117,18 +128,33 @@ export class AppComponent implements OnInit, OnDestroy {
       )
       .subscribe((data) => {
         this.navigationStateService.searchIconVisible = data['searchIconVisible'];
+        if (!this.navigationStateService.searchIconVisible) {
+          this.searchVisible = false;
+        }
         this.navigationStateService.projectsDropdownVisible =
           this.navigationStateService.projectsDropdownHiddenUrls.every((url) => this.router.url !== url);
         this.navigationStateService.setNavSettingsIcons();
+        if (this.isProjectsRoute) {
+          this.updateBadge(0);
+        } else {
+          this.updateBadge(this.itemCount);
+        }
       });
   }
 
   private subscribeOnSearch() {
-    this.searchSubject$.pipe(debounceTime(300)).subscribe((searchQuery) => {
+    this.searchSubject$.pipe(debounceTime(1000)).subscribe((searchQuery) => {
       this.searchQuery = searchQuery;
       this.projectsFacade.refreshListProducts();
       this.projectsFacade.setSearchQuery(this.searchQuery);
       this.projectsFacade.startProductsLoad$.next(true);
+    });
+  }
+
+  private subscribeOnQuickListItemCount() {
+    this.projectsFacade.getQuickListItemCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemCount) => {
+      this.itemCount = itemCount;
+      this.updateBadge(this.itemCount);
     });
   }
 
@@ -167,21 +193,19 @@ export class AppComponent implements OnInit, OnDestroy {
     this.onSearchIconClick(false);
   }
 
-  private updateBadge(iconElement: HTMLElement, itemCount: number): void {
-    let badgeElement = this.el.nativeElement.querySelector('.quick-list-badge');
-
-    if (!badgeElement) {
-      badgeElement = this.renderer.createElement('span');
-      this.renderer.addClass(badgeElement, 'quick-list-badge');
-      this.renderer.appendChild(iconElement.parentNode, badgeElement);
+  private updateBadge(itemCount: number): void {
+    if (!this.badgeElement) {
+      this.badgeElement = this.renderer.createElement('span');
+      this.renderer.addClass(this.badgeElement, 'quick-list-badge');
+      this.renderer.appendChild(document.body, this.badgeElement);
     }
 
-    this.renderer.setProperty(badgeElement, 'textContent', itemCount.toString());
+    this.renderer.setProperty(this.badgeElement, 'textContent', itemCount.toString());
 
     if (itemCount > 0) {
-      this.renderer.setStyle(badgeElement, 'display', 'block');
+      this.renderer.setStyle(this.badgeElement, 'display', 'block');
     } else {
-      this.renderer.setStyle(badgeElement, 'display', 'none');
+      this.renderer.setStyle(this.badgeElement, 'display', 'none');
     }
   }
 

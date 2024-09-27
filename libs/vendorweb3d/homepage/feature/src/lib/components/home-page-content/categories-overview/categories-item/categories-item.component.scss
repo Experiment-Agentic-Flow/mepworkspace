@@ -1,11 +1,12 @@
 @import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
 
 .category-item {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  background-color: $col_neutral_white;
+  background-color: $neutral-prog-grey0_5;
   height: 164px;
   width: 130px;
   padding-bottom: 16px;

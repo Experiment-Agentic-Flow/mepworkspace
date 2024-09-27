@@ -11,8 +11,25 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { FoldersTreeViewComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { EMPTY, of } from 'rxjs';
 import { DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingGridColumnDefinition } from '@hcworkspace/shared/estimating/drawings/feature';
 
 describe('CompareDrawingsListComponent', () => {
+  const DrawingGridColumnDefinitionMock = {
+    name: {
+      dataField: 'name',
+    },
+    hasAnnotations: {
+      dataField: 'hasAnnotations',
+    },
+    scale: {
+      dataField: 'scale',
+    },
+    uploaded: {
+      dataField: 'uploaded',
+    },
+  };
+
   const mockList = <any>[
     {
       id: '7ba94b19-ae8f-4e0d-a0e1-a64cd5c4e6c8',
@@ -148,11 +165,13 @@ describe('CompareDrawingsListComponent', () => {
   });
 
   beforeEach(async () => {
-    const drawingsFacade = MockService(DrawingsFacade,{
+    const drawingsFacade = {
       currentActiveDrawings$: of([]),
       selectedDrawing$: EMPTY,
-    });
+    };
 
+    TestBed.overrideProvider(DrawingGridColumnDefinition, { useFactory: () => DrawingGridColumnDefinitionMock }); // Required when overiding providers at component level.
+    TestBed.overrideProvider(CompareDrawingsListGridConfig, { useFactory: () => compareDrawingsListGridConfigStub }); // Required when overiding providers at component level.
     await TestBed.configureTestingModule({
       imports: [TranslocoLocaleModule, 
         TranslocoTestingModule.forRoot({

@@ -18,8 +18,7 @@ import {
 import {
   AddFamilyInformationData,
   AddFamilyInformationReturnCodes,
-  FamilyInformationItem,
-  connectorDescription,
+  FamilyInformationItem
 } from '../../../models/family-information-model';
 import { GlobalConstants } from '../../../constants/global-constants';
 
@@ -29,7 +28,7 @@ import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common
 import { LineGraphicsDialogConfig } from '../line-graphics';
 import { CreateServiceTypeDialogConfig } from '../create-service-type';
 import { DeleteServiceTypeDialogConfig } from '../delete-service-type';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 @Component({
   selector: 'cable-tray-family-information',
@@ -96,19 +95,22 @@ export class CableTrayFamilyInformation implements OnInit {
   //#endregion
 
   constructor(
-    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
-    private acrylicSurfaceService: AcrylicSurfaceService
+    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
   ) {}
 
   public ngOnInit(): void {
+    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     this.addFamilyInformationFacade.registerControllers();
-    this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
+    if (response.Data.IsFromAdd) {
+      this.item = this.addFamilyInformationFacade.setItemToAdd(response.Data);
+    } else {
+      this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
+    }
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
-    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
   //#region data initialization
@@ -130,7 +132,7 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   private titleInit(): void {
-    if (this.item.isFromDuplicate) {
+    if (this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd)) {
       this.title = GlobalConstants.NEW_CABLE_TRAY_TITLE;
     } else {
       this.title = this.item.name;
@@ -144,9 +146,9 @@ export class CableTrayFamilyInformation implements OnInit {
   private propertiesInit(): void {
     this.propertiesListItems = [
       {
-        label: this.item.isFromDuplicate ? GlobalConstants.CABLE_TRAY_NAME_LABEL : GlobalConstants.ITEM_TYPE_LABEL,
-        value: this.item.isFromDuplicate ? '' : this.item.fittingType,
-        isEditable: !this.item.isFromEdit,
+        label: this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd) ? GlobalConstants.CABLE_TRAY_NAME_LABEL : GlobalConstants.ITEM_TYPE_LABEL,
+        value: this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd) ? '' : this.item.fittingType,
+        isEditable: this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd),
       },
       {
         label: GlobalConstants.MANUFACTURER_LABEL,
@@ -177,6 +179,9 @@ export class CableTrayFamilyInformation implements OnInit {
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
     this.isServiceTypeVisible = this.isElectricalTypeItems;
+    if(!this.item.serviceTypes){
+      return;
+    }
     this.serviceTypeData = this.item.serviceTypes?.sort((a, b) => a.ServiceName.localeCompare(b.ServiceName)).map(x => x.ServiceName);
     this.item.serviceType = this.serviceTypePlaceholder =
       this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
@@ -197,31 +202,34 @@ export class CableTrayFamilyInformation implements OnInit {
         value: Number(this.item.angle),
         isAngle: true,
         height: '30',
-        width: '124',
+        width: '100',
       },
     ];
   }
 
-  private connectorsInit(): void {
-    const itemConnectors = this.item.connectors;
-    if (!itemConnectors) {
+  public connectorsInit(): void {
+    if(this.item.connectorCount === 0) {
       return;
     }
+    const itemConnectors = this.item.connectors;
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
-    const selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
     const connectors = this.addFamilyInformationFacade.getCableTrayConnectors();
     const connectorsCount = this.item.connectorCount;
-    this.populateConnectorsItems(connectorsCount, connectors, selectedConnectors);
-  }
-
-  private populateConnectorsItems(connectorsCount: number, connectors: connectorDescription[], selectedConnectors: string[]) {
     this.areConnectorsVisible = connectorsCount > 0;
+    let selectedConnectors = [];
+    if (itemConnectors) {
+      selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
+    } else {
+      this.item.connectors = connectors[0].connector;
+    }
+    
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
         label: `C${i + 1}`,
         data: connectors.map(x => x.connector),
-        selectedValue: connectors?.find(x => x.connector === selectedConnectors[i])?.connector,
-      });
+        selectedValue: Array.isArray(selectedConnectors)
+        ? connectors?.find(x => x.connector === selectedConnectors[i])?.connector
+        : connectors?.find(x => x.connector === selectedConnectors)?.connector,      });
     }
   }
 
@@ -509,7 +517,7 @@ export class CableTrayFamilyInformation implements OnInit {
   public applyCreateServiceTypeChanges(): void {
     //apply the changes
     const serviceType = this.addFamilyInformationFacade.applyCreateServiceTypeChanges(this.item, this.createServiceTypeDialogConfig);
-    this.serviceTypePlaceholder = this.createServiceTypeDialogConfig.serviceTypeName;
+    this.serviceTypePlaceholder = this.serviceTypeName = this.createServiceTypeDialogConfig.serviceTypeName;
     this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
     //close the dialog
     this.closeCreateServiceTypeDialog();
@@ -540,7 +548,7 @@ export class CableTrayFamilyInformation implements OnInit {
     if (!this.addFamilyInformationFacade.applyDeleteServiceTypeChanges(this.item)) {
       return;
     }
-    this.serviceTypePlaceholder = this.item.serviceType = '<None>';
+    this.serviceTypePlaceholder = this.serviceTypeName = this.item.serviceType = '<None>';
     this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
     //close the dialog
     this.closeDeleteServiceTypeDialog();

@@ -6,7 +6,14 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule, DxTreeViewModule, DxPopupModule, DxButtonModule } from 'devextreme-angular';
+import {
+  DxTooltipModule,
+  DxSelectBoxModule,
+  DxScrollViewModule,
+  DxTreeViewModule,
+  DxPopupModule,
+  DxButtonModule,
+} from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SearchComponent } from './containers/search/search.component';
@@ -19,12 +26,21 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
 import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
 import { NoResultsComponent } from './components/no-results/no-results.component';
+import { FilterItemComponent } from './components/filters/filter-item/filter-item.component';
+import { ManufacturerTileComponent } from './components/manufacturer-tile/manufacturer-tile.component';
+import { ManufacturerGridComponent } from './components/manufacturer-grid/manufacturer-grid.component';
+import { ManufacturersComponent } from './components/manufacturer/manufacturers.component';
 
 export const searchRoutes: Route[] = [
   {
     path: '',
     component: SearchComponent,
   },
+  {
+    path: 'manufacturers',
+    pathMatch: 'full',
+    component: ManufacturersComponent,
+  }
 ];
 @NgModule({
   imports: [
@@ -55,7 +71,11 @@ export const searchRoutes: Route[] = [
     ToolbarComponent,
     GeneralPageHeaderComponent,
     ProductsGridComponent,
-    NoResultsComponent
+    NoResultsComponent,
+    FilterItemComponent,
+    ManufacturerTileComponent,
+    ManufacturerGridComponent,
+    ManufacturersComponent
   ],
   exports: [],
   providers: [
