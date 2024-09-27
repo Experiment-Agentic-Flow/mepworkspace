@@ -289,7 +289,6 @@ export class FittingPrioritizationComponent implements OnInit {
     const firstOrder = firstItem.order;
 
     // Update first item with index and order from last item
-    firstItem.index = selectedItems[selectedItems.length - 1].index;
     firstItem.order = selectedItems[selectedItems.length - 1].order;
 
     // Update the rest of the items
@@ -330,22 +329,18 @@ export class FittingPrioritizationComponent implements OnInit {
 
     // Get the last item
     const lastItem = selectedItems.pop();
-    const lastIndex = lastItem.index;
     const lastOrder = lastItem.order;
 
     // Update last item with index and order from first item
-    lastItem.index = selectedItems[0].index;
     lastItem.order = selectedItems[0].order;
 
     // Update the rest of the items
     const selectedItemsCopy = JSON.parse(JSON.stringify(selectedItems));
     for (let index = 0; index < selectedItems.length - 1; index++) {
-      selectedItems[index].index = selectedItemsCopy[index + 1].index;
       selectedItems[index].order = selectedItemsCopy[index + 1].order;
     }
 
     // Update last but one item with index and order from last item
-    selectedItems[selectedItems.length - 1].index = lastIndex;
     selectedItems[selectedItems.length - 1].order = lastOrder;
 
     // Add the updated first item to the end of the array
