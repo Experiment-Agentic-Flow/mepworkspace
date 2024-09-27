@@ -274,7 +274,7 @@ describe('FieldFabFamilyInformation', () => {
     const result = component.validateInput();
 
     expect(result).toBe(false);
-    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.PLEASE_ENTER_CONDUIT_NAME, AlertType.Warning);
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.PLEASE_ENTER_CONDUIT_NAME, AlertStatus.Warning);
   });
 
   it('should return false and show alert if length is visible and item length is less than or equal to 0', () => {
@@ -286,7 +286,7 @@ describe('FieldFabFamilyInformation', () => {
     const result = component.validateInput();
 
     expect(result).toBe(false);
-    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertStatus.Warning);
   });
 
   it('should return true if item name is not empty and length is valid', () => {

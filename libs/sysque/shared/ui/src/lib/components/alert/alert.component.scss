@@ -1,3 +1,8 @@
+.main-div {
+  border-radius: 3px;
+  border: 1px solid #e7e7e7 !important;
+}
+
 .alert-error {
   background-color: #fde7e9;
 }
@@ -37,5 +42,17 @@
 }
 
 .icon-red {
-  color: red;
+  color: #C42B1C;
+}
+
+.icon-brown {
+  color: #9D5D00;
+}
+
+.icon-blue {
+  color: #005FB7;
+}
+
+.icon-green {
+  color: #0F7B0F;
 }
