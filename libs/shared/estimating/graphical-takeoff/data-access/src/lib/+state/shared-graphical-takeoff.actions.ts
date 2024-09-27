@@ -65,6 +65,12 @@ export const activateAutoCountMissedSymbolsTool = createAction(
   '[SharedGraphicalTakeoff Page] Activate Auto Count Missed Symbols Drawing Tool'
 );
 
+export const copy = createAction('[SharedGraphicalTakeoff Page] Copy');
+
+export const paste = createAction('[SharedGraphicalTakeoff Page] Paste');
+
+export const undoInRun = createAction('[SharedGraphicalTakeoff Page] Undo In Run');
+
 export const cancelRun = createAction('[SharedGraphicalTakeoff Page] Cancel Run', props<{ isExternal: boolean }>());
 
 export const resetActiveTool = createAction('[SharedGraphicalTakeoff Page] Reset Active Tool');
@@ -74,7 +80,21 @@ export const changeCanvasMode = createAction(
   props<{ mode: MODES }>()
 );
 
-export const setPendingCalibration = createAction
-('[SharedGraphicalTakeoff] Set Pending Calibration',
+export const setPendingCalibration = createAction(
+  '[SharedGraphicalTakeoff] Set Pending Calibration',
   props<{ calibration: PendingCalibration }>()
 );
+
+export const openLayerSelector = createAction('[SharedGraphicalTakeoff Page] Open Layer Selector');
+
+export const openStyleSelector = createAction('[SharedGraphicalTakeoff Page] Open Style Selector');
+
+export const activateAddToRunTool = createAction('[SharedGraphicalTakeoff Page] Activate Add To Run Tool');
+
+export const uncountAnnotation = createAction('[SharedGraphicalTakeoff Page] Uncount Annotation');
+
+export const disconnect = createAction('[SharedGraphicalTakeoff Page] Disconnect');
+
+export const togglePolarOverride = createAction('[SharedGraphicalTakeoff Page] Toggle Polar Override');
+
+export const toggleAddersAndElevations = createAction('[SharedGraphicalTakeoff Page] Toggle Adders And Elevations');
