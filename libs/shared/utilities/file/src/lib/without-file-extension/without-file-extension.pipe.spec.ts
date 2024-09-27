@@ -1,10 +1,10 @@
-import { SliceAfterLastPeriodPipe } from './slice-after-last-period.pipe';
+import { WithoutFileExtensionPipe } from './without-file-extension.pipe';
 
-describe('SliceAfterPeriodPipe', () => {
-  let pipe: SliceAfterLastPeriodPipe;
+describe('WithoutFileExtensionPipe', () => {
+  let pipe: WithoutFileExtensionPipe;
 
   beforeEach(() => {
-    pipe = new SliceAfterLastPeriodPipe();
+    pipe = new WithoutFileExtensionPipe();
   });
 
   it('create an instance', () => {

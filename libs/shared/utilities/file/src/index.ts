@@ -1,1 +1,1 @@
-export * from './lib/slice-after-last-period/slice-after-last-period.pipe';
+export * from './lib/without-file-extension/without-file-extension.pipe';

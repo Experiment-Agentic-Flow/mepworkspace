@@ -1,10 +1,10 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'sliceAfterLastPeriod',
+  name: 'withoutFileExtension',
   standalone: true
 })
-export class SliceAfterLastPeriodPipe implements PipeTransform {
+export class WithoutFileExtensionPipe implements PipeTransform {
   transform(value: string): string {
     if (!value) {
       return value;

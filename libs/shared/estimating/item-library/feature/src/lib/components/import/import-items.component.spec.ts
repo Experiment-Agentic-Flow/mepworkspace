@@ -14,7 +14,7 @@ import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { EMPTY, of } from 'rxjs';
 import { AngularSvgIconModule, SvgIconComponent } from 'angular-svg-icon';
-import { SliceAfterLastPeriodPipe } from '@hcworkspace/shared/utilities/file';
+import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
 
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
@@ -35,7 +35,7 @@ describe('ImportItemsComponent', () => {
             defaultLang: 'en',
           },
         }),
-        SliceAfterLastPeriodPipe,
+        WithoutFileExtensionPipe,
         MockModule(DxFileUploaderModule),
         MockModule(DxProgressBarModule),
         MockModule(DxTooltipModule),
