@@ -1,8 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { StateService } from '../application-services/state.service';
-import { TakeoffContentService } from './takeoff-content.service';
-import { MockService } from 'ng-mocks';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import {
   AssemblyType,
   Catalog,
@@ -10,23 +6,35 @@ import {
   ContentItemSize,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
-import { of } from 'rxjs';
-import { DiscountOrigin, EstimateLineItem, LaborOrigin, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { DiscountOrigin, LaborOrigin, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../application-services/state.service';
+import { TakeoffContentService } from './takeoff-content.service';
 
 describe('TakeoffContentService', () => {
+
+  let estimateTakeoffFacade: EstimateTakeoffFacade;
+  let stateService: StateService;
+
   beforeEach(() => {
-    const stateServiceStub: StateService = MockService(StateService, {
+    stateService = MockService(StateService, {
+      contentProviders$: of(),
       selectedEstimateId$: of(undefined),
       selectedDrawing$: of(undefined),
     });
-    const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade);
+    estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
+      setSelectedLineItem: jest.fn(),
+      setAvailableLineItemSizes: jest.fn()
+    });
 
     TestBed.configureTestingModule({
       providers: [
         TakeoffContentService,
-        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
+        { provide: StateService, useValue: stateService },
       ],
     });
   });
@@ -38,7 +46,6 @@ describe('TakeoffContentService', () => {
 
   describe('prepareContentForTakeoff', () => {
     it('should lookup details for Topaz NA Electrical items from the Topaz Component provider', () => {
-      const stateService = TestBed.inject(StateService);
       const expectedProvider = {
         providerKey: Catalog.TopazComponent,
         getContentDetails: jest.fn().mockReturnValue(of({})),
@@ -54,7 +61,6 @@ describe('TakeoffContentService', () => {
     });
 
     it('should lookup item details for the specified item from the correct provider', () => {
-      const stateService = TestBed.inject(StateService);
       const expectedProvider = {
         providerKey: Catalog.Custom,
         getContentDetails: jest.fn().mockReturnValue(of({})),
@@ -71,7 +77,6 @@ describe('TakeoffContentService', () => {
 
     describe('Drawing details', () => {
       it('should set the active drawing-id on the item prepared for takeoff and any children', () => {
-        const stateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of(<any>[
           {
             providerKey: Catalog.Custom,
@@ -83,9 +88,6 @@ describe('TakeoffContentService', () => {
           },
         ]);
         stateService.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
-
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
         const subject = TestBed.inject(TakeoffContentService);
         subject.prepareContentForTakeoff('item-id', Catalog.Custom);
@@ -99,7 +101,6 @@ describe('TakeoffContentService', () => {
       });
 
       it('should set the active estimate-id on the item prepared for takeoff and any children when no active drawing exists', () => {
-        const stateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of(<any>[
           {
             providerKey: Catalog.Custom,
@@ -112,9 +113,6 @@ describe('TakeoffContentService', () => {
         ]);
         stateService.selectedDrawing$ = of(undefined);
         stateService.selectedEstimateId$ = of('selected-estimate-id');
-
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
         const subject = TestBed.inject(TakeoffContentService);
         subject.prepareContentForTakeoff('item-id', Catalog.Custom);
@@ -130,7 +128,6 @@ describe('TakeoffContentService', () => {
 
     describe('Sizes', () => {
       it('should set the available sizes for the content item prepared for takeoff', () => {
-        const stateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of(<any>[
           {
             providerKey: Catalog.Custom,
@@ -141,8 +138,6 @@ describe('TakeoffContentService', () => {
             },
           },
         ]);
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.setAvailableLineItemSizes = jest.fn();
 
         const subject = TestBed.inject(TakeoffContentService);
         subject.prepareContentForTakeoff('item-id', Catalog.Custom);
@@ -154,7 +149,6 @@ describe('TakeoffContentService', () => {
       });
 
       it('should initalize the available sizes to be empty when the content item has no size information', () => {
-        const stateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of(<any>[
           {
             providerKey: Catalog.Custom,
@@ -165,8 +159,6 @@ describe('TakeoffContentService', () => {
             },
           },
         ]);
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.setAvailableLineItemSizes = jest.fn();
 
         const subject = TestBed.inject(TakeoffContentService);
         subject.prepareContentForTakeoff('item-id', Catalog.Custom);
@@ -216,10 +208,6 @@ describe('TakeoffContentService', () => {
 
       describe('Split Price and Labor', () => {
         it('should map the content item details', () => {
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jest.fn();
-
-          const stateService = TestBed.inject(StateService);
           stateService.contentProviders$ = of([
             {
               providerKey: Catalog.Custom,
@@ -274,10 +262,6 @@ describe('TakeoffContentService', () => {
         });
 
         it('should map assembly content details', () => {
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jest.fn();
-
-          const stateService = TestBed.inject(StateService);
           stateService.contentProviders$ = of([
             {
               providerKey: Catalog.Custom,
@@ -336,14 +320,10 @@ describe('TakeoffContentService', () => {
         });
 
         it('should default price and labor quantities to 1 if not provided', () => {
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jest.fn();
-
           const mockContent = getMockContentItem();
           mockContent.priceQuantity = 0;
           mockContent.laborQuantity = 0;
 
-          const stateService = TestBed.inject(StateService);
           stateService.contentProviders$ = of(<any>[
             {
               providerKey: Catalog.Custom,
@@ -366,10 +346,6 @@ describe('TakeoffContentService', () => {
       });
 
       it('should map default estimate line item values', () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.setSelectedLineItem = jest.fn();
-
-        const stateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of([
           {
             providerKey: Catalog.Custom,
@@ -396,10 +372,6 @@ describe('TakeoffContentService', () => {
 
       [null, undefined].forEach((discountMultiplier) => {
         it('should put discount multiplier to 1 when was not set in content provider', () => {
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jest.fn();
-  
-          const stateService = TestBed.inject(StateService);
           const mockContent = {
             ...getMockContentItem(),
             discountMultiplier,
@@ -412,10 +384,10 @@ describe('TakeoffContentService', () => {
               },
             },
           ]);
-  
+
           const subject = TestBed.inject(TakeoffContentService);
           subject.prepareContentForTakeoff('item-id', Catalog.Custom);
-  
+
           expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
             expect.objectContaining({
               id: expect.any(String),
@@ -427,7 +399,7 @@ describe('TakeoffContentService', () => {
               discountMultiplier: 1,
             })
           );
-        });  
+        });
       });
 
       [
@@ -444,10 +416,6 @@ describe('TakeoffContentService', () => {
         { availableSizes: [] },
       ].forEach((testcase) => {
         it('should map sizes content details', () => {
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          estimateTakeoffFacade.setSelectedLineItem = jest.fn();
-
-          const stateService = TestBed.inject(StateService);
           stateService.contentProviders$ = of(<any>[
             {
               providerKey: Catalog.Custom,
@@ -492,7 +460,6 @@ describe('TakeoffContentService', () => {
       },
     ].forEach((testcase) => {
       it('should set the assemblyType based on children measureType', () => {
-        const stateService = TestBed.inject(StateService);
         stateService.contentProviders$ = of(<any>[
           {
             providerKey: Catalog.Custom,
@@ -512,9 +479,6 @@ describe('TakeoffContentService', () => {
         ]);
         stateService.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
 
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.setSelectedLineItem = jest.fn();
-
         const subject = TestBed.inject(TakeoffContentService);
         subject.prepareContentForTakeoff('item-id', Catalog.Custom);
 
@@ -528,7 +492,6 @@ describe('TakeoffContentService', () => {
     });
 
     it('should set the assemblyType to null when estimateLineItem.children is null', () => {
-      const stateService = TestBed.inject(StateService);
       stateService.contentProviders$ = of(<any>[
         {
           providerKey: Catalog.Custom,
@@ -540,9 +503,6 @@ describe('TakeoffContentService', () => {
         },
       ]);
       stateService.selectedDrawing$ = of(<any>{ id: 'active-drawing-id' });
-
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
       const subject = TestBed.inject(TakeoffContentService);
       subject.prepareContentForTakeoff('item-id', Catalog.Custom);

@@ -1,31 +1,36 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { Observable, of } from 'rxjs';
-import { EstimateV2Guard } from './estimate-v2.guard';
-import { StateService } from '../application-services/state.service';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { MockService } from 'ng-mocks';
+import { Observable, of } from 'rxjs';
+import { StateService } from '../application-services/state.service';
+import { EstimateV2Guard } from './estimate-v2.guard';
 
 describe('EstimateV2Guard', () => {
   let guard: EstimateV2Guard;
+  let hcuiEstimateFacade: HcuiEstimatesFacade;
+  let stateService: StateService;
 
   beforeEach(() => {
-    const routerStub: Router = <any>{
-      parseUrl() {
-        return of();
-      },
-    };
+    const routerStub: Router = MockService(Router, {
+      parseUrl: jest.fn().mockReturnValue(of()),
+    });
 
-    const stateServiceStub: StateService = <any>{
+    stateService = MockService(StateService, {
       allActiveDrawings$: of([]),
-    };
-    const estimateFacadeStub: HcuiEstimatesFacade = <any>{};
+    });
+
+    hcuiEstimateFacade = MockService(HcuiEstimatesFacade, {
+      selectedEstimate$: of(undefined),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         EstimateV2Guard,
-        { provide: Router, useFactory: () => routerStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: Router, useValue: routerStub },
+        { provide: StateService, useValue: stateService },
+        { provide: HcuiEstimatesFacade, useValue: hcuiEstimateFacade },
       ],
     });
     guard = TestBed.inject(EstimateV2Guard);
@@ -47,7 +52,6 @@ describe('EstimateV2Guard', () => {
 
   describe('routing decisions when estimate is version 2 and navigating to /estimate-takeoff', () => {
     it('should redirect to /graphical-takeoff if estimate is version 2 but there are digital drawings', () => {
-      const stateService: StateService = TestBed.inject(StateService);
       stateService.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: true }]);
       const next: ActivatedRouteSnapshot = <any>{
         routeConfig: { path: 'estimate-takeoff' },
@@ -68,8 +72,7 @@ describe('EstimateV2Guard', () => {
         industry: 'Electrical',
         version: 2,
       };
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(estimate);
+      hcuiEstimateFacade.selectedEstimate$ = of(estimate);
 
       const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
       const emits = [];
@@ -83,7 +86,6 @@ describe('EstimateV2Guard', () => {
     });
 
     it('should activate route if estimate is version 2 and there are no digital drawings', () => {
-      const stateService: StateService = TestBed.inject(StateService);
       stateService.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: false }]);
       const next: ActivatedRouteSnapshot = <any>{
         routeConfig: { path: 'estimate-takeoff' },
@@ -104,8 +106,7 @@ describe('EstimateV2Guard', () => {
         industry: 'Electrical',
         version: 2,
       };
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(estimate);
+      hcuiEstimateFacade.selectedEstimate$ = of(estimate);
 
       const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
       const emits = [];
@@ -118,7 +119,6 @@ describe('EstimateV2Guard', () => {
 
   describe('routing decisions when estimate is version 2 and navigating to /graphical-takeoff', () => {
     it('should redirect to /estimate-takeoff if estimate is version 2 but there are no digital drawings', () => {
-      const stateService: StateService = TestBed.inject(StateService);
       stateService.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: false }]);
       const next: ActivatedRouteSnapshot = <any>{
         routeConfig: { path: 'graphical-takeoff' },
@@ -139,8 +139,7 @@ describe('EstimateV2Guard', () => {
         industry: 'Electrical',
         version: 2,
       };
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(estimate);
+      hcuiEstimateFacade.selectedEstimate$ = of(estimate);
 
       const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
       const emits = [];
@@ -154,7 +153,6 @@ describe('EstimateV2Guard', () => {
     });
 
     it('should activate route if estimate is version 2 and there are digital drawings', () => {
-      const stateService: StateService = TestBed.inject(StateService);
       stateService.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: true }]);
       const next: ActivatedRouteSnapshot = <any>{
         routeConfig: { path: 'graphical-takeoff' },
@@ -175,8 +173,7 @@ describe('EstimateV2Guard', () => {
         industry: 'Electrical',
         version: 2,
       };
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(estimate);
+      hcuiEstimateFacade.selectedEstimate$ = of(estimate);
 
       const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
       const emits = [];
