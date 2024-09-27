@@ -9,6 +9,8 @@
   "symbolPointsCouldNotBeUpdated": "Symbol points could not be updated",
   "customSymbolPointCreated": "Custom symbol successfully created",
   "customSymbolPointCreationFailed": "Custom symbol creation failed",
+  "customSymbolPointUpdated": "Custom symbol successfully updated",
+  "customSymbolPointUpdateFailed": "Custom symbol update failed",
   "companySymbols": "Company Symbols",
   "defaultSymbols": "Default Symbols",
   "manageCustomSymbolPoint": "Custom Symbol",
@@ -30,5 +32,6 @@
   "createCustomSymbolsFromTakeoffPageMessage": "You can create custom symbols from the Takeoff page.",
   "deleteSymbolPointsConfirmationMessage": "Company Symbols are global. This action will delete the selected symbol points for all users and replace them with generic circle points on the drawings they are being used on.<br/><br/>Are you sure you wish to delete? This cannot be undone.",
   "deleteSymbols": "Delete Symbols",
-  "delete": "Delete"
+  "delete": "Delete",
+  "symbolNameRequired": "Symbol name is required"
 }
