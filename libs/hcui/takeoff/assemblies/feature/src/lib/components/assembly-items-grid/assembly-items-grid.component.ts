@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -36,6 +36,7 @@ enum AssemblyItemDeleteDisableReason {
 })
 export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
 
   @Output() addItemClicked = new EventEmitter<void>();
 
@@ -71,12 +72,22 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     private coreTakeoffFacade: CoreTakeoffFacade,
     private columnDefinitions: AssemblyItemsGridDefinition,
     private translocoService: TranslocoService,
-    private dialogService: MepDialogService) {
+    private dialogService: MepDialogService,
+    private viewContainerRef: ViewContainerRef) {
 
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe(takeoff => {
       this.isInEditMode = takeoff.mode === TakeoffMode.Edit;
       this.isInLinkingMode = takeoff.isLinked;
     });
+
+    this.coreTakeoffFacade.contentLoadFailed$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((contentLoadFailed) => contentLoadFailed)
+      )
+      .subscribe((_) => {
+        this.displayUnableLoadDataWarning();
+      });
   }
 
   ngOnInit() {
@@ -417,6 +428,19 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       }
     });
   }
+
+  private displayUnableLoadDataWarning = () => {
+    const component = this.mepGrid.dxGrid.instance;
+    const noDataSpan = component?.element().querySelector('.dx-datagrid-nodata');
+    noDataSpan.innerHTML = '';
+
+    const view = this.viewContainerRef.createEmbeddedView(this.unableLoadDataTemplate);
+
+    //Append the template content to the specified element
+    view.rootNodes.forEach((node) => {
+      noDataSpan.appendChild(node);
+    });
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

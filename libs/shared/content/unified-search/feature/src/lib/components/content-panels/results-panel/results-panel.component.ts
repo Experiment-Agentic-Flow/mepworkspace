@@ -73,7 +73,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
           component.setSearchResults(searchResults);
         }
 
-        component.showDataLoadErrorComponent = searchFailed;
+        component.showDataLoadError = searchFailed;
         
         if (component.config?.enableSelectedItemHasNoResultsImage) {
           component.showSelectedItemHasNoResultsImage = this.filterCategoryHasBeenSelected && (! searchResults || searchResults.length === 0);

@@ -95,10 +95,14 @@ export class TrimbleContentExplorerHelperService {
     return new Promise((resolve, reject) => {
       this.trimbleContentExplorerFacade.extendedData$
         .pipe(
-          filter((extendedData) => !!extendedData),
+          withLatestFrom(this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$),
+          filter(([extendedData, _]) => extendedData !== undefined),
           take(1)
         )
-        .subscribe((extendedData) => {
+        .subscribe(([extendedData, extendedDataLoadedSuccessfully]) => {
+          if(!extendedDataLoadedSuccessfully){
+            return reject();
+          }
           const contentItemsWithExtendedDataMap = this.createMapOfCustomItems(extendedData);
 
           const data: ContentItem[] = contentItems.map((item) => {

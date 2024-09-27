@@ -4,7 +4,7 @@ import { featureScopeFactory } from '../../transloco.scope';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-data-load-error-component',
+  selector: 'mep-data-load-error',
   standalone: true,
   imports: [CommonModule, TranslocoModule],
   templateUrl: './data-load-error.component.html',
