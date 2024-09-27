@@ -5,7 +5,6 @@ import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CanvasComponent,
@@ -14,16 +13,8 @@ import {
   GraphicalTakeoffKeyboardShortcutConfig,
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
-  ToolsProvider,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import {
-  CANVAS_CALLBACK_NAME,
-  CanvasCommand,
-  COMMAND,
-  ManualAlignStep,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_CALLBACK_NAME, ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -49,7 +40,6 @@ describe('CompareDrawingsComponent', () => {
   let canvasManager: CanvasManager;
   let annotationsFacade: AnnotationsFacade;
   let annotationsConfig: AnnotationsConfig;
-  let toolsProvider: ToolsProvider;
   let resetMatrixSpy;
   let createVersionDrawingHubConnectionSpy;
   let drawingCompareSnackbarService;
@@ -76,23 +66,6 @@ describe('CompareDrawingsComponent', () => {
       drawingCompareSettings: {
         drawingCompareFeatureCount: 1,
         drawingCompareFeaturePercent: 2,
-      },
-    };
-    toolsProvider = toolsProvider = <any>{
-      get undo(): CanvasCommand {
-        return {
-          id: 'undo',
-          type: TOOL_TYPE.simple,
-          category: TOOL_CATEGORY.modes,
-          command: COMMAND.undo,
-          executeImmediately: true,
-          name: 'undo',
-          enabled: true,
-          active: false,
-          state: false,
-          invisible: true,
-          hotkey: KEY_BINDING_ACTION.undo,
-        };
       },
     };
 
@@ -153,7 +126,6 @@ describe('CompareDrawingsComponent', () => {
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: AnnotationsConfig, useFactory: () => annotationsConfig },
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: ToolsProvider, useValue: toolsProvider },
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
         { provide: MepDialogService, useValue: dialogService },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
