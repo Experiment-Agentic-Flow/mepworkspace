@@ -128,6 +128,7 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
     [Then(@"the estimator that the detached drawing window icon is present on the canvas side panel drawing list")]
     public void ThenTheEstimatorThatTheDetachedDrawingWindowIconIsPresentOnTheCanvasSidePanelDrawingList()
     {
+      //
     }
 
     [When(@"the estimator verifies the active drawing receives focus on the canvas side panel drawing list")]
