@@ -14,7 +14,7 @@ export interface IPanelDataFacade {
   validateSelection(): Observable<any>;
   windowResize(height: number): void;
   closeWindow(): Observable<boolean>;
-  localStorageUpdate(key: string, value: string): unknown;
+  localStorageUpdate(key: string, value: any): unknown;
   localStorageGetItem(key: string): string;
   applyPanelData(item: SelectedPanelDataItem): void;  
 }

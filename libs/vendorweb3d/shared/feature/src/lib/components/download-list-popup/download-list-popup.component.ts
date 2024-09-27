@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { files, PopupActionsConfig, PopupType, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { Observable } from 'rxjs';
+import { PopupActionsConfig, PopupType, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { Observable, Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-download-list-popup',
@@ -9,18 +10,25 @@ import { Observable } from 'rxjs';
   styleUrl: './download-list-popup.component.scss',
 })
 export class DownloadListPopupComponent {
+  private unsubscribe = new Subject<void>();
   showPopup$: Observable<boolean>;
   popupType: string = PopupType.DownloadList;
-  files: ProductFile[] = files;
+  files: ProductFile[];
   buttonConfig: PopupActionsConfig = {
     icon: '/assets/images/icons/icon-trash.svg',
     text: 'Clear List',
   };
 
-  constructor(private popupControlService: PopupControlService) {}
+  constructor(
+    private popupControlService: PopupControlService,
+    private searchFacade: Vendorweb3dSearchFacade
+  ) {}
 
   ngOnInit() {
     this.showPopup$ = this.popupControlService.showDownloadListPopup;
+    this.searchFacade.downloadsList$.pipe(takeUntil(this.unsubscribe)).subscribe((files) => {
+      this.files = files;
+    });
   }
 
   handlePopupHiding() {
@@ -28,6 +36,10 @@ export class DownloadListPopupComponent {
   }
 
   deleteFiles(fileId: number) {
-    this.files = this.files.filter((item) => item.id !== fileId);
+    this.searchFacade.removeDownload(fileId);
+  }
+
+  clearDownloadsList() {
+    this.searchFacade.clearDownloadsList();
   }
 }

@@ -108,6 +108,7 @@
   },
   "linkedAnnotation": "This value is linked to an annotation and can only be edited on the drawing.",
   "restoreQuantities": "Restore model-based quantities",
+  "recalculateQuantities": "Undo manual override",
   "manualOverwrittenValue": "Value has been manually overwritten",
   "views": {
     "defaultView": "Default",

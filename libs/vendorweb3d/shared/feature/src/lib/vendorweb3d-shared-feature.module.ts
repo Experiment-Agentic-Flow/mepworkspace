@@ -13,6 +13,7 @@ import { BasePopupComponent } from './components/base-popup/base-popup.component
 import { DownloadListPopupComponent } from './components/download-list-popup/download-list-popup.component';
 import { UserSettingsComponent } from './components/user-settings/user-settings.component';
 import { DownloadHistoryPopupComponent } from './components/download-history-popup/download-history-popup.component';
+import { SignInPopupComponent } from './components/sign-in-popup/sign-in-popup.component';
 
 @NgModule({
   imports: [
@@ -35,7 +36,8 @@ import { DownloadHistoryPopupComponent } from './components/download-history-pop
     BasePopupComponent,
     DownloadListPopupComponent,
     UserSettingsComponent,
-    DownloadHistoryPopupComponent
+    DownloadHistoryPopupComponent,
+    SignInPopupComponent
   ],
   exports: [
     ProductTileComponent,
@@ -44,7 +46,8 @@ import { DownloadHistoryPopupComponent } from './components/download-history-pop
     BasePopupComponent,
     DownloadListPopupComponent,
     UserSettingsComponent,
-    DownloadHistoryPopupComponent
+    DownloadHistoryPopupComponent,
+    SignInPopupComponent
   ],
 })
 export class Vendorweb3dSharedFeatureModule {}

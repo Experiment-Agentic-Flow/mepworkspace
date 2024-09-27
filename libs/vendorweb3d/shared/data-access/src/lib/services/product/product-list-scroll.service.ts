@@ -28,7 +28,7 @@ export class ProductListScrollService {
     return Math.floor(rangeStart / this.itemHeight) * this.columns;
   }
   getContainerWidth(scrollPadding: number) {
-    return this.itemWidth * this.columns + (this.columns - 1) * this.margin + 3 + scrollPadding;
+    return this.itemWidth * this.columns + (this.columns - 1) * this.margin + scrollPadding;
   }
   getContainerHeight() {
     return this.itemHeight * this.rows + (this.rows - 1);

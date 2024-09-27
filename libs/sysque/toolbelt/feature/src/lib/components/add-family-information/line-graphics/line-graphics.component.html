@@ -26,11 +26,22 @@
           </div>
         </div>
       </div>
-      <div class="d-flex mb-4 align-items-center">
+      <div class="pattern-container">
         <label class="flex-1 mb-0" for="pattern">Pattern:</label>
-        <select class="flex-1 border" id="pattern" [(ngModel)]="currentPattern">
-          <option *ngFor="let pattern of patterns" [value]="pattern">{{ pattern }}</option>
-        </select>
+        <sysque-select-box
+          [data]="patterns"
+          [placeholder]="'Pattern'"
+          [width]="200"
+          [height]="30"
+          (valueChanged)="onPatternChange($event.value)"
+          [value]="currentPattern"
+          [dropDownOptions]="{
+            width: calculatedWidth,
+            resizeEnabled: true,
+            minWidth: 100,
+            maxWidth: 500
+          }">
+        </sysque-select-box>
       </div>
       <div class="d-flex mb-4 align-items-center">
         <label class="flex-1 mb-0" for="line-weight">Line Weight:</label>

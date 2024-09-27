@@ -11,7 +11,7 @@ describe('HomeReviewLinkComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [HomeReviewLinkComponent]
+      declarations: [HomeReviewLinkComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomeReviewLinkComponent);
