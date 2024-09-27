@@ -253,7 +253,7 @@ describe('VersionDrawingsLinkComponent', () => {
       expect(component.failuresDialogVisible).toEqual(false);
     });
 
-    it(`should show the failures dialog with the list of failures and not refresh the drawings but still clear the requestsInProgress 
+    it(`should show the failures dialog with the list of failures and refresh the drawings but still clear the requestsInProgress 
       if all requests didnt complete successfully`, () => {      
       const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
       spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
@@ -283,7 +283,7 @@ describe('VersionDrawingsLinkComponent', () => {
       ]);
 
       expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
-      expect(drawingsFacade.refreshDrawings).not.toHaveBeenCalledWith('estimate-id'); 
+      expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('estimate-id'); 
       expect(component.failuresDialogVisible).toEqual(true);
     });
   });

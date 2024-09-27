@@ -181,8 +181,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
     if (results.length > 0){
       if(drawingVersioningResults.totalSuccesses === results.length) {
-        //reload the drawings
-        this.drawingsFacade.refreshDrawings(this.estimateId);
         //To be updated in task HON-27175
         this.toastService.success('Version Drawing Completed');
       }
@@ -190,6 +188,8 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
         this.failures = drawingVersioningResults.failures;
         this.failuresDialogVisible = true;
       }
+       //reload the drawings
+       this.drawingsFacade.refreshDrawings(this.estimateId);
       //will need to be moved to only clear down the requests on success when retry functionality is implemented
       this.versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted();
     }
