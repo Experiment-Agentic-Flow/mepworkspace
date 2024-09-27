@@ -1,6 +1,7 @@
 import { TopBarElements, UserSetting } from '@hcworkspace/shared/application/navigation/model';
 import * as NavigationActions from './navigation.actions';
 import { NavigationState, initialState, reducer } from './navigation.reducer';
+import { Action } from '@ngrx/store';
 
 describe('Navigation Reducer', () => {
   describe('valid Navigation actions', () => {
@@ -123,7 +124,7 @@ describe('Navigation Reducer', () => {
 
   describe('unknown action', () => {
     it('should return the previous state', () => {
-      const action = {} as any;
+      const action = {} as Action;
 
       const result = reducer(initialState, action);
 

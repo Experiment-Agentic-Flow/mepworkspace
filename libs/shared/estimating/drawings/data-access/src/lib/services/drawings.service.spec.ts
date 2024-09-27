@@ -97,6 +97,21 @@ describe('DrawingService', () => {
       });
     });
 
+    describe('updateDrawingAIScaleDetectionStatus', () => {
+      it('should send a patch request to update AI scale detection status', () => {
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+        subject.updateDrawingAIScaleDetectionStatus('drawing-1', true).subscribe((drawings) => {});
+
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([{ op: 'replace', path: '/isScaleDetectionVerified', value: true }]);
+
+        req.flush([]);
+      });
+    });
+
     describe('createDrawingVersion', () => {
       it('should send a patch request to swap drawing1 with drawing2 and changing the name if drawing 1 ', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

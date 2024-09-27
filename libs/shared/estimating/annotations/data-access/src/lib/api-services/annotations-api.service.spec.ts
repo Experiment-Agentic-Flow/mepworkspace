@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
 import { AnnotationsApiService } from './annotations-api.service';
@@ -105,6 +105,30 @@ describe('AnnotationsApiService', () => {
       api.updateFilterTakeoffIds(['takeoff-id-1', 'takeoff-id-2']);
 
       expect(updateFilterTakeoffIdsSpy).toHaveBeenCalledWith(['takeoff-id-1', 'takeoff-id-2']);
+    });
+  });
+
+  describe('updateAnnotationBaseFilters', () => {
+    it('should update the annotation base filters', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const updateAnnotationBaseFiltersSpy = spyOn(annotationsFacade, 'updateAnnotationBaseFilters');
+      const baseFilters = {
+        users: {
+          userId1: { checked: true, isVisible: true },
+          userId2: { checked: false, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {
+          layerId1: { checked: true, isVisible: true },
+          layerId2: { checked: false, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: false,
+        isUnlinkedChecked: false,
+      } as AnnotationFilterState;
+
+      api.updateAnnotationBaseFilters(baseFilters);
+
+      expect(updateAnnotationBaseFiltersSpy).toHaveBeenCalledWith(baseFilters);
     });
   });
 

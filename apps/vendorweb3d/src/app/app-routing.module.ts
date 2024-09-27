@@ -13,7 +13,7 @@ const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: '', redirectTo: 'homePage', pathMatch: 'full' },
+  { path: '', redirectTo: 'homepage', pathMatch: 'full' },
   {
     path: 'logout',
     component: LogoutComponent,
@@ -33,7 +33,7 @@ const routes: Routes = [
     resolve: { CustomerResolverService },
   },
   {
-    path: 'homePage',
+    path: 'homepage',
     children: [...homePageRoutes],
   },
   {

@@ -53,6 +53,8 @@
     </mep-views-panel>
     <mep-debug-tool-panel leftCanvasPanel *ngIf="isDebugToolsPanelOpen"></mep-debug-tool-panel>
 
+    <mep-found-scale-ai-notification [activeDrawing]="activeDrawing"> </mep-found-scale-ai-notification>
+
     <mep-calibrate-scale
       #calibratePane
       [calculatedScale]="calculatedScale"

@@ -1,6 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
 import { Component, NgZone } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -19,7 +19,7 @@ import { EMPTY, of } from 'rxjs';
 import { LeftNavigationComponent } from './../../components/left-navigation/left-navigation.component';
 import { TopNavigationComponent } from './../top-navigation/top-navigation.component';
 import { LayoutComponent } from './layout.component';
-import { BreadcrumbComponent } from 'libs/shared/user-interface/xng-breadcrumb/src/lib/breadcrumb.component';
+import { BreadcrumbComponent } from '@hcworkspace/shared/user-interface/xng-breadcrumb';
 
 @Component({ template: '' })
 class StubComponent {}
@@ -70,19 +70,18 @@ describe('LayoutComponent', () => {
       },
     };
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes(routes),
         HttpClientModule,
         FeatureToggleModule,
         TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
-            }
-          })
-        ,
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
       ],
       declarations: [
         LayoutComponent,
@@ -103,7 +102,7 @@ describe('LayoutComponent', () => {
           provide: MepAuthenticateFacade,
           useFactory: () =>
             MockService(MepAuthenticateFacade, {
-              sessionToken$: of(<any>'token123'),
+              sessionToken$: EMPTY,
               isLogRocketEnabled$: EMPTY,
             }),
         },
@@ -134,7 +133,7 @@ describe('LayoutComponent', () => {
     fixture.detectChanges();
 
     const linkElement = document.createElement('link');
-    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(linkElement);
+    document.getElementById = jest.fn().mockReturnValue(linkElement);
   });
 
   it('should create the app', () => {
@@ -144,7 +143,8 @@ describe('LayoutComponent', () => {
   });
 
   describe('Constructor', () => {
-    it('should set activeMenu and isSidebarShown to undefined if the route has no data', fakeAsync(async () => {
+    it('should set activeMenu and isSidebarShown to undefined if the route has no data', () => {
+      jest.useFakeTimers();
       const router: Router = TestBed.inject(Router);
       const ngZone = TestBed.inject(NgZone);
 
@@ -155,13 +155,15 @@ describe('LayoutComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      await ngZone.run(async () => await router.navigate(['/default_route']));
-      tick();
+      ngZone.run(() => router.navigate(['/default_route']));
+      jest.runAllTimers();
+
       expect(component.activeMenu).toBeUndefined();
       expect(component.isSidebarShown).toBeFalsy();
-    }));
+    });
 
-    it('should set activeMenu and isSidebarShown to undefined if the activatedRoute has no child', fakeAsync(async () => {
+    it('should set activeMenu and isSidebarShown to undefined if the activatedRoute has no child', () => {
+      jest.useFakeTimers();
       const router: Router = TestBed.inject(Router);
       const ngZone = TestBed.inject(NgZone);
       const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
@@ -171,19 +173,21 @@ describe('LayoutComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      await ngZone.run(async () => await router.navigate(['/default_route']));
-      tick();
+      ngZone.run(async () => router.navigate(['/default_route']));
+      jest.runAllTimers();
+
       expect(component.activeMenu).toBeUndefined();
       expect(component.isSidebarShown).toBeFalsy();
-    }));
+    });
 
-    it('should set isSidebarShown to true when it is specified in route', fakeAsync(async () => {
+    it('should set isSidebarShown to true when it is specified in route', () => {
+      jest.useFakeTimers();
       const router: Router = TestBed.inject(Router);
       const ngZone = TestBed.inject(NgZone);
       const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
       const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
 
-      spyOnProperty(activatedRoute.firstChild.firstChild.snapshot.data, 'isSidebarShown').and.returnValue(true);
+      jest.spyOn(activatedRoute.firstChild.firstChild.snapshot.data, 'isSidebarShown', 'get').mockReturnValue(true);
       navigationFacade.isSidebarShown$ = of(true);
       navigationFacade.isSidebarShownLoaded$ = of(true);
 
@@ -191,13 +195,15 @@ describe('LayoutComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      await ngZone.run(async () => await router.navigate(['/custom_route']));
-      tick();
-      expect(component.isSidebarShown).toBeTruthy();
-    }));
+      ngZone.run(() => {
+        router.navigate(['/custom_route']);
+      });
+      jest.runAllTimers();
 
-    it('should set sidebar width to 229px when it isSidebarExpanded is true', fakeAsync(() => {
-      const router: Router = TestBed.inject(Router);
+      expect(component.isSidebarShown).toBeTruthy();
+    });
+
+    it('should set sidebar width to 229px when it isSidebarExpanded is true', () => {
       const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
       navigationFacade.isSidebarExpanded$ = of(true);
 
@@ -207,10 +213,10 @@ describe('LayoutComponent', () => {
 
       expect(component.isSidebarExpanded).toBeTruthy();
       expect(component.sidebarWidth).toEqual('229px');
-    }));
+    });
 
-    it('should set sidebar width to 56px when it isSidebarExpanded is false', fakeAsync(() => {
-      const router: Router = TestBed.inject(Router);
+    it('should set sidebar width to 56px when it isSidebarExpanded is false', () => {
+      jest.useFakeTimers();
       const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
       navigationFacade.isSidebarExpanded$ = of(false);
 
@@ -220,7 +226,7 @@ describe('LayoutComponent', () => {
 
       expect(component.isSidebarExpanded).toBeFalsy();
       expect(component.sidebarWidth).toEqual('56px');
-    }));
+    });
   });
 
   it('should check loadDxMessage', () => {
@@ -228,22 +234,24 @@ describe('LayoutComponent', () => {
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    const loadMessagesSpy = (subject.localizationFns.loadMessages = jasmine.createSpy('loadMessages'));
+    const loadMessagesSpy = (subject.localizationFns.loadMessages = jest.fn().mockName('loadMessages'));
     const translation: TranslocoService = TestBed.inject(TranslocoService);
-    const todaySpyOn = spyOn(translation, 'translate').withArgs('calendar.today');
-    todaySpyOn.and.returnValue('today');
+    jest
+      .spyOn(translation, 'translate')
+      .mockImplementation((arg) => 'calendar.today')
+      .mockReturnValue('today');
 
     subject.loadDxMessages();
     const result = {};
     result[translation.getActiveLang()] = { 'dxCalendar-todayButtonText': 'today' };
     expect(loadMessagesSpy).toHaveBeenCalledWith(result);
 
-    const activeLangSpyOn = spyOn(translation, 'getActiveLang');
-    activeLangSpyOn.and.returnValue('de');
+    const activeLangSpyOn = jest.spyOn(translation, 'getActiveLang');
+    activeLangSpyOn.mockReturnValue('de');
     subject.loadDxMessages();
     expect(loadMessagesSpy).toHaveBeenCalledWith({ de: { 'dxCalendar-todayButtonText': 'today' } });
 
-    activeLangSpyOn.and.returnValue(' ');
+    activeLangSpyOn.mockReturnValue(' ');
     subject.loadDxMessages();
     expect(loadMessagesSpy).toHaveBeenCalledWith({ 'en-US': { 'dxCalendar-todayButtonText': 'today' } });
   });

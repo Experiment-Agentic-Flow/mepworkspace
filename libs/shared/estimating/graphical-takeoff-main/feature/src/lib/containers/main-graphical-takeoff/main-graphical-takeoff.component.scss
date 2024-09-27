@@ -29,6 +29,12 @@ mep-calibrate-scale {
   z-index: 1;
 }
 
+mep-found-scale-ai-notification {
+  position: absolute;
+  transform: translate(46px, 12px);
+  z-index: 1;
+}
+
 #annotation-flyout-container {
   position: absolute;
   z-index: 1500;

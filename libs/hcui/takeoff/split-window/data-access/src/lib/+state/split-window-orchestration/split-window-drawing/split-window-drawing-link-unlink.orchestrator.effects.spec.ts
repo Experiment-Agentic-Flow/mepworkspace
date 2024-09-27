@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { SplitWindowActions } from '../../split-window-drawing.actions';
 import { SplitWindowDrawingLinkUnlinkOrchestratorEffects } from './split-window-drawing-link-unlink.orchestrator.effects';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
@@ -32,7 +32,9 @@ describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
         a: SplitWindowActions.linkLineItemAnnotationCompleted(),
       });
 
-      expect(effects.annotationGroupLinked$).toBeObservable(expected);
+      expect(effects.annotationGroupLinked$).toSatisfyOnFlush(() => {
+        expect(effects.annotationGroupLinked$).toBeObservable(expected);
+      });
     });
   });
 
@@ -48,7 +50,9 @@ describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
         a: AnnotationCommands.syncUnlinkedAnnotationGroup([{ takeoffId: 'takeoffId' }]),
       });
 
-      expect(effects.unlinkLineItemAnnotationSuccess$).toBeObservable(expected);
+      expect(effects.unlinkLineItemAnnotationSuccess$).toSatisfyOnFlush(() => {
+        expect(effects.unlinkLineItemAnnotationSuccess$).toBeObservable(expected);
+      });
     });
   });
 
@@ -66,7 +70,9 @@ describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
         a: AnnotationCommands.syncLinkedAnnotationGroup('takeoffId', 'annotationGroupId', 'itemDescription'),
       });
 
-      expect(effects.broadcastLinkLineItemAnnotationSuccess$).toBeObservable(expected);
+      expect(effects.broadcastLinkLineItemAnnotationSuccess$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastLinkLineItemAnnotationSuccess$).toBeObservable(expected);
+      });
     });
   });
 });

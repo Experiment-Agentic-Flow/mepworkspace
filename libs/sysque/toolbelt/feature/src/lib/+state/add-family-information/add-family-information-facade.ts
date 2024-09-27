@@ -27,12 +27,13 @@ import {
   convertIntARGBToRGBHex,
   convertRGBHexToIntARGB,
   convertRGBAStringToIntARGB,
+  setItem,
 } from '../../../../../utils/src/lib/family-information.utils';
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { GlobalConstants } from "../../constants/global-constants";
 import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM, Parameters } from "../../components/add-family-information/add-family-information-types";
-import { AddFamilyInformationReturnCodes, FamilyInformationItem, ServiceType, connectorDescription } from "../../models/family-information-model";
+import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem, ServiceType, connectorDescription } from "../../models/family-information-model";
 import { Store } from "@ngrx/store";
 import { ApplyDeviceEquipmentDetails, ChangeFamilyInformationDialogDimensions, DeleteServiceType, GetPdfLocationPath, GetUserCustomImage, OpenPdfFile, SaveFamilyInformationInXml, SaveServiceType, SendClosePopupAction, ValidateAndGetData } from "./add-family-information-actions";
 import { Observable, of, Subject } from "rxjs";
@@ -72,6 +73,10 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     this.receiveMessageHandler.registerController(
       new FamilyInformationReceiveController(this.localStorageService)
     );
+  }
+
+  public setItemToAdd(item: AddFamilyInformationData): IFamilyInformationItem {
+    return setItem(item);
   }
 
   public convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
@@ -135,6 +140,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
     ) as SysqueElectricalState;
 
+    if (item.isFromEdit) {
     // Define the predicate function based on the item.isFromEdit flag
     let predicate = item.isFromEdit
       ? (element: Item) => element.id === item.id && element.name === item.name
@@ -146,7 +152,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     if (index === -1) {
       return;
     }
-    if (item.isFromEdit) {
+    
       this.state.fittingList[index] = item;
       this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
       this.sysqueStateService.setElectricalState(this.state);
@@ -287,6 +293,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       categoryName,
+      false
     ]);
   }  
 }

@@ -1,18 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { of, Subject } from 'rxjs';
-import { MockComponent, MockService } from 'ng-mocks';
 import { GeneralPageHeaderComponent } from '../../components/general-page-header/general-page-header.component';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SearchService } from '../../services/search.service';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { ProductsGridComponent } from '../../components/product-grid/products-grid.component';
-import { PRODUCTS_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
+import { MOCK_SEARCH_KEY, PRODUCTS_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -33,26 +30,18 @@ describe('SearchComponent', () => {
 
   beforeEach(async () => {
     const searchFacadeStub = {
-      searchBreadcrumbs$: of([]),
       toggleTreeView$: of(true),
       selectSchedule$: selectSchedule$.asObservable(),
       allProducts$: of(PRODUCTS_OBJECT),
-      setSearchBreadcrumbs: jest.fn(),
-      searchBreadcrumbsChanged: jest.fn(),
       resetToggleTreeView: jest.fn(),
       loadProducts: jest.fn(),
       clearSearchResults: jest.fn(),
+      setFilters: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      declarations: [
-        SearchComponent,
-        MockComponent(MepBreadcrumbComponent),
-        GeneralPageHeaderComponent,
-        ProductsGridComponent,
-        MepSpinnerDirectiveStub,
-      ],
+      declarations: [SearchComponent, GeneralPageHeaderComponent, ProductsGridComponent, MepSpinnerDirectiveStub],
       providers: [
         {
           provide: Vendorweb3dSearchFacade,
@@ -100,45 +89,6 @@ describe('SearchComponent', () => {
     expect(unsubscribeSpy).toHaveBeenCalled();
   });
 
-  it('should initialize with correct observables and set breadcrumbs', () => {
-    expect(component.breadCrumbs$).toBe(searchFacade.searchBreadcrumbs$);
-    expect(component.toggleTreeView$).toBe(searchFacade.toggleTreeView$);
-
-    const setBreadcrumbsSpy = jest.spyOn(component, 'setBreadcrumbs');
-    component.ngOnInit();
-    expect(setBreadcrumbsSpy).toHaveBeenCalled();
-  });
-
-  it('should call setSearchBreadcrumbs with correct value', () => {
-    const expectedBreadcrumbs: Breadcrumb[] = [
-      { id: 'homePage', name: 'Home Page', path: '/homePage' },
-      { id: 'categories', name: 'Categories', path: '/search' },
-    ];
-
-    component.setBreadcrumbs();
-
-    expect(searchFacade.setSearchBreadcrumbs).toHaveBeenCalledWith(expectedBreadcrumbs);
-  });
-
-  it('should call searchBreadcrumbsChanged on breadcrumb change', () => {
-    const breadcrumbId = 2;
-
-    component.onBreadcrumbChange(breadcrumbId);
-
-    expect(searchFacade.searchBreadcrumbsChanged).toHaveBeenCalledWith(breadcrumbId);
-  });
-
-  it('should call setBreadcrumbs during ngOnInit', () => {
-    const setBreadcrumbsSpy = jest.spyOn(component, 'setBreadcrumbs');
-    component.ngOnInit();
-    expect(setBreadcrumbsSpy).toHaveBeenCalled();
-  });
-
-  it('should call searchFacade.searchBreadcrumbsChanged with correct value on breadcrumb change', () => {
-    const breadcrumbId = 3;
-    component.onBreadcrumbChange(breadcrumbId);
-    expect(searchFacade.searchBreadcrumbsChanged).toHaveBeenCalledWith(breadcrumbId);
-  });
   it('should change start from', () => {
     component.onLoadNextProducts();
     expect(component.startFrom).toEqual(component.productListConfig.perPage);
@@ -159,7 +109,7 @@ describe('SearchComponent', () => {
 
     expect(clearSearchSpy).not.toHaveBeenCalled();
     expect(loadItemsSpy).not.toHaveBeenCalled();
-  })
+  });
 
   it('should start searching and call "loadItems" if searchQuery is not empty string', () => {
     const clearSearchSpy = jest.spyOn(searchFacade, 'clearSearchResults');
@@ -171,5 +121,5 @@ describe('SearchComponent', () => {
 
     expect(loadItemsSpy).toHaveBeenCalled();
     expect(clearSearchSpy).toHaveBeenCalled();
-  })
+  });
 });

@@ -17,8 +17,8 @@ describe('AppMenuComponent', () => {
         {
           provide: Router,
           useValue: MockService(Router, {
-            navigateByUrl: jasmine.createSpy('navigateByUrl'),
-            navigate: jasmine.createSpy('navigateByUrl'),
+            navigateByUrl: jest.fn(),
+            navigate: jest.fn(),
             url: 'estimates/fakeProjectId',
           }),
         },
@@ -29,7 +29,7 @@ describe('AppMenuComponent', () => {
               shouldChangeExpanded$: of(true),
               isSidebarExpanded$: of(true),
               menuType$: of('Estimates'),
-              activeMenu$: of(<any>'menuCloseout'),
+              activeMenu$: of(<string[]>['menuCloseout']),
               isMenuTypeLoaded$: EMPTY,
             }),
         },
@@ -53,7 +53,7 @@ describe('AppMenuComponent', () => {
 
     const fixture = TestBed.createComponent(AppMenuComponent);
     const component = fixture.componentInstance;
-    const setDefaultActiveElementSpy = spyOn(component, 'setDefaultActiveElement').and.callFake(() => {});
+    const setDefaultActiveElementSpy = jest.spyOn(component, 'setDefaultActiveElement').mockImplementation(() => {});
 
     fixture.detectChanges();
 
@@ -70,7 +70,7 @@ describe('AppMenuComponent', () => {
     component.shouldChangeExpanded = true;
     component.expandedMenu = 'menu';
 
-    const setDefaultActiveElementSpy = spyOn(component, 'setDefaultActiveElement');
+    const setDefaultActiveElementSpy = jest.spyOn(component, 'setDefaultActiveElement');
 
     component.toggleSubMenu('sub-menu');
     fixture.detectChanges();
@@ -85,7 +85,7 @@ describe('AppMenuComponent', () => {
   describe('setDefaultActiveElement', () => {
     it('should set active element if activeMenu array has one value', () => {
       const expectedActiveMenu = document.createElement('menuEstimateTakeoff');
-      document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(expectedActiveMenu);
+      document.getElementById = jest.fn().mockReturnValue(expectedActiveMenu);
 
       const fixture = TestBed.createComponent(AppMenuComponent);
       const component = fixture.componentInstance;
@@ -98,7 +98,7 @@ describe('AppMenuComponent', () => {
 
     it('should set active element with first value if activeMenu array has two values and the submenu is expanded', () => {
       const expectedActiveMenu = document.createElement('menuLabor');
-      document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(expectedActiveMenu);
+      document.getElementById = jest.fn().mockReturnValue(expectedActiveMenu);
 
       const fixture = TestBed.createComponent(AppMenuComponent);
       const component = fixture.componentInstance;
@@ -112,7 +112,7 @@ describe('AppMenuComponent', () => {
 
     it('should set active element with second value if activeMenu array has two values and the submenu is not expanded', () => {
       const expectedActiveMenu = document.createElement('menuCloseout');
-      document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(expectedActiveMenu);
+      document.getElementById = jest.fn().mockReturnValue(expectedActiveMenu);
 
       const fixture = TestBed.createComponent(AppMenuComponent);
       const component = fixture.componentInstance;
@@ -180,7 +180,7 @@ describe('AppMenuComponent', () => {
   it('toggleSubMenu should set expandedMenu to undefined if the toggled menu is the same as the expandedMenu', () => {
     const fixture = TestBed.createComponent(AppMenuComponent);
     const component = fixture.componentInstance;
-    const toggledMenu = 'menu'
+    const toggledMenu = 'menu';
     component.expandedMenu = toggledMenu;
     component.toggleSubMenu(toggledMenu);
 
@@ -236,7 +236,7 @@ describe('AppMenuComponent', () => {
     component.clickedInside = false;
     component.isSidebarExpanded = false;
     component.expandedMenu = 'menu';
-    const setDefaultActiveElementSpy = spyOn(component, 'setDefaultActiveElement');
+    const setDefaultActiveElementSpy = jest.spyOn(component, 'setDefaultActiveElement');
 
     component.clickout();
     fixture.detectChanges();

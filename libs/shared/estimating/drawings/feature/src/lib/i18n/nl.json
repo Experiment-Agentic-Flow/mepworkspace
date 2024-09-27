@@ -84,7 +84,7 @@
     "description": "Sommige van uw tekeningen hebben het versiebeheerproces niet doorstaan. U kunt de mislukte versies hier opnieuw proberen.",
     "retryFailedVersions": "Probeer mislukte versies opnieuw",
     "failures": "Mislukkingen",
-    "close": "Sluiten" 
+    "close": "Sluiten"
   },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",
@@ -203,5 +203,12 @@
     "automateTakeoffInProgress": "Automatisch hoeveelheden bepalen in uitvoering",
     "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid",
     "beta": "Bèta"
+  },
+  "drawingAiScale": {
+    "scaleHeader": "Schaal herkend",
+    "scaleMessage": "De schaal van deze tekening is automatisch herkend. Controleer of deze correct is.",
+    "scaleClose": "Annuleren",
+    "scaleDoNotShowAgain": "Niet meer tonen",
+    "editDrawingAIScaleDetectionFailed": "Het is niet gelukt om de status van de schaaldetectie bij te werkenalance"
   }
 }

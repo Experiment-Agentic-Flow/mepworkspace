@@ -1,20 +1,17 @@
-<dx-popup
-  id="productPopup"
-  [wrapperAttr]="{class: 'product-popup'}"
-  [width]="'600px'"
-  [height]="'100vh'"
-  [hideOnOutsideClick]="true"
-  [position]= "{my: 'right bottom', at: 'right bottom', offset: '0 65'}"
-  [(visible)]="showPopup"
-  [dragEnabled]="false"
-  (onHiding)="handlePopupHiding()"
->
-  <div class="title" *dxTemplate="let data of 'title'">
-    <mep-product-popup-title></mep-product-popup-title>
+<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async">
+  <div popup-title>
+    <mep-popup-title
+      (closePopup)="handlePopupHiding()"
+      [product]="product$ | async"
+      [titleType]="popupType"
+    ></mep-popup-title>
   </div>
-  <div class="content" *dxTemplate="let data of 'content'">
-    <mep-product-popup-info [product]="product"></mep-product-popup-info>
-    <mep-product-popup-files [files]="files"></mep-product-popup-files>
-    <mep-product-popup-actions></mep-product-popup-actions>
+
+  <div popup-body>
+    <mep-popup-files [files]="files" [popupType]="popupType" (selectEvent)="setSelectedFiles($event)"></mep-popup-files>
+    <div class="actions-container">
+      <span *ngIf="selectedFiles.length" class="selected-files">Selected {{ selectedFiles.length }} files</span>
+      <mep-popup-actions class="actions" [buttonConfig]="buttonConfig" [popupType]="popupType" (add)="addToDownloadList()"></mep-popup-actions>
+    </div>
   </div>
-</dx-popup>
+</mep-base-popup>

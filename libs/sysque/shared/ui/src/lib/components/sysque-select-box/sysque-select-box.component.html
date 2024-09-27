@@ -10,6 +10,7 @@
   [value]="value"
   placeholder="{{ placeholder }}"
   [dropDownOptions]="dropDownOptions"
+  [searchEnabled]="searchEnabled"
   (onFocusOut)="onFocusOut()"
 >
   <div *dxTemplate="let data of 'dropDownButton'">
@@ -31,6 +32,7 @@
   placeholder="{{ placeholder }}"
   (onValueChanged)="onValueChanged($event)"
   [dropDownOptions]="dropDownOptions"
+  [searchEnabled]="searchEnabled"
   (onFocusOut)="onFocusOut()"
 >
   <div *dxTemplate="let data of 'dropDownButton'">
