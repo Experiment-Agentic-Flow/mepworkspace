@@ -61,9 +61,8 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
         model = { ...model };
         return model;
       });
-      this.quantityTakeoffApi.loadColumnOptions(this.selectedEstimateId);
-
       this.gridOptions.dataSource = this.models;
+      this.quantityTakeoffApi.loadColumnOptions(this.selectedEstimateId);
     });
     this.modelsFacade.model3DTakeoffItemsAdded$
       .pipe(
