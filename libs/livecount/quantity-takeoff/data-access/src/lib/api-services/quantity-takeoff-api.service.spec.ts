@@ -2,19 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { QuantityTakeoffApiService } from './quantity-takeoff-api.service';
 import * as quantityTakeoffManagerQuery from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.selectors';
-import { QuantityTakeoffManagerFacade } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.facade';
-import { MockService } from 'ng-mocks';
+import * as quantityTakeoffManagerAction from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 
 describe('QuantityTakeoffApiService', () => {
-  let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   beforeEach(() => {
-    quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade);
     TestBed.configureTestingModule({
-      providers: [
-        QuantityTakeoffApiService,
-        provideMockStore({}),
-        { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
-      ],
+      providers: [QuantityTakeoffApiService, provideMockStore({})],
     });
   });
 
@@ -37,12 +30,14 @@ describe('QuantityTakeoffApiService', () => {
       expect(objects3DToHighlight).toEqual({ referenceId: 'reference-id', modelIndices: [1, 2, 3] });
     });
   });
+
   describe('loadColumnOptions', () => {
     it('should call loadColumnOptions method from facade', () => {
+      const storeMock = TestBed.inject(MockStore);
       const service = TestBed.inject(QuantityTakeoffApiService);
-      const spy = spyOn(quantityTakeoffManagerFacade, 'loadColumnOptions');
+      const spy = spyOn(storeMock, 'dispatch');
       service.loadColumnOptions('estimateId');
-      expect(spy).toHaveBeenCalled;
+      expect(spy).toHaveBeenCalledWith(quantityTakeoffManagerAction.loadColumnOptions({ estimateId: 'estimateId' }));
     });
   });
 });
