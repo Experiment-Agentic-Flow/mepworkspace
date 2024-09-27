@@ -1,12 +1,11 @@
-::ng-deep {
-  .dx-treeview-item-without-checkbox.dx-state-focused {
-    .dx-treeview-item {
-      background-color: transparent;
-      color: black;
-    }
-  }
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
 
-  .bold span {
-    font-weight: bold;
-  }
+h1 {
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+  color: $buildable-content-primary;
+  margin: 0;
 }
