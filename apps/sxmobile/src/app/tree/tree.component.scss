@@ -1,0 +1,57 @@
+@import 'trimbleThemes/theme.scss';
+
+.tree-wrapper {
+  .nodes-wrapper {
+    .node-accordion {
+      padding: 0 24px;
+
+      &-header {
+        height: 48px;
+        line-height: 48px;
+        justify-content: space-between;
+        align-items: center;
+
+        img {
+          width: 18px;
+          height: 18px;
+
+          &:first-child {
+            order: 1;
+          }
+
+          &:last-child {
+            order: 3;
+          }
+        }
+
+        .node-title {
+          flex: 1;
+          order: 2;
+          margin-left: 16px;
+        }
+
+        .icon-chevron {
+          &-top-level {
+
+          }
+        }
+
+        .icon-expanded {
+          transform: rotate(180deg);
+
+          &-right {
+            transform: rotate(-90deg);
+          }
+        }
+      }
+
+      &-body {
+        margin-left: 10px;
+      }
+    }
+
+    &-border-bottom {
+      border-bottom: 1px solid $col_gray_neutral_light;
+    }
+  }
+}

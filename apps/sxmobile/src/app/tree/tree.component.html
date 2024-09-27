@@ -1,0 +1,15 @@
+<div class="tree-wrapper">
+  <div class="nodes-wrapper" *ngFor="let node of nodes" [ngClass]="{'nodes-wrapper-border-bottom': node.borderBottom}">
+    <div class="node-accordion">
+      <div class="node-accordion-header d-flex" (click)="toggle(node)">
+        <img *ngIf="node.children?.length && !node.topLevel" [src]="'./assets/icons/chevron-down-black.svg'" class="icon-chevron icon-chevron-top-level" [ngClass]="{'icon-expanded-right': !node.expanded}">
+        <img *ngIf="node.img" [src]="node.img">
+        <span class="node-title">{{ node.title }}</span>
+        <img *ngIf="node.children?.length && node.topLevel" [src]="'./assets/icons/chevron-down-black.svg'" class="icon-chevron" [ngClass]="{'icon-expanded': node.expanded}">
+      </div>
+      <div class="node-accordion-body" *ngIf="node.expanded">
+        <mep-tree *ngIf="node.children" [nodes]="node.children"></mep-tree>
+      </div>
+    </div>
+  </div>
+</div>
