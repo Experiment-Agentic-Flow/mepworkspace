@@ -27,6 +27,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byContinueAutoRenameSidePanelButton = By.CssSelector("[class=\"theme-button-primary\"]");
     private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
     private By _byDownloadActiveDrawing = By.Id("canvasDownloadActiveDrawing");
+    private By _byDrawingLegend = By.Id("canvasToolLegend");
+    private By _byDrawingLegendClicked = By.CssSelector("[class=\"btn btn-light btnactive active\"][title=\"Deactivate Drawing Legend\"]");
     private By _byDrawingRenameCanvas = By.Id("canvasRenameCurrentDrawing");
     private By _byDrawingRenameCanvasCommitButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _byDrawingRenameCanvasTextField = By.Id("drawingName");
@@ -150,6 +152,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickDrawingDownloadButton() => ActionsHelper.Click(_byDownloadActiveDrawing);
 
+    public void ClickDrawingLegendButton() => ActionsHelper.Click(_byDrawingLegend);
+
     public void ClickDrawingRenameButtonCanvas() => ActionsHelper.Click(_byDrawingRenameCanvas);
 
     public void ClickDrawingRenameCommitButtonCanvas() => ActionsHelper.Click(_byDrawingRenameCanvasCommitButton);
@@ -169,6 +173,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(_byVerticalLengthCommitButton);
 
     public void ClickVerticalLengthTextField() => ActionsHelper.Click(_byVerticalLengthTextField);
+
+    public bool IsDrawingLegendClicked() => ActionsHelper.IsElementDisplayed(_byDrawingLegendClicked, Times.THREE_SECONDS);
 
     public void SendKeysDrawingRenameTextField(string updatedDrawingName)
     {

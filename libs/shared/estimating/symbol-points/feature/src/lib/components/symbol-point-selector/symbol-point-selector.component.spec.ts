@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Region } from '@hcworkspace/shared/application-settings/model';
 import { PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { Annotation, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
@@ -15,14 +14,12 @@ import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.services';
 import { SymbolPointSelectorComponent } from './symbol-point-selector.component';
 
 describe('SymbolPointSelectorComponent', () => {
   let component: SymbolPointSelectorComponent;
   let fixture: ComponentFixture<SymbolPointSelectorComponent>;
   let symbolPointsFacade: SymbolPointsFacade;
-  let stateService: StateService;
 
   let mockSymbolPoints: SymbolPoint[] = [];
 
@@ -49,10 +46,6 @@ describe('SymbolPointSelectorComponent', () => {
       activeContext: signal<SymbolPointContext>({ type: SymbolPointContextType.none }),
     });
 
-    stateService = MockService(StateService, {
-      region$: of('US' as Region)
-    });
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -70,10 +63,7 @@ describe('SymbolPointSelectorComponent', () => {
         MockComponent(PointStyleViewerComponent),
         MockComponent(NgSelectComponent),
       ],
-      providers: [
-        { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
-        { provide: StateService, useValue: stateService },
-      ],
+      providers: [{ provide: SymbolPointsFacade, useValue: symbolPointsFacade }],
     });
   });
 

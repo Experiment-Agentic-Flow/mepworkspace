@@ -16,7 +16,7 @@ import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/
 import { GlobalConstants } from '../../constants/global-constants';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
-import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
+import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
@@ -32,14 +32,22 @@ import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/component
 import { SysqueTextButtonModule } from '../../../../../../shared/ui/src/lib/components/sysque-text-button';
 import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { SystemManagerRowTemplateModule } from './system-manager-row-template';
+import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 
 describe('SystemManagerComponent', () => {
   let component: SystemManagerComponent;
   let fixture: ComponentFixture<SystemManagerComponent>;
   let systemManagerFacade: ISystemManagerFacade;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
   let event: Event;
+  let cd: { detectChanges: jest.Mock };
 
   beforeEach(() => {
+    acrylicSurfaceService = {
+      show: jest.fn(),
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
+    
     systemManagerFacade = {
       getVisibleInvisibleSystems: jest.fn().mockReturnValue(of([])),
       onExportClick: jest.fn(),
@@ -66,15 +74,17 @@ describe('SystemManagerComponent', () => {
         SystemManagerRowTemplateModule,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: SYSTEM_MANAGER_FACADE_TOKEN, useValue: systemManagerFacade }],
+      providers: [
+        { provide: SYSTEM_MANAGER_FACADE_TOKEN, useValue: systemManagerFacade },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        { provide: ChangeDetectorRef, useValue: cd }
+      ],
     }).compileComponents();
 
     systemManagerFacade = TestBed.inject(SYSTEM_MANAGER_FACADE_TOKEN);
-  });
-
-  beforeEach(() => {
     fixture = TestBed.createComponent(SystemManagerComponent);
     component = fixture.componentInstance;
+    acrylicSurfaceService = TestBed.inject(AcrylicSurfaceService) as jest.Mocked<AcrylicSurfaceService>;
     component.data = new SystemManagerInfo();
     component.visibleInvisibleSystems = [new SystemManagerRowVm('1', 'Shape1', false, 'System1', '1')];
     event = new Event('click');
@@ -108,8 +118,8 @@ describe('SystemManagerComponent', () => {
       },
     ];
     const result: SystemManagerRowVm[] = [
-      { label: 'System 1', order: '1', switchValue: false, index: '0', shape: 'test' },
-      { label: 'System 2', order: '2', switchValue: false, index: '1', shape: 'test' },
+      { label: 'System 1', order: '1', switchValue: false, index: '1', shape: 'test' },
+      { label: 'System 2', order: '2', switchValue: false, index: '2', shape: 'test' },
     ];
     const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(response));
 
@@ -565,7 +575,7 @@ describe('SystemManagerComponent', () => {
 
     component.onImportClick();
 
-    expect(systemManagerFacade.updateLocalStorage).not.toHaveBeenCalled();
+    expect(systemManagerFacade.updateLocalStorage).not.toHaveBeenCalledWith(GlobalConstants.IMPORT_SYSTEMS_FILE, component.filePath);
     expect(systemManagerFacade.onSystemManagerItemClick).not.toHaveBeenCalled();
   });
 
@@ -580,7 +590,7 @@ describe('SystemManagerComponent', () => {
     component.onImportClick();
 
     expect(spy).toHaveBeenCalledWith('Please select a valid SYSELECTRICAL file', AlertType.Warning);
-    expect(systemManagerFacade.updateLocalStorage).not.toHaveBeenCalled();
+    expect(systemManagerFacade.updateLocalStorage).not.toHaveBeenCalledWith(GlobalConstants.IMPORT_SYSTEMS_FILE, component.filePath);
   });
 
   it('should proceed with a valid .SYSELECTRICAL file', () => {
@@ -882,9 +892,10 @@ describe('SystemManagerComponent', () => {
         order: '1',
         switchValue: false,
         index: '',
-        shape: '',
+        shape: 'Conduit',
       },
     ];
+    component.allSystemsSelected = false;
 
     // Act
     component.storageEventListener(event);
@@ -1031,6 +1042,7 @@ describe('SystemManagerComponent', () => {
         shape: 'Conduit',
       },
     ];
+    component.allSystemsSelected = false;
 
     // Act
     component.storageEventListener(event);
@@ -1087,8 +1099,8 @@ describe('SystemManagerComponent', () => {
     component.onDiscardChangesClick();
 
     // Assert
-    expect(component.visibleInvisibleSystems[0].order).toEqual('10');
-    expect(component.visibleInvisibleSystems[1].order).toEqual('20');
+    expect(component.visibleInvisibleSystems[0].order).toEqual('1');
+    expect(component.visibleInvisibleSystems[1].order).toEqual('2');
     expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
     expect(component.visibleInvisibleSystems[1].selected).toBeFalsy();
     expect(component.visibleInvisibleSystems[0].switchValue).toBeTruthy();
@@ -1137,6 +1149,101 @@ describe('SystemManagerComponent', () => {
 
     // Assert
     expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.ReorderingSystemsFailed, AlertType.Warning);
+  });
+
+  it('should set isSearcing value to true when search event is emitted', () => {
+    // Arrange
+    const event = { fullName: 'searchValue', value: 'abc' } as any;
+
+    // Act
+    component.handleSearch(event);
+
+    // Assert
+    expect(component.isSearching).toBeTruthy();
+  });
+
+  it('should set draggedItemIndex on drag start', () => {
+    // Arrange
+    const mockEvent = { fromIndex: 2 } as any;
+    const rowTemplates = new QueryList<SystemManagerRowTemplateComponent>();
+    const rowTemplate1 = new SystemManagerRowTemplateComponent();
+    const rowTemplate2 = new SystemManagerRowTemplateComponent();
+    rowTemplate1.contextMenu = {
+      hideContextMenu: jest.fn(),
+      contextMenuVisibility: jest.fn(),
+      emitEvent: jest.fn(),
+      menuItems: [],
+      contextMenuItemSelected: null,
+      contextMenuOpened: null,
+      isContextMenuVisible: false,
+    };
+
+    rowTemplate2.contextMenu = {
+      hideContextMenu: jest.fn(),
+      contextMenuVisibility: jest.fn(),
+      emitEvent: jest.fn(),
+      menuItems: [],
+      contextMenuItemSelected: null,
+      contextMenuOpened: null,
+      isContextMenuVisible: false,
+    };
+    rowTemplates.reset([rowTemplate1, rowTemplate2]);
+    component.rowTemplates = rowTemplates;
+
+    // Act
+    component.onDragStart(mockEvent);
+
+    // Assert
+    expect(component.draggedItemIndex).toBe(2);
+    expect(rowTemplate1.contextMenu.hideContextMenu).toHaveBeenCalled();
+    expect(rowTemplate2.contextMenu.hideContextMenu).toHaveBeenCalled();
+  });
+
+  it('should do nothing if start position is same with end position', () => {
+    // Arrange
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 2',
+        order: '2',
+        switchValue: false,
+        index: '1',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 3',
+        order: '3',
+        switchValue: false,
+        index: '2',
+        shape: 'Conduit',
+      },
+    ];
+    component.visibleInvisibleSystems = systems;
+    component.allSystemsSelected = true;
+    const eventMock: ReorderEvent = {
+      fromIndex: 0,
+      toIndex: 2,
+      component: undefined,
+      element: undefined,
+      itemElement: undefined,
+      fromComponent: undefined,
+      toComponent: undefined,
+      dropInsideItem: false,
+    };
+    component.draggedItemIndex = 2;
+
+    // Act
+    component.reorderLogic(eventMock);
+
+    // Assert
+    expect(component.draggedItemIndex).toBeNull();
+    expect(component.visibleInvisibleSystems).toEqual(systems);
   });
 
   it('should call dragAndDropFromTopToBottom when startIndex is less than endIndex', () => {

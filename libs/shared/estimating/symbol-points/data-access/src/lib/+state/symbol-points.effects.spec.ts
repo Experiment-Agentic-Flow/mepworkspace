@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { JSend, SymbolPoint, SymbolPointCompanySetting } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
@@ -14,7 +14,6 @@ import * as SymbolPointsActions from './symbol-points.actions';
 import { SymbolPointsEffects } from './symbol-points.effects';
 import { SymbolPointsFacade } from './symbol-points.facade';
 import { SymbolPointsState, initialState } from './symbol-points.reducer';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 describe('SymbolPointsEffects', () => {
   let actions$: Observable<any>;
@@ -32,6 +31,9 @@ describe('SymbolPointsEffects', () => {
       },
       get selectedCompanySymbolPointIds$() {
         return of(['company1']);
+      },
+      get allSymbolPoints$() {
+        return of([]);
       },
     });
 
@@ -369,6 +371,70 @@ describe('SymbolPointsEffects', () => {
           a: SymbolPointsActions.deleteCompanySymbolPointsFailure(),
         })
       );
+    });
+  });
+
+  describe('updateCustomSymbolPoint$', () => {
+    it('should call updateSymbolPoint and dispatch updateCustomCompanySymbolPointSuccess', () => {
+      const action = SymbolPointsActions.updateCustomCompanySymbolPoint({
+        symbolPointUpdateRequest: { id: '1', name: 'Updated Point' },
+      });
+
+      actions$ = hot('a', { a: action });
+
+      spyOn(symbolPointsService, 'updateSymbolPoint').and.returnValue(
+        of({ status: 'success', message: null, data: null })
+      );
+      spyOn(toastService, 'success');
+
+      effects = TestBed.inject(SymbolPointsEffects);
+
+      expect(effects.updateCustomSymbolPoint$).toBeObservable(
+        hot('a', {
+          a: SymbolPointsActions.updateCustomCompanySymbolPointSuccess({
+            symbolPointUpdateRequest: action.symbolPointUpdateRequest,
+          }),
+        })
+      );
+      expect(symbolPointsService.updateSymbolPoint).toHaveBeenCalledWith(action.symbolPointUpdateRequest);
+    });
+
+    it('should call updateSymbolPoint and dispatch updateCustomCompanySymbolPointFailure on error', () => {
+      const action = SymbolPointsActions.updateCustomCompanySymbolPoint({
+        symbolPointUpdateRequest: { id: '1', name: 'Updated Point' },
+      });
+
+      actions$ = hot('a', { a: action });
+
+      spyOn(symbolPointsService, 'updateSymbolPoint').and.returnValue(throwError(() => new Error('Error')));
+      spyOn(toastService, 'error');
+
+      effects = TestBed.inject(SymbolPointsEffects);
+
+      expect(effects.updateCustomSymbolPoint$).toBeObservable(
+        hot('a', {
+          a: SymbolPointsActions.updateCustomCompanySymbolPointFailure(),
+        })
+      );
+      expect(symbolPointsService.updateSymbolPoint).toHaveBeenCalledWith(action.symbolPointUpdateRequest);
+    });
+
+    it('should not proceed with update if a symbol point with the same name already exists', () => {
+      const action = SymbolPointsActions.updateCustomCompanySymbolPoint({
+        symbolPointUpdateRequest: { id: '1', name: 'Existing Point' },
+      });
+
+      actions$ = hot('a', { a: action });
+
+      spyOn(symbolPointsService, 'updateSymbolPoint');
+      spyOnProperty(symbolPointsFacade, 'allSymbolPoints$').and.returnValue(
+        of([{ id: '2', name: 'Existing Point' } as SymbolPoint])
+      );
+
+      effects = TestBed.inject(SymbolPointsEffects);
+
+      expect(effects.updateCustomSymbolPoint$).toBeObservable(hot(''));
+      expect(symbolPointsService.updateSymbolPoint).not.toHaveBeenCalled();
     });
   });
 

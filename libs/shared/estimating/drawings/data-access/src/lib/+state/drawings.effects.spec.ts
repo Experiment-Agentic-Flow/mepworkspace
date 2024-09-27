@@ -60,6 +60,9 @@ import {
   editDrawingScale,
   editDrawingScaleError,
   editDrawingScaleSuccess,
+  setScaleDetectionVerified,
+  setScaleDetectionVerifiedSuccess,
+  setScaleDetectionVerifiedError,
   editDrawingStatus,
   editDrawingStatusError,
   editDrawingVersionText,
@@ -1088,6 +1091,47 @@ describe('DrawingsEffects', () => {
     });
   });
 
+  describe('updateDrawingAIScaleDetectionStatus$', () => {
+    it('it should call the drawings service to update the ai scale detection verified status', () => {
+      actions$ = hot('a', {
+        a: setScaleDetectionVerified({ drawingId: 'drawing-a', status: true }),
+      });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingAIScaleDetectionStatus').and.returnValue(
+        cold('a|', {})
+      );
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.updateDrawingAIScaleDetectionStatus$).toBeObservable(
+        hot('a', { a: setScaleDetectionVerifiedSuccess() })
+      );
+      expect(updateSpy).toHaveBeenCalledWith('drawing-a', true);
+    });
+
+    it('it should call the toast service when an error occurs and emit an error action', () => {
+      actions$ = hot('a', {
+        a: setScaleDetectionVerified({ drawingId: 'drawing-a', status: true }),
+      });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'updateDrawingAIScaleDetectionStatus').and.returnValue(cold('#', {}));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.updateDrawingAIScaleDetectionStatus$).toBeObservable(
+        hot('a', { a: setScaleDetectionVerifiedError() })
+      );
+      expect(toastSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('editMultipleDrawingsScale$', () => {
     it('should call the drawings service with drawing ids and scale and return success action', () => {
       actions$ = hot('a', { a: editMultipleDrawingsScale({ drawingIds: ['d1', 'd2'], newScale: <Scale>{ id: '2' } }) });
@@ -1338,8 +1382,6 @@ describe('DrawingsEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
-
-  
 
   describe('createDrawingVersion$', () => {
     it('should call createDrawingVersion and dispatch createDrawingVersionSuccess() and loadDrawings() actions when service result is valid', () => {

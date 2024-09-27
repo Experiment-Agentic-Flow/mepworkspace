@@ -11,7 +11,7 @@
             (onItemClick)="handleItemClick($event)"
           >
             <div class="menu-item" *dxTemplate="let item of 'items'">
-              <div class="menu-item-container" [ngClass]="{'selected': item.name === selectedItem}">
+              <div class="menu-item-container" [ngClass]="{ 'selected': item.name === selectedItem }">
                 <div *ngIf="item.name === selectedItem" class="selected-item-border"></div>
                 <img class="item-icon" src="assets/img/IconmenuItems.png" alt="logo" />
                 {{ item.name }}
@@ -22,7 +22,7 @@
                   class="subItems-container"
                   (click)="handleSubItemClick($event, subItem)"
                 >
-                  <div class="menu-item-container" [ngClass]="{'selected': subItem === selectedItem}">
+                  <div class="menu-item-container" [ngClass]="{ 'selected': subItem === selectedItem }">
                     <div *ngIf="subItem === selectedItem" class="selected-item-border"></div>
                     <img class="item-icon" src="assets/img/IconmenuItems.png" alt="logo" />
                     {{ subItem }}
@@ -39,7 +39,7 @@
       <div class="right-panel">
         <div class="right-panel-inner">
           <h2 class="system-type-title">{{ this.title }}</h2>
-          <sysque-text-button [button]="importSystemsButtonValues"/>
+          <sysque-text-button [button]="importSystemsButtonValues" />
           <div class="list-container">
             <div *ngFor="let column of data.columnsName; let i = index">
               <modus-checkbox
@@ -57,22 +57,23 @@
             [searchEnabled]="true"
             searchExpr="label"
             searchMode="contains"
+            (onOptionChanged)="handleSearch($event)"
             [dataSource]="this.specificItems === true ? this.specificMenuSystems : this.visibleInvisibleSystems"
           >
             <dxo-item-dragging
               group="tasks"
-              [allowReordering]="true"
-              [handle]="exportButtonClicked ? '' : '.drag-handle'"
+              [allowReordering]="!isSearching && !exportButtonClicked"
+              [handle]="exportButtonClicked || isSearching ? '' : '.drag-handle'"
               [onReorder]="reorderLogic"
+              [onDragStart]="onDragStart"
             ></dxo-item-dragging>
             <div *dxTemplate="let rowVm of 'item'">
-              <div
-              [ngClass]="getRowClass(rowVm)"
-              (click)="toggleSelected(rowVm.index)">
+              <div [ngClass]="getRowClass(rowVm)" (click)="toggleSelected(rowVm.index)">
                 <system-manager-row-template
                   [rowVm]="rowVm"
                   [isChecked]="isChecked"
                   [exportClicked]="exportButtonClicked"
+                  [isSearching]="isSearching"
                   [allSystemsSelected]="allSystemsSelected"
                   [needUpwardMenu]="needContextMenuUpward(rowVm.order)"
                   (checkedChange)="onRowCheckedChange($event)"
@@ -88,8 +89,8 @@
             </div>
           </dx-list>
 
-          <div class="description-container">
-            <sysque-text-button [button]="addButtonValues"></sysque-text-button>
+          <sysque-text-button [button]="addButtonValues" />
+          <div class="export-container">
             <div *ngIf="exportButtonClicked" class="cancel-request-button-container">
               <sysque-text-button [button]="cancelRequestButtonValues"></sysque-text-button>
             </div>

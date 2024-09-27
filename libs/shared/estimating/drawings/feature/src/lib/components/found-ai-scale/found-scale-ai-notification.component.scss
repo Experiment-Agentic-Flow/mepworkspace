@@ -1,0 +1,57 @@
+@import 'trimbleThemes/theme.scss';
+
+.found-scale-ai-notification {
+  display: flex;
+  padding: $spacing-03;
+  background-color: #eef6fc;
+  flex-direction: row;
+  gap: $spacing-02;
+  border: solid $col_blue;
+  border-width: 1px 1px 1px 12px;
+  border-radius: $spacing-01;
+  width: 376px;
+}
+
+h3 {
+  display: flex;
+  flex-direction: row;
+  color: $col_trimble_gray;
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+  line-height: $spacing-04;
+  margin-bottom: 0px;
+}
+
+i {
+  color: $col_blue;
+  width: 20px;
+  height: 20px;
+}
+
+h3 i {
+  color: $col_yellow;
+  width: $spacing-04;
+  height: $spacing-04;
+  padding-left: $spacing-02;
+}
+
+p {
+  color: $col_trimble_gray;
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular;
+  line-height: 21px;
+}
+
+#scaleDetectionFooterContainer {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+}
+
+#scaleDetectionCloseBtn {
+  background-color: #eef6fc;
+  color: #252a2e;
+  border: 1px solid;
+  border-radius: $spacing-01;
+}
