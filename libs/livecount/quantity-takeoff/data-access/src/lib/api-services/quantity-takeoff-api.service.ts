@@ -4,20 +4,17 @@ import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as quantityTakeoffManagerQuery from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.selectors';
 import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
-import { QuantityTakeoffManagerFacade } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.facade';
+import * as quantityTakeoffManagerAction from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 
 @Injectable({
   providedIn: 'root',
 })
 export class QuantityTakeoffApiService implements QuantityTakeoffApi {
   objects3DToHighlight$: Observable<Objects3DIdentifier>;
-  constructor(
-    store: Store,
-    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
-  ) {
+  constructor(private store: Store) {
     this.objects3DToHighlight$ = store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
   }
   loadColumnOptions(estimateId: string) {
-    this.quantityTakeoffManagerFacade.loadColumnOptions(estimateId);
+    this.store.dispatch(quantityTakeoffManagerAction.loadColumnOptions({ estimateId }));
   }
 }
