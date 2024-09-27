@@ -22,7 +22,7 @@ import { SystemManagerRowTemplateComponent } from './system-manager-row-template
 import { DxoItemDraggingProperties } from './system-manager-types';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
-import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
+
 // This component contains the implementation of the System Manager dialog
 @Component({
   selector: 'system-manager',
