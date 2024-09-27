@@ -699,6 +699,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     this.getVisibleInvisibleSystems();
     this.resetSelectedSystems();
     this.setSwitchValue();
+    this.updateSpecificMenuSystems();
   }
 
   /**
