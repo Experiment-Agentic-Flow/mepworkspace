@@ -19,7 +19,6 @@ export interface IAppShellFacade {
   onDoneAction(): void;
   updateStorage(key: string, value: string): void;
   initializeData(): void;
-  checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes>;
   downloadMissingFamilies(): Observable<boolean>;
   checkInvalidShortcuts(): Observable<ElectricalSettingsReturnCodes>;
   sendPopupRoutingAction(itemName: any, width: number, height: number): void;

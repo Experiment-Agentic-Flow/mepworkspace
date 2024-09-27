@@ -28,6 +28,11 @@
     border-bottom: 1px solid $col_gray_2;
   }
 
+  .dx-datagrid-headers+.dx-datagrid-rowsview, .dx-datagrid-rowsview.dx-datagrid-after-headers {
+    border-top: 1px solid $col_gray_2;
+    border-bottom: none;
+  }
+
   .mep-spinner-background {
     opacity: 1.0;
   }

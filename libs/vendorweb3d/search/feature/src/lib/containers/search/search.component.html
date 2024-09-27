@@ -26,9 +26,9 @@
           [itemWidth]="productListConfig.itemWidth"
           [margin]="productListConfig.margin"
         ></mep-filters>
-        <ng-container *ngIf="!this.items.length && !areProductsLoading">
+        <div class="no-results" *ngIf="!this.items.length && !areProductsLoading">
           <mep-no-results></mep-no-results>
-        </ng-container>
+        </div>
         <mep-products-grid
           [items]="items"
           [columns]="gridColumnCount$ | async"
