@@ -39,10 +39,11 @@ describe('FittingPrioritizationComponent', () => {
   facade.resizeWindowHeight = jest.fn();
   facade.getState = jest.fn().mockReturnValue(of({}));
   facade.getSystems = jest.fn().mockReturnValue(of([]));
-  facade.getMainShape = jest.fn().mockReturnValue('');
+  facade.getMainShape = jest.fn().mockReturnValue(of(''));
   facade.getFittingTypes = jest.fn().mockReturnValue(of([]));
   facade.getItemsBySystemAndFittingType = jest.fn().mockReturnValue(of([]));
   facade.reorderFittings = jest.fn().mockReturnValue(of(0));
+  facade.updateLocalStorage = jest.fn();
 
   localStorage.setItem = jest.fn();
   localStorage.removeItem = jest.fn();
@@ -115,7 +116,7 @@ describe('FittingPrioritizationComponent', () => {
 
     jest.spyOn(facade, 'getState').mockReturnValue(state);
     jest.spyOn(facade, 'getSystems').mockReturnValue(of(systems));
-    jest.spyOn(facade, 'getMainShape').mockReturnValue(shapes);
+    jest.spyOn(facade, 'getMainShape').mockReturnValue(of(shapes));
     jest.spyOn(facade, 'getFittingTypes').mockReturnValue(of(fittingTypes));
 
     // Act
@@ -127,9 +128,7 @@ describe('FittingPrioritizationComponent', () => {
     });
     expect(component.selectedSystem).toBe('system');
     expect(component.selectedShape).toBe('shape1');
-    component.fittingTypes$.subscribe((data) => {
-      expect(data).toEqual(fittingTypes);
-    });
+    expect(component.fittingTypes).toEqual(fittingTypes);
   });
 
   it('should not initialize values', () => {
@@ -162,9 +161,9 @@ describe('FittingPrioritizationComponent', () => {
     const fittingTypes = ['fittingType1', 'fittingType2'];
 
     component.selectedSystem = 'system 1';
-    component.fittingTypes$ = of([]);
+    component.fittingTypes = [];
 
-    jest.spyOn(facade, 'getMainShape').mockReturnValue(shapes);
+    jest.spyOn(facade, 'getMainShape').mockReturnValue(of(shapes));
     jest.spyOn(facade, 'getFittingTypes').mockReturnValue(of(fittingTypes));
 
     // Act
@@ -580,7 +579,7 @@ describe('FittingPrioritizationComponent', () => {
       },
     ];
 
-    jest.spyOn(facade, 'reorderFittings').mockReturnValue(FittingPrioritizationReturnCodes.Success);
+    jest.spyOn(facade, 'reorderFittings').mockReturnValue(of(FittingPrioritizationReturnCodes.Success));
     jest.spyOn(component, 'onDismissClick');
 
     // Act
@@ -614,7 +613,7 @@ describe('FittingPrioritizationComponent', () => {
     component.fittingPrioritizationRows = [];
 
     jest.spyOn(facade, 'getItemsBySystemAndFittingType').mockReturnValue(of(fittings));
-    jest.spyOn(facade, 'reorderFittings').mockReturnValue(FittingPrioritizationReturnCodes.Failed);
+    jest.spyOn(facade, 'reorderFittings').mockReturnValue(of(FittingPrioritizationReturnCodes.Failed));
     jest.spyOn(component, 'onDismissClick');
 
     // Act
