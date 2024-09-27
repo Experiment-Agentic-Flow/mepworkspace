@@ -9,6 +9,7 @@ import * as CoreTakeoffAction from './core-takeoff.actions';
 import * as TakeoffQuery from './core-takeoff.selectors';
 import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
 import * as TakeoffMeasureQuery from './takeoff-measure/takeoff-measure.selectors';
+import * as TakeoffPanelQuery from './takeoff-panel/takeoff-panel.selectors';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 
 /**
@@ -25,6 +26,7 @@ export class CoreTakeoffFacade {
   takeoffFinished$: Observable<void>;
   takeoffSuccess$: Observable<void>;
   takeoffError$: Observable<void>;
+  contentLoadFailed$: Observable<boolean>;
 
   constructor(private store: Store<any>, private actions$: Actions) {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
@@ -50,6 +52,8 @@ export class CoreTakeoffFacade {
     this.isMeasureLinked$ = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureLinked);
 
     this.takeoffError$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitFailure));
+
+    this.contentLoadFailed$ = this.store.select(TakeoffPanelQuery.getContentLoadFailed);
   }
 
   cancelTakeoff() {

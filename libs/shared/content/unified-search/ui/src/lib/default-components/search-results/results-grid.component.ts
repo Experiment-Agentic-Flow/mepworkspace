@@ -35,7 +35,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() showNothingToSearchForImage = false;
   @Input() showSelectedItemHasNoResultsImage = false;
   @Input() enableMultiSelect = false;
-  @Input() showDataLoadErrorComponent = false;
+  @Input() showDataLoadError = false;
 
   private _selectedItems: Array<{ id: string }>;
   get selectedItems(): Array<{ id: string }> {
@@ -92,7 +92,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
                 ),
                 take(1),
                 map((result) => {
-                  if (this.showDataLoadErrorComponent) {
+                  if (this.showDataLoadError) {
                     this.displayUnableLoadDataWarning();
                     throw new Error('Unable to load data');
                   }

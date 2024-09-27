@@ -42,7 +42,7 @@ export const itemLibraryRoutes: Route[] = [
     ItemLibraryToolbarComponent,
     SharedEstimatingItemLibraryDataAccessModule,
     TrimbleContentExplorerContainerComponent,
-    SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepSpinnerModule
   ],
   declarations: [ItemLibraryContainerComponent, ImportItemsComponent],
   exports: [ItemLibraryContainerComponent, ImportItemsComponent],
