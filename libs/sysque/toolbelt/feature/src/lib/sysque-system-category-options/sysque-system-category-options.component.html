@@ -36,15 +36,6 @@
 
     <div style="margin-top: 20px; width: 100%">
       <alert *ngIf="isAlertOn" [alert]="alert" (alertClosed)="onDismissClick()"></alert>
-      <!-- <sysque-alert
-        [alertType]="alertType"
-        [message]="alertMessage"
-        [isDissmisible]="showClose"
-        [alertName]="alertName"
-        [showAlertName]="true"
-        *ngIf="isAlertOn"
-        (closeButtonClicked)="onDismissClick()"
-      ></sysque-alert> -->
     </div>
   </div>
 

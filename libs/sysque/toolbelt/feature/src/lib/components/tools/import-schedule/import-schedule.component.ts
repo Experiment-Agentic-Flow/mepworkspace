@@ -44,7 +44,7 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
     return {
       type: this.alertStatus,
       message: this.warningMessage,
-      maxHeight: '60px'
+      maxHeight: '30px'
     };
   }
 
