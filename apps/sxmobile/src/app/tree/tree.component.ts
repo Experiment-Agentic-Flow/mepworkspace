@@ -14,9 +14,30 @@ export class TreeComponent {
   }
 
   toggle(node: AccordionNode) {
-    node.expanded = !node.expanded;
-    if (node.expanded) {
+    this.handleNodesState(this.nodes, node);
+    if (node.expanded && node.route) {
       this.router.navigate([node.route]);
     }
+  }
+
+  private handleNodesState(nodes, toggledNode?) {
+    nodes.forEach(node => {
+      if (toggledNode?.title === node.title) {
+        node.activeRoute = true;
+        node.expanded = !node.expanded;
+        if (node.borderLeftApplicable) {
+          node.borderLeft = true;
+        }
+      } else {
+        node.activeRoute = false;
+        node.expanded = false;
+        if (node.borderLeftApplicable) {
+          node.borderLeft = false;
+        }
+      }
+      if (node.children?.length) {
+        this.handleNodesState(node.children);
+      }
+    })
   }
 }

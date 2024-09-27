@@ -3,13 +3,14 @@
 .tree-wrapper {
   .nodes-wrapper {
     .node-accordion {
-      padding: 0 24px;
+      padding-right: 24px;
 
       &-header {
         height: 48px;
         line-height: 48px;
         justify-content: space-between;
         align-items: center;
+        padding-left: 24px;
 
         img {
           width: 18px;
@@ -45,8 +46,18 @@
         }
       }
 
-      &-body {
-        margin-left: 10px;
+      .active-route {
+        &-border-left {
+          border-left: 6px solid $col_trimble_blue_light;
+        }
+
+        .node-title {
+          font-weight: 700;
+        }
+      }
+
+      &-body-margin {
+        padding-left: 40px;
       }
     }
 
