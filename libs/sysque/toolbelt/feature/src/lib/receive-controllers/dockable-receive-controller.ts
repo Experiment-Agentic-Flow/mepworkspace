@@ -52,8 +52,8 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'true');
   }
 
-  public DownloadGenericFittingsEnd(): void{
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'false');
+  public DownloadGenericFittingsEnd(missingFamilies: boolean): void{
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.CHECK_MISSING_FAMILIES, missingFamilies);
   }
 
   public ApplyPanelDataStatus(response: PanelCircuitDataReturnCodes, fittingCount: number): void {
@@ -236,7 +236,7 @@ export class DockableReceiveController {
     this.acrylicSurfaceService.hide();
   }
 
-  public CloseActionAddFittings(): void {
+  public CloseActionSetDockTrue(): void {
     this.acrylicSurfaceService.hide();
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DockableKey, true);
   }

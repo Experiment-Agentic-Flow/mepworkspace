@@ -403,9 +403,16 @@ describe('DockableReceiveController', () => {
   });
 
   it('should update local storage when CloseAction is called', () => {
+    // Arrange
     const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
-    controller.CloseActionAddFittings();
+    const acrylicSurfaceSpy = jest.spyOn(acrylicSurfaceService, 'hide');
+
+    // Act
+    controller.CloseActionSetDockTrue();
+
+    // Assert
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DockableKey, true);
+    expect(acrylicSurfaceSpy).toHaveBeenCalled();
   });
 
   it('should update local storage with SYSQUE_CONNECT_RESULT', () => {
@@ -433,9 +440,9 @@ describe('DockableReceiveController', () => {
     const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
 
     // Act
-    controller.DownloadGenericFittingsEnd();
+    controller.DownloadGenericFittingsEnd(false);
 
     // Assert
-    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOWNLOAD_GENERIC_FAMILIES, 'false');
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.CHECK_MISSING_FAMILIES, false);
   });
 });

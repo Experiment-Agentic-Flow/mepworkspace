@@ -17,6 +17,6 @@ const categories = [
   { text: 'Ladder Cable Tray', value: 3 },
   { text: 'Channel Cable Tray', value: 4 },
   { text: 'Wire Mesh Cable Tray', value: 5 },
-  { text: 'Busway', value: 6 },
-  { text: 'Wireway', value: 7 },
+  { text: 'BusWay', value: 6 },
+  { text: 'WireWay', value: 7 },
 ];

@@ -22,9 +22,7 @@ import {
 } from '@hcworkspace/livecount/models/feature';
 import { LivecountProjectsDataAccessModule } from '@hcworkspace/livecount/projects/data-access';
 import { LivecountProjectsFeatureModule } from '@hcworkspace/livecount/projects/feature';
-import {
-  StateService as QuantityTakeoffDataAccessStateServiceInterface
-} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { StateService as QuantityTakeoffDataAccessStateServiceInterface } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import {
   QuantityTakeoffFeatureModule,
   StateService as QuantityTakeoffFeatureStateServiceInterface,
@@ -83,14 +81,11 @@ import {
   SharedDrawingsFeatureModule,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { StateService as SharedEstimatingSymbolPointsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/symbol-points/feature';
-import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import {
-  SharedFeatureFlagsDataAccessModule,
-} from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/shared/legacy/utils-common';
@@ -170,7 +165,6 @@ import { SharedEstimatingDrawingsDataAccessStateService } from './module-service
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-main-feature-state.service';
-import { SharedEstimatingSymbolPointsFeatureStateService } from './module-services/shared-estimating-symbol-points-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
@@ -221,7 +215,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     // intercept routes in store
     StoreRouterConnectingModule.forRoot(),
     // initilize DevTools -> Redux
-    !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
+    !env.environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
@@ -346,10 +340,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
     { provide: ConnectViewerFeatureStateServiceInterface, useExisting: ConnectViewerFeatureStateService },
     { provide: LivecountMepGridViewsFeatureStateServiceInterface, useExisting: MepGridViewsFeatureStateService },
-    {
-      provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
-      useExisting: SharedEstimatingSymbolPointsFeatureStateService,
-    },
   ],
   bootstrap: [AppComponent],
 })

@@ -14,6 +14,7 @@ import { SysQueContextMenuComponent } from '../../../../../../../shared/ui/src/l
 })
 export class SystemManagerRowTemplateComponent {
   @Input() rowVm: SystemManagerRowVm;
+  @Input() isSearching: boolean;
   @Input() isChecked: boolean;
   @Input() exportClicked: boolean;
   @Input() allSystemsSelected: boolean;
