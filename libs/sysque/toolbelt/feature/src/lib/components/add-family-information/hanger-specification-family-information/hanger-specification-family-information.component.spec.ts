@@ -128,7 +128,9 @@ describe('HangerSpecificationFamilyInformation', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      getEditFamilyInformationItem: jest.fn()
+      getEditFamilyInformationItem: jest.fn(),
+      getLocalStorageData:jest.fn(),
+      getHangerSetUpStatus:jest.fn().mockReturnValue(false)
     };
 
     acrylicSurfaceService = {
