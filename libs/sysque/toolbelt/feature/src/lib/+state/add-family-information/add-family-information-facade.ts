@@ -78,7 +78,9 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
   }
 
   public registerControllers(): void {
-    this.receiveMessageHandler.registerController(new FamilyInformationReceiveController(this.localStorageService));
+    this.receiveMessageHandler.registerController(
+      new FamilyInformationReceiveController(this.localStorageService)
+    );
   }
 
   public setItemToAdd(item: AddFamilyInformationData): IFamilyInformationItem {
@@ -109,29 +111,19 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return convertSysqueSizeRangeItemsVMToFieldFab(data);
   }
 
-  public convertHandAndMachineBendStringToSysqueSizeRangeVM(
-    data: HandAndMachineBendSizeRangeVM,
-    offsetType: string
-  ): SysqueSizeRangeItemsVM[] {
+  public convertHandAndMachineBendStringToSysqueSizeRangeVM(data: HandAndMachineBendSizeRangeVM, offsetType: string): SysqueSizeRangeItemsVM[] {
     return convertHandAndMachineBendStringToSysqueSizeRangeVM(data, offsetType);
   }
 
-  public convertSysqueSizeRangeVMToHandAndMachineBendString(
-    data: SysqueSizeRangeItemsVM[],
-    offsetType: string
-  ): HandAndMachineBendSizeRangeVM {
+  public convertSysqueSizeRangeVMToHandAndMachineBendString(data: SysqueSizeRangeItemsVM[], offsetType: string): HandAndMachineBendSizeRangeVM {
     return convertSysqueSizeRangeVMToHandAndMachineBendString(data, offsetType);
   }
 
-  public convertKickHandAndMachineBendStringToSysqueSizeRangeVM(
-    data: KickHandAndMachineBendSizeRangeVM
-  ): SysqueSizeRangeItemsVM[] {
+  public convertKickHandAndMachineBendStringToSysqueSizeRangeVM(data: KickHandAndMachineBendSizeRangeVM): SysqueSizeRangeItemsVM[] {
     return convertKickHandAndMachineBendStringToSysqueSizeRangeVM(data);
   }
 
-  public convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(
-    data: SysqueSizeRangeItemsVM[]
-  ): KickHandAndMachineBendSizeRangeVM {
+  public convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(data: SysqueSizeRangeItemsVM[]): KickHandAndMachineBendSizeRangeVM {
     return convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(data);
   }
 
@@ -153,8 +145,8 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public updateItem(item: IFamilyInformationItem): void {
     this.state = this.localStorageService.getStorage(
-      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
-    ) as SysqueElectricalState;
+       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
+     ) as SysqueElectricalState;
 
     if (item.isFromEdit) {
     // Define the predicate function based on the item.isFromEdit flag
@@ -172,8 +164,8 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
       this.state.fittingList[index] = item;
       this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
       this.sysqueStateService.setElectricalState(this.state);
-    } else {
-      this.updateItemsList(item);
+    } else {     
+      this.updateItemsList(item);    
     }
   }
 
@@ -255,10 +247,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return of(this.backendService.messageHandler.sendRequest(GlobalConstants.GetPatterns));
   }
 
-  public applyChangesForLineGraphics(
-    item: IFamilyInformationItem,
-    lineGraphicsDialogConfig: LineGraphicsDialogConfig
-  ): IFamilyInformationItem {
+  public applyChangesForLineGraphics(item: IFamilyInformationItem, lineGraphicsDialogConfig: LineGraphicsDialogConfig): IFamilyInformationItem {
     return applyChangesForLineGraphics(item, lineGraphicsDialogConfig);
   }
 
@@ -266,10 +255,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     this.store.dispatch(SaveServiceType({ serviceTypeToSave: serviceType }));
   }
 
-  public applyCreateServiceTypeChanges(
-    item: IFamilyInformationItem,
-    createServiceTypeDialogConfig: CreateServiceTypeDialogConfig
-  ): ServiceType {
+  public applyCreateServiceTypeChanges(item: IFamilyInformationItem, createServiceTypeDialogConfig: CreateServiceTypeDialogConfig): ServiceType {
     return applyCreateServiceTypeChanges(item, createServiceTypeDialogConfig);
   }
 
@@ -315,7 +301,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       categoryName,
-      false,
+      false
     ]);
-  }
+  }  
 }
