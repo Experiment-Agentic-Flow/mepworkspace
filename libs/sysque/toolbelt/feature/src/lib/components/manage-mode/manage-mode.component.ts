@@ -7,7 +7,7 @@ import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-import { Observable, Subject } from 'rxjs';
+import { Observable } from 'rxjs';
 import {
   IManageModePanelFrameFacade,
   MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
@@ -16,6 +16,7 @@ import { ManageModeDestPanelFrameComponent } from '../manage-mode-dest-panel-fra
 import { GlobalConstants } from '../../constants/global-constants';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 
 @Component({
   selector: 'sysque-manage-mode',
@@ -36,7 +37,7 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   public showAlert = false;
   public replaceAll = false;
   public showDialog = false;
-  public alertType = AlertType.Warning; 
+  public alertType = AlertType.Warning;
   public pasteItemInfoList: PastedItemsInfo[] = [];
   public duplicateItemList: PastedItemsInfo[];
   public duplicateListIndex = 0;
@@ -48,6 +49,9 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   public popUpMsgTitle: string;
   public isCopyCategory = false;
   public showHangerAlert = false;
+  public needToExecuteHangerCopyCategory = false;
+  public copiedItemList: PastedItemsInfo[] = [];
+  public copiedItemInfo: PastedItemsInfo = new PastedItemsInfo();
 
   @ViewChild(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
 
@@ -57,6 +61,7 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   ) {}
 
   public ngOnInit(): void {
+    this.facade.updateLocalStorage(GlobalConstants.HangerCopySetUp, false);
     window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     this.facade.updateLocalStorage(GlobalConstants.CopyCategoryReplaceDuplicate, '');
   }
@@ -98,6 +103,23 @@ export class ManageModeComponent implements OnInit, OnDestroy {
       if (response) {
         this.showHangerAlert = response;
         this.showHangerSetUpAlert();
+      }
+    }
+
+    if (event.key === GlobalConstants.CopyHangerCategoryToSystem) {
+      if (JSON.parse(event.newValue) === null) {
+        return;
+      }
+      const response = JSON.parse(event.newValue);
+      if (response.needToCopy) {
+        this.openHangerSpecification(response.hangerItem);
+      } else {
+        this.getSelectedItemsDetails();
+        this.facade.logicToExecuteForHangerCopyCategory(this.copiedItemList, true);
+
+        if (localStorage.getItem(GlobalConstants.MANAGE_MODE_WINDOW)) {
+          this.child.updateStatus();
+        }
       }
     }
   }
@@ -176,7 +198,7 @@ export class ManageModeComponent implements OnInit, OnDestroy {
     this.duplicateItemList = null;
     this.duplicateListIndex = 0;
     this.replaceAll = false;
-    if (localStorage.getItem('ManageModeOperations')) {
+    if (localStorage.getItem(GlobalConstants.MANAGE_MODE_WINDOW)) {
       this.child.updateStatus();
     }
   }
@@ -204,6 +226,12 @@ export class ManageModeComponent implements OnInit, OnDestroy {
     if (this.isCopyCategory) {
       this.showDialog = false;
       this.facade.updateLocalStorage(GlobalConstants.CopyCategoryReplaceDuplicate, true);
+      if (!this.showHangerAlert) {
+        this.facade.logicToExecuteForCopyCategory(true);
+        if (localStorage.getItem(GlobalConstants.MANAGE_MODE_WINDOW)) {
+          this.child.updateStatus();
+        }
+      }
     } else {
       this.updateItemsOnReplaceClick();
     }
@@ -255,10 +283,73 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   public onNoClick(): void {
     this.showHangerAlert = false;
     this.facade.updateLocalStorage(GlobalConstants.CopyCategoryIsHangerSetUp, false);
+    this.getSelectedItemsDetails();
+    this.facade.logicToExecuteForHangerCopyCategory(this.copiedItemList, false);
+    if (localStorage.getItem(GlobalConstants.MANAGE_MODE_WINDOW)) {
+      this.child.updateStatus();
+    }
   }
 
   public onYesClick(): void {
-    // this event will open hanger specification window to set up hangers
+    this.facade.updateLocalStorage(GlobalConstants.CopyCategoryHangerItems, []);
+    this.facade.updateLocalStorage(GlobalConstants.CopyHangerCategoryToSystem, null);
+
+    const srcState = this.facade.getManageModeSourceState();
+    this.facade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, null);
+    this.facade.updateLocalStorage(GlobalConstants.HangerCopySetUp, true);
+
+    let hangerItemList: IFamilyInformationItem[] = srcState.fittingList.filter(
+      (item) => item.isHanger
+    ) as IFamilyInformationItem[];
+
+    // Add isFromDuplicate property to each item
+    hangerItemList.forEach((item) => {
+      item.isFromDuplicate = false;
+      item.familyCategoryName = 'Pipe Accessories';
+      item.parameters= undefined;
+      item.pushParameters = '';
+    });  
+   
+    // Open hanger specification for the first item
+    if (hangerItemList.length > 0) {
+      this.openHangerSpecification(hangerItemList[0]);
+    }
+
+    // Remove the first item from the list after processing
+    hangerItemList = hangerItemList.slice(1);
+
+    // Update local storage with the modified hangerItemList
+    this.facade.updateLocalStorage(GlobalConstants.CopyCategoryHangerItems, hangerItemList);
+  }
+
+  public openHangerSpecification(item: IFamilyInformationItem): void {
+    item.specId = '';
+    item.descriptionInstance = '';
+    item.tooltipVisible = false;
+
+    item.systemName = this.facade.getManageModeDestinationState().selectedSystem;
+    this.facade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
+
+    this.facade.openHangerSpecification();
     this.showHangerAlert = false;
   }
-}
+
+  public getSelectedItemsDetails(): void {
+    let sourceState = this.facade.getManageModeSourceState();
+    let state = this.facade.getManageModeDestinationState();
+    const list = sourceState.fittingList;
+    this.copiedItemList = [];
+    Object.values(list).forEach((item) => {
+      this.copiedItemInfo = new PastedItemsInfo();
+      this.copiedItemInfo.copiedItem = item;
+      this.copiedItemInfo.srcSystemName = sourceState.selectedSystem;
+      this.copiedItemInfo.destSystemName = state.selectedSystem;
+      this.copiedItemInfo.category = sourceState.selectedCategory;
+      this.copiedItemInfo.destCategory = state.selectedCategory;
+      this.copiedItemInfo.isDestCustomContent = state.categoryList.filter(
+        (category) => category.tabName == state.selectedCategory
+      )[0]?.isCustomContent;
+      this.copiedItemList.push(this.copiedItemInfo);
+    });
+  } 
+}  

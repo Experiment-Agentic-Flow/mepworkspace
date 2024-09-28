@@ -19,7 +19,7 @@ import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysqu
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { PropertiesListItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-properties-list-vm';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
-import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
 @Component({
   selector: 'sysque-hanger-specification-family-information',
@@ -107,14 +107,23 @@ export class HangerSpecificationFamilyInformation {
     window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     this.addFamilyInformationFacade.registerControllers();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
-    if (response.Data.IsFromAdd) {
+    if (this.addFamilyInformationFacade.getHangerSetUpStatus()) {
+      this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
+      const state = this.addFamilyInformationFacade.getLocalStorageData(
+        GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
+      ) as SysqueElectricalState;
+      this.systemShape = state.categoryList[0].tabName;
+    } else if (response.Data.IsFromAdd) {
       this.item = this.addFamilyInformationFacade.setItemToAdd(response.Data);
+      this.setFamilyInformationData(response.Data, this.item);
+      this.handleMessages(response);
     } else {
       this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
+      this.setFamilyInformationData(response.Data, this.item);
+      this.handleMessages(response);
     }
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
-    this.setFamilyInformationData(response.Data, this.item);
-    this.handleMessages(response);
+
     this.initData();
   }
 
@@ -399,7 +408,7 @@ export class HangerSpecificationFamilyInformation {
       if (event.newValue === '') {
         return;
       }
-      const response = JSON.parse(event.newValue);
+      const response: AddFamilyInformationReturnCodes = JSON.parse(event.newValue);
       if (response === AddFamilyInformationReturnCodes.Success) {
         this.addFamilyInformationFacade.updateItem(this.item);
         this.addFamilyInformationFacade.sendClosePopupAction();
@@ -407,7 +416,37 @@ export class HangerSpecificationFamilyInformation {
         this.showAlert(GlobalConstants.DIAMETER_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertType.Warning);
       } else if (response === AddFamilyInformationReturnCodes.HangerWidthAndDepthAlreadyExists) {
         this.showAlert(GlobalConstants.WIDTH_AND_DEPTH_ALREADY_EXISTS_IN_CURRENT_SPECIFICATION, AlertType.Warning);
+      } else if (response === AddFamilyInformationReturnCodes.HangerAddedSuccess) {
+        this.needToOpenHangerSpecification();
+        this.addFamilyInformationFacade.sendClosePopupAction();
       }
+    }
+  }
+
+  public needToOpenHangerSpecification(): void {
+    let hangerItem = this.addFamilyInformationFacade.getLocalStorageData(
+      GlobalConstants.CopyCategoryHangerItems
+    ) as IFamilyInformationItem[];
+    if (Array.isArray(hangerItem) && hangerItem.length > 0) {
+      // Create a new array to store items to be removed
+      const itemsToRemove: any[] = [];
+
+      // Iterate over each item and call facade.openHangerSpecification()
+
+      this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.CopyHangerCategoryToSystem, {
+        needToCopy: true,
+        hangerItem: hangerItem[0],
+      });
+      itemsToRemove.push(hangerItem[0]);
+
+      // Remove items from hangerItem after processing
+      hangerItem = hangerItem.filter((item) => !itemsToRemove.includes(item));
+      this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.CopyCategoryHangerItems, hangerItem);
+    } else {
+      this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.CopyHangerCategoryToSystem, {
+        needToCopy: false,
+        hangerItem: [],
+      });
     }
   }
 
@@ -501,6 +540,8 @@ export class HangerSpecificationFamilyInformation {
     item.errorHangerRodLength = data.ErrHangRodLen;
     item.errorHangerColor = data.ErrHangColor;
     item.noOverride = data.NoOverride;
+    item.familyCategoryName = data.FamilyCategoryName;
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }
 
   //#region Alert

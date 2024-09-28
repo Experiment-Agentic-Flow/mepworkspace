@@ -672,6 +672,9 @@ export class GlobalConstants {
   public static ShowHangerSetUp = 'showHangerSetUp';
   public static BuildingLayout = 'buildinglayout';
   public static CopyCategory = 'copyCategory';
+  public static CopyHangerCategoryToSystem = 'copyHangerCategory';
+  public static HangerCopySetUp = 'hangerCopySetUp';
+  public static CopyCategoryHangerItems = 'hangerItemList';
 
   //Keys for sysque gauge
   public static TitleForSysQueConnect = 'SysQue Connect';
