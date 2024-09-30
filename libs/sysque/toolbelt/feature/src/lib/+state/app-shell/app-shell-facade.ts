@@ -15,7 +15,7 @@ import {
   sendPopupRoutingAction,
   setAddFittingModeAction,
 } from '../toolbelt.actions';
-import { Observable, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, from, of } from 'rxjs';
 import { showAddFittingResultPanelAction } from '../curate-search/curate-search-actions';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { ToolGroup } from '../../models/tool-item-group';
@@ -35,6 +35,7 @@ import { ProcessingService } from '../../../../../utils/src/lib/sysque-processin
 import { DockableMessagesService } from '../../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Injectable({
   providedIn: 'root',
@@ -136,6 +137,10 @@ export class AppShellFacade implements IAppShellFacade {
 
   public checkIfUnreferencedFamilies(systemName: string): Promise<DownloadFamiliesReturnCodes> {
     return this.backendService.checkIfUnreferencedFamilies(systemName);
+  }
+
+  public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
+    return from<Promise<DownloadFamiliesReturnCodes>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckMissingFamilies));
   }
 
   public getLocalStorage(key: string): any {

@@ -26,6 +26,7 @@ export interface IAppShellFacade {
   updateGenericFittings(): Observable<DownloadFamiliesReturnCodes>;
   downloadUnreferencedFamilies(systemName: string): Observable<boolean>;
   checkIfUnreferencedFamilies(systemName: string): Promise<DownloadFamiliesReturnCodes>;
+  checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes>;
   getLocalStorage(key: string): any;
 }
 
