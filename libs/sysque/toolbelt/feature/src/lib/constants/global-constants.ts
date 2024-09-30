@@ -724,8 +724,7 @@ export class GlobalConstants {
   public static BodyForUpdateGenericFittingsError = 'Unable to download generic families';
   public static GenericFamilies = 'Generic families';
   public static MissingFamiliesType = 'Missing families';
-  public static NoUnreferencedFamiliesTitle = 'Download unreference families';
-  public static NoUnreferencedFamiliesBody = 'Unreferenced families not found';
+  public static NoMissingFamiliesBody = 'No missing families found';
   public static UnableToDownloadGenericFamiliesTitle = 'Unable to download generic families';
   public static UnableToDownloadGenericFamiliesBody = 'Please contact administrator';
   public static TitleForEditDuplicateElectricalItem = 'New Electrical Type creation';
