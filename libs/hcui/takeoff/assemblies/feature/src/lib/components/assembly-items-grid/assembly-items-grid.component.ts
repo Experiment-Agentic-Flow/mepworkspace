@@ -6,6 +6,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import {
   MEPColumnOptions,
   MEPGridComponent,
+  MEPGridHelperService,
   MEPGridOptions,
   createGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -73,7 +74,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     private columnDefinitions: AssemblyItemsGridDefinition,
     private translocoService: TranslocoService,
     private dialogService: MepDialogService,
-    private viewContainerRef: ViewContainerRef) {
+    private viewContainerRef: ViewContainerRef,
+    private mepGridHelperService: MEPGridHelperService,) {
 
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe(takeoff => {
       this.isInEditMode = takeoff.mode === TakeoffMode.Edit;
@@ -86,7 +88,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         filter((contentLoadFailed) => contentLoadFailed)
       )
       .subscribe((_) => {
-        this.displayUnableLoadDataWarning();
+        this.mepGridHelperService.replaceNoDataElement(this.mepGrid.dxGrid.instance, this.viewContainerRef, this.unableLoadDataTemplate);
       });
   }
 
@@ -428,19 +430,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       }
     });
   }
-
-  private displayUnableLoadDataWarning = () => {
-    const component = this.mepGrid.dxGrid.instance;
-    const noDataSpan = component?.element().querySelector('.dx-datagrid-nodata');
-    noDataSpan.innerHTML = '';
-
-    const view = this.viewContainerRef.createEmbeddedView(this.unableLoadDataTemplate);
-
-    //Append the template content to the specified element
-    view.rootNodes.forEach((node) => {
-      noDataSpan.appendChild(node);
-    });
-  };
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
