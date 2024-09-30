@@ -72,6 +72,7 @@ describe('SystemPanelFrameComponent', () => {
   facade.checkForDuplicateItems = jest.fn().mockReturnValue(of([]));
   facade.checkIfCurrentWindowIsDockable = jest.fn().mockReturnValue(false);
   facade.getSystems = jest.fn().mockReturnValue(of([]));
+  facade.getSysQueConnectOnState = jest.fn().mockReturnValue(false);
 
   const item1: Item = {
     descriptionInstance: 'Test Description',
@@ -178,7 +179,8 @@ describe('SystemPanelFrameComponent', () => {
 
     acrylicSurfaceService = {
       syncState: jest.fn(),
-      show: jest.fn()
+      show: jest.fn(),
+      hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     await TestBed.configureTestingModule({
@@ -201,12 +203,12 @@ describe('SystemPanelFrameComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should subscribe to rootPathChanged and call checkIfMissingFamilies when it emits true', () => {
-    const checkIfMissingFamiliesSpy = jest.spyOn(component, 'checkIfMissingFamilies');
+  it('should subscribe to rootPathChanged and call checkIfUnreferencedFamilies when it emits true', () => {
+    const checkIfUnreferencedFamiliesSpy = jest.spyOn(component, 'checkIfUnreferencedFamilies');
 
     component.ngAfterViewInit();
 
-    expect(checkIfMissingFamiliesSpy).toHaveBeenCalledTimes(0);
+    expect(checkIfUnreferencedFamiliesSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should handle category changes and update local storage', (done) => {
@@ -214,6 +216,7 @@ describe('SystemPanelFrameComponent', () => {
     const event = { value: 'test' };
     const notifyGetFittingsListActionSpy = jest.spyOn(facade, 'notifyGetFittingsListAction');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+    jest.spyOn(facade, 'checkIfCurrentWindowIsDockable').mockReturnValue(true);
 
     component.dockedState.selectedSystem = 'system';
     component.onCategoryChanged(event);
@@ -227,7 +230,7 @@ describe('SystemPanelFrameComponent', () => {
       },
         error: done
     });
-    expect(notifyGetFittingsListActionSpy).toHaveBeenCalledWith(component.dockedState.selectedSystem, event.value);
+    expect(notifyGetFittingsListActionSpy).toHaveBeenCalledWith(component.dockedState.selectedSystem, event.value, false);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
       component.dockedState
@@ -264,6 +267,7 @@ describe('SystemPanelFrameComponent', () => {
     const updateClearanceSpy = jest.spyOn(facade, 'updateClearance');
     const selectClearanceSpy = jest.spyOn(facade, 'selectClearance');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+    jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
 
     component.updateIsClearance(event);
 
@@ -274,6 +278,7 @@ describe('SystemPanelFrameComponent', () => {
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
       component.dockedState
     );
+    expect(facade.checkIfUnreferencedFamilies).toHaveBeenCalled();
   });
 
   it('should initialize system type for panel system', async () => {
@@ -496,7 +501,7 @@ describe('SystemPanelFrameComponent', () => {
     jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
     component.system = 'testSystem';
 
-    await component.checkIfMissingFamilies();
+    await component.checkIfUnreferencedFamilies();
     expect(component.areMissing).toBe(true);
     expect(component.isError).toBe(false);
     expect(component.buttonOkOrYes).toBe(GlobalConstants.Yes);
@@ -509,7 +514,7 @@ describe('SystemPanelFrameComponent', () => {
     jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.NotDownload));
     component.system = 'testSystem';
 
-    await component.checkIfMissingFamilies();
+    await component.checkIfUnreferencedFamilies();
     expect(component.areMissing).toBe(false);
     expect(component.isError).toBe(false);
   });
@@ -518,7 +523,7 @@ describe('SystemPanelFrameComponent', () => {
     jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Error));
     component.system = 'testSystem';
 
-    await component.checkIfMissingFamilies();
+    await component.checkIfUnreferencedFamilies();
     expect(component.areMissing).toBe(false);
     expect(component.isError).toBe(true);
     expect(component.dialogTitle).toBe(GlobalConstants.TitleForUnableToDownloadUnreferencedamilies);
@@ -548,7 +553,7 @@ describe('SystemPanelFrameComponent', () => {
     const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage').mockReturnValue(mockDockedState);
     jest.spyOn(facade, 'selectFitting').mockReturnValue(of([{ tooltipItems: [] }] as unknown as Item[]));
     jest.spyOn(component, 'clearFittingsAndCategories').mockImplementation(() => {});
-    jest.spyOn(component, 'checkIfMissingFamilies');
+    jest.spyOn(component, 'checkIfUnreferencedFamilies');
     jest.spyOn(facade, 'checkIfCurrentWindowIsDockable').mockReturnValue(true);
     component.dockedState = mockDockedState;
 
@@ -561,7 +566,7 @@ describe('SystemPanelFrameComponent', () => {
     expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(component.isPanelSystem).toBe(true);
     expect(component.clearFittingsAndCategories).toHaveBeenCalled();
-    expect(component.checkIfMissingFamilies).toHaveBeenCalled();
+    expect(component.checkIfUnreferencedFamilies).toHaveBeenCalled();
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
       mockDockedState
@@ -861,6 +866,7 @@ describe('SystemPanelFrameComponent', () => {
     component.stateSystemInfo$ = of([system1, system2]);
     component.dockedState.systemList = [system2];
 
+    const spy = jest.spyOn(acrylicSurfaceService, 'hide');
     // Act
     component.storageEventListener(event);
 
@@ -902,9 +908,11 @@ describe('SystemPanelFrameComponent', () => {
       isClearance: false,
     };
     component.stateSystemInfo$ = of([system1, system2, system3]);
-    component.dockedState.systemList = [system1, system3];
+      component.dockedState.systemList = [system1, system3];
+      const spy = jest.spyOn(acrylicSurfaceService, 'hide');
 
     // Act
+    
     component.storageEventListener(event);
 
     // Assert
@@ -960,9 +968,10 @@ describe('SystemPanelFrameComponent', () => {
     component.stateSystemInfo$ = of(systems);
     component.dockedState.systemList = renamedSystems;
 
-    // Act
+    component.storageEventListener(event);
     component.storageEventListener(event);
 
+    const spy = jest.spyOn(acrylicSurfaceService, 'hide');
     // Assert
     expect(component.dockedState.selectedSystem).toBe('test2');
   });
@@ -1821,7 +1830,7 @@ describe('SystemPanelFrameComponent', () => {
     // Arrange
     const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.REORDERED_FITTINGS_SUCCESS,
-      newValue: 'system',
+      newValue: 'true',
     });
     const state: SysqueElectricalState = {
       selectedSystem: 'system',
@@ -1851,13 +1860,14 @@ describe('SystemPanelFrameComponent', () => {
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue(state);
     jest.spyOn(facade, 'notifyGetFittingsListAction');
     jest.spyOn(facade, 'updateLocalStorage');
+    jest.spyOn(facade, 'getSysQueConnectOnState').mockReturnValue(false);
 
     // Act
     component.storageEventListener(testEvent);
 
     // Assert
     expect(component.selectedCategory).toBe('category');
-    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith('system', 'category');
+    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith('system', 'category', false);
     expect(component.dockedState.selectedCategory).toBe('category');
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
@@ -1898,4 +1908,16 @@ describe('SystemPanelFrameComponent', () => {
     // Assert
     expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'Category1' });
   });
+  
+  it('should handle RELOAD_FITTINGS event', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.RELOAD_FITTINGS,
+      newValue: 'true',
+    });
+
+    component.storageEventListener(event);
+
+    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.system, component.selectedCategory, false);
+  });
+
 });

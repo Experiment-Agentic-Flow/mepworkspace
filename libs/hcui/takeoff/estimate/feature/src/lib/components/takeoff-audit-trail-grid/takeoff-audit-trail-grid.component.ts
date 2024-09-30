@@ -300,13 +300,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
-            map((rows) =>
-              rows?.length == 1 &&
-              rows.every((row) => row.annotationGroupId !== null && row.catalog !== Catalog.Typical)
-                ? rows.every((row) => row.isAutomaticFitting)
-                  ? this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip')
-                  : this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip')
-                : this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
+            map((rows) => {
+              if( rows?.length == 1 && rows.every((row) => row.annotationGroupId !== null && row.catalog !== Catalog.Typical)) {
+                if(rows.every((row) => row.isAutomaticFitting)) {
+                  return this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip')
+                }
+                else {
+                  return  this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip')
+                }
+              }
+              else {
+                return this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
+              }
+             }
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
@@ -345,12 +351,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
-            map((rows) =>
-              rows.length == 1 && rows.every((row) => row.catalog !== Catalog.Typical)
-                ? rows.every((row) => row.isAssembly)
-                  ? this.translocoService.translate('estimateTakeoffFeature.disabledReplaceAssemblyTooltip')
-                  : this.translocoService.translate('estimateTakeoffFeature.enabledReplaceButtonTooltip')
-                : this.translocoService.translate('estimateTakeoffFeature.disabledReplaceButtonTooltip')
+            map((rows) => {
+              if(rows.length == 1 && rows.every((row) => row.catalog !== Catalog.Typical)) {
+                if(rows.every((row) => row.isAssembly)) {
+                  return this.translocoService.translate('estimateTakeoffFeature.disabledReplaceAssemblyTooltip');
+                }
+                else {
+                  return this.translocoService.translate('estimateTakeoffFeature.enabledReplaceButtonTooltip')
+                }
+              }
+              else {
+                return this.translocoService.translate('estimateTakeoffFeature.disabledReplaceButtonTooltip')
+              }
+             }
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
@@ -525,14 +538,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private addNoDataText(event: any) {
-    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
+    const noDataSpan = event.component.element().querySelector('.dx-datagrid-nodata');
 
     this.viewContainerRef.clear();
     const view = this.viewContainerRef.createEmbeddedView(this.noDataTextTemplate);
 
     //Append the template content to the specified element
     view.rootNodes.forEach((node) => {
-      noDataSpan[0].appendChild(node);
+      noDataSpan.appendChild(node);
     });
   }
 
@@ -566,8 +579,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
 
+    var event = window.event as KeyboardEvent;
+    const shift = event.shiftKey ? true : false;
+
     const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
-    if (selectedLineItem) {
+    // checked the shift key because in case of multiple selection if Shift key is used,
+    // we don't want to emit the selectedItemId which will display a Takeoff successfully updated message
+    if (selectedLineItem && e.selectedRowsData.length === 1 && !shift) {
       this.selectedItemId.emit(selectedLineItem.id);
     }
   }

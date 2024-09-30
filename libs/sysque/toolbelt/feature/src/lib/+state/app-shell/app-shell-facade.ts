@@ -15,7 +15,7 @@ import {
   sendPopupRoutingAction,
   setAddFittingModeAction,
 } from '../toolbelt.actions';
-import { Observable, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, from, of } from 'rxjs';
 import { showAddFittingResultPanelAction } from '../curate-search/curate-search-actions';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { ToolGroup } from '../../models/tool-item-group';
@@ -35,7 +35,6 @@ import { ProcessingService } from '../../../../../utils/src/lib/sysque-processin
 import { DockableMessagesService } from '../../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { GlobalConstants } from '../../constants/global-constants';
 
 @Injectable({
@@ -55,12 +54,7 @@ export class AppShellFacade implements IAppShellFacade {
     this.receiveMessageHandler.registerController(
       new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService, this.dockableMessagesService, this.acrylicSurfaceService)
     );
-  }
-
-  public getExistingFittings(): Item[] | undefined {
-   const result = this.localStorageService.getStorage(GlobalConstants.EXISTING_DOCK_STATE) as SysqueElectricalState;
-   return result?.fittingList ;
-  }
+  } 
 
   public dispatchShowSysquePopupAction(action: any): void {
     this.store.dispatch(ShowSysquePopupAction(action));
@@ -120,10 +114,6 @@ export class AppShellFacade implements IAppShellFacade {
     this.store.dispatch(InitializeRootPath());
   }
 
-  public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
-    return this.backendService.checkIfMissingFamilies();
-  }
-
   public downloadMissingFamilies(): Observable<boolean> {
     return this.backendService.downloadMissingFamilies();
   }
@@ -141,12 +131,8 @@ export class AppShellFacade implements IAppShellFacade {
     return this.backendService.updateGenericFittings();
   }
 
-  public downloadUnreferencedFamilies(systemName: string): Observable<boolean> {
-    return this.backendService.downloadUnreferencedFamilies(systemName);
-  }
-
-  public checkIfUnreferencedFamilies(systemName: string): Promise<DownloadFamiliesReturnCodes> {
-    return this.backendService.checkIfUnreferencedFamilies(systemName);
+  public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
+    return from<Promise<DownloadFamiliesReturnCodes>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckMissingFamilies));
   }
 
   public getLocalStorage(key: string): any {

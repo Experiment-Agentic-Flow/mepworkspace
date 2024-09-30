@@ -85,8 +85,7 @@ describe('ManageEstimateComponent', () => {
     const estimatesFacadeStub = {
       createEstimate() {},
       editEstimate() {},
-      createEstimateJob() {},
-      startCreateEstimateJob() {},
+      startCreateEstimate() {},
       isActionResultSuccessfull$: of(true),
     };
 
@@ -2590,176 +2589,15 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('Create a new estimate with/without a template', () => {
-    describe('when TruEst_DEV_CreateEstimateIssue is false', () => {
       [
         { isNewEstimate: true, selectedEstimateForCopy: { id: 'id1', name: 'Estimate 1' } as HcuiEstimateViewModel },
         { isNewEstimate: true, selectedEstimateForCopy: null },
         { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
       ].forEach((testData) => {
-        it('should call createEstimateJob function when the estimate is in the same project ', () => {
+        it('should call startCreateEstimate function when the estimate is in the same project ', () => {
           const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-          const createEstimateJobSpy = spyOn(estimatesFacade, 'createEstimateJob');
+          const startCreateEstimateSpy = spyOn(estimatesFacade, 'startCreateEstimate');
           const stateServiceStub: StateService = TestBed.inject(StateService);
-          const customerId = '12345678';
-          stateServiceStub.companySettings$ = of(<CompanySettings>{
-            region: 'US',
-            industry: DiscriminatorIndustry.Electrical,
-            tenant: customerId,
-            selectedIndustries: [DiscriminatorIndustry.Electrical],
-          });
-
-          const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
-          const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
-
-          initComponent();
-          spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-
-          fixture.detectChanges();
-
-          component.estimateViewModel = {} as HcuiEstimateViewModel;
-          component.selectedTemplateEstimateInfo = testData.selectedEstimateForCopy;
-          component.currentStatus = { type: 'draft', name: 'Draft' };
-          component.isNewEstimate = testData.isNewEstimate;
-
-          component.onSubmit();
-
-          expect(createEstimateJobSpy).toHaveBeenCalledWith(
-            component.estimateViewModel,
-            false,
-            undefined,
-            <any>{
-              projectId: undefined,
-            },
-            testData.selectedEstimateForCopy?.id,
-            expectedCustomerForest
-          );
-        });
-      });
-
-      [
-        { isNewEstimate: true, selectedEstimateForCopy: { id: 'id1', name: 'Estimate 1' } as HcuiEstimateViewModel },
-        { isNewEstimate: true, selectedEstimateForCopy: null },
-        { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
-      ].forEach((testData) => {
-        it('should call createEstimateJob function when the estimate is in an existing project', () => {
-          const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-          const createEstimateJobSpy = spyOn(estimatesFacade, 'createEstimateJob');
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-
-          const customerId = '12345678';
-          stateServiceStub.companySettings$ = of(<any>{
-            region: 'US',
-            industry: DiscriminatorIndustry.Electrical,
-            tenant: customerId,
-            selectedIndustries: [DiscriminatorIndustry.Electrical],
-          });
-
-          const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
-          const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
-
-          initComponent();
-          spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-          component.isProjectSelectionEnabled = true;
-          component.isNewEstimate = testData.isNewEstimate;
-
-          fixture.detectChanges();
-
-          component.estimateViewModel = {} as HcuiEstimateViewModel;
-          component.selectedTemplateEstimateInfo = testData.selectedEstimateForCopy;
-          component.currentStatus = { type: 'draft', name: 'Draft' };
-          var selectedProject = {
-            id: '112',
-            name: 'project1',
-          };
-          component.selectedProject = selectedProject;
-          component.selectedProjectId = selectedProject.id;
-
-          component.onSubmit();
-
-          expect(createEstimateJobSpy).toHaveBeenCalledWith(
-            component.estimateViewModel,
-            false,
-            undefined,
-            <any>{
-              projectId: selectedProject.id,
-            },
-            testData.selectedEstimateForCopy?.id,
-            expectedCustomerForest
-          );
-        });
-      });
-
-      [
-        { isNewEstimate: true, selectedEstimateForCopy: { id: 'id1', name: 'Estimate 1' } as HcuiEstimateViewModel },
-        { isNewEstimate: true, selectedEstimateForCopy: null },
-        { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
-      ].forEach((testData) => {
-        it('should call createEstimateJob function when the estimate is in a new project', () => {
-          const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-          const createEstimateJobSpy = spyOn(estimatesFacade, 'createEstimateJob');
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-
-          const customerId = '12345678';
-          stateServiceStub.companySettings$ = of(<any>{
-            region: 'US',
-            industry: DiscriminatorIndustry.Electrical,
-            tenant: customerId,
-            selectedIndustries: [DiscriminatorIndustry.Electrical],
-          });
-          const trimbleConnectLicenseId = 'connectlicenseid1';
-          stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
-          const userId = 'userId1';
-          stateServiceStub.userId$ = of(userId);
-
-          const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
-          const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
-
-          initComponent();
-          spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-          component.isProjectSelectionEnabled = true;
-
-          fixture.detectChanges();
-
-          component.estimateViewModel = {} as HcuiEstimateViewModel;
-          const estName = 'est1';
-          component.estimateForm.get('estimateName').setValue(estName);
-          component.selectedTemplateEstimateInfo = testData.selectedEstimateForCopy;
-          component.currentStatus = { type: 'draft', name: 'Draft' };
-          component.selectedProject = {
-            isCreateNewProjectOption: true,
-          };
-          component.selectedProjectId = undefined;
-          component.isNewEstimate = testData.isNewEstimate;
-
-          component.onSubmit();
-
-          expect(createEstimateJobSpy).toHaveBeenCalledWith(
-            component.estimateViewModel,
-            true,
-            'userId1',
-            <any>{
-              projectId: undefined,
-              projectName: estName,
-              trimbleConnectLicenseId: trimbleConnectLicenseId,
-            },
-            testData.selectedEstimateForCopy?.id,
-            expectedCustomerForest
-          );
-        });
-      });
-    });
-
-    describe('when TruEst_DEV_CreateEstimateIssue is true', () => {
-      [
-        { isNewEstimate: true, selectedEstimateForCopy: { id: 'id1', name: 'Estimate 1' } as HcuiEstimateViewModel },
-        { isNewEstimate: true, selectedEstimateForCopy: null },
-        { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
-      ].forEach((testData) => {
-        it('should call startCreateEstimateJob function when the estimate is in the same project ', () => {
-          const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-          const startCreateEstimateJobSpy = spyOn(estimatesFacade, 'startCreateEstimateJob');
-          const stateServiceStub: StateService = TestBed.inject(StateService);
-          featureFlagsApi.getFeatureFlagStatus = () => of(true);
 
           const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<CompanySettings>{
@@ -2787,7 +2625,7 @@ describe('ManageEstimateComponent', () => {
 
           component.onSubmit();
 
-          expect(startCreateEstimateJobSpy).toHaveBeenCalledWith({
+          expect(startCreateEstimateSpy).toHaveBeenCalledWith({
             transactionId: transactionId,
             estimateViewModel: component.estimateViewModel,
             generateNewProject: false,
@@ -2805,11 +2643,10 @@ describe('ManageEstimateComponent', () => {
         { isNewEstimate: true, selectedEstimateForCopy: null },
         { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
       ].forEach((testData) => {
-        it('should call startCreateEstimateJobSpy function when the estimate is in an existing project', () => {
+        it('should call startCreateEstimate function when the estimate is in an existing project', () => {
           const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-          const startCreateEstimateJobSpy = spyOn(estimatesFacade, 'startCreateEstimateJob');
+          const startCreateEstimateSpy = spyOn(estimatesFacade, 'startCreateEstimate');
           const stateServiceStub: StateService = TestBed.inject(StateService);
-          featureFlagsApi.getFeatureFlagStatus = () => of(true);
 
           const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<any>{
@@ -2844,7 +2681,7 @@ describe('ManageEstimateComponent', () => {
 
           component.onSubmit();
 
-          expect(startCreateEstimateJobSpy).toHaveBeenCalledWith({
+          expect(startCreateEstimateSpy).toHaveBeenCalledWith({
             transactionId: transactionId,
             estimateViewModel: component.estimateViewModel,
             generateNewProject: false,
@@ -2862,11 +2699,10 @@ describe('ManageEstimateComponent', () => {
         { isNewEstimate: true, selectedEstimateForCopy: null },
         { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
       ].forEach((testData) => {
-        it('should call startCreateEstimateJob function when the estimate is in a new project', () => {
+        it('should call startCreateEstimate function when the estimate is in a new project', () => {
           const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-          const startCreateEstimateJobSpy = spyOn(estimatesFacade, 'startCreateEstimateJob');
+          const startCreateEstimateSpy = spyOn(estimatesFacade, 'startCreateEstimate');
           const stateServiceStub: StateService = TestBed.inject(StateService);
-          featureFlagsApi.getFeatureFlagStatus = () => of(true);
 
           const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<any>{
@@ -2903,7 +2739,7 @@ describe('ManageEstimateComponent', () => {
 
           component.onSubmit();
 
-          expect(startCreateEstimateJobSpy).toHaveBeenCalledWith({
+          expect(startCreateEstimateSpy).toHaveBeenCalledWith({
             transactionId: transactionId,
             estimateViewModel: component.estimateViewModel,
             generateNewProject: true,
@@ -2915,7 +2751,6 @@ describe('ManageEstimateComponent', () => {
             templateEstimateId: testData.selectedEstimateForCopy?.id,
             customerForest: expectedCustomerForest,
           });
-        });
       });
     });
   });

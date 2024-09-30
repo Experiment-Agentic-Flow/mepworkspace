@@ -1,16 +1,24 @@
-import { initialState, projectsReducer, SxmobileProjectsState } from '@hcworkspace/sxmobile/projects/data-access';
+import {
+  initialState,
+  mapFacets,
+  projectsReducer,
+  SxmobileProjectsState,
+} from '@hcworkspace/sxmobile/projects/data-access';
 import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import {
+  FacetsItem,
   IndustryType,
   Paginated,
   PresetList,
   ProcurementProject,
   PurchaseList,
   QuantityUom,
+  SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
+import { MOCK_FACETS } from '../../../../feature/src/lib/assets/constants/mock-facets.constants';
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [
@@ -171,6 +179,13 @@ describe('Projects Reducer', () => {
           totalItems: null,
           pageNumber: null,
           pageSize: null,
+        },
+        selectedSortOrder: SortOrder.ASC,
+        searchQuery: null,
+        facets: {
+          commodity: [],
+          material: [],
+          size: [],
         },
       },
       action
@@ -813,6 +828,82 @@ describe('Projects Reducer', () => {
         expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList);
       });
     });
+
+    describe('updateQuickListDeliveryAddress', () => {
+      it('should handle case where quickLists is undefined and add a new address entry', () => {
+        const initialStateWithoutQuickLists = {
+          ...initialState,
+          quickLists: undefined,
+        };
+
+        const action = ProjectsActions.updateQuickListDeliveryAddress({
+          projectId: mockProjectId,
+          address: 'address 1',
+        });
+
+        const result = projectsReducer(initialStateWithoutQuickLists, action);
+
+        const expectedQuickList = [];
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList);
+      });
+
+      it('should create an empty array for items if quickList entry exists without items', () => {
+        const initialStateWithEmptyQuickList = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [],
+              address: null,
+            },
+          },
+        };
+
+        const action = ProjectsActions.updateQuickListDeliveryAddress({
+          projectId: mockProjectId,
+          address: 'address 1',
+        });
+
+        const result = projectsReducer(initialStateWithEmptyQuickList, action);
+
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [],
+            address: 'address 1',
+          },
+        };
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
+      });
+
+      it('should update an existing quickList entry with a new address value', () => {
+        const initialStateWithExistingQuickList = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [{ ...mockProductItem }],
+              address: 'address 1',
+            },
+          },
+        };
+
+        const action = ProjectsActions.updateQuickListDeliveryAddress({
+          projectId: mockProjectId,
+          address: 'address 2',
+        });
+
+        const result = projectsReducer(initialStateWithExistingQuickList, action);
+
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [{ ...mockProductItem }],
+            address: 'address 2',
+          },
+        };
+
+        expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
+      });
+    });
   });
 
   describe('submitQuickList', () => {
@@ -827,7 +918,7 @@ describe('Projects Reducer', () => {
         },
       };
 
-      const action = ProjectsActions.submitQuickList({
+      const action = ProjectsActions.submitQuickListSuccess({
         projectId: mockProjectId,
       });
 
@@ -906,6 +997,117 @@ describe('Projects Reducer', () => {
       };
 
       expect(result.quickLists).toEqual(expectedQuickList);
+    });
+  });
+
+  describe('mapFacets', () => {
+    it('should map facets and add id and active properties', () => {
+      const result = mapFacets(MOCK_FACETS.commodity, false);
+
+      expect(result).toEqual(
+        MOCK_FACETS.commodity.map((item, i) => ({
+          ...item,
+          id: i,
+          active: false,
+        }))
+      );
+    });
+
+    it('should filter out facets without a name', () => {
+      const result = mapFacets(MOCK_FACETS.material, true);
+
+      expect(result).toEqual(
+        MOCK_FACETS.material
+          .filter((item: FacetsItem) => item.name)
+          .map((item, i) => ({
+            ...item,
+            id: i,
+            active: true,
+          }))
+      );
+      expect(result.length).toBe(5);
+    });
+  });
+
+  describe('changeSelectedSortOrder', () => {
+    it('should update the selected sort order', () => {
+      const selectedSortOrder = SortOrder.DESC;
+      const action = ProjectsActions.changeSelectedSortOrder({ selectedSortOrder });
+      const state = projectsReducer(initialState, action);
+
+      expect(state.selectedSortOrder).toBe(SortOrder.DESC);
+    });
+  });
+
+  describe('setSearchQuery', () => {
+    it('should update the search query', () => {
+      const searchQuery = 'Test Query';
+      const action = ProjectsActions.setSearchQuery({ searchQuery });
+      const state = projectsReducer(initialState, action);
+
+      expect(state.searchQuery).toBe(searchQuery);
+    });
+  });
+
+  describe('setCommodityActive', () => {
+    it('should update the active state of a commodity filter', () => {
+      const initialFacets = {
+        ...initialState.facets,
+        commodity: [{ ...MOCK_FACETS.commodity[0], active: false }],
+      };
+      const action = ProjectsActions.setCommodityActive({
+        commodityFilter: MOCK_FACETS.commodity[0].value,
+        active: true,
+      });
+      const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
+
+      expect(state.facets.commodity[0].active).toBe(true);
+    });
+  });
+
+  describe('applyDropdownFilter', () => {
+    it('should update the active state of a facet in a dropdown', () => {
+      const initialFacets = {
+        ...initialState.facets,
+        material: [{ ...MOCK_FACETS.material[0], active: false }],
+      };
+      const action = ProjectsActions.applyDropdownFilter({
+        item: { ...MOCK_FACETS.material[0], active: true },
+        dropdownId: 'material',
+      });
+      const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
+
+      expect(state.facets.material[0].active).toBe(true);
+    });
+  });
+
+  describe('setupProductsFacets', () => {
+    it('should map facets correctly when facets are available', () => {
+      const facets = MOCK_FACETS;
+
+      const action = ProjectsActions.setupProductsFacets();
+      const stateWithFacets = {
+        ...initialState,
+        listProducts: {
+          ...initialState.listProducts,
+          facets,
+        },
+      };
+
+      const state = projectsReducer(stateWithFacets, action);
+
+      expect(state.facets).toEqual({
+        commodity: mapFacets(MOCK_FACETS.commodity, false),
+        material: mapFacets(MOCK_FACETS.material, true),
+        size: mapFacets(MOCK_FACETS.size, true),
+      });
+    });
+
+    it('should return the state unchanged if facets are not available', () => {
+      const action = ProjectsActions.setupProductsFacets();
+      const state = projectsReducer(initialState, action);
+
+      expect(state).toBe(initialState);
     });
   });
 });

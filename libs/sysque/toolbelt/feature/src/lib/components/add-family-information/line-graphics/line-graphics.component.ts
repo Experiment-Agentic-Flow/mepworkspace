@@ -4,6 +4,7 @@
 
 import { Component, Input, OnInit } from '@angular/core';
 import { LineGraphicsDialogConfig } from './types';
+import { getMaxContentWidth } from '../../../../../../../shared/ui/src/lib/utils/common.utils';
 
 @Component({
   selector: 'sysque-line-graphics',
@@ -18,6 +19,7 @@ export class LineGraphicsComponent implements OnInit {
   public currentPattern: string;
   public currentLineWeight: number;
   public toggle = false;
+  public calculatedWidth: string = 'auto'; // Dynamically calculated width
 
   /**
    * Initializes the component
@@ -27,6 +29,7 @@ export class LineGraphicsComponent implements OnInit {
     this.patterns = this.config.patterns;
     this.currentPattern = this.config.currentPattern;
     this.currentLineWeight = this.config.lineWeight;
+    this.calculatedWidth = getMaxContentWidth(this.patterns); 
   }
 
   /**
@@ -56,6 +59,14 @@ export class LineGraphicsComponent implements OnInit {
     this.patterns = this.config.patterns;
     this.currentPattern = this.config.currentPattern;
     this.currentLineWeight = this.config.lineWeight;
+  }
+
+  /**
+   * Change the pattern
+   * @param pattern - the new pattern
+   */
+  public onPatternChange(pattern: string): void {
+    this.currentPattern = pattern;
   }
 
   /**

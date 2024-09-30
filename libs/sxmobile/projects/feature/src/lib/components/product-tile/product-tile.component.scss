@@ -25,28 +25,31 @@
         .custom-card-body {
           padding: 8px;
 
-          .card-image {
-            width: 219px;
-            height: 186px;
-
-            @media screen and (max-width: 534px) {
-              width: 100%;
-              object-fit: contain;
-              height: auto;
-            }
+          .card-text-wrapper {
+            padding-bottom: 8px;
           }
 
-          .cover-image {
-            object-fit: cover;
+          .card-image-wrapper {
+            justify-content: center;
+            display: flex;
+          }
+
+          .card-image {
+            object-fit: none;
+            width: 100%;
           }
 
           .card-title {
+            height: 24px;
             font-size: $font-size-16;
             font-style: normal;
             font-weight: 600;
             line-height: 24px;
             letter-spacing: 0.15px;
             margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
           }
 
           .card-manufacturer, .card-catalog-code {

@@ -1,27 +1,16 @@
-import { Component, ElementRef, EventEmitter, Input, OnDestroy, Output, Renderer2 } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { CheckboxDropdownConfig } from "@hcworkspace/sxmobile/projects/model";
+import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
 
 @Component({
   selector: 'mep-checkbox-dropdown',
   templateUrl: './checkbox-dropdown.component.html',
   styleUrl: './checkbox-dropdown.component.scss',
 })
-export class CheckboxDropdownComponent implements OnDestroy {
-  @Input() config: any;
-  @Output() selectionChange: EventEmitter<[]> = new EventEmitter<[]>();
+export class CheckboxDropdownComponent {
+  @Input() config: CheckboxDropdownConfig;
+  @Output() selectionChange: EventEmitter<FacetsItem> = new EventEmitter<FacetsItem>();
   dropdownOpen = false;
-  private documentClickListener: () => void;
-
-  constructor(private el: ElementRef, private renderer: Renderer2) {
-    this.documentClickListener = this.renderer.listen('document', 'click', (event: MouseEvent) => {
-      this.onClickOutside(event);
-    });
-  }
-
-  onClickOutside(event: MouseEvent) {
-    if (this.dropdownOpen && !this.el.nativeElement.contains(event.target)) {
-      this.dropdownOpen = false;
-    }
-  }
 
   get chevronIcon() {
     return (
@@ -36,7 +25,7 @@ export class CheckboxDropdownComponent implements OnDestroy {
     return this.allItemsActive || this.allItemsNotActive
       ? 'All'
       : this.activeItems?.length === 1
-        ? this.activeItems[0]?.text
+        ? this.activeItems[0]?.name
         : this.activeItems?.length;
   }
 
@@ -53,14 +42,9 @@ export class CheckboxDropdownComponent implements OnDestroy {
   }
 
   handleItemClick(item) {
-    item.active = !item.active;
-    this.selectionChange.emit(this.activeItems);
-  }
-
-  ngOnDestroy() {
-    // Call the function to remove the event listener
-    if (this.documentClickListener) {
-      this.documentClickListener();
-    }
+    this.selectionChange.emit({
+      ...item,
+      active: !item.active
+    });
   }
 }
