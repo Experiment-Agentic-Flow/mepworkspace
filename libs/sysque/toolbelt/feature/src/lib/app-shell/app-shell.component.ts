@@ -1137,6 +1137,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.dialogTitle = GlobalConstants.ConvertSystem;
         this.dialogBody = GlobalConstants.CableTraySizeNotFound;
         break;
+      case ConvertOptionReturnCodes.IsWireMeshAndClearance:
+        this.dialogTitle = GlobalConstants.ConvertSystem;
+        this.dialogBody = GlobalConstants.SelectedStructureDoesNotSupport;
+        break;
       default:
         break;
     }
