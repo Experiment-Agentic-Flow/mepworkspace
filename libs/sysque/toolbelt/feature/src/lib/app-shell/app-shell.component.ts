@@ -786,6 +786,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     });
 
     this.processingService.processingCableTrayFittings$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      this.isProgressBarVisible = value !== 0;
       if (value !== 0) {
         this.progressBarBody =
           GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingCableTrayFittings;
@@ -844,6 +845,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     });
 
     this.processingService.processingCableTrays$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      this.isProgressBarVisible = value !== 0;
       if (value !== 0) {
         this.progressBarBody =
           GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingCableTrays;
