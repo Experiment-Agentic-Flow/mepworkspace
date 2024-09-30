@@ -25,12 +25,12 @@ export class ConvertOptionsComponent implements OnInit {
   @Input() height: number;
   @Output() close = new EventEmitter();
   public componentTitle = '';
-  public isRetain: boolean = false;
-  public isIgnore: boolean = false;
+  public isRetain = false;
+  public isIgnore = false;
   public alertType: string;
   public showOrNotShow = false;
   public showClose = false;
-  public btnContent = '';
+  public buttonContent = '';
   public systemName = '';
   public categoryName = '';
   public convertSystemInfo = new ConvertSystemInfo();
@@ -183,7 +183,7 @@ export class ConvertOptionsComponent implements OnInit {
    * Get button content
    */
   public getButtonContent(): void {
-    this.btnContent =
+    this.buttonContent =
       this.componentTitle === GlobalConstants.ConvertSystem ? GlobalConstants.Convert : GlobalConstants.Place;
   }
 
@@ -207,6 +207,7 @@ export class ConvertOptionsComponent implements OnInit {
 
   public alignmentChange(event: any): void {
     this.selectedAlignment = event.value;
+    this.facade.updateCouplingAlignment(this.selectedAlignment === GlobalConstants.AlignedCouplingButton);
   }
 
   /**
@@ -248,6 +249,11 @@ export class ConvertOptionsComponent implements OnInit {
         this.convertSystemInfo.showLabel = response.showLabel;
         this.convertSystemInfo.isCouplingAlignment = response.isCouplingAlignment;
         this.selectedAlignment = this.convertSystemInfo.isCouplingAlignment ? GlobalConstants.AlignedCouplingButton : GlobalConstants.OptimizedCouplingButton;
+        this.isRetain = this.convertSystemInfo.isRetainChecked;
+        this.isIgnore = this.convertSystemInfo.isIgnoreChecked;
+        if(this.isIgnore){
+          this.saveData();
+        }
       }
       if (!this.convertSystemInfo.showLabel) {
         this.itemList = this.itemList.filter((x) => x != GlobalConstants.ConduitIdNumberAndFilter);
