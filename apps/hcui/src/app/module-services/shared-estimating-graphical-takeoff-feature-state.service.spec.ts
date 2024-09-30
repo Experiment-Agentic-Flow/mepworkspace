@@ -14,6 +14,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -22,7 +23,6 @@ import { take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let canvasStyleMapper: CanvasStyleMapper;
@@ -96,39 +96,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
     expect(service).toBeTruthy();
   });
-
-  it('selectNextDrawing should select next drawing via drawingsFacade', () => {
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    subject.selectNextDrawing();
-
-    expect(drawingsFacade.nextDrawing).toHaveBeenCalled();
-  });
-
-  it('selectPreviousDrawing should select previous drawing via drawingsFacade', () => {
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    subject.selectPreviousDrawing();
-
-    expect(drawingsFacade.previousDrawing).toHaveBeenCalled();
-  });
-
-  it('selectPreviouslySelectedDrawing should select previously selected drawing via drawingsFacade', () => {
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    subject.selectPreviouslySelectedDrawing();
-
-    expect(drawingsFacade.selectPreviouslySelectedDrawing).toHaveBeenCalled();
-  });
-
-  it('selectNextSelectedDrawing should select next selected drawing via drawingsFacade', () => {
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    subject.selectNextSelectedDrawing();
-
-    expect(drawingsFacade.selectNextSelectedDrawing).toHaveBeenCalled();
-  });
-
 
   it('setActiveLayer should set active layer via layersFacade', () => {
     const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);

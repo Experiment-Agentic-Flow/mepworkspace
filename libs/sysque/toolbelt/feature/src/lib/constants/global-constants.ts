@@ -119,6 +119,7 @@ export class GlobalConstants {
   public static UPDATE_FAMILIES = 'updateFamilies';
   public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
   public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
+  public static CHECK_MISSING_FAMILIES = 'checkMissingFamilies';
   public static PANEL_DATA_VALIDATION_RESPONSE = 'applyPanelDataValidationResponse';
   public static SYSTEM_NAME_GO_TO_SYSTEM = 'sendSystemNameForGoToSystem';
   public static UPDATE_PROJECT_LIST = 'updateProjectList';
@@ -464,6 +465,7 @@ export class GlobalConstants {
   public static UpdateIsIgnoreValue = 'UpdateIsIgnoreValue';
   public static ValidateSelection = 'ValidateSelection';
   public static InitializeData = 'InitializeData';
+  public static UpdateCouplingAlignmentValue = 'UpdateCouplingAlignmentValue';
   public static ChangeDialogDimensions = 'ChangeDialogDimensions';
   public static HangerSpecifications = 'hangerSpecifications';
   public static GetCategories = 'GetCategories';
@@ -722,10 +724,8 @@ export class GlobalConstants {
   public static BodyForUpdateGenericFittings = 'Do you want to update generic fittings? It takes a bit of time depending on the number of generic families and internet speed.';
   public static BodyForUpdateGenericFittingsError = 'Unable to download generic families';
   public static GenericFamilies = 'Generic families';
-  public static UnreferencedFamiliesType = 'Unreferenced families';
   public static MissingFamiliesType = 'Missing families';
-  public static NoUnreferencedFamiliesTitle = 'Download unreference families';
-  public static NoUnreferencedFamiliesBody = 'Unreferenced families not found';
+  public static NoMissingFamiliesBody = 'No missing families found';
   public static UnableToDownloadGenericFamiliesTitle = 'Unable to download generic families';
   public static UnableToDownloadGenericFamiliesBody = 'Please contact administrator';
   public static TitleForEditDuplicateElectricalItem = 'New Electrical Type creation';

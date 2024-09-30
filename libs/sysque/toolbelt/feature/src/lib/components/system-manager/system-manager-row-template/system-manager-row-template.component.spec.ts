@@ -94,4 +94,22 @@ describe('SystemManagerRowComponent', () => {
 
     expect(spy).toHaveBeenCalledWith(system);
   });
+
+  it('should return false when isSearching is true', () => {
+    // Arrange
+    component.exportClicked = false;
+    component.allSystemsSelected = true;
+    component.rowVm = {
+      selected: true,
+      order: '1',
+      switchValue: true,
+      shape: 'Shape1',
+      label: 'System1',
+      index: '1',
+    };
+    component.isSearching = true;
+
+    // Act & Assert
+    expect(component.isDragEnabled()).toBe(false);
+  });
 });

@@ -171,4 +171,9 @@
       }
     }
   }
+
+  // overrides for Chrome 67 used in Classic 15 - see HON-28460
+  .dx-accordion-item-title::before {
+    right: 12px;
+  }
 }
