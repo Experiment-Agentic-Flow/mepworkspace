@@ -38,6 +38,7 @@ import { MockModule } from 'ng-mocks';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
+import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
@@ -2455,6 +2456,44 @@ describe('AppShellComponent', () => {
     expect(component.isMsgPopupVisible).toBe(true);
     expect(component.dialogTitle).toBe(GlobalConstants.SelectApplyPanelSelectionMismatch);
     expect(component.dialogBody).toBe(GlobalConstants.SelectApplyPanelSelectConduit);
+  });
+
+  it('should handle storage event for convert options response', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.CONVERT_SYSTEM_RESPONSE,
+      newValue: JSON.stringify(ConvertOptionReturnCodes.ConduitTypeRequired),
+    });
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isMsgPopupVisible).toBe(true);
+    expect(component.dialogTitle).toBe(GlobalConstants.FabConduitTypeRequired);
+    expect(component.dialogBody).toBe(GlobalConstants.FabConduitTypeNotAvailable);
+  });
+
+  it('should handle storage event for convert options response', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.CONVERT_SYSTEM_RESPONSE,
+      newValue: JSON.stringify(ConvertOptionReturnCodes.CableTraySizeMismatch),
+    });
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isMsgPopupVisible).toBe(true);
+    expect(component.dialogTitle).toBe(GlobalConstants.ConvertSystem);
+    expect(component.dialogBody).toBe(GlobalConstants.CableTraySizeNotFound);
   });
 
   it('should handle UPDATE_FAMILIES event', () => {
