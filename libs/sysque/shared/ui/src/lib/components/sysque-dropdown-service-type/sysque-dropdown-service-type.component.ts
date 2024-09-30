@@ -3,6 +3,7 @@
  */
 
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { getMaxContentWidth } from '../../utils/common.utils';
 
 @Component({
   selector: 'sysque-dropdown-service-type',
@@ -19,11 +20,18 @@ export class SysqueDropdownServiceTypeComponent {
   @Output() openContextMenu = new EventEmitter<string>();
   @Output() valueChanged: EventEmitter<string> = new EventEmitter<string>();
 
-  public handleContextMenu(item: string){
+  public calculatedWidth: string = 'auto'; // Dynamically calculated width
+
+  public ngOnInit(): void {
+    this.calculatedWidth = getMaxContentWidth(this.data);
+  }
+
+  public handleContextMenu(item: string): void{
     this.openContextMenu.emit(item);
   }
 
   public onValueChanged($event: string): void {
+    this.calculatedWidth = getMaxContentWidth(this.data)
     this.valueChanged.emit($event);
   }
 }

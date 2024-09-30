@@ -1,9 +1,9 @@
 import { createReducer, on } from '@ngrx/store';
 import * as searchActions from './search.actions';
 import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MaterialSchedule, Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
-import { Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { Product, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { FILTER_INITIAL_STATE, FiltersType, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 export const SEARCH_FEATURE_KEY = 'search';
 
@@ -12,13 +12,16 @@ export interface Vendorweb3dSearchState {
   schedule: MaterialSchedule;
   selectedSchedule: Schedule;
   toggleTreeView: boolean;
-  searchBreadcrumbs: Breadcrumb[];
   products: {
     items: Product[];
     searchWords: string;
     startIndex: number;
     recordCount: number;
+    loading: boolean;
   };
+  filters: FiltersType;
+  gridColumnCount: number;
+  downloadsList: ProductFile[];
 }
 
 export interface SearchPartialState {
@@ -30,13 +33,16 @@ export const initialState: Vendorweb3dSearchState = {
   schedule: null,
   selectedSchedule: { path: '', id: '' },
   toggleTreeView: true,
-  searchBreadcrumbs: [],
   products: {
     items: [],
     searchWords: null,
     startIndex: null,
     recordCount: null,
+    loading: false,
   },
+  filters: FILTER_INITIAL_STATE,
+  gridColumnCount: GRID_COLUMN_COUNT_THREE,
+  downloadsList: [],
 };
 
 export const searchReducer = createReducer(
@@ -44,7 +50,7 @@ export const searchReducer = createReducer(
   on(searchActions.projectsEffectsInit, (state) => {
     state = { ...state };
     Object.keys(initialState).forEach((key) => {
-      if (!(key in state)) {
+      if (state[key] === undefined || state[key] === null) {
         state[key] = initialState[key];
       }
     });
@@ -68,28 +74,67 @@ export const searchReducer = createReducer(
     toggleTreeView: initialState.toggleTreeView,
   })),
   on(searchActions.selectSchedule, (state, { selectedSchedule }) => ({ ...state, selectedSchedule })),
-  on(searchActions.setSearchBreadcrumbs, (state, { searchBreadcrumbs }) => ({
-    ...state,
-    searchBreadcrumbs,
-  })),
-  on(searchActions.addNewBreadcrumb, (state, { searchBreadcrumb }) => {
-    const isAlreadyLast = state.searchBreadcrumbs[state.searchBreadcrumbs.length - 1]?.id === searchBreadcrumb.id;
+  on(searchActions.loadProductsSuccess, (state, action) => {
     return {
       ...state,
-      searchBreadcrumbs: isAlreadyLast ? state.searchBreadcrumbs : [...state.searchBreadcrumbs, searchBreadcrumb],
+      products: {
+        items: [...state.products.items, ...action.products],
+        searchWords: action.searchWords,
+        startIndex: action.startIndex,
+        recordCount: action.recordCount,
+        loading: false,
+      },
     };
   }),
-  on(searchActions.searchBreadcrumbsChanged, (state, { index }) => ({
+
+  on(searchActions.loadProducts, (state) => {
+    return {
+      ...state,
+      products: {
+        ...state.products,
+        loading: true,
+      },
+    };
+  }),
+
+  on(searchActions.loadProductsFailure, (state) => {
+    return {
+      ...state,
+      products: {
+        ...state.products,
+        loading: false,
+      },
+    };
+  }),
+
+  on(searchActions.clearSearchResults, (state) => {
+    return {
+      ...state,
+      products: initialState.products,
+    };
+  }),
+
+  on(searchActions.setGridColumnCount, (state, { count }) => ({
     ...state,
-    searchBreadcrumbs: state.searchBreadcrumbs.slice(0, index + 1),
+    gridColumnCount: count,
   })),
-  on(searchActions.loadProductsSuccess, (state, action) => ({
+
+  on(searchActions.addDownloads, (state, { productFiles }) => ({
     ...state,
-    products: {
-      items: [...state.products.items, ...action.products],
-      searchWords: state.products.searchWords,
-      startIndex: state.products.startIndex,
-      recordCount: state.products.recordCount,
-    },
+    downloadsList: [...state.downloadsList, ...productFiles],
+  })),
+  on(searchActions.removeDownload, (state, { productFileId }) => ({
+    ...state,
+    downloadsList: state.downloadsList.filter((file) => file.id !== productFileId),
+  })),
+  on(searchActions.clearDownloadsList, (state) => {
+    return {
+      ...state,
+      downloadsList: [],
+    };
+  }),
+  on(searchActions.setFilters, (state, { filters }) => ({
+    ...state,
+    filters: filters,
   }))
 );

@@ -2,6 +2,8 @@ import { createReducer, on } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 import {
+  Facets,
+  FacetsItem,
   IndustryType,
   Paginated,
   PaginatedProducts,
@@ -10,6 +12,7 @@ import {
   ProductItem,
   PurchaseList,
   QuantityUom,
+  SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
 
@@ -21,8 +24,11 @@ export interface SxmobileProjectsState {
   presetLists: Paginated<PresetList>;
   purchaseLists: Paginated<PurchaseList>;
   listProducts: PaginatedProducts<ProductItem>;
+  facets: Facets;
   presetListsIndustries: string[];
   selectedPresetListsIndustry: IndustryType;
+  selectedSortOrder: SortOrder;
+  searchQuery: string;
   selectedProject: ProcurementProject;
   selectedList: PurchaseList | PresetList;
   selectedProduct: ProductItem;
@@ -61,6 +67,8 @@ export const initialState: SxmobileProjectsState = {
   },
   presetListsIndustries: [],
   selectedPresetListsIndustry: null,
+  selectedSortOrder: SortOrder.ASC,
+  searchQuery: null,
   selectedProject: null,
   selectedList: null,
   selectedProduct: null,
@@ -73,7 +81,21 @@ export const initialState: SxmobileProjectsState = {
     pageNumber: null,
     pageSize: null,
   },
+  facets: {
+    commodity: [],
+    material: [],
+    size: [],
+  },
 };
+
+export const mapFacets = (facets: FacetsItem[], active: boolean) =>
+  facets
+    ?.filter((item: FacetsItem) => item.name)
+    .map((item: FacetsItem, index: number) => ({
+      ...item,
+      id: index,
+      active,
+    }));
 
 export const projectsReducer = createReducer(
   initialState,
@@ -155,7 +177,7 @@ export const projectsReducer = createReducer(
   }),
   on(projectsActions.setSelectedProject, (state, { project }) => ({
     ...state,
-    selectedProject: project,
+    selectedProject: { ...state?.selectedProject, ...project },
   })),
   on(projectsActions.setSelectedList, (state, { list }) => ({
     ...state,
@@ -164,6 +186,35 @@ export const projectsReducer = createReducer(
   on(projectsActions.changeSelectedIndustry, (state, { selectedPresetListsIndustry }) => ({
     ...state,
     selectedPresetListsIndustry,
+  })),
+  on(projectsActions.changeSelectedSortOrder, (state, { selectedSortOrder }) => ({
+    ...state,
+    selectedSortOrder,
+  })),
+  on(projectsActions.setSearchQuery, (state, { searchQuery }) => ({
+    ...state,
+    searchQuery,
+  })),
+  on(projectsActions.setCommodityActive, (state, { commodityFilter, active }) => ({
+    ...state,
+    facets: {
+      ...state?.facets,
+      commodity: state?.facets?.commodity.map((item) => (commodityFilter === item.value ? { ...item, active } : item)),
+    },
+  })),
+  on(projectsActions.applyDropdownFilter, (state, { item, dropdownId }) => ({
+    ...state,
+    facets: {
+      ...state.facets,
+      [dropdownId]: state.facets[dropdownId]?.map((facetItem) =>
+        facetItem.value === item.value
+          ? {
+              ...facetItem,
+              active: item.active,
+            }
+          : facetItem
+      ),
+    },
   })),
   on(projectsActions.setSelectedProduct, (state, { product }) => ({
     ...state,
@@ -307,7 +358,28 @@ export const projectsReducer = createReducer(
     };
   }),
 
-  on(projectsActions.submitQuickList, (state, { projectId }) => {
+  on(projectsActions.updateQuickListDeliveryAddress, (state, { projectId, address }) => {
+    const updatedQuickLists = state.quickLists || {};
+
+    let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
+
+    if (existingList.length) {
+      existingList = {
+        ...existingList[0],
+        address,
+      };
+    }
+
+    return {
+      ...state,
+      quickLists: {
+        ...updatedQuickLists,
+        [projectId]: existingList,
+      },
+    };
+  }),
+
+  on(projectsActions.submitQuickListSuccess, (state, { projectId }) => {
     const updatedQuickLists = { ...state.quickLists };
 
     delete updatedQuickLists[projectId];
@@ -327,7 +399,10 @@ export const projectsReducer = createReducer(
 
   on(projectsActions.refreshListProducts, (state) => ({
     ...state,
-    listProducts: initialState.listProducts,
+    listProducts: {
+      ...initialState.listProducts,
+      facets: state.listProducts.facets,
+    },
   })),
 
   on(projectsActions.updateCustomQuickListItemName, (state, { projectId, productItem, name }) => {
@@ -352,5 +427,29 @@ export const projectsReducer = createReducer(
         },
       },
     };
-  })
+  }),
+  on(projectsActions.loadProjectByIdSuccess, (state, { project }) => ({
+    ...state,
+    selectedProject: { ...state?.selectedProject, ...project },
+  })),
+  on(projectsActions.setupProductsFacets, (state, action) => {
+    const facets = state?.listProducts?.facets;
+    if (!facets) return state;
+    return {
+      ...state,
+      facets: {
+        commodity: mapFacets(facets.commodity, false),
+        material: mapFacets(facets.material, true),
+        size: mapFacets(facets.size, true),
+      },
+    };
+  }),
+  on(projectsActions.refreshFacets, (state, action) => ({
+    ...state,
+    listProducts: {
+      ...state.listProducts,
+      facets: initialState.facets,
+    },
+    facets: initialState.facets,
+  }))
 );

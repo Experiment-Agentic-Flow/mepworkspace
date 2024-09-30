@@ -16,8 +16,8 @@ export class PlaceCouplingDialog implements PopupDialog {
    convertOptions.systemName="MySystem";
     sysquePopupConfig.data = convertOptions;
     sysquePopupConfig.component.data = sysquePopupConfig.data
-    sysquePopupConfig.width = 650;
-    sysquePopupConfig.height = 680;
+    sysquePopupConfig.width = 641;
+    sysquePopupConfig.height = 678;
     sysquePopupConfig.componentTitle = "Place Couplings";
   }
 }

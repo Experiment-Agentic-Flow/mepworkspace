@@ -5,6 +5,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { SysqueDropdownConnectorsVM } from '../../models/sysque-dropdown-connectors-vm';
 import { DropDownOptions } from '../../models/sysque-dropdown-vm';
+import { getMaxContentWidth } from '../../utils/common.utils';
 
 @Component({
   selector: 'sysque-dropdown-connectors',
@@ -20,12 +21,17 @@ export class SysqueDropdownConnectorsComponent implements OnInit {
   public dropDownOptions: DropDownOptions;
   public hasTitle: boolean = false;
 
+  private calculatedWidth: string = 'auto'; // Dynamically calculated width
+
   public ngOnInit(): void {
-    this.hasTitle = this.title !== undefined && this.title !== '';
-    this.dropDownOptions = {
-      width: 'auto',
-    };
+    this.hasTitle = this.title !== undefined && this.title !== ''; 
     for (const item of this.connectors) {
+      this.calculatedWidth = getMaxContentWidth(item.data); 
+      this.dropDownOptions = {
+        width: this.calculatedWidth, 
+        resizeEnabled: true,
+        maxWidth: 500
+      };
       let conn = {
         label: item.label,
         data: item.data,

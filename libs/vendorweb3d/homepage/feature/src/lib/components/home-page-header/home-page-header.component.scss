@@ -1,109 +1,52 @@
 @import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
 
 .home-page-header {
-  height: 323px;
-  background: $col_trimble_brand_blue_dark;
-  color: $col_neutral_white;
+  height: 280px;
+  background: $buildable-content-secondary;
 }
 
 .logo-container-wrapper {
   padding: 20px 64px 36px 64px;
 }
 
-.buildable-logo {
-  cursor: pointer;
+.controls-wrapper {
+  padding: 16px 64px 0 64px;
+  justify-content: end;
+  align-items: end;
 }
 
-.ferguson-logo {
-  margin-right: 24px;
+.buildable-logo {
+  margin: 10px auto 0 auto;
   cursor: pointer;
 }
 
 .list-icon {
-  margin-right: 24px;
+  margin-right: 20px;
   cursor: pointer;
 }
 
 .sign-in {
   font-size: $font-size-14;
-  font-weight: $font-weight-bold;
+  font-weight: $font-weight-semi-bold;
   cursor: pointer;
+  color: $buildable-content-primary;
 }
 
 .commercial-mep-content {
-  margin: 0 auto 24px auto;
+  margin: 25px auto 16px auto;
 }
 
 .commercial-mep-content-title {
-  font-size: 32px;
-  font-weight: $font-weight-bold;
+  color: $buildable-content-primary;
+  font-size: $font-size-20;
+  font-weight: $font-weight-semi-bold;
   text-align: center;
-  margin-bottom: 8px;
 }
 
 .commercial-mep-content-description {
-  font-size: $font-size-18;
+  color: $neutral-prog-grey10;
+  font-size: $font-size-16;
   font-weight: $font-weight-regular;
   text-align: center;
-}
-
-.search-container {
-  display: flex;
-  align-items: center;
-  width: 864px;
-  margin: 0 auto;
-  background:$col_neutral_white;
-  border-radius: 4px;
-  height: 64px;
-}
-
-.search-dropdown {
-  outline: none;
-  border: none;
-  border-radius: 4px 0 0 4px;
-  padding: 0 8px 0 16px;
-  font-size: $font-size-16;
-  font-weight: $font-weight-bold;
-  height: 50px;
-  width: 225px;
-  color: $col_trimble_brand_neutral_gray;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.search-input {
-  border: none;
-  padding: 8px;
-  flex-grow: 1;
-  font-size: 16px;
-  height: 50px;
-  outline: none;
-
-  &::placeholder {
-    font-size: $font-size-16;
-    font-family: $sans-serif;
-    font-weight: $font-weight-regular;
-    font-style: normal;
-  }
-}
-
-.search-button {
-  border: none;
-  border-radius: 4px;
-  background-color: $col_blue_light;
-  color: white;
-  padding: 0 10px;
-  margin-right: 4px;
-  cursor: pointer;
-  outline: none;
-  width: 134px;
-  height: 56px;
-}
-
-.search-separator {
-  width: 1px;
-  background-color: $col_neutral_gray_6;;
-  margin-left: 16px;
-  height: 24px;
 }

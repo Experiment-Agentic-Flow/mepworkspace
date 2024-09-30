@@ -20,6 +20,8 @@ export const editTypical = createAction(
 
 export const editTypicalSuccess = createAction('[Typicals] Edit Typical Success', props<{ response: boolean }>());
 
+export const typicalError = createAction('[Typicals] Typical Error');
+
 const typicalsActions = union({
   createTypical,
   createTypicalSuccess,
@@ -27,7 +29,8 @@ const typicalsActions = union({
   checkIsExistingTypical,
   isExistingTypical,
   editTypical,
-  editTypicalSuccess
+  editTypicalSuccess,
+  typicalError
 });
 
 export type TypicalsActionsUnion = typeof typicalsActions;

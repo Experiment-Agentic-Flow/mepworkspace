@@ -5,15 +5,10 @@ import { SxmobileProjectsEffects } from './projects.effects';
 import { SxmobileProjectsFacade } from './projects.facade';
 import { SxmobileProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
-import {
-  Paginated,
-  PresetList,
-  ProcurementProject,
-  PurchaseList,
-} from '@hcworkspace/sxmobile/projects/model';
+import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
-import { MockService } from "ng-mocks";
+import { MockService } from 'ng-mocks';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -87,6 +82,9 @@ describe('ProjectsEffects', () => {
         return of([]);
       },
       getProducts() {
+        return of([]);
+      },
+      getProjectById() {
         return of([]);
       },
     };
@@ -278,6 +276,56 @@ describe('ProjectsEffects', () => {
 
       expect(service.getPurchaseLists).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadPurchaseListsFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('getProjectById', () => {
+    it('should fetch project by ID and dispatch loadProjectByIdSuccess', () => {
+      jest
+        .spyOn(service, 'getProjectById')
+        .mockReturnValue(of({ body: { ...mockProjects[0] } } as HttpResponse<ProcurementProject>));
+
+      let result;
+      effects.loadProjectById$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadProjectById({ projectId: '1' }));
+
+      expect(service.getProjectById).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(
+        ProjectsActions.loadProjectByIdSuccess({
+          project: mockProjects[0],
+        })
+      );
+    });
+
+    it('should return 204(NoContent) response and dispatch loadProjectById action', () => {
+      const response = {
+        status: 204,
+        statusText: 'NoContent',
+        ok: false,
+        type: HttpEventType.Response,
+      };
+
+      jest.spyOn(service, 'getProjectById').mockReturnValue(of(response as HttpResponse<ProcurementProject>));
+
+      let result;
+      effects.loadProjectById$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadProjectById({ projectId: '1' }));
+
+      expect(service.getProjectById).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadProjectByIdSuccess({ project: undefined }));
+    });
+
+    it('should dispatch loadProjectByIdFailure action when error is thrown from getProjectById on the service ', () => {
+      jest.spyOn(service, 'getProjectById').mockReturnValue(throwError('error'));
+      let result;
+      effects.loadProjectById$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadProjectById({ projectId: '1' }));
+
+      expect(service.getProjectById).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadProjectByIdFailure({ errorMessage: 'error' }));
     });
   });
 });

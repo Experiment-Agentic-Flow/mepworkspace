@@ -99,6 +99,13 @@ describe('SearchEffects', () => {
     expect(effects).toBeTruthy();
   });
 
+  describe('ngrxOnInitEffects', () => {
+    it('should dispatch projectsEffectsInit action', () => {
+      const action = effects.ngrxOnInitEffects(); 
+      expect(action).toEqual({ type: SearchActions.projectsEffectsInit.type }); 
+    });
+  });
+
   describe('loadTreeData$', () => {
     it('should fetch all tree nodes for the user and dispatch loadTreeDataSuccess', () => {
       jest.spyOn(service, 'getTree').mockReturnValue(of(mockTreeData));
@@ -207,7 +214,12 @@ describe('SearchEffects', () => {
         })
       );
       expect(service.getItems).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.loadProductsSuccess({ products: MOCK_PRODUCTS }));
+      expect(result).toEqual(SearchActions.loadProductsSuccess({
+        products: MOCK_PRODUCTS,
+        searchWords: MOCK_SEARCH_KEY,
+        recordCount: MOCK_RECORD_COUNT,
+        startIndex: MOCK_START_INDEX,
+      }));
     });
 
     it('should dispatch loadProductsFailure action when error is thrown from getTree on the service ', () => {
@@ -241,7 +253,12 @@ describe('SearchEffects', () => {
       );
 
       expect(service.getItems).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.loadProductsSuccess({ products: [] }));
+      expect(result).toEqual(SearchActions.loadProductsSuccess({
+        products: [],
+        searchWords: MOCK_SEARCH_KEY,
+        recordCount: MOCK_RECORD_COUNT,
+        startIndex: MOCK_START_INDEX,
+      }));
     });
   });
 });

@@ -20,6 +20,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
 import { take, takeWhile } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-manage-job',
@@ -30,6 +31,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
   @Input() projectId: string;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
+  @Input() selectedEstimate: Estimate;
+  @Input() isNewJob: boolean;
 
   @ViewChild('name') jobNameInput: ElementRef<HTMLInputElement>;
 
@@ -63,7 +66,8 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     private applicationSettingsApi: ApplicationSettingsApi,
     private stateService: StateService,
     private livecountJobsFacade: LivecountJobsFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    public estimatesApi: EstimatesApi
   ) {
     this.isAlive = true;
     this.jobForm = new FormGroup({
@@ -114,8 +118,9 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   }
 
   closePopUp() {
-    this.isSubmitted = false;
     this.close.emit(true);
+    this.isPopUpVisible = false;
+    this.isSubmitted = false;
     this.jobForm.reset();
     this.currentIndustry = null;
     this.setDefaultStatus();
@@ -124,6 +129,11 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   onShowing() {
     this.selectedProjectId = this.projectId;
     this.setDefaultValues();
+    if (!this.isNewJob) {
+      this.jobForm.controls.name.setValue(this.selectedEstimate.name);
+      this.jobForm.controls.measurementSystem.setValue(this.selectedEstimate.measurementSystem);
+      this.selectedStatusId = this.selectedEstimate.status;
+    }
   }
 
   onShown() {
@@ -147,12 +157,25 @@ export class ManageJobComponent implements OnInit, OnDestroy {
 
       if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {
         this.livecountJobsFacade.manageJobWithNewProject(job);
+      } else if (!this.isNewJob) {
+        this.mapFormFieldsToSelectedEstimate();
+        this.estimatesApi.editEstimate(this.selectedEstimate);
       } else {
         this.stateService.createEstimate(job);
       }
+
       this.isNoProjectSelected = false;
       this.close.emit(true);
     }
+  }
+
+  mapFormFieldsToSelectedEstimate() {
+    this.selectedEstimate.name = this.jobForm.controls.name.value;
+    this.selectedEstimate.projectId = this.selectedProjectId;
+    this.selectedEstimate.industry = this.currentIndustry.type;
+    this.selectedEstimate.version = 2;
+    this.selectedEstimate.status = this.selectedStatusId;
+    this.selectedEstimate.measurementSystem = this.jobForm.controls.measurementSystem.value;
   }
 
   whitespaceValidator(control: AbstractControl) {

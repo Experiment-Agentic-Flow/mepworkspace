@@ -143,8 +143,7 @@ describe('CustomItemGridColumnDefinition', () => {
 
               asyncRules.forEach((asyncRule) => {
                 const functionName = testData.expected.asyncValidationFunctions[asyncRuleCount];
-                const functionSpy = jasmine.createSpy(functionName).and.returnValue(of({}));
-                customItemValidationService[functionName] = functionSpy;
+                customItemValidationService[functionName] = jest.fn().mockReturnValue(of({}));
 
                 const ruleData = testData.expected.asyncValidationRuleData[asyncRuleCount];
 
@@ -152,7 +151,7 @@ describe('CustomItemGridColumnDefinition', () => {
 
                 asyncRule.validationCallback(ruleData);
 
-                expect(functionSpy).toHaveBeenCalledWith(...ruleParams);
+                expect(customItemValidationService[functionName]).toHaveBeenCalledWith(...ruleParams);
               });
 
               break;
@@ -199,13 +198,12 @@ describe('CustomItemGridColumnDefinition', () => {
 
         asyncRules.forEach((asyncRule) => {
           const functionName = testData.expected.asyncValidationFunctions[asyncRuleCount];
-          const functionSpy = jasmine.createSpy(functionName).and.returnValue(of({}));
-          customItemValidationService[functionName] = functionSpy;
+          customItemValidationService[functionName] = jest.fn().mockReturnValue(of({}));;
 
           const ruleData = testData.expected.asyncValidationRuleData[asyncRuleCount];
 
           asyncRule.validationCallback(ruleData);
-          expect(functionSpy).not.toHaveBeenCalled();
+          expect(customItemValidationService[functionName]).not.toHaveBeenCalled();
         });
       });
     });
@@ -257,7 +255,7 @@ describe('CustomItemGridColumnDefinition', () => {
       const ruleData = testData.expected.customValidationRuleData[0];
       const result=customRule.validationCallback(ruleData);
 
-      expect(result).toBeFalse();
+      expect(result).toBeFalsy();
     });
   });
 
@@ -271,7 +269,7 @@ describe('CustomItemGridColumnDefinition', () => {
       const ruleData = testData.expected.customValidationRuleData[1];
       const result=customRule.validationCallback(ruleData);
 
-      expect(result).toBeFalse();
+      expect(result).toBeFalsy();
     });
   });
 
@@ -285,7 +283,7 @@ describe('CustomItemGridColumnDefinition', () => {
       const ruleData = testData.expected.customValidationRuleData[2];
       const result=customRule.validationCallback(ruleData);
 
-      expect(result).toBeTrue();
+      expect(result).toBeTruthy();
 
   });
 });

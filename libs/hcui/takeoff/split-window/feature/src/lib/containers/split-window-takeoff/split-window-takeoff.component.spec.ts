@@ -11,14 +11,15 @@ import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
-import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
-import { TakeoffContainerComponent } from '@hcworkspace/takeoff/estimate/feature';
-import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
-import { EMPTY, Subject, of } from 'rxjs';
-import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { TakeoffContainerComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
+import { EMPTY, Subject, of } from 'rxjs';
+import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
+import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
@@ -29,7 +30,7 @@ describe('SplitWindowTakeoffComponent', () => {
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
   let stateService: PrimaryDrawingStateService;
-  let authenticateApi : AuthenticateApi;
+  let authenticateApi: AuthenticateApi;
   const takeoffFinishedSubject = new Subject<void>();
   const takeoffErrorSubject = new Subject<void>();
 
@@ -119,7 +120,7 @@ describe('SplitWindowTakeoffComponent', () => {
       splitWindowDrawingFacade.isWindowDrawingDetached$ = of(false);
 
       const router = TestBed.inject(Router);
-      const spy = spyOn(router, 'navigate');
+      const spy = jest.spyOn(router, 'navigate');
 
       component.ngOnInit();
 
@@ -131,7 +132,7 @@ describe('SplitWindowTakeoffComponent', () => {
       splitWindowDrawingFacade.isWindowDrawingDetached$ = of(true);
 
       const router = TestBed.inject(Router);
-      const spy = spyOn(router, 'navigate');
+      const spy = jest.spyOn(router, 'navigate');
 
       component.ngOnInit();
 
@@ -149,7 +150,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
       component.ngOnInit();
 
-      expect(coreTakeoffFacade.updateTakeoffCount).toHaveBeenCalledOnceWith(expectedCount);
+      expect(coreTakeoffFacade.updateTakeoffCount).toHaveBeenCalledWith(expectedCount);
     });
 
     it('updateTakeoffCountOnAnnotationDrawn should call coreTakeoffFacade.updateTakeoffCount with null when currentAnnotationLinkedQty emits without countedCount', () => {
@@ -161,7 +162,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
       component.ngOnInit();
 
-      expect(coreTakeoffFacade.updateTakeoffCount).toHaveBeenCalledOnceWith(null);
+      expect(coreTakeoffFacade.updateTakeoffCount).toHaveBeenCalledWith(null);
     });
 
     it('updateTakeoffCountOnAnnotationDrawn should call coreTakeoffFacade.updateTakeoffLength with updated quantity when currentAnnotationLinkedQty emits', () => {
@@ -175,7 +176,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
       component.ngOnInit();
 
-      expect(coreTakeoffFacade.updateTakeoffLength).toHaveBeenCalledOnceWith(expectedLength);
+      expect(coreTakeoffFacade.updateTakeoffLength).toHaveBeenCalledWith(expectedLength);
     });
 
     it('updateTakeoffCountOnAnnotationDrawn should call coreTakeoffFacade.updateTakeoffLength with null when currentAnnotationLinkedQty emits without countedLenght', () => {
@@ -187,19 +188,19 @@ describe('SplitWindowTakeoffComponent', () => {
 
       component.ngOnInit();
 
-      expect(coreTakeoffFacade.updateTakeoffLength).toHaveBeenCalledOnceWith(null);
+      expect(coreTakeoffFacade.updateTakeoffLength).toHaveBeenCalledWith(null);
     });
 
     [true, false].forEach((toggleTakeoff) => {
       it('should toggle Takeoff Bottom panel and Takeoff Toolbar when estimateTakeoffApi.toggleTakeoff$ emits', () => {
-        const spyOnDisableToolbar = spyOn(component.isTakeoffToolbarDisabled$, 'next');
-        const spyOnDisableBottomPanel = spyOn(component.isTakeoffBottomPanelDisabled$, 'next');
+        const spyOnDisableToolbar = jest.spyOn(component.isTakeoffToolbarDisabled$, 'next');
+        const spyOnDisableBottomPanel = jest.spyOn(component.isTakeoffBottomPanelDisabled$, 'next');
         estimateTakeoffApi.toggleTakeoff$ = of({ toggleTakeoff });
 
         component.ngOnInit();
 
-        expect(spyOnDisableToolbar).toHaveBeenCalledOnceWith(toggleTakeoff);
-        expect(spyOnDisableBottomPanel).toHaveBeenCalledOnceWith(toggleTakeoff);
+        expect(spyOnDisableToolbar).toHaveBeenCalledWith(toggleTakeoff);
+        expect(spyOnDisableBottomPanel).toHaveBeenCalledWith(toggleTakeoff);
       });
     });
   });
@@ -210,9 +211,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
       component.onSelectItemIdFromAuditTrail(selectedLineItemId);
 
-      expect(splitWindowDrawingFacade.selectAnnotationByEstimateLineItemId).toHaveBeenCalledOnceWith(
-        selectedLineItemId
-      );
+      expect(splitWindowDrawingFacade.selectAnnotationByEstimateLineItemId).toHaveBeenCalledWith(selectedLineItemId);
     });
   });
 
@@ -293,12 +292,12 @@ describe('SplitWindowTakeoffComponent', () => {
       { mode: TakeoffMode.Edit, isLinked: true, expectedWindowDrawingStatus: true },
     ].forEach((testCase) => {
       it('should toggle isTakeoffToolbarDisabled with correct value', () => {
-        const spy = spyOn(component.isTakeoffToolbarDisabled$, 'next');
+        const spy = jest.spyOn(component.isTakeoffToolbarDisabled$, 'next');
         coreTakeoffFacade.takeoffStarted$ = of({ mode: testCase.mode, isLinked: testCase.isLinked } as ActiveTakeoff);
 
         component.ngOnInit();
 
-        expect(spy).toHaveBeenCalledOnceWith(testCase.expectedWindowDrawingStatus);
+        expect(spy).toHaveBeenCalledWith(testCase.expectedWindowDrawingStatus);
       });
     });
   });
@@ -340,11 +339,11 @@ describe('SplitWindowTakeoffComponent', () => {
     });
 
     it('should toggle isTakeoffToolbarDisabled with false on takeoffFinished emit', () => {
-      const spy = spyOn(component.isTakeoffToolbarDisabled$, 'next');
+      const spy = jest.spyOn(component.isTakeoffToolbarDisabled$, 'next');
 
       takeoffFinishedSubject.next();
 
-      expect(spy).toHaveBeenCalledOnceWith(false);
+      expect(spy).toHaveBeenCalledWith(false);
     });
   });
 
@@ -356,11 +355,11 @@ describe('SplitWindowTakeoffComponent', () => {
     });
 
     it('should toggle isTakeoffToolbarDisabled with false on takeoffError emit', () => {
-      const spy = spyOn(component.isTakeoffToolbarDisabled$, 'next');
+      const spy = jest.spyOn(component.isTakeoffToolbarDisabled$, 'next');
 
       takeoffErrorSubject.next();
 
-      expect(spy).toHaveBeenCalledOnceWith(false);
+      expect(spy).toHaveBeenCalledWith(false);
     });
   });
 

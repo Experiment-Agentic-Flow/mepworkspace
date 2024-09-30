@@ -53,6 +53,7 @@
           [clearable]='false'
           labelForId="deliverTo"
           formControlName="deliverTo"
+          [items]="formattedAddresses"
         >
 
         </ng-select>
@@ -80,6 +81,7 @@
       </div>
       <div class="form-group submit-container">
         <button id='submitRequestButton' class='theme-button-primary w-100' type='submit'
+                [disabled]="isSubmitDisabled"
                 role="button"
                 (mousedown)='onFormSubmit()'>
           Submit request

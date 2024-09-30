@@ -1,12 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { filter, Observable, Subject, takeUntil } from 'rxjs';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-
 import { SearchService } from '../../services/search.service';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
-
 import { ProductCore, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  FILTER_INITIAL_STATE,
+  FiltersType,
+  GRID_COLUMN_COUNT_FOUR,
+  GRID_COLUMN_COUNT_THREE,
+} from '@hcworkspace/vendorweb3d/search/model';
 
 @Component({
   selector: 'mep-search',
@@ -16,19 +19,18 @@ import { ProductCore, ProductListConfig } from '@hcworkspace/vendorweb3d/shared/
 export class SearchComponent implements OnInit {
   private unsubscribe = new Subject<void>();
   toggleTreeView$: Observable<boolean>;
-
-  breadCrumbs$: Observable<Breadcrumb[]>;
+  gridColumnCount$: Observable<number>;
 
   productListConfig: ProductListConfig = {
     perPage: 60,
-    itemHeight: 354,
-    itemWidth: 275,
-    columns: 3,
-    rows: 2,
+    itemHeight: 164,
+    itemWidth: 276,
+    rows: 3,
     margin: 16,
   };
   startFrom = 0;
-  searchKey = 'valve';
+  searchKey = '';
+  areProductsLoading = true;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -38,6 +40,7 @@ export class SearchComponent implements OnInit {
 
   ngOnInit() {
     this.searchService.loadTreeData();
+    this.setDefaultFilters();
     this.searchFacade.selectSchedule$
       .pipe(
         takeUntil(this.unsubscribe),
@@ -47,29 +50,27 @@ export class SearchComponent implements OnInit {
         this.searchService.loadSchedule(selectedSchedule.id);
       });
     this.searchFacade.resetToggleTreeView();
-    this.breadCrumbs$ = this.searchFacade.searchBreadcrumbs$;
     this.toggleTreeView$ = this.searchFacade.toggleTreeView$;
-    this.setBreadcrumbs();
-    this.loadItems();
-  }
 
-  setBreadcrumbs() {
-    this.searchFacade.setSearchBreadcrumbs([
-      {
-        id: 'homePage',
-        name: 'Home Page',
-        path: '/homePage',
-      },
-      {
-        id: 'categories',
-        name: 'Categories',
-        path: '/search',
-      },
-    ]);
-  }
+    this.toggleTreeView$.subscribe((browseCategory) => {
+      const count = this.getColumnsCount(browseCategory);
+      this.searchFacade.setGridColumnCount(count);
+    });
 
-  onBreadcrumbChange($event: number) {
-    this.searchFacade.searchBreadcrumbsChanged($event);
+    this.gridColumnCount$ = this.searchFacade.gridColumnCount$;
+
+    this.searchFacade.allProducts$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
+      this.items = products.items;
+      this.startFrom = products.startIndex || 0;
+      this.searchKey = products.searchWords || this.searchKey;
+      this.areProductsLoading = products.loading;
+
+      //TODO: temporary solution; Remove it in the future when all necessary functionality is implemented;
+      if (!this.searchKey && !this.areProductsLoading) {
+        this.searchKey = 'valve';
+        this.loadItems();
+      }
+    });
   }
 
   onLoadNextProducts() {
@@ -78,12 +79,35 @@ export class SearchComponent implements OnInit {
   }
 
   loadItems() {
-    this.searchFacade.allProducts$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
-      this.items = products.items;
-    });
+    this.areProductsLoading = true;
+
     this.searchFacade.loadProducts(this.searchKey, this.startFrom, this.productListConfig.perPage);
   }
+
   ngOnDestroy(): void {
     this.unsubscribe.next();
+  }
+
+  startSearchProcess(searchQuery: string) {
+    const searchString = searchQuery.trim();
+
+    if (searchString) {
+      this.searchFacade.clearSearchResults();
+      this.startFrom = 0;
+      this.searchKey = searchString;
+
+      this.loadItems();
+    }
+  }
+
+  getColumnsCount(browseCategory) {
+    return browseCategory ? GRID_COLUMN_COUNT_THREE : GRID_COLUMN_COUNT_FOUR;
+  }
+
+  setDefaultFilters() {
+    const filtersModified: FiltersType = {
+      ...FILTER_INITIAL_STATE,
+    };
+    this.searchFacade.setFilters(filtersModified);
   }
 }
