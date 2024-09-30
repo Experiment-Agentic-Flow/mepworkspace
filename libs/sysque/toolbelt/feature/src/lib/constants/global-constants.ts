@@ -464,6 +464,7 @@ export class GlobalConstants {
   public static UpdateIsIgnoreValue = 'UpdateIsIgnoreValue';
   public static ValidateSelection = 'ValidateSelection';
   public static InitializeData = 'InitializeData';
+  public static UpdateCouplingAlignmentValue = 'UpdateCouplingAlignmentValue';
   public static ChangeDialogDimensions = 'ChangeDialogDimensions';
   public static HangerSpecifications = 'hangerSpecifications';
   public static GetCategories = 'GetCategories';
