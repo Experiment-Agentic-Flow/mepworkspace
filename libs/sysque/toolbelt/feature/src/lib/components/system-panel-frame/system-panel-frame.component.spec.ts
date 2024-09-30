@@ -203,12 +203,12 @@ describe('SystemPanelFrameComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should subscribe to rootPathChanged and call checkIfMissingFamilies when it emits true', () => {
-    const checkIfMissingFamiliesSpy = jest.spyOn(component, 'checkIfUnreferencedFamilies');
+  it('should subscribe to rootPathChanged and call checkIfUnreferencedFamilies when it emits true', () => {
+    const checkIfUnreferencedFamiliesSpy = jest.spyOn(component, 'checkIfUnreferencedFamilies');
 
     component.ngAfterViewInit();
 
-    expect(checkIfMissingFamiliesSpy).toHaveBeenCalledTimes(0);
+    expect(checkIfUnreferencedFamiliesSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should handle category changes and update local storage', (done) => {
@@ -216,6 +216,7 @@ describe('SystemPanelFrameComponent', () => {
     const event = { value: 'test' };
     const notifyGetFittingsListActionSpy = jest.spyOn(facade, 'notifyGetFittingsListAction');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+    jest.spyOn(facade, 'checkIfCurrentWindowIsDockable').mockReturnValue(true);
 
     component.dockedState.selectedSystem = 'system';
     component.onCategoryChanged(event);
@@ -1829,7 +1830,7 @@ describe('SystemPanelFrameComponent', () => {
     // Arrange
     const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.REORDERED_FITTINGS_SUCCESS,
-      newValue: 'system',
+      newValue: 'true',
     });
     const state: SysqueElectricalState = {
       selectedSystem: 'system',

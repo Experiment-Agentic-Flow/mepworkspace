@@ -16,14 +16,18 @@ import { JobsComponent } from './jobs.component';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { es } from 'date-fns/locale';
 
 describe('JobsComponent', () => {
   let component: JobsComponent;
   let fixture: ComponentFixture<JobsComponent>;
   let jobsPageConfig: JobsPageConfig;
   let stateService: StateService;
+  let estimatesApi: EstimatesApi;
 
   beforeEach(async () => {
+    const estimate = <Estimate>{ name: 'test-estimate', id: 'id-test' };
     jobsPageConfig = MockService(
       JobsPageConfig,
       JSON.stringify({
@@ -44,6 +48,11 @@ describe('JobsComponent', () => {
       selectEstimate: () => {},
     });
     spyOnAllFunctions(stateService);
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimate$: of(estimate),
+      clearSelectedEstimate: jasmine.createSpy('clearSelectedEstimate') as any,
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -71,6 +80,7 @@ describe('JobsComponent', () => {
               provide: JobsPageConfig,
               useValue: jobsPageConfig,
             },
+            { provide: EstimatesApi, useValue: estimatesApi },
           ],
         },
       })
@@ -169,6 +179,35 @@ describe('JobsComponent', () => {
       });
   });
 
+  describe('ngOnInit', () => {
+    it('should set isCreateJobPopUpVisible to true if the selectedEstimate and isEditJobClicked are set', () => {
+      createComponent();
+      component.isCreateJobPopUpVisible = false;
+      component.isOnEditJob$.next(true);
+      const estimate = <Estimate>{ name: 'test-estimate', id: 'id-test' };
+      fixture.detectChanges();
+
+      expect(component.isCreateJobPopUpVisible).toBeTrue();
+      expect(component.selectedEstimate).toEqual(estimate);
+    });
+
+    it('should set isOnManageEstimate to true if isEditJobClicked is true', () => {
+      createComponent();
+      component.isOnManageEstimate = false;
+      component.isOnEditJob$.next(true);
+
+      expect(component.isOnManageEstimate).toBeTrue();
+    });
+
+    it('isOnManageEstimate should remain as false if selectedEstimates$ is undefined', () => {
+      createComponent();
+      component.isOnEditJob$.next(false);
+      estimatesApi.selectedEstimate$ = of(undefined);
+
+      expect(component.isOnManageEstimate).toBeFalse();
+    });
+  });
+
   describe('onCreateEstimate', () => {
     it('should set isCreateJobPopUpVisible to true', () => {
       createComponent();
@@ -188,6 +227,7 @@ describe('JobsComponent', () => {
       component.onCloseCreateJobPopup();
 
       expect(component.isCreateJobPopUpVisible).toEqual(false);
+      expect(estimatesApi.clearSelectedEstimate).toHaveBeenCalled();
     });
   });
 
@@ -256,6 +296,34 @@ describe('JobsComponent', () => {
 
       const title = fixture.debugElement.query(By.css('#jobsTitle'));
       expect(title).toBeFalsy();
+    });
+  });
+
+  describe('onEditEstimate', () => {
+    it('should trigger a selectEstimate action', () => {
+      createComponent();
+      const expectedEstimate = {
+        id: '123587',
+      } as Estimate;
+      component.onEditEstimate(expectedEstimate);
+
+      expect(stateService.selectEstimate).toHaveBeenCalledOnceWith(expectedEstimate.id);
+    });
+  });
+
+  describe('canDeactivate', () => {
+    it('should check if component can be deactivated', () => {
+      createComponent();
+      component.isOnManageEstimate = true;
+
+      expect(component.canDeactivate()).toBeFalse();
+    });
+
+    it('should check if component cannot be deactivated', () => {
+      createComponent();
+      component.isOnManageEstimate = false;
+
+      expect(component.canDeactivate()).toBeTrue();
     });
   });
 });

@@ -1,10 +1,9 @@
 import { Component, computed, input } from '@angular/core';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import {
-  isDetectedInUseNotVerified,
-  getDrawingScaleDetectionStatus,
-} from '../../services/scale-detection.utils';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { BehaviorSubject } from 'rxjs';
+import { isDetectedInUseNotVerified } from '../../services/scale-detection.utils';
 
 @Component({
   selector: 'mep-found-scale-ai-notification',
@@ -12,13 +11,26 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
   styleUrl: './found-scale-ai-notification.component.scss',
 })
 export class FoundScaleAiNotificationComponent {
+  private readonly SKIP_STORAGE_KEY = 'skipFoundAIScalePopup';
+  private readonly showAgain = !this.sessionStorage.get<boolean>(this.SKIP_STORAGE_KEY);
+  private checked = false;
+
   readonly activeDrawing = input<Drawing>(undefined);
   readonly isDetectedInUseNotVerified = computed(() => isDetectedInUseNotVerified(this.activeDrawing()));
+  readonly showAgain$ = new BehaviorSubject<boolean>(this.showAgain);
 
-  constructor(private drawingFacade: DrawingsFacade) {
-  }
+  constructor(
+    private drawingFacade: DrawingsFacade,
+    private sessionStorage: SessionStorageService
+  ) {}
 
   onCancelClicked() {
     this.drawingFacade.setScaleDetectionVerified(this.activeDrawing().id, true);
+    this.sessionStorage.set(this.SKIP_STORAGE_KEY, this.checked);
+    this.showAgain$.next(!this.checked);
+  }
+
+  onChecked() {
+    this.checked = !this.checked;
   }
 }

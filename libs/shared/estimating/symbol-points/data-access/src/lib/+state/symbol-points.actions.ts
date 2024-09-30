@@ -1,4 +1,8 @@
-import { SymbolPoint, SymbolPointCompanySetting } from '@hcworkspace/shared/estimating/symbol-points/model';
+import {
+  SymbolPoint,
+  SymbolPointCompanySetting,
+  SymbolPointUpdateRequest,
+} from '@hcworkspace/shared/estimating/symbol-points/model';
 import { createAction, props } from '@ngrx/store';
 
 export enum SymbolPointsActionTypes {
@@ -23,6 +27,10 @@ export enum SymbolPointsActionTypes {
   deleteCompanySymbolPoints = '[Symbol Points] Delete Company Symbol Points',
   deleteCompanySymbolPointsSuccess = '[Symbol Points] Delete Company Symbol Points Success',
   deleteCompanySymbolPointsFailure = '[Symbol Points] Delete Company Symbol Points Failure',
+
+  updateCustomCompanySymbolPoint = '[Symbol Points] Update Custom Company Symbol Point',
+  updateCustomCompanySymbolPointSuccess = '[Symbol Points] Update Custom Company Symbol Point Success',
+  updateCustomCompanySymbolPointFailure = '[Symbol Points] Update Custom Company Symbol Point Failure',
 }
 
 export const loadSymbolPoints = createAction(SymbolPointsActionTypes.loadAllSymbolPoints);
@@ -79,3 +87,17 @@ export const deleteCompanySymbolPointsSuccess = createAction(
 );
 
 export const deleteCompanySymbolPointsFailure = createAction(SymbolPointsActionTypes.deleteCompanySymbolPointsFailure);
+
+export const updateCustomCompanySymbolPoint = createAction(
+  SymbolPointsActionTypes.updateCustomCompanySymbolPoint,
+  props<{ symbolPointUpdateRequest: SymbolPointUpdateRequest }>()
+);
+
+export const updateCustomCompanySymbolPointSuccess = createAction(
+  SymbolPointsActionTypes.updateCustomCompanySymbolPointSuccess,
+  props<{ symbolPointUpdateRequest: SymbolPointUpdateRequest }>()
+);
+
+export const updateCustomCompanySymbolPointFailure = createAction(
+  SymbolPointsActionTypes.updateCustomCompanySymbolPointFailure
+);

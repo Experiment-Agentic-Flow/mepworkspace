@@ -63,6 +63,7 @@ describe('ConvertOptionsComponent', () => {
   facade.validateSelection = jest.fn().mockReturnValue(of(ConvertOptionReturnCodes.Success));
   facade.registerControllers = jest.fn();
   facade.updateLocalStorage = jest.fn();
+  facade.updateCouplingAlignment = jest.fn();
 
   beforeEach(async () => {
     mockActivatedRoute = {
@@ -158,7 +159,7 @@ describe('ConvertOptionsComponent', () => {
     component.getButtonContent();
 
     // Assert
-    expect(component.btnContent).toBe(GlobalConstants.Place);
+    expect(component.buttonContent).toBe(GlobalConstants.Place);
   });
 
   it('should initialize data', () => {
@@ -472,6 +473,7 @@ describe('ConvertOptionsComponent', () => {
   it('should change alignment', () => {
     // Arrange
     const event = { value: GlobalConstants.AlignedCouplingButton };
+    const spy = jest.spyOn(facade, 'updateCouplingAlignment');
 
     component.selectedAlignment = GlobalConstants.OptimizedCouplingButton;
 
@@ -480,5 +482,6 @@ describe('ConvertOptionsComponent', () => {
 
     // Assert
     expect(component.selectedAlignment).toBe(GlobalConstants.AlignedCouplingButton);
+    expect(spy).toHaveBeenCalledWith(true);
   });
 });

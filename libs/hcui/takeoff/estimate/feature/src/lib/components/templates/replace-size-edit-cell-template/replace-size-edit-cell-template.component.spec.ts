@@ -41,7 +41,7 @@ describe('ReplaceSizeEditCellTemplateComponent', () => {
   it('should set "selectedItemData" to value of "selectedLineItem$" from EstimateTakeoffFacade', () => {
     const estimateLineItem: EstimateLineItem = <EstimateLineItem>{ id: '1' };
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    spyOnProperty(estimateTakeoffFacade, 'selectedLineItem$').and.returnValue(of(estimateLineItem));
+    jest.spyOn(estimateTakeoffFacade, 'selectedLineItem$', 'get').mockReturnValue(of(estimateLineItem));
 
     const fixture = TestBed.createComponent(ReplaceSizeEditCellTemplateComponent);
     const component = fixture.componentInstance;
@@ -53,7 +53,7 @@ describe('ReplaceSizeEditCellTemplateComponent', () => {
   it('should call "setSelectedLineItemSize" from EstimateTakeoffFacade on onSizeChanged and set sizeString', () => {
     const size = { value: '1/4' };
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const setSelectedLineItemSizeSpy = spyOn(estimateTakeoffFacade, 'setSelectedLineItemSize');
+    const setSelectedLineItemSizeSpy = jest.spyOn(estimateTakeoffFacade, 'setSelectedLineItemSize');
 
     const fixture = TestBed.createComponent(ReplaceSizeEditCellTemplateComponent);
     const component = fixture.componentInstance;
@@ -90,7 +90,7 @@ describe('ReplaceSizeEditCellTemplateComponent', () => {
     it('should set "showMultipleSizes" to true if selectedItem has multiple sizes and it is not a Custom item and to false otherwise', () => {
       const estimateLineItem: EstimateLineItem = <EstimateLineItem>{ id: '1' };
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      spyOnProperty(estimateTakeoffFacade, 'selectedLineItem$').and.returnValue(
+      jest.spyOn(estimateTakeoffFacade, 'selectedLineItem$', 'get').mockReturnValue(
         of(testCase.selectedItemData as EstimateLineItem)
       );
 
