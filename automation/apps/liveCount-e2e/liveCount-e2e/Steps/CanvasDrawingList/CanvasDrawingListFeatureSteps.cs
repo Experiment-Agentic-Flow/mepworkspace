@@ -122,22 +122,29 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
     [Then(@"estimator verifies all drawings are present on the canvas side panel drawing list")]
     public void ThenEstimatorVerifiesAllDrawingsArePresentOnTheCanvasSidePanelDrawingList()
     {
-      //Assert.Equal(drawingNames, _canvasLeftHandNavigationToolbarPage.ReturnTextOfAllCanvasDrawingListDrawingName());
+      string[] drawingNames = { "MultiPageDrawing1", "MultiPageDrawing2", "MultiPageDrawing3", "MultiPageDrawing4" };
+      Assert.Equal(drawingNames, _canvasLeftHandNavigationToolbarPage.ReturnTextOfAllCanvasDrawingListDrawingName());
     }
 
-    [Then(@"the estimator that the detached drawing window icon is present on the canvas side panel drawing list")]
-    public void ThenTheEstimatorThatTheDetachedDrawingWindowIconIsPresentOnTheCanvasSidePanelDrawingList()
+    [Then(@"the estimator verifies that the detached drawing window icon is present on the canvas side panel drawing list")]
+    public void ThenTheEstimatorVerifiesThatTheDetachedDrawingWindowIconIsPresentOnTheCanvasSidePanelDrawingList()
     {
-      //
+      for (int i = 0; i <= 3; i++) // Loop through window numbers 0 to 3 for the 4-page PDF drawing
+      {
+        // Generate the locator : id = detachedWindow + windowNumber
+        var windowLocator = _canvasLeftHandNavigationToolbarPage.GetDetachedDrawingButtonLocator(i);
+
+        Assert.True(_canvasLeftHandNavigationToolbarPage.IsVisibleDetachedDrawingButton(windowLocator));
+      }
     }
 
     [When(@"the estimator verifies the active drawing receives focus on the canvas side panel drawing list")]
     public void WhenTheEstimatorVerifiesTheActiveDrawingReceivesFocusOnTheCanvasSidePanelDrawingList()
     {
-      //drawingNames[]
-      //_canvasSetupHelper.CreateJobUploadMultipleDrawings();
-      //_graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      //_canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
+      Assert.True(_canvasLeftHandNavigationToolbarPage.IsVisibleActiveDrawingSidePanel());
     }
 
     #endregion Scenario: Upload multi page drawing and verify all drawing are present with detached window icon on canvas side panel drawing list
