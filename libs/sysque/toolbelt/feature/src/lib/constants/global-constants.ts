@@ -454,6 +454,7 @@ export class GlobalConstants {
   public static DrawingCommand = 'OnDrawingCommand';
   public static CheckCustomContentFamilies = 'CheckIfMissingCustomFamilies';
   public static DownloadCustomContentFamilies = 'DownloadCustomContentFamilies';
+  public static CheckMissingFamilies = 'CheckIfMissingFamilies';
   public static DownloadMissingFamilies = 'DownloadMissingFamilies';
   public static CheckUnreferencedFamilies = 'CheckIfUnreferencedFamilies';
   public static DownloadUnreferencedFamilies = 'DownloadUnreferencedFamilies';
@@ -722,10 +723,8 @@ export class GlobalConstants {
   public static BodyForUpdateGenericFittings = 'Do you want to update generic fittings? It takes a bit of time depending on the number of generic families and internet speed.';
   public static BodyForUpdateGenericFittingsError = 'Unable to download generic families';
   public static GenericFamilies = 'Generic families';
-  public static UnreferencedFamiliesType = 'Unreferenced families';
   public static MissingFamiliesType = 'Missing families';
-  public static NoUnreferencedFamiliesTitle = 'Download unreference families';
-  public static NoUnreferencedFamiliesBody = 'Unreferenced families not found';
+  public static NoMissingFamiliesBody = 'No missing families found';
   public static UnableToDownloadGenericFamiliesTitle = 'Unable to download generic families';
   public static UnableToDownloadGenericFamiliesBody = 'Please contact administrator';
   public static TitleForEditDuplicateElectricalItem = 'New Electrical Type creation';

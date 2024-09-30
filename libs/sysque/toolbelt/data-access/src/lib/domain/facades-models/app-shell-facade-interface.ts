@@ -24,8 +24,7 @@ export interface IAppShellFacade {
   sendPopupRoutingAction(itemName: any, width: number, height: number): void;
   updateLocalStorage(key: string, value: any): void;
   updateGenericFittings(): Observable<DownloadFamiliesReturnCodes>;
-  downloadUnreferencedFamilies(systemName: string): Observable<boolean>;
-  checkIfUnreferencedFamilies(systemName: string): Promise<DownloadFamiliesReturnCodes>;
+  checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes>;
   getLocalStorage(key: string): any;
 }
 

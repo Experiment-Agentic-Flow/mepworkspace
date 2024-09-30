@@ -66,13 +66,12 @@ describe('AppShellComponent', () => {
     getLocalStorage: jest.fn(),
     onDoneAction: jest.fn(),
     dispatchShowSysquePopupAction: jest.fn(),
+    checkIfMissingFamilies: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
     checkInvalidShortcuts: jest.fn().mockReturnValue(ElectricalSettingsReturnCodes.Success),
     sendPopupRoutingAction: jest.fn(),
     updateLocalStorage: jest.fn(),
     getExistingFittings: jest.fn(),
-    checkIfUnreferencedFamilies: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
-    downloadUnreferencedFamilies: jest.fn().mockReturnValue(true),
     updateGenericFittings: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Error))
   };
 
@@ -2515,34 +2514,13 @@ describe('AppShellComponent', () => {
     expect(component.dialogBody).toBe(GlobalConstants.BodyForUpdateGenericFittings);
   });
 
-  it('should handle DOWNLOAD_MISSING_FAMILIES event when no unreferenced families found', () => {
+  it('should handle DOWNLOAD_MISSING_FAMILIES event when no missing families found', () => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.DOWNLOAD_MISSING_FAMILIES,
       newValue: JSON.stringify('true'),
     });
-    const dockedState: SysqueElectricalState = {
-      systemList: [],
-      categoryList: [],
-      fittingList: [],
-      selectedCategory: '',
-      selectedSystem: 'system',
-      checkBoxConfigs: [],
-      isHangerNeeded: false,
-      isCableTrayClearanceNeeded: false,
-      showCategoryList: false,
-      showAddFittingBtn: false,
-      onlyFittingProcess: false,
-      processingEnabled: undefined,
-      showNonStandard: undefined,
-      cableTrayNumberText: [],
-      projectName: '',
-      projectAndPanelName: [],
-      wirefillSpec: '',
-      panelName: ''
-    };
-    jest.spyOn(appShellFacade, 'getLocalStorage').mockReturnValue(dockedState);
-    jest.spyOn(appShellFacade, 'checkIfUnreferencedFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+    jest.spyOn(appShellFacade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.NotDownload));
     jest.spyOn(acrylicSurfaceService, 'hide');
     
     // Act
@@ -2550,10 +2528,7 @@ describe('AppShellComponent', () => {
     
     // Assert
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
-    expect(component.areMissing).toBeTruthy();
-    expect(component.isDisapprovalButtonDisabled).toBeFalsy();
-    expect(component.dialogTitle).toBe(GlobalConstants.DownloadUnreferencedFamiliesTitle);
-    expect(component.dialogBody).toBe(GlobalConstants.DownloadUnreferencedFamiliesBody);
+    expect(component.areMissing).toBeFalsy();
   });
 
   it('should handle DOWNLOAD_MISSING_FAMILIES event when unreferenced families found', () => {
@@ -2562,28 +2537,7 @@ describe('AppShellComponent', () => {
       key: GlobalConstants.DOWNLOAD_MISSING_FAMILIES,
       newValue: JSON.stringify('true'),
     });
-    const dockedState: SysqueElectricalState = {
-      systemList: [],
-      categoryList: [],
-      fittingList: [],
-      selectedCategory: '',
-      selectedSystem: 'system',
-      checkBoxConfigs: [],
-      isHangerNeeded: false,
-      isCableTrayClearanceNeeded: false,
-      showCategoryList: false,
-      showAddFittingBtn: false,
-      onlyFittingProcess: false,
-      processingEnabled: undefined,
-      showNonStandard: undefined,
-      cableTrayNumberText: [],
-      projectName: '',
-      projectAndPanelName: [],
-      wirefillSpec: '',
-      panelName: ''
-    };
-    jest.spyOn(appShellFacade, 'getLocalStorage').mockReturnValue(dockedState);
-    jest.spyOn(appShellFacade, 'checkIfUnreferencedFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.NotDownload));
+    jest.spyOn(appShellFacade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
     jest.spyOn(acrylicSurfaceService, 'hide');
     
     // Act
@@ -2591,9 +2545,9 @@ describe('AppShellComponent', () => {
     
     // Assert
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
-    expect(component.isError).toBeTruthy();
-    expect(component.dialogTitle).toBe(GlobalConstants.NoUnreferencedFamiliesTitle);
-    expect(component.dialogBody).toBe(GlobalConstants.NoUnreferencedFamiliesBody);
+    expect(component.areMissing).toBeTruthy();
+    expect(component.dialogTitle).toBe(GlobalConstants.DownloadMissingFamiliesTitle);
+    expect(component.dialogBody).toBe(GlobalConstants.DownloadMissingFamiliesBody);
   });
 
   it('should handle DOWNLOAD_GENERIC_FAMILIES event', fakeAsync(() => {
@@ -2700,52 +2654,6 @@ describe('AppShellComponent', () => {
     
     expect(component.dialogTitle).toBe(GlobalConstants.TitleForUnableToDownloadMissingFamilies);
     expect(component.dialogBody).toBe(GlobalConstants.BodyForUnableToDownloadMissingFamilies);
-  }));
-
-  it('should download unreferenced families', fakeAsync(() => {
-    // Arrange
-    component.confirmationButton = GlobalConstants.Yes;
-    component.downloadType = GlobalConstants.UnreferencedFamiliesType;
-    component.selectedSystem = 'system';
-    jest.spyOn(appShellFacade, 'downloadUnreferencedFamilies').mockReturnValue(of(true));
-    jest.spyOn(appShellFacade, 'updateLocalStorage');
-
-    // Act
-    component.onConfirmationClick();
-
-    // Assert
-    expect(component.isLoading).toBeTruthy();
-    expect(component.progressBarTitle).toBe(GlobalConstants.Downloading);
-    expect(component.progressBarBody).toBe(GlobalConstants.UnreferencedFamilies + component.selectedSystem);
-
-    tick(1501);
-    discardPeriodicTasks();
-    fixture.detectChanges();
-    
-    expect(appShellFacade.updateLocalStorage).toHaveBeenCalled();
-  }));
-
-  it('should fail download unreferenced families', fakeAsync(() => {
-    // Arrange
-    component.confirmationButton = GlobalConstants.Yes;
-    component.downloadType = GlobalConstants.UnreferencedFamiliesType;
-    component.selectedSystem = 'system';
-    jest.spyOn(appShellFacade, 'downloadUnreferencedFamilies').mockReturnValue(of(false));
-
-    // Act
-    component.onConfirmationClick();
-
-    // Assert
-    expect(component.isLoading).toBeTruthy();
-    expect(component.progressBarTitle).toBe(GlobalConstants.Downloading);
-    expect(component.progressBarBody).toBe(GlobalConstants.UnreferencedFamilies + component.selectedSystem);
-
-    tick(1501);
-    discardPeriodicTasks();
-    fixture.detectChanges();
-    
-    expect(component.dialogTitle).toBe(GlobalConstants.TitleForUnableToDownloadUnreferencedamilies);
-    expect(component.dialogBody).toBe(GlobalConstants.BodyForUnableToDownloadUnreferencedFamilies);
   }));
 
   it('should download generic families', fakeAsync(() => {

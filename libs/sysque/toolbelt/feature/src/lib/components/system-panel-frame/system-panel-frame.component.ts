@@ -459,7 +459,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         }
 
         if (this.selectedCategory !== undefined) {
-          this.facade.notifyGetFittingsListAction(this.system, this.selectedCategory, this.facade.getSysQueConnectOnState());
+          this.facade.notifyGetFittingsListAction(
+            this.system,
+            this.selectedCategory,
+            this.facade.getSysQueConnectOnState()
+          );
         }
 
         this.dockedState.selectedCategory = this.selectedCategory;
@@ -513,14 +517,18 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public onCategoryChanged(e: any): void {
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     if (e.value === undefined) {
       return;
     }
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.selectedCategory = e.value;
     this.fittingList$ = of([]);
 
-    this.facade.notifyGetFittingsListAction(this.dockedState.selectedSystem, e.value, this.facade.getSysQueConnectOnState());
+    this.facade.notifyGetFittingsListAction(
+      this.dockedState.selectedSystem,
+      e.value,
+      this.facade.getSysQueConnectOnState()
+    );
 
     this.dockedState.selectedCategory = e.value;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
@@ -628,7 +636,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         }
         break;
       case GlobalConstants.REORDERED_FITTINGS_SUCCESS:
-        this.storageEventForFittings(event.newValue);
+        if (event.newValue === 'true') {
+          this.storageEventForFittings();
+        }
         break;
       case GlobalConstants.LINE_GRAPHICS_SUCCESS:
         this.onCategoryChanged({ value: this.selectedCategory });
@@ -666,10 +676,10 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       case GlobalConstants.RELOAD_FITTINGS:
         if (event.newValue !== null && JSON.parse(event.newValue) === true && event.newValue !== undefined) {
           this.facade.notifyGetFittingsListAction(this.system, this.selectedCategory, false);
-        break;
+          break;
         }
     }
-}  
+  }
 
   //#region Systems operations
 
@@ -836,20 +846,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
   /**
    * Updates the fittings list when the fittings were reordered
-   * @param system - the system where the fittings were reordered
    */
-  private storageEventForFittings(system: string): void {
-    // If the system where the fittings were reordered is not the selected system, then do nothing
-    if (system !== this.dockedState.selectedSystem) {
-      return;
-    }
-
-    // If the selected category is not the one where the fittings were reordered, then do nothing
-    if (this.dockedState.selectedCategory !== this.dockedState.categoryList[0].tabName) {
-      return;
-    }
-
-    // If the selected system and category are the ones where the fittings were reordered, then update the fittings list
+  private storageEventForFittings(): void {
+    // Refresh the fittings list
     this.onCategoryChanged({ value: this.dockedState.selectedCategory });
   }
 
@@ -937,10 +936,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public onRightClick(e: MouseEvent): void {
-    if (
-      this.selectedItems.length > 0 &&
-      (e.target as Element).tagName.toLowerCase() !== 'img'
-    ) {
+    if (this.selectedItems.length > 0 && (e.target as Element).tagName.toLowerCase() !== 'img') {
       this.showRightClickMenu = true;
       e.preventDefault();
     } else {
@@ -965,7 +961,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       .subscribe((data) => {
         this.selectedItems = data;
       });
-    if (!this.selectedItems.some((item) => item.id === e.id && item.name === e.name && item.fittingType === e.fittingType)) {
+    if (
+      !this.selectedItems.some((item) => item.id === e.id && item.name === e.name && item.fittingType === e.fittingType)
+    ) {
       this.selectedItems.push(e);
     }
     this.srcSelectedSystem = this.dockedState.selectedSystem;
