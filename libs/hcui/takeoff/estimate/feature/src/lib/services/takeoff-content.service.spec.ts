@@ -211,6 +211,9 @@ describe('TakeoffContentService', () => {
           assemblyItemFrequency: 1,
           laborOrigin: LaborOrigin.CompanyDefined,
           laborType: LaborUnits.TrimbleLabor,
+          itemProps: {
+            upc: '12345',
+          },
         } as ContentItem;
       };
 
@@ -241,6 +244,7 @@ describe('TakeoffContentService', () => {
                 material: 'material',
                 color: 'color',
                 finish: 'finish',
+                upc: '12345',
               },
               itemDescription: 'item-description',
               itemId: 'item-id',
@@ -398,7 +402,7 @@ describe('TakeoffContentService', () => {
         it('should put discount multiplier to 1 when was not set in content provider', () => {
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
           estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
-  
+
           const stateService = TestBed.inject(StateService);
           const mockContent = {
             ...getMockContentItem(),
@@ -412,10 +416,10 @@ describe('TakeoffContentService', () => {
               },
             },
           ]);
-  
+
           const subject = TestBed.inject(TakeoffContentService);
           subject.prepareContentForTakeoff('item-id', Catalog.Custom);
-  
+
           expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(
             jasmine.objectContaining({
               id: jasmine.any(String),
@@ -427,7 +431,7 @@ describe('TakeoffContentService', () => {
               discountMultiplier: 1,
             })
           );
-        });  
+        });
       });
 
       [
