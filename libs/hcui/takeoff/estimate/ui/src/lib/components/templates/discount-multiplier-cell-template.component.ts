@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
@@ -8,10 +9,10 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
       [ngClass]="{
-        'cell-value-manually-changed': isCellManuallyChanged(cell)
+        'cell-value-manually-changed': isCellManuallyChanged(cell),
       }"
     >
-      <span *ngIf="cell.data.unitPrice > 0">
+      <span *ngIf="displayCellWithValues(cell)">
         {{ cell.data.discountMultiplier | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
       </span>
     </div>
@@ -20,4 +21,8 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 export class DiscountMultiplierCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
+
+  displayCellWithValues(cell: any): boolean {
+    return cell.data.unitPrice > 0 && !(cell.data.catalog === Catalog.Typical);
+  }
 }
