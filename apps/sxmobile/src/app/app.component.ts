@@ -44,7 +44,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private renderer: Renderer2,
     private el: ElementRef,
     private activatedRoute: ActivatedRoute,
-    private navigationFacade: NavigationFacade,
+    public navigationFacade: NavigationFacade,
   ) {}
 
   get isQuickListRoute(): boolean {
@@ -68,11 +68,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.subscribeOnSearch();
     this.subscribeOnQuickListItemCount();
     this.updateBadge(0);
-    this.navigationFacade.isSidebarExpanded$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((expanded) => {
-        this.isSidebarExpanded = expanded;
-      });
+    this.navigationFacade.setIsSidebarExpanded(false);
   }
 
   private subscribeOnProjectId() {
