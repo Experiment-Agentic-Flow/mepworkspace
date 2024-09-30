@@ -17,6 +17,7 @@ import { ProjectDataParamInfo } from '../../models/add-project-data-params-info'
 import { GlobalConstants } from '../../constants/global-constants';
 import { ProjectParameterInfo } from '../../models/add-project-parameter-info';
 import { ProjectDataReturnCodes } from '../../models/project-data-return-codes';
+import { SysqueRadioButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-radio-button-vm';
 
 @Component({
   selector: 'sysque-add-project-parameter',
@@ -49,6 +50,7 @@ export class AddProjectParameterComponent implements OnInit {
   public selectedParameterCategories: string[] = [];
   public isProjectParameter: boolean = true;
   public projectParameterInfo: ProjectParameterInfo;
+  occurrenceItems: SysqueRadioButtonVM[] = [];
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
@@ -60,6 +62,10 @@ export class AddProjectParameterComponent implements OnInit {
    */
   public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
+    this.occurrenceItems = [
+      { label: 'Shared', isChecked: true },
+      { label: 'Project', isChecked: false },
+      ];
     this.getParamCategories();
     this.getDiscipline();
     this.getParameterGroups();
