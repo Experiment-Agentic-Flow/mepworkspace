@@ -40,6 +40,28 @@ describe('SearchFacade', () => {
     });
   });
 
+  describe('searchFailed$', () => {
+    [true, false].forEach((testCase) => {
+      it('should return the current status of search', (done) => {
+        const mockStore = TestBed.inject(ScopedStore);
+        mockStore.select = jasmine.createSpy('select').and.callFake((selector) => {
+          if (selector.name === SearchQuery.getSearchFailed.name) {
+            return of(testCase);
+          }
+
+          return EMPTY;
+        });
+
+        const subject = TestBed.inject(SearchFacade);
+
+        subject.searchFailed$.subscribe((result) => {
+          expect(result).toEqual(testCase);
+          done();
+        });
+      });
+    });
+  });
+
   describe('pageSize$', () => {
     it('should return the current page size', () => {
       const mockStore = TestBed.inject(ScopedStore);

@@ -16,7 +16,6 @@ describe('AssembliesContentProvider', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let trimbleContentExplorerApi: TrimbleContentExplorerApi;
 
-
   beforeEach(() => {
     const assemblySearchServiceStub = MockService(AssemblySearchService);
 
@@ -245,9 +244,7 @@ describe('AssembliesContentProvider', () => {
           assemblyItemCalculationBase: undefined,
         };
 
-        spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(
-          Promise.resolve([])
-        );
+        spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(Promise.resolve([]));
 
         subject.getContentDetails('42336').subscribe(() => {
           expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties).toHaveBeenCalledOnceWith(
@@ -275,13 +272,42 @@ describe('AssembliesContentProvider', () => {
           })
         );
 
-        spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(
-          Promise.resolve([])
-        );
+        spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(Promise.resolve([]));
 
         subject.getContentDetails('42336').subscribe(() => {
           expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties).not.toHaveBeenCalled();
           done();
+        });
+      });
+
+      it('should catch error and reject Promise from updateContentItemsWithCustomProperties', (done) => {
+        featureFlagsApi.featureTopazUserPricing$ = of(true);
+        (laborUnits$ as BehaviorSubject<LaborUnits>).next(LaborUnits.NECADifficult);
+
+        const subject = TestBed.inject(AssembliesContentProvider);
+        const searchService = TestBed.inject(AssemblySearchService);
+
+        searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(
+          of({
+            assemblyId: '42336',
+            name: '100A 480V SERVICE',
+            components: [
+              {
+                productName: 'Test1',
+                componentId: '99',
+              },
+            ],
+          })
+        );
+        spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.rejectWith(new Error());
+        
+        const promiseSpy = spyOn(Promise, 'reject');
+
+        subject.getContentDetails('42336').subscribe({
+          error: (error) => {
+            expect(promiseSpy).toHaveBeenCalled();
+            done();
+          },
         });
       });
     });

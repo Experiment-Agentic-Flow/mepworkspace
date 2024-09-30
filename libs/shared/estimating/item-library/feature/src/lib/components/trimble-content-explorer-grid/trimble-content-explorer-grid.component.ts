@@ -41,6 +41,7 @@ import isEqual from 'lodash/isEqual';
 import { BehaviorSubject, Observable, filter, first, map, raceWith } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
+import { MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
 
 
 @Component({
@@ -95,7 +96,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     private trimbleContentExplorerFacade: TrimbleContentExplorerFacade,
     private regionService: RegionService,
     private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService,
-    private viewContainerRef: ViewContainerRef
+    private viewContainerRef: ViewContainerRef,
+    private mepGridHelperService: MEPGridHelperService,
   ) {
     this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.extendedDataLoadedSuccessfully = value;
@@ -255,20 +257,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
   }
 
-  private displayUnableLoadDataWarning = () => {
-    const component = this.resultsGrid.dxGrid.instance;
-    const noDataSpan = component?.element().querySelector('.dx-datagrid-nodata');
-    noDataSpan.classList.remove('dx-hidden');
-    noDataSpan.innerHTML = '';
-
-    const view = this.viewContainerRef.createEmbeddedView(this.unableLoadDataTemplate);
-
-    //Append the template content to the specified element
-    view.rootNodes.forEach((node) => {
-      noDataSpan.appendChild(node);
-    });
-  };
-
   private addTrimbleContentExplorerGridColumns(columns: MEPColumnOptions[]): MEPColumnOptions[] {
     const trimbleContentExplorerGridColumns = this.trimbleContentExplorerGridColumnDefinition.getColumns();
 
@@ -367,7 +355,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     return this.trimbleContentExplorerHelperService.extendDiscoveryItemsWithCustomProperties(
       topazData,
       shouldRefresh,
-      this.displayUnableLoadDataWarning
+      () => { this.mepGridHelperService.replaceNoDataElement(this.resultsGrid.dxGrid.instance, this.viewContainerRef, this.unableLoadDataTemplate) }
     );
   }
 

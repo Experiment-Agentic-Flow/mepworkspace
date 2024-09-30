@@ -8,7 +8,7 @@ import {
   ViewChild,
   ViewContainerRef,
 } from '@angular/core';
-import { MEPGridComponent, createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, createSelectionOptions, MEPGridOptions, MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
@@ -58,7 +58,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   constructor(
     private translocoService: TranslocoService,
-    private viewContainerRef: ViewContainerRef
+    private viewContainerRef: ViewContainerRef,
+    private mepGridHelperService: MEPGridHelperService,
   ) {}
 
   ngOnInit(): void {
@@ -93,7 +94,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
                 take(1),
                 map((result) => {
                   if (this.showDataLoadError) {
-                    this.displayUnableLoadDataWarning();
+                    this.mepGridHelperService.replaceNoDataElement(this.resultsGrid.dxGrid.instance, this.viewContainerRef, this.unableLoadDataTemplate)
                     throw new Error('Unable to load data');
                   }
                   return result;
@@ -239,18 +240,4 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       this.componentBusy.emit(isBusy);
     }
   }
-
-  private displayUnableLoadDataWarning = () => {
-    const component = this.resultsGrid.dxGrid.instance;
-    const noDataSpan = component?.element().querySelector('.dx-datagrid-nodata');
-    noDataSpan.classList.remove('dx-hidden');
-    noDataSpan.innerHTML = '';
-
-    const view = this.viewContainerRef.createEmbeddedView(this.unableLoadDataTemplate);
-
-    //Append the template content to the specified element
-    view.rootNodes.forEach((node) => {
-      noDataSpan.appendChild(node);
-    });
-  };
 }

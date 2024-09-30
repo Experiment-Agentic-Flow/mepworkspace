@@ -740,6 +740,39 @@ describe('WorkbenchAssembliesContentProvider', () => {
           done();
         });
       });
+
+      it('should catch error and reject Promise from updateContentItemsWithCustomProperties', (done) => {
+        featureFlagApi.featureTopazUserPricing$ = of(true);
+        laborUnits$.next(LaborUnits.TrimbleLabor);
+
+        const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+
+        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
+          .withArgs('42336')
+          .and.returnValue(
+            of({
+              assemblyId: '42336',
+              name: '100A 480V SERVICE',
+              components: [
+                {
+                  productName: 'Test1',
+                  componentId: '99',
+                },
+              ],
+            })
+          );
+        spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.rejectWith(new Error());
+        
+        const promiseSpy = spyOn(Promise, 'reject');
+
+        subject.getContentDetails('42336').subscribe({
+          error: (error) => {
+            expect(promiseSpy).toHaveBeenCalled();
+            done();
+          },
+        });
+      });
     });
   });
 });

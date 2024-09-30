@@ -107,6 +107,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
         return featureTopazUserPricing
           ? this.trimbleContentExplorerApi
               .updateContentItemsWithCustomProperties(item.children, this.laborUnits)
+              .catch(() => Promise.reject())
               .then((updatedChildren) => {
                 return {
                   ...item,
