@@ -1,4 +1,5 @@
 export interface AccordionNode {
+  id: string;
   title: string;
   route?: string;
   activeRoute?: boolean;

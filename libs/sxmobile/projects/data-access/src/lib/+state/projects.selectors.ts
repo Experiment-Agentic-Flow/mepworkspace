@@ -1,6 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
-import { CheckboxDropdownConfig, FacetsItem, Property } from "@hcworkspace/sxmobile/projects/model";
+import { AccordionNode, CheckboxDropdownConfig, FacetsItem, Property } from "@hcworkspace/sxmobile/projects/model";
+import { MOCK_ACCORDION_NODES } from "@hcworkspace/sxmobile/projects/feature";
 
 const getActiveFacets = (facets: FacetsItem[]) => {
   // this condition should be treated as all facets selected
@@ -56,6 +57,38 @@ const getSearchQuery = createSelector(getProjectsState, (state) => state?.search
 
 const getAllProjectsItems = createSelector(getAllProjects, (state) => state?.items);
 const getSelectedProject = createSelector(getProjectsState, (state) => state?.selectedProject);
+const getSidebarTreeData = createSelector(getAllProjectsItems, getSelectedProject, (projects, selectedProject): AccordionNode[] => {
+  const children = [];
+  projects.forEach(project => {
+    console.log(selectedProject);
+    children.push({
+      id: project.id,
+      title: project.projectName,
+      route: `projects/${project.id}`,
+      borderLeftApplicable: true,
+      activeRoute: selectedProject?.id === project.id,
+      borderLeft: selectedProject?.id === project.id,
+      children: [
+        {
+          id: `quick-list-${project.id}`,
+          title: 'Quick List',
+          route: `projects/${project.id}/quick-list`,
+          img: './assets/images/quick-list-black.svg',
+        }
+      ]
+    });
+  });
+  // console.log(children);
+  return [
+    {
+      ...MOCK_ACCORDION_NODES[0],
+      children
+    },
+    {
+      ...MOCK_ACCORDION_NODES[1],
+    }
+  ];
+});
 const getSelectedList = createSelector(getProjectsState, (state) => state?.selectedList);
 const getSelectedProduct = createSelector(getProjectsState, (state) => state?.selectedProduct);
 const getQuickLists = createSelector(getProjectsState, (state) => state?.quickLists);
@@ -69,6 +102,7 @@ const getQuickListItemCount = createSelector(getProjectsState, (state) => {
 export const projectsQuery = {
   getAllProjects,
   getAllProjectsItems,
+  getSidebarTreeData,
   getProjectBreadcrumbs,
   getPresetLists,
   getPurchaseLists,

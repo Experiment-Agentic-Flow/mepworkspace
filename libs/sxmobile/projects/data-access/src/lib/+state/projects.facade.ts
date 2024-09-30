@@ -22,6 +22,7 @@ export class SxmobileProjectsFacade {
   projectBreadcrumbs$ = this.store.select(projectsQuery.getProjectBreadcrumbs);
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
   allUserProjectsItems$ = this.store.select(projectsQuery.getAllProjectsItems);
+  getSidebarTreeData$ = this.store.select(projectsQuery.getSidebarTreeData);
   allPurchaseLists$ = this.store.select(projectsQuery.getPurchaseLists);
   allPurchaseListItems$ = this.store.select(projectsQuery.getPurchaseListItems);
   allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
