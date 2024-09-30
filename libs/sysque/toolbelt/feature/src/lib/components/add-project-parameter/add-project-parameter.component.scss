@@ -221,25 +221,60 @@
     column-gap: 50px;
   }
 
-  ::ng-deep .sysque-alert-text {
-    font-family: $primary-font;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding-left: 10px;
-    margin-top: 20px;
-    margin-left: -60px;
-  }
+  // ::ng-deep .sysque-alert-text {
+  //   font-family: $primary-font;
+  //   align-items: center;
+  //   gap: 8px;
+  //   width: 100%;
+  //   padding-left: 10px;
+  //   margin-top: 20px;
+  //   margin-left: -60px;
+  // }
 
-  ::ng-deep .alert-name {
-    margin-top: -16px !important;
-  }
+  // ::ng-deep .alert-name {
+  //   margin-top: -16px !important;
+  // }
 
-  ::ng-deep .msg-single {
-    height: 68px !important;
-  }
+  // ::ng-deep .msg-single {
+  //   height: 68px !important;
+  // }
 
-  ::ng-deep .ticons {
-    margin-top: -19px !important;
-  }
+  // ::ng-deep .ticons {
+  //   margin-top: -19px !important;
+  // }
 }
+
+  ::ng-deep .dx-radiobutton-checked .dx-radiobutton-icon .dx-radiobutton-icon-dot {
+   // background-color: green;
+    border: 6px solid #005fb8;
+    background-color: #fff;
+    
+  }
+  ::ng-deep .dx-checkbox-checked .dx-checkbox-icon  {
+    height: 20px;
+    width: 20px;
+    border: none;
+    background-color: #005fb8;
+    color: #fff;
+  
+   
+}
+
+::ng-deep .dx-checkbox-indeterminate .dx-checkbox-icon {
+  border: 9px solid #005fb8;
+   
+}
+
+::ng-deep .dx-checkbox-indeterminate .dx-checkbox-icon::before
+{
+  background-color: #fff;
+  
+}
+
+
+//   ::ng-depp .dx-checkbox-icon {
+  
+//     background-color: #fff;
+    
+   
+// }

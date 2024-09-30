@@ -1,58 +1,50 @@
 <sysque-frame [componentTitle]="componentTitle">
   <div class="assign-values-container">
     <div class="assign-values-container-inner">
-      <div class="flex-inner-1">
-        <div class="flex-inner-2">
-          <div class="import-btn-inner">
-            <sysque-text-button [button]="importButtonValues"></sysque-text-button>
-          </div>
-          <div class="content-container">
-            <div class="content-c-1">
-              <div class="header-c">
-                <div class="th-1-c">
-                  <div class="th-1-inner">
-                    <div class="th-1-txt">Size</div>
-                  </div>
+      <div class="import-btn-inner">
+        <sysque-text-button [button]="importButtonValues"></sysque-text-button>
+      </div>
+      <table id="table-row" class="fixed_header">
+        <thead>
+          <tr>
+            <th class="hover-text" style="width: 50px; padding-left: 15px"></th>
+            <th style="width: 230px">Size</th>
+            <th style="width: 60%">Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <dx-list
+            [dataSource]="projectParameters"
+            itemTemplate="parameterListItem"
+            selectionMode="none"
+            [activeStateEnabled]="false"
+            [focusStateEnabled]="false"
+          >
+            <tr *dxTemplate="let item of 'parameterListItem'; let i = index" [ngClass]="getClassForRow(i)">
+              <td style="width: 150px">
+                <div class="size-lbl">
+                  <div class="size-txt">{{ item.id }}"</div>
                 </div>
-                <div class="th-2-c">
-                  <div class="th-2-inner">
-                    <div class="th-2-txt">Value</div>
-                  </div>
+              </td>
+              <td>
+                <div class="size-value">
+                  <modus-text-input
+                    #parameterName
+                    [ngClass]="{
+                      clickable: !isContainSizes,
+                    }"
+                    (valueChange)="onParameterNameValueChange(parameterName.value, item)"
+                    value="{{ item.value }}"
+                  ></modus-text-input>
                 </div>
-              </div>
-
-              <dx-list
-                [dataSource]="projectParameters"
-                itemTemplate="parameterListItem"
-                height="256px"
-                selectionMode="none"
-                [activeStateEnabled]="false"
-                [focusStateEnabled]="false"
-              >
-                <div *dxTemplate="let item of 'parameterListItem'">
-                  <div class="row-c">
-                    <div class="size-lbl">
-                      <div class="size-txt">Size "{{ item.id }}"</div>
-                    </div>
-                    <div class="size-value">
-                      <modus-text-input
-                        #parameterName [ngClass]="{
-                          'clickable': !isContainSizes}"
-                        (valueChange)="onParameterNameValueChange(parameterName.value, item)"
-                        value="{{ item.value }}"
-                      ></modus-text-input>
-                    </div>
-                  </div>
-                </div>
-              </dx-list>
-            </div>
-          </div>
-          <div class="export-btn-c">
-            <div class=" export-btn-inner">
-             
-              <sysque-text-button [button]="exportButtonValues"></sysque-text-button>
-            </div>
-          </div>
+              </td>
+            </tr>
+          </dx-list>
+        </tbody>
+      </table>
+      <div class="export-btn-c">
+        <div class="export-btn-inner">
+          <sysque-text-button [button]="exportButtonValues"></sysque-text-button>
         </div>
       </div>
       <div class="alert-c">

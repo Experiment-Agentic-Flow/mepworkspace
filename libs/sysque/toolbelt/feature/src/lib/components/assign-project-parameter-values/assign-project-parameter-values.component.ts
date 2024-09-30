@@ -103,6 +103,21 @@ export class AssignProjectParameterValuesComponent implements OnInit {
     }
   }
 
+    /**
+   * Returns the CSS class name for a given row based on the index and project parameter.
+   * @param index - The index of the row.
+   * @param projectParameter - The project parameter.
+   * @returns The CSS class name for the row.
+   */
+    public getClassForRow(index: number): string {
+    
+      if (index % 2 === 0) {
+        return GlobalConstants.ODD_BACKGROUND_UNSELECTED;
+      } else if (index % 2 !== 0 ) {
+        return GlobalConstants.EVEN_BACKGROUND_UNSELECTED;
+      }
+    }
+
   /**
    * Handles the click event when the dismiss button is clicked.
    */
