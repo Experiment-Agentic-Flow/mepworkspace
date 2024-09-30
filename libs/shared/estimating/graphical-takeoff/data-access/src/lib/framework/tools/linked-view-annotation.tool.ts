@@ -30,6 +30,7 @@ export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
 
   constructor(
     private dataSerializer: DataSerializer,
+    private objectFactory: ObjectFactory,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
@@ -69,7 +70,7 @@ export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
     const pCoords = ActiveCanvas.canvas.getPointer(event.e);
     this.options.left = pCoords.x;
     this.options.top = pCoords.y;
-    const linkedView = ObjectFactory.buildLinkedView(this.options);
+    const linkedView = this.objectFactory.buildLinkedView(this.options);
 
     ActiveCanvas.canvas.add(linkedView);
     this.currentLinkAnnotations.push(linkedView);

@@ -17,7 +17,7 @@ import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { DimensionAnnotationToolHandler } from './dimension-annotation.tool';
 
-describe('DimensionLineTool', () => {
+describe('DimensionAnnotationToolHandler', () => {
   let subject: DimensionAnnotationToolHandler;
   let connection: Connection;
   let decoration: Decoration;
@@ -39,6 +39,10 @@ describe('DimensionLineTool', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
+    (objectFactory.buildAmorphousVertex as jasmine.Spy).and.callFake(() =>
+      Object.assign({}, spyResults.ObjectFactory.buildAmorphousVertex)
+    );
+    (objectFactory.buildLine as jasmine.Spy).and.callFake(() => Object.assign({}, spyResults.ObjectFactory.buildLine));
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -106,11 +110,6 @@ describe('DimensionLineTool', () => {
 
     spyOn(Calculate, 'lineAngle');
 
-    (objectFactory.buildAmorphousVertex as jasmine.Spy).and.callFake(() =>
-      Object.assign({}, spyResults.ObjectFactory.buildAmorphousVertex)
-    );
-    spyOn(ObjectFactory, 'buildLine').and.callFake(() => Object.assign({}, spyResults.ObjectFactory.buildLine));
-
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
 
     ActiveMode.isPanning = false;
@@ -133,10 +132,10 @@ describe('DimensionLineTool', () => {
     it('should build line at pointer', () => {
       subject.onMouseUp({ e: new MouseEvent('test') });
 
-      expect(ObjectFactory.buildLine).toHaveBeenCalled();
+      expect(objectFactory.buildLine).toHaveBeenCalled();
 
       const pCoords = spyResults.canvas.getPointer;
-      const buildLineCoords = (ObjectFactory.buildLine as jasmine.Spy).calls.mostRecent().args[1];
+      const buildLineCoords = (objectFactory.buildLine as jasmine.Spy).calls.mostRecent().args[1];
       expect(buildLineCoords).toEqual([pCoords.x, pCoords.y, pCoords.x, pCoords.y]);
     });
 

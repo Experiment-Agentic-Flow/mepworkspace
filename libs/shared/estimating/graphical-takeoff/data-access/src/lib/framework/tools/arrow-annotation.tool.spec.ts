@@ -33,9 +33,6 @@ describe('ArrowLineTool', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
-    objectFactory = MockService(ObjectFactory);
-    spyOnAllFunctions(objectFactory);
-
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
@@ -45,7 +42,9 @@ describe('ArrowLineTool', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
-    spyOn(ObjectFactory, 'buildLine').and.callFake((options, points) =>
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+    (objectFactory.buildLine as jasmine.Spy).and.callFake((options, points) =>
       Object.assign(
         {
           set: jasmine.createSpy('obj.set').and.callFake(function (props) {
@@ -62,7 +61,7 @@ describe('ArrowLineTool', () => {
         }
       )
     );
-    spyOn(ObjectFactory, 'buildTriangle').and.callFake((options, angle, width, top) =>
+    (objectFactory.buildTriangle as jasmine.Spy).and.callFake((options, angle, width, top) =>
       Object.assign(
         {
           set: jasmine.createSpy('obj.set').and.callFake(function (props) {

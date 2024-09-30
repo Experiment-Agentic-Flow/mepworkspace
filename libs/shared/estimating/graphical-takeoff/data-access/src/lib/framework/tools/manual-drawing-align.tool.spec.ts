@@ -23,10 +23,14 @@ import { ManualDrawingAlignToolHandler } from './manual-drawing-align.tool';
 
 describe('ManualDrawingAlignToolHandler', () => {
   let tool: ManualDrawingAlignToolHandler;
+  let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
 
   beforeEach(() => {
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
@@ -40,6 +44,7 @@ describe('ManualDrawingAlignToolHandler', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
@@ -142,7 +147,7 @@ describe('ManualDrawingAlignToolHandler', () => {
           scaleToHeight() {},
         };
 
-        spyOn(ObjectFactory, 'buildPathGroup').and.returnValue(point);
+        (objectFactory.buildPathGroup as jasmine.Spy).and.returnValue(point);
         const pointerCoords = { x: 45, y: 23 };
         (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue(pointerCoords);
 
@@ -170,7 +175,7 @@ describe('ManualDrawingAlignToolHandler', () => {
         expect(getObjectsSpy).toHaveBeenCalled();
         expect(fabric.loadSVGFromURL).toHaveBeenCalled();
         expect(ActiveRun.run).toEqual(expectedResult);
-        expect(ObjectFactory.buildPathGroup).toHaveBeenCalledWith(
+        expect(objectFactory.buildPathGroup).toHaveBeenCalledWith(
           {
             groupId: '',
             groupType: MiscFabricGroupType.manualDrawingAlign,

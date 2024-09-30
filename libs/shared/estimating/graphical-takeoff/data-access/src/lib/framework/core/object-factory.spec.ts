@@ -10,7 +10,7 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
 
-describe('ObjectFactory', () => {
+describe('objectFactory', () => {
   let objectFactory: ObjectFactory;
   let utilities: Utilities;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -40,7 +40,7 @@ describe('ObjectFactory', () => {
 
   describe('buildPolygon()', function () {
     it('should not define left and top options', function () {
-      ObjectFactory.buildPolygon({ left: 0, top: 0 }, [{ x: 1, y: 2 }]);
+      objectFactory.buildPolygon({ left: 0, top: 0 }, [{ x: 1, y: 2 }]);
 
       const options = (fabric.Polygon as any as jasmine.Spy).calls.mostRecent().args[1];
       expect(options.left).not.toBeDefined();
@@ -59,7 +59,7 @@ describe('ObjectFactory', () => {
         left: 150,
         top: 25,
       };
-      const result = ObjectFactory.buildLinkedView(options);
+      const result = objectFactory.buildLinkedView(options);
 
       expect(result.left).toEqual(options.left);
       expect(result.top).toEqual(options.top);
@@ -72,9 +72,9 @@ describe('ObjectFactory', () => {
       fabric.RectangleWorkspace = function (properties) {
         return Object.assign(this, properties);
       } as any;
-      spyOn(ObjectFactory, 'getWorkspaceIndexedLabel').and.returnValue('Indexed Label 1');
+      spyOn(objectFactory, 'getWorkspaceIndexedLabel').and.returnValue('Indexed Label 1');
 
-      const result = ObjectFactory.buildRectangleWorkspace(
+      const result = objectFactory.buildRectangleWorkspace(
         { label: 'label that should be overriden by the indexed one' },
         0,
         0
@@ -94,9 +94,9 @@ describe('ObjectFactory', () => {
         });
       } as any;
 
-      spyOn(ObjectFactory, 'getWorkspaceIndexedLabel').and.returnValue('Indexed Label 1');
+      spyOn(objectFactory, 'getWorkspaceIndexedLabel').and.returnValue('Indexed Label 1');
 
-      const result = ObjectFactory.buildPolygonWorkspace({}, [{ x: 1, y: 2 }]);
+      const result = objectFactory.buildPolygonWorkspace({}, [{ x: 1, y: 2 }]);
       expect(result).toEqual(
         jasmine.objectContaining({
           type: AnnotationType.polygonWorkspace,
@@ -122,7 +122,7 @@ describe('ObjectFactory', () => {
       const options = {
         strokeWidth: 5,
       };
-      const result = ObjectFactory.buildHighlighterPath(pathObject, options);
+      const result = objectFactory.buildHighlighterPath(pathObject, options);
 
       expect(result.strokeWidth).toEqual(10);
     });
@@ -131,7 +131,7 @@ describe('ObjectFactory', () => {
       const options = {
         strokeWidth: 15,
       };
-      const result = ObjectFactory.buildHighlighterPath(pathObject, options);
+      const result = objectFactory.buildHighlighterPath(pathObject, options);
 
       expect(result.strokeWidth).toEqual(15);
     });
@@ -140,7 +140,7 @@ describe('ObjectFactory', () => {
       const options = {
         highlighterStroke: '#abc',
       };
-      const result = ObjectFactory.buildHighlighterPath(pathObject, options);
+      const result = objectFactory.buildHighlighterPath(pathObject, options);
 
       expect((result as any).baseStroke).toEqual(options.highlighterStroke);
     });
@@ -150,7 +150,7 @@ describe('ObjectFactory', () => {
       const options = {
         highlighterStroke: null,
       };
-      const result = ObjectFactory.buildHighlighterPath(pathObject, options);
+      const result = objectFactory.buildHighlighterPath(pathObject, options);
 
       expect((result as any).baseStroke).toEqual('pink');
     });
@@ -174,7 +174,7 @@ describe('ObjectFactory', () => {
           ],
         } as any;
 
-        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+        const result = objectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
 
         expect(result).toBe('Test Label 3');
       });
@@ -189,7 +189,7 @@ describe('ObjectFactory', () => {
           ],
         } as any;
 
-        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+        const result = objectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
 
         expect(result).toBe('Test Label 4');
       });
@@ -204,7 +204,7 @@ describe('ObjectFactory', () => {
           ],
         } as any;
 
-        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+        const result = objectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
 
         expect(result).toBe('Test Label 3');
       });
@@ -218,7 +218,7 @@ describe('ObjectFactory', () => {
           ],
         } as any;
 
-        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType, 'id_1');
+        const result = objectFactory.getWorkspaceIndexedLabel('Test Label', groupType, 'id_1');
 
         expect(result).toBe('Test Label 1');
       });
@@ -240,7 +240,7 @@ describe('ObjectFactory', () => {
           ],
         } as any;
 
-        const result = ObjectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
+        const result = objectFactory.getWorkspaceIndexedLabel('Test Label', groupType);
 
         expect(result).toBe('Active Label 3');
       });

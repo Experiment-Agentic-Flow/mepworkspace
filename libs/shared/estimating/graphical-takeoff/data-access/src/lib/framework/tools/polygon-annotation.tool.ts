@@ -36,6 +36,7 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     private calculate: Calculate,
     private dataSerializer: DataSerializer,
     private localizationUtilities: LocalizationUtilities,
+    private objectFactory: ObjectFactory,
     private workspaceUtil: WorkspaceUtil,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
@@ -74,8 +75,8 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
 
     this.options.strokeDashArray = [0, 0];
 
-    this.line = ObjectFactory.buildLine(this.options, points);
-    const vertex = ObjectFactory.buildPolyVertex(this.options, startPoint.x, startPoint.y, 5);
+    this.line = this.objectFactory.buildLine(this.options, points);
+    const vertex = this.objectFactory.buildPolyVertex(this.options, startPoint.x, startPoint.y, 5);
 
     this.utilities.setObjectSpecialStyle(this.line);
     this.utilities.setObjectSpecialStyle(vertex);
@@ -228,7 +229,7 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
   }
 
   private drawPolygon(points: { x: number; y: number }[]) {
-    const polygon = ObjectFactory.buildPolygon(this.options, points);
+    const polygon = this.objectFactory.buildPolygon(this.options, points);
     polygon.strokeDashArray = [0, 0];
     polygon.objectCaching = false;
 

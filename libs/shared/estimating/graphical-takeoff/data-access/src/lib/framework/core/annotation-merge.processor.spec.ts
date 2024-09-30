@@ -11,6 +11,7 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import { AttachPoint } from '../models/attach-point';
 import { AnnotationMergeProcessor } from './annotation-merge.processor';
 import DataSerializer from './data-serializer';
+import { ObjectFactory } from './object-factory';
 import PendingSelectionManager from './pending-selection.manager';
 import Selector from './selector';
 import Utilities from './utilities';
@@ -20,6 +21,7 @@ describe('AnnotationMergeProcessor', () => {
   let dataSerializer: DataSerializer;
   let utilities: Utilities;
   let annotationObjectInfo: AnnotationObjectInfo;
+  let objectFactory: ObjectFactory;
   let pendingSelectionManager: PendingSelectionManager;
   let toastService: ToastService;
 

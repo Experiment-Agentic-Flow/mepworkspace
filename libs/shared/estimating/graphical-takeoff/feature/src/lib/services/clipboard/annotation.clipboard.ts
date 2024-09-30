@@ -34,6 +34,7 @@ export class AnnotationClipboard {
     private clipboardRulesService: ClipboardRulesService,
     private cursorEventsProcessor: CursorEventsProcessor,
     private decoration: Decoration,
+    private objectFactory: ObjectFactory,
     private pasteManager: PasteManager,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService,
@@ -206,7 +207,7 @@ export class AnnotationClipboard {
   }
 
   private getCommonProperties() {
-    return Object.assign(ObjectFactory.getActiveProperties(), {
+    return Object.assign(this.objectFactory.getActiveProperties(), {
       takeoffId: null,
     });
   }
@@ -302,7 +303,7 @@ export class AnnotationClipboard {
       case AnnotationGroupType.rectangularWorkspace: {
         const workspace = clonedObjects[0];
         let label = this.translocoService.translate(`canvas.${workspace.groupType}Label`);
-        label = ObjectFactory.getWorkspaceIndexedLabel(label, workspace.groupType, workspace.id);
+        label = this.objectFactory.getWorkspaceIndexedLabel(label, workspace.groupType, workspace.id);
         workspace.label = label;
 
         const collidingObjects = this.workspaceUtil.getCollidingObjects(workspace);

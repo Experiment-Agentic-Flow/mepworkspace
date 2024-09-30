@@ -30,6 +30,7 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
 
   constructor(
     private localizationUtilities: LocalizationUtilities,
+    private objectFactory: ObjectFactory,
     private workspaceUtil: WorkspaceUtil,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
@@ -64,8 +65,8 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
 
     this.options.strokeDashArray = [0, 0];
 
-    this.line = ObjectFactory.buildLine(this.options, points);
-    const vertex = ObjectFactory.buildPolyVertex(this.options, startPoint.x, startPoint.y, 5);
+    this.line = this.objectFactory.buildLine(this.options, points);
+    const vertex = this.objectFactory.buildPolyVertex(this.options, startPoint.x, startPoint.y, 5);
 
     this.canvas.add(vertex);
     this.objectsToRemove.push(vertex);
@@ -221,7 +222,7 @@ export class PolygonWorkspaceAnnotationToolHandler extends WorkspaceAnnotationTo
   }
 
   private drawPolygon(pointArray) {
-    const polygon = ObjectFactory.buildPolygonWorkspace(this.options, pointArray);
+    const polygon = this.objectFactory.buildPolygonWorkspace(this.options, pointArray);
     polygon.strokeDashArray = [0, 0];
     polygon.objectCaching = false;
 

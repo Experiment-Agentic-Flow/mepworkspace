@@ -73,7 +73,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
         options
       )
     );
-    spyOn(ObjectFactory, 'buildLine').and.callFake((options, [x1, y1, x2, y2]) =>
+    (objectFactory.buildLine as jasmine.Spy).and.callFake((options, [x1, y1, x2, y2]) =>
       Object.assign(
         {
           type: 'line',
@@ -221,7 +221,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
 
         expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
         expect(objectFactory.buildCircle).not.toHaveBeenCalled();
-        expect(ObjectFactory.buildLine).not.toHaveBeenCalled();
+        expect(objectFactory.buildLine).not.toHaveBeenCalled();
         expect(canvas.requestRenderAll).not.toHaveBeenCalled();
       });
     });

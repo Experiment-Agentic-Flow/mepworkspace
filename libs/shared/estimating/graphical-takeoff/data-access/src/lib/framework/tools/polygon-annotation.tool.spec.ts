@@ -25,9 +25,9 @@ import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly
 import { PolygonAnnotationToolHandler } from './polygon-annotation.tool';
 
 describe('PolygonAnnotationToolHandler', () => {
-  let addedPolygonOnCanvas;
   let tool: PolygonAnnotationToolHandler;
   let dataSerializer: DataSerializer;
+  let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -46,6 +46,41 @@ describe('PolygonAnnotationToolHandler', () => {
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
+
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+    (objectFactory.buildPolygon as jasmine.Spy).and.callFake((options, points) => ({
+      type: AnnotationType.polygon,
+      groupType: AnnotationGroupType.polygon,
+      points: points,
+      setCoords: jasmine.createSpy('obj.setCoords'),
+      ...options,
+    }));
+    (objectFactory.buildLine as jasmine.Spy).and.callFake((options, points) => ({
+      type: 'line',
+      x1: points[0],
+      y1: points[1],
+      x2: points[2],
+      y2: points[3],
+      set: jasmine.createSpy('obj.set').and.callFake(function (prop) {
+        Object.assign(this, prop);
+        return this;
+      }),
+      setCoords: jasmine.createSpy('obj.setCoords'),
+      ...options,
+    }));
+    (objectFactory.buildPolyVertex as jasmine.Spy).and.callFake((options, left, top, radius) => ({
+      type: 'polyVertex',
+      left: left,
+      top: top,
+      radius: radius,
+      set: jasmine.createSpy('obj.set').and.callFake(function (prop) {
+        Object.assign(this, prop);
+        return this;
+      }),
+      setCoords: jasmine.createSpy('obj.setCoords'),
+      ...options,
+    }));
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -72,8 +107,6 @@ describe('PolygonAnnotationToolHandler', () => {
 
     workspaceUtil = MockService(WorkspaceUtil);
 
-    addedPolygonOnCanvas = null;
-
     spyResults = {
       canvas: {
         getPointer: {
@@ -84,12 +117,6 @@ describe('PolygonAnnotationToolHandler', () => {
       PolarUtils: {
         isPolarActive: false,
         getPointerOrPolarCoords: { x: 10, y: 20 },
-      },
-      workspaceUtil: {
-        getDetailScale: {},
-      },
-      DataSerializer: {
-        saveObjects: { addedPolygonOnCanvas },
       },
     };
 
@@ -103,6 +130,7 @@ describe('PolygonAnnotationToolHandler', () => {
       providers: [
         { provide: Calculate, useValue: calculate },
         { provide: DataSerializer, useValue: dataSerializer },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: LocalizationUtilities, useValue: localizationUtilities },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -125,20 +153,6 @@ describe('PolygonAnnotationToolHandler', () => {
 
     spyOn(Calculate, 'getLineLength').and.returnValue(17.32);
     spyOn(Calculate, 'getLineCenterPoint').and.returnValue({ x: 20, y: 16 });
-
-    spyOn(ObjectFactory, 'buildPolygon').and.callFake((options, points) => {
-      return Object.assign(
-        {
-          type: AnnotationType.polygon,
-          groupType: AnnotationGroupType.polygon,
-          points: points,
-          setCoords: jasmine.createSpy('obj.setCoords'),
-        },
-        options
-      );
-    });
-    spyOn(ObjectFactory, 'buildLine').and.callThrough();
-    spyOn(ObjectFactory, 'buildPolyVertex').and.callThrough();
 
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('testGuid');
 
@@ -191,7 +205,7 @@ describe('PolygonAnnotationToolHandler', () => {
       tool.onMouseUp(event);
       tool.endRun();
 
-      expect(ObjectFactory.buildPolygon).not.toHaveBeenCalled();
+      expect(objectFactory.buildPolygon).not.toHaveBeenCalled();
       expect(utilities.resetActiveTool).not.toHaveBeenCalled();
     });
 
@@ -211,7 +225,7 @@ describe('PolygonAnnotationToolHandler', () => {
 
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalled();
 
-      expect(ObjectFactory.buildPolygon).toHaveBeenCalledWith(
+      expect(objectFactory.buildPolygon).toHaveBeenCalledWith(
         {
           detailScaleMultiplier: undefined,
           groupId: 'testGuid',
@@ -345,8 +359,8 @@ describe('PolygonAnnotationToolHandler', () => {
       spyResults.canvas.getPointer = firstPoint;
       tool.onMouseUp(event);
 
-      expect(ObjectFactory.buildLine).toHaveBeenCalled();
-      const options = (ObjectFactory.buildLine as jasmine.Spy).calls.mostRecent().args[0];
+      expect(objectFactory.buildLine).toHaveBeenCalled();
+      const options = (objectFactory.buildLine as jasmine.Spy).calls.mostRecent().args[0];
       expect(options.opacity).not.toBeDefined();
     });
 
@@ -355,8 +369,8 @@ describe('PolygonAnnotationToolHandler', () => {
       spyResults.canvas.getPointer = firstPoint;
       tool.onMouseUp(event);
 
-      expect(ObjectFactory.buildPolyVertex).toHaveBeenCalled();
-      const options = (ObjectFactory.buildPolyVertex as jasmine.Spy).calls.mostRecent().args[0];
+      expect(objectFactory.buildPolyVertex).toHaveBeenCalled();
+      const options = (objectFactory.buildPolyVertex as jasmine.Spy).calls.mostRecent().args[0];
       expect(options.opacity).not.toBeDefined();
     });
   });

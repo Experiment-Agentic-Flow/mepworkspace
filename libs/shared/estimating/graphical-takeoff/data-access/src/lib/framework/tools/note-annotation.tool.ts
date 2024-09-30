@@ -17,7 +17,11 @@ export class NoteAnnotationToolHandler extends CanvasToolHandler {
   private note: FabricNoteAnnotation;
   private mouseStartCoord: any;
 
-  constructor(sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, utilities: Utilities) {
+  constructor(
+    private objectFactory: ObjectFactory,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    utilities: Utilities
+  ) {
     super(sharedGraphicalTakeoffFacade, utilities);
   }
 
@@ -35,7 +39,7 @@ export class NoteAnnotationToolHandler extends CanvasToolHandler {
   onMouseDown(ev: IEvent<Event>): void {
     this.mouseStartCoord = this.canvas.getPointer(ev.e);
     this.options.groupId = ObjectUtils.generateGuid();
-    this.note = ObjectFactory.buildNoteAnnotation(
+    this.note = this.objectFactory.buildNoteAnnotation(
       this.options,
       this.mouseStartCoord.y,
       this.mouseStartCoord.x,

@@ -28,6 +28,7 @@ export class RectangleAnnotationToolHandler extends CanvasToolHandler {
 
   constructor(
     private calculate: Calculate,
+    private objectFactory: ObjectFactory,
     private workspaceUtil: WorkspaceUtil,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
@@ -47,7 +48,7 @@ export class RectangleAnnotationToolHandler extends CanvasToolHandler {
 
       this.mouseStartCoord = this.canvas.getPointer(event.e);
 
-      this.rectangle = ObjectFactory.buildRectangle(
+      this.rectangle = this.objectFactory.buildRectangle(
         this.options,
         this.mouseStartCoord.y,
         this.mouseStartCoord.x,

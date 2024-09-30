@@ -20,9 +20,10 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { FreehandHighlighterAnnotationToolHandler } from './freehand-highlighter-annotation.tool';
 
-describe('HighlighterTool', () => {
+describe('FreehandHighlighterAnnotationToolHandler', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
   let dataSerializer: DataSerializer;
+  let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let tool: FreehandHighlighterAnnotationToolHandler;
@@ -34,6 +35,10 @@ describe('HighlighterTool', () => {
 
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
+
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+    (objectFactory.buildHighlighterPath as jasmine.Spy).and.callFake((path, options) => Object.assign(path, options));
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -51,6 +56,7 @@ describe('HighlighterTool', () => {
       providers: [
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: DataSerializer, useValue: dataSerializer },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
@@ -65,7 +71,6 @@ describe('HighlighterTool', () => {
     spyOn(CallbackInvoker, 'invoke');
     spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
-    spyOn(ObjectFactory, 'buildHighlighterPath').and.callFake((path, options) => Object.assign(path, options));
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('newTestGuid');
   });
 
@@ -260,7 +265,7 @@ describe('HighlighterTool', () => {
       const path = ActiveRun.run[0];
       expect(path).toEqual(Object.assign(pathObject, { dirty: true, groupId: 'newTestGuid' }));
 
-      expect(ObjectFactory.buildHighlighterPath).toHaveBeenCalledWith(pathObject, {
+      expect(objectFactory.buildHighlighterPath).toHaveBeenCalledWith(pathObject, {
         groupId: 'newTestGuid',
         groupType: AnnotationGroupType.freehandHighlighter,
       });

@@ -29,9 +29,6 @@ describe('CalibrateScaleTool', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
-    objectFactory = MockService(ObjectFactory);
-    spyOnAllFunctions(objectFactory);
-
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
@@ -44,7 +41,9 @@ describe('CalibrateScaleTool', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
-    spyOn(ObjectFactory, 'buildLine').and.callFake((options, points) =>
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+    (objectFactory.buildLine as jasmine.Spy).and.callFake((options, points) =>
       Object.assign(
         {
           set: jasmine.createSpy('obj.set').and.callFake(function (props) {
@@ -267,11 +266,11 @@ describe('CalibrateScaleTool', () => {
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
       tool.cleanupCalibration();
 
-      (ObjectFactory.buildLine as jasmine.Spy).calls.reset();
+      (objectFactory.buildLine as jasmine.Spy).calls.reset();
 
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
 
-      expect(ObjectFactory.buildLine).toHaveBeenCalledTimes(1);
+      expect(objectFactory.buildLine).toHaveBeenCalledTimes(1);
     });
   });
 

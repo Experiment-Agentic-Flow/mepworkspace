@@ -60,7 +60,7 @@ export class ScaleCalibrationToolHandler extends CanvasToolHandler {
       if (this.line === null || this.line === undefined) {
         this.runStarted = true;
 
-        this.line = ObjectFactory.buildLine(this.options, [
+        this.line = this.objectFactory.buildLine(this.options, [
           pointer.x,
           pointer.y,
           pointer.x,
