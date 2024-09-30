@@ -638,6 +638,8 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     this.menuItems.push(new SystemManagerSystemsType(GlobalConstants.AllSystemKey));
     itemMap.set(GlobalConstants.AllSystemKey, this.menuItems[0]);
 
+    let containmentItem: SystemManagerSystemsType | null = null;
+
     // Take each system from the 'visibleInvisibleSystems' object to check the system shape and push it to menuItems
     this.visibleInvisibleSystems.forEach((system) => {
       // First we check that the system shape is not already in the menuItems
@@ -662,6 +664,13 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
         }
       }
     });
+
+    // Move the ContainmentKey item to the end of the menuItems list
+    const containmentIndex = this.menuItems.findIndex(item => item.name === GlobalConstants.ContainmentKey);
+    if (containmentIndex !== -1) {
+      const [containmentItem] = this.menuItems.splice(containmentIndex, 1);
+      this.menuItems.push(containmentItem);
+    }
   }
 
   /**
@@ -699,6 +708,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     this.getVisibleInvisibleSystems();
     this.resetSelectedSystems();
     this.setSwitchValue();
+    this.updateSpecificMenuSystems();
   }
 
   /**
