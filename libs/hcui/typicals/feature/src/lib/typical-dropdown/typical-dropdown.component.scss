@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 #typicalDropDownMenu {
-  width: 200px;
+  width: 220px;
 }
 
 #dropDownHeader {
@@ -13,6 +13,11 @@
 
 #existingTypicalList {
   height: 150px;
+
+  ::ng-deep .dx-empty-message {
+    font-style: $font-style-italic;
+    padding-top: 0;
+}
 }
 
 #typicalItem {
