@@ -37,6 +37,7 @@ import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
+import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -538,6 +539,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
       }
       this.isMsgPopupVisible = true;
       this.getApplyPanelAlertInfo(event.newValue);
+      this.cd.detectChanges();
+    }
+
+    if (event.key === GlobalConstants.CONVERT_SYSTEM_RESPONSE) {
+      if (event.newValue === '') {
+        return;
+      }
+      this.isMsgPopupVisible = true;
+      this.getConvertSystemAlertInfo(event.newValue);
       this.cd.detectChanges();
     }
 
@@ -1098,6 +1108,34 @@ export class AppShellComponent implements OnInit, OnDestroy {
       case PanelCircuitDataReturnCodes.SelectionMismatch:
         this.dialogTitle = GlobalConstants.SelectApplyPanelSelectionMismatch;
         this.dialogBody = GlobalConstants.SelectApplyPanelSelectConduit;
+        break;
+      default:
+        break;
+    }
+  }
+
+  private getConvertSystemAlertInfo(response: string): void {
+    switch (JSON.parse(response)) {
+      case ConvertOptionReturnCodes.NoFittingSupport:
+        this.dialogBody = GlobalConstants.FittingsDoNotSupportConvertSystem;
+        break;
+      case ConvertOptionReturnCodes.NoSelection:
+        this.dialogBody = GlobalConstants.SelectAtLeastOneFabConduit;
+        break;
+      case ConvertOptionReturnCodes.ConduitTypeRequired:
+        this.dialogTitle = GlobalConstants.FabConduitTypeRequired;
+        this.dialogBody = GlobalConstants.FabConduitTypeNotAvailable;
+        break;
+      case ConvertOptionReturnCodes.NoSelectionCt:
+        this.dialogBody = GlobalConstants.SelectAtLeastOneCableTray;
+        break;
+      case ConvertOptionReturnCodes.CableTrayTypeRequired:
+        this.dialogTitle = GlobalConstants.CableTrayTypeRequired;
+        this.dialogBody = GlobalConstants.CableTrayTypeNotAvailable;
+        break;
+      case ConvertOptionReturnCodes.CableTraySizeMismatch:
+        this.dialogTitle = GlobalConstants.ConvertSystem;
+        this.dialogBody = GlobalConstants.CableTraySizeNotFound;
         break;
       default:
         break;
