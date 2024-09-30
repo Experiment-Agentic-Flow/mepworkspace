@@ -41,8 +41,6 @@ describe('AppShellFacade', () => {
     },
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
     updateGenericFittings: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
-    checkIfUnreferencedFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
-    downloadUnreferencedFamilies: jest.fn().mockReturnValue(true)
   });
   let appShellFacade = {
     notifySelectorChange: {
@@ -225,36 +223,6 @@ describe('AppShellFacade', () => {
   
     // Act
     facade.updateGenericFittings().subscribe(result => {
-      // Assert
-      expect(spy).toHaveBeenCalled();
-      expect(result).toBe(DownloadFamiliesReturnCodes.Download);
-      done();
-    });
-  });
-
-  it('should call backendService.downloadUnreferencedFamilies and return the result', (done) => {
-    // Arrange
-    const system: string = 'testSystem';
-    const spy = jest.spyOn(backendServiceMock, 'downloadUnreferencedFamilies').mockReturnValue(of(true));
-
-    // Act
-    facade.downloadUnreferencedFamilies(system).subscribe((result) => {
-      // Assert
-      expect(spy).toHaveBeenCalled();
-      expect(result).toBe(true);
-      done();
-    });
-  });
-
-  it('should call backendService.checkIfUnreferencedFamilies and return the result', (done) => {
-    // Arrange
-    const system: string = 'testSystem';
-    const spy = jest
-      .spyOn(backendServiceMock, 'checkIfUnreferencedFamilies')
-      .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
-
-    // Act
-    from(facade.checkIfUnreferencedFamilies(system)).subscribe((result) => {
       // Assert
       expect(spy).toHaveBeenCalled();
       expect(result).toBe(DownloadFamiliesReturnCodes.Download);

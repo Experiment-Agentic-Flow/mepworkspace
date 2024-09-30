@@ -79,7 +79,6 @@ export class FittingPrioritizationComponent implements OnInit {
     // Get the state from the facade
     this.state = this.facade.getState();
 
-    debugger;
     // Initialize the list of systems, shapes, fitting types and items
     this.initializeList();
   }
@@ -250,8 +249,7 @@ export class FittingPrioritizationComponent implements OnInit {
         if (result === FittingPrioritizationReturnCodes.Success) {
           this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
           // If the reorder was successful, the local storage will be updated
-          localStorage.removeItem(GlobalConstants.REORDERED_FITTINGS_SUCCESS);
-          localStorage.setItem(GlobalConstants.REORDERED_FITTINGS_SUCCESS, 'true');
+          this.facade.updateLocalStorage(GlobalConstants.REORDERED_FITTINGS_SUCCESS, 'true');
           // All fittings will be unselected
           this.resetSelectedFittings();
         } else {

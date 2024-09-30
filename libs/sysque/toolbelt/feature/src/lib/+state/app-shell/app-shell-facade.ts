@@ -131,14 +131,6 @@ export class AppShellFacade implements IAppShellFacade {
     return this.backendService.updateGenericFittings();
   }
 
-  public downloadUnreferencedFamilies(systemName: string): Observable<boolean> {
-    return this.backendService.downloadUnreferencedFamilies(systemName);
-  }
-
-  public checkIfUnreferencedFamilies(systemName: string): Promise<DownloadFamiliesReturnCodes> {
-    return this.backendService.checkIfUnreferencedFamilies(systemName);
-  }
-
   public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
     return from<Promise<DownloadFamiliesReturnCodes>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckMissingFamilies));
   }

@@ -512,7 +512,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       from(this.facade.checkIfMissingFamilies())
       .pipe(take(1))
       .subscribe((result) => {
-        this.checkIfMissingFamilies(result);
+        this.checkIfMissingFamilies(result, true);
       });
     }
 
@@ -527,7 +527,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.isLoading = false;
       this.cd.detectChanges();
       let response = event.newValue === 'true' ? DownloadFamiliesReturnCodes.Download : DownloadFamiliesReturnCodes.NotDownload;
-      this.checkIfMissingFamilies(response);
+      this.checkIfMissingFamilies(response, false);
     }
 
     if (event.key === GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE) {
@@ -1104,7 +1104,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   //#region Download logic
 
-  private checkIfMissingFamilies(downloadResponse: DownloadFamiliesReturnCodes): void {
+  private checkIfMissingFamilies(downloadResponse: DownloadFamiliesReturnCodes, isFromToolbelt: boolean): void {
     switch (downloadResponse) {
       case DownloadFamiliesReturnCodes.Download:
         this.areMissing = true;
@@ -1118,7 +1118,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
         break;
       case DownloadFamiliesReturnCodes.NotDownload:
         this.areMissing = false;
-        this.isError = false;
+        if (isFromToolbelt) {
+          this.isError = true;
+          this.dialogTitle = GlobalConstants.DownloadMissingFamiliesTitle;
+          this.dialogBody = GlobalConstants.NoMissingFamiliesBody;
+          this.confirmationButton = GlobalConstants.Dismiss;
+          this.isDisapprovalButtonDisabled = true;
+        } else {
+          this.isError = false;
+        }
         this.checkInvalidShortcuts();
         break;
     }
