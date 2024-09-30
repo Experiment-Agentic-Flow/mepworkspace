@@ -14,6 +14,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
+    private By _byActiveDrawingSidePanel = By.CssSelector("[class=\"drawing-item-container active-drawing\"]");
     private By _byActualSizeButton = By.CssSelector("#sidePanelToolbar .side-bar:not(.toolbar-disabled) #canvasToolZoomActualSize");
     private By _byCanvasDrawingListDrawingName = By.ClassName("drawing-name");
     private By _byCanvasDrawingListDrawingScale = By.ClassName("scale-name");
@@ -73,6 +74,15 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickSavedNamedViewText(int index) => ActionsHelper.Click(_bySavedNamedViewText, index: index);
 
     public void ClickSecondaryDrawingWindowButton(int index) => ActionsHelper.Click(By.Id("detachedWindow" + index));
+
+    public By GetDetachedDrawingButtonLocator(int windowNumber)
+    {
+      return By.Id($"detachedWindow{windowNumber}");
+    }
+
+    public bool IsVisibleActiveDrawingSidePanel() => ActionsHelper.IsElementVisible(_byActiveDrawingSidePanel);
+
+    public bool IsVisibleDetachedDrawingButton(By locator) => ActionsHelper.IsElementVisible(locator);
 
     public bool IsVisibleDrawingHasAnnotationsIcon() => ActionsHelper.IsElementVisible(_byDrawingHasAnnotationsIcon);
 

@@ -19,4 +19,4 @@ Feature: Canvas Drawings List Left Hand Panel
   Given the estimator for LcSelenium has logged in
   When the estimator verifies the active drawing receives focus on the canvas side panel drawing list
   Then estimator verifies all drawings are present on the canvas side panel drawing list
-  And the estimator that the detached drawing window icon is present on the canvas side panel drawing list
+  And the estimator verifies that the detached drawing window icon is present on the canvas side panel drawing list
