@@ -24,7 +24,6 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import FabricCanvasMock from 'libs/shared/estimating/graphical-takeoff/data-access/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -757,15 +756,6 @@ describe('CanvasComponent', () => {
 
       expect(component.canvasManager.setPolarMode).toHaveBeenCalledWith(!value);
     });
-
-    it('should process polar override command', () => {
-      component.processCommand({
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.togglePolarOverride,
-      } as CanvasCommand);
-
-      expect(canvasManager.togglePolarModeOverride).toHaveBeenCalled();
-    });
   });
 
   [true, false].forEach((value) => {
@@ -784,36 +774,6 @@ describe('CanvasComponent', () => {
 
       expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(!value);
     });
-  });
-
-  it('should process toggle disconnect command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleDisconnect,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: true,
-      name: 'mockymock',
-      tool: null,
-    };
-    component.processCommand(mockModeCommand);
-
-    expect(component.canvasManager.toggleDisconnect).toHaveBeenCalled();
-  });
-
-  it('should process toggle uncounted command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleUncounted,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: true,
-      name: 'mockymock',
-      tool: null,
-    };
-    component.processCommand(mockModeCommand);
-
-    expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
   });
 
   describe('process toggleLegend command', () => {
@@ -861,34 +821,6 @@ describe('CanvasComponent', () => {
       const annotationsArg = (legendProcessor.toggleLegend as jasmine.Spy).calls.mostRecent().args[2];
       expect(annotationsArg).toBeFalsy();
     });
-  });
-
-  it('should process a toggle polar and uncount commands combo', () => {
-    const command: CanvasCommand = {
-      category: TOOL_CATEGORY.modes,
-      type: TOOL_TYPE.toggle,
-      commandsCombo: [COMMAND.togglePolarOverride, COMMAND.toggleUncounted],
-    };
-
-    component.processCommand(command);
-
-    expect(component.canvasManager.togglePolarModeOverride).toHaveBeenCalled();
-    expect(component.canvasManager.toggleDisconnect).not.toHaveBeenCalled();
-    expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
-  });
-
-  it('should process a toggle disconnect and uncount commands combo', () => {
-    const command: CanvasCommand = {
-      category: TOOL_CATEGORY.modes,
-      type: TOOL_TYPE.toggle,
-      commandsCombo: [COMMAND.toggleDisconnect, COMMAND.toggleUncounted],
-    };
-
-    component.processCommand(command);
-
-    expect(component.canvasManager.togglePolarModeOverride).not.toHaveBeenCalled();
-    expect(component.canvasManager.toggleDisconnect).toHaveBeenCalled();
-    expect(component.canvasManager.toggleUncounted).toHaveBeenCalled();
   });
 
   describe('Drawing compare command', () => {
@@ -994,7 +926,7 @@ describe('CanvasComponent', () => {
   it('should process a simple command', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.simple,
-      command: COMMAND.cancelRun,
+      command: COMMAND.setActualSize,
       commandArgs: 'args',
       category: TOOL_CATEGORY.commands,
       name: 'mockymock',
@@ -1002,7 +934,7 @@ describe('CanvasComponent', () => {
 
     component.processCommand(mockModeCommand);
 
-    expect(component.canvasManager.cancelRun).toHaveBeenCalled();
+    expect(component.canvasManager.setActualSize).toHaveBeenCalled();
   });
 
   it('should process an annotation command', () => {
@@ -1043,66 +975,6 @@ describe('CanvasComponent', () => {
 
     expect(annotationClipboard.paste).toHaveBeenCalledWith();
     expect(annotationClipboard.copy).not.toHaveBeenCalled();
-  });
-
-  describe('Add to run', () => {
-    it('should change tool the if the selected annotation has an additional tool', () => {
-      const activeCanvas = FabricCanvasMock.getCanvas();
-      (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
-      const activeObject = { groupType: 'pointGroup' };
-      (activeCanvas.getActiveObjects as jasmine.Spy).and.returnValue([activeObject]);
-      const commandTool = { tool: { name: 'groupType' } };
-      (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(commandTool);
-      const mockModeCommand: CanvasCommand = {
-        type: TOOL_TYPE.custom,
-        command: COMMAND.addToRun,
-      } as CanvasCommand;
-      component.processCommand(mockModeCommand);
-
-      expect(toolsService.getAdditionTool).toHaveBeenCalledWith(activeObject);
-      expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool as CanvasCommand);
-    });
-
-    it('should not change tool on add to run if there is no active canvas', () => {
-      (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(undefined);
-      const mockModeCommand: CanvasCommand = {
-        type: TOOL_TYPE.custom,
-        command: COMMAND.addToRun,
-      } as CanvasCommand;
-      component.processCommand(mockModeCommand);
-
-      expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
-      expect(canvasManager.changeTool).not.toHaveBeenCalled();
-    });
-
-    it('should not change tool on add to run if there is no selected annotation', () => {
-      const activeCanvas = FabricCanvasMock.getCanvas();
-      (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
-      (activeCanvas.getActiveObjects as jasmine.Spy).and.returnValue([]);
-      const mockModeCommand: CanvasCommand = {
-        type: TOOL_TYPE.custom,
-        command: COMMAND.addToRun,
-      } as CanvasCommand;
-      component.processCommand(mockModeCommand);
-
-      expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
-      expect(canvasManager.changeTool).not.toHaveBeenCalled();
-    });
-
-    it('should not change tool if the selected annotation does not have an addition tool', () => {
-      const activeCanvas = FabricCanvasMock.getCanvas();
-      (canvasManager.getActiveCanvas as jasmine.Spy).and.returnValue(activeCanvas);
-      const activeObject = { groupType: 'pointGroup' };
-      (activeCanvas.getActiveObjects as jasmine.Spy).and.returnValue([activeObject]);
-      (toolsService.getAdditionTool as jasmine.Spy).and.returnValue(undefined);
-      const mockModeCommand: CanvasCommand = {
-        type: TOOL_TYPE.custom,
-        command: COMMAND.addToRun,
-      } as CanvasCommand;
-      component.processCommand(mockModeCommand);
-
-      expect(canvasManager.changeTool).not.toHaveBeenCalled();
-    });
   });
 
   describe('foreground canvas status', () => {

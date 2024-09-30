@@ -24,6 +24,7 @@ describe('FittingPrioritizationFacade', () => {
 
   localStorageService = {} as LocalStorageService;
   localStorageService.getStorage = jest.fn();
+  localStorageService.updateDispatchLocalStorage = jest.fn();
 
 
   beforeEach(() => {
@@ -45,27 +46,27 @@ describe('FittingPrioritizationFacade', () => {
 
   it('should close window', () => {
     // Arrange
-    const sendRequestSpy = jest.spyOn(backendService, 'onCloseWindow');
+    const sendRequestAsyncSpy = jest.spyOn(backendService, 'onCloseWindow');
 
-    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
+    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(of(true));
 
     // Act
     facade.closeWindow();
 
     // Assert
-    expect(sendRequestSpy).toHaveBeenCalled();
+    expect(sendRequestAsyncSpy).toHaveBeenCalled();
   });
 
   it('should resize window height', () => {
     // Arrange
     const height = 500;
-    const sendRequestSpy = jest.spyOn(backendService, 'changeDialogHeight');
+    const sendRequestAsyncSpy = jest.spyOn(backendService, 'changeDialogHeight');
 
     // Act
     facade.resizeWindowHeight(height);
 
     // Assert
-    expect(sendRequestSpy).toHaveBeenCalled();
+    expect(sendRequestAsyncSpy).toHaveBeenCalled();
   });
 
   it('should get state', () => {
@@ -93,7 +94,7 @@ describe('FittingPrioritizationFacade', () => {
       isClearance: false
     }];
 
-    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of(systems));
+    jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(systems));
 
     // Act
     const result = facade.getSystems();
@@ -109,13 +110,13 @@ describe('FittingPrioritizationFacade', () => {
     const shape: string = 'shape1';
     const systemName = 'systemName';
 
-    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(shape);
+    jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(shape));
 
     // Act
-    const result = facade.getMainShape(systemName);
-
-    // Assert
-    expect(result).toEqual(shape);
+    facade.getMainShape(systemName).subscribe(result => {
+      // Assert
+      expect(result).toEqual(shape);
+    });
   });
 
   it('should get fitting types', () => {
@@ -124,7 +125,7 @@ describe('FittingPrioritizationFacade', () => {
     const systemName = 'systemName';
     const shape = 'shape';
 
-    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of(fittingTypes));
+    jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(fittingTypes));
 
     // Act
     const result = facade.getFittingTypes(systemName, shape);
@@ -141,7 +142,7 @@ describe('FittingPrioritizationFacade', () => {
     const systemName = 'systemName';
     const fittingType = 'fittingType';
 
-    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of([]));
+    jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve([]));
 
     // Act
     const result = facade.getItemsBySystemAndFittingType(systemName, fittingType);
@@ -159,12 +160,25 @@ describe('FittingPrioritizationFacade', () => {
     const systemName = 'systemName';
     const shape = 'shape';
 
-    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(FittingPrioritizationReturnCodes.Success);
+    jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(FittingPrioritizationReturnCodes.Success));
 
     // Act
-    const result = facade.reorderFittings(items, systemName, shape);
+    facade.reorderFittings(items, systemName, shape).subscribe(result => {
+      // Assert
+      expect(result).toEqual(FittingPrioritizationReturnCodes.Success);
+    });
+  });
+
+  it('should update local storage', () => {
+    // Arrange
+    const key = 'key';
+    const value = 'value';
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    facade.updateLocalStorage(key, value);
 
     // Assert
-    expect(result).toEqual(FittingPrioritizationReturnCodes.Success);
+    expect(spy).toHaveBeenCalledWith(key, value);
   });
 });
