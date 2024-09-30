@@ -82,4 +82,12 @@ export class SystemManagerRowTemplateComponent {
         break;
     }
   }
+
+  /**
+   * Checks if the drag is enabled to show the drag icon
+   * @returns - If the drag is enabled
+   */
+  public isDragEnabled(): boolean {
+    return !this.exportClicked && this.allSystemsSelected && this.rowVm.selected && !this.isSearching
+  }
 }

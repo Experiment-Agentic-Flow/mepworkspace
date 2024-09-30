@@ -37,7 +37,7 @@ describe('UnableToEditAssemblyPopup', () => {
 
   describe('onClose', () => {
     it('should emit closed', () => {
-      spyOn(component.closed, 'emit');
+      jest.spyOn(component.closed, 'emit');
       component.onClose();
       expect(component.closed.emit).toHaveBeenCalled();
     });
