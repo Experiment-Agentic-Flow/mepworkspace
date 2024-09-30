@@ -20,6 +20,7 @@ describe('RectangleWorkspaceTool', () => {
   let tool: RectangularWorkspaceAnnotationToolHandler;
   let annotationObjectStyler: AnnotationObjectStyler;
   let canvas: fabric.Canvas;
+  let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let calculate: Calculate;
@@ -63,21 +64,19 @@ describe('RectangleWorkspaceTool', () => {
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
 
-    spyOn(ObjectFactory, 'buildRectangleWorkspace').and.callFake((options, top, left) =>
-      Object.assign(
-        {
-          type: 'rectangleWorkspace',
-          top,
-          left,
-          set: function (props) {
-            return Object.assign(this, props);
-          },
-          isValidSize: jasmine.createSpy('obj.isValidSize'),
-          setCoords: jasmine.createSpy('obj.setCoords'),
-        },
-        options
-      )
-    );
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+    (objectFactory.buildRectangleWorkspace as jasmine.Spy).and.callFake((options, top, left) => ({
+      type: 'rectangleWorkspace',
+      top,
+      left,
+      set: function (props) {
+        return Object.assign(this, props);
+      },
+      isValidSize: jasmine.createSpy('obj.isValidSize'),
+      setCoords: jasmine.createSpy('obj.setCoords'),
+      ...options,
+    }));
 
     spyOn(ObjectUtils, 'generateGuid');
 
@@ -90,6 +89,7 @@ describe('RectangleWorkspaceTool', () => {
       providers: [
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: Calculate, useValue: calculate },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],

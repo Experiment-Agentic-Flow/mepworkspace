@@ -143,7 +143,7 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
     this.options.stroke = color;
     this.options.opacity = StyleConstants.STYLE_OPTIONS.highlighterOpacity;
 
-    const line = ObjectFactory.buildLine(this.options, [x, y, x, y]) as FabricLineHighlighterLineAnnotation;
+    const line = this.objectFactory.buildLine(this.options, [x, y, x, y]) as FabricLineHighlighterLineAnnotation;
 
     line.baseStroke = color;
     line.strokeWidth = ActiveTool.properties.highlighterWidth || ActiveTool.properties.strokeWidth;

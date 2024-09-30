@@ -24,6 +24,7 @@ import { PolygonWorkspaceAnnotationToolHandler } from './polygon-workspace-annot
 
 describe('PolygonWorkspaceAnnotationToolHandler', () => {
   let tool: PolygonWorkspaceAnnotationToolHandler;
+  let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -31,13 +32,50 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
   let event: any;
   let localizationUtilities: LocalizationUtilities;
 
-  const points = [
-    { x: 10, y: 10 },
-    { x: 5, y: 10 },
-    { x: 5, y: 20 },
-  ];
+  let points: { x: number; y: number }[];
 
   beforeEach(() => {
+    points = [
+      { x: 10, y: 10 },
+      { x: 5, y: 10 },
+      { x: 5, y: 20 },
+    ];
+
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+    (objectFactory.buildPolygonWorkspace as jasmine.Spy).and.callFake((options, points) => ({
+      type: AnnotationType.polygonWorkspace,
+      groupType: AnnotationGroupType.polygonWorkspace,
+      points: points,
+      setCoords: jasmine.createSpy('obj.setCoords'),
+      ...options,
+    }));
+    (objectFactory.buildLine as jasmine.Spy).and.callFake((options, points) => ({
+      type: 'line',
+      x1: points[0],
+      y1: points[1],
+      x2: points[2],
+      y2: points[3],
+      set: jasmine.createSpy('obj.set').and.callFake(function (prop) {
+        Object.assign(this, prop);
+        return this;
+      }),
+      setCoords: jasmine.createSpy('obj.setCoords'),
+      ...options,
+    }));
+    (objectFactory.buildPolyVertex as jasmine.Spy).and.callFake((options, left, top, radius) => ({
+      type: 'polyVertex',
+      left: left,
+      top: top,
+      radius: radius,
+      set: jasmine.createSpy('obj.set').and.callFake(function (prop) {
+        Object.assign(this, prop);
+        return this;
+      }),
+      setCoords: jasmine.createSpy('obj.setCoords'),
+      ...options,
+    }));
+
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
@@ -67,6 +105,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: LocalizationUtilities, useValue: localizationUtilities },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
@@ -112,21 +151,6 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
 
     spyOn(Calculate, 'getLineLength').and.returnValue(17.32);
     spyOn(Calculate, 'getLineCenterPoint').and.returnValue({ x: 20, y: 16 });
-
-    spyOn(ObjectFactory, 'buildPolygonWorkspace').and.callFake((options, points) =>
-      Object.assign(
-        {
-          type: AnnotationType.polygonWorkspace,
-          groupType: AnnotationGroupType.polygonWorkspace,
-          points: points,
-          setCoords: jasmine.createSpy('obj.setCoords'),
-        },
-        options
-      )
-    );
-
-    spyOn(ObjectFactory, 'buildLine').and.callThrough();
-    spyOn(ObjectFactory, 'buildPolyVertex').and.callThrough();
 
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('newTestGuid');
     spyOn(ObjectUtils, 'destroy');
@@ -339,7 +363,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
 
       tool.endRun();
 
-      expect(ObjectFactory.buildPolygonWorkspace).not.toHaveBeenCalled();
+      expect(objectFactory.buildPolygonWorkspace).not.toHaveBeenCalled();
     });
 
     it('should build polygon workspace', () => {
@@ -358,7 +382,7 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
 
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalled();
 
-      expect(ObjectFactory.buildPolygonWorkspace).toHaveBeenCalledWith(
+      expect(objectFactory.buildPolygonWorkspace).toHaveBeenCalledWith(
         {
           detailScaleMultiplier: undefined,
           fontFamily: 'Helvetica',

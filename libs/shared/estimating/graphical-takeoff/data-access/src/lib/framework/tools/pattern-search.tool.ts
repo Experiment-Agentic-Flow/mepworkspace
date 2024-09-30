@@ -26,6 +26,7 @@ export class PatternSearchToolHandler extends CanvasToolHandler {
 
   constructor(
     private calculate: Calculate,
+    private objectFactory: ObjectFactory,
     private patternUtilities: PatternUtils,
     private workspaceUtil: WorkspaceUtil,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -58,7 +59,13 @@ export class PatternSearchToolHandler extends CanvasToolHandler {
     this.mouseStartCoord = this.canvas.getPointer(event.e);
     this.mouseState = 'down';
     this.options.groupId = ObjectUtils.generateGuid();
-    this.rectangle = ObjectFactory.buildRectangle(this.options, this.mouseStartCoord.y, this.mouseStartCoord.x, 0, 0);
+    this.rectangle = this.objectFactory.buildRectangle(
+      this.options,
+      this.mouseStartCoord.y,
+      this.mouseStartCoord.x,
+      0,
+      0
+    );
 
     this.utilities.setObjectSpecialStyle(this.rectangle);
     this.rectangle.setCoords();

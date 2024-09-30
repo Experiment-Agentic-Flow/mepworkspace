@@ -17,6 +17,7 @@ import { NoteAnnotationToolHandler } from './note-annotation.tool';
 describe('NoteAnnotationToolHandler', () => {
   let noteAnnotationTool: NoteAnnotationToolHandler;
   let canvas: fabric.Canvas;
+  let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
 
@@ -30,7 +31,9 @@ describe('NoteAnnotationToolHandler', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
-    spyOn(ObjectFactory, 'buildNoteAnnotation').and.callFake((options, top, left, width, height) =>
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+    (objectFactory.buildNoteAnnotation as jasmine.Spy).and.callFake((options, top, left, width, height) =>
       Object.assign(
         {
           setCoords: jasmine.createSpy('obj.setCoords'),
@@ -59,6 +62,7 @@ describe('NoteAnnotationToolHandler', () => {
 
     noteAnnotationTool = TestBed.configureTestingModule({
       providers: [
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],

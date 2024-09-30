@@ -224,7 +224,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     (objectFactory.buildCircle as jasmine.Spy).and.callFake((options) =>
       Object.assign({}, spyResults.ObjectFactory.buildCircle, options)
     );
-    spyOn(ObjectFactory, 'buildLine').and.callFake((options) =>
+    (objectFactory.buildLine as jasmine.Spy).and.callFake((options) =>
       Object.assign({}, spyResults.ObjectFactory.buildLine, options)
     );
 
@@ -262,7 +262,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
   }
 
   function getBuildLineOptions() {
-    return (ObjectFactory.buildLine as jasmine.Spy).calls.mostRecent().args[0];
+    return (objectFactory.buildLine as jasmine.Spy).calls.mostRecent().args[0];
   }
 
   describe('getDefaultOptions()', function () {
@@ -533,7 +533,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         expect(ObjectUtils.generateGuid).toHaveBeenCalled();
         expect((canvas.getPointer as jasmine.Spy).calls.argsFor(0)).toEqual([event]);
         expect(PolarUtils.isPolarActive).toHaveBeenCalled();
-        expect(ObjectFactory.buildLine).toHaveBeenCalledWith(circleOptions, [2, 3, 2, 3]);
+        expect(objectFactory.buildLine).toHaveBeenCalledWith(circleOptions, [2, 3, 2, 3]);
         expect(decoration.drawLengthText).toHaveBeenCalledWith('', {
           groupType: AnnotationGroupType.lengthTakeoff,
         });
@@ -606,7 +606,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         tool.onMouseMove({ e: event });
         tool.onMouseUp({ e: event });
 
-        expect(ObjectFactory.buildLine).toHaveBeenCalledWith(
+        expect(objectFactory.buildLine).toHaveBeenCalledWith(
           {
             groupId: 'newTestGuid',
             groupType: AnnotationGroupType.lengthTakeoff,
@@ -648,7 +648,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         tool.onMouseMove({ e: event });
         tool.onMouseUp({ e: event });
 
-        expect(ObjectFactory.buildLine).toHaveBeenCalledWith(
+        expect(objectFactory.buildLine).toHaveBeenCalledWith(
           {
             groupId: 'newTestGuid',
             groupType: AnnotationGroupType.lengthTakeoff,
@@ -1052,7 +1052,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       tool.onMouseMove(event);
 
       // to confirm that addition is started, verify that an additional connection is added to the start point
-      const lineInProgress = (ObjectFactory.buildLine as jasmine.Spy).calls.mostRecent().returnValue;
+      const lineInProgress = (objectFactory.buildLine as jasmine.Spy).calls.mostRecent().returnValue;
       expect(startPoint.connections).toEqual([
         ...existingStartPointConnections,
         {
@@ -1885,7 +1885,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         return spyResults.ObjectFactory.buildCircle;
       });
 
-      (ObjectFactory.buildLine as jasmine.Spy).and.callFake((options, left, top) => {
+      (objectFactory.buildLine as jasmine.Spy).and.callFake((options, left, top) => {
         expect(options).toEqual(
           jasmine.objectContaining({
             baseStroke: 'lastLine.baseStroke',

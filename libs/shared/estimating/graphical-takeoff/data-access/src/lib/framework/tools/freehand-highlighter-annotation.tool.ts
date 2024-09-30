@@ -26,6 +26,7 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
     private dataSerializer: DataSerializer,
+    private objectFactory: ObjectFactory,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     utilities: Utilities
   ) {
@@ -74,7 +75,10 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
       this.options.groupId = ObjectUtils.generateGuid();
     }
 
-    const path = ObjectFactory.buildHighlighterPath(args.path, this.options) as FabricFreehandHighlighterAnnotation;
+    const path = this.objectFactory.buildHighlighterPath(
+      args.path,
+      this.options
+    ) as FabricFreehandHighlighterAnnotation;
     path.dirty = true;
     this.objectsToSave.push(path);
     ActiveRun.run = this.objectsToSave;

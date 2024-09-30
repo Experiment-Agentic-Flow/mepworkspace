@@ -20,6 +20,7 @@ import { LinkedViewAnnotationToolHandler } from './linked-view-annotation.tool';
 describe('LinkedViewAnnotationToolHandler', () => {
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
+  let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let tool: LinkedViewAnnotationToolHandler;
@@ -31,6 +32,9 @@ describe('LinkedViewAnnotationToolHandler', () => {
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
+
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -47,6 +51,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: DataSerializer, useValue: dataSerializer },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
@@ -141,12 +146,12 @@ describe('LinkedViewAnnotationToolHandler', () => {
         absolutePanX: 456,
         absolutePanY: 789,
       });
-      spyOn(ObjectFactory, 'buildLinkedView').and.returnValue(<any>{ id: 'test' });
+      (objectFactory.buildLinkedView as jasmine.Spy).and.returnValue(<any>{ id: 'test' });
 
       tool.addLink(event);
 
       expect(dataSerializer.serializeObject).toHaveBeenCalledWith(<any>{ id: 'test' });
-      expect(ObjectFactory.buildLinkedView).toHaveBeenCalledWith(
+      expect(objectFactory.buildLinkedView).toHaveBeenCalledWith(
         jasmine.objectContaining({
           ordinal: 1,
           groupId: 'group_test_id',
@@ -175,7 +180,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
         absolutePanY: 789,
       });
       spyOn(tool, 'resetLinkAnnotations');
-      spyOn(ObjectFactory, 'buildLinkedView').and.returnValue(<any>{ id: 'test' });
+      (objectFactory.buildLinkedView as jasmine.Spy).and.returnValue(<any>{ id: 'test' });
       spyOn(ObjectUtils, 'destroy');
       tool.addLink(event);
 

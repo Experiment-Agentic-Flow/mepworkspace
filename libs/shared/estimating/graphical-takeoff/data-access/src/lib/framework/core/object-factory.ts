@@ -52,7 +52,7 @@ export class ObjectFactory {
     });
   }
 
-  private static getDefaults() {
+  private getDefaults() {
     const defaults = {
       id: '',
       groupId: '',
@@ -99,10 +99,10 @@ export class ObjectFactory {
       pointTextColor: DEFAULT_POINT_TEXT_COLOR,
       multiPageId: null,
     };
-    return Object.assign(ObjectFactory.getActiveProperties(), defaults);
+    return Object.assign(this.getActiveProperties(), defaults);
   }
 
-  static getActiveProperties() {
+  getActiveProperties() {
     return {
       userId: ActiveUser.user.id,
       userName: ActiveUser.user.name,
@@ -114,7 +114,7 @@ export class ObjectFactory {
 
   //standard circle with optional connections
   buildCircle(options: any, left: number, top: number) {
-    const properties = ObjectFactory.buildProperties(options);
+    const properties = this.buildProperties(options);
 
     properties.left = left;
     properties.top = top;
@@ -126,7 +126,7 @@ export class ObjectFactory {
   }
 
   buildCircleForReview(options: Partial<FabricReviewCircle>, left: number, top: number, diameter: number) {
-    const properties = ObjectFactory.buildProperties(options);
+    const properties = this.buildProperties(options);
 
     if (properties.strokeWidth > 4) {
       properties.strokeWidth = 4;
@@ -148,7 +148,7 @@ export class ObjectFactory {
 
   // vertex that changes shape based on lineEnding property see object.amorphouseVertex.js
   buildAmorphousVertex(options: any, left: number, top: number) {
-    const properties = ObjectFactory.buildProperties(options);
+    const properties = this.buildProperties(options);
 
     if (properties.strokeWidth > 4) properties.strokeWidth = 4;
 
@@ -165,7 +165,7 @@ export class ObjectFactory {
   }
 
   // vertex for polygon creation mostly deprecated
-  static buildPolyVertex(options: any, left: number, top: number, radius: number) {
+  buildPolyVertex(options: any, left: number, top: number, radius: number) {
     const properties = this.buildProperties(options);
 
     properties.left = left;
@@ -177,7 +177,7 @@ export class ObjectFactory {
   }
 
   // standard rectangle
-  static buildRectangle(options: any, top: number, left: number, width: number, height: number) {
+  buildRectangle(options: any, top: number, left: number, width: number, height: number) {
     const properties = this.buildProperties(options);
 
     properties.top = top;
@@ -190,7 +190,7 @@ export class ObjectFactory {
     return rectangle;
   }
 
-  static buildRectangleWorkspace(options: any, top: number, left: number) {
+  buildRectangleWorkspace(options: any, top: number, left: number) {
     const properties = this.buildProperties(options);
 
     properties.top = top;
@@ -203,7 +203,7 @@ export class ObjectFactory {
   }
 
   // standard line
-  static buildLine(options: any, points: number[]) {
+  buildLine(options: any, points: number[]) {
     const properties = this.buildProperties(options);
 
     if (properties.strokeWidth > 20) properties.strokeWidth = 20;
@@ -213,7 +213,7 @@ export class ObjectFactory {
   }
 
   // triangle used as a vertex in arrow Line
-  static buildTriangle(options: any, angle: number, width: number, height: number) {
+  buildTriangle(options: any, angle: number, width: number, height: number) {
     const properties = this.buildProperties(options);
 
     properties.angle = angle;
@@ -226,14 +226,14 @@ export class ObjectFactory {
   }
 
   // standard polygon
-  static buildPolygon(options, points) {
+  buildPolygon(options, points) {
     const properties = this.buildPolygonProperties(options);
 
     var polygon = new fabric.Polygon(points, properties);
     return polygon;
   }
 
-  static buildPolygonWorkspace(options, points: [{ x: number; y: number }]) {
+  buildPolygonWorkspace(options, points: [{ x: number; y: number }]) {
     const properties = this.buildPolygonProperties(options);
     properties.label = this.getWorkspaceIndexedLabel(properties.label, AnnotationGroupType.polygonWorkspace);
 
@@ -241,7 +241,7 @@ export class ObjectFactory {
     return polygonWorkspace as FabricPolygonWorkspaceAnnotation;
   }
 
-  static buildNoteAnnotation(options: any, top: number, left: number, width: number, height: number) {
+  buildNoteAnnotation(options: any, top: number, left: number, width: number, height: number) {
     const properties = this.buildProperties(options);
 
     properties.fill = '#ffff00';
@@ -263,7 +263,7 @@ export class ObjectFactory {
     return note as FabricNoteAnnotation;
   }
 
-  static buildLinkedView(options) {
+  buildLinkedView(options) {
     const properties = this.buildProperties(options);
 
     const result = new fabric.LinkedView(properties);
@@ -271,7 +271,7 @@ export class ObjectFactory {
   }
 
   // path group for SVGs
-  static buildPathGroup(options: any, objects: FabricObject[], points: any) {
+  buildPathGroup(options: any, objects: FabricObject[], points: any) {
     const properties = this.buildProperties(options);
 
     properties.left = points.x;
@@ -284,7 +284,7 @@ export class ObjectFactory {
   /**
    * Applies style and options (with highlighter specific constraints) to the given path object.
    */
-  static buildHighlighterPath(pathObj: fabric.Path, options: any) {
+  buildHighlighterPath(pathObj: fabric.Path, options: any) {
     const bundleOptions = this.buildProperties(options);
 
     bundleOptions.left = pathObj.left;
@@ -303,7 +303,7 @@ export class ObjectFactory {
   /**
    * Applies style and options to the given path object.
    */
-  static buildPath(pathObj: any, options: any) {
+  buildPath(pathObj: any, options: any) {
     const bundleOptions = this.buildProperties(options);
 
     pathObj.id = bundleOptions.id;
@@ -325,7 +325,7 @@ export class ObjectFactory {
   /**
    * Creates a unique label for a workspace.
    */
-  static getWorkspaceIndexedLabel(label: string, groupType: string, excludeId: string = null) {
+  getWorkspaceIndexedLabel(label: string, groupType: string, excludeId: string = null) {
     if (ActiveTool.properties.label) {
       label = ActiveTool.properties.label;
     }
@@ -347,7 +347,7 @@ export class ObjectFactory {
     return finalLabel;
   }
 
-  private static buildProperties(options: any) {
+  private buildProperties(options: any) {
     // use jquery.extend to merge options object with defaults object and create our object properties
     // we want a new object or defaults would change and that wouldn't really make it full of defaults now would it?
     // defaults are stored in a function so they won't be executed at load time and cause an error if utils hasn't loaded yet
@@ -358,7 +358,7 @@ export class ObjectFactory {
     return properties;
   }
 
-  private static buildPolygonProperties(options) {
+  private buildPolygonProperties(options) {
     const properties = this.buildProperties(options);
 
     properties.originX = 'left';

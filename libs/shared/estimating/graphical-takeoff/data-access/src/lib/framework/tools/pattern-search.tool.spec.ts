@@ -25,6 +25,7 @@ import { PatternSearchToolHandler } from './pattern-search.tool';
 describe('PatternSearchToolHandler', () => {
   let patternSearchTool: PatternSearchToolHandler;
   let translocoService: TranslocoService;
+  let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -85,13 +86,16 @@ describe('PatternSearchToolHandler', () => {
       top: 20,
     }) as any;
 
-    spyOn(ObjectFactory, 'buildRectangle').and.returnValue(rectangle);
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+    (objectFactory.buildRectangle as jasmine.Spy).and.returnValue(rectangle);
 
     ActiveMode.isPanning = false;
 
     patternSearchTool = TestBed.configureTestingModule({
       providers: [
         { provide: Calculate, useValue: calculate },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: PatternUtils, useValue: patternUtils },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: TranslocoService, useValue: translocoService },

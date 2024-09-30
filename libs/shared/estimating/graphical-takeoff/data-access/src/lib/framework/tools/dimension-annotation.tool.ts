@@ -72,7 +72,7 @@ export class DimensionAnnotationToolHandler extends CanvasToolHandler {
     const pointer = this.canvas.getPointer(event.e);
     this.options.groupId = ObjectUtils.generateGuid();
 
-    this.line = ObjectFactory.buildLine(this.options, [
+    this.line = this.objectFactory.buildLine(this.options, [
       pointer.x,
       pointer.y,
       pointer.x,

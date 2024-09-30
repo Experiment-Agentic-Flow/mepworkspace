@@ -67,14 +67,14 @@ export class ArrowAnnotationToolHandler extends CanvasToolHandler {
       const pointer = this.canvas.getPointer(ev.e);
       this.options.groupId = ObjectUtils.generateGuid();
 
-      this.line = ObjectFactory.buildLine(this.options, [
+      this.line = this.objectFactory.buildLine(this.options, [
         pointer.x,
         pointer.y,
         pointer.x,
         pointer.y,
       ]) as FabricArrowLineAnnotation;
       this.line.ordinal = 2;
-      this.triangle = ObjectFactory.buildTriangle(this.options, -45, 20, 20) as FabricArrowTriangleAnnotation;
+      this.triangle = this.objectFactory.buildTriangle(this.options, -45, 20, 20) as FabricArrowTriangleAnnotation;
       this.triangle.ordinal = 3;
 
       this.circle = this.objectFactory.buildCircle(

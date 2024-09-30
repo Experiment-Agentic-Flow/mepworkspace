@@ -120,9 +120,9 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     if (PolarUtils.isPolarActive() && this.lines.length > 0) {
       points = [this.lines[this.lines.length - 1].x2, this.lines[this.lines.length - 1].y2, pointer.x, pointer.y];
-      this.lineInProgress = ObjectFactory.buildLine(this.options, points) as FabricLengthTakeoffLineAnnotation;
+      this.lineInProgress = this.objectFactory.buildLine(this.options, points) as FabricLengthTakeoffLineAnnotation;
     } else {
-      this.lineInProgress = ObjectFactory.buildLine(this.options, points) as FabricLengthTakeoffLineAnnotation;
+      this.lineInProgress = this.objectFactory.buildLine(this.options, points) as FabricLengthTakeoffLineAnnotation;
     }
 
     if (Config.showSegmentLength) {
@@ -569,7 +569,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.additionStarts = group.length;
     this.checkedDetailScale = true;
 
-    this.lineInProgress = ObjectFactory.buildLine(this.options, startPoints) as FabricLengthTakeoffLineAnnotation;
+    this.lineInProgress = this.objectFactory.buildLine(this.options, startPoints) as FabricLengthTakeoffLineAnnotation;
     if (!this.sharedGraphicalTakeoffFacade.isIsometric()) {
       const lengthText = this.decoration.drawLengthText('', { groupType: this.options.groupType });
       this.decoration.attach(this.lineInProgress, lengthText, false);

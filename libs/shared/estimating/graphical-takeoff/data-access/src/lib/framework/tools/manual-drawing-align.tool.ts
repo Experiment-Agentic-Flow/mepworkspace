@@ -19,7 +19,11 @@ import { CanvasToolHandler } from './tool.handler';
   providedIn: 'root',
 })
 export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
-  constructor(sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, utilities: Utilities) {
+  constructor(
+    private objectFactory: ObjectFactory,
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    utilities: Utilities
+  ) {
     super(sharedGraphicalTakeoffFacade, utilities);
   }
 
@@ -40,7 +44,11 @@ export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
 
       // TODO: reuse SvgRenderer https://jira.trimble.tools/browse/HON-14546
       fabric.loadSVGFromURL(svgPath, (objects) => {
-        const point = ObjectFactory.buildPathGroup(this.options, objects, pCoords) as FabricManualDrawingAlignPoint;
+        const point = this.objectFactory.buildPathGroup(
+          this.options,
+          objects,
+          pCoords
+        ) as FabricManualDrawingAlignPoint;
         point.scaleToWidth(25);
         point.scaleToHeight(25);
         point.name = ActiveCanvas.manualAlignStep;

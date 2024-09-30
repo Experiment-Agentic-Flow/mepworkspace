@@ -19,6 +19,7 @@ import { RectangleAnnotationToolHandler } from './rectangle-annotation.tool';
 
 describe('RectangleTool', () => {
   let spyResult: any;
+  let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -47,7 +48,9 @@ describe('RectangleTool', () => {
 
     spyOn(ObjectUtils, 'generateGuid');
 
-    spyOn(ObjectFactory, 'buildRectangle').and.callFake(
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+    (objectFactory.buildRectangle as jasmine.Spy).and.callFake(
       (options: any, top: number, left: number, width: number, height: number) => {
         spyResult.ObjectFactory.buildRectangle.top = top;
         spyResult.ObjectFactory.buildRectangle.left = left;
@@ -71,6 +74,7 @@ describe('RectangleTool', () => {
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: Calculate, useValue: calculate },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
