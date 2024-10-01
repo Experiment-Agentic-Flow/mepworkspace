@@ -384,7 +384,7 @@ describe('ConvertOptionsComponent', () => {
       component.facade.getLocalStorage(GlobalConstants.CONVERT_OPTION_TITLE)
     );
     expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, component.componentAlertTitle);
-    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, 'Selected structure does not support.');
+    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, GlobalConstants.SelectedStructureDoesNotSupport);
   });
 
   it('should update response for other cases', () => {
