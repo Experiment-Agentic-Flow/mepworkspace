@@ -16,7 +16,8 @@ describe('Typicals Facade', () => {
   const initialState: TypicalsState = {
     isTypicalSuccessfullyCreated: false,
     isTypicalSuccessfullyUpdated: false,
-    isExistingTypical: undefined
+    isExistingTypical: undefined,
+    isErrorOnTypical: undefined
   };
 
   beforeEach(() => {
@@ -115,6 +116,22 @@ describe('Typicals Facade', () => {
     const subject = TestBed.inject(TypicalsFacade);
     const emits = [];
     subject.isTypicalSuccessfullyUpdated$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expected);
+  });
+
+  it('isErrorOnTypical$ should return if typical creation failed based on selector from store', () => {
+    const expected = true;
+
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
+      if (selector === typicalsQuery.getIsErrorOnTypical) {
+        return of(expected);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(TypicalsFacade);
+    const emits = [];
+    subject.isErrorOnTypical$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expected);
   });
 });

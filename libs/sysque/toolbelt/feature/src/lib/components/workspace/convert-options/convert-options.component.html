@@ -29,7 +29,7 @@
       <div class="checkbox-wrapper">
         <modus-checkbox
           (checkboxClick)="onRetainValueChanged($event)"
-          [checked]="convertSystemInfo.isRetainChecked"
+          [checked]="isRetain"
           [label]="retainExistingObjectData"
         ></modus-checkbox>
       </div>
@@ -62,9 +62,9 @@
     <modus-checkbox
       class="ignore-checkbox"
       (checkboxClick)="onIgonreValueChanged($event)"
-      [checked]="convertSystemInfo.isIgnoreChecked"
+      [checked]="isIgnore"
       [label]="ignoreMessage"
     ></modus-checkbox>
-    <dx-button class="button-button text" text="{{ btnContent }}" (onClick)="saveData()"> </dx-button>
+    <dx-button class="button-button text" text="{{ buttonContent }}" (onClick)="saveData()"> </dx-button>
   </div>
 </sysque-frame>

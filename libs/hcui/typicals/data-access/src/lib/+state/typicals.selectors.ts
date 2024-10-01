@@ -5,9 +5,11 @@ const getTypicalsState = createFeatureSelector<TypicalsState>(TYPICALS_FEATURE_K
 const getIsTypicalSuccessfullyCreated = createSelector(getTypicalsState, (state) => state.isTypicalSuccessfullyCreated);
 const getIsExistingTypical = createSelector(getTypicalsState, (state) => state.isExistingTypical );
 const getIsTypicalSuccessfullyUpdated = createSelector(getTypicalsState, (state) => state.isTypicalSuccessfullyUpdated);
+const getIsErrorOnTypical = createSelector(getTypicalsState, (state) => state.isErrorOnTypical);
 
 export const typicalsQuery = {
   getIsTypicalSuccessfullyCreated,
   getIsExistingTypical,
-  getIsTypicalSuccessfullyUpdated
+  getIsTypicalSuccessfullyUpdated,
+getIsErrorOnTypical,
 };

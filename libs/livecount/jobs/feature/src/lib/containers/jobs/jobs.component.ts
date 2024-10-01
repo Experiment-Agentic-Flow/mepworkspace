@@ -1,13 +1,18 @@
-import { Component, Injector } from '@angular/core';
+import { Component, DestroyRef, inject, Injector, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { withLatestFrom } from 'rxjs/operators';
+import { filter, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { ActivatedRoute } from '@angular/router';
 import { JobsPageConfigFactory } from './configuration/jobs-page-config-factory';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { cloneDeep } from 'lodash';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
+
 @Component({
   selector: 'mep-jobs',
   templateUrl: './jobs.component.html',
@@ -20,7 +25,8 @@ import { JobsPageConfigFactory } from './configuration/jobs-page-config-factory'
     },
   ],
 })
-export class JobsComponent {
+export class JobsComponent implements OnInit, CanComponentDeactivate {
+  private readonly destroy: DestroyRef = inject(DestroyRef);
   projectId: string;
   selectedEstimate: Estimate;
   isCopyJobPopUpVisible = false;
@@ -30,8 +36,16 @@ export class JobsComponent {
   gridOptions: MEPGridOptions;
   allEstimates: EstimateInfo[] = [];
   hideCopyEstimateButton = true;
+  hideEditEstimateButton = false;
+  isNewJob: boolean = false;
+  isOnManageEstimate = false;
+  isOnEditJob$ = new BehaviorSubject<boolean>(false);
 
-  constructor(private jobsPageConfig: JobsPageConfig, private stateService: StateService) {
+  constructor(
+    private jobsPageConfig: JobsPageConfig,
+    private stateService: StateService,
+    public estimatesApi: EstimatesApi
+  ) {
     this.gridOptions = this.jobsPageConfig.gridOptions;
     this.showAllJobs = this.jobsPageConfig.showAllJobs;
 
@@ -61,12 +75,29 @@ export class JobsComponent {
       });
   }
 
+  ngOnInit(): void {
+    combineLatest([this.estimatesApi.selectedEstimate$, this.isOnEditJob$])
+      .pipe(
+        filter(([selectedEstimate, isEditJobClicked]) => !!selectedEstimate && isEditJobClicked),
+        takeUntilDestroyed(this.destroy)
+      )
+      .subscribe(([estimate, isEditJobClicked]) => {
+        this.selectedEstimate = { ...estimate };
+        this.isOnManageEstimate = isEditJobClicked;
+        this.isCreateJobPopUpVisible = true;
+      });
+  }
+
   onCreateEstimate() {
+    this.isNewJob = true;
     this.isCreateJobPopUpVisible = true;
   }
 
   onCloseCreateJobPopup() {
+    this.isNewJob = false;
     this.isCreateJobPopUpVisible = false;
+    this.estimatesApi.clearSelectedEstimate();
+    this.isOnEditJob$.next(false);
   }
 
   onCopyEstimate(estimate: Estimate) {
@@ -83,5 +114,14 @@ export class JobsComponent {
 
   onRowDblClick(estimate: Estimate) {
     this.stateService.selectEstimate(estimate.id);
+  }
+
+  onEditEstimate(estimate: Estimate) {
+    this.stateService.selectEstimate(estimate.id);
+    this.isOnEditJob$.next(true);
+  }
+
+  canDeactivate(): boolean | Observable<boolean> {
+    return !this.isOnManageEstimate;
   }
 }

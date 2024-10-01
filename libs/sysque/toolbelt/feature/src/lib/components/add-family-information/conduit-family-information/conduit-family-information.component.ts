@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import {
   ADD_FAMILY_INFORMATION_FACADE_TOKEN,
   IAddFamilyInformationFacade,
@@ -305,8 +305,7 @@ export class ConduitFamilyInformation implements OnInit {
   private hangerInit(): void {
     this.isHangerVisible =
       (this.item.itemPath.includes(GlobalConstants.IMPERIAL_HANGERS) ||
-        this.item.itemPath.includes(GlobalConstants.METRIC_HANGERS)) &&
-      this.item.isHanger === GlobalConstants.TRUE;
+        this.item.itemPath.includes(GlobalConstants.METRIC_HANGERS))
     this.hangerButtonInfo = {
       title: GlobalConstants.HANGER_LABEL,
       enabled: this.item.isHanger === GlobalConstants.TRUE,
@@ -377,8 +376,10 @@ export class ConduitFamilyInformation implements OnInit {
     this.item.isHanger = button.enabled ? GlobalConstants.TRUE : GlobalConstants.FALSE;
     if (button.enabled) {
       this.isSupportDisciplineVisible = true;
+      this.item.isHanger === GlobalConstants.TRUE;
     } else {
       this.areConnectorsVisible = false;
+      this.item.isHanger === GlobalConstants.FALSE;
     }
   }
 

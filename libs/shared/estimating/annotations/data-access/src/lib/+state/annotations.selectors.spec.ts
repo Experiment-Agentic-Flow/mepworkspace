@@ -387,7 +387,7 @@ describe('AnnotationsSelectors', () => {
   describe('getActiveCanvasCommand', () => {
     it('should return activeCommand', () => {
       const activeCommand = <CanvasCommand>{
-        command: COMMAND.cancelRun,
+        command: COMMAND.addImage,
       };
       state[ANNOTATIONS_FEATURE_KEY].activeCommand = activeCommand;
       const results = annotationsSelectors.getActiveCanvasCommand(state);
