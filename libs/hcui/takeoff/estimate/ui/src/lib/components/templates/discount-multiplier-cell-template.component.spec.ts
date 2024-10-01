@@ -8,41 +8,23 @@ describe('DiscountMultiplierCellTemplateComponent', () => {
     }).compileComponents();
   });
 
+  const testCases = [
+    { unitPrice: 10, catalog: 'NonTypical', expected: true },
+    { unitPrice: 0, catalog: 'NonTypical', expected: false },
+    { unitPrice: 10, catalog: 'Typical', expected: false },
+    { unitPrice: 0, catalog: 'Typical', expected: false },
+  ];
+
   describe('displayCellWithValue', () => {
-    it('should return true when unitPrice is greater than 0 and catalog is not Typical', () => {
-      const fixture = TestBed.createComponent(DiscountMultiplierCellTemplateComponent);
-      const cell = { data: { unitPrice: 10, catalog: 'NonTypical' } };
+    testCases.forEach((testCase) => {
+      it(`should return ${testCase.expected} when unitPrice is ${testCase.unitPrice} and catalog is ${testCase.catalog}`, () => {
+        const fixture = TestBed.createComponent(DiscountMultiplierCellTemplateComponent);
+        const cell = { data: { unitPrice: testCase.unitPrice, catalog: testCase.catalog } };
 
-      const response = fixture.componentInstance.displayCellWithValue(cell);
+        const response = fixture.componentInstance.displayCellWithValue(cell);
 
-      expect(response).toEqual(true);
-    });
-
-    it('should return false when unitPrice is 0 and catalog is not Typical', () => {
-      const fixture = TestBed.createComponent(DiscountMultiplierCellTemplateComponent);
-      const cell = { data: { unitPrice: 0, catalog: 'NonTypical' } };
-
-      const response = fixture.componentInstance.displayCellWithValue(cell);
-
-      expect(response).toEqual(false);
-    });
-
-    it('should return false when unitPrice is greater than 0 and catalog is Typical', () => {
-      const fixture = TestBed.createComponent(DiscountMultiplierCellTemplateComponent);
-      const cell = { data: { unitPrice: 10, catalog: 'Typical' } };
-
-      const response = fixture.componentInstance.displayCellWithValue(cell);
-
-      expect(response).toEqual(false);
-    });
-
-    it('should return false when unitPrice is 0 and catalog is Typical', () => {
-      const fixture = TestBed.createComponent(DiscountMultiplierCellTemplateComponent);
-      const cell = { data: { unitPrice: 0, catalog: 'Typical' } };
-
-      const response = fixture.componentInstance.displayCellWithValue(cell);
-
-      expect(response).toEqual(false);
+        expect(response).toEqual(testCase.expected);
+      });
     });
   });
 });
