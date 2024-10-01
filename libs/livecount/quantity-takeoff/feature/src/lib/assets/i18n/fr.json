@@ -103,6 +103,11 @@
     "delete": "Oui, supprimer",
     "deleteTakeoffElementMessage": "Cette action supprimera l'composante de relevé et toutes les annotations liées. Êtes-vous sur de vouloir continuer?"
   },
+  "changeItemType": {
+    "title": "Modifier le type d'élément",
+    "message": "Toutes les quantités de relevé qui ne s'appliquent pas au nouveau type d'élément seront définitivement perdues. Êtes-vous sûr de vouloir continuer? Cette action est irréversible.",
+    "confirm": "Confirmer la modification"
+  },
   "takeoffManager": {
     "noDataClearFiltersText": "Il n'y a pas d'éléments à afficher. Effacer les filtres."
   },
