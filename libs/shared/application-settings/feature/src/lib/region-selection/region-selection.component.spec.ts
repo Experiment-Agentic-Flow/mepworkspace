@@ -159,6 +159,30 @@ describe('RegionSelectionComponent', () => {
       expect(component.applicationSettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
     });
 
+    it('should set selectedIndustries to all industries when the company data is setting up', () => {
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.applicationSettings$ = of({
+        region: undefined,
+        selectedIndustries: [],
+        industry: undefined,
+      } as ApplicationSettings);
+
+      const router = TestBed.inject(Router);
+      spyOnProperty(router, 'url', 'get').and.returnValue('/region');
+
+      const facadeSpy = spyOn(appSettingsFacade, 'buildApplicationSettingsByRegion');
+
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onRegionSelectionFormSubmit({ preventDefault() {} });
+
+      expect(component.applicationSettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC]);
+      expect(component.applicationSettingsModel.industry).toEqual(DiscriminatorIndustry.Electrical);
+      expect(facadeSpy).toHaveBeenCalledWith(component.applicationSettingsModel);
+    });
+
     [
       {
         industry: DiscriminatorIndustry.Mechanical,
@@ -255,14 +279,14 @@ describe('RegionSelectionComponent', () => {
     [
       {
         region: 'UK',
-        isSubmitEnabled: true,
+        isSubmitDisabled: false,
       },
       {
         region: null,
-        isSubmitEnabled: false,
+        isSubmitDisabled: true,
       }      
     ].forEach((testData) => {
-      it(`should set isSubmitEnabled to ${testData.isSubmitEnabled} when region=${
+      it(`should set isSubmitDisabled to ${testData.isSubmitDisabled} when region=${
         testData.region
       }`, () => {
         const fixture = TestBed.createComponent(RegionSelectionComponent);
@@ -270,11 +294,11 @@ describe('RegionSelectionComponent', () => {
         fixture.detectChanges();
 
         component.applicationSettingsModel.region = testData.region as Region;
-        component.isSubmitEnabled = false;
+        component.isSubmitDisabled = false;
 
         component.onRegionChanged(null);
 
-        expect(component.isSubmitEnabled).toEqual(testData.isSubmitEnabled);
+        expect(component.isSubmitDisabled).toEqual(testData.isSubmitDisabled);
       });
     });
 

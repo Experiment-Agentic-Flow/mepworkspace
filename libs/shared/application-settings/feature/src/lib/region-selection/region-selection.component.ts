@@ -35,7 +35,7 @@ export class RegionSelectionComponent implements OnInit {
   mousedownEvent = new Event('mousedown');
 
   isRegionSaved = false;
-  isSubmitEnabled = false;
+  isSubmitDisabled = true;
   isEditOrReset = false;
   isApplicationSettingsPending$: Observable<boolean> = this.appSettingsFacade.isApplicationSettingsPending$;
   productSKU: string;
@@ -108,7 +108,8 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   onRegionChanged(e) {
-    this.isSubmitEnabled = Boolean(this.applicationSettingsModel.region);
+    //Disable submit button if no region was selected
+    this.isSubmitDisabled = !Boolean(this.applicationSettingsModel.region);
   }
 
   onRegionSelectionFormSubmit(e) {
@@ -116,7 +117,7 @@ export class RegionSelectionComponent implements OnInit {
 
     //If there are no preselected industries and it's not in edit mode, set all industries as selected for the new user
     if(!this.isEditOrReset && !this.hasSelectedIndustry()) {
-      this.applicationSettingsModel.selectedIndustries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
+      this.applicationSettingsModel.selectedIndustries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC];
     }
 
     //put first selected industry as default if the previous default is not in the selection
