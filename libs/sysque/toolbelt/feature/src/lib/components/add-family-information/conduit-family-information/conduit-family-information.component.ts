@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import {
   ADD_FAMILY_INFORMATION_FACADE_TOKEN,
   IAddFamilyInformationFacade,
@@ -27,8 +27,7 @@ import { LineGraphicsDialogConfig } from '../line-graphics';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 import { CreateServiceTypeDialogConfig } from '../create-service-type';
 import { DeleteServiceTypeDialogConfig } from '../delete-service-type';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
-import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-conduit-family-information',
@@ -38,7 +37,7 @@ import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enu
 export class ConduitFamilyInformation implements OnInit {
   //#region Public members
 
-  public alertType = AlertType.Warning;
+  public alertStatus = AlertStatus.Warning;
   public warningMessage = '';
   public title = '';
   public image = '';
@@ -82,6 +81,7 @@ export class ConduitFamilyInformation implements OnInit {
 
   public deleteServiceTypeDialogConfig: DeleteServiceTypeDialogConfig;
   public isDeleteServiceTypeDialogOpen = false;
+  public isAlertVisible = false;
 
   //#endregion
 
@@ -90,6 +90,14 @@ export class ConduitFamilyInformation implements OnInit {
   private alertHeight = 885;
   private withoutAlertHeight = 815;
   public isProjectDataBtnDisabled: boolean = false;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   //#endregion
 
@@ -305,8 +313,7 @@ export class ConduitFamilyInformation implements OnInit {
   private hangerInit(): void {
     this.isHangerVisible =
       (this.item.itemPath.includes(GlobalConstants.IMPERIAL_HANGERS) ||
-        this.item.itemPath.includes(GlobalConstants.METRIC_HANGERS)) &&
-      this.item.isHanger === GlobalConstants.TRUE;
+        this.item.itemPath.includes(GlobalConstants.METRIC_HANGERS))
     this.hangerButtonInfo = {
       title: GlobalConstants.HANGER_LABEL,
       enabled: this.item.isHanger === GlobalConstants.TRUE,
@@ -325,7 +332,7 @@ export class ConduitFamilyInformation implements OnInit {
     ) {
       this.hideAlert();
     } else if (response.ReturnCode == AddFamilyInformationReturnCodes.InvalidFamilies) {
-      this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
+      this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertStatus.Warning);
     }
   }
 
@@ -377,8 +384,10 @@ export class ConduitFamilyInformation implements OnInit {
     this.item.isHanger = button.enabled ? GlobalConstants.TRUE : GlobalConstants.FALSE;
     if (button.enabled) {
       this.isSupportDisciplineVisible = true;
+      this.item.isHanger === GlobalConstants.TRUE;
     } else {
       this.areConnectorsVisible = false;
+      this.item.isHanger === GlobalConstants.FALSE;
     }
   }
 
@@ -433,26 +442,26 @@ export class ConduitFamilyInformation implements OnInit {
         this.addFamilyInformationFacade.updateItem(this.item);
         this.addFamilyInformationFacade.sendClosePopupAction();
       } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
-        this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
+        this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertStatus.Warning);
       } else if (response == AddFamilyInformationReturnCodes.IdError) {
-        this.showAlert(GlobalConstants.PLEASE_ENTER_ID_FIELD, AlertType.Warning);
+        this.showAlert(GlobalConstants.PLEASE_ENTER_ID_FIELD, AlertStatus.Warning);
       } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem) {
-        this.showAlert(GlobalConstants.CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM, AlertType.Warning);
+        this.showAlert(GlobalConstants.CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM, AlertStatus.Warning);
       } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit) {
-        this.showAlert(GlobalConstants.CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT, AlertType.Warning);
+        this.showAlert(GlobalConstants.CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT, AlertStatus.Warning);
       } else if (response == AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem) {
-        this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
+        this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertStatus.Warning);
       }
     }
   }
 
   public validateInput(): boolean {
     if (this.item.name === '') {
-      this.showAlert(GlobalConstants.PLEASE_ENTER_CONDUIT_NAME, AlertType.Warning);
+      this.showAlert(GlobalConstants.PLEASE_ENTER_CONDUIT_NAME, AlertStatus.Warning);
       return false;
     }
     if (this.isLengthVisible && Number(this.item.length) <= 0) {
-      this.showAlert(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
+      this.showAlert(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertStatus.Warning);
       return false;
     }
     return true;
@@ -477,20 +486,17 @@ export class ConduitFamilyInformation implements OnInit {
   }
 
   //#region alert
-  private showAlert(message: string, alertType: AlertType): void {
+  private showAlert(message: string, alertStatus: AlertStatus): void {
     this.addFamilyInformationFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
+    this.isAlertVisible = true;
   }
 
-  private hideAlert(): void {
+  public hideAlert(): void {
     this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
     this.warningMessage = '';
-  }
-
-  public onAlertCloseButtonClick(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
-    this.warningMessage = '';
+    this.isAlertVisible = false;
   }
 
   //#endregion

@@ -97,13 +97,25 @@ describe('AutocountApiService', () => {
   describe('updateSelectedMatches', () => {
     it('should call updateSelectedMatches on AutocountFacade', () => {
       const api = TestBed.inject(AutocountApiService);
-      const selectedMatches = [{ searchId: '1', className: "test",selected: true }];    
+      const selectedMatches = [{ searchId: '1', className: 'test', selected: true }];
 
       spyOn(autocountFacade, 'updateSelectedMatches');
 
       api.updateSelectedMatches(selectedMatches);
 
       expect(autocountFacade.updateSelectedMatches).toHaveBeenCalledWith(selectedMatches);
+    });
+  });
+
+  describe('drawPrimarySearch', () => {
+    it('should call drawPrimarySearch on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+
+      spyOn(autocountFacade, 'drawPrimarySearch');
+
+      api.drawPrimarySearch();
+
+      expect(autocountFacade.drawPrimarySearch).toHaveBeenCalled();
     });
   });
 });

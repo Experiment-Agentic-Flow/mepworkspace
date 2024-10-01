@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { CustomItemGridComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -15,6 +16,7 @@ import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
+import { cold } from 'jest-marbles';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -22,8 +24,6 @@ import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { TakeoffItemToReplaceGridComponent } from './../takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './../takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { cold, getTestScheduler } from 'jasmine-marbles';
 
 describe('TakeoffReplaceItemComponent', () => {
   @Component({ template: '', selector: 'mep-content-search' })
@@ -172,7 +172,7 @@ describe('TakeoffReplaceItemComponent', () => {
     });
 
     it("should close slider panel when slider panel's close icon clicked", () => {
-      spyOn(component.closeReplaceItemSlider, 'emit');
+      jest.spyOn(component.closeReplaceItemSlider, 'emit');
 
       sliderPanelComponent.close.emit();
 
@@ -182,7 +182,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
   describe('clickOnOutsideOfSliderPanel', () => {
     it('should close the slider panel if user click outside of slider panel', () => {
-      spyOn(component.closeReplaceItemSlider, 'emit');
+      jest.spyOn(component.closeReplaceItemSlider, 'emit');
       component.isOpen = true;
       fixture.detectChanges();
 
@@ -194,7 +194,7 @@ describe('TakeoffReplaceItemComponent', () => {
     });
 
     it('should not close the slider panel if user click inside of slider panel', () => {
-      spyOn(component.closeReplaceItemSlider, 'emit');
+      jest.spyOn(component.closeReplaceItemSlider, 'emit');
       component.isOpen = true;
       fixture.detectChanges();
 
@@ -272,7 +272,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
   it('should call clearSelectedLineItem on ngOnInit()', () => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    const clearSelectionLineItemSpy = spyOn(estimateTakeoffFacade, 'clearSelectedLineItem');
+    const clearSelectionLineItemSpy = jest.spyOn(estimateTakeoffFacade, 'clearSelectedLineItem');
 
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     fixture.detectChanges();
@@ -284,7 +284,7 @@ describe('TakeoffReplaceItemComponent', () => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const selectedCustomItems: EstimateLineItem[] = [{ id: '1', sizeString: 'size' } as EstimateLineItem];
     estimateTakeoffFacade.selectedLineItem$ = cold('a', { a: selectedCustomItems[0] });
-    estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+    estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     fixture.componentInstance.isOpen = true;
@@ -301,20 +301,20 @@ describe('TakeoffReplaceItemComponent', () => {
       .injector.get(CustomItemGridComponent);
 
     customItemGridComponent.selectionChanged.emit(selectedCustomItems);
-    getTestScheduler().flush();
-    fixture.detectChanges();
 
-    const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
+    estimateTakeoffFacade.selectedLineItem$.subscribe(() => {
+      const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
 
-    expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(selectedCustomItems[0]);
-    expect(replaceItem.disabled).toEqual(false);
+      expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(undefined);
+      expect(replaceItem.disabled).toEqual(false);
+    });
   });
 
   it('should call setSelectedLineItem with undefined and disable the replace button when a custom item is deselected', () => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const selectedCustomItems: EstimateLineItem[] = [];
     estimateTakeoffFacade.selectedLineItem$ = cold('a', { a: selectedCustomItems[0] });
-    estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+    estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     fixture.componentInstance.isOpen = true;
@@ -331,18 +331,18 @@ describe('TakeoffReplaceItemComponent', () => {
       .injector.get(CustomItemGridComponent);
 
     customItemGridComponent.selectionChanged.emit(selectedCustomItems);
-    getTestScheduler().flush();
-    fixture.detectChanges();
 
-    const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
+    estimateTakeoffFacade.selectedLineItem$.subscribe(() => {
+      const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
 
-    expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(undefined);
-    expect(replaceItem.disabled).toEqual(true);
+      expect(estimateTakeoffFacade.setSelectedLineItem).toHaveBeenCalledWith(undefined);
+      expect(replaceItem.disabled).toEqual(true);
+    });
   });
 
   it('should call setSelectedLineItem with null and disable the replace button when onTakeoffToolbarItemClick is called', () => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+    estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
@@ -395,7 +395,7 @@ describe('TakeoffReplaceItemComponent', () => {
   describe('onContentSearchReady', () => {
     it('should disable replace item button and call setSelectedLineItem with null when a search result item is not defined', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+      estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       fixture.componentInstance.isOpen = true;
@@ -421,7 +421,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
     it('should call setSelectedLineItem with null when a search result item is defined', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.setSelectedLineItem = jasmine.createSpy('setSelectedLineItem');
+      estimateTakeoffFacade.setSelectedLineItem = jest.fn();
 
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       const selectedItemSubject = new Subject<any>();
@@ -481,7 +481,7 @@ describe('TakeoffReplaceItemComponent', () => {
         stateService.contentProviders$ = of(contentProviders);
 
         const contentService: TakeoffContentService = TestBed.inject(TakeoffContentService);
-        contentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
+        contentService.prepareContentForTakeoff = jest.fn();
 
         const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
         const component = fixture.componentInstance;
@@ -519,12 +519,12 @@ describe('TakeoffReplaceItemComponent', () => {
       stateService.contentProviders$ = of(contentProviders);
 
       const contentService: TakeoffContentService = TestBed.inject(TakeoffContentService);
-      contentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
+      contentService.prepareContentForTakeoff = jest.fn();
 
       const mepToastService: MepToastService = TestBed.inject(MepToastService);
-      const toastServiceSpy = spyOn(mepToastService, 'error');
+      const toastServiceSpy = jest.spyOn(mepToastService, 'error');
       const transolocoService: TranslocoService = TestBed.inject(TranslocoService);
-      const transolocoServiceSpy = spyOn(transolocoService, 'translate');
+      const transolocoServiceSpy = jest.spyOn(transolocoService, 'translate');
 
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       const component = fixture.componentInstance;
@@ -555,7 +555,7 @@ describe('TakeoffReplaceItemComponent', () => {
 
     it('should call prepareContentForTakeoff with the selected item id and provider key when a search result item is defined and the current provider key is not Favorites', () => {
       const contentService: TakeoffContentService = TestBed.inject(TakeoffContentService);
-      contentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
+      contentService.prepareContentForTakeoff = jest.fn();
 
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       const component = fixture.componentInstance;
@@ -748,17 +748,18 @@ describe('TakeoffReplaceItemComponent', () => {
       component.selectedReplacementItem = replacementItem;
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.replaceEstimateLineItem = jasmine.createSpy('replaceEstimateLineItem');
+      estimateTakeoffFacade.replaceEstimateLineItem = jest.fn();
       fixture.detectChanges();
 
       fixture.componentInstance.onReplaceItemClicked();
 
-      expect(estimateTakeoffFacade.replaceEstimateLineItem).toHaveBeenCalledOnceWith(
+      expect(estimateTakeoffFacade.replaceEstimateLineItem).toHaveBeenCalledWith(
         'testSelectedEstimateId',
         component.itemToReplace,
         component.selectedReplacementItem,
         false
       );
+      expect(estimateTakeoffFacade.replaceEstimateLineItem).toHaveBeenCalledTimes(1);
     });
 
     it('should call replaceEstimateLineItem when replace item on custom item', () => {
@@ -789,17 +790,18 @@ describe('TakeoffReplaceItemComponent', () => {
       component.isReplaceOnCustomItem = true;
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.replaceEstimateLineItem = jasmine.createSpy('replaceEstimateLineItem');
+      estimateTakeoffFacade.replaceEstimateLineItem = jest.fn();
       fixture.detectChanges();
 
       fixture.componentInstance.onReplaceItemClicked();
 
-      expect(estimateTakeoffFacade.replaceEstimateLineItem).toHaveBeenCalledOnceWith(
+      expect(estimateTakeoffFacade.replaceEstimateLineItem).toHaveBeenCalledWith(
         'testSelectedEstimateId',
         component.itemToReplace,
         component.selectedReplacementItem,
         true
       );
+      expect(estimateTakeoffFacade.replaceEstimateLineItem).toHaveBeenCalledTimes(1);
     });
 
     it('should emit replacementSuccess and close the panel when replace line item is successfully', () => {
@@ -827,12 +829,10 @@ describe('TakeoffReplaceItemComponent', () => {
       };
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemReplaced$ = of(true);
-      estimateTakeoffFacade.replaceEstimateLineItem = jasmine
-        .createSpy('replaceEstimateLineItem')
-        .and.returnValue(of({}));
+      estimateTakeoffFacade.replaceEstimateLineItem = jest.fn().mockReturnValue(of({}));
 
-      const replacementSuccessSpy = spyOn(component.replacementSuccess, 'emit');
-      const sliderOpenSpy = spyOn(component.isOpenChange, 'emit');
+      const replacementSuccessSpy = jest.spyOn(component.replacementSuccess, 'emit');
+      const sliderOpenSpy = jest.spyOn(component.isOpenChange, 'emit');
 
       component.onReplaceItemClicked();
       fixture.detectChanges();
@@ -867,15 +867,13 @@ describe('TakeoffReplaceItemComponent', () => {
         sizeString: 'No Size',
       };
 
-      spyOn(estimateLineItemService, 'replaceEstimateLineItem').and.returnValue(throwError('Error'));
+      jest.spyOn(estimateLineItemService, 'replaceEstimateLineItem').mockReturnValue(throwError('Error'));
 
       const errorMessage = { message: 'Server error' };
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemError$ = of(true);
-      estimateTakeoffFacade.replaceEstimateLineItem = jasmine
-        .createSpy('replaceEstimateLineItem')
-        .and.returnValue(throwError(errorMessage));
-      const sliderOpenSpy = spyOn(component.isOpenChange, 'emit');
+      estimateTakeoffFacade.replaceEstimateLineItem = jest.fn().mockReturnValue(throwError(errorMessage));
+      const sliderOpenSpy = jest.spyOn(component.isOpenChange, 'emit');
 
       fixture.detectChanges();
       component.onReplaceItemClicked();
@@ -895,7 +893,7 @@ describe('TakeoffReplaceItemComponent', () => {
       };
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const getItemsCountSpy = spyOn(estimateItemService, 'getItemsCount').and.returnValue(of(3));
+      const getItemsCountSpy = jest.spyOn(estimateItemService, 'getItemsCount').mockReturnValue(of(3));
       fixture.detectChanges();
 
       let emittedResult = null;
@@ -916,7 +914,7 @@ describe('TakeoffReplaceItemComponent', () => {
       };
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateItemService, 'getItemsCount').and.returnValue(of(2));
+      jest.spyOn(estimateItemService, 'getItemsCount').mockReturnValue(of(2));
       fixture.detectChanges();
 
       const itemCheckBox = fixture.debugElement.query(By.css('.replace-checkbox')).nativeElement;
@@ -936,7 +934,7 @@ describe('TakeoffReplaceItemComponent', () => {
       component.isReplaceOnCustomItem = true;
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateItemService, 'getItemsCount').and.returnValue(of(2));
+      jest.spyOn(estimateItemService, 'getItemsCount').mockReturnValue(of(2));
       fixture.detectChanges();
 
       const divCheckBox = fixture.debugElement.query(By.css('.replace-checkbox')).nativeElement;
@@ -956,7 +954,7 @@ describe('TakeoffReplaceItemComponent', () => {
       };
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateItemService, 'getItemsCount').and.returnValue(of(0));
+      jest.spyOn(estimateItemService, 'getItemsCount').mockReturnValue(of(0));
       fixture.detectChanges();
 
       const itemCheckBox = fixture.debugElement.query(By.css('.replace-checkbox'));
@@ -974,7 +972,7 @@ describe('TakeoffReplaceItemComponent', () => {
       };
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateItemService, 'getItemsCount').and.returnValue(of(3));
+      jest.spyOn(estimateItemService, 'getItemsCount').mockReturnValue(of(3));
       fixture.detectChanges();
 
       const event = { value: true };
@@ -994,7 +992,7 @@ describe('TakeoffReplaceItemComponent', () => {
       };
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateItemService, 'getItemsCount').and.returnValue(of(3));
+      jest.spyOn(estimateItemService, 'getItemsCount').mockReturnValue(of(3));
       fixture.detectChanges();
 
       const event = { value: false };

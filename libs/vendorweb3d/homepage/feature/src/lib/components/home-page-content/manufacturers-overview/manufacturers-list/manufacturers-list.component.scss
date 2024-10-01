@@ -1,12 +1,10 @@
 .manufacturers-list-container {
-  margin-bottom: 50px;
-  width: 100%;
-
   .manufacturers-list {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
-    margin-top: 45px;
+    gap: 16px;
+    row-gap: 8px;
   }
 }
 

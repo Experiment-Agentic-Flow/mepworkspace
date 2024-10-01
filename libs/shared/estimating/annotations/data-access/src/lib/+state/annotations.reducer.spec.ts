@@ -849,7 +849,7 @@ describe('Annotations Reducer', () => {
       });
 
       it('should not modify other state variables (such as active command; see HON-20077)', () => {
-        const previousActiveCommand = { command: COMMAND.cancelRun } as CanvasCommand;
+        const previousActiveCommand = { command: COMMAND.addImage } as CanvasCommand;
 
         const state = {
           ...initialState,
