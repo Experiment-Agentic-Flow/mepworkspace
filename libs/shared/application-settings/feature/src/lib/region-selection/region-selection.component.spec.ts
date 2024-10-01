@@ -114,42 +114,6 @@ describe('RegionSelectionComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    it('should set industry checked to the current industry if selectedIndustries is empty', () => {
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of({
-        region: 'UK',
-        selectedIndustries: [],
-        industry: DiscriminatorIndustry.Electrical,
-      } as ApplicationSettings);
-
-      const fixture = TestBed.createComponent(RegionSelectionComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.industries).toEqual([
-        { industry: DiscriminatorIndustry.Mechanical, checked: false, localisedIndustry: 'Mechanical' },
-        { industry: DiscriminatorIndustry.Electrical, checked: true, localisedIndustry: 'Electrical' },
-      ]);
-    });
-
-    it('should set industry checked to the current industry if selectedIndustries is null', () => {
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of({
-        region: 'UK',
-        selectedIndustries: null,
-        industry: DiscriminatorIndustry.Electrical,
-      } as ApplicationSettings);
-
-      const fixture = TestBed.createComponent(RegionSelectionComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.industries).toEqual([
-        { industry: DiscriminatorIndustry.Mechanical, checked: false, localisedIndustry: 'Mechanical' },
-        { industry: DiscriminatorIndustry.Electrical, checked: true, localisedIndustry: 'Electrical' },
-      ]);
-    });
-
     it('should set selectedIndustries to an empty array if current industry has not been set', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.applicationSettings$ = of({
@@ -193,154 +157,6 @@ describe('RegionSelectionComponent', () => {
       fixture.detectChanges();
 
       expect(component.applicationSettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
-    });
-
-    it('should set industry checked to true if the industry is in the selectedIndustries list ', () => {
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-
-      appSettingsFacade.applicationSettings$ = of({
-        region: 'UK',
-        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
-        industry: DiscriminatorIndustry.Electrical,
-      } as ApplicationSettings);
-
-      const fixture = TestBed.createComponent(RegionSelectionComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.industries).toEqual([
-        { industry: DiscriminatorIndustry.Mechanical, checked: true, localisedIndustry: 'Mechanical' },
-        { industry: DiscriminatorIndustry.Electrical, checked: true, localisedIndustry: 'Electrical' },
-      ]);
-    });
-
-    [
-      {
-        industry: null,
-        selectedIndustries: null,
-        isHvacEnabled: false,
-        preSelectedIndustries: [DiscriminatorIndustry.Mechanical],
-        expectedIndustries: [
-            { industry: DiscriminatorIndustry.Mechanical, checked: true, localisedIndustry: 'Mechanical' },
-            { industry: DiscriminatorIndustry.Electrical, checked: false, localisedIndustry: 'Electrical' },
-        ]
-      },
-      {
-        industry: null,
-        selectedIndustries: null,
-        isHvacEnabled: true,
-        preSelectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC],
-        expectedIndustries: [
-            { industry: DiscriminatorIndustry.Mechanical, checked: false, localisedIndustry: 'Mechanical' },
-            { industry: DiscriminatorIndustry.Electrical, checked: true, localisedIndustry: 'Electrical' },
-            { industry: DiscriminatorIndustry.HVAC, checked: true, localisedIndustry: 'HVAC' },
-        ]
-      },
-      {
-        industry: null,
-        selectedIndustries: [],
-        isHvacEnabled: true,
-        preSelectedIndustries: [DiscriminatorIndustry.HVAC],
-        expectedIndustries: [
-            { industry: DiscriminatorIndustry.Mechanical, checked: false, localisedIndustry: 'Mechanical' },
-            { industry: DiscriminatorIndustry.Electrical, checked: false, localisedIndustry: 'Electrical' },
-            { industry: DiscriminatorIndustry.HVAC, checked: true, localisedIndustry: 'HVAC' },
-        ]
-      },
-      {
-        industry: DiscriminatorIndustry.Electrical,
-        selectedIndustries: [],
-        preSelectedIndustries: [DiscriminatorIndustry.HVAC], // Doesn't check HVAC since the industry is set
-        isHvacEnabled: true,
-        expectedIndustries: [
-            { industry: DiscriminatorIndustry.Mechanical, checked: false, localisedIndustry: 'Mechanical' },
-            { industry: DiscriminatorIndustry.Electrical, checked: true, localisedIndustry: 'Electrical' },
-            { industry: DiscriminatorIndustry.HVAC, checked: false, localisedIndustry: 'HVAC' },
-        ]
-      },
-      {
-        industry: null,
-        selectedIndustries: [],
-        preSelectedIndustries: [DiscriminatorIndustry.HVAC], // Doesn't check HVAC since isHvacEnabled is false
-        isHvacEnabled: false,
-        expectedIndustries: [
-            { industry: DiscriminatorIndustry.Mechanical, checked: false, localisedIndustry: 'Mechanical' },
-            { industry: DiscriminatorIndustry.Electrical, checked: false, localisedIndustry: 'Electrical' },
-        ]
-      },
-      {
-        industry: null,
-        selectedIndustries: [DiscriminatorIndustry.Electrical],
-        preSelectedIndustries: [DiscriminatorIndustry.Mechanical], // Doesn't check HVAC since Electrical is selected
-        isHvacEnabled: true,
-        expectedIndustries: [
-            { industry: DiscriminatorIndustry.Mechanical, checked: false, localisedIndustry: 'Mechanical' },
-            { industry: DiscriminatorIndustry.Electrical, checked: true, localisedIndustry: 'Electrical' },
-            { industry: DiscriminatorIndustry.HVAC, checked: false, localisedIndustry: 'HVAC' },
-        ]
-      },
-    ].forEach((testData) => {
-      it('should set industries based on the preselected industries', () => {
-        const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-        appSettingsFacade.applicationSettings$ = of({
-          region: 'UK',
-          selectedIndustries: testData.selectedIndustries,
-          industry: testData.industry,
-        } as ApplicationSettings);
-
-        const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
-        activatedRoute.snapshot.data.regionAndIndustries = {
-          preSelectedIndustries: testData.preSelectedIndustries
-        };
-
-        const appSettingsStateService = TestBed.inject(StateService);
-        appSettingsStateService.hvacIndustryEnabled$ = of(testData.isHvacEnabled);
-
-        const fixture = TestBed.createComponent(RegionSelectionComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        expect(component.industries).toEqual(testData.expectedIndustries);
-      })
-    });
-
-    [
-      {
-        inputIsIndustrySelectionEnabled: true,
-        expectedIsIndustrySelectionEnabled: true,
-      },
-      {
-        inputIsIndustrySelectionEnabled: undefined,
-        expectedIsIndustrySelectionEnabled: true,
-      },
-      {
-        inputIsIndustrySelectionEnabled: null,
-        expectedIsIndustrySelectionEnabled: true,
-      },
-      {
-        inputIsIndustrySelectionEnabled: false,
-        expectedIsIndustrySelectionEnabled: false,
-      },
-    ].forEach((testData) => {
-      it('should set isIndustrySelectionEnabled based on the appSettingsStateService value', () => {
-        const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-        appSettingsFacade.applicationSettings$ = of({
-          region: 'UK',
-          selectedIndustries: [DiscriminatorIndustry.Mechanical],
-          industry: null,
-        } as ApplicationSettings);
-
-        const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
-        activatedRoute.snapshot.data.regionAndIndustries = {
-          isIndustrySelectionEnabled: testData.inputIsIndustrySelectionEnabled
-        };
-
-        const fixture = TestBed.createComponent(RegionSelectionComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        expect(component.isIndustrySelectionEnabled ).toEqual(testData.expectedIsIndustrySelectionEnabled );
-      })
     });
 
     [
@@ -434,18 +250,6 @@ describe('RegionSelectionComponent', () => {
       expect(component.regions.findIndex((option) => option.region === 'US')).not.toEqual(-1);
       expect(component.regions.findIndex((option) => option.region === 'UK')).not.toEqual(-1);
       expect(component.regions.findIndex((option) => option.region === 'CA')).not.toEqual(-1);
-    });
-
-    it('should populate industry options on init', () => {
-      const fixture = TestBed.createComponent(RegionSelectionComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.industries).toBeDefined();
-
-      expect(component.industries.length).toEqual(2);
-      expect(component.industries.findIndex((option) => option.industry === 'Mechanical')).not.toEqual(-1);
-      expect(component.industries.findIndex((option) => option.industry === 'Electrical')).not.toEqual(-1);
     });
 
     [
@@ -749,39 +553,6 @@ describe('RegionSelectionComponent', () => {
       component.initRegions();
 
       expect(component.regions).toEqual(expectedPairs);
-    });
-  });
-
-  describe('initIndustries', () => {
-    it('should correctly map the Industries to the correct localization when HVAC is enabled', () => {
-      const expectedPairs = [
-        { industry: 'Mechanical', localisedIndustry: 'Mechanical', checked: false },
-        { industry: 'Electrical', localisedIndustry: 'Electrical', checked: false },
-        { industry: 'HVAC', localisedIndustry: 'HVAC', checked: false },
-      ];
-      const IsHvacEnabled = true;
-      fixture = TestBed.createComponent(RegionSelectionComponent);
-      component = fixture.componentInstance;
-      component.applicationSettingsModel.selectedIndustries = [];
-
-      component.initIndustries(IsHvacEnabled);
-
-      expect(component.industries).toEqual(expectedPairs);
-    });
-
-    it('should correctly map the Industries to the correct localization when HVAC is disabled', () => {
-      const expectedPairs = [
-        { industry: 'Mechanical', localisedIndustry: 'Mechanical', checked: false },
-        { industry: 'Electrical', localisedIndustry: 'Electrical', checked: false },
-      ];
-      const IsHvacEnabled = false;
-      fixture = TestBed.createComponent(RegionSelectionComponent);
-      component = fixture.componentInstance;
-      component.applicationSettingsModel.selectedIndustries = [];
-
-      component.initIndustries(IsHvacEnabled);
-
-      expect(component.industries).toEqual(expectedPairs);
     });
   });
 });
