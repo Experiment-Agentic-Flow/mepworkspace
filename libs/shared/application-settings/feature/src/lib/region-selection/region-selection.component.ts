@@ -53,7 +53,6 @@ export class RegionSelectionComponent implements OnInit {
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig
   ) {
-    console.log(this.router.url);
     this.isEditOrReset = this.router.url === '/companysettings';
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
     this.regionKeys = this.env.regionKeys;
@@ -109,7 +108,7 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   onRegionChanged(e) {
-    this.isSubmitEnabled = this.canSubmitApplicationSettings();
+    this.isSubmitEnabled = Boolean(this.applicationSettingsModel.region);
   }
 
   onRegionSelectionFormSubmit(e) {
@@ -135,9 +134,5 @@ export class RegionSelectionComponent implements OnInit {
 
   private hasSelectedIndustry(): boolean {
     return this.applicationSettingsModel.selectedIndustries?.length > 0;
-  }
-
-  private canSubmitApplicationSettings(): boolean {
-    return Boolean(this.applicationSettingsModel.region);
   }
 }
