@@ -16,18 +16,18 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { FittingPrioritization } from '../../../../../../toolbelt/data-access/src/lib/domain/fitting-prioritization-types';
 import { FittingPrioritizationRowVm } from '../../models/fitting-prioritization-row-vm';
 import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes-types';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { DropdownItem } from '../../../../../../shared/ui/src/lib/models/dropdown-item-types';
 import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { SysqueSelectBoxModule } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
 import { FittingPrioritizationRowTemplateModule } from './fitting-prioritization-row-template/fitting-prioritization-row-template.module';
 import { SelectSystemModule } from '../select-system';
 import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('FittingPrioritizationComponent', () => {
   let component: FittingPrioritizationComponent;
@@ -61,7 +61,7 @@ describe('FittingPrioritizationComponent', () => {
         MockModule(DxListModule),
         MockModule(FittingPrioritizationRowTemplateModule),
         MockModule(DxoItemDraggingModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
       ],
       declarations: [FittingPrioritizationComponent],
       providers: [{ provide: FITTING_PRIORITIZATION_FACADE_TOKEN, useValue: facade }],
@@ -623,7 +623,7 @@ describe('FittingPrioritizationComponent', () => {
     expect(facade.resizeWindowHeight).toHaveBeenCalledWith(component.alertHeight);
     expect(component.warningMessage).toEqual(GlobalConstants.ReorderingFittingsFailed);
     expect(component.showWarning).toBeTruthy();
-    expect(component.alertType).toEqual(AlertType.Warning);
+    expect(component.alertStatus).toEqual(AlertStatus.Warning);
 
     tick(5000);
 

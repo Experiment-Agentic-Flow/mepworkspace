@@ -465,6 +465,7 @@ export class GlobalConstants {
   public static UpdateIsIgnoreValue = 'UpdateIsIgnoreValue';
   public static ValidateSelection = 'ValidateSelection';
   public static InitializeData = 'InitializeData';
+  public static UpdateCouplingAlignmentValue = 'UpdateCouplingAlignmentValue';
   public static ChangeDialogDimensions = 'ChangeDialogDimensions';
   public static HangerSpecifications = 'hangerSpecifications';
   public static GetCategories = 'GetCategories';
@@ -673,6 +674,9 @@ export class GlobalConstants {
   public static ShowHangerSetUp = 'showHangerSetUp';
   public static BuildingLayout = 'buildinglayout';
   public static CopyCategory = 'copyCategory';
+  public static CopyHangerCategoryToSystem = 'copyHangerCategory';
+  public static HangerCopySetUp = 'hangerCopySetUp';
+  public static CopyCategoryHangerItems = 'hangerItemList';
 
   //Keys for sysque gauge
   public static TitleForSysQueConnect = 'SysQue Connect';
@@ -855,7 +859,7 @@ export class GlobalConstants {
   public static WarningToAvoidLossOfCustomData =
     'To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion';
   public static PleaseSelectAtLeastOneSystem = 'Please Select at least one System.';
-  public static SelectedStructureDoesNotSupport = 'Selected structure does not support.';
+  public static SelectedStructureDoesNotSupport = 'Selected structure is not supported.';
   public static AlignedCouplingButton = 'Aligned';
   public static OptimizedCouplingButton = 'Optimized';
   public static SelectCouplingAlignment = 'Select Coupling Alignment';
