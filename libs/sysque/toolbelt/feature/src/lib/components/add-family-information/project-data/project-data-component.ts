@@ -36,6 +36,7 @@ export class ProjectDataComponent implements OnInit {
   public editFamilyItem: IFamilyInformationItem;
   public selectedParameter: string;
   public projectParameters: Param[] = [];
+  localPushParameters: string= '';
  
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
@@ -246,9 +247,9 @@ export class ProjectDataComponent implements OnInit {
   public isPushValueChecked(projectParameter: Param): boolean {
     const result = this.editFamilyItem.pushParameters?.split(',').filter((x) => x == projectParameter.name);
     if (this.editFamilyItem.pushParameters != '' && result != undefined && result[0] != '' && result.length > 0) {
-      return true;
+      return projectParameter.isPushedChecked = true;
     } else {
-      return false;
+      return projectParameter.isPushedChecked = false;
     }
   }
 
@@ -466,6 +467,7 @@ export class ProjectDataComponent implements OnInit {
         lstSizes: projectParameter.lstSizes,
         isPushOption: this.editFamilyItem.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS,
         index: index,
+        isPushedChecked: false,
       });
       if (projectParameter.name == '') {
         this.projectParameterList[index].value = this.isPushValueChecked(this.projectParameterList[index]) ? '-' : '';
@@ -551,6 +553,7 @@ export class ProjectDataComponent implements OnInit {
       this.projectParameterList[itemIndex].value = '';
     }
     this.projectParameterList[itemIndex].isPushOption = false;
+    this.projectParameterList[itemIndex].isPushedChecked = false;
   }
 
   /**
@@ -569,6 +572,7 @@ export class ProjectDataComponent implements OnInit {
       this.editFamilyItem.pushParameters += ',' + projectParameter.name;
     }
     this.projectParameterList[itemIndex].isPushOption = true;
+    this.projectParameterList[itemIndex].isPushedChecked = true;
   }
 
   //#end region

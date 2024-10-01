@@ -13,13 +13,13 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let projectParameter  of projectParameterList  let i = index"   [ngClass]="getClassForRow(i,projectParameter)">
+            <tr *ngFor="let projectParameter  of projectParameterList  let i = index"   >
               <td class="icon-only" *ngIf="isPushCheckBoxVisible">
                 <modus-checkbox
                   class="modus-checkbox-r"
                   style="padding-top: 3px"
                   (checkboxClick)="onPushValueChanged($event, projectParameter)"
-                  [checked]="isPushValueChecked(projectParameter)"
+                 
                   [disabled]="!isPushValueEnabled(projectParameter)"
                 ></modus-checkbox>
               </td>
