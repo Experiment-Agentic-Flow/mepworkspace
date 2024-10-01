@@ -25,8 +25,8 @@ import { AddFittingTabModule } from '../add-fitting-tab/add-fitting-tab.module';
 import { ResultContainerModule } from '../result-container';
 import { AddFittingPanelFrameModule } from '../add-fitting-panel-frame';
 import { DxButtonModule } from 'devextreme-angular';
-import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { MockModule } from 'ng-mocks';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
 
 describe('AddFittingPopupComponent', () => {
   let component: AddFittingModeComponent;
@@ -130,7 +130,7 @@ describe('AddFittingPopupComponent', () => {
         MockModule(AddFittingTabModule),
         MockModule(ResultContainerModule),
         MockModule(AddFittingPanelFrameModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(DxButtonModule)
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

@@ -4,7 +4,6 @@
 
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ConfigurationLocationApplyReturnCodes, ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
 import { EMPTY, Subject } from 'rxjs';
 import { skip, switchMap, take, takeUntil } from 'rxjs/operators';
@@ -17,6 +16,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SystemInfo } from '../../../../../../data-access/src/lib/domain/system-info';
 import { SysQueStateService } from '../../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
   selector: 'sysque-configuration-location',
@@ -34,14 +34,24 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   public componentTitle = '';
   public linkProject = false;
   public warningMessage: string;
-  public alertType: string;
+  public alertStatus: AlertStatus = AlertStatus.Warning;
   public alertName: string;
   public alertHeight = 350;
   public nonAlertHeight = 300;
-  public showOrNotShow: boolean = false;
+  public isAlertVisible = false;
   public folderName: string = '';
   public dockedState = new SysqueElectricalState();
   public shouldShowMessageLinkedProject = false;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      title: this.alertName,
+      isDismissable: true,
+    };
+  }
+
 
   private readonly closed$ = new Subject<void>();
 
@@ -100,11 +110,11 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
         this.alertName = 'Failure';
         switch (response.returnCode) {
           case ConfigurationLocationReturnCodes.DirectoryNotFound: {
-            this.showAlert('Directory does not exist.', AlertType.Warning);
+            this.showAlert('Directory does not exist.', AlertStatus.Warning);
             break;
           }
           case ConfigurationLocationReturnCodes.DirectoryNoPermission: {
-            this.showAlert('Directory requires administrative privileges', AlertType.Warning);
+            this.showAlert('Directory requires administrative privileges', AlertStatus.Warning);
             break;
           }
           case ConfigurationLocationReturnCodes.Success: {
@@ -120,7 +130,7 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
 
   public onDismissClick(): void {
     this.configurationLocationFacade.windowResize(this.nonAlertHeight);
-    this.showOrNotShow = false;
+    this.isAlertVisible = false;
     this.warningMessage = '';
   }
 
@@ -138,10 +148,10 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
         this.alertName = 'Failure';
         switch (verifiedPath) { 
           case ConfigurationLocationReturnCodes.DirectoryNotFound:
-            this.showAlert('Directory does not exist.', AlertType.Warning);
+            this.showAlert('Directory does not exist.', AlertStatus.Warning);
             return EMPTY; 
           case ConfigurationLocationReturnCodes.DirectoryNoPermission:
-            this.showAlert('Directory requires administrative privileges', AlertType.Warning);
+            this.showAlert('Directory requires administrative privileges', AlertStatus.Warning);
             return EMPTY;
           case ConfigurationLocationReturnCodes.Success:
             return this.configurationLocationFacade.applyNewConfigurationLocation(this.folderName, this.linkProject).pipe(take(1));
@@ -158,11 +168,11 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     });
   }
 
-  public showAlert(messageAlert: string, alertType: string): void {
+  public showAlert(messageAlert: string, alertStatus: AlertStatus): void {
     this.configurationLocationFacade.windowResize(this.alertHeight);
-    this.showOrNotShow = true;
+    this.isAlertVisible = true;
     this.warningMessage = messageAlert;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
   }
 
   private updateDockState(systemInfo: SystemInfo[]): void {
