@@ -3,7 +3,6 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { GlobalConstants } from '../../../constants/global-constants';
@@ -19,10 +18,11 @@ import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/s
 import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
 import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
 import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('HandAndMachineBendFamilyInformationComponent', () => {
   let component: HandAndMachineBendFamilyInformation;
@@ -153,7 +153,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
         MockModule(SysqueDatagridSizeRangeModule),
         MockModule(DxButtonModule),
         MockModule(DxTabPanelModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
       ],
       providers: [
           { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
@@ -246,7 +246,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
   });
 
   it('should have the correct initial properties', () => {
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe('');
   });
 
@@ -276,7 +276,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     component.ngOnInit();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
@@ -320,9 +320,9 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     expect(component.item.connectors).toEqual('test x value');
   });
 
-  it('should call onAlertCloseButtonClick when onAlertCloseButtonClick is called', () => {
+  it('should call hideAlert when hideAlert is called', () => {
     // Act
-    component.onAlertCloseButtonClick();
+    component.hideAlert();
 
     // Assert
     expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
@@ -453,7 +453,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);
   });
 

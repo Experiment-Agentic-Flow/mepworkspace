@@ -10,7 +10,7 @@ import { Observable } from "rxjs";
 import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/components/add-family-information/line-graphics';
 import { CreateServiceTypeDialogConfig } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type/types";
 import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData } from "libs/sysque/toolbelt/feature/src/lib/models/device-equipment-details-return-codes";
-import { SysqueElectricalState } from "@hcworkspace/sysque/toolbelt/feature";
+import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state';
 
 export interface IAddFamilyInformationFacade {
   registerControllers(): void;

@@ -179,7 +179,12 @@ export default class ActiveCanvas {
     const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
     let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
 
-    if (Math.abs(options.angle).toFixed(0) === '0' && setTranslations) {
+    const angle = Number(Math.abs(options.angle).toFixed(0));
+
+    // Where the image rotates determines if translation is necessary to shift the image, especially the case of manual alignment.
+    // Shift the image to the new position when there is no rotation in the revised and original drawing,
+    // or when the revised drawing has been fully rotated by 90 degrees or more.
+    if ((angle === 0 && setTranslations) || angle >= 90) {
       const newCenter = { x: options.translateX, y: options.translateY };
       delete options.translateX;
       delete options.translateY;
