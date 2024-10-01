@@ -283,6 +283,9 @@ export class RightClickMenuUpdater {
     if (!item.isDisabled) {
       this.menuItems.push({ text: GlobalConstants.EditMenu }, { text: GlobalConstants.DeleteMenu });
     }
+    if (item.isDisabled && item.shape === GlobalConstants.BuildingLayoutCategory) {
+      this.menuItems.push({ text: GlobalConstants.DeleteMenu });
+    }
   }
 
   // #endregion
