@@ -16,6 +16,7 @@ import {
   RecommendedItemsContentProvider,
   TrimbleLibraryAssembliesContentProvider,
   TrimbleLibraryContentProvider,
+  TrimbleLibraryWorkbenchAssembliesContentProvider,
   WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -66,6 +67,7 @@ export class ContentProviderFactory {
     private assembliesContentProvider: AssembliesContentProvider,
     private trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider,
     private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider,
+    private trimbleLibraryWorkbenchAssembliesContentProvider: TrimbleLibraryWorkbenchAssembliesContentProvider,
     private trimbleLibraryContentProvider: TrimbleLibraryContentProvider,
     private featureFlagsApi: FeatureFlagsApi
   ) {
@@ -203,7 +205,11 @@ export class ContentProviderFactory {
     }
 
     if (isWorkbenchAssembliesEnabled) {
-      contentProviders.push(this.workbenchAssembliesContentProvider);
+      if (isFeatureTopazUserPricing) {
+        contentProviders.push(this.trimbleLibraryWorkbenchAssembliesContentProvider);
+      } else {
+        contentProviders.push(this.workbenchAssembliesContentProvider);
+      }
     }
 
     return contentProviders;
