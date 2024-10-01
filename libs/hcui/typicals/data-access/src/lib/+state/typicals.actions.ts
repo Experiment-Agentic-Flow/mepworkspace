@@ -1,3 +1,6 @@
+
+import { TypicalLineItemsResponse } from '@hcworkspace/hcui/typicals/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
 
 export const createTypical = createAction(
@@ -20,6 +23,13 @@ export const editTypical = createAction(
 
 export const editTypicalSuccess = createAction('[Typicals] Edit Typical Success', props<{ response: boolean }>());
 
+export const getTypicalLineItems = createAction('[Typicals] Get Typical Line Items',
+  props<{ estimateId: string, typicalHeaderId: string }>()
+);
+
+export const getTypicalLineItemsSuccess = createAction('[Typicals] Get Typical Line Items Success',
+   props<{ response: TypicalLineItemsResponse }>());
+
 const typicalsActions = union({
   createTypical,
   createTypicalSuccess,
@@ -27,7 +37,9 @@ const typicalsActions = union({
   checkIsExistingTypical,
   isExistingTypical,
   editTypical,
-  editTypicalSuccess
+  editTypicalSuccess,
+  getTypicalLineItems,
+  getTypicalLineItemsSuccess
 });
 
 export type TypicalsActionsUnion = typeof typicalsActions;

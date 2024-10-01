@@ -12,6 +12,7 @@ export class TypicalsFacade {
   isTypicalSuccessfullyCreated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyCreated);
   isTypicalSuccessfullyUpdated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyUpdated);
   isExistingTypical$ = this.store.select(typicalsQuery.getIsExistingTypical);
+  typicalLineItems$ = this.store.select(typicalsQuery.getTypicalLineItems);
 
   constructor(private store: Store<TypicalsPartialState>) {}
 
@@ -29,5 +30,9 @@ export class TypicalsFacade {
 
   isExistingTypical(typicalData: { estimateId: string; name: string }) {
     this.store.dispatch(TypicalsActions.checkIsExistingTypical({ typicalData }));
+  }
+
+  getTypicalLineItems(estimateId: string, typicalHeaderId: string) {
+    this.store.dispatch(TypicalsActions.getTypicalLineItems({estimateId, typicalHeaderId}));
   }
 }

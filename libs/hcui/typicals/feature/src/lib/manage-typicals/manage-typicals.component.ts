@@ -66,6 +66,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   selectedWbsCategory: { id: string; name: string };
   wbsTags: WbsTagForTypical[] = [];
   customerForestId: string;
+  typicalLineItems: EstimateLineItem[];
 
   get typicalName() {
     return this.manageTypicalsForm.get('typicalsName') || null;
@@ -138,7 +139,8 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.isEditTypicals = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
 
     if (this.isEditTypicals) {
-      this.selectedEstimateLineItems$ = of([]) // will be loaded from api based on selected typical id
+      this.selectedEstimateLineItems$ = this.typicalsFacade.typicalLineItems$; // will be loaded from api based on selected typical id
+
       this.manageTypicalsForm.get('typicalsName').setValue(this.selectedTypical.name);
     } else {
       this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {

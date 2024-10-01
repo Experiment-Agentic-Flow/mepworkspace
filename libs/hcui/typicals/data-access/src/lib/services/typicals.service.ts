@@ -1,3 +1,4 @@
+import { getTypicalLineItems } from './../+state/typicals.actions';
 import { Inject, Injectable } from '@angular/core';
 import { Observable, lastValueFrom, take } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
@@ -7,6 +8,8 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TypicalLineItemsResponse } from 'libs/hcui/typicals/model/src/lib/models/typical-line-items-response';
 
 @Injectable({
   providedIn: 'root',
@@ -38,6 +41,10 @@ export class TypicalsService {
 
   editTypical(typicalData: { estimateId: string; name: string }): Observable<any> {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/edit', typicalData);
+  }
+
+  getTypicalLineItems(estimateId: string, typicalHeaderId: string): Observable<TypicalLineItemsResponse> {
+    return this.httpClient.get<TypicalLineItemsResponse>(`${this.estimateLineItemURI}/typicals/records/${estimateId}/${typicalHeaderId}`);
   }
 
   getDataSourceConfiguration(dataSource: any) {
