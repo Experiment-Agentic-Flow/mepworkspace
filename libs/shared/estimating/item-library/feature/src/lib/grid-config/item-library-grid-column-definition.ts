@@ -16,10 +16,31 @@ export class ItemLibraryGridColumnDefinition {
     this.setupColumns();
   }
 
-  getColumns(isMultipleLaborEnabled, isMigrateLegacyItemsEnabled): MEPColumnOptions[] {
-    if (isMigrateLegacyItemsEnabled) {
+  getColumns(isMultipleLaborEnabled, isAdditionalPricingColumnsEnabled): MEPColumnOptions[] {
+    if (isAdditionalPricingColumnsEnabled) {
       this.columns.splice(
         7,
+        0,
+        createColumnOptions({
+          alignment: 'right',
+          allowEditing: true,
+          caption: `${this.translocoService.translate(`${featureScopeName}.columns.discountMultiplier.caption`)}`,
+          dataField: 'itemProps.discountMultiplier',
+          dataType: 'number',
+          cellTemplate: 'precisionThreeCell',
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          validationRules: [
+            createRangeRule({
+              min: 0.0,
+              max: 99999.0,
+              message: `${this.translocoService.translate(`${featureScopeName}.columns.discountMultiplier.minRangeError`)}`,
+            }),
+          ],
+        })
+      );
+
+      this.columns.splice(
+        8,
         0,
         createColumnOptions({
           alignment: 'right',
@@ -59,9 +80,9 @@ export class ItemLibraryGridColumnDefinition {
       );
     }
 
-    //If the multiple labor FF is enabeld add labor2 and labor3 columns
+    //If the multiple labor FF is enabled add labor2 and labor3 columns
     //TODO HON-27772 - TruEst_DEV_MultipleLaborColumns - After the FF is removed move the columns declaration in setup
-    let insertionIndex = isMigrateLegacyItemsEnabled ? 10 : 9;
+    let insertionIndex = isAdditionalPricingColumnsEnabled ? 11 : 9;
     if (isMultipleLaborEnabled) {
       this.columns.splice(
         insertionIndex++,
