@@ -198,18 +198,16 @@ export class ContentProviderFactory {
   private getAssembliesContentProviders(isWorkbenchAssembliesEnabled: boolean, isFeatureTopazUserPricing: boolean) {
     const contentProviders: ContentProvider[] = [];
 
-    if (isFeatureTopazUserPricing) {
-      contentProviders.push(this.trimbleLibraryAssembliesContentProvider);
-    } else {
-      contentProviders.push(this.assembliesContentProvider);
-    }
+    contentProviders.push(
+      isFeatureTopazUserPricing ? this.trimbleLibraryAssembliesContentProvider : this.assembliesContentProvider
+    );
 
     if (isWorkbenchAssembliesEnabled) {
-      if (isFeatureTopazUserPricing) {
-        contentProviders.push(this.trimbleLibraryWorkbenchAssembliesContentProvider);
-      } else {
-        contentProviders.push(this.workbenchAssembliesContentProvider);
-      }
+      contentProviders.push(
+        isFeatureTopazUserPricing
+          ? this.trimbleLibraryWorkbenchAssembliesContentProvider
+          : this.workbenchAssembliesContentProvider
+      );
     }
 
     return contentProviders;
