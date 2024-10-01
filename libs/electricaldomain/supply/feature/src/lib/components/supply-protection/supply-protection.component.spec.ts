@@ -37,7 +37,7 @@ describe('SupplyProtectionComponent', () => {
     fixture = TestBed.createComponent(SupplyProtectionComponent);
     component = fixture.componentInstance;
     navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
-    saveService = TestBed.inject(ProtectivedeviceSaveService)
+    saveService = TestBed.inject(ProtectivedeviceSaveService);
 
     fixture.detectChanges();
   });
@@ -59,7 +59,9 @@ describe('SupplyProtectionComponent', () => {
 
     component.ngOnInit()
     expect(handleNavigationAction).toHaveBeenCalledWith(projectId, supplyId, locationId);
+  });
 
+  it('should ngOnInit -> saveService', () => {
     const saveSupplyProtection = jest.spyOn(component, 'saveSupplyProtection');
     saveService.saveProtectionEvent.next();
     expect(saveSupplyProtection).toHaveBeenCalled();
