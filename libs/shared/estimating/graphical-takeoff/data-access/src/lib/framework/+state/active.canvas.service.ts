@@ -10,6 +10,7 @@ import CallbackInvoker from '../core/callback-invoker';
   providedIn: 'root',
 })
 export class ActiveCanvasService {
+  /** DO NOT MOVE */
   activeTool$ = new BehaviorSubject<CanvasTool | undefined>(undefined);
   get activeTool() {
     return this.activeTool$.getValue();
@@ -17,12 +18,6 @@ export class ActiveCanvasService {
 
   /** the name of boolean parameter is "isExternal" - if true should not send message to estimating via signalR */
   cancelRun$ = new Subject<boolean>();
-
-  private takeoffEditingEnabledSubject = new BehaviorSubject<boolean>(true);
-  takeoffEditingDisabled$ = this.takeoffEditingEnabledSubject.pipe(map((enabled) => !enabled));
-  get takeoffEditingEnabled(): boolean {
-    return this.takeoffEditingEnabledSubject.getValue();
-  }
 
   private nextTakeoffSubject = new BehaviorSubject<NextTakeoff>(null);
   nextTakeoff$ = this.nextTakeoffSubject.asObservable();
@@ -74,19 +69,12 @@ export class ActiveCanvasService {
   private areAnyAnnotationsLoadedSubject = new BehaviorSubject<boolean>(false);
   areAnyAnnotationsLoaded$ = this.areAnyAnnotationsLoadedSubject.asObservable();
 
+  /** DO NOT MOVE */
   private loadedDrawingIdSubject = new BehaviorSubject<string>(null);
   loadedDrawingId$ = this.loadedDrawingIdSubject.asObservable();
 
   private loadAnnotationsRequestedSubject = new Subject<void>();
   loadAnnotationsRequested$ = this.loadAnnotationsRequestedSubject.asObservable();
-
-  enableTakeoffEditing() {
-    this.takeoffEditingEnabledSubject.next(true);
-  }
-
-  disableTakeoffEditing() {
-    this.takeoffEditingEnabledSubject.next(false);
-  }
 
   cancelRun(isExternal: boolean) {
     this.clearNextTakeoff();

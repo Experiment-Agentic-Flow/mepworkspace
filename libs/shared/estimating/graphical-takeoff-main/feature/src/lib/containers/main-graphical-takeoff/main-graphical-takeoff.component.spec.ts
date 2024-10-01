@@ -55,7 +55,11 @@ import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/draw
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { LinkedViewStep, View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingTabComponent, FoundScaleAiNotificationComponent, RenameDrawingPopupComponent } from '@hcworkspace/shared/estimating/drawings/feature';
+import {
+  DrawingTabComponent,
+  FoundScaleAiNotificationComponent,
+  RenameDrawingPopupComponent,
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import {
   Drawing,
   DrawingOverlay,
@@ -177,6 +181,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     );
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      get takeoffEditingDisabled() {
+        return signal(false);
+      },
       selectAnnotationsByTakeoffIds: jest.fn(),
     });
 
@@ -293,7 +300,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     activeCanvasService = MockService(ActiveCanvasService, {
       activeTool$: new BehaviorSubject(undefined),
       nextTakeoff$: EMPTY,
-      takeoffEditingDisabled$: of(false),
       isMultiPageRunInProgress$: of(false),
       currentMultiPageRunInfo$: EMPTY,
       loadedDrawingId$: new BehaviorSubject<string>(null) as Observable<string>,
@@ -438,7 +444,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AddImageComponent),
         MockComponent(AutoCountContainerComponent),
         MockComponent(DeleteTakeOffPopupComponent),
-        MockComponent(FoundScaleAiNotificationComponent)
+        MockComponent(FoundScaleAiNotificationComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -654,9 +660,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     expect(createComponent().activeDrawing$).toBe(drawingsApi.selectedDrawing$);
   });
 
-  it('activeDrawing$ should be activeCanvasService.takeoffEditingDisabled$', () => {
+  it('takeoffEditingDisabled should have the same value as sharedGraphicalTakeoffApi.takeoffEditingDisabled', () => {
     // must be defined for use in template
-    expect(createComponent().takeoffEditingDisabled$).toBe(activeCanvasService.takeoffEditingDisabled$);
+    expect(createComponent().takeoffEditingDisabled()).toBe(sharedGraphicalTakeoffApi.takeoffEditingDisabled());
   });
 
   it('scales$ should be scaleService.scales$', () => {

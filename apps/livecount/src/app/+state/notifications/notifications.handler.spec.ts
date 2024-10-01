@@ -72,6 +72,7 @@ describe('NotificationsHandler', () => {
       },
       clearNextTakeoff: jasmine.createSpy('clearNextTakeoff'),
       selectAnnotationsByTakeoffIds: jasmine.createSpy('selectAnnotationsByTakeoffIds'),
+      disableTakeoffEditing: jasmine.createSpy('disableTakeoffEditing'),
     });
 
     layersFacade = MockService(LayersFacade);
@@ -1029,7 +1030,7 @@ describe('NotificationsHandler', () => {
           action: NOTIFICATION_COMMANDS.enableTakeoffEditing,
           actionParams: '',
         });
-        expect(activeCanvasService.enableTakeoffEditing).toHaveBeenCalled();
+        expect(graphicalTakeoffApi.disableTakeoffEditing).toHaveBeenCalledWith(false);
       });
     });
 
@@ -1039,7 +1040,7 @@ describe('NotificationsHandler', () => {
           action: NOTIFICATION_COMMANDS.disableTakeoffEditing,
           actionParams: '',
         });
-        expect(activeCanvasService.disableTakeoffEditing).toHaveBeenCalled();
+        expect(graphicalTakeoffApi.disableTakeoffEditing).toHaveBeenCalledWith(true);
       });
     });
 

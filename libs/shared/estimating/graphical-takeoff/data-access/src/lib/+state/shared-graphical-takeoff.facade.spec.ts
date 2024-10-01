@@ -16,14 +16,15 @@ import {
   activateAutoRenameDrawingTool,
   cancelRun,
   changeCanvasMode,
+  disableTakeoffEditing,
   drawSearchResults,
   getExistingCounts,
   getExistingCountsResults,
   resetActiveTool,
   selectAnnotationsByGroupIds,
   selectAnnotationsByTakeoffIds,
-  toggleAddImageNoProjectPopup,
   setPendingCalibration,
+  toggleAddImageNoProjectPopup,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
@@ -358,15 +359,25 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('setPendingCalibration', () => {
-      it('should dispatch action to cancel run', () => {
-        const store = TestBed.inject(Store);
-        const dispatchSpy = spyOn(store, 'dispatch');
-        const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-        const calibration = { drawingId: 'drawingId' } as PendingCalibration;
+    it('should dispatch action to set pending calibration', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const calibration = { drawingId: 'drawingId' } as PendingCalibration;
 
-        subject.setPendingCalibration({ drawingId: 'drawingId' });
-        expect(dispatchSpy).toHaveBeenCalledOnceWith(setPendingCalibration({ calibration }));
-      });
+      subject.setPendingCalibration({ drawingId: 'drawingId' });
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(setPendingCalibration({ calibration }));
+    });
   });
 
+  describe('disableTakeoffEditing', () => {
+    it('should dispatch action to disable takeoff editing', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.disableTakeoffEditing(true);
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(disableTakeoffEditing({ disable: true }));
+    });
+  });
 });

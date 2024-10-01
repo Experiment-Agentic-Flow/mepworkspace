@@ -34,6 +34,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
           showAddImageNoProjectPopup: true,
           canvasMode: MODES.select,
           setPendingCalibration: { drawingId: 'drawingId' },
+          takeoffEditingDisabled: false,
         }
       ),
     };
@@ -58,5 +59,10 @@ describe('SharedGraphicalTakeoff Selectors', () => {
   it('getPendingCalibration() should return showScaleCalibratePane value', () => {
     const result = SharedGraphicalTakeoffSelectors.getPendingCalibration(state);
     expect(result).toEqual({ drawingId: 'drawingId' });
+  });
+
+  it('getTakeoffEditingDisabled() should return takeoffEditingDisabled value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getTakeoffEditingDisabled(state);
+    expect(result).toEqual(false);
   });
 });

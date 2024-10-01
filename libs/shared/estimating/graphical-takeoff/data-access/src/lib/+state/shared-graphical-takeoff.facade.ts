@@ -5,12 +5,12 @@ import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotatio
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Actions, ofType } from '@ngrx/effects';
-import { select, Store } from '@ngrx/store';
+import { Store, select } from '@ngrx/store';
 import { firstValueFrom, map, withLatestFrom } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
-import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
+import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 @Injectable()
 export class SharedGraphicalTakeoffFacade {
   constructor(
@@ -23,6 +23,8 @@ export class SharedGraphicalTakeoffFacade {
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
 
   pendingCalibration = toSignal(this.getPendingCalibration$);
+
+  takeoffEditingDisabled = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getTakeoffEditingDisabled));
 
   nextTakeoff$ = this.activeCanvasService.nextTakeoff$;
   get nextTakeoff() {
@@ -113,5 +115,9 @@ export class SharedGraphicalTakeoffFacade {
 
   setPendingCalibration(calibration: PendingCalibration) {
     this.store.dispatch(SharedGraphicalTakeoffActions.setPendingCalibration({ calibration }));
+  }
+
+  disableTakeoffEditing(disable: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.disableTakeoffEditing({ disable }));
   }
 }

@@ -4,7 +4,6 @@ import { Action } from '@ngrx/store';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import {
   initialSharedGraphicalTakeoffState,
-  PendingCalibration,
   sharedGraphicalTakeoffReducer,
   SharedGraphicalTakeoffState,
 } from './shared-graphical-takeoff.reducer';
@@ -79,6 +78,18 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       );
 
       expect(result.setPendingCalibration).toEqual(calibration);
+    });
+  });
+
+  describe('disableTakeoffEditing', () => {
+    it('should set takeoffEditingDisabled', () => {
+      const action = SharedGraphicalTakeoffActions.disableTakeoffEditing({
+        disable: true,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.takeoffEditingDisabled).toBe(true);
     });
   });
 

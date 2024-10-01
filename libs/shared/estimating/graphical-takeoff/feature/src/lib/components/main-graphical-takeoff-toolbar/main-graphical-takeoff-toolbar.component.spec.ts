@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
@@ -8,7 +9,10 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
-import { ActiveCanvasService, SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  ActiveCanvasService,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -68,7 +72,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       isCrossHairEnabled$: EMPTY,
       toggleAnnotations$: EMPTY,
       pointText$: EMPTY,
-      takeoffEditingDisabled$: of(false),
       drawingCompareMode$: EMPTY,
     });
     spyOnAllFunctions(activeCanvasService);
@@ -91,7 +94,11 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       setActiveStyle: jasmine.createSpy('stateService.setActiveStyle'),
     });
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {});
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get takeoffEditingDisabled() {
+        return signal(false);
+      },
+    });
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
@@ -314,34 +321,32 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
-    [false, true].forEach((takeoffEditingDisabled) => {
-      it(`should ${
-        takeoffEditingDisabled ? 'disable' : 'enable'
-      } workspace tools and compare drawing tool if takeoffEditingDisabled$ = ${takeoffEditingDisabled}`, () => {
-        const drawingCompareTool: CanvasCommand = {
-          id: 'drawing-compare',
-          command: COMMAND.drawingCompare,
-        } as CanvasCommand;
-        const otherTool: CanvasCommand = { id: 'other-tool', command: COMMAND.changeTool } as CanvasCommand;
-        (toolsService.getDrawingTools as jasmine.Spy).and.returnValue([drawingCompareTool, otherTool]);
+  [false, true].forEach((takeoffEditingDisabled) => {
+    it(`should ${
+      takeoffEditingDisabled ? 'disable' : 'enable'
+    } workspace tools and compare drawing tool if takeoffEditingDisabled = ${takeoffEditingDisabled}`, () => {
+      const drawingCompareTool: CanvasCommand = {
+        id: 'drawing-compare',
+        command: COMMAND.drawingCompare,
+      } as CanvasCommand;
+      const otherTool: CanvasCommand = { id: 'other-tool', command: COMMAND.changeTool } as CanvasCommand;
+      (toolsService.getDrawingTools as jasmine.Spy).and.returnValue([drawingCompareTool, otherTool]);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled').and.returnValue(
+        signal(takeoffEditingDisabled)
+      );
 
-        createComponent();
+      createComponent();
 
-        activeCanvasService.takeoffEditingDisabled$ = of(takeoffEditingDisabled);
-
-        component.ngOnInit();
-
-        component.workspaceTools.forEach((tool) => {
-          expect(tool.enabled).toEqual(!takeoffEditingDisabled);
-        });
-
-        expect(drawingCompareTool.enabled).toEqual(!takeoffEditingDisabled);
-        expect(otherTool.enabled).toBeFalsy();
-        expect(component.takeoffEditingDisabled).toEqual(takeoffEditingDisabled);
+      component.workspaceTools.forEach((tool) => {
+        expect(tool.enabled).toEqual(!takeoffEditingDisabled);
       });
+      expect(drawingCompareTool.enabled).toEqual(!takeoffEditingDisabled);
+      expect(otherTool.enabled).toBeFalsy();
+      expect(component.takeoffEditingDisabled()).toEqual(takeoffEditingDisabled);
     });
+  });
 
+  describe('ngOnInit', () => {
     it('should set legend tool state based on whether legend is active for the selected drawing', () => {
       const legendTool = { command: COMMAND.toggleLegend, state: false } as CanvasCommand;
       const differentTool = { command: COMMAND.togglePointText, state: false } as CanvasCommand;

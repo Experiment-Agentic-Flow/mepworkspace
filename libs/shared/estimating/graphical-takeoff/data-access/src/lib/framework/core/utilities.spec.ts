@@ -16,8 +16,8 @@ import {
   ConnectedObject,
   FabricDecoration,
   FabricObjectWith,
-  MiscFabricGroupType,
   MODES,
+  MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -82,6 +82,9 @@ describe('Utilities', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
+      },
+      get takeoffEditingDisabled() {
+        return signal(false);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -1562,10 +1565,10 @@ describe('Utilities', () => {
     });
 
     [
-      { takeoffEditing: true, isSelectable: true },
-      { takeoffEditing: false, isSelectable: false },
+      { takeoffEditingDisabled: false, isSelectable: true },
+      { takeoffEditingDisabled: true, isSelectable: false },
     ].forEach((testCase) => {
-      it(`should set selectable property with ${testCase.isSelectable} for object if the takeoffEditingEnabled is ${testCase.takeoffEditing} and the object is linked`, () => {
+      it(`should set selectable property with ${testCase.isSelectable} for object if the takeoffEditingEnabled is ${testCase.takeoffEditingDisabled} and the object is linked`, () => {
         const object = {
           isLinkToEstimatingStep: false,
           groupType: AnnotationGroupType.autoCountTakeoff,
@@ -1574,7 +1577,9 @@ describe('Utilities', () => {
           locked: false,
         } as any;
 
-        spyOnProperty(activeCanvasService, 'takeoffEditingEnabled').and.returnValue(testCase.takeoffEditing);
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled').and.returnValue(
+          signal(testCase.takeoffEditingDisabled)
+        );
 
         utilities.setObjectSelectionBehavior(object);
 
@@ -1582,8 +1587,8 @@ describe('Utilities', () => {
       });
     });
 
-    [{ takeoffEditing: true }, { takeoffEditing: false }].forEach((testCase) => {
-      it(`should set selectable property with true for object if the takeoffEditingEnabled is ${testCase.takeoffEditing} and the object is unlinked`, () => {
+    [{ takeoffEditingDisabled: false }, { takeoffEditingDisabled: true }].forEach((testCase) => {
+      it(`should set selectable property with true for object if the takeoffEditingEnabled is ${testCase.takeoffEditingDisabled} and the object is unlinked`, () => {
         const object = {
           isLinkToEstimatingStep: false,
           groupType: AnnotationGroupType.autoCountTakeoff,
@@ -1592,7 +1597,9 @@ describe('Utilities', () => {
           locked: false,
         } as any;
 
-        spyOnProperty(activeCanvasService, 'takeoffEditingEnabled').and.returnValue(testCase.takeoffEditing);
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled').and.returnValue(
+          signal(testCase.takeoffEditingDisabled)
+        );
 
         utilities.setObjectSelectionBehavior(object);
 

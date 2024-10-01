@@ -52,7 +52,7 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   readonly drawingTools = this.toolsService.getDrawingTools();
   readonly debugTools = this.toolsService.getDebugTools();
 
-  takeoffEditingDisabled = false;
+  readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
   readonly shortcutToolsReadOnlyExceptCommands = [COMMAND.nextDrawing, COMMAND.previousDrawing];
 
   constructor(
@@ -108,6 +108,18 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
         }
       });
     });
+
+    effect(() => {
+      this.workspaceTools.forEach((tool) => {
+        tool.enabled = !this.takeoffEditingDisabled();
+      });
+
+      this.drawingTools.forEach((tool) => {
+        if (tool.command === COMMAND.drawingCompare) {
+          tool.enabled = !this.takeoffEditingDisabled();
+        }
+      });
+    });
   }
 
   ngOnDestroy(): void {
@@ -120,22 +132,6 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
         tool.state = activeCanvasTool?.name === tool.tool?.name;
       });
     });
-
-    this.activeCanvasService.takeoffEditingDisabled$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((takeoffEditingDisabled) => {
-        this.takeoffEditingDisabled = takeoffEditingDisabled;
-
-        this.workspaceTools.forEach((tool) => {
-          tool.enabled = !takeoffEditingDisabled;
-        });
-
-        this.drawingTools.forEach((tool) => {
-          if (tool.command === COMMAND.drawingCompare) {
-            tool.enabled = !takeoffEditingDisabled;
-          }
-        });
-      });
   }
 
   onToolSelected($event) {
