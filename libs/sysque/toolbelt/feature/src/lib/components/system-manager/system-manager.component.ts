@@ -7,7 +7,6 @@ import {
   ISystemManagerFacade,
   SYSTEM_MANAGER_FACADE_TOKEN,
 } from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SystemManagerRowVm } from '../../models/system-manager-row-vm';
 import { SystemManagerSystemsType } from '../../models/system-manager-systems';
 import { ContainmentTypes } from '../../../../../../shared/ui/src/lib/enums/containment-items';
@@ -22,6 +21,7 @@ import { SystemManagerRowTemplateComponent } from './system-manager-row-template
 import { DxoItemDraggingProperties } from './system-manager-types';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
+import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 // This component contains the implementation of the System Manager dialog
 @Component({
@@ -49,7 +49,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   public title = GlobalConstants.AllSystemKey;
   public specificItems = false;
   public specificMenuSystems: SystemManagerRowVm[] = [];
-  public alertType: string;
+  public alertStatus: AlertStatus = AlertStatus.Warning;
   public warningMessage = '';
   public showWarning = false;
   public visibleInvisibleSystems: SystemManagerRowVm[] = [];
@@ -64,6 +64,14 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
 
   // The following variables are used for drag and drop functionality
   public draggedItemIndex: number | null = null;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   //#endregion
 
@@ -536,7 +544,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
           this.validFileName = '';
 
           // Show a toast notification with an error message
-          this.showAlert('Please select a valid SYSELECTRICAL file', AlertType.Warning);
+          this.showAlert('Please select a valid SYSELECTRICAL file', AlertStatus.Warning);
         } else {
           this.validFileName = this.selectedFileName;
         }
@@ -576,13 +584,13 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.closed$))
       .subscribe((response) => {
         if (response === SystemManagerExportReturnCodes.Success) {
-          this.showAlert(GlobalConstants.SystemExportSuccess, AlertType.Success);
+          this.showAlert(GlobalConstants.SystemExportSuccess, AlertStatus.Success);
 
           // All the systems will be unselected and unchecked
           this.resetSelectedSystems();
           this.systemsChecked = [];
         } else if (response === SystemManagerExportReturnCodes.NotSysQueSystem) {
-          this.showAlert(GlobalConstants.NoSysQueSystem, AlertType.Warning);
+          this.showAlert(GlobalConstants.NoSysQueSystem, AlertStatus.Warning);
         }
       });
   }
@@ -685,13 +693,13 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   /**
    * Show an alert message
    * @param message - The message to be shown
-   * @param alertType - The type of the alert
+   * @param alertStatus - The type of the alert
    */
-  public showAlert(message: string, alertType: string): void {
+  public showAlert(message: string, alertStatus: AlertStatus): void {
     this.systemManagerFacade.onWindowResize(this.alertHeight);
     this.warningMessage = message;
     this.showWarning = true;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
 
     setTimeout(() => {
       this.onDismissClick();
@@ -725,14 +733,14 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((result) => {
         if (result === SystemOptionsReturnCodes.Success) {
-          this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+          this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertStatus.Success);
           // If the systems operations was successful, the local storage will be updated
           localStorage.removeItem(GlobalConstants.SYSTEM_MANAGER_OPERATIONS_SUCCESS);
           localStorage.setItem(GlobalConstants.SYSTEM_MANAGER_OPERATIONS_SUCCESS, 'true');
           // All the systems will be unselected
           this.resetSelectedSystems();
         } else {
-          this.showAlert(GlobalConstants.ReorderingFailed, AlertType.Warning);
+          this.showAlert(GlobalConstants.ReorderingFailed, AlertStatus.Warning);
         }
       });
   }
