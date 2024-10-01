@@ -8,6 +8,7 @@ import { SearchBarComponent } from '../../../../../../shared/feature/src/lib/com
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
 import { MockComponent, MockService } from 'ng-mocks';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('HomePageComponent', () => {
   let component: HomePageComponent;
@@ -37,6 +38,7 @@ describe('HomePageComponent', () => {
         { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
 
@@ -61,7 +63,7 @@ describe('HomePageComponent', () => {
 
     expect(loadProductsSpy).not.toHaveBeenCalled();
     expect(navigateByUrlSpy).not.toHaveBeenCalled();
-  })
+  });
 
   it('should call "loadProducts" if searchQuery is not empty string', () => {
     const loadProductsSpy = jest.spyOn(searchFacade, 'loadProducts');
@@ -73,5 +75,5 @@ describe('HomePageComponent', () => {
 
     expect(loadProductsSpy).toHaveBeenCalled();
     expect(navigateByUrlSpy).toHaveBeenCalled();
-  })
+  });
 });

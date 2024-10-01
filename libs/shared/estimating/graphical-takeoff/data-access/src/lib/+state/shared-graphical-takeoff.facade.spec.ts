@@ -7,23 +7,33 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, Subject, of } from 'rxjs';
+import { EMPTY, Observable, of, Subject } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 
 import {
+  activateAddToRunTool,
   activateAutoCountMissedSymbolsTool,
   activateAutoCountTool,
   activateAutoRenameDrawingTool,
   cancelRun,
   changeCanvasMode,
+  copy,
+  disconnect,
   drawSearchResults,
   getExistingCounts,
   getExistingCountsResults,
+  openLayerSelector,
+  openStyleSelector,
+  paste,
   resetActiveTool,
   selectAnnotationsByGroupIds,
   selectAnnotationsByTakeoffIds,
-  toggleAddImageNoProjectPopup,
   setPendingCalibration,
+  toggleAddersAndElevations,
+  toggleAddImageNoProjectPopup,
+  togglePolarOverride,
+  uncountAnnotation,
+  undoInRun,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
@@ -313,6 +323,39 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('copy', () => {
+    it('should dispatch action to copy', () => {
+      const store = TestBed.inject(Store);
+      const copySpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.copy();
+      expect(copySpy).toHaveBeenCalledOnceWith(copy());
+    });
+  });
+
+  describe('paste', () => {
+    it('should dispatch action to paste', () => {
+      const store = TestBed.inject(Store);
+      const pasteSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.paste();
+      expect(pasteSpy).toHaveBeenCalledOnceWith(paste());
+    });
+  });
+
+  describe('undoInRun', () => {
+    it('should dispatch action to undo in run', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.undoInRun();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(undoInRun());
+    });
+  });
+
   describe('cancelRun', () => {
     [true, false].forEach((isExternal) => {
       it('should dispatch action to cancel run', () => {
@@ -358,15 +401,91 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('setPendingCalibration', () => {
-      it('should dispatch action to cancel run', () => {
-        const store = TestBed.inject(Store);
-        const dispatchSpy = spyOn(store, 'dispatch');
-        const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-        const calibration = { drawingId: 'drawingId' } as PendingCalibration;
+    it('should dispatch action to cancel run', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const calibration = { drawingId: 'drawingId' } as PendingCalibration;
 
-        subject.setPendingCalibration({ drawingId: 'drawingId' });
-        expect(dispatchSpy).toHaveBeenCalledOnceWith(setPendingCalibration({ calibration }));
-      });
+      subject.setPendingCalibration({ drawingId: 'drawingId' });
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(setPendingCalibration({ calibration }));
+    });
   });
 
+  describe('openLayerSelector', () => {
+    it('should dispatch action to open layer selector', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.openLayerSelector();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(openLayerSelector());
+    });
+  });
+
+  describe('openStyleSelector', () => {
+    it('should dispatch action to open style selector', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.openStyleSelector();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(openStyleSelector());
+    });
+  });
+
+  describe('activateAddToRunTool', () => {
+    it('should dispatch action to activate add to run tool', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.activateAddToRunTool();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(activateAddToRunTool());
+    });
+  });
+
+  describe('uncountAnnotation', () => {
+    it('should dispatch action to uncount annotation', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.uncountAnnotation();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(uncountAnnotation());
+    });
+  });
+
+  describe('disconnect', () => {
+    it('should dispatch action to disconnect', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.disconnect();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(disconnect());
+    });
+  });
+
+  describe('togglePolarOverride', () => {
+    it('should dispatch action to toggle polar override', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.togglePolarOverride();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(togglePolarOverride());
+    });
+  });
+
+  describe('toggleAddersAndElevations', () => {
+    it('should dispatch action to toggle adders and elevations', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.toggleAddersAndElevations();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(toggleAddersAndElevations());
+    });
+  });
 });

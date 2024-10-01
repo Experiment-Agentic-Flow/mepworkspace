@@ -8,9 +8,9 @@ import { FormsModule } from '@angular/forms';
 import { DxSelectBoxModule, DxButtonModule,DxTooltipModule  } from 'devextreme-angular';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysqueTextButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-button';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { ProjectDataComponent } from './project-data-component';
 import { RouterModule, Routes } from '@angular/router';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [
   { path: 'dialog/project-data-dialog', component: ProjectDataComponent },
@@ -26,7 +26,7 @@ const routes: Routes = [
     DxButtonModule,
     SysqueFrameModule,
     SysqueTextButtonModule,
-    SysqueAlertModule,
+    AlertModule,
     DxTooltipModule
   ],
   exports: [ProjectDataComponent],
