@@ -19,9 +19,9 @@ import { of } from 'rxjs';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { CommonModule } from '@angular/common';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { MatRadioModule } from '@angular/material/radio';
 import { MockModule } from 'ng-mocks';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('ConvertOptionsComponent', () => {
   let component: ConvertOptionsComponent;
@@ -63,6 +63,7 @@ describe('ConvertOptionsComponent', () => {
   facade.validateSelection = jest.fn().mockReturnValue(of(ConvertOptionReturnCodes.Success));
   facade.registerControllers = jest.fn();
   facade.updateLocalStorage = jest.fn();
+  facade.updateCouplingAlignment = jest.fn();
 
   beforeEach(async () => {
     mockActivatedRoute = {
@@ -80,7 +81,7 @@ describe('ConvertOptionsComponent', () => {
         CommonModule,
         MockModule(DxButtonModule),
         SysqueFrameModule,
-        SysqueAlertModule,
+        AlertModule,
         MatRadioModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
@@ -158,7 +159,7 @@ describe('ConvertOptionsComponent', () => {
     component.getButtonContent();
 
     // Assert
-    expect(component.btnContent).toBe(GlobalConstants.Place);
+    expect(component.buttonContent).toBe(GlobalConstants.Place);
   });
 
   it('should initialize data', () => {
@@ -472,6 +473,7 @@ describe('ConvertOptionsComponent', () => {
   it('should change alignment', () => {
     // Arrange
     const event = { value: GlobalConstants.AlignedCouplingButton };
+    const spy = jest.spyOn(facade, 'updateCouplingAlignment');
 
     component.selectedAlignment = GlobalConstants.OptimizedCouplingButton;
 
@@ -480,5 +482,6 @@ describe('ConvertOptionsComponent', () => {
 
     // Assert
     expect(component.selectedAlignment).toBe(GlobalConstants.AlignedCouplingButton);
+    expect(spy).toHaveBeenCalledWith(true);
   });
 });

@@ -65,7 +65,7 @@ describe('EstimateTakeoffComponent', () => {
       .compileComponents();
 
     router = TestBed.inject(Router);
-    spyOnProperty(router, 'events').and.returnValue(routerEvent$.asObservable());
+    jest.spyOn(router, 'events', 'get').mockReturnValue(routerEvent$.asObservable());
   });
 
   beforeEach(() => {
@@ -100,11 +100,11 @@ describe('EstimateTakeoffComponent', () => {
     fixture = TestBed.createComponent(EstimateTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    const spy = spyOn(customItemsTakeoffFacade, 'loadCustomItems');
+    const spy = jest.spyOn(customItemsTakeoffFacade, 'loadCustomItems');
 
     component.onReplacementSuccess();
 
-    expect(spy).toHaveBeenCalledOnceWith();
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   describe('onTakeoffToolbarMenuClicked', () => {
