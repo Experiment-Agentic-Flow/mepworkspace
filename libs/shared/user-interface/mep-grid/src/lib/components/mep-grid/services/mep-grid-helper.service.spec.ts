@@ -2,11 +2,15 @@ import { TestBed } from '@angular/core/testing';
 
 import { MEPGridHelperService } from './mep-grid-helper.service';
 
-describe('MepGridHelperService', () => {
+describe('MEPGridHelperService', () => {
   let service: MEPGridHelperService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [
+        MEPGridHelperService
+      ],
+    });
     service = TestBed.inject(MEPGridHelperService);
   });
 
@@ -14,35 +18,28 @@ describe('MepGridHelperService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('displayUnableLoadDataWarning should display a warning message in the case of not loading grid data successfully', () => {
-    // const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-    // const component = fixture.componentInstance;
-    // component.config = {
-    //   gridOptions: createGridOptions({
-    //     columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
-    //   }),
-    // };
-    // fixture.detectChanges();
+  it('should apply given template into the no data span from inside dxGrid', () => {
+    const mockViewContainerRef = jasmine.createSpyObj('ViewContainerRef', ['createEmbeddedView']);
+    const mockTemplateRef = jasmine.createSpyObj('TemplateRef', ['']);
+    const mockGrid = {
+      element: () => {
+        const grid = document.createElement('div');
+        const noDataSpan = document.createElement('span');
+        noDataSpan.className = 'dx-datagrid-nodata';
+        grid.appendChild(noDataSpan);
+        document.body.appendChild(grid);
+        return grid;
+      },
+    } as any;
 
-    // component.resultsGrid = {
-    //   dxGrid: {
-    //     instance: {
-    //       element: () => {
-    //         const grid = document.createElement('div');
-    //         const noDataSpan = document.createElement('span');
-    //         noDataSpan.className = 'dx-datagrid-nodata';
-    //         grid.appendChild(noDataSpan);
-    //         document.body.appendChild(grid);
-    //         return grid;
-    //       },
-    //     },
-    //   },
-    // } as any;
+    const templateView = document.createElement('div');
+    templateView.innerHTML = '<p>Template content</p>';
 
-    // component['displayUnableLoadDataWarning'](); // ACT
-    // fixture.detectChanges();
+    mockViewContainerRef.createEmbeddedView.and.returnValue({ rootNodes: [templateView] });
 
-    // const errorComponent = fixture.debugElement.query(By.directive(DataLoadErrorComponent));
-    // expect(errorComponent).toBeTruthy();
+    service.replaceNoDataElement(mockGrid, mockViewContainerRef, mockTemplateRef);
+
+    const noDataSpan = document.body.querySelector('.dx-datagrid-nodata');
+    expect(noDataSpan.textContent).toEqual("Template content");
   });
 });

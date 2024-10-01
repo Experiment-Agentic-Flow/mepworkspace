@@ -75,7 +75,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private dialogService: MepDialogService,
     private viewContainerRef: ViewContainerRef,
-    private mepGridHelperService: MEPGridHelperService,) {
+    private mepGridHelperService: MEPGridHelperService) {
 
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe(takeoff => {
       this.isInEditMode = takeoff.mode === TakeoffMode.Edit;

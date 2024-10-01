@@ -4,15 +4,20 @@ import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ResultsGridComponent } from './results-grid.component';
 import { SearchInfographicComponent } from '../search-infographic/search-infographic.component';
-import { MockComponent } from 'ng-mocks';
-import { createGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockComponent, MockService } from 'ng-mocks';
+import { createGridOptions, MEPGridComponent, MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
 
 describe('ResultsGridComponent', () => {
   let component: ResultsGridComponent;
   let fixture: ComponentFixture<ResultsGridComponent>;
+  let mepGridHelperService: MEPGridHelperService;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
+    mepGridHelperService = MockService(MEPGridHelperService, {
+      replaceNoDataElement: () => {},
+    });
+
     TestBed.configureTestingModule({
       declarations: [ResultsGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
       imports: [
@@ -21,12 +26,13 @@ describe('ResultsGridComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        FormsModule
+        FormsModule,
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
+        { provide: MEPGridHelperService, useValue: mepGridHelperService },
       ],
     }).compileComponents();
 
@@ -34,7 +40,7 @@ describe('ResultsGridComponent', () => {
     component = fixture.componentInstance;
     component.config = { gridOptions: createGridOptions({ columns: [{}] }) };
     fixture.detectChanges();
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -333,7 +339,7 @@ describe('ResultsGridComponent', () => {
       component.resultsGrid = {
         dxGrid: {
           instance: {
-            clearSelection: () => { },
+            clearSelection: () => {},
           },
         },
       } as any;
@@ -351,7 +357,7 @@ describe('ResultsGridComponent', () => {
       component.resultsGrid = {
         dxGrid: {
           instance: {
-            selectRows: (keys, preserve) => { },
+            selectRows: (keys, preserve) => {},
           },
         },
       } as any;
@@ -367,7 +373,7 @@ describe('ResultsGridComponent', () => {
       component.resultsGrid = {
         dxGrid: {
           instance: {
-            selectRows: (keys, preserve) => { },
+            selectRows: (keys, preserve) => {},
           },
         },
       } as any;
@@ -383,7 +389,7 @@ describe('ResultsGridComponent', () => {
       component.resultsGrid = {
         dxGrid: {
           instance: {
-            clearSelection: () => { },
+            clearSelection: () => {},
           },
         },
       } as any;
@@ -487,6 +493,28 @@ describe('ResultsGridComponent', () => {
       tick(100);
 
       expect(component.pageChanged.emit).toHaveBeenCalledWith({ pageNumber: 2, pageSize: 1 });
+    }));
+
+    it('should display warning message and reject the Promise when loading data failed', fakeAsync(() => {
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {},
+        },
+      } as any;
+      component.showDataLoadError = true;
+
+      fixture.detectChanges();
+
+      const mepGridHelperServiceSpy = spyOn(mepGridHelperService, 'replaceNoDataElement');
+      const promiseSpy = spyOn(Promise, 'reject');
+
+      gridDataSource.load();
+      tick(100);
+
+      expect(mepGridHelperServiceSpy).toHaveBeenCalledTimes(1);
+      expect(promiseSpy).toHaveBeenCalledTimes(1);
     }));
   });
 });
