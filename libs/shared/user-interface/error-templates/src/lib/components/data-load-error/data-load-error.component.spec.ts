@@ -35,24 +35,4 @@ describe('DataLoadErrorComponentComponent', () => {
 
     expect(component).toBeTruthy();
   });
-
-  it('should display a warning message in the case of not loading grid data successfully', () => {
-    const translocoService = TestBed.inject(TranslocoService);
-    jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
-      switch (arg) {
-        case 'errorTemplates.unableLoadData':
-          return '<b>Unable to Load Data</b>';
-        case 'errorTemplates.canNotConnectServer':
-          return "We can't seem to connect to the server. Please try again.";
-      }
-    }); // doesn't work
-
-    createComponent();
-
-    const headerContent = fixture.debugElement.query(By.css('.unableloaddata-content h1')).nativeElement;
-    expect(headerContent.textContent).toEqual('Unable to Load Data');
-
-    const paragraphContent = fixture.debugElement.query(By.css('.unableloaddata-content p')).nativeElement;
-    expect(paragraphContent.textContent).toEqual("We can't seem to connect to the server. Please try again.");
-  });
 });

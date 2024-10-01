@@ -7,7 +7,7 @@ import dxDataGrid from 'devextreme/ui/data_grid';
 export class MEPGridHelperService {
   constructor() {}
 
-  public replaceNoDataElement(
+  replaceNoDataElement(
     gridInstance: dxDataGrid,
     viewContainerRef: ViewContainerRef,
     templateToAdd: TemplateRef<any>

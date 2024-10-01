@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, ViewContainerRef } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -7,8 +7,11 @@ import { Region } from '@hcworkspace/shared/application-settings/model';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-search/ui';
-import { TrimbleContentExplorerFacade, TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { MEPGridComponent, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  TrimbleContentExplorerFacade,
+  TrimbleContentExplorerHelperService,
+} from '@hcworkspace/shared/estimating/item-library/data-access';
+import { MEPGridComponent, MEPGridHelperService, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TypedAction } from '@ngrx/store/src/models';
@@ -22,7 +25,6 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Observable, of } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
-import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
@@ -32,6 +34,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
   let trimbleContentExplorerFacade: TrimbleContentExplorerFacade;
   let regionService: RegionService;
   let trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService;
+  let mepGridHelperService: MEPGridHelperService;
 
   beforeEach(async () => {
     trimbleContentExplorerGridColumnDefinition = MockService(TrimbleContentExplorerGridColumnDefinition, {
@@ -88,10 +91,14 @@ describe('TrimbleContentExplorerGridComponent', () => {
       ): Promise<ExtendedDiscoveryItem[]> {
         return Promise.resolve(
           discoveryItems.map((item) => ({
-            ...item as ExtendedDiscoveryItem,
+            ...(item as ExtendedDiscoveryItem),
           }))
         );
       },
+    });
+
+    mepGridHelperService = MockService(MEPGridHelperService, {
+      replaceNoDataElement: () => {},
     });
     await TestBed.configureTestingModule({
       declarations: [TrimbleContentExplorerGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
@@ -105,7 +112,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
           },
         }),
         FormsModule,
-        DataLoadErrorComponent
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'itemLibrary' },
@@ -113,6 +119,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         { provide: TrimbleContentExplorerFacade, useValue: trimbleContentExplorerFacade },
         { provide: RegionService, useValue: regionService },
         { provide: TrimbleContentExplorerHelperService, useValue: trimbleContentExplorerHelperService },
+        { provide: MEPGridHelperService, useValue: mepGridHelperService },
       ],
     })
       .overrideProvider(TrimbleContentExplorerGridColumnDefinition, {
@@ -893,40 +900,46 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
           expect(resultData).toBeUndefined();
         }));
+
+        it('should pass as parameter to extend discovery items call with replaceNoDataElement from mepGridHelperService as callback', fakeAsync(() => {
+          const trimbleContentExplorerHelperServiceSpy = jest
+            .spyOn(trimbleContentExplorerHelperService, 'extendDiscoveryItemsWithCustomProperties')
+            .mockReturnValue(Promise.resolve([]));
+    
+          const mepGridHelperServiceSpy = jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
+    
+          const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+          const component = fixture.componentInstance;
+          component.config = {
+            gridOptions: createGridOptions({
+              columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+            }),
+          };
+          fixture.detectChanges();
+          component.resultsGrid = {
+            dxGrid: {
+              instance: {},
+            },
+          } as any;
+          const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+          const gridDataSource = grid.gridOptions.dataSource as DataSource;
+    
+          component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
+    
+          gridDataSource.load();
+          tick(100);
+    
+          const callback = trimbleContentExplorerHelperServiceSpy.mock.calls[0][2];
+          callback();
+    
+          expect(mepGridHelperServiceSpy).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.any(ViewContainerRef),
+            component.unableLoadDataTemplate
+          );
+        }));
       });
     });
-
-    // it('displayUnableLoadDataWarning should display a warning message in the case of not loading grid data successfully', fakeAsync(() => {
-    //   const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-    //   const component = fixture.componentInstance;
-    //   component.config = {
-    //     gridOptions: createGridOptions({
-    //       columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
-    //     }),
-    //   };
-    //   fixture.detectChanges();
-
-    //   component.resultsGrid = {
-    //     dxGrid: {
-    //       instance: {
-    //         element: () => {
-    //           const grid = document.createElement('div');
-    //           const noDataSpan = document.createElement('span');
-    //           noDataSpan.className = 'dx-datagrid-nodata';
-    //           grid.appendChild(noDataSpan);
-    //           document.body.appendChild(grid);
-    //           return grid;
-    //         },
-    //       },
-    //     },
-    //   } as any;
-
-    //   component['displayUnableLoadDataWarning'](); // ACT
-    //   fixture.detectChanges();
-
-    //   const errorComponent = fixture.debugElement.query(By.directive(DataLoadErrorComponent));
-    //   expect(errorComponent).toBeTruthy();
-    // }));
 
     describe('update', () => {
       it('should create the extendedDataItem with the updated values as itemProps when the extendedItemId is not found on the element', fakeAsync(() => {
