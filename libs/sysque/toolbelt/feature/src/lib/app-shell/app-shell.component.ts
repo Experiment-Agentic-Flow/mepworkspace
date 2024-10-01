@@ -38,6 +38,7 @@ import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
+import { AlertStatus, IAlert } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -61,10 +62,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public dialogTitle = '';
   public dialogBody = '';
   public isButtonNoDisabled = true;
-  public alertType: string;
+  public alertType: AlertStatus;
   public alertMessage: string;
   public isAlertShown = false;
-  public showClose = false;
   public isInvalidShortcut = false;
   public confirmationButton = '';
   public disapprovalButton = '';
@@ -131,6 +131,14 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public progressBarBody = '';
   public popupDialogTitle = '';
   public popupDialogBody = '';
+
+  public get alert(): IAlert {
+    return {
+      type: this.alertType,
+      title: this.alertName,
+      message: this.alertMessage,
+    };
+  }
 
   //#endregion
 
@@ -276,7 +284,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
    */
   public emitProcessEnable(processEnabled: boolean): void {
     this.processEnabled = processEnabled;
-    this.alertType = AlertType.Warning;
+    this.alertType = AlertStatus.Warning;
     this.alertName = GlobalConstants.ProcessEnabledTitle;
     this.alertMessage = GlobalConstants.ProcessEnabledStop;
   }
@@ -564,7 +572,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public onPasteError(event: string): void {
     this.alertMessage = event;
-    this.alertType = AlertType.Warning;
+    this.alertType = AlertStatus.Warning;
     this.showDialog = false;
     this.isAlertShown = true;
   }

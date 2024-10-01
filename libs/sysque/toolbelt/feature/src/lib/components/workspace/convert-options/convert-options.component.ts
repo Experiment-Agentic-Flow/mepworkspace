@@ -4,7 +4,6 @@
 
 import { CONVERT_OPTIONS_FACADE_TOKEN, IConvertOptionsFacade } from '../../../../../../data-access/src/lib/domain/facades-models/convert-options-facade-interface';
 import { Component, EventEmitter, Input, Output, OnInit, Inject, ChangeDetectorRef } from '@angular/core';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ConvertSystemInfo } from '../../../models/convert-system-info';
 import { ConvertOptionReturnCodes } from '../../../models/place-coupling-return-codes';
 import { GlobalConstants } from '../../../constants/global-constants';
@@ -15,6 +14,7 @@ import { ConvertOptionState } from '../../../models/convert-option-state';
 import { ActivatedRoute } from '@angular/router';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { take } from 'rxjs';
+import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-convert-options',
@@ -27,8 +27,8 @@ export class ConvertOptionsComponent implements OnInit {
   public componentTitle = '';
   public isRetain = false;
   public isIgnore = false;
-  public alertType: string;
-  public showOrNotShow = false;
+  public alertStatus: AlertStatus = AlertStatus.Warning;
+  public isAlertVisible = false;
   public showClose = false;
   public buttonContent = '';
   public systemName = '';
@@ -45,6 +45,14 @@ export class ConvertOptionsComponent implements OnInit {
     GlobalConstants.ValuesOfSharedProjectParameters,
   ];
   public showAlignmentOptions = false;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: this.showClose,
+    };
+  }
 
   //#region HTML properties
 
@@ -174,8 +182,8 @@ export class ConvertOptionsComponent implements OnInit {
    */
   public showAlert(): void {
     this.warningMessage = '<span>' + GlobalConstants.WarningToAvoidLossOfCustomData + '</span>';
-    this.alertType = AlertType.Warning;
-    this.showOrNotShow = true;
+    this.alertStatus = AlertStatus.Warning;
+    this.isAlertVisible = true;
     this.showClose = false;
   }
 

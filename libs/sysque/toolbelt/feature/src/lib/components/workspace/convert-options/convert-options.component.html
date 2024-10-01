@@ -47,14 +47,7 @@
     </div>
 
     <div class="alert-container">
-      <sysque-alert
-        [alertType]="alertType"
-        [message]="warningMessage"
-        [isDissmisible]="showClose"
-        [alertName]="alertName"
-        [showAlertName]="true"
-        *ngIf="showOrNotShow"
-      ></sysque-alert>
+      <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="hideAlert()"></alert>
     </div>
   </div>
 

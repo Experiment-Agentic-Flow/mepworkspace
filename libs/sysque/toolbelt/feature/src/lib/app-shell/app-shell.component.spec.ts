@@ -24,7 +24,6 @@ import { GlobalConstants } from '../constants/global-constants';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
-import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { ImageDescriptionType } from '../../../../../shared/ui/src/lib/enums/image-description-type';
 import { Item } from '../../../../data-access/src/lib/domain/item';
@@ -39,6 +38,7 @@ import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.servic
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
+import { AlertStatus } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
@@ -1670,7 +1670,7 @@ describe('AppShellComponent', () => {
   it('should set processEnabled, alertType, alertName, and alertMessage when emitProcessEnable is called', () => {
     component.emitProcessEnable(true);
     expect(component.processEnabled).toBe(true);
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertType).toBe(AlertStatus.Warning);
     expect(component.alertName).toBe(GlobalConstants.ProcessEnabledTitle);
     expect(component.alertMessage).toBe(GlobalConstants.ProcessEnabledStop);
   });

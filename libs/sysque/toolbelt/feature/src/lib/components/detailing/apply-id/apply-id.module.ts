@@ -7,9 +7,9 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApplyIdComponent } from './apply-id.component';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { DxButtonModule } from 'devextreme-angular';
 import { RouterModule, Routes } from '@angular/router';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 const routes: Routes = [
   { path: 'dialog/apply-conduit-id', component: ApplyIdComponent, data: { isConduitIdDialog: true } },
@@ -22,7 +22,7 @@ const routes: Routes = [
     CommonModule,
     FormsModule,
     SysqueFrameModule,
-    SysqueAlertModule,
+    AlertModule,
     DxButtonModule,
     RouterModule.forChild(routes),
   ],
