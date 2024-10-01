@@ -1142,6 +1142,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.dialogBody = GlobalConstants.SelectedStructureDoesNotSupport;
         break;
       default:
+        this.isMsgPopupVisible=false;
         break;
     }
   }
