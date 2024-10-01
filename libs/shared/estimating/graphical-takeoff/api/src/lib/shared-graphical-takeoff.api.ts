@@ -1,3 +1,4 @@
+import { Signal } from '@angular/core';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -37,6 +38,11 @@ export abstract class SharedGraphicalTakeoffApi {
    * Emits the value of whether migrating company styles is in progress.
    */
   abstract readonly isMigratingCompanyStylesInProgress$: Observable<boolean>;
+
+  /**
+   * The value indicating if editing the takeoffs is disabled or enabled.
+   */
+  abstract readonly takeoffEditingDisabled: Signal<boolean>;
 
   /**
    * Sets the value of next takeoff, starting a new takeoff process where either:
@@ -105,6 +111,11 @@ export abstract class SharedGraphicalTakeoffApi {
    * TODO: Should this be removed leaving just cancelRun?
    */
   abstract resetActiveTool(): void;
+
+  /**
+   * Disable or enable the takeoff editing.
+   */
+  abstract disableTakeoffEditing(disable: boolean): void;
 }
 
 /**

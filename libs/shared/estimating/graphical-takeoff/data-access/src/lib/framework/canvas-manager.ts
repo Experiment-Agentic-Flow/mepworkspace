@@ -791,7 +791,7 @@ export class CanvasManager {
     if (ActiveCanvas.detached) {
       this.disableAllTakeoffSelection();
       this.disableSelectionByGroupType('linkedView');
-    } else if (!this.activeCanvasService.takeoffEditingEnabled) {
+    } else if (this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled()) {
       this.disableAllTakeoffSelection();
     }
 

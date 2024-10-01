@@ -74,7 +74,12 @@ export const changeCanvasMode = createAction(
   props<{ mode: MODES }>()
 );
 
-export const setPendingCalibration = createAction
-('[SharedGraphicalTakeoff] Set Pending Calibration',
+export const setPendingCalibration = createAction(
+  '[SharedGraphicalTakeoff] Set Pending Calibration',
   props<{ calibration: PendingCalibration }>()
+);
+
+export const disableTakeoffEditing = createAction(
+  '[SharedGraphicalTakeoff] Disable Takeoff Editing',
+  props<{ disable: boolean }>()
 );

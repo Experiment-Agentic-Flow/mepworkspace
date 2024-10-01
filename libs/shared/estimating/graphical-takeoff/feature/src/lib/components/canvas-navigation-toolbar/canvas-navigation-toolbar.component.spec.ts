@@ -32,7 +32,6 @@ describe('CanvasNavigationToolbarComponent', () => {
       isCrossHairEnabled$: EMPTY,
       toggleAnnotations$: EMPTY,
       pointText$: EMPTY,
-      takeoffEditingDisabled$: EMPTY,
     });
     spyOnAllFunctions(activeCanvasService);
 

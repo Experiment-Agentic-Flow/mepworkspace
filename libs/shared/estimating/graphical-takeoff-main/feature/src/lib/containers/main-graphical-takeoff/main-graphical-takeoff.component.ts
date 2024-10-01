@@ -281,8 +281,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
   readonly selectedAddersElevation$ =
-    this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(
-      distinctUntilChanged());
+    this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   adderCanvasValue = 0;
   adderElevationMode = '';
   adderOrElevationValue? = 0;
@@ -298,13 +297,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;
 
-  readonly takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
+  readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffApi.takeoffEditingDisabled;
   readonly showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(
     map((value) => value.length !== 0),
     distinctUntilChanged()
   );
-  readonly navigationToolsDisabled$ = this.isDigitalDrawingLoaded$.pipe(
-    map((loaded) => !loaded));
+  readonly navigationToolsDisabled$ = this.isDigitalDrawingLoaded$.pipe(map((loaded) => !loaded));
 
   readonly graphicalTakeoffToolsDisabled$ = combineLatest([
     this.isDigitalDrawingLoaded$,
@@ -320,8 +318,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
 
   readonly AutocountContextType = AutocountContextType;
-  readonly autocountContextType$ = this.autocountFacade.activeContext$.pipe(
-    map((context) => context.type));
+  readonly autocountContextType$ = this.autocountFacade.activeContext$.pipe(map((context) => context.type));
 
   displayHoverPanel = false;
   hoverInfo = null;
@@ -405,9 +402,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
-      .pipe(
-        takeUntil(this.unsubscribe),
-        distinctUntilChanged())
+      .pipe(takeUntil(this.unsubscribe), distinctUntilChanged())
       .subscribe((detachedMessage) => {
         switch (detachedMessage.event) {
           case 'annotationsUpdated': {

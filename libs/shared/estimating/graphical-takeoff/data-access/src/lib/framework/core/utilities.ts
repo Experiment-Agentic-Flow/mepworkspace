@@ -7,9 +7,9 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   FabricAnnotation,
   FabricObjectWith,
+  MODES,
   MiscFabricGroupType,
   MiscFabricType,
-  MODES,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
@@ -243,7 +243,7 @@ export default class Utilities implements OnDestroy {
       return false;
     }
 
-    if (!this.activeCanvasService.takeoffEditingEnabled && object.takeoffId) {
+    if (this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled() && object.takeoffId) {
       return false;
     }
 

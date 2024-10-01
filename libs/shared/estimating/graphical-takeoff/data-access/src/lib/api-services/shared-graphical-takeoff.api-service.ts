@@ -29,6 +29,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
 
+  takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
@@ -76,5 +78,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   resetActiveTool(): void {
     this.sharedGraphicalTakeoffFacade.resetActiveTool();
+  }
+
+  disableTakeoffEditing(disable: boolean): void {
+    this.sharedGraphicalTakeoffFacade.disableTakeoffEditing(disable);
   }
 }

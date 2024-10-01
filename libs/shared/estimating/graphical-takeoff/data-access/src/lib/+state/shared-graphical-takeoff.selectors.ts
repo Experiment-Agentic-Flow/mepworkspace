@@ -21,3 +21,8 @@ export const getPendingCalibration = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.setPendingCalibration
 );
+
+export const getTakeoffEditingDisabled = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.takeoffEditingDisabled
+);

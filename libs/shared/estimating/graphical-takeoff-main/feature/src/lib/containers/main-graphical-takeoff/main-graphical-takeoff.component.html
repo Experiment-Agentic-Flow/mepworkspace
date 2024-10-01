@@ -72,7 +72,7 @@
     </mep-adder-elevation-pane>
 
     <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
-      <mep-canvas-alert *ngIf="takeoffEditingDisabled$ | async" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
+      <mep-canvas-alert *ngIf="takeoffEditingDisabled()" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
     </div>
 
     <div>

@@ -202,6 +202,9 @@ describe('CanvasManager', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get takeoffEditingDisabled() {
+        return signal(false);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -2226,7 +2229,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateObjectDetailScale', () => { 
+  describe('updateObjectDetailScale', () => {
     let groupObj1: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     let groupObj2: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     const options = { isNew: false, unCount: false, notify: true, context: null };
@@ -4963,7 +4966,7 @@ describe('CanvasManager', () => {
             resolve(true);
           });
         });
-      spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(false);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled', 'get').and.returnValue(signal(true));
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldCanvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
@@ -5002,7 +5005,7 @@ describe('CanvasManager', () => {
             resolve(true);
           });
         });
-      spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled', 'get').and.returnValue(signal(false));
 
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldCanvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
@@ -5112,7 +5115,7 @@ describe('CanvasManager', () => {
             resolve(true);
           });
         });
-      spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled', 'get').and.returnValue(signal(false));
 
       spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldObjects);
@@ -5171,7 +5174,7 @@ describe('CanvasManager', () => {
             resolve(true);
           });
         });
-      spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled', 'get').and.returnValue(signal(false));
 
       spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldObjects);
@@ -5220,7 +5223,7 @@ describe('CanvasManager', () => {
             resolve(true);
           });
         });
-      spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(true);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled', 'get').and.returnValue(signal(false));
 
       spyOn(canvasManager, 'enlivenObjects').and.returnValue(enlivenedObjects);
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldObjects);

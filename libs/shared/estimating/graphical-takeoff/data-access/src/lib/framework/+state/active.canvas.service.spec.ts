@@ -125,38 +125,6 @@ describe('ActiveCanvasService', () => {
     });
   });
 
-  describe('takeoff editing', () => {
-    it('takeoff editing should be enabled by default', (done) => {
-      activeCanvasService.takeoffEditingDisabled$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(false);
-        done();
-      });
-      expect(activeCanvasService.takeoffEditingEnabled).toBe(true);
-    });
-
-    it('disableTakeoffEditing() should disable takeoff editing', (done) => {
-      activeCanvasService.disableTakeoffEditing();
-
-      activeCanvasService.takeoffEditingDisabled$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(true);
-        done();
-      });
-      expect(activeCanvasService.takeoffEditingEnabled).toBe(false);
-    });
-
-    it('enableCanvas() should reenable takeoff editing', (done) => {
-      activeCanvasService.disableTakeoffEditing();
-
-      activeCanvasService.enableTakeoffEditing();
-
-      activeCanvasService.takeoffEditingDisabled$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(false);
-        done();
-      });
-      expect(activeCanvasService.takeoffEditingEnabled).toBe(true);
-    });
-  });
-
   describe('setting multi page run information', () => {
     it('multiPageRunInprogress should be disabled by default', (done) => {
       combineLatest([activeCanvasService.isMultiPageRunInProgress$, activeCanvasService.currentMultiPageRunInfo$])
