@@ -21,24 +21,6 @@
             </ng-option>
           </ng-select>
 
-          <!-- TODOGFO Completly remove this section? -->
-          <!-- <div *ngIf="isIndustrySelectionEnabled" id="multiIndustryContainer">
-            <label id="industry-select-label" class="selectLabel industryLabel">
-              {{ t('industrySelectBoxTitle') }}
-            </label>
-            <div *ngFor="let industry of industries; let i = index" class="industry-item">
-              <label>
-                <input
-                  type="checkbox"
-                  [value]="industry"
-                  (change)="onSelectedIndustriesChanged($event, industry.industry)"
-                  [checked]="industry.checked"
-                />
-                <span>{{industry.localisedIndustry}}</span>
-              </label>
-            </div>
-          </div> -->
-
           <div class="button-container">
             <button *ngIf="isEditOrReset" id="company-settings-cancel" type="button" class="btn btn-secondary"
               (click)="goToHome()">
