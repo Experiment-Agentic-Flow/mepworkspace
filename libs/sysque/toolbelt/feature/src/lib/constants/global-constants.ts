@@ -859,7 +859,7 @@ export class GlobalConstants {
   public static WarningToAvoidLossOfCustomData =
     'To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion';
   public static PleaseSelectAtLeastOneSystem = 'Please Select at least one System.';
-  public static SelectedStructureDoesNotSupport = 'Selected structure does not support.';
+  public static SelectedStructureDoesNotSupport = 'Selected structure is not supported.';
   public static AlignedCouplingButton = 'Aligned';
   public static OptimizedCouplingButton = 'Optimized';
   public static SelectCouplingAlignment = 'Select Coupling Alignment';

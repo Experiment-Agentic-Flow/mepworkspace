@@ -2495,6 +2495,25 @@ describe('AppShellComponent', () => {
     expect(component.dialogBody).toBe(GlobalConstants.CableTraySizeNotFound);
   });
 
+  it('should handle storage event for convert options response', () => {
+    // Arrange
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.CONVERT_SYSTEM_RESPONSE,
+      newValue: JSON.stringify(ConvertOptionReturnCodes.IsWireMeshAndClearance),
+    });
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Act
+    component.handleStorageEvent(mockEvent);
+
+    // Assert
+    expect(component.isMsgPopupVisible).toBe(true);
+    expect(component.dialogTitle).toBe(GlobalConstants.ConvertSystem);
+    expect(component.dialogBody).toBe(GlobalConstants.SelectedStructureDoesNotSupport);
+  });
+
   it('should handle UPDATE_FAMILIES event', () => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
