@@ -1,6 +1,6 @@
 import { Location } from '@angular/common';
 import { Component, Inject, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
@@ -34,7 +34,6 @@ export class RegionSelectionComponent implements OnInit {
 
   mousedownEvent = new Event('mousedown');
 
-  preSelectedIndustries: DiscriminatorIndustry[] = [];
   isRegionSaved = false;
   isSubmitEnabled = false;
   isEditOrReset = false;
@@ -50,7 +49,6 @@ export class RegionSelectionComponent implements OnInit {
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
     private translocoService: TranslocoService,
-    private activatedRoute: ActivatedRoute,
     private location: Location,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig
@@ -59,13 +57,6 @@ export class RegionSelectionComponent implements OnInit {
     this.isEditOrReset = this.router.url === '/companysettings';
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
     this.regionKeys = this.env.regionKeys;
-
-    const regionAndIndustriesRouteSnapshot = this.activatedRoute.snapshot.data['regionAndIndustries'];
-    if (regionAndIndustriesRouteSnapshot) {
-      if (regionAndIndustriesRouteSnapshot.preSelectedIndustries) {
-        this.preSelectedIndustries = regionAndIndustriesRouteSnapshot.preSelectedIndustries;
-      }
-    }
   }
 
   ngOnInit() {
@@ -84,11 +75,6 @@ export class RegionSelectionComponent implements OnInit {
 
       if (!this.hasSelectedIndustry() && this.applicationSettingsModel.industry) {
         this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];
-      }
-
-      if (!this.hasSelectedIndustry() && this.preSelectedIndustries.length > 0) {
-        // If at this point there is no industry selection, fill the selected industries with the preselection
-        this.applicationSettingsModel.selectedIndustries = [...this.preSelectedIndustries];
       }
 
       this.isRegionSaved = Boolean(appSettings.region);
@@ -129,6 +115,11 @@ export class RegionSelectionComponent implements OnInit {
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
 
+    //If there are no preselected industries and it's not in edit mode, set all industries as selected for the new user
+    if(!this.isEditOrReset && !this.hasSelectedIndustry()) {
+      this.applicationSettingsModel.selectedIndustries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
+    }
+
     //put first selected industry as default if the previous default is not in the selection
     if (!this.applicationSettingsModel.selectedIndustries.includes(this.applicationSettingsModel.industry)) {
       this.applicationSettingsModel.industry = this.applicationSettingsModel.selectedIndustries[0];
@@ -147,6 +138,6 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   private canSubmitApplicationSettings(): boolean {
-    return Boolean(this.applicationSettingsModel.region) && this.hasSelectedIndustry();
+    return Boolean(this.applicationSettingsModel.region);
   }
 }
