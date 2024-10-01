@@ -281,7 +281,7 @@ describe('QuantityTakeoffService', () => {
     });
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
-    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/Connect3DModel/estimateId`);
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/Connect3DModel/columnoptions/estimateId`);
     expect(request.request.method).toEqual('GET');
   });
 });

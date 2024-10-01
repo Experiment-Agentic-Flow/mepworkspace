@@ -101,7 +101,7 @@ export class QuantityTakeoffService {
   }
 
   loadColumnOptions(estimateId: string): Observable<ColumnOptions> {
-    return this.httpClient.get<ColumnOptions>(`${this.quantityTakeoffBaseURI}/Connect3DModel/${estimateId}`);
+    return this.httpClient.get<ColumnOptions>(`${this.quantityTakeoffBaseURI}/Connect3DModel/columnoptions/${estimateId}`);
   }
 
   private onBeforeSend(method: any, options: any, requestOptions: RequestOptions) {
