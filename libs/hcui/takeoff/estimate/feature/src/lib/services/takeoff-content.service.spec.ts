@@ -203,9 +203,6 @@ describe('TakeoffContentService', () => {
           assemblyItemFrequency: 1,
           laborOrigin: LaborOrigin.CompanyDefined,
           laborType: LaborUnits.TrimbleLabor,
-          itemProps: {
-            upc: '12345',
-          },
         } as ContentItem;
       };
 
@@ -232,7 +229,6 @@ describe('TakeoffContentService', () => {
                 material: 'material',
                 color: 'color',
                 finish: 'finish',
-                upc: '12345',
               },
               itemDescription: 'item-description',
               itemId: 'item-id',
