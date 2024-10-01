@@ -19,6 +19,7 @@ export interface IConvertOptionsFacade {
     registerControllers(): void;
     updateLocalStorage(key: string, value: any): void;
     getLocalStorage(key: string): any;
+    updateCouplingAlignment(value: boolean): void;
 }
 
 export const CONVERT_OPTIONS_FACADE_TOKEN = new InjectionToken<IConvertOptionsFacade>('CONVERT_OPTIONS_FACADE_TOKEN');
