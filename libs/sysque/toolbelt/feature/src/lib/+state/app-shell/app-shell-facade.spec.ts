@@ -25,6 +25,7 @@ import { jest } from '@jest/globals';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-return-codes';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('AppShellFacade', () => {
   let facade: AppShellFacade;
@@ -35,10 +36,11 @@ describe('AppShellFacade', () => {
     updateStorage: jest.fn().mockReturnValue('testValue')
   });
   let backendServiceMock = <BackendService>(<unknown>{
+    messageHandler: {
+      sendRequestAsync: jest.fn(),
+    },
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
     updateGenericFittings: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
-    checkIfUnreferencedFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
-    downloadUnreferencedFamilies: jest.fn().mockReturnValue(true)
   });
   let appShellFacade = {
     notifySelectorChange: {
@@ -228,36 +230,6 @@ describe('AppShellFacade', () => {
     });
   });
 
-  it('should call backendService.downloadUnreferencedFamilies and return the result', (done) => {
-    // Arrange
-    const system: string = 'testSystem';
-    const spy = jest.spyOn(backendServiceMock, 'downloadUnreferencedFamilies').mockReturnValue(of(true));
-
-    // Act
-    facade.downloadUnreferencedFamilies(system).subscribe((result) => {
-      // Assert
-      expect(spy).toHaveBeenCalled();
-      expect(result).toBe(true);
-      done();
-    });
-  });
-
-  it('should call backendService.checkIfUnreferencedFamilies and return the result', (done) => {
-    // Arrange
-    const system: string = 'testSystem';
-    const spy = jest
-      .spyOn(backendServiceMock, 'checkIfUnreferencedFamilies')
-      .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
-
-    // Act
-    from(facade.checkIfUnreferencedFamilies(system)).subscribe((result) => {
-      // Assert
-      expect(spy).toHaveBeenCalled();
-      expect(result).toBe(DownloadFamiliesReturnCodes.Download);
-      done();
-    });
-  });
-
   it('should call localStorageService.getStorage with the correct key and return the value', () => {
     // Arrange
     const key = 'testKey';
@@ -303,5 +275,18 @@ describe('AppShellFacade', () => {
     facade.sendPopupRoutingAction(itemName, width, height);
 
     expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: itemName, width: width, height: height }));
+  });
+
+  it('should call backendService.checkIfMissingFamilies and return the result', (done) => {
+    // Arrange
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
+  
+    // Act
+    facade.checkIfMissingFamilies().subscribe(result => {
+      // Assert
+      expect(spy).toHaveBeenCalledWith(GlobalConstants.CheckMissingFamilies);
+      expect(result).toBe(DownloadFamiliesReturnCodes.Download);
+      done();
+    });
   });
 });

@@ -9,16 +9,16 @@ import {
   IImportSystemsFacade
 } from '../../../../../data-access/src/lib/domain/facades-models/import-systems-facade-interface';
 import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { of } from 'rxjs';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MockModule } from 'ng-mocks';
 import { DxButtonModule, DxTooltipModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('ImportSystemsComponent', () => {
   let component: ImportSystemsComponent;
@@ -42,7 +42,7 @@ describe('ImportSystemsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ImportSystemsComponent],
-      imports: [CommonModule, FormsModule, SysqueAlertModule, SysqueFrameModule, MockModule(DxButtonModule), MockModule(DxTooltipModule)],
+      imports: [CommonModule, FormsModule, AlertModule, SysqueFrameModule, MockModule(DxButtonModule), MockModule(DxTooltipModule)],
       providers: [{ provide: IMPORT_SYSTEMS_FACADE_TOKEN, useValue: facade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
@@ -187,7 +187,7 @@ describe('ImportSystemsComponent', () => {
     expect(facade.importSystemsLogic).toHaveBeenCalled();
     expect(component.showAlert).toBeTruthy();
     expect(component.alertMessage).toBe(GlobalConstants.ImportSystemFailed);
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.alertName).toBe(GlobalConstants.ImportSystemTitle);
   });
 
@@ -201,6 +201,6 @@ describe('ImportSystemsComponent', () => {
 
     expect(component.showAlert).toBeTruthy();
     expect(component.alertMessage).toBe(GlobalConstants.CheckSystemName);
-    expect(component.alertType).toBe(AlertType.WarningError);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
   });
 });

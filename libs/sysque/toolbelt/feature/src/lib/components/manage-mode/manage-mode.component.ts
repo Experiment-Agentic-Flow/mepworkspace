@@ -3,7 +3,6 @@
  */
 
 import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -16,6 +15,7 @@ import { ManageModeDestPanelFrameComponent } from '../manage-mode-dest-panel-fra
 import { GlobalConstants } from '../../constants/global-constants';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { AlertStatus, IAlert } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 
 @Component({
@@ -37,7 +37,7 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   public showAlert = false;
   public replaceAll = false;
   public showDialog = false;
-  public alertType = AlertType.Warning;
+  public alertStatus = AlertStatus.Warning; 
   public pasteItemInfoList: PastedItemsInfo[] = [];
   public duplicateItemList: PastedItemsInfo[];
   public duplicateListIndex = 0;
@@ -48,11 +48,19 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   public popUpMsgContent: string;
   public popUpMsgTitle: string;
   public isCopyCategory = false;
-  public showHangerAlert = false;
+  public showHangerAlert = false; 
   public needToExecuteHangerCopyCategory = false;
   public copiedItemList: PastedItemsInfo[] = [];
   public copiedItemInfo: PastedItemsInfo = new PastedItemsInfo();
 
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
+  
   @ViewChild(ManageModeDestPanelFrameComponent) child: ManageModeDestPanelFrameComponent;
 
   constructor(
@@ -143,7 +151,7 @@ export class ManageModeComponent implements OnInit, OnDestroy {
 
   public onPasteError(event: string): void {
     this.warningMessage = event;
-    this.alertType = AlertType.Warning;
+    this.alertStatus = AlertStatus.Warning;
     this.showAlert = true;
     this.showDialog = false;
 
@@ -155,7 +163,7 @@ export class ManageModeComponent implements OnInit, OnDestroy {
 
   public onDismissClick(): void {
     this.warningMessage = '';
-    this.alertType = AlertType.Warning;
+    this.alertStatus = AlertStatus.Warning;
     this.showAlert = false;
   }
 

@@ -5,7 +5,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ManageModeComponent } from './manage-mode.component';
-import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/manage-mode-panel-frame-facade-interface';
 import { ManageModeDestPanelFrameComponent } from '../manage-mode-dest-panel-frame/manage-mode-dest-panel-frame.component';
@@ -13,6 +12,7 @@ import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { AlertStatus } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 describe('ManageModeComponent', () => {
@@ -183,7 +183,7 @@ describe('ManageModeComponent', () => {
     component.onPasteError(testErrorMessage);
 
     expect(component.warningMessage).toEqual(testErrorMessage);
-    expect(component.alertType).toEqual(AlertType.Warning);
+    expect(component.alertStatus).toEqual(AlertStatus.Warning);
     expect(component.showAlert).toEqual(true);
     expect(component.showDialog).toEqual(false);
 
@@ -196,13 +196,13 @@ describe('ManageModeComponent', () => {
 
   it('should reset warningMessage, alertType, and showAlert properties on onDismissClick call', () => {
     component.warningMessage = 'Some warning message';
-    component.alertType = AlertType.Error;
+    component.alertStatus = AlertStatus.Error;
     component.showAlert = true;
 
     component.onDismissClick();
 
     expect(component.warningMessage).toBe('');
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.showAlert).toBe(false);
   });
 

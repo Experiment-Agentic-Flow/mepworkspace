@@ -538,14 +538,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private addNoDataText(event: any) {
-    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
+    const noDataSpan = event.component.element().querySelector('.dx-datagrid-nodata');
 
     this.viewContainerRef.clear();
     const view = this.viewContainerRef.createEmbeddedView(this.noDataTextTemplate);
 
     //Append the template content to the specified element
     view.rootNodes.forEach((node) => {
-      noDataSpan[0].appendChild(node);
+      noDataSpan.appendChild(node);
     });
   }
 
