@@ -13,9 +13,9 @@ import {
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
-import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { ActivatedRoute } from '@angular/router';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
+import { AlertStatus, IAlert } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-delete-system-category',
@@ -33,14 +33,22 @@ export class DeleteSystemCategoryComponent {
   public windowType = '';
 
   public alertMessage: string;
-  public alertType: string;
+  public alertStatus: AlertStatus = AlertStatus.Warning;
   public alertName: string;
   public alertHeight = 260;
   public nonAlertHeight = 210;
   public contentHeight: number;
   public showClose = false;
-  public showOrNotShow = false;
+  public isAlertVisible = false;
   public systemName = '';
+
+  public get alert(): IAlert {
+    return {
+      message: this.alertMessage,
+      type: this.alertStatus,
+      isDismissable: this.showClose,
+    };
+  }
 
   constructor(
     @Inject(DELETE_SYSTEM_CATEGORY_FACADE_TOKEN) private deleteSystemCategoryFacade: IDeleteSystemCategoryFacade,
@@ -78,15 +86,15 @@ export class DeleteSystemCategoryComponent {
 
   public showAlertMessage(alertMessage: string): void {
     this.showClose = false;
-    this.alertType = AlertType.Warning;
+    this.alertStatus = AlertStatus.Warning;
     this.alertName = 'Failure';
     this.alertMessage = alertMessage;
     this.contentHeight = 140;
     this.deleteSystemCategoryFacade.windowResize(this.alertHeight);
-    this.showOrNotShow = true;
+    this.isAlertVisible = true;
 
     setTimeout(() => {
-      this.showOrNotShow = false;
+      this.isAlertVisible = false;
       this.contentHeight = 70;
       this.deleteSystemCategoryFacade.windowResize(this.nonAlertHeight);
     }, 3000);
