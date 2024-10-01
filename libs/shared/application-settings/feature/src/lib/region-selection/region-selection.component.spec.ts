@@ -253,42 +253,23 @@ describe('RegionSelectionComponent', () => {
     });
 
     [
-      { region: 'UK', selectedIndustries: [DiscriminatorIndustry.Electrical], isSubmitEnabled: true },
       {
         region: 'UK',
-        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
         isSubmitEnabled: true,
       },
       {
         region: null,
-        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
         isSubmitEnabled: false,
-      },
-      {
-        region: null,
-        selectedIndustries: null,
-        isSubmitEnabled: false,
-      },
-      {
-        region: 'US',
-        selectedIndustries: null,
-        isSubmitEnabled: false,
-      },
-      {
-        region: 'US',
-        selectedIndustries: [],
-        isSubmitEnabled: false,
-      },
+      }      
     ].forEach((testData) => {
       it(`should set isSubmitEnabled to ${testData.isSubmitEnabled} when region=${
         testData.region
-      } and selectedIndustries= ${JSON.stringify(testData.selectedIndustries)}`, () => {
+      }`, () => {
         const fixture = TestBed.createComponent(RegionSelectionComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
         component.applicationSettingsModel.region = testData.region as Region;
-        component.applicationSettingsModel.selectedIndustries = testData.selectedIndustries;
         component.isSubmitEnabled = false;
 
         component.onRegionChanged(null);
