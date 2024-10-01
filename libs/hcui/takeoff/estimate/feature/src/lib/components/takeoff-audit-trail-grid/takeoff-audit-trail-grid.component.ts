@@ -45,6 +45,7 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { cloneDeep } from 'lodash';
+import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -104,6 +105,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private translocoService: TranslocoService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
+    private typicalsFacade: TypicalsFacade,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private router: Router,
@@ -676,7 +678,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
   }
 
-  openEditTypicalsDialog(selectedTypical: { id: any; itemDescription: any }) {
+  openEditTypicalsDialog(selectedTypical: { id: any; itemDescription: any, estimateId: string }) {
+    this.typicalsFacade.getTypicalLineItems(selectedTypical.estimateId, selectedTypical.id);
     this.estimateTakeoffFacade.setSelectedTypical({ id: selectedTypical.id, name: selectedTypical.itemDescription });
 
     // Navigating to the named outlet
