@@ -77,11 +77,9 @@ import { LocalizationUtilities } from './core/localization-utilities';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
-import { DisconnectUtils } from './core/utilities.disconnect';
 import { ObjectUtils } from './core/utilities.object';
 import { PatternUtils } from './core/utilities.pattern';
 import { PolarUtils } from './core/utilities.polar';
-import { UncountUtils } from './core/utilities.uncount';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
@@ -2054,22 +2052,6 @@ export class CanvasManager {
     window.setTimeout(() => {
       this.pasteInProgress = false;
     }, 500);
-  }
-
-  undo() {
-    this.undoInRun();
-  }
-
-  togglePolarModeOverride() {
-    PolarUtils.override = true;
-  }
-
-  toggleDisconnect() {
-    DisconnectUtils.isDisconnectIsActive = true;
-  }
-
-  toggleUncounted() {
-    UncountUtils.isUncountedIsActive = true;
   }
 
   getViewportTransform() {

@@ -108,7 +108,6 @@ describe('GraphicalTakeoffToolbar', () => {
       getTakeoffTools: jasmine.createSpy('getTakeoffTools').and.returnValue(takeoffTools),
       getNonTakeoffTools: jasmine.createSpy('getNonTakeoffTools').and.returnValue(nonTakeoffTools),
       getModeTools: jasmine.createSpy('getModeTools').and.returnValue(modeTools),
-      getShortcutTools: jasmine.createSpy('getShortcutTools').and.returnValue([]),
       getDrawingTools: jasmine.createSpy('getDrawingTools').and.returnValue(drawingTools),
     });
 

@@ -23,16 +23,24 @@ export class SysqueSelectBoxComponent {
   @Input() height: string;
   @Input() value: string;
   @Input() dropDownOptions: DropDownOptions;
+  @Input() searchEnabled = false;
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
   @ViewChild('dxSelectBox') dxSelectBox: DxSelectBoxComponent;
 
   constructor() {}
 
-  onValueChanged(event: any): void {
+  public onValueChanged(event: any): void {
     this.valueChanged.emit(event);
   }
 
-  onFocusOut(): void {
+  public onFocusOut(): void {
     this.dxSelectBox.instance.close();
+  }
+
+  public getSelectBoxWidth(): number {
+    if (this.dxSelectBox && this.dxSelectBox.instance) {
+      // Get the actual width of the select box
+      return this.dxSelectBox.instance.element().getBoundingClientRect().width;
+    }
   }
 }

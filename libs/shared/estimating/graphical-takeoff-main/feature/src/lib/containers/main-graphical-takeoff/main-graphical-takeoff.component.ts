@@ -64,6 +64,8 @@ import {
   DataHandlerOptions,
   DrawingCanvasSnackbarService,
   ExportService,
+  GraphicalTakeoffKeyboardShortcutConfig,
+  KeyboardShortcutData,
   LinkedViewService,
   MainGraphicalTakeoffToolbarComponent,
   QuantityEventData,
@@ -281,7 +283,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
   readonly selectedAddersElevation$ =
-    this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
+    this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(
+      distinctUntilChanged());
   adderCanvasValue = 0;
   adderElevationMode = '';
   adderOrElevationValue? = 0;
@@ -302,7 +305,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     map((value) => value.length !== 0),
     distinctUntilChanged()
   );
-  readonly navigationToolsDisabled$ = this.isDigitalDrawingLoaded$.pipe(map((loaded) => !loaded));
+  readonly navigationToolsDisabled$ = this.isDigitalDrawingLoaded$.pipe(
+    map((loaded) => !loaded));
+
   readonly graphicalTakeoffToolsDisabled$ = combineLatest([
     this.isDigitalDrawingLoaded$,
     this.autocountFacade.activeContext$,
@@ -317,7 +322,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
 
   readonly AutocountContextType = AutocountContextType;
-  readonly autocountContextType$ = this.autocountFacade.activeContext$.pipe(map((context) => context.type));
+  readonly autocountContextType$ = this.autocountFacade.activeContext$.pipe(
+    map((context) => context.type));
 
   displayHoverPanel = false;
   hoverInfo = null;
@@ -333,6 +339,48 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isOpenAddImage = false;
 
+  /** Keyboard shortcuts which don't have an equivalent toolbar button */
+  readonly keyboardShortcutsDataSource$: Observable<KeyboardShortcutData[]> =
+    this.stateService.enableAddersElevation$.pipe(
+      map((enableAddersAndElevations) => {
+        const result: KeyboardShortcutData[] = [];
+
+        result.push(this.keyboardShortcutConfig.cancelRun);
+        result.push(this.keyboardShortcutConfig.copy);
+        result.push(this.keyboardShortcutConfig.paste);
+        result.push(this.keyboardShortcutConfig.undo);
+        result.push(this.keyboardShortcutConfig.disconnect);
+        result.push(this.keyboardShortcutConfig.uncount);
+        result.push(
+          this.keyboardShortcutConfig.combineKeyboardShortcuts([
+            this.keyboardShortcutConfig.uncount,
+            this.keyboardShortcutConfig.disconnect,
+          ])
+        );
+        result.push(this.keyboardShortcutConfig.togglePolarOverride);
+        result.push(
+          this.keyboardShortcutConfig.combineKeyboardShortcuts([
+            this.keyboardShortcutConfig.togglePolarOverride,
+            this.keyboardShortcutConfig.uncount,
+          ])
+        );
+        result.push(this.keyboardShortcutConfig.autoCountSearch);
+        result.push(this.keyboardShortcutConfig.addToRun);
+        result.push(this.keyboardShortcutConfig.nextDrawing);
+        result.push(this.keyboardShortcutConfig.previousDrawing);
+        result.push(this.keyboardShortcutConfig.previouslySelectedDrawing);
+        result.push(this.keyboardShortcutConfig.nextSelectedDrawing);
+        result.push(this.keyboardShortcutConfig.openLayerSelector);
+        result.push(this.keyboardShortcutConfig.openStyleSelector);
+
+        if (enableAddersAndElevations) {
+          result.push(this.keyboardShortcutConfig.toggleAddersAndElevations);
+        }
+
+        return result;
+      })
+    );
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationLayersApi: AnnotationLayersApi,
@@ -344,9 +392,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private autoRenameApi: AutoRenameApi,
     private canvasCallbackHandler: CanvasCallbackHandler,
     private canvasManager: CanvasManager,
+    private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
+    private drawingViewsApi: DrawingViewsApi,
     private estimatesApi: EstimatesApi,
     private exportService: ExportService,
+    private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
     private scalesService: ScalesService,
@@ -359,9 +410,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
     public sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    public snackbarService: DrawingCanvasSnackbarService,
-    private drawingViewsApi: DrawingViewsApi,
-    private drawingCompareApi: DrawingCompareApi
+    public snackbarService: DrawingCanvasSnackbarService
   ) {
     effect(() => {
       const context = this.symbolPointsFacade.activeContext();
@@ -401,7 +450,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
-      .pipe(distinctUntilChanged())
+      .pipe(
+        takeUntil(this.unsubscribe),
+        distinctUntilChanged())
       .subscribe((detachedMessage) => {
         switch (detachedMessage.event) {
           case 'annotationsUpdated': {
@@ -733,16 +784,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (command.command === COMMAND.openStyleSelector) {
-      this.openStyleSelector();
-      return;
-    }
-
-    if (command.command === COMMAND.openLayerSelector) {
-      this.openLayerSelector();
-      return;
-    }
-
     if (command.command === COMMAND.renameCurrentDrawing) {
       this.autoRenameApi.cancelAutoRename();
       this.drawingsApi.renameContext$.pipe(take(1)).subscribe((renameDrawingContext) => {
@@ -772,16 +813,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (
-      command.command === COMMAND.toggleAddersAndElevations &&
-      this.activeCanvasToolName === 'connectedLine' &&
-      this.isAddersAndElevationsEnabled &&
-      !this.isIsometric
-    ) {
-      this.handleAddersAndElevations();
-      return;
-    }
-
     //TODO: this will go away when we refactor tools as described in HON-25756
     if (command.id === this.toolsProvider.autoCountSearch.id) {
       if (this.activeCanvasService.activeTool?.source === this.toolsProvider.autoCountSearch.id) {
@@ -789,7 +820,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       } else {
         // If a new primary search was initiated with the keyboard shortcut we still go via the autocount facade to set
         // the appropriate context. The actual tool will be activated as a result of the context change.
-        this.autocountFacade.drawPrimarySearch();
+        this.autocountApi.drawPrimarySearch();
       }
       return;
     }
@@ -919,6 +950,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.graphicalTakeoffToolsDisabled$
       .pipe(
         filter((disabled) => !disabled && !this.isScaleSet),
+        takeUntil(this.unsubscribe),
         take(1)
       )
       .subscribe(() => {
@@ -1280,14 +1312,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   cancelSplit() {
     this.snackbarService.toggleAnnotationSplit(false);
     this.canvasManager.cancelSplit();
-  }
-
-  private openStyleSelector() {
-    this.mainToolbar.openStyleSelector();
-  }
-
-  private openLayerSelector() {
-    this.mainToolbar.openLayerSelector();
   }
 
   private async downloadActiveDrawing() {

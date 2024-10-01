@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ImportItemsComponent } from './import-items.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange } from '@angular/core';
 import { MockModule, MockService } from 'ng-mocks';
 import {
   DxFileUploaderComponent,
@@ -14,6 +14,7 @@ import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { EMPTY, of } from 'rxjs';
 import { AngularSvgIconModule, SvgIconComponent } from 'angular-svg-icon';
+import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
 
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
@@ -34,6 +35,7 @@ describe('ImportItemsComponent', () => {
             defaultLang: 'en',
           },
         }),
+        WithoutFileExtensionPipe,
         MockModule(DxFileUploaderModule),
         MockModule(DxProgressBarModule),
         MockModule(DxTooltipModule),
@@ -57,6 +59,12 @@ describe('ImportItemsComponent', () => {
   it('should create', () => {
     initComponent();
     expect(component).toBeTruthy();
+  });
+
+  it('ngOnChanges- on isPopupVisible changed', () => {
+    component.invalidFileFormat = true;
+    component.ngOnChanges({ isPopupVisible: new SimpleChange(true, false, false) });
+    expect(component.invalidFileFormat).toBeFalsy();
   });
 
   it('should show file uploader to choose or drop json file', () => {
@@ -162,7 +170,7 @@ describe('ImportItemsComponent', () => {
 
         // Setting use buttons prevents the control from immediately starting an upload request
         // In our case we only use the control for file handling / visual purposes and will handle the actual upload
-      expect(fileUploader.uploadMode).toEqual('useButtons'); 
+      expect(fileUploader.uploadMode).toEqual('useButtons');
     });
   });
 
@@ -281,7 +289,7 @@ describe('ImportItemsComponent', () => {
 
       const selectedFileName = fixture.debugElement.query(By.css('.uploading-file-area .selected-file-area .name'))
         .nativeElement as HTMLDivElement;
-      expect(selectedFileName.innerHTML).toEqual('test.json');
+      expect(selectedFileName.innerHTML).toEqual('test');
     });
 
     it('should emit and event to signify the upload should be cancelled when the delete button is clicked during uploading', () => {
@@ -447,7 +455,7 @@ describe('ImportItemsComponent', () => {
         importStatus: ImportItemsStatus.awaitingFileUpload,
         hasError: false,
       };
-      
+
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile$ = of(selectedFile);
       importItemsFacade.importStatus$ = of(ImportItemsStatus.dataStagingInProgress);
