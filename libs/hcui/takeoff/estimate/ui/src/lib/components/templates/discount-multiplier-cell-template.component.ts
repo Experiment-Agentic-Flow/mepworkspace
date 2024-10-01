@@ -12,7 +12,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
         'cell-value-manually-changed': isCellManuallyChanged(cell),
       }"
     >
-      <span *ngIf="displayCellWithValues(cell)">
+      <span *ngIf="displayCellWithValue(cell)">
         {{ cell.data.discountMultiplier | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
       </span>
     </div>
@@ -22,7 +22,7 @@ export class DiscountMultiplierCellTemplateComponent extends BaseCellTemplateCom
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  displayCellWithValues(cell: any): boolean {
+  displayCellWithValue(cell: any): boolean {
     return cell.data.unitPrice > 0 && !(cell.data.catalog === Catalog.Typical);
   }
 }
