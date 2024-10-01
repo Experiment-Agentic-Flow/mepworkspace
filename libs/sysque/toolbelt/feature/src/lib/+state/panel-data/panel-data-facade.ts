@@ -39,7 +39,7 @@ export class PanelDataFacade implements IPanelDataFacade {
     return this.panelDataService.ApplyPanelData(item);
   }
 
-  public localStorageUpdate(key: string, value: string): void {
+  public localStorageUpdate(key: string, value: any): void {
     this.localStorageService.updateStorage(key, value);
   }
 

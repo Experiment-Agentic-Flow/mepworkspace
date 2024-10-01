@@ -8,23 +8,23 @@ import { SysqueAlertComponent } from '../.././../../../../../shared/ui/src/lib/c
 import { FormsModule } from '@angular/forms';
 import { DxButtonModule } from 'devextreme-angular';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
   ConfigurationLocationApplyReturnCodes,
   ConfigurationLocationPathPicker,
   ConfigurationLocationReturnCodes,
 } from '../../../models/configuration-location-return-codes';
-import { of, Subject } from 'rxjs';
+import { of } from 'rxjs';
 import { CONFIGURATION_LOCATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
 import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SysQueStateService } from '../../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('ConfigurationLocationComponent', () => {
   let component: ConfigurationLocationComponent;
@@ -62,7 +62,7 @@ describe('ConfigurationLocationComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [ConfigurationLocationComponent, SysqueAlertComponent],
-      imports: [CommonModule, FormsModule, MockModule(DxButtonModule), SysqueFrameModule, SysqueAlertModule],
+      imports: [CommonModule, FormsModule, MockModule(DxButtonModule), SysqueFrameModule, AlertModule],
         providers: [
             { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },
             { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
@@ -186,7 +186,7 @@ describe('ConfigurationLocationComponent', () => {
   it('should show the alert message when showAlert is called', () => {
     const windowResize = jest.spyOn(mockConfigurationLocationFacade, 'windowResize');
     const message = "Specified path doesn't contain configuration files. Please select another path.";
-    component.showAlert(message, AlertType.WarningNextLine);
+    component.showAlert(message, AlertStatus.Warning);
     expect(windowResize).toHaveBeenCalledWith(350);
     expect(component.warningMessage).toBe(message);
   });
@@ -195,7 +195,7 @@ describe('ConfigurationLocationComponent', () => {
     const windowResize = jest.spyOn(mockConfigurationLocationFacade, 'windowResize');
     component.onDismissClick();
     expect(windowResize).toHaveBeenCalledWith(300);
-    expect(component.showOrNotShow).toBe(false);
+    expect(component.isAlertVisible).toBe(false);
     expect(component.warningMessage).toBe('');
   });
 
@@ -219,7 +219,7 @@ describe('ConfigurationLocationComponent', () => {
       pipe: () => ({
         subscribe: (callback) => {
           callback(response);
-          expect(component.showAlert).toHaveBeenCalledWith('Directory does not exist.', AlertType.Warning);
+          expect(component.showAlert).toHaveBeenCalledWith('Directory does not exist.', AlertStatus.Warning);
           done();
         },
       }),
@@ -240,7 +240,7 @@ describe('ConfigurationLocationComponent', () => {
           callback(response);
           expect(component.showAlert).toHaveBeenCalledWith(
             'Directory requires administrative privileges',
-            AlertType.Warning
+            AlertStatus.Warning
           );
           done();
         },
@@ -280,7 +280,7 @@ describe('ConfigurationLocationComponent', () => {
     component.onApplyClick();
 
     expect(mockConfigurationLocationFacade.verifyDirectory).toHaveBeenCalledWith('testFolder');
-    expect(component.showAlert).toHaveBeenCalledWith('Directory does not exist.', AlertType.Warning);
+    expect(component.showAlert).toHaveBeenCalledWith('Directory does not exist.', AlertStatus.Warning);
   });
 
   it('should show alert when directory requires administrative privileges', () => {
@@ -293,7 +293,7 @@ describe('ConfigurationLocationComponent', () => {
     component.onApplyClick();
 
     expect(mockConfigurationLocationFacade.verifyDirectory).toHaveBeenCalledWith('testFolder');
-    expect(component.showAlert).toHaveBeenCalledWith('Directory requires administrative privileges', AlertType.Warning);
+    expect(component.showAlert).toHaveBeenCalledWith('Directory requires administrative privileges', AlertStatus.Warning);
   });
 
   it('should apply new configuration location when directory is verified', () => {

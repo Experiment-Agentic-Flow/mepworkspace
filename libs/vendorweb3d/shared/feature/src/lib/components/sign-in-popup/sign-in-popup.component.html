@@ -1,0 +1,66 @@
+<dx-popup
+  *ngIf="showPopup$ | async"
+  [visible]="showPopup$ | async"
+  [width]="715"
+  [height]="490"
+  [showCloseButton]="true"
+  [dragEnabled]="false"
+  [wrapperAttr]="{ class: 'sign-in-popup' }"
+  [title]="'Get started with your Download'"
+>
+  <div class="popup-content">
+    <h3>Choose how do you want to proceed</h3>
+
+    <div class="option-card">
+      <div class="image-container">
+        <img src="/assets/images/logos/trimble-logo.svg" alt="Trimble logo" />
+      </div>
+      <div class="main-container">
+        <div class="option-header">
+          <h4>Sign in or Create an Account</h4>
+        </div>
+        <p>
+          Use Trimble account to <strong>sign in or create an account</strong> to explore all features
+          <span class="free-label">FREE</span>
+        </p>
+        <ul>
+          <li>
+            <img src="/assets/images/icons/icon-check.svg" alt="Check icon" />
+            <strong>Download History: </strong> Easily view and manage your download history.
+          </li>
+          <li>
+            <img src="/assets/images/icons/icon-check.svg" alt="Check icon" /> <strong>Stay Updated: </strong> Check for
+            updates for your downloaded items.
+          </li>
+          <li>
+            <img src="/assets/images/icons/icon-check.svg" alt="Check icon" /> <strong>Save Your Setup:</strong> Store
+            your current BD-Folders structure and product information.
+          </li>
+        </ul>
+      </div>
+      <div class="button-container">
+        <dx-button class="arrow-btn" icon="/assets/images/icons/icon-right-white.svg" stylingMode="text"></dx-button>
+      </div>
+    </div>
+
+    <div class="option-card">
+      <div class="image-container">
+        <img src="/assets/images/icons/sign-in-icon.svg" alt="Guest icon" />
+      </div>
+      <div class="main-container">
+        <div class="option-header">
+          <h4>Continue as a Guest</h4>
+        </div>
+        <p>Browse and download without saving preferences or seeing download history and updates</p>
+      </div>
+      <div class="button-container">
+        <dx-button
+          class="arrow-btn"
+          icon="/assets/images/icons/icon-right-white.svg"
+          stylingMode="text"
+          (onClick)="closePopup()"
+        ></dx-button>
+      </div>
+    </div>
+  </div>
+</dx-popup>

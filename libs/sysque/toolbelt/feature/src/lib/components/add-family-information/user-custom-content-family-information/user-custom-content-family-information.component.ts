@@ -7,7 +7,6 @@ import {
   ADD_FAMILY_INFORMATION_FACADE_TOKEN,
   IAddFamilyInformationFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { PropertiesListItemsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { SysqueDropdownConnectorsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm';
@@ -22,7 +21,7 @@ import { IFamilyInformationItem } from '../add-family-information-types';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 import { Subscription } from 'rxjs';
 import { Guid } from 'guid-typescript';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
   selector: 'sysque-user-custom-content-family-information',
@@ -30,7 +29,7 @@ import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.
   styleUrl: './user-custom-content-family-information.component.scss',
 })
 export class UserCustomContentFamilyInformation implements OnInit {
-  public alertType = AlertType.Warning;
+  public alertStatus = AlertStatus.Warning;
   public warningMessage = '';
   public title = '';
   public image = '';
@@ -55,24 +54,37 @@ export class UserCustomContentFamilyInformation implements OnInit {
   public openPdfSubscription: Subscription;
   public getUserCustomImageSubscription: Subscription;
 
+  public isAlertVisible = false;
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
+
   private alertHeight = 885;
   private withoutAlertHeight = 815;
   private selectedPath: string = '';
 
   constructor(
-    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
-            private acrylicSurfaceService: AcrylicSurfaceService
+    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
   ) {}
 
   public ngOnInit(): void {
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
     this.addFamilyInformationFacade.registerControllers();
-    this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
+    if (response.Data.IsFromAdd) {
+      this.item = this.addFamilyInformationFacade.setItemToAdd(response.Data);
+    } else {
+      this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
+    }
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   public ngOnDestroy(): void {
@@ -161,19 +173,25 @@ export class UserCustomContentFamilyInformation implements OnInit {
   }
 
   private connectorsInit(): void {
-    const itemConnectors = this.item.connectors;
-    if (!itemConnectors) {
+    if(this.item.connectorCount === 0) {
       return;
     }
+    const itemConnectors = this.item.connectors;
+    let selectedConnectors = [];
+    if (itemConnectors) {
+      selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
+    }
     this.connectorsTitle = '';
-    const selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     const connectors = this.addFamilyInformationFacade.getUserCustomContentConnectors();
     const connectorsCount = this.item.connectorCount;
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
         label: '',
         data: connectors.map((x) => x.connector),
-        selectedValue: connectors?.find((x) => x.connector === selectedConnectors[i])?.connector,
+        selectedValue: Array.isArray(selectedConnectors)
+        ? connectors?.find(x => x.connector === selectedConnectors[i])?.connector
+              : connectors?.find(x => x.connector === selectedConnectors)?.connector,    
+        width: '152'
       });
     }
   }
@@ -268,11 +286,13 @@ export class UserCustomContentFamilyInformation implements OnInit {
   }
 
   public onOpenPdf(): void {
-    this.openPdfSubscription = this.addFamilyInformationFacade.openPdfFile(this.item.pdfLocation).subscribe((response) => {
-      if (response == AddFamilyInformationReturnCodes.PdfDoesNotExist) {
-        this.showAlert(GlobalConstants.PDF_FILE_DOES_NOT_EXIST, AlertType.Warning);
-      }
-    });
+    this.openPdfSubscription = this.addFamilyInformationFacade
+      .openPdfFile(this.item.pdfLocation)
+      .subscribe((response) => {
+        if (response == AddFamilyInformationReturnCodes.PdfDoesNotExist) {
+          this.showAlert(GlobalConstants.PDF_FILE_DOES_NOT_EXIST, AlertStatus.Warning);
+        }
+      });
   }
 
   public onConnectorValueChanged($event: { value: string; label: string; index: number }): void {
@@ -316,43 +336,40 @@ export class UserCustomContentFamilyInformation implements OnInit {
 
   public validateInput(): boolean {
     if (this.item.addedWireLength === '') {
-      this.showAlert(GlobalConstants.ENTER_ADDED_WIRE_LENGTH, AlertType.Warning);
+      this.showAlert(GlobalConstants.ENTER_ADDED_WIRE_LENGTH, AlertStatus.Warning);
       return false;
     }
     if (this.item.manufacturer === '') {
-      this.showAlert(GlobalConstants.ENTER_MANUFACTURER_NAME, AlertType.Warning);
+      this.showAlert(GlobalConstants.ENTER_MANUFACTURER_NAME, AlertStatus.Warning);
       return false;
     }
     if (this.item.model === '') {
-      this.showAlert(GlobalConstants.ENTER_PART_ID, AlertType.Warning);
+      this.showAlert(GlobalConstants.ENTER_PART_ID, AlertStatus.Warning);
       return false;
     }
     if (this.item.nominalSize === '') {
-      this.showAlert(GlobalConstants.ENTER_NOMINAL_SIZE, AlertType.Warning);
+      this.showAlert(GlobalConstants.ENTER_NOMINAL_SIZE, AlertStatus.Warning);
       return false;
     }
     if (this.item.pdfLocation === '') {
-      this.showAlert(GlobalConstants.SELECT_PDF_PATH, AlertType.Warning);
+      this.showAlert(GlobalConstants.SELECT_PDF_PATH, AlertStatus.Warning);
       return false;
     }
     return true;
   }
 
   //#region alert
-  private showAlert(message: string, alertType: AlertType): void {
+  private showAlert(message: string, alertStatus: AlertStatus): void {
     this.addFamilyInformationFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
+    this.isAlertVisible = true;
   }
 
-  private hideAlert(): void {
+  public hideAlert(): void {
     this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
     this.warningMessage = '';
-  }
-
-  public onAlertCloseButtonClick(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
-    this.warningMessage = '';
+    this.isAlertVisible = false;
   }
 
   //#endregion

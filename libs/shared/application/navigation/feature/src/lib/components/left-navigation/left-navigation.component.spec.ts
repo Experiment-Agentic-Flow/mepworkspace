@@ -54,7 +54,7 @@ describe('LeftNavigationComponent', () => {
 
     const fixture = TestBed.createComponent(LeftNavigationComponent);
     const component = fixture.componentInstance;
-    const setMenuOptionsSpy = spyOn(component, 'setMenuOptions').and.callFake(() => {});
+    const setMenuOptionsSpy = jest.spyOn(component, 'setMenuOptions').mockImplementation(() => {});
     fixture.detectChanges();
 
     expect(setMenuOptionsSpy).not.toHaveBeenCalled();
@@ -67,7 +67,7 @@ describe('LeftNavigationComponent', () => {
 
     const fixture = TestBed.createComponent(LeftNavigationComponent);
     const component = fixture.componentInstance;
-    const setMenuOptionsSpy = spyOn(component, 'setMenuOptions').and.callFake(() => {});
+    const setMenuOptionsSpy = jest.spyOn(component, 'setMenuOptions').mockImplementation(() => {});
     fixture.detectChanges();
 
     expect(setMenuOptionsSpy).toHaveBeenCalled();

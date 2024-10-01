@@ -43,7 +43,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
         NAVIGATION_FEATURE_KEY,
       },
       {
-        [SEARCH_FEATURE_KEY]: ['schedule', 'selectedSchedule', 'toggleTreeView', 'searchBreadcrumbs'],
+        [SEARCH_FEATURE_KEY]: ['schedule', 'selectedSchedule', 'toggleTreeView', 'searchBreadcrumbs', 'downloadsList'],
       },
     ];
 

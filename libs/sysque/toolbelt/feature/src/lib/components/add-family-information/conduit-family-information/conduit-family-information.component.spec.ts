@@ -6,7 +6,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConduitFamilyInformation } from './conduit-family-information.component';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { of } from 'rxjs';
@@ -30,6 +29,7 @@ import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/sr
 import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { SysqueSizeRangeVM } from '../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('ConduitFamilyInformationComponent', () => {
   let component: ConduitFamilyInformation;
@@ -141,7 +141,8 @@ describe('ConduitFamilyInformationComponent', () => {
       applyCreateServiceTypeChanges: jest.fn(),
       saveServiceType: jest.fn(),
       applyDeleteServiceTypeChanges: jest.fn(),
-      deleteServiceType: jest.fn()
+      deleteServiceType: jest.fn(),
+      setItemToAdd: jest.fn(),
     };
 
     acrylicSurfaceService = {
@@ -181,6 +182,9 @@ describe('ConduitFamilyInformationComponent', () => {
     component = fixture.componentInstance;
     component.dataGrid = new SysqueSizeRangeVM();
     fixture.detectChanges();
+    jest.spyOn(component as any, 'setFamilyInformationData').mockImplementation(() => {});
+    jest.spyOn(component as any, 'handleMessages').mockImplementation(() => {});
+    jest.spyOn(component as any, 'initData').mockImplementation(() => {});
   });
 
   it('should create', () => {
@@ -188,8 +192,71 @@ describe('ConduitFamilyInformationComponent', () => {
   });
 
   it('should have the correct initial properties', () => {
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe('');
+  });
+
+  it('should initialize connectors correctly', () => {
+    // Arrange
+    const mockConnectors = [{ connector: 'Connector1' }, { connector: 'Connector2' }];
+    jest.spyOn(addFamilyInformationFacade, 'getConduitConnectors').mockReturnValue(mockConnectors);
+
+    component.item = item; 
+    component.item.connectorCount = 2,
+    component.item.connectors = 'Connector1 x Connector2'
+    component.connectorsItems = [];
+
+    // Act
+    component.connectorsInit();
+
+    // Assert
+    expect(component.connectorsTitle).toBe(GlobalConstants.CONNECTORS_LABEL);
+    expect(component.areConnectorsVisible).toBe(true);
+    expect(component.connectorsItems.length).toBe(2);
+    expect(component.connectorsItems[0].label).toBe('C1');
+    expect(component.connectorsItems[0].data).toEqual(['Connector1', 'Connector2']);
+    expect(component.connectorsItems[0].selectedValue).toBe('Connector1');
+    expect(component.connectorsItems[1].label).toBe('C2');
+    expect(component.connectorsItems[1].data).toEqual(['Connector1', 'Connector2']);
+    expect(component.connectorsItems[1].selectedValue).toBe('Connector2');
+  });
+
+  it('should not initialize connectors if connectorCount is 0', () => {
+    // Arrange
+    component.item = item; 
+    component.item.connectorCount = 0,
+    component.item.connectors = ''
+    component.connectorsItems = [];
+
+    // Act
+    component.connectorsInit();
+
+    // Assert
+    expect(component.connectorsItems.length).toBe(0);
+  });
+
+  it('should set item using setItemToAdd when response.Data.IsFromAdd is true', () => {
+    const mockResponse = { Data: { IsFromAdd: true } };
+    const mockItem = { name: 'mockItem' };
+    addFamilyInformationFacade.getFamilyInformationResponse.mockReturnValue(mockResponse);
+    addFamilyInformationFacade.setItemToAdd.mockReturnValue(mockItem);
+
+    component.ngOnInit();
+
+    expect(addFamilyInformationFacade.setItemToAdd).toHaveBeenCalledWith(mockResponse.Data);
+    expect(component.item).toEqual(mockItem);
+  });
+
+  it('should set item using getFamilyInformationItem when response.Data.IsFromAdd is false', () => {
+    const mockResponse = { Data: { IsFromAdd: false } };
+    const mockItem = { name: 'mockItem' };
+    addFamilyInformationFacade.getFamilyInformationResponse.mockReturnValue(mockResponse);
+    addFamilyInformationFacade.getFamilyInformationItem.mockReturnValue(mockItem);
+
+    component.ngOnInit();
+
+    expect(addFamilyInformationFacade.getFamilyInformationItem).toHaveBeenCalled();
+    expect(component.item).toEqual(mockItem);
   });
 
   it('should call showWindow on the facade when ngOnInit is called', () => {
@@ -218,7 +285,7 @@ describe('ConduitFamilyInformationComponent', () => {
     component.ngOnInit();
 
     // Assert
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
@@ -286,7 +353,7 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should call onAlertCloseButtonClick when onAlertCloseButtonClick is called', () => {
     // Act
-    component.onAlertCloseButtonClick();
+    component.hideAlert();
 
     // Assert
     expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
@@ -390,7 +457,7 @@ describe('ConduitFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_CONDUIT_NAME);
   });
 
@@ -405,7 +472,7 @@ describe('ConduitFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO);
   });
 
@@ -438,7 +505,7 @@ describe('ConduitFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);
   });
 
@@ -455,7 +522,7 @@ describe('ConduitFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_ID_FIELD);
   });
 
@@ -472,7 +539,7 @@ describe('ConduitFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM);
   });
 
@@ -489,7 +556,7 @@ describe('ConduitFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT);
   });
 
@@ -506,7 +573,7 @@ describe('ConduitFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM);
   });
 
@@ -861,7 +928,8 @@ describe('ConduitFamilyInformationComponent', () => {
       guid: '',
       model: '',
       nominalSize: '',
-      userCustomFamilyID: ''
+      userCustomFamilyID: '',
+      isFromAdd: false
     };
 
     // Act

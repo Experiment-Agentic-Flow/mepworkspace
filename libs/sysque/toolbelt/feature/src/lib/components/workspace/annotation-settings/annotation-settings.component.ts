@@ -3,7 +3,6 @@
  */
 
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
   AnnotationSettings,
   AnnotationSettingsInfo,
@@ -18,6 +17,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { Subject, switchMap, take, takeUntil } from 'rxjs';
 import { IAnnotationSettingsInterface } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-interface';
 import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settings-codes';
+import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 @Component({
   selector: 'sysque-annotation-settings',
@@ -34,15 +34,23 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
     applyToSelectionButtonName: 'Apply to Selection',
   };
   public componentTitle = 'Annotation Settings';
-  alertType: string;
+  public alertStatus: AlertStatus = AlertStatus.Warning;
   warningMessage = '';
   isDiscardButtonDisabled = false;
   isApplyButtonDisabled = false;
   currentSelectionResult: CurrentSelectionResult = new CurrentSelectionResult();
   buttonName = '';
   private readonly closed$ = new Subject<void>();
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
 
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) {
+    this.annotationSettingsFacade.getRevitInformation();
     this.loadData();
   }
 
@@ -62,7 +70,11 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
       .pipe(
         switchMap((data) => {
           this.annotationSettingsFacade.updateStorage(GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME, data);
-          this.annotationSettingsFacade.getRevitInformation();
+          let revitVersion = '';
+          this.annotationSettingsFacade.getRevitInformationFromStore().subscribe(data => {
+            revitVersion = data.revitVersion;
+          });
+          this.annotationSettingsFacade.updateStorage(GlobalConstants.REVIT_VERSION, revitVersion);
           return this.annotationSettingsFacade.isCurrentSelectionValid();
         }),
         takeUntil(this.closed$)
@@ -111,13 +123,13 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
       }
       const response = JSON.parse(event.newValue);
       if (response == AnnotationSettingsReturnCodes.Success) {
-        this.showAlert(GlobalConstants.APPLY_DATA_SUCCESS, AlertType.Success);
+        this.showAlert(GlobalConstants.APPLY_DATA_SUCCESS, AlertStatus.Success);
       } else if (response == AnnotationSettingsReturnCodes.NoSelection) {
-        this.showAlert(GlobalConstants.PLEASE_SELECT_ONE_ELEMENT, AlertType.Warning);
+        this.showAlert(GlobalConstants.PLEASE_SELECT_ONE_ELEMENT, AlertStatus.Warning);
       } else if (response == AnnotationSettingsReturnCodes.UnlockedView) {
-        this.showAlert(GlobalConstants.VIEW_3D_UNLOCKED, AlertType.Info);
+        this.showAlert(GlobalConstants.VIEW_3D_UNLOCKED, AlertStatus.Info);
       } else if (response == AnnotationSettingsReturnCodes.IncorrectFamilyTag) {
-        this.showAlert(GlobalConstants.SELECTED_TAG_WRONG_CATEGORY, AlertType.Warning);
+        this.showAlert(GlobalConstants.SELECTED_TAG_WRONG_CATEGORY, AlertStatus.Warning);
       }
     }
   }
@@ -141,9 +153,9 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
 
   //#region private methods
 
-  private showAlert(message: string, alertType: string): void {
+  private showAlert(message: string, alertStatus: AlertStatus): void {
     this.warningMessage = message;
-    this.alertType = alertType;
+    this.alertStatus = alertStatus;
   }
 
   private hideAlert() {

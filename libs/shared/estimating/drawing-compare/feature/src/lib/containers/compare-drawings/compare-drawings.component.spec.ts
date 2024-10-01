@@ -1,16 +1,22 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  CANVAS_CALLBACK_NAME,
-  CanvasCommand,
-  COMMAND,
-  ManualAlignStep,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+  CanvasComponent,
+  CanvasLayoutComponent,
+  CanvasNavigationToolbarComponent,
+  GraphicalTakeoffKeyboardShortcutConfig,
+  KeyboardShortcutData,
+  KeyboardShortcutsComponent,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { CANVAS_CALLBACK_NAME, ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -37,21 +43,20 @@ function spyOnAllFunctions(obj: any) {
   }
 }
 
-
 describe('CompareDrawingsComponent', () => {
   let component: CompareDrawingsComponent;
   let fixture: ComponentFixture<CompareDrawingsComponent>;
   let canvasManager: CanvasManager;
   let annotationsFacade: AnnotationsFacade;
   let annotationsConfig: AnnotationsConfig;
-  let toolsProvider: ToolsProvider;  
   let resetMatrixSpy;
   let createVersionDrawingHubConnectionSpy;
   let drawingCompareSnackbarService;
   let dialogService: MepDialogService;
   let drawingsApi: DrawingsApi;
   let versionDrawingsApi: VersionDrawingsApi;
-  let featureFlagsApi: FeatureFlagsApi
+  let featureFlagsApi: FeatureFlagsApi;
+  let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
   let estimatesApi: EstimatesApiService;
 
   beforeEach(async () => {
@@ -72,31 +77,14 @@ describe('CompareDrawingsComponent', () => {
         drawingCompareFeaturePercent: 2,
       },
     };
-    toolsProvider = toolsProvider = <any>{
-      get undo(): CanvasCommand {
-        return {
-          id: 'undo',
-          type: TOOL_TYPE.simple,
-          category: TOOL_CATEGORY.modes,
-          command: COMMAND.undo,
-          executeImmediately: true,
-          name: 'undo',
-          enabled: true,
-          active: false,
-          state: false,
-          invisible: true,
-          hotkey: KEY_BINDING_ACTION.undo,
-        };
-      },
-    };
- 
+
     estimatesApi = MockService(EstimatesApiService, {
-      selectedEstimateId$: of('selectedEstimate'), 
-  });
+      selectedEstimateId$: of('selectedEstimate'),
+    });
 
     resetMatrixSpy = jest.spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
 
-    drawingsApi = MockService(DrawingsApiService,{
+    drawingsApi = MockService(DrawingsApiService, {
       drawingsRealigned$: of(false),
       realignDrawingOverlay() {},
       updateDrawingMatrix() {},
@@ -117,7 +105,13 @@ describe('CompareDrawingsComponent', () => {
     } as VersionDrawingsApi
 
     featureFlagsApi = MockService(FeatureFlagsApiService, {
-      getFeatureFlagStatus() { return of(false);},
+      getFeatureFlagStatus() {
+        return of(false);
+      },
+    });
+
+    keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
+      undo: { description: 'undo' } as KeyboardShortcutData,
     });
 
     await TestBed.configureTestingModule({
@@ -137,18 +131,18 @@ describe('CompareDrawingsComponent', () => {
         MockComponent(CanvasComponent),
         MockComponent(CanvasLayoutComponent),
         MockComponent(CanvasNavigationToolbarComponent),
-        MockComponent(CanvasToolbarComponent),
+        MockComponent(KeyboardShortcutsComponent),
       ],
       providers: [
         DrawingCompareSnackbarService,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: AnnotationsConfig, useFactory: () => annotationsConfig },
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: ToolsProvider, useValue: toolsProvider },
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
         { provide: MepDialogService, useValue: dialogService },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: VersionDrawingsApi, useFactory: () => versionDrawingsApi },
       ],
@@ -158,7 +152,7 @@ describe('CompareDrawingsComponent', () => {
   beforeEach(() => {
     annotationsFacade.drawingCompareMatrix$ = of();
     annotationsFacade.isDrawingAlignError$ = of(false);
-    
+
     fixture = TestBed.createComponent(CompareDrawingsComponent);
     component = fixture.componentInstance;
     component.drawingCompareConfig = <any>{ originalDrawing: { name: 'abc' }, revisedDrawing: { name: 'def' } };
@@ -169,6 +163,15 @@ describe('CompareDrawingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('keyboardShortcutsDataSource', () => {
+    it('should include keyboard shortcuts in order', () => {
+      expect(component.keyboardShortcutsDataSource).toEqual([
+        keyboardShortcutConfig.undo,
+        keyboardShortcutConfig.addToRun,
+      ]);
+    });
+  });
+
   describe('constructor', () => {
     it('should reset the drawing compare matrix in state', () => {
       expect(resetMatrixSpy).toHaveBeenCalled();
@@ -176,24 +179,6 @@ describe('CompareDrawingsComponent', () => {
 
     it('should set the drawing compare mode to automatic', () => {
       expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto);
-    });
-
-    it('should set the toolbar to listen for the undo key shortcut ', () => {
-      expect(component.undoToolAsArray).toEqual([
-        {
-          id: 'undo',
-          type: TOOL_TYPE.simple,
-          category: TOOL_CATEGORY.modes,
-          command: COMMAND.undo,
-          executeImmediately: true,
-          name: 'undo',
-          enabled: true,
-          active: false,
-          state: false,
-          invisible: true,
-          hotkey: KEY_BINDING_ACTION.undo,
-        },
-      ]);
     });
 
     it('should connect to the signalR hub', () => {
@@ -878,17 +863,6 @@ describe('CompareDrawingsComponent', () => {
   });
 
   describe('onToolSelected', () => {
-    it('should call undo in canvas manager if undo command is provided', () => {
-      jest.spyOn(canvasManager, 'undo');
-      const command = <any>{ id: 'undo123', executeImmediately: true, command: COMMAND.undo };
-      component.activeCommand = null;
-
-      component.onToolSelected(command);
-
-      expect(canvasManager.undo).toHaveBeenCalled();
-      expect(component.activeCommand).toBeNull();
-    });
-
     it('should set the activeCommand on tool selection', () => {
       const command = <any>{ id: 'canvasToolPan', executeImmediately: true };
 
@@ -1122,12 +1096,12 @@ describe('CompareDrawingsComponent', () => {
 
       component.onManualAlignmentComplete();
 
-      const firstInvocationCallOrder =   manualAlignSpy.mock.invocationCallOrder; 
+      const firstInvocationCallOrder = manualAlignSpy.mock.invocationCallOrder;
       const secondInvocationCallOrder = endRunSpy.mock.invocationCallOrder;
 
       const firstSmallest = firstInvocationCallOrder.reduce((acc, cur) => (acc < cur ? acc : cur));
       const secondSmallest = secondInvocationCallOrder.reduce((acc, cur) => (acc < cur ? acc : cur));
-    
+
       expect(firstSmallest).toBeLessThan(secondSmallest);
     });
   });
@@ -1492,7 +1466,7 @@ describe('CompareDrawingsComponent', () => {
       when the featureDrawingVersioningSagaEnabled = true and the values are not null`, () => {
       const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
       jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
-      
+
       const fixture = TestBed.createComponent(CompareDrawingsComponent);
       const component = fixture.componentInstance;
       component.estimateId = 'Est_56789';
@@ -1575,7 +1549,7 @@ describe('CompareDrawingsComponent', () => {
           },
         };
         component.currentMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
-        const deactivateSpy = jest.spyOn(component.deactivateDrawingCompare, "emit");
+        const deactivateSpy = jest.spyOn(component.deactivateDrawingCompare, 'emit');
         const selectSpy = jest.spyOn(drawingsApi, 'selectDrawing');
 
         component.onCopyAllAnnotations();
@@ -1961,7 +1935,10 @@ describe('CompareDrawingsComponent', () => {
       };
 
       expect(realignDrawingOverlaySpy).toHaveBeenCalledWith(realignedOverlayResult);
-      expect(updateDrawingMatrixSpy).toHaveBeenCalledWith(drawingCompareConfig.revisedDrawing.id, component.currentMatrix);
+      expect(updateDrawingMatrixSpy).toHaveBeenCalledWith(
+        drawingCompareConfig.revisedDrawing.id,
+        component.currentMatrix
+      );
       expect(component.deactivateDrawingCompareMode).toHaveBeenCalledWith(null);
     });
 

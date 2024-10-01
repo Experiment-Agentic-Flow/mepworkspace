@@ -37,12 +37,15 @@ import { MockModule } from 'ng-mocks';
 describe('AddFittingPanelFrameComponent', () => {
   let component: AddFittingPanelFrameComponent;
   let fixture: ComponentFixture<AddFittingPanelFrameComponent>;
+  let mockElectricalState = new SysqueElectricalState();
+  mockElectricalState.selectedCategory = 'conduit';
+
   let electricalStateService = <SysQueStateService>(<unknown>{
     updateSrcProperty: jest.fn(),
     updateProperty: jest.fn(),
     setElectricalState: jest.fn(),
     getElectricalState: jest.fn(),
-    electricalState$: of({}).pipe(() => of({})),
+    electricalState$: of(mockElectricalState).pipe(() => of(mockElectricalState)),
   });
   let mockFacade = {
     getAddFittingState: jest.fn().mockReturnValue(new SysqueElectricalState()),
@@ -189,6 +192,9 @@ describe('AddFittingPanelFrameComponent', () => {
     height: ''
   };
 
+  mockElectricalState.fittingList = [item1, item2];
+  mockElectricalState.systemList = [];
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AddFittingPanelFrameComponent, SelectSystemComponent, CategoryScopeComponent],
@@ -223,6 +229,23 @@ describe('AddFittingPanelFrameComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call facade.updateLocalStorage on ngOnInit', () => {
+    // Act
+    component.ngOnInit();
+
+    // Assert
+    expect(mockFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DockableKey, false);
+  });
+
+  it('should subscribe to sysqueStateService.electricalState$ and update addFittingState', () => {
+    // Act
+    component.ngOnInit();
+
+    // Assert
+    expect(component.addFittingState.fittingList[0].isCopyState).toBe(false);
+    expect(component.tempSystemList).toEqual([]);
   });
 
   it('should update local storage on beforeunload', () => {

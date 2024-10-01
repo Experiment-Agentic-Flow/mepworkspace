@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AutocountFacade } from '../+state/autocount.facade';
 import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountFacade } from '../+state/autocount.facade';
 
 /**
  * `AutocountApiService`
@@ -44,5 +44,9 @@ export class AutocountApiService implements AutocountApi {
 
   updateSelectedMatches(selectedMatches: MatchSelection[]) {
     this.autocountFacade.updateSelectedMatches(selectedMatches);
+  }
+
+  drawPrimarySearch() {
+    this.autocountFacade.drawPrimarySearch();
   }
 }
