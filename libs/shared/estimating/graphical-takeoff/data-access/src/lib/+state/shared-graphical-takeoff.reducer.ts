@@ -24,6 +24,7 @@ export interface SharedGraphicalTakeoffState extends EntityState<SharedGraphical
   canvasMode: MODES;
   setPendingCalibration: PendingCalibration;
   takeoffEditingDisabled: boolean;
+  polarMode: boolean;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -42,6 +43,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState =
     canvasMode: MODES.select,
     setPendingCalibration: undefined,
     takeoffEditingDisabled: false,
+    polarMode: false,
   });
 
 const reducer = createReducer(
@@ -66,6 +68,9 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.disableTakeoffEditing, (state, action) => {
     return { ...state, takeoffEditingDisabled: action.disable };
+  }),
+  on(SharedGraphicalTakeoffActions.setPolarMode, (state, action) => {
+    return { ...state, polarMode: action.isActive };
   })
 );
 

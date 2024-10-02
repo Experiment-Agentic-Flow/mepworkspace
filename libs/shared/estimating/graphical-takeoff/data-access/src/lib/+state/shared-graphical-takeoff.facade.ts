@@ -26,6 +26,8 @@ export class SharedGraphicalTakeoffFacade {
 
   takeoffEditingDisabled = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getTakeoffEditingDisabled));
 
+  polarMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getPolarMode));
+
   nextTakeoff$ = this.activeCanvasService.nextTakeoff$;
   get nextTakeoff() {
     return this.activeCanvasService.nextTakeoff;
@@ -119,5 +121,9 @@ export class SharedGraphicalTakeoffFacade {
 
   disableTakeoffEditing(disable: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.disableTakeoffEditing({ disable }));
+  }
+
+  setPolarMode(isActive: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setPolarMode({ isActive }));
   }
 }

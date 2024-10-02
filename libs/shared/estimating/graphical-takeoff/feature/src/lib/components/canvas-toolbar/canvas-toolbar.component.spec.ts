@@ -29,7 +29,6 @@ describe('CanvasToolbarComponent', () => {
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
     activeCanvasService.activeTool$ = new BehaviorSubject(undefined);
-    activeCanvasService.polarMode$ = of(false);
     activeCanvasService.pointText$ = of(false);
     activeCanvasService.isCrossHairEnabled$ = of(false);
     activeCanvasService.toggleAnnotations$ = EMPTY;

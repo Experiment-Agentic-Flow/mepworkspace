@@ -2044,7 +2044,7 @@ describe('CanvasManager', () => {
       it('should activate/inactivate polar mode', () => {
         canvasManager.setPolarMode(value);
 
-        expect(activeCanvasService.setPolarMode).toHaveBeenCalledWith(value);
+        expect(sharedGraphicalTakeoffFacade.setPolarMode).toHaveBeenCalledWith(value);
         expect(PolarUtils.polarMode).toEqual(value);
       });
     });

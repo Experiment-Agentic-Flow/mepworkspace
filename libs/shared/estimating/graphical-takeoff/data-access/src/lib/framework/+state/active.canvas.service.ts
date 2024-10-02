@@ -45,9 +45,6 @@ export class ActiveCanvasService {
   private isCanvasViewportSetSubject = new BehaviorSubject<boolean>(false);
   isCanvasViewportSet$ = this.isCanvasViewportSetSubject.asObservable();
 
-  private polarModeSubject = new BehaviorSubject<boolean>(false);
-  polarMode$ = this.polarModeSubject.asObservable();
-
   private drawingCompareModeSubject = new BehaviorSubject<boolean>(false);
   drawingCompareMode$ = this.drawingCompareModeSubject.asObservable();
 
@@ -104,10 +101,6 @@ export class ActiveCanvasService {
 
   setActiveTool(tool: CanvasTool) {
     this.activeTool$.next(tool);
-  }
-
-  setPolarMode(state: boolean) {
-    this.polarModeSubject.next(state);
   }
 
   setDrawingCompareMode(state: boolean) {
