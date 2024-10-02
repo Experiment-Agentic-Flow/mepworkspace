@@ -20,13 +20,14 @@ export class TreeComponent {
 
   toggle(node: AccordionNode) {
     this.handleNodesState(this.nodes, node);
-    if (node.expanded && node.route) {
-      // this.toggledNode.emit(node);
-      console.log(node);
-      this.router.navigate([node.route]);
+    if (node.expanded) {
+      if (node.route) {
+        this.router.navigate([node.route]);
+      }
+    }
+    if (node.closeSidebar) {
       this.navigationFacade.setIsSidebarExpanded(false);
     }
-
   }
 
   private handleNodesState(nodes, toggledNode?) {
