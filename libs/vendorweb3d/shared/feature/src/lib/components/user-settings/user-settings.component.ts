@@ -19,7 +19,6 @@ export class UserSettingsComponent {
 
   toggle() {
     this.isVisible = !this.isVisible;
-    console.log(this.isVisible);
   }
 
   logOut() {
