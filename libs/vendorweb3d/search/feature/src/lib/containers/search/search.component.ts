@@ -44,10 +44,10 @@ export class SearchComponent implements OnInit {
     this.searchFacade.selectSchedule$
       .pipe(
         takeUntil(this.unsubscribe),
-        filter((selectedSchedule: Schedule) => !!selectedSchedule.id)
+        filter((selectedSchedule: Schedule) => !!selectedSchedule.schedulePath)
       )
       .subscribe((selectedSchedule: Schedule) => {
-        this.searchService.loadSchedule(selectedSchedule.id);
+        this.searchService.loadSchedule(selectedSchedule.schedulePath);
       });
     this.searchFacade.resetToggleTreeView();
     this.toggleTreeView$ = this.searchFacade.toggleTreeView$;

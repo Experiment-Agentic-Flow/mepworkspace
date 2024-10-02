@@ -75,10 +75,10 @@ describe('SearchComponent', () => {
   });
 
   it('should call loadSchedule when selectSchedule$ emits', () => {
-    const schedule: Schedule = { id: 'test-id' } as Schedule;
+    const schedule: Schedule = { schedulePath: 'ABB\\test' } as Schedule;
     selectSchedule$.next(schedule);
 
-    expect(searchService.loadSchedule).toHaveBeenCalledWith('test-id');
+    expect(searchService.loadSchedule).toHaveBeenCalledWith('ABB\\test');
   });
 
   it('should unsubscribe from selectSchedule$ on destroy', () => {

@@ -11,7 +11,7 @@
 >
   <div *dxTemplate="let row of 'item'" class="flat-template">
     <span [title]="row.text">{{ row.text }}</span>
-    <span *ngIf="!row.hasItems && activeScheduleId === row.scheduleId">
+    <span *ngIf="!row.hasItems && activeSchedulePath === row.schedulePath">
       <img [src]="'/assets/images/icons/check.svg'" alt="Check" />
     </span>
   </div>
