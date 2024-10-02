@@ -1,8 +1,9 @@
 <div class="title-container">
   <ng-container [ngSwitch]="titleType">
     <div *ngSwitchCase="'product'" class="product-main-info">
-      <img [src]="'/assets/images/icons/product-image.svg'" alt="Product Image" />
+      <div class="image-container"><img [src]="'/assets/images/icons/product-image.svg'" alt="Product Image" /></div>
       <div class="product-title">
+        <div><img [src]="'/assets/images/search/ferguson-badge.svg'" alt="Product Image" /></div>
         <div class="description">Wrot CU Press Ftgs Solder</div>
         <div class="product-info">
           <div class="titles">
@@ -19,10 +20,9 @@
       </div>
     </div>
 
-    <div *ngSwitchCase="'downloadList'" class="description">Downloads List ({{ filesLength }})</div>
-
-    <div *ngSwitchCase="'downloadHistory'" class="description">Downloads History ({{ filesLength }})</div>
+    <div *ngSwitchCase="'downloads'" class="description">Your Downloads</div>
   </ng-container>
-
-  <dx-button icon="/assets/images/icons/close.svg" class="btn" text="" type="default" (click)="close()"></dx-button>
+  <div class="button-container">
+    <dx-button icon="/assets/images/icons/close.svg" class="btn" text="" type="default" (click)="close()"></dx-button>
+  </div>
 </div>

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DownloadHistoryPopupComponent } from './download-history-popup.component';
+import { DownloadHistoryComponent } from './download-history.component';
 import { files, PopupType, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { BehaviorSubject } from 'rxjs';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -9,9 +9,9 @@ import { PopupTitleComponent } from '../popup-title/popup-title.component';
 import { PopupActionsComponent } from '../popup-actions/popup-actions.component';
 import { DxButtonModule, DxDataGridModule, DxPopupModule } from 'devextreme-angular';
 
-describe('DownloadHistoryPopupComponent', () => {
-  let component: DownloadHistoryPopupComponent;
-  let fixture: ComponentFixture<DownloadHistoryPopupComponent>;
+describe('DownloadHistoryComponent', () => {
+  let component: DownloadHistoryComponent;
+  let fixture: ComponentFixture<DownloadHistoryComponent>;
   let popupControlService: PopupControlService;
   let showPopupSubject: BehaviorSubject<boolean>;
 
@@ -25,7 +25,7 @@ describe('DownloadHistoryPopupComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [
-        DownloadHistoryPopupComponent,
+        DownloadHistoryComponent,
         BasePopupComponent,
         PopupFilesComponent,
         PopupTitleComponent,
@@ -35,7 +35,7 @@ describe('DownloadHistoryPopupComponent', () => {
       providers: [{ provide: PopupControlService, useValue: popupControlServiceMock }],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DownloadHistoryPopupComponent);
+    fixture = TestBed.createComponent(DownloadHistoryComponent);
     component = fixture.componentInstance;
     popupControlService = TestBed.inject(PopupControlService);
     fixture.detectChanges();

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DownloadListPopupComponent } from './download-list-popup.component';
+import { DownloadListComponent } from './download-list.component';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { BehaviorSubject, of } from 'rxjs';
 import { DxButtonModule, DxDataGridModule, DxPopupModule } from 'devextreme-angular';
@@ -11,9 +11,9 @@ import { PopupActionsComponent } from '../popup-actions/popup-actions.component'
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MockService } from 'ng-mocks';
 
-describe('DownloadListPopupComponent', () => {
-  let component: DownloadListPopupComponent;
-  let fixture: ComponentFixture<DownloadListPopupComponent>;
+describe('DownloadListComponent', () => {
+  let component: DownloadListComponent;
+  let fixture: ComponentFixture<DownloadListComponent>;
   let popupControlService: PopupControlService;
   let searchFacade: Vendorweb3dSearchFacade;
   let showPopupSubject: BehaviorSubject<boolean>;
@@ -36,7 +36,7 @@ describe('DownloadListPopupComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [
-        DownloadListPopupComponent,
+        DownloadListComponent,
         BasePopupComponent,
         PopupFilesComponent,
         PopupTitleComponent,
@@ -49,7 +49,7 @@ describe('DownloadListPopupComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DownloadListPopupComponent);
+    fixture = TestBed.createComponent(DownloadListComponent);
     component = fixture.componentInstance;
     popupControlService = TestBed.inject(PopupControlService);
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);

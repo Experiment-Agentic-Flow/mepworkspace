@@ -4,11 +4,11 @@ import { files, PopupType, ProductFile } from '@hcworkspace/vendorweb3d/shared/m
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'mep-download-history-popup',
-  templateUrl: './download-history-popup.component.html',
-  styleUrl: './download-history-popup.component.scss',
+  selector: 'mep-download-history',
+  templateUrl: './download-history.component.html',
+  styleUrl: './download-history.component.scss',
 })
-export class DownloadHistoryPopupComponent {
+export class DownloadHistoryComponent {
   showPopup$: Observable<boolean>;
   popupType: string = PopupType.DownloadHistory;
   files: ProductFile[] = files;
@@ -17,7 +17,7 @@ export class DownloadHistoryPopupComponent {
   constructor(private popupControlService: PopupControlService) {}
 
   ngOnInit() {
-    this.showPopup$ = this.popupControlService.showDownloadHistoryPopup;
+    // this.showPopup$ = this.popupControlService.showDownloadHistoryPopup;
   }
 
   handlePopupHiding() {

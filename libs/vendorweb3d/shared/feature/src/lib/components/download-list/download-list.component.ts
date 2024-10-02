@@ -5,14 +5,14 @@ import { PopupActionsConfig, PopupType, ProductFile } from '@hcworkspace/vendorw
 import { Observable, Subject, takeUntil } from 'rxjs';
 
 @Component({
-  selector: 'mep-download-list-popup',
-  templateUrl: './download-list-popup.component.html',
-  styleUrl: './download-list-popup.component.scss',
+  selector: 'mep-download-list',
+  templateUrl: './download-list.component.html',
+  styleUrl: './download-list.component.scss',
 })
-export class DownloadListPopupComponent {
+export class DownloadListComponent {
   private unsubscribe = new Subject<void>();
   showPopup$: Observable<boolean>;
-  popupType: string = PopupType.DownloadList;
+  popupType: string = PopupType.Downloads;
   files: ProductFile[];
   buttonConfig: PopupActionsConfig = {
     icon: '/assets/images/icons/icon-trash.svg',
@@ -25,14 +25,14 @@ export class DownloadListPopupComponent {
   ) {}
 
   ngOnInit() {
-    this.showPopup$ = this.popupControlService.showDownloadListPopup;
+ 
     this.searchFacade.downloadsList$.pipe(takeUntil(this.unsubscribe)).subscribe((files) => {
       this.files = files;
     });
   }
 
   handlePopupHiding() {
-    this.popupControlService.switchPopup(false, PopupType.DownloadList);
+    this.popupControlService.switchPopup(false, PopupType.Downloads);
   }
 
   deleteFiles(fileId: number) {
