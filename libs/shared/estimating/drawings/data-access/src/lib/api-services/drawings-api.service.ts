@@ -110,6 +110,10 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingsFacade.editDrawingStatus(drawingId, newStatus, oldStatus);
   }
 
+  refreshDrawings(estimateId: string) {
+    this.drawingsFacade.refreshDrawings(estimateId);
+  }
+
   selectNextDrawing(): void {
     this.drawingsFacade.nextDrawing();
   }
