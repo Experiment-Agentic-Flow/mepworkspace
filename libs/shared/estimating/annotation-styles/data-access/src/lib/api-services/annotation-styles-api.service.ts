@@ -1,0 +1,16 @@
+import { Injectable, Signal } from '@angular/core';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
+import { StylesFacade } from '../+state/styles.facade';
+
+/**
+ * Implements the `AnnotationLayersApi` interface that provides access to AnnotationLayers related state and operations
+ *
+ * IMPORTANT: This class is responsible for satisfying the `AnnotationLayersApi`. It is not intended to be used
+ * directly. Consumers should instead inject the `AnnotationLayersApi` abstract type
+ */
+@Injectable({ providedIn: 'root' })
+export class AnnotationStylesApiService implements AnnotationStylesApi {
+  readonly activeStyle = this.stylesFacade.activeStyle;
+
+  constructor(private stylesFacade: StylesFacade) {}
+}
