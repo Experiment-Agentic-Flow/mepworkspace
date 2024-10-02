@@ -59,9 +59,13 @@ describe('VersionDrawingsApiService', () => {
       spyOn(versionDrawingFacade, 'orchestrateCopyAnnotations');
 
       const subject = TestBed.inject(VersionDrawingsApiService);
-      subject.orchestrateCopyAnnotations('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+      subject.orchestrateCopyAnnotations(<any>[
+        { originalDrawingId: 'drawing1', estimateId: 'estimateId' },
+      ]);
 
-      expect(versionDrawingFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+      expect(versionDrawingFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith(<any>[
+        { originalDrawingId: 'drawing1', estimateId: 'estimateId' },
+      ]);
     });
   });
 
