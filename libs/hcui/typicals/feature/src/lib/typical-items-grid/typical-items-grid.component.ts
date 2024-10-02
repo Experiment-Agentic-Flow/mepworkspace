@@ -189,7 +189,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
         isHidden: true
       };
     }
-    
+
     if (cell.column.name === wbsColumn?.name) {
       return {
         wbsNodes: activeCategoryNodes,
