@@ -12,6 +12,8 @@ import {
   PROJECT_DATA_FACADE_TOKEN,
 } from '../../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
+
 @Component({
   selector: 'sysque-project-data',
   templateUrl: './project-data-component.html',
@@ -26,7 +28,7 @@ export class ProjectDataComponent implements OnInit {
   public componentTitle = '';
   public showCloseButton = true;
   public warningMessage = '';
-  public alertType = AlertType.Warning;
+  public alertStatus = AlertStatus.Warning;
   public revitDocParameterList: Param[] = [];
   public projectParameterList: Param[] = [];
   public params$: Observable<Param[]>;
@@ -36,6 +38,14 @@ export class ProjectDataComponent implements OnInit {
   public editFamilyItem: IFamilyInformationItem;
   public selectedParameter: string;
   public projectParameters: Param[] = [];
+
+  public get alert(): IAlert {
+    return {
+      message: this.warningMessage,
+      type: this.alertStatus,
+      isDismissable: true,
+    };
+  }
  
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
@@ -342,17 +352,17 @@ export class ProjectDataComponent implements OnInit {
   public validateData(): boolean {
     if (this.projectParameterList.some((item) => item.name === '')) {
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_NAME_ERROR;
-      return this.getWarningInfo(AlertType.Warning);
+      return this.getWarningInfo(AlertStatus.Warning);
     }
 
     if (this.getDuplicatesProjectParameterName(this.projectParameterList).length > 0) {
       this.warningMessage = GlobalConstants.DUPLICATE_PARAMETER_ERRORS;
-      return this.getWarningInfo(AlertType.Warning);
+      return this.getWarningInfo(AlertStatus.Warning);
     }
 
     if (this.projectParameterList.some((item) => item.value === '' && item.lstSizes.length === 0)) {
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_VALUE_ERROR;
-      return this.getWarningInfo(AlertType.Warning);
+      return this.getWarningInfo(AlertStatus.Warning);
     }
     return true;
   }
@@ -489,8 +499,8 @@ export class ProjectDataComponent implements OnInit {
    * Gets the warning information.
    * Sets the alert type to Warning and changes the dialog dimensions.
    */
-  private getWarningInfo(alertType: AlertType): boolean {
-    this.alertType = alertType;
+  private getWarningInfo(alertStatus: AlertStatus): boolean {
+    this.alertStatus = alertStatus;
     this.facade.changeDialogDimensions(650);
     return false;
   }
