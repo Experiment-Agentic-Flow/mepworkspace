@@ -508,7 +508,7 @@ describe('ResultsGridComponent', () => {
       fixture.detectChanges();
 
       const mepGridHelperServiceSpy = spyOn(mepGridHelperService, 'replaceNoDataElement');
-      const promiseSpy = spyOn(Promise, 'reject');
+      const promiseSpy = spyOn(Promise, 'reject').and.callThrough();
 
       gridDataSource.load();
       tick(100);
