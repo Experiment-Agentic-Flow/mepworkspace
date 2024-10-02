@@ -1,10 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CanvasComponent,
@@ -15,8 +11,6 @@ import {
   KeyboardShortcutsComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME, ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -25,8 +19,6 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { CompareDrawingsComponent } from './compare-drawings.component';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { CanvasComponent, CanvasLayoutComponent, CanvasNavigationToolbarComponent, 
-  CanvasToolbarComponent, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
