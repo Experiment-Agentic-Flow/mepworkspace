@@ -1,6 +1,7 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { createAction, props } from '@ngrx/store';
 import {
+  AccordionNode,
   CreateRequisitionRequest,
   FacetsItem,
   IndustryType,
@@ -37,6 +38,17 @@ export const loadProjectsSuccess = createAction(
 export const loadProjectsFailure = createAction('[Projects] Load Projects Failure', props<{ errorMessage: any }>());
 
 export const resetProjects = createAction('[Projects] Reset Projects');
+
+export const setSidebarData = createAction(
+  '[Projects] Load Projects Success',
+  props<{ projects: Paginated<ProcurementProject> }>()
+);
+
+export const setActiveSidebarItem = createAction(
+  '[Projects] setActiveSidebarItem()',
+  props<{ item: AccordionNode }>()
+);
+
 export const refreshPresetLists = createAction('[Projects] Refresh Preset Lists');
 export const refreshPurchaseLists = createAction('[Projects] Refresh Purchase Lists');
 export const refreshListProducts = createAction('[Projects] Refresh List Products');

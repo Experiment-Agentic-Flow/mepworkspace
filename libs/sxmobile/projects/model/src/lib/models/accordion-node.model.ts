@@ -11,4 +11,5 @@ export interface AccordionNode {
   closeSidebar?: boolean;
   img?: string;
   children?: AccordionNode[];
+  type?: string;
 }

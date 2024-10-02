@@ -2,6 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 import {
+  AccordionNode,
   Facets,
   FacetsItem,
   IndustryType,
@@ -18,7 +19,27 @@ import * as projectsActions from './projects.actions';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
+export const SIDEBAR_TREE_DATA: AccordionNode[] = [
+  {
+    id: 'projects',
+    title: 'Projects',
+    borderBottom: true,
+    topLevel: true,
+    img: './assets/icons/folder-outline-black.svg',
+  },
+  {
+    id: 'requisitions',
+    title: 'Requisitions',
+    route: '/projects/requisitions',
+    borderBottom: true,
+    topLevel: true,
+    img: './assets/icons/clipboard-black.svg',
+    closeSidebar: true
+  },
+];
+
 export interface SxmobileProjectsState {
+  sidebarData: AccordionNode[];
   projectBreadcrumbs: Breadcrumb[];
   projects: Paginated<ProcurementProject>;
   presetLists: Paginated<PresetList>;
@@ -40,6 +61,7 @@ export interface ProjectsPartialState {
 }
 
 export const initialState: SxmobileProjectsState = {
+  sidebarData: SIDEBAR_TREE_DATA,
   projectBreadcrumbs: [],
   projects: {
     items: [],
@@ -125,6 +147,141 @@ export const projectsReducer = createReducer(
     ...state,
     projects: initialState.projects,
   })),
+  on(projectsActions.setSidebarData, (state, action) => {
+    if (state.sidebarData) {
+      let children = [];
+      action.projects.items.forEach(project => {
+        children.push({
+          id: project.id,
+          type: 'project',
+          title: project.projectName,
+          route: `projects/${project.id}`,
+          borderLeftApplicable: true,
+          activeRoute: state.selectedProject?.id === project.id,
+          borderLeft: state.selectedProject?.id === project.id,
+          expanded: state.selectedProject?.id === project.id,
+          children: [
+            {
+              id: `quick-list-${project.id}`,
+              type: 'quickList',
+              title: 'Quick List',
+              route: `projects/${project.id}/quick-list`,
+              closeSidebar: true,
+              img: './assets/images/quick-list-black.svg',
+            }
+          ]
+        });
+      });
+      return {
+        ...state,
+        sidebarData: [
+          {
+            ...state.sidebarData[0],
+            expanded: children.some((node) => node.expanded),
+            children:
+              children.length && children.length !== state.sidebarData[0].children?.length
+                ? children
+                : state.sidebarData[0].children,
+          },
+          state.sidebarData[1],
+        ],
+      };
+    }
+    return state;
+  }),
+  on(projectsActions.setActiveSidebarItem, (state, action) => {
+    if (action.item.id === 'projects' || action.item.id === 'requisitions') {
+      if (action.item.id === 'projects') {
+        return {
+          ...state,
+          sidebarData: [
+            {
+              ...state.sidebarData[0],
+              expanded: !state.sidebarData[0].expanded,
+              activeRoute: true,
+            },
+            {
+              ...state.sidebarData[1],
+              activeRoute: false,
+              expanded: false,
+            },
+          ],
+        };
+      } else {
+        return {
+          ...state,
+          sidebarData: [
+            {
+              ...state.sidebarData[0],
+              expanded: false,
+              activeRoute: false,
+              children: state.sidebarData[0].children.map(project => {
+                return {
+                  ...project,
+                  expanded: false,
+                  activeRoute: false,
+                  borderLeft: false,
+                  children: project.children.map(quickList => {
+                    return {
+                      ...quickList,
+                      activeRoute: false,
+                    };
+                  })
+                }
+              }),
+            },
+            {
+              ...state.sidebarData[1],
+              activeRoute: true,
+            },
+          ],
+        };
+      }
+    } else {
+      if (action.item.type === 'project') {
+        const children = state.sidebarData[0].children.map(item => {
+          return {
+            ...item,
+            activeRoute: item.id === action.item.id,
+            expanded: item.id === action.item.id,
+            borderLeft: item.id === action.item.id,
+          };
+        });
+        return {
+          ...state,
+          sidebarData: [
+            {
+              ...state.sidebarData[0],
+              children,
+            },
+            state.sidebarData[1],
+          ],
+        };
+      } else if (action.item.type === 'quickList') {
+        const children = state.sidebarData[0].children.map(project => {
+          return {
+            ...project,
+            children: project.children.map(quickList => {
+              return {
+                ...quickList,
+                activeRoute: quickList.id === action.item.id,
+              };
+            })
+          }
+        });
+        return {
+          ...state,
+          sidebarData: [
+            {
+              ...state.sidebarData[0],
+              children,
+            },
+            state.sidebarData[1],
+          ],
+        };
+      }
+    }
+  }),
   on(projectsActions.refreshPresetLists, (state) => ({
     ...state,
     presetLists: initialState.presetLists,

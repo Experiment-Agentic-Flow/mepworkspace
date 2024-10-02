@@ -38,10 +38,13 @@ export class SidebarComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.projectsFacade.getSidebarTreeData$
+    this.projectsFacade.getSidebarData$
       // .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => {
-        if (data?.length && data.length !== this.nodes.length) {
+
+        console.log(data);
+
+        if (data?.length) {
           this.nodes = data;
         }
       });
@@ -50,7 +53,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   onClickOutside(event: MouseEvent) {
     const hamburgerElement = this.document.querySelector('#topNavigationHamburger');
     if (!this.sidebar.nativeElement?.contains(event.target) && !hamburgerElement?.contains(event.target as any)) {
-      this.hideSidebar();
+      // this.hideSidebar();
     }
   }
 

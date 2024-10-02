@@ -6,6 +6,7 @@ import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import {
+  AccordionNode,
   CreateRequisitionRequest,
   FacetsItem,
   IndustryType,
@@ -22,7 +23,7 @@ export class SxmobileProjectsFacade {
   projectBreadcrumbs$ = this.store.select(projectsQuery.getProjectBreadcrumbs);
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
   allUserProjectsItems$ = this.store.select(projectsQuery.getAllProjectsItems);
-  getSidebarTreeData$ = this.store.select(projectsQuery.getSidebarTreeData);
+  getSidebarData$ = this.store.select(projectsQuery.getSidebarData);
   allPurchaseLists$ = this.store.select(projectsQuery.getPurchaseLists);
   allPurchaseListItems$ = this.store.select(projectsQuery.getPurchaseListItems);
   allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
@@ -186,5 +187,9 @@ export class SxmobileProjectsFacade {
 
   refreshFacets() {
     this.store.dispatch(ProjectsActions.refreshFacets());
+  }
+
+  setActiveSidebarItem(item: AccordionNode) {
+    this.store.dispatch(ProjectsActions.setActiveSidebarItem({item}));
   }
 }
