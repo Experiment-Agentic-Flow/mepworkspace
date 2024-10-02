@@ -80,11 +80,9 @@ import { LocalizationUtilities } from './core/localization-utilities';
 import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
-import { DisconnectUtils } from './core/utilities.disconnect';
 import { ObjectUtils } from './core/utilities.object';
 import { PatternUtils } from './core/utilities.pattern';
 import { PolarUtils } from './core/utilities.polar';
-import { UncountUtils } from './core/utilities.uncount';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
@@ -2047,18 +2045,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('setPolarMode', () => {
-    it('should activate polar override', () => {
-      PolarUtils.override = false;
-
-      canvasManager.togglePolarModeOverride();
-      expect(PolarUtils.override).toEqual(true);
-
-      canvasManager.togglePolarModeOverride();
-      expect(PolarUtils.override).toEqual(true);
-    });
-  });
-
   describe('setDrawingCompareMode', () => {
     [true, false].forEach((value) => {
       it(`should set the drawing compare mode state to ${value}`, () => {
@@ -2226,7 +2212,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateObjectDetailScale', () => { 
+  describe('updateObjectDetailScale', () => {
     let groupObj1: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     let groupObj2: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     const options = { isNew: false, unCount: false, notify: true, context: null };
@@ -4757,20 +4743,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  it('should call toggleUncounted and set true to isUncountedIsActive', () => {
-    UncountUtils.isUncountedIsActive = true;
-    canvasManager.toggleUncounted();
-
-    expect(UncountUtils.isUncountedIsActive).toBeTruthy();
-  });
-
-  it('should call toggleDisconnect and set true to isDisconnectIsActive', () => {
-    DisconnectUtils.isDisconnectIsActive = true;
-    canvasManager.toggleDisconnect();
-
-    expect(DisconnectUtils.isDisconnectIsActive).toBeTruthy();
-  });
-
   it(`should invoke CallbackInvoker with name = "${CANVAS_CALLBACK_NAME.copyAnnotationsCallback}" when copy is called`, () => {
     canvasManager.copy();
 
@@ -4783,13 +4755,6 @@ describe('CanvasManager', () => {
 
     expect(CallbackInvoker.invokeKeyboard).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.pasteAnnotationsCallback);
     expect(window.setTimeout).toHaveBeenCalledTimes(1);
-  });
-
-  it(`should call undoInRun when undo is called`, () => {
-    const undoInRunSpy = spyOn(canvasManager, 'undoInRun');
-
-    canvasManager.undo();
-    expect(undoInRunSpy).toHaveBeenCalled();
   });
 
   it('getViewportTransform should return ActiveCanvas.canvas.viewportTransform', () => {

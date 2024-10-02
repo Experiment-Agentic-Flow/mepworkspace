@@ -14,6 +14,7 @@ import { SysQueContextMenuComponent } from '../../../../../../../shared/ui/src/l
 })
 export class SystemManagerRowTemplateComponent {
   @Input() rowVm: SystemManagerRowVm;
+  @Input() isSearching: boolean;
   @Input() isChecked: boolean;
   @Input() exportClicked: boolean;
   @Input() allSystemsSelected: boolean;
@@ -80,5 +81,13 @@ export class SystemManagerRowTemplateComponent {
         this.deleteSystem.emit(system);
         break;
     }
+  }
+
+  /**
+   * Checks if the drag is enabled to show the drag icon
+   * @returns - If the drag is enabled
+   */
+  public isDragEnabled(): boolean {
+    return !this.exportClicked && this.allSystemsSelected && this.rowVm.selected && !this.isSearching
   }
 }
