@@ -66,6 +66,7 @@ export class SxmobileProjectsEffects {
             if (response.status === 204) {
               return ProjectsActions.loadProjectsSuccess({ projects: mockProjectsResponse });
             }
+            ProjectsActions.setSidebarData({ projects: response.body });
             return ProjectsActions.loadProjectsSuccess({ projects: response.body });
           }),
           catchError((error) => {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { AccordionNode } from '@hcworkspace/sxmobile/projects/model';
 import { Router } from "@angular/router";
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
@@ -11,43 +11,17 @@ import { NavigationFacade } from "@hcworkspace/shared/application/navigation/dat
 })
 export class TreeComponent {
   @Input() nodes: AccordionNode[] = [];
-  @Output() toggledNode = new EventEmitter<AccordionNode>();
 
   constructor(private router: Router, public projectsFacade: SxmobileProjectsFacade, private navigationFacade: NavigationFacade,) {
   }
 
-
-
   toggle(node: AccordionNode) {
-    this.handleNodesState(this.nodes, node);
-    if (node.expanded) {
-      if (node.route) {
-        this.router.navigate([node.route]);
-      }
+    this.projectsFacade.setActiveSidebarItem(node);
+    if (node.route) {
+      this.router.navigate([node.route]);
     }
     if (node.closeSidebar) {
       this.navigationFacade.setIsSidebarExpanded(false);
     }
-  }
-
-  private handleNodesState(nodes, toggledNode?) {
-    nodes.forEach(node => {
-      if (toggledNode?.id === node.id) {
-        node.activeRoute = true;
-        node.expanded = !node.expanded;
-        if (node.borderLeftApplicable) {
-          node.borderLeft = true;
-        }
-      } else {
-        node.activeRoute = false;
-        node.expanded = false;
-        if (node.borderLeftApplicable) {
-          node.borderLeft = false;
-        }
-      }
-      if (node.children?.length) {
-        this.handleNodesState(node.children);
-      }
-    })
   }
 }
