@@ -1,15 +1,15 @@
-import { ComponentFixture, TestBed, async, fakeAsync, tick } from '@angular/core/testing';
-import { CellValidationComponent } from './cell-validation.component';
+import { Component } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Component } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
-import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextreme-angular';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
-import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
+import { CellValidationComponent } from './cell-validation.component';
 
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -376,4 +376,3 @@ describe('CellValidationComponent', () => {
     expect(cellTemplate.innerText).toEqual('266.53');
   }));
 });
-

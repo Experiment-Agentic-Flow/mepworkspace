@@ -11,7 +11,6 @@ import { TrimbleContentExplorerFacade, TrimbleContentExplorerHelperService } fro
 import { MEPGridComponent, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TypedAction } from '@ngrx/store/src/models';
 import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
 import {
@@ -23,6 +22,7 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Observable, of } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
+import { Action } from '@ngrx/store';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
@@ -982,7 +982,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         jest.spyOn(trimbleContentExplorerFacade, 'createExtendedDataItem');
         trimbleContentExplorerFacade.createExtendedDataItemSuccess$ = of({ item: { id: 'idItem' } } as {
           item: TrimbleContentListItem;
-        } & TypedAction<'[Trimble Content Explorer] Create Extended Data Item Success'>);
+        } & Action<'[Trimble Content Explorer] Create Extended Data Item Success'>);
 
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;
@@ -1013,7 +1013,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         jest.spyOn(trimbleContentExplorerFacade, 'createExtendedDataItem');
         trimbleContentExplorerFacade.createExtendedDataItemFailure$ = of({
           error: 'Error',
-        }) as Observable<{ error: any } & TypedAction<'[Trimble Content Explorer] Create Extended Data Item Failure'>>;
+        }) as Observable<{ error: any } & Action<'[Trimble Content Explorer] Create Extended Data Item Failure'>>;
 
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;
@@ -1089,7 +1089,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         jest.spyOn(trimbleContentExplorerFacade, 'deleteExtendedDataItem');
         trimbleContentExplorerFacade.deleteExtendedDataItemSuccess$ = of({ itemId: '12' } as {
           itemId: string;
-        } & TypedAction<'[Trimble Content Explorer] Delete Extended Data Item Success'>);
+        } & Action<'[Trimble Content Explorer] Delete Extended Data Item Success'>);
 
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;
@@ -1120,7 +1120,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         jest.spyOn(trimbleContentExplorerFacade, 'deleteExtendedDataItem');
         trimbleContentExplorerFacade.deleteExtendedDataItemFailure$ = of({
           error: 'Error',
-        }) as Observable<{ error: any } & TypedAction<'[Trimble Content Explorer] Delete Extended Data Item Failure'>>;
+        }) as Observable<{ error: any } & Action<'[Trimble Content Explorer] Delete Extended Data Item Failure'>>;
 
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;
@@ -1188,7 +1188,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         } as {
           id: string;
           itemProps: { customLabor: number };
-        } & TypedAction<'[Trimble Content Explorer] Update Extended Data Item Success'>);
+        } & Action<'[Trimble Content Explorer] Update Extended Data Item Success'>);
 
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;
@@ -1223,7 +1223,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         jest.spyOn(trimbleContentExplorerFacade, 'updateExtendedDataItem');
         trimbleContentExplorerFacade.updateExtendedDataItemFailure$ = of({
           error: 'Error',
-        }) as Observable<{ error: any } & TypedAction<'[Trimble Content Explorer] Update Extended Data Item Failure'>>;
+        }) as Observable<{ error: any } & Action<'[Trimble Content Explorer] Update Extended Data Item Failure'>>;
 
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;
