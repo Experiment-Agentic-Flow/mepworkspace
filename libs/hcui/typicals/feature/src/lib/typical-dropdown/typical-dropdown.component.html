@@ -20,7 +20,7 @@
         >
           <div *dxTemplate="let item of 'item'" class="cls{{ item.id }}">
             <div>
-              <div id="typicalItem">{{ item.itemDescription }}</div>
+              <div class="typicalItem">{{ item.itemDescription }}</div>
               <dx-tooltip target=".cls{{ item.id }}" showEvent="mouseenter" hideEvent="mouseleave" position="top">
                 <div *dxTemplate="let data = data of 'content'">
                   {{ item.itemDescription }}
