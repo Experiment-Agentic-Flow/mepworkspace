@@ -2,7 +2,10 @@ import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleCha
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  ActiveCanvasService,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
@@ -16,9 +19,13 @@ export class DetachedGraphicalTakeoffToolbarComponent extends GraphicalTakeoffTo
   @Input() disableScaledTools = false;
   @Input() selectedDrawing: Drawing;
   @Output() toolSelected: EventEmitter<CanvasCommand> = new EventEmitter<CanvasCommand>();
-  
-  constructor(activeCanvasService: ActiveCanvasService, toolsService: ToolsService) {
-    super(activeCanvasService, true, toolsService);
+
+  constructor(
+    activeCanvasService: ActiveCanvasService,
+    protected sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    toolsService: ToolsService
+  ) {
+    super(activeCanvasService, true, sharedGraphicalTakeoffFacade, toolsService);
   }
 
   ngOnChanges(changes: SimpleChanges): void {

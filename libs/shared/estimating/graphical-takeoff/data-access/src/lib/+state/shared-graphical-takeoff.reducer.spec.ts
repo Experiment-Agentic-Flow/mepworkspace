@@ -93,6 +93,18 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
+  describe('setPolarMode', () => {
+    it('should set polarMode', () => {
+      const action = SharedGraphicalTakeoffActions.setPolarMode({
+        isActive: true,
+      });
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.polarMode).toBe(true);
+    });
+  });
+
   describe('changeCanvasMode', () => {
     it('should change the canvas mode', () => {
       const action = SharedGraphicalTakeoffActions.changeCanvasMode({

@@ -83,3 +83,5 @@ export const disableTakeoffEditing = createAction(
   '[SharedGraphicalTakeoff] Disable Takeoff Editing',
   props<{ disable: boolean }>()
 );
+
+export const setPolarMode = createAction('[SharedGraphicalTakeoff] Set Polar Mode', props<{ isActive: boolean }>());

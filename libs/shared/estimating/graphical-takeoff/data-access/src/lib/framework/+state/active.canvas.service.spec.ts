@@ -22,18 +22,6 @@ describe('ActiveCanvasService', () => {
     });
   });
 
-  describe('setPolarMode()', () => {
-    [true, false].forEach((value) => {
-      it(`should set the polar mode state to ${value}`, () => {
-        activeCanvasService.setPolarMode(value);
-
-        activeCanvasService.polarMode$.subscribe((item) => {
-          expect(item).toBe(value);
-        });
-      });
-    });
-  });
-
   describe('setDrawingCompareMode()', () => {
     [true, false].forEach((value) => {
       it(`should set the drawing compare mode state to ${value}`, () => {

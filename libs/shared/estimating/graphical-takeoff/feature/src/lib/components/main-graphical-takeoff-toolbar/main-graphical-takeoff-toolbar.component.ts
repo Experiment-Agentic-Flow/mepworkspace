@@ -59,12 +59,12 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     activeCanvasService: ActiveCanvasService,
     protected drawingsApi: DrawingsApi,
     private legendProcessor: LegendProcessor,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    protected sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     toolsService: ToolsService,
     protected scalesService: ScalesService,
     protected stateService: StateService
   ) {
-    super(activeCanvasService, false, toolsService);
+    super(activeCanvasService, false, sharedGraphicalTakeoffFacade, toolsService);
 
     this.drawingsApi.renameContext$.pipe(takeUntilDestroyed()).subscribe((renameDrawingContext) => {
       const renameDrawingTool = this.drawingTools.find((tool) => tool.command === COMMAND.renameCurrentDrawing);

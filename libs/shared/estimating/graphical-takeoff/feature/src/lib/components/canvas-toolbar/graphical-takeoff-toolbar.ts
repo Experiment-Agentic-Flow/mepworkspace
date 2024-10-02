@@ -1,4 +1,8 @@
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { effect } from '@angular/core';
+import {
+  ActiveCanvasService,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasCommand, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -16,6 +20,7 @@ export abstract class GraphicalTakeoffToolbar {
   constructor(
     protected activeCanvasService: ActiveCanvasService,
     protected isDetached: boolean,
+    protected sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     protected toolsService: ToolsService
   ) {
     this.takeoffTools = toolsService.getTakeoffTools(isDetached);
@@ -23,6 +28,16 @@ export abstract class GraphicalTakeoffToolbar {
     this.modeTools = toolsService.getModeTools(isDetached);
     this.shortcutTools = toolsService.getShortcutTools(isDetached);
     this.drawingTools = toolsService.getDrawingTools();
+
+    effect(() => {
+      const isPolarModeActive = this.sharedGraphicalTakeoffFacade.polarMode();
+
+      this.modeTools.forEach((tool) => {
+        if (tool.command === COMMAND.togglePolar) {
+          tool.state = isPolarModeActive;
+        }
+      });
+    });
 
     this.startSubscribes();
   }
@@ -32,14 +47,6 @@ export abstract class GraphicalTakeoffToolbar {
       this.takeoffTools.concat(this.nonTakeoffTools).forEach((tool) => {
         if (tool.command === COMMAND.drawAnnotation) {
           tool.state = activeCanvasTool?.name === tool.tool?.name;
-        }
-      });
-    });
-
-    this.activeCanvasService.polarMode$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.modeTools.forEach((tool) => {
-        if (tool.command === COMMAND.togglePolar) {
-          tool.state = value;
         }
       });
     });

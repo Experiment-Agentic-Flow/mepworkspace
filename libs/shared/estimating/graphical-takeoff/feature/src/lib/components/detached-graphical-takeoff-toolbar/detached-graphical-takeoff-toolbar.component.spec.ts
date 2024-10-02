@@ -4,10 +4,11 @@ import { ScalesService } from '@hcworkspace/shared/estimating/annotations/featur
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY } from 'rxjs';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-takeoff-toolbar.component';
@@ -15,14 +16,17 @@ import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-t
 describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   let component: DetachedGraphicalTakeoffToolbarComponent;
   let fixture: ComponentFixture<DetachedGraphicalTakeoffToolbarComponent>;
-  let toolsService: ToolsService;
   let scalesService: ScalesService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let toolsService: ToolsService;
 
   beforeEach(async () => {
     scalesService = MockService(ScalesService, {
       selectedScale$: EMPTY,
     });
-    
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
+
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
     (toolsService.getTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'takeoffToolId' } as CanvasCommand]);
@@ -36,13 +40,14 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [DetachedGraphicalTakeoffToolbarComponent, MockComponent(CanvasToolbarComponent)],
       providers: [
         { provide: ScalesService, useValue: scalesService },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ToolsService, useValue: toolsService },
       ],
     }).compileComponents();

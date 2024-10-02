@@ -26,3 +26,8 @@ export const getTakeoffEditingDisabled = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.takeoffEditingDisabled
 );
+
+export const getPolarMode = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.polarMode
+);

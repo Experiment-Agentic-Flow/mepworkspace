@@ -1691,7 +1691,7 @@ export class CanvasManager {
   }
 
   setPolarMode(active: boolean) {
-    this.activeCanvasService.setPolarMode(active);
+    this.sharedGraphicalTakeoffFacade.setPolarMode(active);
     PolarUtils.polarMode = active;
   }
 

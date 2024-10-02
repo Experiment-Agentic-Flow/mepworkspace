@@ -24,6 +24,7 @@ import {
   selectAnnotationsByGroupIds,
   selectAnnotationsByTakeoffIds,
   setPendingCalibration,
+  setPolarMode,
   toggleAddImageNoProjectPopup,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
@@ -378,6 +379,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.disableTakeoffEditing(true);
       expect(dispatchSpy).toHaveBeenCalledOnceWith(disableTakeoffEditing({ disable: true }));
+    });
+  });
+
+  describe('setPolarMode', () => {
+    it('should dispatch action to set polar mode', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setPolarMode(true);
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(setPolarMode({ isActive: true }));
     });
   });
 });
