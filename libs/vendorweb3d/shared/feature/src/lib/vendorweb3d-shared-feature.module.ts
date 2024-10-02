@@ -1,7 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { ProductTileComponent } from './components/product-tile/product-tile.component';
-import { DxButtonModule, DxDataGridModule, DxDropDownButtonModule, DxPopupModule } from 'devextreme-angular';
+import {
+  DxButtonModule,
+  DxDataGridModule,
+  DxDropDownButtonModule,
+  DxPopupModule,
+  DxTabPanelModule,
+} from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
 import { PopupFilesComponent } from './components/popup-files/popup-files.component';
@@ -10,10 +16,11 @@ import { PopupTitleComponent } from './components/popup-title/popup-title.compon
 import { SearchBarComponent } from './components/search-bar/search-bar.component';
 import { FormsModule } from '@angular/forms';
 import { BasePopupComponent } from './components/base-popup/base-popup.component';
-import { DownloadListPopupComponent } from './components/download-list-popup/download-list-popup.component';
+import { DownloadListComponent } from './components/download-list/download-list.component';
 import { UserSettingsComponent } from './components/user-settings/user-settings.component';
-import { DownloadHistoryPopupComponent } from './components/download-history-popup/download-history-popup.component';
+import { DownloadHistoryComponent } from './components/download-history/download-history.component';
 import { SignInPopupComponent } from './components/sign-in-popup/sign-in-popup.component';
+import { DownloadsPopupComponent } from './components/downloads-popup/downloads-popup.component';
 
 @NgModule({
   imports: [
@@ -25,6 +32,7 @@ import { SignInPopupComponent } from './components/sign-in-popup/sign-in-popup.c
     DxiColumnModule,
     DxoSelectionModule,
     DxDropDownButtonModule,
+    DxTabPanelModule,
   ],
   declarations: [
     ProductTileComponent,
@@ -34,20 +42,20 @@ import { SignInPopupComponent } from './components/sign-in-popup/sign-in-popup.c
     PopupActionsComponent,
     PopupTitleComponent,
     BasePopupComponent,
-    DownloadListPopupComponent,
+    DownloadListComponent,
     UserSettingsComponent,
-    DownloadHistoryPopupComponent,
-    SignInPopupComponent
+    DownloadHistoryComponent,
+    DownloadsPopupComponent,
+    SignInPopupComponent,
   ],
   exports: [
     ProductTileComponent,
     SearchBarComponent,
     ProductPopupComponent,
     BasePopupComponent,
-    DownloadListPopupComponent,
     UserSettingsComponent,
-    DownloadHistoryPopupComponent,
-    SignInPopupComponent
+    DownloadsPopupComponent,
+    SignInPopupComponent,
   ],
 })
 export class Vendorweb3dSharedFeatureModule {}

@@ -31,6 +31,6 @@ describe('HomePageHeaderComponent', () => {
   it('should call switchPopup on popupControlService with correct parameters when openPopup is called', () => {
     component.openPopup();
 
-    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.DownloadList);
+    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
   });
 });

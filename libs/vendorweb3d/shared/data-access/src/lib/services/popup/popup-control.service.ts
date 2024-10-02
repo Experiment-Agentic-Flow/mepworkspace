@@ -7,8 +7,7 @@ import { PopupType, ProductCore } from '@hcworkspace/vendorweb3d/shared/model';
 })
 export class PopupControlService {
   showProductPopup = new BehaviorSubject<boolean>(false);
-  showDownloadHistoryPopup = new BehaviorSubject<boolean>(false);
-  showDownloadListPopup = new BehaviorSubject<boolean>(false);
+  showDownloadsPopup = new BehaviorSubject<boolean>(false);
   showSignInPopup = new BehaviorSubject<boolean>(false);
   data = new BehaviorSubject<ProductCore>(null);
 
@@ -17,11 +16,8 @@ export class PopupControlService {
       case PopupType.Product:
         this.showProductPopup.next(value);
         break;
-      case PopupType.DownloadList:
-        this.showDownloadListPopup.next(value);
-        break;
-      case PopupType.DownloadHistory:
-        this.showDownloadHistoryPopup.next(value);
+      case PopupType.Downloads:
+        this.showDownloadsPopup.next(value);
         break;
       case PopupType.SignIn:
         this.showSignInPopup.next(value);

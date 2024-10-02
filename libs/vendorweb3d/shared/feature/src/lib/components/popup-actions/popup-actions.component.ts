@@ -18,7 +18,7 @@ export class PopupActionsComponent {
       case PopupType.Product:
         this.add.emit();
         break;
-      case PopupType.DownloadList:
+      case PopupType.Downloads:
         this.clear.emit();
         break;
     }

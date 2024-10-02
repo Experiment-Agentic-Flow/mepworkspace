@@ -6,6 +6,7 @@
   align-items: center;
 
   .description {
+    margin-bottom: 4px;
     font-size: $font-size-18;
     font-weight: $font-weight-semi-bold;
     letter-spacing: 0.15px;
@@ -42,8 +43,8 @@
       background-color: black;
     }
   }
-  ::ng-deep  {
-    .dx-button .dx-button-content{
+  ::ng-deep {
+    .dx-button .dx-button-content {
       padding: 0;
     }
 
@@ -85,4 +86,14 @@
       color: $col_neutral_gray_10;
     }
   }
+}
+
+.button-container {
+  position: absolute;
+  right: 25px;
+  top: 17px;
+}
+
+.image-container {
+  height: 115px;
 }

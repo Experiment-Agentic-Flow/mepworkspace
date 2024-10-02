@@ -1,0 +1,20 @@
+<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async">
+  <div popup-title>
+    <mep-popup-title (closePopup)="handlePopupHiding()" [titleType]="popupType"></mep-popup-title>
+  </div>
+
+  <div popup-body>
+    <!-- <dx-tabs [width]="300">
+      <dxi-item badge="First"> </dxi-item>
+      <dxi-item text="Second" [disabled]="true"> </dxi-item>
+      <dxi-item text="Third" icon="favorites"> </dxi-item>
+    </dx-tabs> -->
+    <div class="actions-container">
+      <mep-popup-actions
+        [buttonConfig]="buttonConfig"
+        [popupType]="popupType"
+        (clear)="clearDownloadsList()"
+      ></mep-popup-actions>
+    </div>
+  </div>
+</mep-base-popup>
