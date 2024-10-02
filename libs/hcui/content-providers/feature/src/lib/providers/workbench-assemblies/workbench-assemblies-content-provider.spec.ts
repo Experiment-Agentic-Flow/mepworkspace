@@ -22,9 +22,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import {
-  TrimbleContentListItem,
-} from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
+
 describe('WorkbenchAssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
@@ -764,7 +762,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           );
         spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.rejectWith(new Error());
         
-        const promiseSpy = spyOn(Promise, 'reject');
+        const promiseSpy = spyOn(Promise, 'reject').and.callThrough();
 
         subject.getContentDetails('42336').subscribe({
           error: (error) => {
