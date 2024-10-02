@@ -1,7 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
 import { AccordionNode, CheckboxDropdownConfig, FacetsItem, Property } from "@hcworkspace/sxmobile/projects/model";
-import { MOCK_ACCORDION_NODES } from "@hcworkspace/sxmobile/projects/feature";
+import { SIDEBAR_ACCORDION_NODES } from "@hcworkspace/sxmobile/projects/feature";
 
 const getActiveFacets = (facets: FacetsItem[]) => {
   // this condition should be treated as all facets selected
@@ -60,7 +60,6 @@ const getSelectedProject = createSelector(getProjectsState, (state) => state?.se
 const getSidebarTreeData = createSelector(getAllProjectsItems, getSelectedProject, (projects, selectedProject): AccordionNode[] => {
   const children = [];
   projects.forEach(project => {
-    console.log(selectedProject);
     children.push({
       id: project.id,
       title: project.projectName,
@@ -68,24 +67,26 @@ const getSidebarTreeData = createSelector(getAllProjectsItems, getSelectedProjec
       borderLeftApplicable: true,
       activeRoute: selectedProject?.id === project.id,
       borderLeft: selectedProject?.id === project.id,
+      expanded: selectedProject?.id === project.id,
       children: [
         {
           id: `quick-list-${project.id}`,
           title: 'Quick List',
           route: `projects/${project.id}/quick-list`,
+          closeSidebar: true,
           img: './assets/images/quick-list-black.svg',
         }
       ]
     });
   });
-  // console.log(children);
   return [
     {
-      ...MOCK_ACCORDION_NODES[0],
+      ...SIDEBAR_ACCORDION_NODES[0],
+      expanded: children.some(node => node.expanded),
       children
     },
     {
-      ...MOCK_ACCORDION_NODES[1],
+      ...SIDEBAR_ACCORDION_NODES[1],
     }
   ];
 });

@@ -8,6 +8,7 @@ export interface AccordionNode {
   borderLeft?: boolean;
   borderLeftApplicable?: boolean;
   borderBottom?: boolean;
+  closeSidebar?: boolean;
   img?: string;
   children?: AccordionNode[];
 }
