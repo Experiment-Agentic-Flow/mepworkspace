@@ -82,7 +82,6 @@ export class TypicalsEffects {
       switchMap((action) => {
         return this.typicalsService.getTypicalLineItems(action.estimateId, action.typicalHeaderId).pipe(
           map((result) => {
-            console.log('result', result);
             return TypicalsActions.getTypicalLineItemsSuccess({ response: result });
           })
         );

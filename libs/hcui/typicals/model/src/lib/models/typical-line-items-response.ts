@@ -4,5 +4,7 @@ import { WbsTagForTypical } from './wbs-tag-for-typical';
 export interface TypicalLineItemsResponse {
   items: EstimateLineItem[];
   tags: WbsTagForTypical[];
-  name: string;
+  typicalHeaderName: string;
+  categoryId: string;
+  categoryName: string;
 }

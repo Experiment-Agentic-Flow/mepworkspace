@@ -1,6 +1,7 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as TypicalsActions from './typicals.actions';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TypicalLineItemsResponse } from '@hcworkspace/hcui/typicals/model';
 
 export const TYPICALS_FEATURE_KEY = 'typicals';
 
@@ -8,7 +9,7 @@ export interface TypicalsState {
   isTypicalSuccessfullyCreated: boolean;
   isTypicalSuccessfullyUpdated: boolean;
   isExistingTypical: boolean;
-  typicalLineItems: EstimateLineItem[];
+  typicalResponse: TypicalLineItemsResponse
 }
 
 export interface TypicalsPartialState {
@@ -19,7 +20,7 @@ export const initialState: TypicalsState = {
   isTypicalSuccessfullyCreated: false,
   isTypicalSuccessfullyUpdated: false,
   isExistingTypical: undefined,
-  typicalLineItems: []
+  typicalResponse: undefined
 };
 
 export const reducer = createReducer(
@@ -32,7 +33,8 @@ export const reducer = createReducer(
   on(TypicalsActions.resetTypicalCreated, (state) => ({
     ...state,
     isTypicalSuccessfullyCreated: false,
-    isTypicalSuccessfullyUpdated: false
+    isTypicalSuccessfullyUpdated: false,
+    typicalResponse: undefined
   })),
   on(TypicalsActions.checkIsExistingTypical, (state) => ({
     ...state,
@@ -44,11 +46,12 @@ export const reducer = createReducer(
   })),
   on(TypicalsActions.editTypicalSuccess, (state) => ({
     ...state,
-    isTypicalSuccessfullyUpdated: true
+    isTypicalSuccessfullyUpdated: true,
+    isExistingTypical: undefined
   })),
   on(TypicalsActions.getTypicalLineItemsSuccess, (state, action) => ({
     ...state,
-    typicalLineItems: action.response.items
+    typicalResponse: action.response
   }))
 );
 
