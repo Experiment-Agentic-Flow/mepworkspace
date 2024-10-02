@@ -301,7 +301,7 @@ describe('AssembliesContentProvider', () => {
         );
         spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.rejectWith(new Error());
         
-        const promiseSpy = spyOn(Promise, 'reject');
+        const promiseSpy = spyOn(Promise, 'reject').and.callThrough();
 
         subject.getContentDetails('42336').subscribe({
           error: (error) => {

@@ -111,7 +111,6 @@ describe('AssemblyItemsGridComponent', () => {
               provide: AssemblyItemsFacade,
               useFactory: () => itemsFacadeStub,
             },
-            // { provide: MEPGridHelperService, useFactory: () => mepGridHelperService },
           ],
         },
       })
