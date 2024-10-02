@@ -62,7 +62,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   typicalExists: boolean;
   selectedTypical: { id: string; name: string };
   estimateLineItemIds: string[];
-  selectedEstimateLineItems$: Observable<EstimateLineItem[]> ;
+  selectedEstimateLineItems$: Observable<EstimateLineItem[]>;
   selectedWbsCategory: { id: string; name: string };
   wbsTags: WbsTagForTypical[] = [];
   customerForestId: string;
@@ -110,20 +110,26 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       .subscribe((typicalExists) => {
         this.typicalExists = typicalExists;
 
-        if (!typicalExists) {
-          this.isSpinnerVisible$ = of(true);
-          const createTypicalRequest: CreateTypicalRequest = {
-            estimateId: this.estimateId,
-            name: this.typicalName?.value,
-            categoryId: this.selectedWbsCategory?.id,
-            categoryName: this.selectedWbsCategory?.name,
-            forestId: this.customerForestId,
-            wbsTagList: this.wbsTags,
-            typicalDefinitionIds: this.estimateLineItemIds
-          };
-          this.typicalsFacade.createTypical(createTypicalRequest);
-        } else {
+        if (typicalExists) {
           this.typicalName?.setErrors({ notUniqueName: true });
+        } else {
+          if (this.isEditTypicals) {
+            this.submitEditTypical();
+          } else {
+            this.isSpinnerVisible$ = of(true);
+
+            const createTypicalRequest: CreateTypicalRequest = {
+              estimateId: this.estimateId,
+              name: this.typicalName?.value,
+              categoryId: this.selectedWbsCategory?.id,
+              categoryName: this.selectedWbsCategory?.name,
+              forestId: this.customerForestId,
+              wbsTagList: this.wbsTags,
+              typicalDefinitionIds: this.estimateLineItemIds,
+            };
+
+            this.typicalsFacade.createTypical(createTypicalRequest);
+          }
         }
       });
 
@@ -162,7 +168,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           this.closePopUp();
         } else if (isErrorOnTypical) {
           this.isSpinnerVisible$ = of(false);
-          this.typicalsFacade.resetTypicalCreated();
+          this.typicalsFacade.resetTypical();
         }
       });
   }
@@ -174,7 +180,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   closePopUp() {
     this.closeManageTypicalsPopUp.emit(false);
     this.manageTypicalsForm.reset();
-    this.typicalsFacade.resetTypicalCreated();
+    this.typicalsFacade.resetTypical();
 
     //remove outlet route
     const outlets = {};
@@ -189,20 +195,29 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
   onSubmit(): void {
     this.isOnSubmit = true;
+
     if (this.manageTypicalsForm.valid) {
-      if(!this.isEditTypicals) {
-        this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
+      if (this.isEditTypicals) {
+        if (this.typicalName.value.localeCompare(this.selectedTypical.name, undefined, { sensitivity: 'base' }) !== 0) {
+          this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
+        } else {
+          this.submitEditTypical();
+        }
       } else {
-        this.isSpinnerVisible$ = of(true);
-
-        const editTypicalRequest = {
-          estimateId: this.estimateId,
-          name: this.typicalName?.value,
-        };
-
-        this.typicalsFacade.editTypical(editTypicalRequest);
+        this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
       }
     }
+  }
+
+  submitEditTypical() {
+    this.isSpinnerVisible$ = of(true);
+
+    const editTypicalRequest = {
+      estimateId: this.estimateId,
+      name: this.typicalName?.value,
+    };
+
+    this.typicalsFacade.editTypical(editTypicalRequest);
   }
 
   onCategoryChanged(category: { id: string; name: string }) {
@@ -232,4 +247,3 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
   }
 }
-
