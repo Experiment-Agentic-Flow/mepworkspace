@@ -4,7 +4,7 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
 import { filter, firstValueFrom, of, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
 import { TreeViewNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { SearchService } from '../../services/search.service';
-import { ItemClickEvent, ItemCollapsedEvent, ItemExpandedEvent } from 'devextreme/ui/tree_view';
+import { ItemClickEvent, ItemCollapsedEvent, ItemExpandedEvent, ItemRenderedEvent } from 'devextreme/ui/tree_view';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 
 @Component({
@@ -16,6 +16,8 @@ export class TreeViewComponent implements OnInit {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
   private unsubscribe = new Subject<void>();
   private initialPath: string[];
+  previousNodeSelected: HTMLElement;
+  activeScheduleId: string;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -31,6 +33,7 @@ export class TreeViewComponent implements OnInit {
         takeUntil(this.unsubscribe),
         tap((selectedSchedule: Schedule) => {
           if (selectedSchedule && selectedSchedule.path) {
+            this.activeScheduleId = selectedSchedule.id;
             this.initialPath = selectedSchedule.path.split('/');
           }
         })
@@ -83,7 +86,20 @@ export class TreeViewComponent implements OnInit {
 
   onItemClick(event: ItemClickEvent): void {
     if (event.itemData.scheduleId) {
+      this.activeScheduleId = event.itemData.scheduleId;
+      if (this.previousNodeSelected) {
+        this.previousNodeSelected.classList.remove('active');
+      }
+      event.itemElement?.classList.add('active');
+      this.previousNodeSelected = event.itemElement;
       this.searchFacade.selectSchedule(event.itemData.parentId as string, event.itemData.scheduleId as string);
+    }
+  }
+
+  onItemRendered(event: ItemRenderedEvent) {
+    if (event.itemData?.scheduleId === this.activeScheduleId) {
+      this.previousNodeSelected = event.itemElement;
+      event.itemElement?.classList.add('active');
     }
   }
 
