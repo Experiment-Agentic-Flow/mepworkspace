@@ -88,7 +88,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         filter((contentLoadFailed) => contentLoadFailed)
       )
       .subscribe((_) => {
-        this.mepGridHelperService.replaceNoDataElement(this.mepGrid.dxGrid.instance, this.viewContainerRef, this.unableLoadDataTemplate);
+        this.mepGridHelperService.replaceNoDataElement(this.mepGrid?.dxGrid?.instance, this.viewContainerRef, this.unableLoadDataTemplate);
       });
   }
 

@@ -56,7 +56,7 @@ describe('AssemblyItemsGridComponent', () => {
     });
 
     mepGridHelperService = MockService(MEPGridHelperService, {
-      replaceNoDataElement: () => {},
+      replaceNoDataElement() {},
     });
 
     coreTakeoffFacadeStub = MockService(CoreTakeoffFacade, {
@@ -93,15 +93,15 @@ describe('AssemblyItemsGridComponent', () => {
       ],
       declarations: [AssemblyItemsGridComponent, MockComponent(MEPGridComponent)],
       providers: [
-        { provide: AssemblyFacade, useFactory: () => assemblyFacadeStub },
-        { provide: AssemblyItemsFacade, useFactory: () => itemsFacadeStub },
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacadeStub },
-        { provide: MEPGridHelperService, useFactory: () => mepGridHelperService },
+        { provide: AssemblyFacade, useValue: assemblyFacadeStub },
+        { provide: AssemblyItemsFacade, useValue: itemsFacadeStub },
+        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacadeStub },
+        { provide: MEPGridHelperService, useValue: mepGridHelperService },
         {
           provide: AssemblyItemsGridDefinition,
-          useFactory: () => assemblyItemsGridDefinitionStub,
+          useValue: assemblyItemsGridDefinitionStub,
         },
-        { provide: MepDialogService, useFactory: () => MockService(MepDialogService) },
+        { provide: MepDialogService, useValue: MockService(MepDialogService) },
       ],
     })
       .overrideComponent(AssemblyItemsGridComponent, {
@@ -111,6 +111,7 @@ describe('AssemblyItemsGridComponent', () => {
               provide: AssemblyItemsFacade,
               useFactory: () => itemsFacadeStub,
             },
+            // { provide: MEPGridHelperService, useFactory: () => mepGridHelperService },
           ],
         },
       })
@@ -466,20 +467,17 @@ describe('AssemblyItemsGridComponent', () => {
     { value: false, calls: 0 },
   ].forEach((testCase) => {
     it('should display warning message based on contentLoadFailed$', () => {
-      // const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       coreTakeoffFacadeStub.contentLoadFailed$ = of(testCase.value);
-
       const mepHelperServiceHelperSpy = spyOn(mepGridHelperService, 'replaceNoDataElement');
 
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
+      component.mepGrid = {
+        dxGrid: {
+          instance: {},
+        },
+      } as any;
       fixture.detectChanges();
-      const dxGridMock = {
-        instance: {},
-      };
-
-      component.mepGrid.dxGrid = dxGridMock as any;
-
       expect(mepHelperServiceHelperSpy).toHaveBeenCalledTimes(testCase.calls);
     });
   });
