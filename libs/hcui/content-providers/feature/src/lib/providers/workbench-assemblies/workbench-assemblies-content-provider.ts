@@ -21,7 +21,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, throwError } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { FeatureFlags } from '../../utils/flags';
 
@@ -55,7 +55,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     const assemblyDetails$ = this.assemblyLibrarySearchService.getAssemblyDetails(assemblyId);
 
     return assemblyDetails$.pipe(
-      switchMap((assembly) => {
+      map((assembly) => {
         const item: ContentItem = {
           assemblyType: null, // Will be calculated right after
           itemId: assembly.assemblyId ? assembly.assemblyId : assemblyId,
@@ -100,7 +100,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           }
         }
 
-        return Promise.resolve(item);
+        return item;
       }),
       catchError((error) => {
         this.toastService.error('', 'toastError', 5000, [

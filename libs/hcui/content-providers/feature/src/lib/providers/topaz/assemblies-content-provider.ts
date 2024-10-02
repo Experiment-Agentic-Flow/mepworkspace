@@ -17,7 +17,7 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Observable } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: 'root' })
@@ -35,7 +35,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
   getContentDetails(assemblyId: string): Observable<ContentItem> {
     const itemDetails$ = this.assemblySearchService.getAssemblyDetails(assemblyId);
     return itemDetails$.pipe(
-      switchMap((assembly: LengthCountAssemblyDetail) => {
+      map((assembly: LengthCountAssemblyDetail) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType as AssemblyType,
           itemId: assembly.assemblyId,
@@ -81,7 +81,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
             break;
           }
         }
-        return Promise.resolve(item);
+        return item;
       })
     );
   }
