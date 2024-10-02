@@ -65,11 +65,11 @@ describe('Search Reducer', () => {
         treeData: [],
         schedule: null,
         selectedSchedule: { path: '', id: '' },
-        toggleTreeView: true,
+        toggleTreeView: false,
         products: PRODUCTS_EMPTY_STATE,
         filters: FILTER_INITIAL_STATE,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
-        downloadsList: []
+        downloadsList: [],
       },
       action
     );
@@ -281,14 +281,14 @@ describe('Search Reducer', () => {
         { id: 1, fileName: 'file1', fileType: '', size: '60' },
         { id: 2, fileName: 'file2', fileType: '', size: '60' },
       ];
-  
+
       const action = SearchActions.addDownloads({ productFiles });
       const newState = searchReducer(initialState, action);
-  
+
       expect(newState.downloadsList).toEqual(productFiles);
     });
   });
-  
+
   describe('Remove Download', () => {
     it('should remove a product file from downloadsList', () => {
       const initialDownloadsList: ProductFile[] = [
@@ -299,48 +299,44 @@ describe('Search Reducer', () => {
         ...initialState,
         downloadsList: initialDownloadsList,
       };
-  
+
       const productFileId = 1;
       const action = SearchActions.removeDownload({ productFileId });
       const newState = searchReducer(stateWithDownloads, action);
-  
+
       expect(newState.downloadsList).toEqual([{ id: 2, fileName: 'file2', fileType: '', size: '60' }]);
     });
-  
+
     it('should not change downloadsList if the productFileId does not exist', () => {
-      const initialDownloadsList: ProductFile[] = [
-        { id: 1, fileName: 'file1', fileType: '', size: '60' },
-      ];
+      const initialDownloadsList: ProductFile[] = [{ id: 1, fileName: 'file1', fileType: '', size: '60' }];
       const stateWithDownloads = {
         ...initialState,
         downloadsList: initialDownloadsList,
       };
-  
+
       const productFileId = 3;
       const action = SearchActions.removeDownload({ productFileId });
       const newState = searchReducer(stateWithDownloads, action);
-  
+
       expect(newState.downloadsList).toEqual(initialDownloadsList);
     });
   });
-  
+
   describe('Clear Downloads List', () => {
     it('should clear the downloadsList', () => {
-      const initialDownloadsList: ProductFile[] = [
-        { id: 1, fileName: 'file1', fileType: '', size: '60' },
-      ];
+      const initialDownloadsList: ProductFile[] = [{ id: 1, fileName: 'file1', fileType: '', size: '60' }];
       const stateWithDownloads = {
         ...initialState,
         downloadsList: initialDownloadsList,
       };
-  
+
       const action = SearchActions.clearDownloadsList();
       const newState = searchReducer(stateWithDownloads, action);
-  
+
       expect(newState.downloadsList).toEqual([]);
     });
   });
-  
+
   describe('Set Filters', () => {
     it('should set filters', () => {
       const action = SearchActions.setFilters({

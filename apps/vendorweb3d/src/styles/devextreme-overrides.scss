@@ -385,6 +385,9 @@
   .dx-treeview-item {
     background-color: transparent;
     color: $buildable-content-primary;
+    .dx-treeview-toggle-item-visibility {
+      color: $primary-prog-grey5;
+    }
   }
 }
 
