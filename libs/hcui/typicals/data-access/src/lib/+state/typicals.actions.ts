@@ -18,7 +18,11 @@ export const editTypical = createAction(
   props<{ typicalData: { estimateId: string; name: string } }>()
 );
 
+export const addItemsToTypical = createAction('[Typicals] Add Items To Typical', props<{ typicalInfo: {estimateId: string; typicalHeaderId: string; typicalItemIds: string[] }}>());
+
 export const editTypicalSuccess = createAction('[Typicals] Edit Typical Success', props<{ response: boolean }>());
+
+export const addItemsToTypicalSuccess = createAction('[Typicals] Add Items To Typical Success', props<{ response: boolean }>());
 
 export const typicalError = createAction('[Typicals] Typical Error');
 
@@ -30,7 +34,8 @@ const typicalsActions = union({
   isExistingTypical,
   editTypical,
   editTypicalSuccess,
-  typicalError
+  addItemsToTypicalSuccess,
+  typicalError,
 });
 
 export type TypicalsActionsUnion = typeof typicalsActions;
