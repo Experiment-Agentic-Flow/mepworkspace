@@ -9,7 +9,8 @@ import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SearchService } from '../../services/search.service';
 import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
 import { ProductsGridComponent } from '../../components/product-grid/products-grid.component';
-import { MOCK_SEARCH_KEY, PRODUCTS_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
+import { PRODUCTS_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
+import { ActivatedRoute } from '@angular/router';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -34,6 +35,7 @@ describe('SearchComponent', () => {
       selectSchedule$: selectSchedule$.asObservable(),
       allProducts$: of(PRODUCTS_OBJECT),
       resetToggleTreeView: jest.fn(),
+      toggleTreeView: jest.fn(),
       loadProducts: jest.fn(),
       clearSearchResults: jest.fn(),
       setFilters: jest.fn(),
@@ -54,6 +56,12 @@ describe('SearchComponent', () => {
         {
           provide: ENVIRONMENT_TYPE,
           useValue: 'dev',
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParams: of({ showCategories: true }),
+          },
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -121,5 +129,12 @@ describe('SearchComponent', () => {
 
     expect(loadItemsSpy).toHaveBeenCalled();
     expect(clearSearchSpy).toHaveBeenCalled();
+  });
+
+  //////
+  it('should toggle tree view based on query params', () => {
+    const toggleTreeViewSpy = jest.spyOn(searchFacade, 'toggleTreeView');
+    fixture.detectChanges();
+    expect(toggleTreeViewSpy).toHaveBeenCalledWith(true);
   });
 });
