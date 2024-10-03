@@ -101,7 +101,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
 
   setupGridOptions(): void {
     this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
-    this.gridOptions = this.gridConfig.getGridOptionsNew();
+    this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.dataSource = new DataSource({ store: this.itemArrayStore, reshapeOnPush: true });
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.editing.mode = 'cell';
