@@ -64,13 +64,6 @@ describe('Models Reducer', () => {
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.selectedConnectFileId).toBe('connectFileId');
     });
-    it('should clear clearselectedConnectFileId', () => {
-      const state = { selectedConnectFileId: 'connectFileId' };
-      const action = ModelsActions.clearSelectedModel();
-      const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.selectedConnectFileId).toBe(undefined);
-    });
-
     it('should set modelsList', () => {
       const state = { modelsList: [] };
       const action = ModelsActions.addModel({
@@ -165,6 +158,12 @@ describe('Models Reducer', () => {
       const action = ModelsActions.columnOptionsLoaded({ columnOptions });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.columnOptions).toBe(columnOptions);
+    });
+       it('should clear Model3DTakeoffItemsAdded', () => {
+      const state = { model3DTakeoffItemsAdded: true };
+      const action = ModelsActions.resetModel3DTakeoffItemsAdded();
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.model3DTakeoffItemsAdded).toBe(undefined);
     });
   });
 });

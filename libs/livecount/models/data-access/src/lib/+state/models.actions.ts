@@ -12,7 +12,7 @@ export enum ModelsActionTypes {
   updateModelSuccess = '[Models] Update Model Success',
   updateModelError = '[Models] Update Model Error',
   selectedModel = '[Models] Selected Model',
-  clearSelectedModel = '[Models] Clear Selected Model',
+  resetModel3DTakeoffItemsAdded = '[Models] Reset Model 3D Takeoff Items Added',
   deleteModel = '[Models] Delete Model',
   deleteModelSuccess = '[Models] Delete Model Success',
   deleteModelError = '[Models] Delete Model Error',
@@ -31,7 +31,7 @@ export const updateModel = createAction(ModelsActionTypes.updateModel, props<{ m
 export const updateModelSuccess = createAction(ModelsActionTypes.updateModelSuccess, props<{ model: Model3D }>());
 export const updateModelError = createAction(ModelsActionTypes.updateModelError, props<{ error: any }>());
 export const selectedModel = createAction(ModelsActionTypes.selectedModel, props<{ connectFileId: string }>());
-export const clearSelectedModel = createAction(ModelsActionTypes.clearSelectedModel);
+export const resetModel3DTakeoffItemsAdded = createAction(ModelsActionTypes.resetModel3DTakeoffItemsAdded);
 export const deleteModel = createAction(ModelsActionTypes.deleteModel, props<{ model: Model3D }>());
 export const deleteModelSuccess = createAction(ModelsActionTypes.deleteModelSuccess, props<{ modelId: string }>());
 export const deleteModelError = createAction(ModelsActionTypes.deleteModelError, props<{ error: any }>());

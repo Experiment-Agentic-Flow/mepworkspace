@@ -34,8 +34,8 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.selectedModel({ connectFileId }));
   }
 
-  clearSelectedModel() {
-    this.store.dispatch(ModelsActions.clearSelectedModel());
+  resetModel3DTakeoffItemsAdded() {
+    this.store.dispatch(ModelsActions.resetModel3DTakeoffItemsAdded());
   }
 
   deleteModel(model: Model3D) {
