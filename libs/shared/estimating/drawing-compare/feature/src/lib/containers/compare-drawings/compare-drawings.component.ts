@@ -23,6 +23,7 @@ import { DrawingCompareSnackbarService } from '../../services/drawing-compare-sn
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { flags } from '@hcworkspace/shared/estimating/drawing-compare/flags';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-compare-drawings',
@@ -128,6 +129,30 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           }
         }
       });
+
+      if (this.featureDrawingVersioningSagaEnabled) {
+        this.versionDrawingsApi.requestsInProgress$.pipe(
+          takeUntil(this.unsubscribe$))
+          .subscribe((requestsInProgress) => {
+            if (requestsInProgress.length > 0 && requestsInProgress.filter(r => r.completedSuccessfully === null).length === 0) {
+              if (requestsInProgress[0].completedSuccessfully) {  
+                //wait for drawings to refresh before deactivating drawing compare mode
+                this.drawingsApi.allActiveDrawings$.pipe(
+                  skip(1),
+                  take(1)).subscribe(() => {
+                  this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
+                  this.deactivateDrawingCompareMode(true);
+                });          
+                this.drawingsApi.refreshDrawings(this.estimateId);
+              }
+              else{
+                this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
+                this.deactivateDrawingCompareMode(false);
+              }
+              this.versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted();
+            }
+        });
+      }
   }
 
   getBaseMatrix(matrix: TransformMatrix): string {
@@ -181,8 +206,18 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
       if (this.featureDrawingVersioningSagaEnabled) {
-        this.versionDrawingsApi.orchestrateCopyAnnotations(originalDrawing.id, revisedDrawing.id, this.currentMatrix);
-      } else {
+        this.toggleSpinner.emit(true);
+        this.versionDrawingsApi.orchestrateCopyAnnotations([{
+          correlationId: Guid.create().toString(),
+          originalDrawingId: originalDrawing.id,
+          revisedDrawingId: revisedDrawing.id,
+          transformMatrix: this.currentMatrix,
+          estimateId: this.estimateId,
+          completedSuccessfully: null
+        }]
+        );
+      }
+      else{
         const overlay = this.getOverlay(
           this.drawingCompareConfig.originalDrawing.name +
             ' ' +
