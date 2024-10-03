@@ -61,4 +61,28 @@ describe('ProjectsApiService', () => {
       expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setProjectWithoutAccess('testId'));
     });
   });
+
+  describe('isProjectsLoaded$', () => {
+    it('should provide the current state for isProjectsLoaded', (done) => {
+      const isProjectsLoaded = true;
+      store.overrideSelector(projectsQuery.getLoaded, isProjectsLoaded);
+
+      projectsApiService.isProjectsLoaded$.subscribe((result) => {
+        expect(result).toEqual(isProjectsLoaded);
+        done();
+      });
+    });
+  });
+
+  describe('allUserProjects$', () => {
+    it('should provide the current state for allUserProjects', (done) => {
+      const allUserProjects = [];
+      store.overrideSelector(projectsQuery.getAllProjects, allUserProjects);
+
+      projectsApiService.allUserProjects$.subscribe((result) => {
+        expect(result).toEqual(allUserProjects);
+        done();
+      });
+    });
+  });
 });
