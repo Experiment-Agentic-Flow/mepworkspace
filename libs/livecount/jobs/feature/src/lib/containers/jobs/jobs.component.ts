@@ -38,7 +38,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   gridOptions: MEPGridOptions;
   allEstimates: EstimateInfo[] = [];
   hideCopyEstimateButton = true;
-  isDataLoaded: boolean = false;
+  isSpinnerVisible$: Observable<boolean>;
   hideEditEstimateButton = false;
   isNewJob: boolean = false;
   isOnManageEstimate = false;
@@ -51,12 +51,10 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   ) {
     this.gridOptions = this.jobsPageConfig.gridOptions;
     this.showAllJobs = this.jobsPageConfig.showAllJobs;
-    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
-    this.gridOptions.scrolling.mode = 'virtual';
-    this.gridOptions.sorting.mode = 'multiple';
   }
 
   ngOnInit(): void {
+this.isSpinnerVisible$ = this.stateService.isSpinnerVisible$;
     this.stateService.allEstimates$
       .pipe(
         takeUntilDestroyed(this.destroy),
@@ -69,9 +67,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
       .subscribe(([estimates, selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
         this.projectId = selectedProjectId;
         this.allEstimates = this.jobsPageConfig.configurePage(hasProjectsFeatureOnLC, this.projectId, estimates);
-        this.isDataLoaded = true;
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
-
       });
 
       combineLatest([this.estimatesApi.selectedEstimate$, this.isOnEditJob$])

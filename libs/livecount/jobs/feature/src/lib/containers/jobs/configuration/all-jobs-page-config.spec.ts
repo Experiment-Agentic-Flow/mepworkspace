@@ -86,4 +86,10 @@ describe('AllJobsPageConfig', () => {
 
     expect(result).toBe(estimates);
   });
+
+  it('should set rowRenderingMode on virtual and sorting to multiple per grid', () => {
+    expect(allJobsPageConfig.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+    expect(allJobsPageConfig.gridOptions.scrolling.mode).toEqual('virtual');
+    expect(allJobsPageConfig.gridOptions.sorting.mode).toEqual('multiple');
+  });
 });

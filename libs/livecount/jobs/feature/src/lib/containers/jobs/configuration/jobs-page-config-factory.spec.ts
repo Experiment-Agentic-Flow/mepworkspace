@@ -24,7 +24,7 @@ describe('JobsPageConfigFactory', () => {
 
   it('should return AllJobsPageConfig when showAllJobs is true', () => {
     route.snapshot.data = { showAllJobs: true };
-    estimateGridColumnDefinitions = MockService(EstimateGridColumnDefinition);
+    //estimateGridColumnDefinitions = MockService(EstimateGridColumnDefinition);
     estimateGridColumnDefinitions.name = createColumnOptions({
       dataField: 'name',
     });
@@ -37,8 +37,6 @@ describe('JobsPageConfigFactory', () => {
     estimateGridColumnDefinitions.createdDate = createColumnOptions({
       dataField: 'createdDate',
     });
-    authenticateApi = MockService(AuthenticateApi);
-    authenticateApi.userId$ = of('userId');
 
     injector.get.and.returnValue(new AllJobsPageConfig(estimateGridColumnDefinitions, authenticateApi));
 
@@ -49,7 +47,7 @@ describe('JobsPageConfigFactory', () => {
 
   it('should return ProjectJobsPageConfig when showAllJobs is false', () => {
     route.snapshot.data = { showAllJobs: false };
-    injector.get.and.returnValue(new ProjectJobsPageConfig(estimateGridColumnDefinitions));
+    injector.get.and.returnValue(new ProjectJobsPageConfig(estimateGridColumnDefinitions, authenticateApi));
 
     const result = JobsPageConfigFactory(route, injector);
 

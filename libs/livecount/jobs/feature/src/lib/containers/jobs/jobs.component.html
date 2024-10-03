@@ -1,7 +1,10 @@
 <div
   id="jobsContainer"
+  [ngClass]="{
+    'all-jobs-page': showAllJobs
+  }"
   *transloco="let t"
-  [mepSpinner]="!isDataLoaded"
+  [mepSpinner]="isSpinnerVisible$ |async"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
 >

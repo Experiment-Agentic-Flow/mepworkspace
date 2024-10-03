@@ -30,6 +30,10 @@ export class AllJobsPageConfig implements JobsPageConfig {
       this.gridOptions.stateStoring.storageKey = `all-jobs-user-state-${userId}`;
     });
 
+    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.sorting.mode = 'multiple';
+
   }
   configurePage(hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) {
     return estimates;
@@ -37,26 +41,26 @@ export class AllJobsPageConfig implements JobsPageConfig {
 
   private getGridColumns() {
     const name = this.columnDefinitions.name;
-    this.allowReorderingAndResizing(name);
+    this.allowReorderingResizingAndSorting(name);
 
     const projectName = this.columnDefinitions.projectName;
     (projectName.customCellTemplate = {
       templateName: 'projectNameCellTemplate',
       component: ProjectNameCellTemplateComponent,
     }),
-      this.allowReorderingAndResizing(projectName);
+      this.allowReorderingResizingAndSorting(projectName);
 
     const createdBy = this.columnDefinitions.createdBy;
-    this.allowReorderingAndResizing(createdBy);
+    this.allowReorderingResizingAndSorting(createdBy);
 
     const createdDate = this.columnDefinitions.createdDate;
-    this.allowReorderingAndResizing(createdDate);
+    this.allowReorderingResizingAndSorting(createdDate);
     createdDate.sortOrder = 'desc';
 
     return [name, projectName, createdBy, createdDate];
   }
 
-  private allowReorderingAndResizing(column: MEPColumnOptions) {
+  private allowReorderingResizingAndSorting(column: MEPColumnOptions) {
     column.allowReordering = true;
     column.allowResizing = true;
     column.allowSorting = true;

@@ -19,7 +19,7 @@ export class AllEstimatesResolverService {
     this.projectsApi.isProjectsLoaded$
       .pipe(
         filter((loaded) => loaded),
-        withLatestFrom(this.projectsApi.allUserProjects$)
+        withLatestFrom(this.projectsApi.allProjects$)
       )
       .subscribe(([, allUserProjects]) => {
         this.estimatesFacade.loadAllEstimatesInfo(allUserProjects);

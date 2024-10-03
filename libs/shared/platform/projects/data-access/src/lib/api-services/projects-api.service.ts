@@ -19,7 +19,7 @@ export class ProjectsApiService implements ProjectsApi {
 
   permissionDeniedProjectsIds$ = this.store.select(projectsQuery.getPermissionDeniedProjectsIds);
   isProjectsLoaded$ = this.store.select(projectsQuery.getLoaded);
-  allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
+  allProjects$ = this.store.select(projectsQuery.getAllProjects);
 
   constructor(private store: Store) {}
 
