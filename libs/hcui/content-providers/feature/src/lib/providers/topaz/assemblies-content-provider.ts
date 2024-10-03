@@ -89,6 +89,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
         return featureTopazUserPricing
           ? this.trimbleContentExplorerApi
               .updateContentItemsWithCustomProperties(item.children, this.laborUnits)
+              .catch(() => Promise.reject())
               .then((updatedChildren) => {
                 return {
                   ...item,

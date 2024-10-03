@@ -56,3 +56,13 @@
     height: 100%;
   }
 }
+
+:host ::ng-deep .dx-datagrid-nodata {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-height: 110px;
+  min-height: 70px;
+  opacity: 1;
+}

@@ -4,18 +4,26 @@ import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/a
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { skip, take } from 'rxjs/operators';
 import { AssemblyItemsGridComponent } from './assembly-items-grid.component';
-import { AssemblyItemsGridDefinition, CalculationBaseTypeCombination } from './configuration/assembly-items-grid-column-definition';
+import {
+  AssemblyItemsGridDefinition,
+  CalculationBaseTypeCombination,
+} from './configuration/assembly-items-grid-column-definition';
 
 describe('AssemblyItemsGridComponent', () => {
   let component: AssemblyItemsGridComponent;
   let fixture: ComponentFixture<AssemblyItemsGridComponent>;
+  let itemsFacadeStub: AssemblyItemsFacade;
+  let mepGridHelperService: MEPGridHelperService;
+  let coreTakeoffFacadeStub: CoreTakeoffFacade;
+  let assemblyFacadeStub: AssemblyFacade;
+  let assemblyItemsGridDefinitionStub: AssemblyItemsGridDefinition;
 
   const assemblyTypeSubject = new BehaviorSubject<AssemblyType>(AssemblyType.LengthAndCount);
 
@@ -42,31 +50,36 @@ describe('AssemblyItemsGridComponent', () => {
     },
   ]);
 
-  const itemsFacadeStub = MockService(AssemblyItemsFacade, {
-    assemblyItems$: assemblyItemsSubject.asObservable(),
-  });
-
-  const assemblyFacadeStub = MockService(AssemblyFacade, {
-    assemblyType$: assemblyTypeSubject.asObservable(),
-  });
-
-  const coreTakeoffFacadeStub = MockService(CoreTakeoffFacade, {
-    takeoffStarted$: of({} as any),
-    activeTakeoff$: of({} as any),
-    isMeasureLinked$: of(false)
-  });
-
-  const assemblyItemsGridDefinitionStub = <AssemblyItemsGridDefinition>{
-    itemDescription: { dataField: 'itemDescription' },
-    sizeString: { dataField: 'size' },
-    base: { dataField: 'calculationBase' },
-    howMany: { dataField: 'quantity' },
-    howOften: { dataField: 'frequency' },
-    totalQuantity: { dataField: 'totalQuantity' },
-    registerBaseValuesCallback: (options: { data?: any; key?: any }) => {},
-  };
-
   beforeEach(async () => {
+    itemsFacadeStub = MockService(AssemblyItemsFacade, {
+      assemblyItems$: assemblyItemsSubject.asObservable(),
+    });
+
+    mepGridHelperService = MockService(MEPGridHelperService, {
+      replaceNoDataElement() {},
+    });
+
+    coreTakeoffFacadeStub = MockService(CoreTakeoffFacade, {
+      takeoffStarted$: of({} as any),
+      activeTakeoff$: of({} as any),
+      isMeasureLinked$: of(false),
+      contentLoadFailed$: of(false),
+    });
+
+    assemblyFacadeStub = MockService(AssemblyFacade, {
+      assemblyType$: assemblyTypeSubject.asObservable(),
+    });
+
+    assemblyItemsGridDefinitionStub = <AssemblyItemsGridDefinition>{
+      itemDescription: { dataField: 'itemDescription' },
+      sizeString: { dataField: 'size' },
+      base: { dataField: 'calculationBase' },
+      howMany: { dataField: 'quantity' },
+      howOften: { dataField: 'frequency' },
+      totalQuantity: { dataField: 'totalQuantity' },
+      registerBaseValuesCallback: (options: { data?: any; key?: any }) => {},
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -80,14 +93,15 @@ describe('AssemblyItemsGridComponent', () => {
       ],
       declarations: [AssemblyItemsGridComponent, MockComponent(MEPGridComponent)],
       providers: [
-        { provide: AssemblyFacade, useFactory: () => assemblyFacadeStub },
-        { provide: AssemblyItemsFacade, useFactory: () => itemsFacadeStub },
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacadeStub },
+        { provide: AssemblyFacade, useValue: assemblyFacadeStub },
+        { provide: AssemblyItemsFacade, useValue: itemsFacadeStub },
+        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacadeStub },
+        { provide: MEPGridHelperService, useValue: mepGridHelperService },
         {
           provide: AssemblyItemsGridDefinition,
-          useFactory: () => assemblyItemsGridDefinitionStub,
+          useValue: assemblyItemsGridDefinitionStub,
         },
-        { provide: MepDialogService, useFactory: () => MockService(MepDialogService) },
+        { provide: MepDialogService, useValue: MockService(MepDialogService) },
       ],
     })
       .overrideComponent(AssemblyItemsGridComponent, {
@@ -158,7 +172,7 @@ describe('AssemblyItemsGridComponent', () => {
             return [{ name: 'measureType' }];
           },
           refresh: () => {},
-          selectRows: () => {}
+          selectRows: () => {},
         },
         dataSource: [],
       };
@@ -447,6 +461,26 @@ describe('AssemblyItemsGridComponent', () => {
     ]);
   });
 
+  [
+    { value: true, calls: 1 },
+    { value: false, calls: 0 },
+  ].forEach((testCase) => {
+    it('should display warning message based on contentLoadFailed$', () => {
+      coreTakeoffFacadeStub.contentLoadFailed$ = of(testCase.value);
+      const mepHelperServiceHelperSpy = spyOn(mepGridHelperService, 'replaceNoDataElement');
+
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid = {
+        dxGrid: {
+          instance: {},
+        },
+      } as any;
+      fixture.detectChanges();
+      expect(mepHelperServiceHelperSpy).toHaveBeenCalledTimes(testCase.calls);
+    });
+  });
+
   describe('ngOnInit', () => {
     describe('isMeasureLinked$', () => {
       it('is linked, should disable the delete item button', () => {
@@ -461,15 +495,15 @@ describe('AssemblyItemsGridComponent', () => {
         component.ngOnInit();
 
         let expected: boolean;
-        component.gridOptions.toolbarOptions.items[0].disableItem$.pipe(take(1)).subscribe((disabled) => (expected = disabled));
+        component.gridOptions.toolbarOptions.items[0].disableItem$
+          .pipe(take(1))
+          .subscribe((disabled) => (expected = disabled));
 
         expect(expected).toEqual(true);
         expect(component.isLinked).toEqual(true);
       });
 
-      [
-        null, undefined
-      ].forEach((testCase) => {
+      [null, undefined].forEach((testCase) => {
         it('should filter out undefined or null events', () => {
           TestBed.inject(AssemblyItemsFacade);
           const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -497,7 +531,7 @@ describe('AssemblyItemsGridComponent', () => {
         coreTakeoffFacade.isMeasureLinked$ = of(false);
 
         component.isLinked = true;
-        
+
         component.ngOnInit();
 
         let isRowUndefined: boolean;
@@ -587,7 +621,7 @@ describe('AssemblyItemsGridComponent', () => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
       spyOn(assemblyItemsFacade, 'itemCalculationBaseChanged');
       TestBed.inject(AssemblyItemsFacade);
-      
+
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -604,12 +638,27 @@ describe('AssemblyItemsGridComponent', () => {
 
   describe('onLookupBaseValues', () => {
     [
-      { testNumber: 1, assemblyItemId: '1', idOfLastRemainingItem: '1', 
-        defaultValues: CalculationBaseTypeCombination.All, expectedBaseValue: CalculationBaseTypeCombination.CountAndLength },
-      { testNumber: 2, assemblyItemId: '1', idOfLastRemainingItem: null, 
-        defaultValues: CalculationBaseTypeCombination.All, expectedBaseValue: CalculationBaseTypeCombination.All },
-      { testNumber: 3, assemblyItemId: '2', idOfLastRemainingItem: '1', 
-        defaultValues: CalculationBaseTypeCombination.CountAndAbsolute, expectedBaseValue: CalculationBaseTypeCombination.CountAndAbsolute },
+      {
+        testNumber: 1,
+        assemblyItemId: '1',
+        idOfLastRemainingItem: '1',
+        defaultValues: CalculationBaseTypeCombination.All,
+        expectedBaseValue: CalculationBaseTypeCombination.CountAndLength,
+      },
+      {
+        testNumber: 2,
+        assemblyItemId: '1',
+        idOfLastRemainingItem: null,
+        defaultValues: CalculationBaseTypeCombination.All,
+        expectedBaseValue: CalculationBaseTypeCombination.All,
+      },
+      {
+        testNumber: 3,
+        assemblyItemId: '2',
+        idOfLastRemainingItem: '1',
+        defaultValues: CalculationBaseTypeCombination.CountAndAbsolute,
+        expectedBaseValue: CalculationBaseTypeCombination.CountAndAbsolute,
+      },
     ].forEach((testCase) => {
       it(`should return the expected base values enumeration. Test number: ${testCase.testNumber}`, () => {
         const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -626,7 +675,7 @@ describe('AssemblyItemsGridComponent', () => {
         component.defaultAllowedBaseValues = testCase.defaultValues;
 
         const result = component.onLookupBaseValues(options);
-        
+
         expect(result).toBe(testCase.expectedBaseValue);
       });
     });
@@ -634,12 +683,54 @@ describe('AssemblyItemsGridComponent', () => {
 
   describe('onCellPrepared', () => {
     [
-      { testNumber: 1, rowType: 'data', dataField: 'frequency', isCBDisabled: false, calculationBase: CalculationBaseType.Absolute, expectedIsReadonly: true },
-      { testNumber: 2, rowType: 'data', dataField: 'frequency', isCBDisabled: false, calculationBase: CalculationBaseType.Count, expectedIsReadonly: false },
-      { testNumber: 3, rowType: 'dummy', dataField: 'frequency', isCBDisabled: false, calculationBase: CalculationBaseType.Absolute, expectedIsReadonly: null },
-      { testNumber: 4, rowType: 'data', dataField: 'calculationBase', isCBDisabled: true, calculationBase: CalculationBaseType.Count, expectedIsReadonly: true },
-      { testNumber: 5, rowType: 'data', dataField: 'calculationBase', isCBDisabled: false, calculationBase: CalculationBaseType.Absolute, expectedIsReadonly: false },
-      { testNumber: 6, rowType: 'dummy', dataField: 'calculationBase', isCBDisabled: true, calculationBase: CalculationBaseType.Count, expectedIsReadonly: null },
+      {
+        testNumber: 1,
+        rowType: 'data',
+        dataField: 'frequency',
+        isCBDisabled: false,
+        calculationBase: CalculationBaseType.Absolute,
+        expectedIsReadonly: true,
+      },
+      {
+        testNumber: 2,
+        rowType: 'data',
+        dataField: 'frequency',
+        isCBDisabled: false,
+        calculationBase: CalculationBaseType.Count,
+        expectedIsReadonly: false,
+      },
+      {
+        testNumber: 3,
+        rowType: 'dummy',
+        dataField: 'frequency',
+        isCBDisabled: false,
+        calculationBase: CalculationBaseType.Absolute,
+        expectedIsReadonly: null,
+      },
+      {
+        testNumber: 4,
+        rowType: 'data',
+        dataField: 'calculationBase',
+        isCBDisabled: true,
+        calculationBase: CalculationBaseType.Count,
+        expectedIsReadonly: true,
+      },
+      {
+        testNumber: 5,
+        rowType: 'data',
+        dataField: 'calculationBase',
+        isCBDisabled: false,
+        calculationBase: CalculationBaseType.Absolute,
+        expectedIsReadonly: false,
+      },
+      {
+        testNumber: 6,
+        rowType: 'dummy',
+        dataField: 'calculationBase',
+        isCBDisabled: true,
+        calculationBase: CalculationBaseType.Count,
+        expectedIsReadonly: null,
+      },
     ].forEach((testCase) => {
       it(`should add or remove "read-only-cell" class to cell element. Test number: ${testCase.testNumber}`, () => {
         const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -680,7 +771,6 @@ describe('AssemblyItemsGridComponent', () => {
   });
 
   describe('onEditingStart', () => {
-
     it('should cancel editing if calculationBase is "Absolute" and column is "frequency"', () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
@@ -744,8 +834,16 @@ describe('AssemblyItemsGridComponent', () => {
 
   describe('initFromAssemblyType', () => {
     [
-      { assemblyType: AssemblyType.Count, isInEditMode: true, expected: CalculationBaseTypeCombination.CountAndAbsolute },
-      { assemblyType: AssemblyType.Length, isInEditMode: true, expected: CalculationBaseTypeCombination.LengthAndAbsolute },
+      {
+        assemblyType: AssemblyType.Count,
+        isInEditMode: true,
+        expected: CalculationBaseTypeCombination.CountAndAbsolute,
+      },
+      {
+        assemblyType: AssemblyType.Length,
+        isInEditMode: true,
+        expected: CalculationBaseTypeCombination.LengthAndAbsolute,
+      },
       { assemblyType: AssemblyType.Count, isInEditMode: false, expected: CalculationBaseTypeCombination.All },
       { assemblyType: AssemblyType.Length, isInEditMode: false, expected: CalculationBaseTypeCombination.All },
       { assemblyType: AssemblyType.LengthAndCount, isInEditMode: true, expected: CalculationBaseTypeCombination.All },
@@ -761,204 +859,235 @@ describe('AssemblyItemsGridComponent', () => {
 
         component.initFromAssemblyType(testCase.assemblyType);
 
-         expect(component.defaultAllowedBaseValues).toBe(testCase.expected);
+        expect(component.defaultAllowedBaseValues).toBe(testCase.expected);
       });
     });
   });
 
   describe('initFromAssemblyItems', () => {
     [
-      { 
-        testNumber: 1, bases: [CalculationBaseType.Length, CalculationBaseType.Count, CalculationBaseType.Absolute],
+      {
+        testNumber: 1,
+        bases: [CalculationBaseType.Length, CalculationBaseType.Count, CalculationBaseType.Absolute],
         assemblyType: AssemblyType.LengthAndCount,
         isMeasureNotEditable: false,
-        expectedItemsPropertiesCache: { 
-          singleCountItemIndex: 1, 
-          singleLengthItemIndex : 0, 
-          hasAllCountItems: false, 
-          hasAllLengthItems : false,
+        expectedItemsPropertiesCache: {
+          singleCountItemIndex: 1,
+          singleLengthItemIndex: 0,
+          hasAllCountItems: false,
+          hasAllLengthItems: false,
           idOfLastRemainingLengthOrCountItem: null,
         },
         expectedIndicesOfDisabledCalculationBase: [],
       },
-      { 
-        testNumber: 2, bases: [CalculationBaseType.Length, CalculationBaseType.Count, CalculationBaseType.Absolute],
+      {
+        testNumber: 2,
+        bases: [CalculationBaseType.Length, CalculationBaseType.Count, CalculationBaseType.Absolute],
         assemblyType: AssemblyType.LengthAndCount,
         isMeasureNotEditable: true,
-        expectedItemsPropertiesCache: { 
-          singleCountItemIndex: 1, 
-          singleLengthItemIndex : 0, 
-          hasAllCountItems: false, 
-          hasAllLengthItems : false,
+        expectedItemsPropertiesCache: {
+          singleCountItemIndex: 1,
+          singleLengthItemIndex: 0,
+          hasAllCountItems: false,
+          hasAllLengthItems: false,
           idOfLastRemainingLengthOrCountItem: null,
         },
         expectedIndicesOfDisabledCalculationBase: [0, 1],
       },
-      { 
-        testNumber: 3, bases: [CalculationBaseType.Length, CalculationBaseType.Count, CalculationBaseType.Length],
+      {
+        testNumber: 3,
+        bases: [CalculationBaseType.Length, CalculationBaseType.Count, CalculationBaseType.Length],
         assemblyType: AssemblyType.LengthAndCount,
         isMeasureNotEditable: true,
-        expectedItemsPropertiesCache: { 
-          singleCountItemIndex: 1, 
-          singleLengthItemIndex : -1, 
-          hasAllCountItems: false, 
-          hasAllLengthItems : false,
+        expectedItemsPropertiesCache: {
+          singleCountItemIndex: 1,
+          singleLengthItemIndex: -1,
+          hasAllCountItems: false,
+          hasAllLengthItems: false,
           idOfLastRemainingLengthOrCountItem: null,
         },
         expectedIndicesOfDisabledCalculationBase: [1],
       },
-      { 
-        testNumber: 4, bases: [CalculationBaseType.Count, CalculationBaseType.Count, CalculationBaseType.Length],
+      {
+        testNumber: 4,
+        bases: [CalculationBaseType.Count, CalculationBaseType.Count, CalculationBaseType.Length],
         assemblyType: AssemblyType.LengthAndCount,
         isMeasureNotEditable: true,
-        expectedItemsPropertiesCache: { 
-          singleCountItemIndex: -1, 
-          singleLengthItemIndex : 2, 
-          hasAllCountItems: false, 
-          hasAllLengthItems : false,
+        expectedItemsPropertiesCache: {
+          singleCountItemIndex: -1,
+          singleLengthItemIndex: 2,
+          hasAllCountItems: false,
+          hasAllLengthItems: false,
           idOfLastRemainingLengthOrCountItem: null,
         },
         expectedIndicesOfDisabledCalculationBase: [2],
       },
-      { 
-        testNumber: 5, bases: [CalculationBaseType.Count, CalculationBaseType.Count, CalculationBaseType.Length, CalculationBaseType.Absolute],
+      {
+        testNumber: 5,
+        bases: [
+          CalculationBaseType.Count,
+          CalculationBaseType.Count,
+          CalculationBaseType.Length,
+          CalculationBaseType.Absolute,
+        ],
         assemblyType: AssemblyType.LengthAndCount,
         isMeasureNotEditable: true,
-        expectedItemsPropertiesCache: { 
-          singleCountItemIndex: -1, 
-          singleLengthItemIndex : 2, 
-          hasAllCountItems: false, 
-          hasAllLengthItems : false,
+        expectedItemsPropertiesCache: {
+          singleCountItemIndex: -1,
+          singleLengthItemIndex: 2,
+          hasAllCountItems: false,
+          hasAllLengthItems: false,
           idOfLastRemainingLengthOrCountItem: null,
         },
         expectedIndicesOfDisabledCalculationBase: [2],
       },
-      { 
-        testNumber: 6, bases: [CalculationBaseType.Count, CalculationBaseType.Count, CalculationBaseType.Length, CalculationBaseType.Length, CalculationBaseType.Absolute],
+      {
+        testNumber: 6,
+        bases: [
+          CalculationBaseType.Count,
+          CalculationBaseType.Count,
+          CalculationBaseType.Length,
+          CalculationBaseType.Length,
+          CalculationBaseType.Absolute,
+        ],
         assemblyType: AssemblyType.LengthAndCount,
         isMeasureNotEditable: true,
-        expectedItemsPropertiesCache: { 
-          singleCountItemIndex: -1, 
-          singleLengthItemIndex : -1, 
-          hasAllCountItems: false, 
-          hasAllLengthItems : false,
+        expectedItemsPropertiesCache: {
+          singleCountItemIndex: -1,
+          singleLengthItemIndex: -1,
+          hasAllCountItems: false,
+          hasAllLengthItems: false,
           idOfLastRemainingLengthOrCountItem: null,
         },
         expectedIndicesOfDisabledCalculationBase: [],
       },
-      { 
-        testNumber: 7, bases: [CalculationBaseType.Count, CalculationBaseType.Count, CalculationBaseType.Length, CalculationBaseType.Absolute],
+      {
+        testNumber: 7,
+        bases: [
+          CalculationBaseType.Count,
+          CalculationBaseType.Count,
+          CalculationBaseType.Length,
+          CalculationBaseType.Absolute,
+        ],
         assemblyType: AssemblyType.LengthAndCount,
         isMeasureNotEditable: false,
-        expectedItemsPropertiesCache: { 
-          singleCountItemIndex: -1, 
-          singleLengthItemIndex : 2, 
-          hasAllCountItems: false, 
-          hasAllLengthItems : false,
+        expectedItemsPropertiesCache: {
+          singleCountItemIndex: -1,
+          singleLengthItemIndex: 2,
+          hasAllCountItems: false,
+          hasAllLengthItems: false,
           idOfLastRemainingLengthOrCountItem: null,
         },
         expectedIndicesOfDisabledCalculationBase: [],
       },
-      { 
-        testNumber: 8, bases: [CalculationBaseType.Count, CalculationBaseType.Absolute, CalculationBaseType.Absolute],
+      {
+        testNumber: 8,
+        bases: [CalculationBaseType.Count, CalculationBaseType.Absolute, CalculationBaseType.Absolute],
         assemblyType: AssemblyType.Count,
         isMeasureNotEditable: false,
-        expectedItemsPropertiesCache: { 
-          singleCountItemIndex: 0, 
-          singleLengthItemIndex : -1, 
-          hasAllCountItems: true, 
-          hasAllLengthItems : false,
+        expectedItemsPropertiesCache: {
+          singleCountItemIndex: 0,
+          singleLengthItemIndex: -1,
+          hasAllCountItems: true,
+          hasAllLengthItems: false,
           idOfLastRemainingLengthOrCountItem: '0',
         },
         expectedIndicesOfDisabledCalculationBase: [],
       },
-      { 
-        testNumber: 9, bases: [CalculationBaseType.Count, CalculationBaseType.Absolute, CalculationBaseType.Absolute],
+      {
+        testNumber: 9,
+        bases: [CalculationBaseType.Count, CalculationBaseType.Absolute, CalculationBaseType.Absolute],
         assemblyType: AssemblyType.Count,
         isMeasureNotEditable: true,
-        expectedItemsPropertiesCache: { 
-          singleCountItemIndex: 0, 
-          singleLengthItemIndex : -1, 
-          hasAllCountItems: true, 
-          hasAllLengthItems : false,
+        expectedItemsPropertiesCache: {
+          singleCountItemIndex: 0,
+          singleLengthItemIndex: -1,
+          hasAllCountItems: true,
+          hasAllLengthItems: false,
           idOfLastRemainingLengthOrCountItem: '0',
         },
         expectedIndicesOfDisabledCalculationBase: [0],
       },
-      { 
-        testNumber: 10, bases: [CalculationBaseType.Absolute, CalculationBaseType.Length, CalculationBaseType.Absolute],
+      {
+        testNumber: 10,
+        bases: [CalculationBaseType.Absolute, CalculationBaseType.Length, CalculationBaseType.Absolute],
         assemblyType: AssemblyType.Length,
         isMeasureNotEditable: false,
-        expectedItemsPropertiesCache: { 
-          singleCountItemIndex: -1, 
-          singleLengthItemIndex : 1, 
-          hasAllCountItems: false, 
-          hasAllLengthItems : true,
+        expectedItemsPropertiesCache: {
+          singleCountItemIndex: -1,
+          singleLengthItemIndex: 1,
+          hasAllCountItems: false,
+          hasAllLengthItems: true,
           idOfLastRemainingLengthOrCountItem: '1',
         },
         expectedIndicesOfDisabledCalculationBase: [],
       },
-      { 
-        testNumber: 11, bases: [CalculationBaseType.Absolute, CalculationBaseType.Length, CalculationBaseType.Absolute],
+      {
+        testNumber: 11,
+        bases: [CalculationBaseType.Absolute, CalculationBaseType.Length, CalculationBaseType.Absolute],
         assemblyType: AssemblyType.Length,
         isMeasureNotEditable: true,
-        expectedItemsPropertiesCache: { 
-          singleCountItemIndex: -1, 
-          singleLengthItemIndex : 1, 
-          hasAllCountItems: false, 
-          hasAllLengthItems : true,
+        expectedItemsPropertiesCache: {
+          singleCountItemIndex: -1,
+          singleLengthItemIndex: 1,
+          hasAllCountItems: false,
+          hasAllLengthItems: true,
           idOfLastRemainingLengthOrCountItem: '1',
         },
         expectedIndicesOfDisabledCalculationBase: [1],
       },
-      { 
-        testNumber: 12, bases: [CalculationBaseType.Length, CalculationBaseType.Length, CalculationBaseType.Absolute],
+      {
+        testNumber: 12,
+        bases: [CalculationBaseType.Length, CalculationBaseType.Length, CalculationBaseType.Absolute],
         assemblyType: AssemblyType.Length,
         isMeasureNotEditable: true,
-        expectedItemsPropertiesCache: { 
-          singleCountItemIndex: -1, 
-          singleLengthItemIndex : -1, 
-          hasAllCountItems: false, 
-          hasAllLengthItems : true,
+        expectedItemsPropertiesCache: {
+          singleCountItemIndex: -1,
+          singleLengthItemIndex: -1,
+          hasAllCountItems: false,
+          hasAllLengthItems: true,
           idOfLastRemainingLengthOrCountItem: null,
         },
         expectedIndicesOfDisabledCalculationBase: [],
       },
-      { 
-        testNumber: 13, bases: [CalculationBaseType.Count, CalculationBaseType.Absolute, CalculationBaseType.Count],
+      {
+        testNumber: 13,
+        bases: [CalculationBaseType.Count, CalculationBaseType.Absolute, CalculationBaseType.Count],
         assemblyType: AssemblyType.Count,
         isMeasureNotEditable: true,
-        expectedItemsPropertiesCache: { 
-          singleCountItemIndex: -1, 
-          singleLengthItemIndex : -1, 
-          hasAllCountItems: true, 
-          hasAllLengthItems : false,
+        expectedItemsPropertiesCache: {
+          singleCountItemIndex: -1,
+          singleLengthItemIndex: -1,
+          hasAllCountItems: true,
+          hasAllLengthItems: false,
           idOfLastRemainingLengthOrCountItem: null,
         },
         expectedIndicesOfDisabledCalculationBase: [],
       },
-      { 
-        testNumber: 14, bases: [CalculationBaseType.Absolute, CalculationBaseType.Absolute, CalculationBaseType.Absolute],
+      {
+        testNumber: 14,
+        bases: [CalculationBaseType.Absolute, CalculationBaseType.Absolute, CalculationBaseType.Absolute],
         assemblyType: AssemblyType.Length,
         isMeasureNotEditable: true,
-        expectedItemsPropertiesCache: { 
-          singleCountItemIndex: -1, 
-          singleLengthItemIndex : -1, 
-          hasAllCountItems: false, 
-          hasAllLengthItems : false,
+        expectedItemsPropertiesCache: {
+          singleCountItemIndex: -1,
+          singleLengthItemIndex: -1,
+          hasAllCountItems: false,
+          hasAllLengthItems: false,
           idOfLastRemainingLengthOrCountItem: null,
         },
         expectedIndicesOfDisabledCalculationBase: [],
       },
-      { 
-        testNumber: 15, bases: undefined,
+      {
+        testNumber: 15,
+        bases: undefined,
         assemblyType: AssemblyType.Length,
         isMeasureNotEditable: false,
-        expectedItemsPropertiesCache: { 
-          singleCountItemIndex: -1, 
-          singleLengthItemIndex : -1, 
-          hasAllCountItems: false, 
-          hasAllLengthItems : false,
+        expectedItemsPropertiesCache: {
+          singleCountItemIndex: -1,
+          singleLengthItemIndex: -1,
+          hasAllCountItems: false,
+          hasAllLengthItems: false,
           idOfLastRemainingLengthOrCountItem: null,
         },
         expectedIndicesOfDisabledCalculationBase: [],
@@ -970,39 +1099,55 @@ describe('AssemblyItemsGridComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        let refreshWasCalled = false;        
+        let refreshWasCalled = false;
         let selectRowsWasCalled = false;
 
         const dxGridMock = {
           instance: {
             refresh: () => {
-              refreshWasCalled = true
+              refreshWasCalled = true;
             },
             selectRows: () => {
               selectRowsWasCalled = true;
-            }
+            },
           },
         };
 
         component.mepGrid.dxGrid = dxGridMock as any;
         component.itemsPropertiesCache.items = [];
         component.isInLinkingMode = testCase.isMeasureNotEditable ? true : false;
-        
+
         let inx = 0;
-        const assemblyItems: AssemblyItem[] = testCase.bases ? testCase.bases.map((base) => ({ assemblyItemId: (inx++).toString(), calculationBase: base } as AssemblyItem)) : undefined;
+        const assemblyItems: AssemblyItem[] = testCase.bases
+          ? testCase.bases.map(
+              (base) => ({ assemblyItemId: (inx++).toString(), calculationBase: base }) as AssemblyItem
+            )
+          : undefined;
 
         component.initFromAssemblyItems(assemblyItems, testCase.assemblyType);
 
-        expect(component.itemsPropertiesCache.singleCountItemIndex).toBe(testCase.expectedItemsPropertiesCache.singleCountItemIndex);
-        expect(component.itemsPropertiesCache.singleLengthItemIndex).toBe(testCase.expectedItemsPropertiesCache.singleLengthItemIndex);
-        expect(component.itemsPropertiesCache.hasAllCountItems).toBe(testCase.expectedItemsPropertiesCache.hasAllCountItems);
-        expect(component.itemsPropertiesCache.hasAllLengthItems).toBe(testCase.expectedItemsPropertiesCache.hasAllLengthItems);
-        expect(component.itemsPropertiesCache.idOfLastRemainingLengthOrCountItem).toBe(testCase.expectedItemsPropertiesCache.idOfLastRemainingLengthOrCountItem);
+        expect(component.itemsPropertiesCache.singleCountItemIndex).toBe(
+          testCase.expectedItemsPropertiesCache.singleCountItemIndex
+        );
+        expect(component.itemsPropertiesCache.singleLengthItemIndex).toBe(
+          testCase.expectedItemsPropertiesCache.singleLengthItemIndex
+        );
+        expect(component.itemsPropertiesCache.hasAllCountItems).toBe(
+          testCase.expectedItemsPropertiesCache.hasAllCountItems
+        );
+        expect(component.itemsPropertiesCache.hasAllLengthItems).toBe(
+          testCase.expectedItemsPropertiesCache.hasAllLengthItems
+        );
+        expect(component.itemsPropertiesCache.idOfLastRemainingLengthOrCountItem).toBe(
+          testCase.expectedItemsPropertiesCache.idOfLastRemainingLengthOrCountItem
+        );
         const expectedRefreshWasCalled = testCase.refreshWasCalled ?? true; // If the property is missing then we expect that the grid will be refreshed
         expect(refreshWasCalled).toBe(expectedRefreshWasCalled);
         expect(selectRowsWasCalled).toBe(true);
 
-        const actualIndicesOfDisabledCalculationBase = component.itemsPropertiesCache.items.map((item, index) => item.isCalculationBaseDisabled ? index : -1).filter((index) => index !== -1);  
+        const actualIndicesOfDisabledCalculationBase = component.itemsPropertiesCache.items
+          .map((item, index) => (item.isCalculationBaseDisabled ? index : -1))
+          .filter((index) => index !== -1);
         expect(actualIndicesOfDisabledCalculationBase).toEqual(testCase.expectedIndicesOfDisabledCalculationBase);
       });
     });
@@ -1010,28 +1155,28 @@ describe('AssemblyItemsGridComponent', () => {
 
   describe('disableCellEditor', () => {
     [
-      { 
+      {
         testCaseNumber: 1,
-        dataField: 'dummy', 
-        isCalculationBaseDisabled: true, 
+        dataField: 'dummy',
+        isCalculationBaseDisabled: true,
         expectedIsRowDisabled: false,
       },
-      { 
+      {
         testCaseNumber: 2,
-        dataField: 'dummy', 
-        isCalculationBaseDisabled: false, 
+        dataField: 'dummy',
+        isCalculationBaseDisabled: false,
         expectedIsRowDisabled: false,
       },
-      { 
+      {
         testCaseNumber: 3,
-        dataField: 'calculationBase', 
-        isCalculationBaseDisabled: false, 
+        dataField: 'calculationBase',
+        isCalculationBaseDisabled: false,
         expectedIsRowDisabled: false,
       },
-      { 
+      {
         testCaseNumber: 4,
-        dataField: 'calculationBase', 
-        isCalculationBaseDisabled: true, 
+        dataField: 'calculationBase',
+        isCalculationBaseDisabled: true,
         expectedIsRowDisabled: true,
       },
     ].forEach((testCase) => {
@@ -1040,30 +1185,89 @@ describe('AssemblyItemsGridComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        const row = { isCalculationBaseDisabled: testCase.isCalculationBaseDisabled};
-        expect(component.gridOptions.disableCellEditor(testCase.dataField, 0, row)).toBe(testCase.expectedIsRowDisabled);
+        const row = { isCalculationBaseDisabled: testCase.isCalculationBaseDisabled };
+        expect(component.gridOptions.disableCellEditor(testCase.dataField, 0, row)).toBe(
+          testCase.expectedIsRowDisabled
+        );
       });
     });
   });
 
   describe('getItemDeleteTooltipKey', () => {
     [
-      { testNumber: 1, totalNumberOfItems: 0, measureIsNotEditable: true, isCalculationBaseDisabled: false, assemblyItemId: '1', idOfLastRemainingCorLItem: null, 
-        expectedTooltip: 'assemblyItemListCannotBeEmpty' },
-      { testNumber: 2, totalNumberOfItems: 1, measureIsNotEditable: true, isCalculationBaseDisabled: true, assemblyItemId: '1',  idOfLastRemainingCorLItem: '1', 
-        expectedTooltip: 'assemblyItemListCannotBeEmpty' },
-      { testNumber: 3, totalNumberOfItems: 2, measureIsNotEditable: true, isCalculationBaseDisabled: false, assemblyItemId: '1',  idOfLastRemainingCorLItem: null, 
-        expectedTooltip: 'selectRowToDelete', isUndefinedRow: true },
-      { testNumber: 4, totalNumberOfItems: 2, measureIsNotEditable: true, isCalculationBaseDisabled: true, assemblyItemId: '1',  idOfLastRemainingCorLItem: null,
-        expectedTooltip: 'assemblyMustContainCountAndLengthItems' },
-      { testNumber: 5, totalNumberOfItems: 2, measureIsNotEditable: true, isCalculationBaseDisabled: false, assemblyItemId: '1',  idOfLastRemainingCorLItem: null,
-        expectedTooltip: 'deleteButtonTooltip' },
-      { testNumber: 6, totalNumberOfItems: 2, measureIsNotEditable: false, isCalculationBaseDisabled: true, assemblyItemId: '1',  idOfLastRemainingCorLItem: null,
-        expectedTooltip: 'deleteButtonTooltip' },
-      { testNumber: 7, totalNumberOfItems: 2, measureIsNotEditable: false, isCalculationBaseDisabled: false, assemblyItemId: '1',  idOfLastRemainingCorLItem: '1',
-        expectedTooltip: 'assemblyMustNotContainOnlyAbsoluteItems' },
-      { testNumber: 8, totalNumberOfItems: 2, measureIsNotEditable: false, isCalculationBaseDisabled: false, assemblyItemId: '1',  idOfLastRemainingCorLItem: '2',
-        expectedTooltip: 'deleteButtonTooltip' },
+      {
+        testNumber: 1,
+        totalNumberOfItems: 0,
+        measureIsNotEditable: true,
+        isCalculationBaseDisabled: false,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: null,
+        expectedTooltip: 'assemblyItemListCannotBeEmpty',
+      },
+      {
+        testNumber: 2,
+        totalNumberOfItems: 1,
+        measureIsNotEditable: true,
+        isCalculationBaseDisabled: true,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: '1',
+        expectedTooltip: 'assemblyItemListCannotBeEmpty',
+      },
+      {
+        testNumber: 3,
+        totalNumberOfItems: 2,
+        measureIsNotEditable: true,
+        isCalculationBaseDisabled: false,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: null,
+        expectedTooltip: 'selectRowToDelete',
+        isUndefinedRow: true,
+      },
+      {
+        testNumber: 4,
+        totalNumberOfItems: 2,
+        measureIsNotEditable: true,
+        isCalculationBaseDisabled: true,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: null,
+        expectedTooltip: 'assemblyMustContainCountAndLengthItems',
+      },
+      {
+        testNumber: 5,
+        totalNumberOfItems: 2,
+        measureIsNotEditable: true,
+        isCalculationBaseDisabled: false,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: null,
+        expectedTooltip: 'deleteButtonTooltip',
+      },
+      {
+        testNumber: 6,
+        totalNumberOfItems: 2,
+        measureIsNotEditable: false,
+        isCalculationBaseDisabled: true,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: null,
+        expectedTooltip: 'deleteButtonTooltip',
+      },
+      {
+        testNumber: 7,
+        totalNumberOfItems: 2,
+        measureIsNotEditable: false,
+        isCalculationBaseDisabled: false,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: '1',
+        expectedTooltip: 'assemblyMustNotContainOnlyAbsoluteItems',
+      },
+      {
+        testNumber: 8,
+        totalNumberOfItems: 2,
+        measureIsNotEditable: false,
+        isCalculationBaseDisabled: false,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: '2',
+        expectedTooltip: 'deleteButtonTooltip',
+      },
     ].forEach((testCase) => {
       it(`should test if getItemDeleteTooltipKey returns the correct value. Test number ${testCase.testNumber}`, () => {
         const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -1077,7 +1281,7 @@ describe('AssemblyItemsGridComponent', () => {
 
         component.itemsPropertiesCache.idOfLastRemainingLengthOrCountItem = testCase.idOfLastRemainingCorLItem;
         component.isInLinkingMode = testCase.measureIsNotEditable;
-        
+
         const items = [];
         for (let i = 0; i < testCase.totalNumberOfItems; i++) {
           items.push(assemblyItem); // We can add the same item, it doesn' matter, since we only check the length of the array
@@ -1092,22 +1296,79 @@ describe('AssemblyItemsGridComponent', () => {
 
   describe('getItemDeleteIsDisabled', () => {
     [
-      { testNumber: 1, totalNumberOfItems: 0, measureIsNotEditable: true, isCalculationBaseDisabled: false, assemblyItemId: '1', idOfLastRemainingCorLItem: null, 
-        expectedIsDisabled: true },
-      { testNumber: 2, totalNumberOfItems: 1, measureIsNotEditable: true, isCalculationBaseDisabled: true, assemblyItemId: '1',  idOfLastRemainingCorLItem: '1', 
-        expectedIsDisabled: true },
-      { testNumber: 3, totalNumberOfItems: 2, measureIsNotEditable: true, isCalculationBaseDisabled: false, assemblyItemId: '1',  idOfLastRemainingCorLItem: null, 
-        expectedIsDisabled: true, isUndefinedRow: true },
-      { testNumber: 4, totalNumberOfItems: 2, measureIsNotEditable: true, isCalculationBaseDisabled: true, assemblyItemId: '1',  idOfLastRemainingCorLItem: null,
-        expectedIsDisabled: true },
-      { testNumber: 5, totalNumberOfItems: 2, measureIsNotEditable: true, isCalculationBaseDisabled: false, assemblyItemId: '1',  idOfLastRemainingCorLItem: null,
-        expectedIsDisabled: false },
-      { testNumber: 6, totalNumberOfItems: 2, measureIsNotEditable: false, isCalculationBaseDisabled: true, assemblyItemId: '1',  idOfLastRemainingCorLItem: null,
-        expectedIsDisabled: false },
-      { testNumber: 7, totalNumberOfItems: 2, measureIsNotEditable: false, isCalculationBaseDisabled: false, assemblyItemId: '1',  idOfLastRemainingCorLItem: '1',
-        expectedIsDisabled: true },
-      { testNumber: 8, totalNumberOfItems: 2, measureIsNotEditable: false, isCalculationBaseDisabled: false, assemblyItemId: '1',  idOfLastRemainingCorLItem: '2',
-        expectedIsDisabled: false },
+      {
+        testNumber: 1,
+        totalNumberOfItems: 0,
+        measureIsNotEditable: true,
+        isCalculationBaseDisabled: false,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: null,
+        expectedIsDisabled: true,
+      },
+      {
+        testNumber: 2,
+        totalNumberOfItems: 1,
+        measureIsNotEditable: true,
+        isCalculationBaseDisabled: true,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: '1',
+        expectedIsDisabled: true,
+      },
+      {
+        testNumber: 3,
+        totalNumberOfItems: 2,
+        measureIsNotEditable: true,
+        isCalculationBaseDisabled: false,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: null,
+        expectedIsDisabled: true,
+        isUndefinedRow: true,
+      },
+      {
+        testNumber: 4,
+        totalNumberOfItems: 2,
+        measureIsNotEditable: true,
+        isCalculationBaseDisabled: true,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: null,
+        expectedIsDisabled: true,
+      },
+      {
+        testNumber: 5,
+        totalNumberOfItems: 2,
+        measureIsNotEditable: true,
+        isCalculationBaseDisabled: false,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: null,
+        expectedIsDisabled: false,
+      },
+      {
+        testNumber: 6,
+        totalNumberOfItems: 2,
+        measureIsNotEditable: false,
+        isCalculationBaseDisabled: true,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: null,
+        expectedIsDisabled: false,
+      },
+      {
+        testNumber: 7,
+        totalNumberOfItems: 2,
+        measureIsNotEditable: false,
+        isCalculationBaseDisabled: false,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: '1',
+        expectedIsDisabled: true,
+      },
+      {
+        testNumber: 8,
+        totalNumberOfItems: 2,
+        measureIsNotEditable: false,
+        isCalculationBaseDisabled: false,
+        assemblyItemId: '1',
+        idOfLastRemainingCorLItem: '2',
+        expectedIsDisabled: false,
+      },
     ].forEach((testCase) => {
       it(`should test if getItemDeleteIsDisabled returns the correct value. Test number ${testCase.testNumber}`, () => {
         const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -1121,7 +1382,7 @@ describe('AssemblyItemsGridComponent', () => {
 
         component.itemsPropertiesCache.idOfLastRemainingLengthOrCountItem = testCase.idOfLastRemainingCorLItem;
         component.isInLinkingMode = testCase.measureIsNotEditable;
-        
+
         const items = [];
         for (let i = 0; i < testCase.totalNumberOfItems; i++) {
           items.push(assemblyItem); // We can add the same item, it doesn' matter, since we only check the length of the array
