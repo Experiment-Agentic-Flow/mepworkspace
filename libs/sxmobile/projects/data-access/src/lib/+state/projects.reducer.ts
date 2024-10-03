@@ -156,7 +156,6 @@ export const projectsReducer = createReducer(
           type: 'project',
           title: project.projectName,
           route: `projects/${project.id}`,
-          borderLeftApplicable: true,
           activeRoute: state.selectedProject?.id === project.id,
           borderLeft: state.selectedProject?.id === project.id,
           expanded: state.selectedProject?.id === project.id,
@@ -179,7 +178,7 @@ export const projectsReducer = createReducer(
             ...state.sidebarData[0],
             expanded: children.some((node) => node.expanded),
             children:
-              children.length && children.length !== state.sidebarData[0].children?.length
+              children.length && children.length !== state.sidebarData[0]?.children?.length
                 ? children
                 : state.sidebarData[0].children,
           },
@@ -224,6 +223,7 @@ export const projectsReducer = createReducer(
                   children: project.children.map(quickList => {
                     return {
                       ...quickList,
+                      expanded: false,
                       activeRoute: false,
                     };
                   })
