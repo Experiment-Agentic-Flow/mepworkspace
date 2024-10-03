@@ -18,7 +18,7 @@ import { ProjectParameterInfo } from 'libs/sysque/toolbelt/feature/src/lib/model
 export interface IProjectDataFacade {
   addProjectParameter(projectParameterInfo: ProjectParameterInfo): void;
   closeWindow(): void;
-  getStorage(key: string): SysqueElectricalState | Param[] | string;
+  getStorage(key: string): SysqueElectricalState | Param[] | string | IFamilyInformationItem;
   getFamilyInformationResponse(): IFamilyInformationItem;
   readParametersFromDocument(selectedCategory: string): Observable<Param[]>;
   sendPopupRoutingAction(dialogRoute: string): void;

@@ -13,13 +13,13 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let projectParameter  of projectParameterList  let i = index"   >
+            <tr *ngFor="let projectParameter  of projectParameterList  let i = index"   [ngClass]="getClassForRow(i,projectParameter)">
               <td class="icon-only" *ngIf="isPushCheckBoxVisible">
                 <modus-checkbox
                   class="modus-checkbox-r"
                   style="padding-top: 3px"
                   (checkboxClick)="onPushValueChanged($event, projectParameter)"
-                 
+                  [checked]="projectParameter.isPushedChecked"
                   [disabled]="!isPushValueEnabled(projectParameter)"
                 ></modus-checkbox>
               </td>
@@ -81,7 +81,7 @@
                   >
                     <img alt="Delete" src="assets/img/Circle.png" />
                   </button>
-                  <div style="width: 100px ;  border-radius: 8px" class="dropdown-menu dropdown-menu-right ">
+                  <div style="width: 100px" class="dropdown-menu dropdown-menu-right">
                     <button
                       class="dropdown-item context-menu"
                       href="#"
@@ -116,13 +116,7 @@
   </div>
 
   <div class="window-alert" *ngIf="warningMessage">
-    <sysque-alert
-      [alertType]="alertType"
-      [message]="warningMessage"
-      [isDissmisible]="true"
-      [showAlertName]="true"
-      (closeButtonClicked)="onDismissClick()"
-    ></sysque-alert>
+    <alert [alert]="alert" (alertClosed)="onDismissClick()"></alert>
   </div>
 
   <div class="bottom-container">
