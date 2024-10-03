@@ -15,6 +15,7 @@ import {
   FabricRectangularWorkspaceAnnotation,
   FabricReviewCircle,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import $ from 'jquery';
@@ -41,6 +42,7 @@ export class ObjectFactory {
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
     private annotationStylesApi: AnnotationStylesApi,
+    private translocoService: TranslocoService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities
   ) {
@@ -204,7 +206,10 @@ export class ObjectFactory {
     properties.top = top;
     properties.left = left;
     properties.stroke = properties.vertexStroke;
-    properties.label = this.getWorkspaceIndexedLabel(properties.label, AnnotationGroupType.rectangularWorkspace);
+    properties.label = this.getWorkspaceIndexedLabel(
+      this.translocoService.translate('canvas.rectangleWorkspaceLabel'),
+      AnnotationGroupType.rectangularWorkspace
+    );
 
     const rectangle = new fabric.RectangleWorkspace(properties);
     return rectangle as FabricRectangularWorkspaceAnnotation;
@@ -243,7 +248,10 @@ export class ObjectFactory {
 
   buildPolygonWorkspace(options, points: [{ x: number; y: number }]) {
     const properties = this.buildPolygonProperties(options);
-    properties.label = this.getWorkspaceIndexedLabel(properties.label, AnnotationGroupType.polygonWorkspace);
+    properties.label = this.getWorkspaceIndexedLabel(
+      this.translocoService.translate('canvas.polygonWorkspaceLabel'),
+      AnnotationGroupType.polygonWorkspace
+    );
 
     const polygonWorkspace = new fabric.PolygonWorkspace(points, properties);
     return polygonWorkspace as FabricPolygonWorkspaceAnnotation;
@@ -334,10 +342,6 @@ export class ObjectFactory {
    * Creates a unique label for a workspace.
    */
   getWorkspaceIndexedLabel(label: string, groupType: string, excludeId: string = null) {
-    if (ActiveTool.properties.label) {
-      label = ActiveTool.properties.label;
-    }
-
     const canvasObjects = ActiveCanvas.canvas.getObjects() as any[];
     const existingLabels = canvasObjects
       .filter((obj) => obj.groupType === groupType && obj.id !== excludeId)

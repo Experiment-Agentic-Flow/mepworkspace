@@ -19,7 +19,6 @@ export default class ActiveTool {
 
   static properties = {
     id: null,
-    label: '',
     itemDescription: undefined as string,
     counted: true,
     adder: 0,
@@ -29,12 +28,7 @@ export default class ActiveTool {
     detailScale: null,
   };
 
-  static changeProperties(properties: Partial<ToolStyle>) {
-    const props = Object.assign({}, properties);
-    if (props.hasOwnProperty('label')) {
-      ActiveTool.properties.label = props.label;
-    }
-  }
+  static changeProperties(properties: Partial<ToolStyle>) {}
 
   static setTool(tool: CanvasTool) {
     this.canvasTool = tool;
@@ -54,7 +48,6 @@ export default class ActiveTool {
       takeoffId: '',
     });
 
-    this.properties.label = '';
     this.properties.itemDescription = undefined;
   }
 }
