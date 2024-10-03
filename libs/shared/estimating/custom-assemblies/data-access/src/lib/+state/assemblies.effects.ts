@@ -161,14 +161,7 @@ export class AssembliesEffects {
             ? of([])
             : forkJoin(topazComponentsRequests).pipe(
                 map((items) => {
-                  const topazResponses = this.flattenArray(items).map((item) => AssembliesHelper.convertToTopazData(item));
-                  const modifiedItems = topazItems.map((item) => {
-                    const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
-                    let assemblyItem = AssembliesHelper.convertTopazItemToAssemblyItemUi(matchingTopazItem, item);
-
-                    return assemblyItem;
-                  });
-                  return modifiedItems;
+                  return AssembliesHelper.convertTopazResponseToAssemblyItemUi(items, topazItems);
                 })
               );
 
@@ -448,14 +441,4 @@ export class AssembliesEffects {
       })
     )
   );
-
-  private flattenArray<T>(array: T[][]): T[] {
-    const flattened: T[] = [];
-    for (const subArray of array) {
-      for (const item of subArray) {
-        flattened.push(item);
-      }
-    }
-    return flattened;
-  }
 }

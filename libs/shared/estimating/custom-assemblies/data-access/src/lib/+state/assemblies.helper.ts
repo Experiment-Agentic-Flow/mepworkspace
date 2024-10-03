@@ -9,18 +9,29 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 export class AssembliesHelper {
-  static convertToTopazData(item: DiscoveryItem): TopazItem {
-    const topazData: TopazItem = {
-      id: item.id,
-      itemDescription: item.itemDescription,
-      size: item.size,
-      measureType: item.measureType as MeasureType,
-      price: item.unitPrice ?? 0,
-      labor: item.laborHours ?? 0,
-      priceUnit: item.priceQuantity ?? 1,
-      laborUnit: item.laborQuantity ?? 1,
-    };
-    return topazData;
+  static convertTopazResponseToAssemblyItemUi(discoveryItemsResponses: DiscoveryItem[][], topazItems: AssemblyItemUi[]): AssemblyItemUi[] {
+    const topazResponses = AssembliesHelper.flattenArray(discoveryItemsResponses).map(
+      (item) => {
+        const topazData: TopazItem = {
+          id: item.id,
+          itemDescription: item.itemDescription,
+          size: item.size,
+          measureType: item.measureType as MeasureType,
+          price: item.unitPrice ?? 0,
+          labor: item.laborHours ?? 0,
+          priceUnit: item.priceQuantity ?? 1,
+          laborUnit: item.laborQuantity ?? 1,
+        };
+        return topazData;
+      }
+    );
+    const assemblyItems = topazItems.map((item) => {
+      const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
+      let assemblyItem = AssembliesHelper.convertTopazItemToAssemblyItemUi(matchingTopazItem, item);
+
+      return assemblyItem;
+    });
+    return assemblyItems;
   }
 
   static convertContentListItemToAssemblyItemUi(
@@ -111,5 +122,15 @@ export class AssembliesHelper {
       };
       return itemRequest;
     });
+  }
+
+  private static flattenArray<T>(array: T[][]): T[] {
+    const flattened: T[] = [];
+    for (const subArray of array) {
+      for (const item of subArray) {
+        flattened.push(item);
+      }
+    }
+    return flattened;
   }
 }
