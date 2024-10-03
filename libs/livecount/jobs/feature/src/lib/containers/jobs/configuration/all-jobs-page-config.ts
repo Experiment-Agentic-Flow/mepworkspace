@@ -1,29 +1,64 @@
 import { Injectable } from '@angular/core';
-import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
-import { MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  EstimateGridColumnDefinition,
+  ProjectNameCellTemplateComponent,
+} from '@hcworkspace/shared/estimating/estimates/feature';
+import {
+  MEPColumnOptions,
+  MEPGridOptions,
+  createGridOptions,
+  createToolbarOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { JobsPageConfig } from './jobs-page-config';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { take } from 'rxjs';
+import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class AllJobsPageConfig implements JobsPageConfig {
   gridOptions: MEPGridOptions;
   showAllJobs: boolean;
 
-  constructor(private columnDefinitions: EstimateGridColumnDefinition) {
+  constructor(private columnDefinitions: EstimateGridColumnDefinition, private authenticateApi: AuthenticateApi) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
     });
     this.showAllJobs = true;
+
+    this.authenticateApi.userId$.pipe(take(1)).subscribe((userId) => {
+      this.gridOptions.stateStoring.storageKey = `all-jobs-user-state-${userId}`;
+    });
+
+  }
+  configurePage(hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) {
+    return estimates;
   }
 
   private getGridColumns() {
-    return [
-      this.columnDefinitions.name,
-      this.columnDefinitions.projectId,
-      this.columnDefinitions.createdBy,
-      this.columnDefinitions.createdDate,
-    ];
+    const name = this.columnDefinitions.name;
+    this.allowReorderingAndResizing(name);
+
+    const projectName = this.columnDefinitions.projectName;
+    (projectName.customCellTemplate = {
+      templateName: 'projectNameCellTemplate',
+      component: ProjectNameCellTemplateComponent,
+    }),
+      this.allowReorderingAndResizing(projectName);
+
+    const createdBy = this.columnDefinitions.createdBy;
+    this.allowReorderingAndResizing(createdBy);
+
+    const createdDate = this.columnDefinitions.createdDate;
+    this.allowReorderingAndResizing(createdDate);
+    createdDate.sortOrder = 'desc';
+
+    return [name, projectName, createdBy, createdDate];
+  }
+
+  private allowReorderingAndResizing(column: MEPColumnOptions) {
+    column.allowReordering = true;
+    column.allowResizing = true;
+    column.allowSorting = true;
   }
 }

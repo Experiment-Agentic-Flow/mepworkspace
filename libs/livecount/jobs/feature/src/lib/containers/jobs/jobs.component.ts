@@ -1,4 +1,4 @@
-import { Component, Injector } from '@angular/core';
+import { Component, DestroyRef, Injector, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
@@ -8,11 +8,15 @@ import { StateService } from '../../application-services/state.service';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { ActivatedRoute } from '@angular/router';
 import { JobsPageConfigFactory } from './configuration/jobs-page-config-factory';
+import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config';
+import { AllJobsPageConfig } from './configuration/all-jobs-page-config';
 @Component({
   selector: 'mep-jobs',
   templateUrl: './jobs.component.html',
   styleUrls: ['./jobs.component.scss'],
   providers: [
+    AllJobsPageConfig,
+    ProjectJobsPageConfig,
     {
       provide: JobsPageConfig,
       useFactory: JobsPageConfigFactory,
@@ -20,7 +24,7 @@ import { JobsPageConfigFactory } from './configuration/jobs-page-config-factory'
     },
   ],
 })
-export class JobsComponent {
+export class JobsComponent implements OnInit {
   projectId: string;
   selectedEstimate: Estimate;
   isCopyJobPopUpVisible = false;
@@ -30,37 +34,34 @@ export class JobsComponent {
   gridOptions: MEPGridOptions;
   allEstimates: EstimateInfo[] = [];
   hideCopyEstimateButton = true;
+  isDataLoaded: boolean = false;
+  private readonly destroy: DestroyRef = inject(DestroyRef);
 
   constructor(private jobsPageConfig: JobsPageConfig, private stateService: StateService) {
     this.gridOptions = this.jobsPageConfig.gridOptions;
     this.showAllJobs = this.jobsPageConfig.showAllJobs;
-
+    this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.sorting.mode = 'multiple';
+  }
+  ngOnInit(): void {
     this.stateService.allEstimates$
       .pipe(
-        takeUntilDestroyed(),
+        takeUntilDestroyed(this.destroy),
         withLatestFrom(
-          stateService.selectedProjectId$,
-          stateService.hasProjectsFeatureOnLC$,
-          stateService.featureFlagData$
+          this.stateService.selectedProjectId$,
+          this.stateService.hasProjectsFeatureOnLC$,
+          this.stateService.featureFlagData$
         )
       )
       .subscribe(([estimates, selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
         this.projectId = selectedProjectId;
-        this.allEstimates = estimates;
-
-        //TODO: remove showAllJobs condition and use configurePage from jobsPageConfig HON-27206
-        if (hasProjectsFeatureOnLC && !this.showAllJobs) {
-          if (this.projectId === NO_PROJECT) {
-            this.allEstimates = estimates.filter((e: EstimateInfo) => !e.projectId);
-          } else {
-            this.allEstimates = estimates.filter((e: EstimateInfo) => e.projectId === this.projectId);
-          }
-        }
-
+        this.allEstimates = this.jobsPageConfig.configurePage(hasProjectsFeatureOnLC, this.projectId, estimates);
+        this.isDataLoaded = true;
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
+        
       });
   }
-
   onCreateEstimate() {
     this.isCreateJobPopUpVisible = true;
   }

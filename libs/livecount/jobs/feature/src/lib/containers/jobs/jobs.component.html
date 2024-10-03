@@ -1,5 +1,11 @@
-<div id="jobsContainer" *transloco="let t">
-  <h2 id="jobsTitle" class="title" *ngIf ="showAllJobs"> {{t('allJobsTitle') }}</h2>
+<div
+  id="jobsContainer"
+  *transloco="let t"
+  [mepSpinner]="!isDataLoaded"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+>
+  <h2 id="jobsTitle" class="title" *ngIf="showAllJobs">{{ t('allJobsTitle') }}</h2>
   <mep-estimate-grid
     [dataSource]="allEstimates"
     [gridOptions]="gridOptions"
@@ -24,5 +30,4 @@
   >
   </mep-copy-job>
 </div>
-
 <router-outlet></router-outlet>
