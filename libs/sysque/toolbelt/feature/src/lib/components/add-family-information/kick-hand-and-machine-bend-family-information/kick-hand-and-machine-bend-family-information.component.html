@@ -10,6 +10,7 @@
           <div class="panel-l1">
             <div class="panel-l2"></div>
             <div class="panel-l3"></div>
+            <div class="panel-l4"></div>
           </div>
           <div class="left-container">
             <div class="label-item">{{title}}</div>
@@ -58,25 +59,22 @@
           <div class="panel-l1">
             <div class="panel-l2"></div>
             <div class="panel-l3"></div>
+            <div class="panel-l4"></div>
           </div>
           <div class="right-container">
             <dx-tab-panel class="diagram">
               <dxi-item title="Diagram" class="diagram-image-container">
-                <div class="right-container-image">
-                  <img [src]="tabImage" alt="diagram image" class="diagram-image" />
-                </div>
+                <img [src]="tabImage" alt="diagram image" class="diagram-image" />
               </dxi-item>
               <dxi-item title="Bend Table">
-                <div class="right-container-grid">
-                  <div class="bend-table-container">
-                    <sysque-datagrid-size-range #sizeGrid 
-                      [dataGrid]="dataGrid"
-                      (selectedItems)="onSizeRangeSelectedItems($event)"
-                      (cellValueChanged)="onCellValueChanged()">
-                    </sysque-datagrid-size-range>
-                  </div>
+                <div class="bend-table-container">
+                  <sysque-datagrid-size-range #sizeGrid 
+                    [dataGrid]="dataGrid"
+                    (selectedItems)="onSizeRangeSelectedItems($event)"
+                    (cellValueChanged)="onCellValueChanged()">
+                  </sysque-datagrid-size-range>
                 </div>
-              </dxi-item>
+            </dxi-item>
           </dx-tab-panel>
           </div>
         </div>
@@ -84,10 +82,10 @@
     </div>
   </div>
 
-  <div class="sysque-alert">
-    <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="hideAlert()"></alert>
-  </div>
-  <div [ngClass]="isAlertVisible ? 'action-container-with-alert' : 'action-container-without-alert'">
+  <div class="action-container">
+    <div class="sysque-alert">
+      <alert *ngIf="isAlertVisible" [alert]="alert" (alertClosed)="hideAlert()"></alert>
+    </div>
     <dx-button 
       id="apply-button" 
       class="done" 

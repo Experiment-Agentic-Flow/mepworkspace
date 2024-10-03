@@ -329,7 +329,8 @@ describe('CableTrayFamilyInformation', () => {
     component.hideAlert();
 
     // Assert
-    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
+    expect(component.warningMessage).toBe("");
+    expect(component.isWarningVisible).toBe(false);
   });
 
   it('onHangerSwitchChange should set isHanger to true', () => {

@@ -461,14 +461,12 @@ export class CableTrayFamilyInformation implements OnInit {
 
   //#region Alert
   private showAlert(message: string, alertType: AlertStatus): void {
-    this.addFamilyInformationFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
     this.alertType = alertType;
     this.isWarningVisible = true;
   }
 
   public hideAlert(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
     this.warningMessage = '';
     this.isWarningVisible = false;
   }
