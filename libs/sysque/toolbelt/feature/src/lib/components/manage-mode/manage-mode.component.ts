@@ -154,11 +154,6 @@ export class ManageModeComponent implements OnInit, OnDestroy {
     this.alertStatus = AlertStatus.Warning;
     this.showAlert = true;
     this.showDialog = false;
-
-    setTimeout(() => {
-      this.warningMessage = '';
-      this.showAlert = false;
-    }, 3000);
   }
 
   public onDismissClick(): void {
