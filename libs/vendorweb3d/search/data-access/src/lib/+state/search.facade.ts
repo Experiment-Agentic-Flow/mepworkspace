@@ -72,6 +72,6 @@ export class Vendorweb3dSearchFacade {
   }
 
   setHideRouteFolderPopup(value: boolean): void {
-    this.store.dispatch(SearchActions.setHideRouterFolderPopup({ value }));
+    this.store.dispatch(SearchActions.setHideRouteFolderPopup({ value }));
   }
 }
