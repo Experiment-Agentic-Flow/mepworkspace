@@ -99,6 +99,7 @@ export class CableTrayFamilyInformation implements OnInit {
 
   private alertHeight = 885;
   private withoutAlertHeight = 815;
+  private selectedSizeRangeData: SysqueSizeRangeItemsVM[] = [];
 
   //#endregion
 
@@ -376,6 +377,7 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
+    this.selectedSizeRangeData = $event;
     this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
     this.item.sizeRange = this.addFamilyInformationFacade.convertCableTraySysqueSizeRangeVMToString(
       this.dataGrid.sizeRangeItems
@@ -428,6 +430,10 @@ export class CableTrayFamilyInformation implements OnInit {
       this.showAlert(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertStatus.Warning);
       return false;
     }
+    if (this.isElectricalTypeItems && this.selectedSizeRangeData.length === 0) {
+      this.showAlert(GlobalConstants.PLEASE_SELECT_AT_LEAST_ONE_SIZE, AlertStatus.Warning);
+      return false
+    }
     return true;
   }
 
@@ -455,14 +461,12 @@ export class CableTrayFamilyInformation implements OnInit {
 
   //#region Alert
   private showAlert(message: string, alertType: AlertStatus): void {
-    this.addFamilyInformationFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
     this.alertType = alertType;
     this.isWarningVisible = true;
   }
 
   public hideAlert(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
     this.warningMessage = '';
     this.isWarningVisible = false;
   }

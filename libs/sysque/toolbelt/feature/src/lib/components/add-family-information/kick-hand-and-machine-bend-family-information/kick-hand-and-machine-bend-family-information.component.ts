@@ -289,14 +289,12 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
 
   //#region alert
   private showAlert(message: string, alertType: AlertStatus): void {
-    this.addFamilyInformationFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
     this.alertStatus = alertType;
     this.isAlertVisible = true;
   }
 
   public hideAlert(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
     this.warningMessage = '';
     this.isAlertVisible = false;
   }
